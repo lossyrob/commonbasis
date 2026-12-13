@@ -1,0 +1,119 @@
+import copy
+import unittest
+
+from impact import HERE, load, read_rows, review
+from replay import ROOT, assess, read_json, route, run
+
+
+class ImpactTests(unittest.TestCase):
+    def setUp(self):
+        self.model = load()
+        self.event, self.old = read_rows(HERE / "arrivals.ndjson")
+
+    def test_unlisted_candidate_reaches_fleet_without_changing_inputs(self):
+        original = copy.deepcopy(self.model)
+        event = dict(self.event, id="never-seen")
+        result = review(self.model, [self.old, event])
+        self.assertEqual(self.model, original)
+        fleet, pair = result["closed"], result["pair"]
+        self.assertEqual((fleet["before"], fleet["if_included"]), ("entailed", "conflict"))
+        self.assertEqual(fleet["direct_conflicts"], {"inventory": ["never-seen"]})
+        self.assertEqual(fleet["scope_mismatch"], [self.old["id"]])
+        self.assertEqual(pair["candidates"], [])
+        self.assertEqual(pair["if_included"], "entailed")
+
+    def test_status_can_stay_open_as_the_question_changes(self):
+        fleet = review(self.model, [self.event])["fleet"]
+        self.assertEqual((fleet["before"], fleet["if_included"]), ("open", "open"))
+        self.assertNotEqual(fleet["questions_before"], fleet["questions_after"])
+
+    def test_unrelated_conflict_does_not_poison_delivery(self):
+        arrivals = [dict(self.event, id="yes", expr="token"), dict(self.event, id="no", expr="not token")]
+        self.assertEqual(review(self.model, arrivals)["closed"]["if_included"], "entailed")
+
+    def test_new_observation_can_connect_another_in_either_order(self):
+        a = dict(self.event, id="link", expr="extra or token")
+        b = dict(self.event, id="report", expr="not token")
+        first = review(self.model, [a, b])
+        self.assertEqual(first["closed"]["if_included"], "conflict")
+        self.assertEqual(first["closed"]["direct_conflicts"], {})
+        self.assertEqual(first, review(self.model, [b, a, b]))
+
+    def test_never_promote_an_unscoped_or_conflicting_receipt(self):
+        for changed in ({"scope": {}}, {"source": ""}, {"kind": "promise"}, {"expr": "not extra"}):
+            with self.assertRaises(ValueError):
+                review(self.model, [self.event, dict(self.event, **changed)])
+
+
+class HandoffTests(unittest.TestCase):
+    def setUp(self):
+        self.events = read_rows(HERE / "arrivals.ndjson")
+        self.notes = read_rows(HERE / "contributions.ndjson")
+        self.routing = read_json("routing.json")
+        self.claims = read_json("claims.json")["claims"]
+        self.edits = read_json("edits.json")
+        # Exercise the original anchors even after an operator accepts a patch.
+        self.text = "\n\n".join(c["anchor"] for c in self.claims)
+
+    def test_live_passages_still_locatable(self):
+        live = (ROOT / "README.md").read_text(encoding="utf-8")
+        report, _ = run(live, self.events)
+        self.assertEqual([p["claim"] for p in report["passages"] if p["state"] == "locate"], [])
+
+    def test_grouped_review_and_unseen_receipt(self):
+        extra = dict(self.notes[0], id="new")
+        signals, pending = route(self.notes + self.notes + [extra], self.routing)
+        self.assertEqual(signals["catalog.selection"], {"c02", "c03"})
+        self.assertEqual(pending, ["new"])
+        with self.assertRaises(ValueError):
+            route(self.notes + [dict(self.notes[0], note="changed")], self.routing)
+
+    def test_baseline_vs_new_and_replay(self):
+        baseline, first = run(self.text, [])
+        trial, update = run(self.text, self.events)
+        self.assertEqual((trial, update), run(self.text, self.events[::-1] + self.events))
+        control, unchanged = run(self.text, [self.events[1]])
+        self.assertEqual((baseline["passages"], first), (control["passages"], unchanged))
+        self.assertEqual([r["claim"] for r in baseline["passages"] if r["state"] == "propose"],
+                         ["opening"])
+        self.assertEqual({r["claim"] for r in trial["passages"] if r["state"] == "propose"},
+                         {"opening", "selection-example", "selection-summary"})
+        self.assertFalse(trial["untriaged"])
+        self.assertNotEqual(first, update)
+
+    def test_unrelated_changes_create_no_new_edit(self):
+        unrelated = dict(self.events[0], id="other", expr="token")
+        baseline, first = run(self.text, [])
+        changed, second = run(self.text, [unrelated])
+        self.assertEqual(changed["comparisons"]["credential"]["scope_mismatch"], ["other"])
+        self.assertEqual(changed["passages"], baseline["passages"])
+        self.assertEqual(first, second)
+
+    def test_no_claim_of_success_if_the_pair_is_also_challenged(self):
+        other = dict(self.events[0], id="another", expr="not serve_B")
+        _, patch = run(self.text, self.events + [other])
+        self.assertNotIn("README alignment trial", patch)
+
+    def test_recheck_proposal_without_writing_to_disk(self):
+        signals, _ = route(self.notes, self.routing)
+        _, proposed = assess(self.text, self.claims, self.edits, signals,
+                             review(load(), self.events))
+        for claim in self.claims:
+            if claim["id"] not in self.edits:
+                self.assertIn(claim["anchor"], proposed)
+        result, patch = run(proposed, self.events)
+        self.assertFalse(patch)
+        self.assertEqual(sum(r["state"] == "present" for r in result["passages"]), 3)
+
+    def test_missing_or_ambiguous_anchor_does_not_guess(self):
+        anchor = self.claims[0]["anchor"]
+        for text in (self.text.replace(anchor, ""), self.text + anchor):
+            self.assertEqual(run(text, [])[0]["passages"][0]["state"], "locate")
+
+    def test_minimum_version_is_part_of_the_anchor(self):
+        rows = run(self.text.replace("Python 3.9", "Python 3.10"), [])[0]["passages"]
+        self.assertEqual([r["claim"] for r in rows if r["state"] == "locate"], ["run"])
+
+
+if __name__ == "__main__":
+    unittest.main()

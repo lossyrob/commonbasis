@@ -1,0 +1,23 @@
+# Working on Simplex
+
+Simplex is using its own README as the first test of how people and agents keep a project aligned with intent. [Start with the trial](experiments/alignment/README.md). The [founding conversation](docs/intent/conversation.md#u12) records the purpose Rob endorsed. [Design notes](docs/intent/README.md) distinguish that purpose from candidate approaches.
+
+## Starting or handing off work
+
+- Check the branch and working tree. Other sessions may be using this checkout. Agree on file ownership before overlapping edits. Use separate worktrees when sessions need their own branches.
+- Work from the question and its sources. Say what changed, what still holds and what would reopen it. Keep interpretation, observed behavior and operator decisions distinct.
+- If contributing a finding, a sentence and the source location are enough. Leave routing to [intake](docs/design/agent-protocol.md). When adding records in parallel, use distinct files or coordinate the writer.
+- If reviewing a change, check [what is tracked](docs/design/knowledge-model.md) and look for an affected statement outside that list. The test fixture covers only part of the README.
+- When uncertainty affects a real choice, state the consequences and who owns it. A recommendation or edited draft supplies no authority to publish or accept risk.
+
+## Check the work
+
+Run from the repository root with Python 3.9 or later. Both experiments use the standard library.
+
+```sh
+python3 -B -m unittest discover -s experiments/catalog
+python3 -B -m unittest discover -s experiments/alignment
+python3 -B experiments/alignment/replay.py --diff
+```
+
+The last command prints a proposed patch and changes no files. For catalog changes also compare the original results with `python3 -B experiments/catalog/check.py | diff -u experiments/catalog/results.md -`. Explain any difference before updating historical examples.

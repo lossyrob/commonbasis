@@ -1,0 +1,103 @@
+"""Print the review or a proposed README diff. Never write to the project."""
+import argparse
+import difflib
+import json
+
+from impact import HERE, load, read_rows, review
+
+ROOT = HERE.parents[1]
+
+
+def read_json(name):
+    return json.loads((HERE / name).read_text(encoding="utf-8"))
+
+
+def by_id(rows):
+    indexed = {}
+    for row in rows:
+        key = row["id"]
+        if key in indexed and indexed[key] != row:
+            raise ValueError(f"Reused id with different contents: {key}")
+        indexed[key] = row
+    return indexed
+
+
+def route(receipts, routing):
+    """Routing is the intake reviewer's input. Unread notes stay visible."""
+    inbox = by_id(receipts)
+    signals = {}
+    for item in routing["reviews"]:
+        signals.setdefault(item["signal"], set()).update(item["receipts"])
+    used = set().union(*signals.values())
+    unmatched = set(by_id(routing["unmatched"]))
+    if used & unmatched or (used | unmatched) - inbox.keys():
+        raise ValueError("Inconsistent routing or absent receipt")
+    pending = sorted(inbox.keys() - used - unmatched)
+    return signals, pending
+
+
+def inventory_conflict(results):
+    """Acceptance criteria for this one proposed wording, separate from discovery."""
+    fleet = results["closed"]
+    pair = results["pair"]
+    return (fleet["before"] == "entailed" and fleet["if_included"] == "conflict"
+            and "inventory" in fleet["direct_conflicts"]
+            and pair["before"] == pair["if_included"] == "entailed")
+
+
+def assess(text, claims, edits, signals, results):
+    """One result per question, including unchanged controls and stale locators."""
+    proposed = text
+    rows = []
+    for key, claim in by_id(claims).items():
+        anchor = claim["anchor"]
+        receipts = sorted(set().union(*(signals.get(w, set()) for w in claim["watches"])))
+        edit = edits.get(key)
+        new = edit and edit["replacement"]
+        count = text.count(anchor)
+        present = new and count == 0 and text.count(new) == 1
+        if not present and (count != 1 or (new and new in text)):
+            state, reason = "locate", "Recheck the missing or ambiguous passage."
+        elif not receipts and not any(w in signals for w in claim["watches"]):
+            state, reason = "unchanged", "No matching review."
+        elif not edit or receipts != sorted(edit["receipts"]):
+            state, reason = "review", "No wording reviewed for this set of receipts."
+        elif edit.get("requires") and not (
+            edit["requires"] == "inventory-conflict" and inventory_conflict(results)
+        ):
+            state, reason = "review", "Review the baseline claim without the proposed behavioral update."
+        elif present:
+            state, reason = "present", "Proposed wording already present."
+        else:
+            state, reason = "propose", edit["reason"]
+            proposed = proposed.replace(anchor, new, 1)
+        rows.append(dict(claim=key, state=state, receipts=receipts, reason=reason))
+    return rows, proposed
+
+
+def run(text, arrivals):
+    claims = read_json("claims.json")["claims"]
+    routing = read_json("routing.json")
+    signals, pending = route(read_rows(HERE / "contributions.ndjson"), routing)
+    results = review(load(), arrivals)
+    if any(r["before"] != r["if_included"] or r["questions_before"] != r["questions_after"]
+           for r in results.values()):
+        signals.setdefault("catalog.selection", set())
+    rows, proposed = assess(text, claims, read_json("edits.json"), signals, results)
+    diff = "".join(difflib.unified_diff(text.splitlines(True), proposed.splitlines(True),
+                                        fromfile="a/README.md", tofile="b/README.md"))
+    return dict(passages=rows, untriaged=pending, comparisons=results), diff
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--diff", action="store_true", help="print only the candidate patch")
+    parser.add_argument("--baseline", action="store_true", help="omit the new observations")
+    args = parser.parse_args()
+    original = (ROOT / "README.md").read_text(encoding="utf-8")
+    arrivals = [] if args.baseline else read_rows(HERE / "arrivals.ndjson")
+    result, patch = run(original, arrivals)
+    if args.diff:
+        print(patch, end="")
+    else:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
