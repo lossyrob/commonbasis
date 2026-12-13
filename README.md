@@ -1,0 +1,40 @@
+# Simplex
+
+**What work remains, and how would we know we were done?**
+
+Simplex is an experiment in keeping that question alive across people, agents and releases. A team expresses an intention, gathers evidence about the current system and works out what would close the gap. When evidence or intent changes, the team should be able to see which decisions need another look.
+
+## Start with a failure
+
+Suppose we want every server in a preview to serve the approved catalog. A and B pass, and an inventory says those are all the servers. Then someone discovers a second enrollment path.
+
+Our checker keeps reporting success until someone explicitly adds the new observation to the question. **The information was recorded, but it never reached the decision.** The original results for A and B still matter. What needs another look is the claim that they cover the fleet.
+
+The [first open question](experiments/catalog/03-bootstrap.md) is whether a fresh agent can find the affected conclusion, investigate it and leave the operator only the judgment that requires human authority.
+
+## Working principles
+
+- **Keep intent, evidence and decisions distinct.** A design describes what we want. A test tells us what happened under particular conditions. Accepting a risk changes what we are willing to do.
+- **Start small.** Let ordinary work build the knowledge base. Add detail where a distinction changes a decision.
+- **Make uncertainty useful.** Show what remains unresolved, which outcomes depend on it and what observation could settle it.
+- **Protect attention.** A working agent can leave a one-sentence friction report. Later analysis can look for patterns across reports.
+- **Keep people accountable.** Operators set direction, delegate authority and decide which risks to accept. Record when a decision should be revisited.
+
+## Run the first experiment
+
+The [catalog experiment](experiments/catalog/) uses synthetic observations and a small Boolean model. It checks design assumptions, evaluates evidence within a declared scope and explores combinations of checks that could resolve an open question. Selecting the relevant evidence is still manual. Continuous scheduling and automatic discovery remain open design problems.
+
+With Python 3.9 or later, from the repository root, run
+
+```sh
+cd experiments/catalog
+python3 -B check.py
+python3 -B test_propagation.py
+python3 -B -m unittest -v
+```
+
+The example runs offline with the Python standard library. Compare the [worked results](experiments/catalog/results.md) with [what changes when investigations finish in different orders](experiments/catalog/02-propagation.md).
+
+## Why Simplex?
+
+A point, a line segment, a triangle and a tetrahedron are simplices in successive dimensions. The working name reflects the idea of starting with the simplest useful representation and adding dimensions as the work calls for them.
