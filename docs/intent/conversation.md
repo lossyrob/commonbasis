@@ -1,6 +1,6 @@
 # Evidence from the founding conversation
 
-These are selected excerpts of Rob’s messages in *Discuss Evidence Graph for Work*, December 2026. U01–U11 count his messages in chronological order. Each bullet is a separate verbatim excerpt, which may begin or end partway through a sentence. Headings and context notes are editorial. The [draft assessment](README.md) contains the interpretation. This selection omits most of the conversation.
+These are selected excerpts of Rob’s messages in *Discuss Evidence Graph for Work*, December 2026. U01–U12 count his messages in chronological order. Each bullet is a separate verbatim excerpt, which may begin or end partway through a sentence. Headings and context notes are editorial. The [draft assessment](README.md) contains the interpretation. This selection omits most of the conversation.
 
 The excerpts document what Rob said. Quoting a question records interest in the question. It leaves the answer open.
 
@@ -107,3 +107,23 @@ The README was an example of a wider problem affecting statements throughout a p
 - “They are not then up, sort of approved, to be promoted into design intent, in the same way that something more discussed was.”
 
 The immediately preceding proposal was to keep the Simplex README aligned as the project changes. The assistant also suggested a sequence of checks. Rob endorsed working toward the milestone and then questioned whether unexamined details should acquire the same standing.
+
+## U12
+
+**Response to the proposed framing**
+
+- “I agree with that framing. What are the next steps?”
+
+The assistant had just offered the following synthesis in the conversation. It is included here so the referent of “that framing” survives the handoff.
+
+> **Simplex is a system for continuously translating human intention into designed, executed and verified changes to the world.**
+>
+> It maintains an evolving understanding of reality through evidence, an evolving understanding of desired outcomes through expressed intent, and a representation of the work required to bring the two into alignment.
+>
+> People and agents contribute to that understanding through their ordinary work. The system helps them discover gaps, investigate uncertainty, evaluate alternative designs, coordinate execution and maintain what has already been delivered.
+>
+> It grows incrementally in both knowledge and expressive power, remaining useful while incomplete.
+>
+> Human operators retain responsibility for purpose, judgment and risk. Simplex exists to make the exercise of that responsibility increasingly informed and effective.
+
+**Interpretation.** Rob endorsed the direction expressed in this synthesis. The wording originated with the assistant. This response leaves the architecture, detailed proposals, exact README wording and authority to publish changes open.

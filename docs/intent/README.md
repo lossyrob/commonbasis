@@ -3,6 +3,8 @@
 **Draft interpretation · 13 December 2026**  
 This is an agent’s reading of Rob’s [first eleven messages](conversation.md). It records the reasoning behind a possible design. Only the scope of assent visible in the conversation is attributed to Rob. No priorities, permissions or implementation decisions arise from this document itself.
 
+**Subsequent evidence.** Rob [endorsed the framing of the purpose](conversation.md#u12). The assessment below records the preceding discussion. The [first README trial](first-trial.md) is a proposed way to apply that direction.
+
 ## What Simplex is trying to do
 
 Help people and agents work out what should change, decide how to change it and establish whether it worked. As intent, implementation and evidence evolve, reconsider the work that remains, including maintenance of previously delivered capabilities.
