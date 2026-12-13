@@ -43,4 +43,4 @@ This trial uses a finite model, a manually selected intake batch and authored re
 
 See the [session comparison](../../docs/design/session-trial.md) for a change withheld from the first designers and the gaps that remained.
 
-The [cross-revision check](targets.md) tests what happens when identical README text appears in different Git trees. It motivates the [iteration 1 proposal](../../docs/iterations/01-pending-work.md).
+The [cross-revision check](targets.md) tests what happens when identical README text appears in different Git trees. The [pending work probe](pending.md) combines two changes in temporary copies and follows an amendment and a withdrawal. See the [iteration 1 review](../../docs/iterations/01-pending-work.md#exploration-review) for the design choices.

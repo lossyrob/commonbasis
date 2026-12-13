@@ -52,3 +52,11 @@ Rob supplied [Work Geometry v3.6](https://gist.github.com/lossyrob/55206059b259f
 - **§§2, 5–6.** Can someone new recover the intended outcome and what is owed? Try to defeat the claim at the boundary where pending work meets integrated work.
 - **§§7, 10–11.** Give Rob the choices that lead to different futures. Keep mechanical observations, reviewer interpretations and decisions distinguishable.
 - **§13.** Compare against a competent ordinary review. Count rework and the attention spent maintaining the process. Drop a practice if the simpler approach works as well for less effort.
+
+## Direction for iteration 1
+
+The coordinator proposed starting with pending changes and projected states, using the README to learn how different futures could inform design choices. Rob agreed to start.
+
+> I agree with that direction. Let's execute.
+
+This selects [the exploration](../iterations/01-pending-work.md#exploration-review). The representation, evaluation of the practice and authority to publish remain separate questions.

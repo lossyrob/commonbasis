@@ -1,6 +1,6 @@
-# Iteration 1 proposal · What can the next agent rely on?
+# Iteration 1 · What can the next agent rely on?
 
-13 December 2026 · **At design review.** [Rob's direction](../intent/design-review.md) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
+13 December 2026 · **Exploration complete. [Review the design choices](#exploration-review).** [Rob's direction](../intent/design-review.md#direction-for-iteration-1) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
 
 **Outcome.** A contributor arriving without this conversation can update the Simplex README without duplicating pending work, promising a capability too early or losing track of a change they could still influence.
 
@@ -41,6 +41,34 @@ Compare unsupported recommendations, missed opportunities to reuse or amend work
 
 **Carry forward only the useful part.** If the practice changes an action for the better at acceptable cost, keep it provisional for that kind of decision. If ordinary review does as well with less effort, drop the extra step. If it catches a defect and blocks valid work, narrow it. Record the result here with the source, the alternative, what remains uncertain and what would reopen the judgment. Link the next iteration back to that result.
 
-## Handoff
+## Exploration review
 
-The known failure is reproduced. The new comparison has **not run**. The next choice for Rob is whether to explore this question first or prioritize a different part of the design. The coordinator owns the next synthesis. No implementation or publication has been approved by this note.
+**What changed.** [Seven temporary projections](../../experiments/alignment/pending.md) exposed a dependency on the target workload. The same saved draft could describe a working demonstration, an example that no longer reproduced or a directory that did not exist. A change to a description in the same file mattered to none of those outcomes.
+
+**Shortest useful handoff for the actual branch**
+
+> Keep the original behavior description on main at `de3c164`. Reuse the draft at `a505977` if the trial is included. Before recommending its capability claim, run the example on the combined target and check the review findings even if there is no diff. Reconsider the purpose paragraph separately in light of [Rob's process-learning direction](../intent/design-review.md#learning-how-to-reason).
+
+**Where prose runs out.** Someone reading the handoff can act. A later agent working only on the catalog might never retrieve it. What could we add that lets the dependency be found from the other side?
+
+| Representation to compare | What it helps with | What it costs or misses |
+|---|---|---|
+| Prose and source links | Immediate use, intent and caveats | The catalog reviewer has to rediscover which consumer cares. |
+| Link the statement to a branch or PR | Find the draft and follow its revisions | The branch can stay fixed while the target moves. Closing the PR says little about the obligation. |
+| Link the statement to a condition, with a pending change as one way to meet it | Ask whether the target and proposed work still satisfy the condition together. Another proposal could replace the first. | Someone must identify and maintain the relevant condition. A missing link can still escape detection. |
+
+**Recommendation for design.** Compare prose with one explicit dependency where pending work changes a decision. Keep the contributor's one-sentence report. Let the reviewer supply the connection. Here is the proposed dependency in plain language.
+
+> The README's [selection summary](../../experiments/alignment/claims.json) depends on the example a reader can run. Check the target's [preview scope](../../experiments/catalog/catalog.json) against the [trial's audit inputs](../../experiments/alignment/arrivals.ndjson). On the combined revision the current audit should expose the inventory conflict while delivery to A and B stays established. The [pending trial](https://github.com/lossyrob/simplex/tree/a505977f8656c3770e2b1e6534703eb4d2e7d4db/experiments/alignment) is one candidate.
+
+## How the projection changes the design
+
+In the hypothetical workload change, the cheapest intervention depends on what the author intends *before* integration.
+
+- **A display rename.** Ask the author to preserve the stable workload identifier. Avoid replacing the evidence.
+- **A different workload.** Keep the identities distinct. Ask for appropriate new evidence or narrow the draft. Preserve historical citations at the revision they describe. Inventing samples is appropriate only for this synthetic exercise.
+- **Trial withdrawn.** Stop relying on that delivery path. If a separately agreed outcome still needs it, reopen the work. The [README alignment milestone](../intent/conversation.md#u11) survives withdrawal of one approach. No source commits us to retaining this particular example.
+
+The new information changes *which request to make of an author while the work is still negotiable*. The code change alone does not tell us which future they meant.
+
+**Decision for Rob.** Should the next design explore the smallest explicit condition that a reviewer can attach to a consequential dependency, or should we first test how far prose and retrieval alone can get us? Keep branch identity as provenance in either case. The fresh comparison has not run. The coordinator will bring the proposed test back for review before implementation.
