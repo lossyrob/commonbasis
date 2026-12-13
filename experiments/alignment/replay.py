@@ -66,6 +66,8 @@ def assess(text, claims, edits, signals, results):
             edit["requires"] == "inventory-conflict" and inventory_conflict(results)
         ):
             state, reason = "review", "Review the baseline claim without the proposed behavioral update."
+        elif not new:
+            state, reason = "retain", edit["reason"]
         elif present:
             state, reason = "present", "Proposed wording already present."
         else:
@@ -81,11 +83,13 @@ def run(text, arrivals):
     signals, pending = route(read_rows(HERE / "contributions.ndjson"), routing)
     results = review(load(), arrivals)
     if any(r["before"] != r["if_included"] or r["questions_before"] != r["questions_after"]
+           or r["sufficient_before"] != r["sufficient_after"]
            for r in results.values()):
         signals.setdefault("catalog.selection", set())
     rows, proposed = assess(text, claims, read_json("edits.json"), signals, results)
-    diff = "".join(difflib.unified_diff(text.splitlines(True), proposed.splitlines(True),
-                                        fromfile="a/README.md", tofile="b/README.md"))
+    lines = difflib.unified_diff(text.splitlines(True), proposed.splitlines(True),
+                                 fromfile="a/README.md", tofile="b/README.md", n=2)
+    diff = "".join("\n" if line == " \n" else line for line in lines)
     return dict(passages=rows, untriaged=pending, comparisons=results), diff
 
 

@@ -42,6 +42,18 @@
       ]
     },
     {
+      "id": "combinations",
+      "anchor": "explores combinations of checks that could resolve an open question.",
+      "kind": "behavior",
+      "question": "Does the replay combine supplied checks, and who supplies them?",
+      "sources": [
+        "experiments/catalog/test_propagation.py",
+        "experiments/catalog/friction.ndjson#L1",
+        "docs/design/intake-trial.md"
+      ],
+      "watches": ["catalog.candidates"]
+    },
+    {
       "id": "run",
       "anchor": "With Python 3.9 or later, from the repository root, run\n\n```sh\ncd experiments/catalog\npython3 -B check.py\npython3 -B test_propagation.py\npython3 -B -m unittest -v",
       "kind": "instructions",

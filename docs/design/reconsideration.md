@@ -26,6 +26,8 @@ Investigate discrepancies first. [Interrupt the operator](agent-protocol.md) onc
 
 ## Test the missing question
 
+This finding describes the [first replay](https://github.com/lossyrob/simplex/tree/4b92870221b6359ea72b5d289cebf742cc22f39a/experiments/alignment). See the [follow-up](session-trial.md#what-the-next-revision-learned) for the later check.
+
 In memory, clear only `fleet.ask` and replay the audit through [impact.py](../../experiments/alignment/impact.py). I saw the candidate, two open answers and two empty question maps. The report missed the lost alternative. Its comparisons depend on predefined questions and shared vocabulary.
 
 Give a fresh reviewer that variant without naming the affected check. Pass if they recover `rest_ok` as the sole remaining route, flag the separate inventory conflict and preserve the pair. Replay twice and try `s0` alone. Expect a visible exclusion, zero extra README reviews and zero operator interruptions.

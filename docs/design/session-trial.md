@@ -43,3 +43,7 @@ The dedicated Simplex sessions worked in parallel from the files. Each found a g
 - [Agent protocol](intake-trial.md) retrieved an overlooked friction report about who supplies candidate investigations. The combinations sentence warranted review even though it was outside the original five passages. The existing wording held up.
 
 Neither finding requires a product decision. The remaining limitation is finding relevant information outside the supplied vocabulary or watched passages without sending the contributor on a search.
+
+## What the next revision learned
+
+The [initial replay](https://github.com/lossyrob/simplex/tree/4b92870/experiments/alignment) preserves both gaps. The next revision brought the missed report into intake as `c05` and added a review of the combinations sentence. Its disposition is to retain the text. For open questions the impact check now tests each goal proposition in both directions. Clearing the inventory prompt still reveals the lost alternative. [Regression tests](../../experiments/alignment/test_alignment.py) cover both cases.

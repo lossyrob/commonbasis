@@ -1,6 +1,6 @@
 # Intake trial · Who supplies the next question?
 
-Proposed handoff at `2826e2b`. The [four sample notes](../../experiments/alignment/contributions.ndjson) include the second catalog friction report but omit the first. I reviewed it manually.
+Proposed handoff at `2826e2b`. The [four original sample notes](https://github.com/lossyrob/simplex/blob/2826e2b5382d7f21d4df3e37a4e7b6a78c9a356f/experiments/alignment/contributions.ndjson) include the second catalog friction report but omit the first. I reviewed it manually. See the [follow-up](session-trial.md#what-the-next-revision-learned) for the later addition.
 
 ## As received
 
@@ -8,7 +8,7 @@ Proposed handoff at `2826e2b`. The [four sample notes](../../experiments/alignme
 
 Source at `2826e2b` · [friction.ndjson, line 1](../../experiments/catalog/friction.ndjson#L1) · recorded location `check.py / fleet`.
 
-**Intake.** Keep the sentence and source together under one [receipt](agent-protocol.md#leave-a-note). Attach later findings separately. The existing sentence and location sufficed. No extra contributor work. As reviewer I followed the second report back to the file, copied the first report’s locator and revision, and searched beyond the [five tracked questions](knowledge-model.md#one-question-per-passage) for the relevant wording.
+**Intake.** Keep the sentence and source together under one [receipt](agent-protocol.md#leave-a-note). Attach later findings separately. The existing sentence and location sufficed. No extra contributor work. As reviewer I followed the second report back to the file, copied the first report’s locator and revision, and searched beyond the [original five questions](https://github.com/lossyrob/simplex/blob/2826e2b5382d7f21d4df3e37a4e7b6a78c9a356f/experiments/alignment/claims.json) for the relevant wording.
 
 ## Reviewer’s finding
 

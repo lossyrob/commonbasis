@@ -2,3 +2,4 @@
 {"id":"c02","note":"I recorded contrary inventory evidence and the fleet answer stayed green until I added that record to the question myself.","source":"experiments/catalog/friction.ndjson#L2","revision":"09b36ce"}
 {"id":"c03","note":"In the synthetic second enrollment run, recording the observation left the fleet result entailed, including both inventories gave conflict, and delivery to A and B stayed entailed.","source":"experiments/catalog/03-bootstrap.md#L9-L58","revision":"09b36ce"}
 {"id":"c04","note":"The installer question stayed open because the synthetic rejection came from the API workload.","source":"experiments/catalog/results.md#L43-L55","revision":"09b36ce"}
+{"id":"c05","note":"I had to know which questions to put in ask before the checker could tell me what was worth investigating.","source":"experiments/catalog/friction.ndjson#L1","revision":"2826e2b"}

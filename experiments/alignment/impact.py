@@ -24,6 +24,26 @@ def _connected(seed, symbols):
             seed.update(symbols[key])
 
 
+def sufficient_facts(model, case, result):
+    """Which single goal literals would settle this open question positively?
+
+    Test both polarities, even when the author supplied no research questions.
+    The temporary hypothesis is never saved or treated as an observation.
+    """
+    if result["status"] != "open":
+        return []
+    goal = formula(model["goals"][case["goal"]], model["atoms"])
+    answers = []
+    probe = object()  # Cannot collide with a record ID from JSON.
+    for symbol in sorted(names(goal)):
+        for expr in (symbol, "not " + symbol):
+            item = {"kind": "definition", "source": "temporary hypothesis", "expr": expr}
+            trial = dict(model, records={**model["records"], probe: item})
+            if check(trial, dict(case, use=case["use"] + [probe], ask=[]))["status"] == "entailed":
+                answers.append(expr)
+    return answers
+
+
 def review(model, arrivals):
     """Return conditional results. No observation gains standing from this call."""
     records = model["records"].copy()
@@ -45,6 +65,7 @@ def review(model, arrivals):
         records[key] = record
 
     comparisons = {}
+    extended = dict(model, records=records)
     for case in model["checks"]:
         if case["mode"] != "evidence":
             continue
@@ -57,7 +78,9 @@ def review(model, arrivals):
         linked = _connected(reachable, {**existing, **scoped})
         candidates = sorted(linked & scoped.keys())
         trial = dict(case, use=case["use"] + candidates)
-        after = check(dict(model, records=records), trial) if candidates else before
+        after = check(extended, trial) if candidates else before
+        options = sufficient_facts(model, case, before)
+        revised = sufficient_facts(extended, trial, after) if candidates else options
         # Keep the trigger legible. A batch can conflict even when no single
         # new observation contradicts a premise on its own.
         clashes = {}
@@ -65,12 +88,13 @@ def review(model, arrivals):
             for key in candidates:
                 for premise in before["used"]:
                     pair = dict(case, use=[premise, key], ask=[])
-                    if check(dict(model, records=records), pair)["status"] == "conflict":
+                    if check(extended, pair)["status"] == "conflict":
                         clashes.setdefault(premise, []).append(key)
         comparisons[case["id"]] = {
             "before": before["status"], "if_included": after["status"],
             "premises": before["used"], "candidates": candidates,
             "direct_conflicts": clashes,
+            "sufficient_before": options, "sufficient_after": revised,
             "scope_mismatch": sorted(k for k, t in terms.items()
                                      if k not in scoped and t & reachable),
             "questions_before": before["questions"], "questions_after": after["questions"],

@@ -4,7 +4,7 @@ This is a proposal for the [first trial](../intent/first-trial.md). Rob endorsed
 
 ## One question per passage
 
-The [five claims](../../experiments/alignment/claims.json) describe the root README at `09b36ce`. Each `id` stays with a question across edits. The `anchor` locates its passage by exact text. If it matches zero or multiple times, resolve the location before proposing an edit. The `sources` are paths from the repository root at that revision, with optional heading fragments. They let a reviewer check the reasoning, including the scope of any endorsement.
+The [claims](../../experiments/alignment/claims.json) describe the root README at `09b36ce`. Each `id` stays with a question across edits. The `anchor` locates its passage by exact text. If it matches zero or multiple times, resolve the location before proposing an edit. The `sources` are repository paths with optional heading or line references. The [session trial](session-trial.md) led to a sixth passage and a broader anchor for the instructions.
 
 The `kind` determines what would answer the `question`. The hand-written `watches` list identifies changes worth reviewing.
 
@@ -13,6 +13,7 @@ The `kind` determines what would answer the `question`. The hand-written `watche
 | `intent.purpose` | `opening` | U12 supports describing design choices, replanning and maintenance as aims. Keep the opening question. A claim of delivered functionality would need separate evidence. |
 | `catalog.selection` | `selection-example`, `selection-summary` | Replay the [second path](../../experiments/catalog/03-bootstrap.md#reproduce-the-finding) without adding its ID to the check. Distinguish a warning alongside a passing check from a changed verdict. One detected case leaves general discovery open. |
 | `catalog.instructions` | `run` | Execute the entire block from the repository root. Record the interpreter and results. At the baseline, Python 3.9.6 ran the checker and propagation example and passed 13 tests. |
+| `catalog.candidates` | `combinations` | Check whether the author supplies the list. The replay explores subsets of a supplied list. |
 
 The historical control `original-pair` has no watches in this trial. At the baseline, recording the extra observation left `closed` entailed. Including both inventory claims produced a conflict. Dropping the completeness premise left fleet coverage open. The separate `pair` check remained entailed. Retain that result with its revision even if a later checker behaves differently.
 

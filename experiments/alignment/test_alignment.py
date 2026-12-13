@@ -27,6 +27,16 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual((fleet["before"], fleet["if_included"]), ("open", "open"))
         self.assertNotEqual(fleet["questions_before"], fleet["questions_after"])
 
+    def test_remaining_conditions_survive_omitting_the_prompt(self):
+        fleet = next(c for c in self.model["checks"] if c["id"] == "fleet")
+        del fleet["ask"]
+        result = review(self.model, [self.event])["fleet"]
+        self.assertEqual(result["questions_before"], result["questions_after"])
+        self.assertEqual(result["sufficient_before"], ["not extra", "rest_ok"])
+        self.assertEqual(result["sufficient_after"], ["rest_ok"])
+        control = review(self.model, [self.old])["fleet"]
+        self.assertEqual(control["sufficient_before"], control["sufficient_after"])
+
     def test_unrelated_conflict_does_not_poison_delivery(self):
         arrivals = [dict(self.event, id="yes", expr="token"), dict(self.event, id="no", expr="not token")]
         self.assertEqual(review(self.model, arrivals)["closed"]["if_included"], "entailed")
@@ -67,6 +77,14 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(pending, ["new"])
         with self.assertRaises(ValueError):
             route(self.notes + [dict(self.notes[0], note="changed")], self.routing)
+
+    def test_candidate_friction_does_not_rewrite_evidence_selection(self):
+        rows, patch = assess(self.text, self.claims, self.edits,
+                             {"catalog.candidates": {"c05"}}, review(load(), []))
+        self.assertEqual([r["claim"] for r in rows if r["state"] != "unchanged"],
+                         ["combinations"])
+        self.assertIn("retain", [r["state"] for r in rows])
+        self.assertEqual(patch, self.text)
 
     def test_baseline_vs_new_and_replay(self):
         baseline, first = run(self.text, [])
