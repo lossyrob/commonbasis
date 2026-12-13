@@ -1,6 +1,6 @@
 # Iteration 1 · What can the next agent rely on?
 
-13 December 2026 · **[Experiment complete, awaiting review](#result)** · [Rob's direction](../intent/design-review.md#direction-for-iteration-1) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
+13 December 2026 · **[Experiment complete](#result)** · [Next iteration](02-relevance.md) · [Rob's direction](../intent/design-review.md#direction-for-iteration-1) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
 
 **Outcome.** A contributor arriving without this conversation can update the Simplex README without duplicating pending work, promising a capability too early or losing track of a change they could still influence.
 

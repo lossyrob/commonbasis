@@ -1,6 +1,6 @@
 # Returning and preserving a review
 
-**For reviewers.** A sentence and a source are enough. Give feedback in the conversation or as Markdown. Include the revision and what you inspected once per review. If earlier work informed a judgment, explain what changed your reading. Keep restricted material in its original environment.
+**For reviewers.** A sentence and a source are enough. Give feedback in the conversation or as Markdown. Include the revision and what you inspected once per review. If earlier work informed a judgment, explain what changed your reading. Keep restricted material in its original environment. For contributions across environments, check [Rob's authorization](../docs/iterations/02-relevance.md#what-rob-authorized) before sharing even a summary or reference.
 
 For a longer review, use this shape if it helps.
 
