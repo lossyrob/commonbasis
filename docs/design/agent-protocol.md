@@ -12,6 +12,8 @@ The person or tool collecting notes supplies the rest. In the [sample inbox](../
 
 ## Pick up the work
 
+For a [direct correction](../../experiments/alignment/README.md#try-a-correction), preserve the previous assessment and flag dependent recommendations for review. Check which parts still have independent support before relying on them. The challenge alone supplies no contrary observation.
+
 1. **Read around the note.** Recover the speaker, referent, conditions and qualifications. In [U12](../intent/conversation.md#u12) the assistant supplied the wording and Rob endorsed the direction. [U11](../intent/conversation.md#u11) limits how far to carry assent. A repeated summary adds no endorsement.
 2. **Find what could change.** Search the baseline for decisions and passages that depend on the finding, including assumptions outside existing checks. Compare populations, versions and timing. Reproduce reported behavior where possible. Keep conflicting observations available and explain exclusions. Group reports of the same issue into one investigation with both sources.
 3. **Leave a recoverable result.** For each affected question, save the receipts, target and revision, previous and current answers, what still holds, and the smallest proposed diff or reason for no edit. Name the next check or condition for reopening. Preserve earlier results when evidence changes. Reuse the result on replay unless a relevant input changed. A receipt reused with different content needs reconciliation.

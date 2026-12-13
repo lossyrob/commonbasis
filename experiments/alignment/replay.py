@@ -2,6 +2,8 @@
 import argparse
 import difflib
 import json
+from pathlib import Path
+import sys
 
 from impact import HERE, load, print_report, read_rows, review
 
@@ -45,7 +47,7 @@ def inventory_conflict(results):
             and pair["before"] == pair["if_included"] == "entailed")
 
 
-def assess(text, claims, edits, signals, results):
+def assess(text, claims, edits, signals, results, corrections=None):
     """One result per question, including unchanged controls and stale locators."""
     proposed = text
     rows = []
@@ -72,21 +74,41 @@ def assess(text, claims, edits, signals, results):
             state, reason = "present", "Proposed wording already present."
         else:
             state, reason = "propose", edit["reason"]
+        row = dict(claim=key, state=state, receipts=receipts, reason=reason)
+        # A broken route must not hide a challenge to a previously reviewed edit.
+        support = set(receipts)
+        if edit:
+            support.update(edit["receipts"])
+        hits = {k: target for k, target in (corrections or {}).items() if target in support}
+        if hits:
+            row = dict(row, state="review", challenges=hits, without_correction=row,
+                       reason="Reassess the challenged evidence before using this recommendation.")
+        elif state == "propose":
             proposed = proposed.replace(anchor, new, 1)
-        rows.append(dict(claim=key, state=state, receipts=receipts, reason=reason))
+        rows.append(row)
     return rows, proposed
 
 
-def run(text, arrivals):
+def run(text, arrivals, extra_notes=()):
     claims = read_json("claims.json")["claims"]
     routing = read_json("routing.json")
-    signals, pending = route(read_rows(HERE / "contributions.ndjson"), routing)
+    notes = read_rows(HERE / "contributions.ndjson") + list(extra_notes)
+    for note in notes:
+        key = note.get("id") if isinstance(note, dict) else None
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError("Each note needs a nonempty receipt ID")
+        if "corrects" in note:
+            target = note["corrects"]
+            if not isinstance(target, str) or not target.strip() or target == key:
+                raise ValueError("A correction must name another receipt")
+    signals, pending = route(notes, routing)
+    corrections = {n["id"]: n["corrects"] for n in notes if "corrects" in n}
     results = review(load(), arrivals)
     if any(r["before"] != r["if_included"] or r["questions_before"] != r["questions_after"]
            or r["sufficient_before"] != r["sufficient_after"]
            for r in results.values()):
         signals.setdefault("catalog.selection", set())
-    rows, proposed = assess(text, claims, read_json("edits.json"), signals, results)
+    rows, proposed = assess(text, claims, read_json("edits.json"), signals, results, corrections)
     lines = difflib.unified_diff(text.splitlines(True), proposed.splitlines(True),
                                  fromfile="a/README.md", tofile="b/README.md", n=2)
     diff = "".join("\n" if line == " \n" else line for line in lines)
@@ -97,11 +119,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--diff", action="store_true", help="print only the candidate patch")
     parser.add_argument("--baseline", action="store_true", help="omit the new observations")
+    parser.add_argument("--notes", type=Path, help="also read these NDJSON receipts")
     args = parser.parse_args()
     original = (ROOT / "README.md").read_text(encoding="utf-8")
     arrivals = [] if args.baseline else read_rows(HERE / "arrivals.ndjson")
-    result, patch = run(original, arrivals)
+    result, patch = run(original, arrivals, read_rows(args.notes) if args.notes else ())
     if args.diff:
+        for row in result["passages"]:
+            if row.get("challenges"):
+                print("Review", row["claim"], "due to", sorted(row["challenges"]), file=sys.stderr)
         print_report(patch, end="")
     else:
         print_report(json.dumps(result, ensure_ascii=False, indent=2))

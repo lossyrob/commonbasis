@@ -115,6 +115,60 @@ class HandoffTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             route(self.notes + [dict(self.notes[0], note="changed")], self.routing)
 
+    def test_correction_reopens_only_its_dependents(self):
+        base, _ = run(self.text, self.events)
+        note = dict(id="c06", note="Recheck the inventory.", source="trial")
+        ordinary, original = run(self.text, self.events, [note])
+        self.assertEqual(ordinary["passages"], base["passages"])
+        correction = dict(note, corrects="c02")
+        trial, patch = run(self.text, self.events, [correction])
+        self.assertEqual(trial["untriaged"], ["c06"])
+        self.assertEqual(trial["comparisons"], base["comparisons"])
+        self.assertEqual((trial, patch), run(self.text, self.events, [correction] * 2))
+        self.assertIn(self.edits["opening"]["replacement"], patch)
+        for old, row in zip(base["passages"], trial["passages"]):
+            if old["claim"] in ("selection-example", "selection-summary"):
+                self.assertIn(self.edits[old["claim"]]["replacement"], original)
+                self.assertNotIn(self.edits[old["claim"]]["replacement"], patch)
+                self.assertEqual(row["state"], "review")
+                self.assertEqual(row["without_correction"], old)
+                self.assertEqual(row["challenges"], {"c06": "c02"})
+            else:
+                self.assertEqual(row, old)
+
+    def test_existing_wording_is_flagged_without_rolling_it_back(self):
+        signals, _ = route(self.notes, self.routing)
+        _, text = assess(self.text, self.claims, self.edits, signals,
+                         review(load(), self.events))
+        report, patch = run(text, self.events, [dict(id="c06", corrects="c03")])
+        self.assertFalse(patch)
+        held = [p for p in report["passages"] if p.get("challenges")]
+        self.assertEqual(len(held), 2)
+        self.assertTrue(all(p["without_correction"]["state"] == "present" for p in held))
+
+    def test_unchanged_wording_can_need_review_too(self):
+        report, _ = run(self.text, self.events, [dict(id="c06", corrects="c05")])
+        held = [p for p in report["passages"] if p.get("challenges")]
+        self.assertEqual([p["claim"] for p in held], ["combinations"])
+        self.assertEqual(held[0]["without_correction"]["state"], "retain")
+
+    def test_broken_route_does_not_hide_a_challenged_edit(self):
+        signals, _ = route(self.notes, self.routing)
+        signals.pop("catalog.selection")
+        rows, proposed = assess(self.text, self.claims, self.edits, signals,
+                                review(load(), self.events), {"c06": "c02"})
+        self.assertEqual([p["claim"] for p in rows if p.get("challenges")],
+                         ["selection-example", "selection-summary"])
+        self.assertNotIn(self.edits["selection-example"]["replacement"], proposed)
+
+    def test_unknown_target_remains_pending_and_invalid_corrections_fail(self):
+        trial, _ = run(self.text, self.events, [dict(id="new", corrects="unknown")])
+        self.assertEqual(trial["untriaged"], ["new"])
+        self.assertFalse(any(p.get("challenges") for p in trial["passages"]))
+        for note in [{}, dict(id="new", corrects="new"), dict(id="new", corrects=[])]:
+            with self.assertRaises(ValueError):
+                run(self.text, self.events, [note])
+
     def test_candidate_friction_does_not_rewrite_evidence_selection(self):
         rows, patch = assess(self.text, self.claims, self.edits,
                              {"catalog.candidates": {"c05"}}, review(load(), []))

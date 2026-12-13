@@ -6,6 +6,7 @@ The root [README](README.md) is the document the first experiment tries to keep 
 
 | Question | Where to look |
 |---|---|
+| What is the personal loop doing next? | [Checkpoint and decisions](docs/iterations/03-local-loop.md), [next turn](NEXT.md), [run the local checks](AGENTS.md#check-the-work) |
 | What did Rob ask for and endorse? | [Founding excerpts](docs/intent/conversation.md), [initial assessment](docs/intent/README.md), [later design reviews](docs/intent/design-review.md) |
 | What could be simpler? | [Knowledge model](docs/design/knowledge-model.md), [conditions](docs/design/conditions.md), [agent handoff](docs/design/agent-protocol.md) |
 | What can we actually infer? | [Catalog inputs](experiments/catalog/catalog.json), [checker](experiments/catalog/check.py), [worked results](experiments/catalog/results.md), [remaining work](experiments/catalog/02-propagation.md) |
@@ -18,7 +19,7 @@ The root [README](README.md) is the document the first experiment tries to keep 
 
 ## Check a result
 
-[AGENTS.md](AGENTS.md#check-the-work) lists the tests. Run `python3 -B experiments/alignment/replay.py` to see decisions the diff alone may omit. With the original Git history, these probes reconstruct temporary copies from pinned revisions.
+[AGENTS.md](AGENTS.md#check-the-work) lists the tests and Windows launchers. Run `python3 -B experiments/alignment/replay.py` to see decisions the diff alone may omit. With the original Git history, these probes reconstruct temporary copies from pinned revisions.
 
 ```sh
 python3 -B experiments/alignment/probe_pending.py

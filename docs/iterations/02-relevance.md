@@ -62,7 +62,7 @@ I checked the Python entry points and subprocess calls on the development branch
 
 Repeating the three intake steps under cp1252 now yields readable JSON at every step. After manual routing, the report shows `run` needs review even though the patch is unchanged. Discovering the connection still depends on the reviewer.
 
-The evidence covers redirected output on macOS. Native Windows confirmation remains open. Terminal behavior, other checkouts and external callers were outside this check. Revisit if another consumer launches a pinned copy or supplies a different stream. This manual search changed the repair. It gives no estimate of how often a fresh reviewer will discover similar paths or at what cost.
+This investigation covered redirected output on macOS. [Subsequent Windows verification](03-local-loop.md#incoming-evidence) confirms the writers and reopens the comparison instructions. Revisit if another consumer launches a pinned copy or supplies a different stream. This manual search changed the repair. It gives no estimate of how often a fresh reviewer will discover similar paths or at what cost.
 
 ## What the work-side reply changes
 
@@ -74,4 +74,4 @@ Rob agreed to [explore shared mechanisms](../design/mechanisms.md). The explorat
 
 ## Discovery and reuse
 
-Rob authorized the [reply on measurements](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20372500) and the [personal experiments](../../experiments/alignment/mechanisms/). An empty queue missed broken routes. Checking each intended destination caught the four constructed losses, yet an explicit correction left two recommendations unchanged. The next decision is how those recommendations should appear while the correction awaits review.
+Rob authorized the [reply on measurements](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20372500) and the [personal experiments](../../experiments/alignment/mechanisms/). An empty queue missed broken routes. Checking each intended destination caught the four constructed losses, yet an explicit correction left two recommendations unchanged. [The first local turn](03-local-loop.md) records Rob's decision and the new behavior.
