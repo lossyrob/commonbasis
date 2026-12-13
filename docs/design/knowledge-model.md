@@ -22,3 +22,5 @@ The historical control `original-pair` has no watches in this trial. At the base
 A changed signal creates one review question per matching passage. Compare the new evidence with the old answer. Record the revision, finding and smallest justified edit or reason to keep the text. If evidence falls short, name the missing observation and which conclusion depends on it. Replaying unchanged evidence should leave no extra work. Refer consequential scope or risk choices to the [operator](../intent/conversation.md#u08).
 
 **Handoff.** The two selection sentences share a trigger but may need different answers. Finding both required reading the README by hand. A replay can test those links. Whether an unseen change exposes a missing link remains an open question.
+
+The [condition design](conditions.md) follows one of those sentences through a changing target and separates the live demonstration from a historical citation. It leaves the six-passage fixture unchanged.

@@ -1,6 +1,6 @@
 # Iteration 1 · What can the next agent rely on?
 
-13 December 2026 · **Exploration complete. [Review the design choices](#exploration-review).** [Rob's direction](../intent/design-review.md#direction-for-iteration-1) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
+13 December 2026 · **[Design checkpoint](#design-checkpoint)** · [Rob's direction](../intent/design-review.md#direction-for-iteration-1) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
 
 **Outcome.** A contributor arriving without this conversation can update the Simplex README without duplicating pending work, promising a capability too early or losing track of a change they could still influence.
 
@@ -71,4 +71,12 @@ In the hypothetical workload change, the cheapest intervention depends on what t
 
 The new information changes *which request to make of an author while the work is still negotiable*. The code change alone does not tell us which future they meant.
 
-**Decision for Rob.** Should the next design explore the smallest explicit condition that a reviewer can attach to a consequential dependency, or should we first test how far prose and retrieval alone can get us? Keep branch identity as provenance in either case. The fresh comparison has not run. The coordinator will bring the proposed test back for review before implementation.
+**Review outcome.** Rob [supported exploring conditions at different resolutions](../intent/design-review.md#resolution-of-conditions). Work must remain possible with much of the project unmodeled.
+
+## Design checkpoint
+
+**Recommendation.** Start with a [sentence someone can refer back to](../design/conditions.md#inventory-example). Add a connection where the dependency could be missed. Split conditions when their consequences differ. Keep the results of one demonstration together even when different checks produced them.
+
+**Evidence.** The [temporary projections](../../experiments/alignment/pending.md) separated a live example from an older citation. They require different repairs. In the [three-run exercise](../../experiments/alignment/condition-review.md), combining successes from separate runs could have supported a sentence that neither run demonstrated.
+
+**Choice before implementation.** Test whether a reviewer working from the other end of a dependency can recover the affected promise with a small index. Compare it to prose with the same information and charge the cost of keeping the index current. This [proposed comparison](../../experiments/alignment/condition-review.md#proposed-comparison-for-review) refines the earlier plan by holding information constant. The design review remains open before the fresh trial.

@@ -60,3 +60,13 @@ The coordinator proposed starting with pending changes and projected states, usi
 > I agree with that direction. Let's execute.
 
 This selects [the exploration](../iterations/01-pending-work.md#exploration-review). The representation, evaluation of the practice and authority to publish remain separate questions.
+
+## Resolution of conditions
+
+The coordinator recommended exploring durable conditions of satisfaction, starting in prose and adding detail where needed. Rob supported that direction and raised a question about cost and resolution.
+
+> What's the resolution of those conditions? Is that something that can also be on a spectrum and increase in resolution for some set of the system or of the graph?
+
+> But not everything needs to be encoded in order for the system to work, so I agree: an exploration there is a good next step.
+
+The [design proposal](../design/conditions.md) explores local refinement under partial coverage. The particular refinements, comparison and use of a Markdown index are agent proposals.
