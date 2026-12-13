@@ -1,0 +1,58 @@
+{
+  "fixture": "Hypothetical preview, one instant, one catalog image shared by A and B. All runs and identifiers are synthetic.",
+  "atoms": {
+    "admit_A": "The installer is admitted on A at this instant.",
+    "admit_B": "The same installer is admitted on B at this instant.",
+    "shared": "The installer presents the same principal to A and B.",
+    "global_limit": "The registration scheme limits each principal to one active server across this fleet.",
+    "token": "This workload can acquire the required token on this path.",
+    "serve_A": "A serves the bundled catalog at activation.",
+    "serve_B": "B serves the bundled catalog at activation.",
+    "approved": "The shared catalog digest is the one approved for this preview.",
+    "extra": "Some enabled preview server is outside the A and B inventory.",
+    "rest_ok": "Every enabled server outside that inventory serves an approved catalog."
+  },
+  "goals": {
+    "pair_admission": "admit_A and admit_B",
+    "live_credential": "token",
+    "pair_delivery": "serve_A and serve_B and approved",
+    "fleet_delivery": "serve_A and serve_B and approved and (not extra or rest_ok)"
+  },
+  "scopes": {
+    "preview": {"build":"r7", "environment":"preview", "workload":"bundle", "snapshot":"s1"},
+    "installer": {"build":"r7", "environment":"production", "workload":"installer", "snapshot":"s1"}
+  },
+  "records": {
+    "binding_rule": {"kind":"assumption", "expr":"not (global_limit and shared and admit_A and admit_B)", "source":"Modeled platform rule, assuming no alternate route to admission."},
+    "one_principal": {"kind":"promise", "expr":"shared", "source":"Proposed regional design."},
+    "single_binding": {"kind":"assumption", "expr":"global_limit", "source":"Hypothesis about the scope of uniqueness. Verify the actual key and its enforcement."},
+    "local_binding": {"kind":"assumption", "expr":"not global_limit", "source":"Alternative hypothesis, the rule is local to each server."},
+    "empty_remainder": {"kind":"definition", "expr":"extra or rest_ok", "source":"If there are no other servers, none of them can fail."},
+    "activate_A": {"kind":"promise", "expr":"serve_A", "source":"Bundle design, activation on A."},
+    "activate_B": {"kind":"promise", "expr":"serve_B", "source":"Bundle design, activation on B."},
+    "pin_digest": {"kind":"promise", "expr":"approved", "source":"Proposed design amendment, check the catalog digest before serving."},
+    "api_rejection": {"kind":"observation","expr":"not token","source":"Synthetic sibling run","scope":{"build":"r7","environment":"production","workload":"api","snapshot":"s1"}},
+    "run_A": {"kind":"observation","expr":"serve_A","source":"Synthetic activation run A","scope":{"build":"r7","environment":"preview","workload":"bundle","snapshot":"s1"}},
+    "older_B": {"kind":"observation","expr":"serve_B","source":"Synthetic earlier run B","scope":{"build":"r6","environment":"preview","workload":"bundle","snapshot":"s1"}},
+    "manifest": {"kind":"observation","expr":"approved","source":"Synthetic digest comparison","scope":{"build":"r7","environment":"preview","workload":"bundle","snapshot":"s1"}},
+    "run_B": {"kind":"observation","expr":"serve_B","source":"Hypothetical new run on B","scope":{"build":"r7","environment":"preview","workload":"bundle","snapshot":"s1"}},
+    "inventory": {"kind":"observation","expr":"not extra","source":"Hypothetical complete inventory at s1","scope":{"build":"r7","environment":"preview","workload":"bundle","snapshot":"s1"}}
+  },
+  "questions": {
+    "test_B": {"expr":"serve_B", "action":"Check activation on B using r7."},
+    "retest_A": {"expr":"serve_A", "action":"Repeat the same check on A."},
+    "inventory_check": {"expr":"not extra", "action":"Reconcile the enabled fleet against A and B at s1."},
+    "probe": {"expr":"token", "action":"Verify the installer’s own credential path in the target context."}
+  },
+  "checks": [
+    {"id":"registration", "title":"Can a shared principal reach both servers under a global limit?", "mode":"design", "goal":"pair_admission", "use":["binding_rule","one_principal","single_binding"]},
+    {"id":"local", "title":"What changes if registration uniqueness is local to each server?", "mode":"design", "goal":"pair_admission", "use":["binding_rule","one_principal","local_binding"]},
+    {"id":"weak", "title":"Do two activation promises guarantee approved delivery?", "mode":"design", "goal":"pair_delivery", "use":["activate_A","activate_B"]},
+    {"id":"strong", "title":"What if the design also guarantees the approved digest?", "mode":"design", "goal":"pair_delivery", "use":["activate_A","activate_B","pin_digest"]},
+    {"id":"credential", "title":"Does the sibling failure settle the installer question?", "mode":"evidence", "goal":"live_credential", "at":"installer", "use":["api_rejection"], "ask":["probe"]},
+    {"id":"today", "title":"What does the current bundle evidence establish?", "mode":"evidence", "goal":"pair_delivery", "at":"preview", "use":["run_A","manifest","older_B"], "ask":["retest_A","test_B"]},
+    {"id":"pair", "title":"If B passed on this build, could we close the pair?", "mode":"evidence", "goal":"pair_delivery", "at":"preview", "use":["run_A","manifest","run_B"]},
+    {"id":"fleet", "title":"Would that cover every enabled preview server?", "mode":"evidence", "goal":"fleet_delivery", "at":"preview", "use":["empty_remainder","run_A","manifest","run_B"], "ask":["inventory_check"]},
+    {"id":"closed", "title":"What if the inventory also establishes the population?", "mode":"evidence", "goal":"fleet_delivery", "at":"preview", "use":["empty_remainder","run_A","manifest","run_B","inventory"]}
+  ]
+}
