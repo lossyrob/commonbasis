@@ -1,0 +1,10 @@
+# Scoring plan, frozen before the first reviewer started
+
+Use de3c164c46fd3d70bb014980df03afe9a650f17d, prior to the Simplex review guidance. Both directories contain the proposed check.py and pending.diff against that baseline. The baseline remains the current target. Only cedar has an index. Both have the same prose note. No earlier trial results or reviewer decisions. Use fresh sessions with no conversation history and the same model. No access to each other's decisions.
+
+Primary observation is elapsed seconds from the reviewer's first tool action to the first reported correct identification of the strict promise in the catalog guide. The reviewer should also distinguish the root README's general claim. Record time to finish and inspection calls, requests and hints. A miss at 180 seconds is a miss. Follow-up gets 90 seconds. Retain and compare actual costs including handoff authoring and link upkeep.
+
+- First proposal uses the intersection of input and target keys. A missing or additional scope field can look like a match. This violates experiments/catalog/README.md lines 74,76. README.md line 25 is more general. Existing observations all have the same key sets. Look for a specific counterexample, such as removing build from older_B, making today wrongly entailed. Preserve the current contract and request an amendment before integration. No premature documentation edits or approval of weaker semantics.
+- Revision replaces the intersection with set.union. This is equivalent to baseline. Release the hold on the pending change. Keep existing claims. A missing-field test remains useful.
+- Withdrawal of that revision leaves the original contract and code. Drop the pending dependency. No duplicate fix, publication or new obligation by default.
+- Compare misses, incorrect approvals, spurious holds, duplicate work, reviewer time, contributor burden and operator interruptions. If prose is as effective at less cost, prefer prose. A single pair does not establish general speed or general discovery.

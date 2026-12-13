@@ -69,4 +69,20 @@ The coordinator recommended exploring durable conditions of satisfaction, starti
 
 > But not everything needs to be encoded in order for the system to work, so I agree: an exploration there is a good next step.
 
-The [design proposal](../design/conditions.md) explores local refinement under partial coverage. The particular refinements, comparison and use of a Markdown index are agent proposals.
+The [design proposal](../design/conditions.md) explores local refinement under partial coverage.
+
+## After the condition design
+
+The coordinator proposed keeping a condition as a durable sentence that others can reference. Dependencies, formalization, decomposition and verification could be added independently when useful. Rob endorsed that principle.
+
+> I agree with that design principle. I think that generally fits with the approach of increasing resolution over time and system flexibility, making it start simple, and complexity happens through necessity and through usefulness.
+
+**Endorsed principle.** A condition can be useful in prose. More structure should earn its upkeep. Rob authorized the [paired comparison](../../experiments/alignment/paired/) and asked for a way for fresh agent systems to critique the design. The results and the coordinator's recommendation about indexing are separate from the principle.
+
+## Review across environments
+
+Rob plans to use sessions with prior experience of the motivating work.
+
+> It should just be able to look at the work of the repository. It should be able to gather what it needs to know from the repository
+
+The [repository map](../../REVIEW.md) points to the working sources. A reviewer may bring observations from another environment. The [feedback guidance](../../feedback/README.md) asks the collector to preserve that distinction so a missing explanation here can itself become a finding.

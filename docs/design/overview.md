@@ -1,0 +1,33 @@
+# What Simplex is trying to make possible
+
+**The failure that motivated it.** A cross-repository project had plans, tests, audits and reviews. A conditional workaround survived a handoff as a reassuring conclusion. A failure discovered on one component never prompted a sufficient investigation of another component using a related mechanism. The consequences emerged late. This is the account in [work-notes discussion 12](https://github.com/lossyrob/work-notes/discussions/12), drafted by Opus. Rob [qualified its proposals](../intent/conversation.md#u03). The examples in this repository use invented observations.
+
+The genealogy project supplied a useful precedent. Preserve sources, conflicting assertions and reasons for acting on them. Derive a current understanding for the question being asked. In software the desired outcome moves too. A discovery can change what we want to build.
+
+## Direction
+
+Rob [endorsed the purpose](../intent/conversation.md#u12), [learning from how the process performs](../intent/design-review.md#learning-how-to-reason), and [conditions that can start as a sentence](../intent/design-review.md#after-the-condition-design). The following is a working interpretation of those aims.
+
+Imagine a design change that depends on an interface another engineer is still building. A useful answer would tell us what works today, which promise the other change could satisfy, which assumption might invalidate the plan and whether to ask for an amendment while it is cheap. If the PR disappears, check whether the team still owes the outcome. If the requirement changes, reconsider whether that work is still worth doing. After delivery, new evidence can reopen the question.
+
+## Candidate design
+
+| Responsibility | Possible representation | Open question |
+|---|---|---|
+| Preserve knowledge through ordinary work | Point to source versions in their existing systems. Keep findings, competing interpretations and decisions separately. Let a working agent leave a sentence. | Can later reviewers recover context when sources change or access differs? |
+| Express a desired outcome | Relate intent to obligations, alternatives and [conditions](conditions.md). Add detail locally when it changes a decision. | Which parts of the intention or the population have we never considered? |
+| Reason about one decision | Gather a view of relevant sources and exclusions. Translate only the useful part into constraints, checks or an investigation. Compare current and projected states. | How would we catch a missing premise or a bad translation? |
+| Revise work geometry | Track the work needed to move from the current understanding toward an intended outcome, including alternate routes, dependencies and evidence still owed. | How do we notice a lost option when the answer stays open? |
+| Design and challenge | Use spikes to compare possible futures. Try counterexamples against a claim, including interactions. Occasionally reconstruct from primary sources before seeing a prior verdict. | How much reasoning can we reuse before every investigation inherits the same blind spot? |
+| Coordinate action | A processor could route changes, revisit affected questions and schedule parallel work. People and agents can supply interpretation. Operators direct the work, introduce missing context and own consequential tradeoffs. | When should a change interrupt someone, wait for review, or stay local? How can different teams choose their own agent topology? |
+| Learn what helps | Keep the evidence for a practice and the cost of maintaining it. Narrow, retire or retest it when the evidence changes. | Which lessons travel across projects and which depend on local conditions? |
+
+The [Work Geometry essay, v3.6](https://gist.github.com/lossyrob/55206059b259f30c236c318a3d9bfdd6/d6152be8d24690c1dffb3a56cb5791da486efe60) informs these questions. Its practical challenge is whether a fresh participant can tell what is wanted, what is supported, what is owed and who can decide. It calls for independent attempts to find failures, preserving the origin of judgments and measuring the human effort spent. Streamliner's [conceptual model](https://github.com/lossyrob/streamliner/blob/76a82e9cf21dc56296fe514645c99e024cfb8d2d/WORK-GEOMETRY-MODEL.md) is related work. Both are optional background. No orchestration architecture has been selected.
+
+## What exists
+
+The repository has two standard-library Python experiments, source-linked notes and a project history in Git. In the [catalog example](../../experiments/catalog/) the checker tries every assignment of up to 14 Boolean variables compatible with the selected premises. It separates design promises from observations. Within that model the goal can follow, be ruled out, remain open, or face inconsistent premises. A separate replay searches combinations of supplied successful checks.
+
+The [alignment trial](../../experiments/alignment/) is a second layer. It looks for incoming observations sharing propositions under an exact scope, then tests their conditional effect. A reviewer supplied the mapping from five notes to signals and six README passages. Code checks anchors and conditions for previously written candidate edits. The [root README](../../README.md) is still the earlier text. A working example can justify a narrow statement about that revision.
+
+People and agent sessions currently choose the goals, model the world, gather evidence, route prose and coordinate review. There is no unified graph store, background processor, automatic PR intake, general-purpose compiler, complete measure of coverage or autonomous publication. The [iteration log](../iterations/01-pending-work.md) records the latest proposed actions. Tests measure behavior in the selected cases. The larger design remains open to challenge.

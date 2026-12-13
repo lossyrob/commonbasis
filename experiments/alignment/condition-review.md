@@ -56,4 +56,4 @@ Start with the change in the source. Leave the affected passage and handoff out 
 
 Compare missed dependencies, incorrect acceptance, unnecessary holds and duplicate work. Include time to author and maintain the handoff, review time and demands on the operator. Record any shared framing or clues. If both get the same result and prose is cheaper overall, keep prose. If the link helps discovery but creates spurious work, narrow its scope. A single successful comparison justifies another trial within that scope.
 
-**Status.** The three runs above are reproducible. The fresh comparison has not run. It tests the cost and value of finding a condition from a changed source. It cannot establish that the condition captures all of the operator's intent.
+**Follow-up.** The [fresh comparison](paired/) tested the cost and value of finding a condition from a changed source. It cannot establish that the condition captures all of the operator's intent.

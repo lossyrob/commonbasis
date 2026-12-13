@@ -1,6 +1,6 @@
 # Iteration 1 · What can the next agent rely on?
 
-13 December 2026 · **[Design checkpoint](#design-checkpoint)** · [Rob's direction](../intent/design-review.md#direction-for-iteration-1) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
+13 December 2026 · **[Experiment complete, awaiting review](#result)** · [Rob's direction](../intent/design-review.md#direction-for-iteration-1) · [Earlier handoff](../design/session-trial.md) · [Reproduced failure](../../experiments/alignment/targets.md)
 
 **Outcome.** A contributor arriving without this conversation can update the Simplex README without duplicating pending work, promising a capability too early or losing track of a change they could still influence.
 
@@ -79,4 +79,12 @@ The new information changes *which request to make of an author while the work i
 
 **Evidence.** The [temporary projections](../../experiments/alignment/pending.md) separated a live example from an older citation. They require different repairs. In the [three-run exercise](../../experiments/alignment/condition-review.md), combining successes from separate runs could have supported a sentence that neither run demonstrated.
 
-**Choice before implementation.** Test whether a reviewer working from the other end of a dependency can recover the affected promise with a small index. Compare it to prose with the same information and charge the cost of keeping the index current. This [proposed comparison](../../experiments/alignment/condition-review.md#proposed-comparison-for-review) refines the earlier plan by holding information constant. The design review remains open before the fresh trial.
+**Decision.** Rob [endorsed the design principle and authorized the comparison](../intent/design-review.md#after-the-condition-design). The [revised plan](../../experiments/alignment/condition-review.md#proposed-comparison-for-review) holds the handoff information constant and tests the extra link.
+
+## Result
+
+Read the [paired review](../../experiments/alignment/paired/) for the frozen inputs, timing, counterexamples and limits. Both reviewers found the affected promise and took the right actions as the proposed change evolved. The link helped one reviewer navigate. The prose reviewer reached the same conclusion at lower observed overall cost.
+
+**Recommendation for review.** Retain the condition in prose and avoid a standing requirement to maintain an index. Revisit if consumers are missed or costly to rediscover. Missing scope keys are a candidate for a regression test. The defect was deliberately introduced in disposable copies. The real checker still compares the union of keys.
+
+**Open for challenge.** Are we measuring a consequential failure, or making an already easy lookup slightly easier? What should we stop doing? The next review starts [here](../../REVIEW.md).

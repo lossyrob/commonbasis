@@ -1,0 +1,30 @@
+# Where to find the Simplex work
+
+The root [README](README.md) is the document the first experiment tries to keep current. Its proposed edits are still under review. The [design overview](docs/design/overview.md) describes the larger aim, how much exists and what remains open.
+
+## Follow a question to its sources
+
+| Question | Where to look |
+|---|---|
+| What did Rob ask for and endorse? | [Founding excerpts](docs/intent/conversation.md), [initial assessment](docs/intent/README.md), [later design reviews](docs/intent/design-review.md) |
+| What could be simpler? | [Knowledge model](docs/design/knowledge-model.md), [conditions](docs/design/conditions.md), [agent handoff](docs/design/agent-protocol.md) |
+| What can we actually infer? | [Catalog inputs](experiments/catalog/catalog.json), [checker](experiments/catalog/check.py), [worked results](experiments/catalog/results.md), [remaining work](experiments/catalog/02-propagation.md) |
+| Can a new finding reach a decision? | [Initial failure](experiments/catalog/03-bootstrap.md), [trial plan](docs/intent/first-trial.md), [intake](docs/design/intake-trial.md), [reconsideration](docs/design/reconsideration.md), [session comparison](docs/design/session-trial.md) |
+| What reaches the README? | [Replay and limits](experiments/alignment/README.md), [claims](experiments/alignment/claims.json), [routing](experiments/alignment/routing.json), [proposed edits](experiments/alignment/proposed.patch) |
+| What changes with the target? | [Historical revisions](experiments/alignment/targets.md), [combined changes](experiments/alignment/pending.md), [evidence from different runs](experiments/alignment/condition-review.md) |
+| What did the latest iteration establish? | [Plan and decisions](docs/iterations/01-pending-work.md), [paired review](experiments/alignment/paired/README.md), [scoring criteria](experiments/alignment/paired/scoring.md) |
+
+## Check a result
+
+[AGENTS.md](AGENTS.md#check-the-work) lists the tests. Run `python3 -B experiments/alignment/replay.py` to see decisions the diff alone may omit. With the original Git history, these probes reconstruct temporary copies from pinned revisions.
+
+```sh
+python3 -B experiments/alignment/probe_pending.py
+python3 -B experiments/alignment/paired/reproduce.py
+```
+
+The first deliberately constructs a combination with six failing tests. The second checks software behavior. Session judgments and timings are recorded observations.
+
+## Bring your own context
+
+If your session knows the projects that motivated Simplex, where does that experience change your reading? An example the repository misses can be especially useful. Distinguish evidence from this checkout, prior experience and inference. Keep private sources in their original systems. [Feedback](feedback/README.md) can be as short as a finding and a source.
