@@ -20,6 +20,14 @@ The person or tool collecting notes supplies the rest. In the [sample inbox](../
 
 Investigate factual gaps first. If a consequential choice remains outside delegated authority, give the operator one question with the alternatives, consequences and remaining uncertainty. For example, does the preview promise cover the second enrollment path? Inclusion means finding and checking those servers. Limiting the promise to A and B changes its scope. Record who decided, where the decision applies and when to revisit it. A risk decision supplies no test result. Publication requires separate authority.
 
+## Follow a failure
+
+[Rob's default](../iterations/02-relevance.md#follow-the-failure-to-other-consumers) applies to the investigator. A contributor can still stop after a sentence.
+
+1. Describe what has to happen for the failure to occur. Look for other consumers of that mechanism, including indirect calls, copies and work in flight. Say which systems and revisions you could inspect.
+2. Test each plausible path. Group consumers when the same evidence covers them. A shared mechanism warrants investigation. A failure on one path alone cannot settle another. Challenge an apparent pass with an input that exercises the suspected cause.
+3. Repair and verify affected paths within your authority. Explain exclusions. If time, access or cost interrupts the work, leave the remaining paths, consequences and next check visible. Reuse the investigation until a relevant input changes. Bring a consequential decision to narrow coverage or accept remaining risk to its owner.
+
 ## Test the handoff
 
 Give a fresh session the baseline and an unseen note. Withhold expected targets and review results. Compare with an ordinary review given the same input. Replay the note, then try an unrelated change and a different snapshot. Expect no duplicate work or spurious edits. Change the behavior and check that earlier findings survive alongside the new assessment. Count misses, needless edits, extra contributor steps and operator interruptions. Record any hint needed to find the decisive evidence. The samples exercise known cases. Discovery needs an unseen case.

@@ -35,12 +35,31 @@ PYTHONIOENCODING=cp1252 python3 -B experiments/alignment/replay.py > /dev/null
 PYTHONIOENCODING=cp1252 python3 -B experiments/alignment/replay.py --diff > /dev/null
 ```
 
-In the disposable copy, forcing UTF-8 for redirected output in the checker alone left both JSON commands failing. Applying it at all three entry points made the captured outputs match the UTF-8 controls byte for byte. The repository commands and historical fixtures remain unchanged.
+In the disposable copy, forcing UTF-8 for redirected output in the checker alone left both JSON commands failing. Applying it at all three entry points made the captured outputs match the UTF-8 controls byte for byte. This first pass ended at [`35b31dc`](https://github.com/lossyrob/simplex/tree/35b31dca4e3549e424dfa6fb09a6e11e5fc46938) without changing the commands.
 
-## One decision for review
+## Follow the failure to other consumers
 
-When a finding challenges one command, how far should the reviewer follow it?
+Rob set the direction in the founding conversation after reviewing the first pass.
 
-**Proposal.** Follow the specific cause to other consumers and check one nearby case expected to be unaffected. Here that means checking each report that prints the answer and keeping the patch as a control. A narrow fix to the named command misses two failures. A blanket warning on every command would include a working one.
+> I would say that Simplex should investigate the other consumers.
 
-Keep this as a manual investigation for now. We already knew the defect and its affected commands before this replay. A fresh case should test whether following the cause changes an action that ordinary review misses and how much effort it costs. Reconsider the practice if it adds work without improving a decision.
+> I would expect the default to be to drive things to ground
+
+**Direction.** Investigate the other users of a failed mechanism by default and carry fixes through the affected system. Rob raised time, complexity and token cost. The [reviewer practice](../design/agent-protocol.md#follow-a-failure) is a first interpretation. No automatic cutoff or scheduling policy has been adopted.
+
+## What the wider search changed
+
+I checked the Python entry points and subprocess calls on the development branch. With redirected output set to cp1252, two more commands failed. Both invoke historical snapshots, so updating today's checker could never repair them.
+
+| Consumer | Evidence and action |
+|---|---|
+| Catalog report, impact JSON, replay JSON including baseline | Failed on the arrow. Share a UTF-8 writer for files and pipes. |
+| [Paired reconstruction](../../experiments/alignment/paired/reproduce.py) and [pending-work probe](../../experiments/alignment/probe_pending.py) | Failed in archived child processes. Request UTF-8 from those children and read it accordingly. Leave pinned revisions intact. |
+| Replay patch | The saved patch passed. A disposable edit containing “Intent → design.” failed. Use the same writer and retain the counterexample as a test. |
+| [Propagation example](../../experiments/catalog/test_propagation.py) | Asks for no questions and prints only statuses and fixed identifiers. Its output matched across encodings. Leave it alone. |
+
+**Result at [`07e4cf5`](https://github.com/lossyrob/simplex/commit/07e4cf5c751303510edb39178191fd5eba0b669f).** All 31 tests passed on Python 3.9.6, 3.10.17 and 3.11.12. For each interpreter, all nine command variants produced identical bytes under cp1252 and UTF-8. The saved catalog report and README patch still match. To repeat, run the commands above, both replay modes with `--baseline`, the propagation example and the two [history probes](../../REVIEW.md#check-a-result) under each `PYTHONIOENCODING` setting.
+
+Repeating the three intake steps under cp1252 now yields readable JSON at every step. After manual routing, the report shows `run` needs review even though the patch is unchanged. Discovering the connection still depends on the reviewer.
+
+The evidence covers redirected output on macOS. Native Windows confirmation remains open. Terminal behavior, other checkouts and external callers were outside this check. Revisit if another consumer launches a pinned copy or supplies a different stream. This manual search changed the repair. It gives no estimate of how often a fresh reviewer will discover similar paths or at what cost.

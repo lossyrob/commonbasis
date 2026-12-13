@@ -12,7 +12,7 @@ The `kind` determines what would answer the `question`. The hand-written `watche
 |---|---|---|
 | `intent.purpose` | `opening` | U12 supports describing design choices, replanning and maintenance as aims. Keep the opening question. A claim of delivered functionality would need separate evidence. |
 | `catalog.selection` | `selection-example`, `selection-summary` | Replay the [second path](../../experiments/catalog/03-bootstrap.md#reproduce-the-finding) without adding its ID to the check. Distinguish a warning alongside a passing check from a changed verdict. One detected case leaves general discovery open. |
-| `catalog.instructions` | `run` | Execute the entire block from the repository root. Record the interpreter and results. At the baseline, Python 3.9.6 ran the checker and propagation example and passed 13 tests. |
+| `catalog.instructions` | `run` | Execute the entire block from the repository root. Record the interpreter and results. At the baseline, Python 3.9.6 ran the checker and propagation example and passed 13 tests. For redirected reports also check the bytes received by the reader, as in [iteration 2](../iterations/02-relevance.md#what-the-wider-search-changed). |
 | `catalog.candidates` | `combinations` | Check whether the author supplies the list. The replay explores subsets of a supplied list. |
 
 The historical control `original-pair` has no watches in this trial. At the baseline, recording the extra observation left `closed` entailed. Including both inventory claims produced a conflict. Dropping the completeness premise left fleet coverage open. The separate `pair` check remained entailed. Retain that result with its revision even if a later checker behaves differently.
