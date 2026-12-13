@@ -1,6 +1,7 @@
 """Iteration 1 exploration. Replay fixed examples in temporary trees from Git."""
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,13 +29,16 @@ def snapshot(revision, dest):
 
 
 def python(root, *args):
-    return subprocess.check_output([sys.executable, "-B", *args], cwd=root)
+    # The archived replay predates UTF-8 output for pipes.
+    return subprocess.check_output([sys.executable, "-B", *args], cwd=root,
+                                   env=dict(os.environ, PYTHONIOENCODING="utf-8"))
 
 
 def suite(root, path):
     result = subprocess.run(
         [sys.executable, "-B", "-m", "unittest", "discover", "-s", str(path)],
-        cwd=root, capture_output=True, text=True,
+        cwd=root, capture_output=True, encoding="utf-8",
+        env=dict(os.environ, PYTHONIOENCODING="utf-8"),
     )
     # Only the deliberately incompatible projection should fail.
     expected = root.name == "together" and path == TRIAL

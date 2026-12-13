@@ -3,7 +3,7 @@ import argparse
 import difflib
 import json
 
-from impact import HERE, load, read_rows, review
+from impact import HERE, load, print_report, read_rows, review
 
 ROOT = HERE.parents[1]
 
@@ -102,6 +102,6 @@ if __name__ == "__main__":
     arrivals = [] if args.baseline else read_rows(HERE / "arrivals.ndjson")
     result, patch = run(original, arrivals)
     if args.diff:
-        print(patch, end="")
+        print_report(patch, end="")
     else:
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print_report(json.dumps(result, ensure_ascii=False, indent=2))

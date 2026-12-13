@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from check import check, formula, load
@@ -10,6 +14,14 @@ class CatalogTests(unittest.TestCase):
 
     def result(self, name):
         return check(self.model, self.cases[name])
+
+    def test_redirected_markdown_matches_utf8_report(self):
+        folder = Path(__file__).resolve().parent
+        output = subprocess.check_output(
+            [sys.executable, "-B", "check.py"], cwd=folder,
+            env=dict(os.environ, PYTHONIOENCODING="cp1252"),
+        )
+        self.assertEqual(output.decode("utf-8"), (folder / "results.md").read_text(encoding="utf-8"))
 
     def test_binding_scope_changes_possibility(self):
         self.assertEqual(self.result("registration")["status"], "ruled out")

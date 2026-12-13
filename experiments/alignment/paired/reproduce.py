@@ -1,6 +1,7 @@
 """Recreate the blinded inputs and check the known counterexample in temporary copies."""
 import difflib
 import io
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -65,8 +66,10 @@ def inspect(root):
         cwd = root / name / CHECK.parent
 
         def run(*args):
+            # The archived checker uses the child's default stdout encoding.
             return subprocess.check_output([sys.executable, "-B", *args], cwd=cwd,
-                                           stderr=subprocess.STDOUT, text=True)
+                                           stderr=subprocess.STDOUT, encoding="utf-8",
+                                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
 
         tests = run("-m", "unittest").strip().splitlines()[-1]
         same = run("check.py") == (cwd / "results.md").read_text(encoding="utf-8")

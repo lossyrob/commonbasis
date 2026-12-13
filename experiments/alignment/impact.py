@@ -9,7 +9,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "catalog"))
-from check import check, formula, load, names
+from check import check, formula, load, names, print_report
 
 
 def _connected(seed, symbols):
@@ -109,4 +109,4 @@ def read_rows(path):
 
 if __name__ == "__main__":
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "arrivals.ndjson"
-    print(json.dumps(review(load(), read_rows(source)), indent=2, ensure_ascii=False))
+    print_report(json.dumps(review(load(), read_rows(source)), indent=2, ensure_ascii=False))

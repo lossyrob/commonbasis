@@ -1,8 +1,45 @@
 import copy
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from impact import HERE, load, read_rows, review
 from replay import ROOT, assess, read_json, route, run
+
+
+class RedirectedOutputTests(unittest.TestCase):
+    def capture(self, folder, *command):
+        return subprocess.check_output(
+            [sys.executable, "-B", *command], cwd=folder,
+            env=dict(os.environ, PYTHONIOENCODING="cp1252"),
+        ).decode("utf-8")
+
+    def test_reports_survive_a_legacy_pipe_encoding(self):
+        for command in [("impact.py",), ("replay.py",), ("replay.py", "--baseline")]:
+            with self.subTest(command=command):
+                report = json.loads(self.capture(HERE, *command))
+                cases = report if command[0] == "impact.py" else report["comparisons"]
+                self.assertIn("→", cases["credential"]["questions_before"]["probe"])
+
+    def test_patch_survives_a_non_ascii_edit(self):
+        # The saved patch happens to be ASCII. Change only the proposed wording.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(ROOT / "experiments", root / "experiments",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            folder = root / "experiments" / "alignment"
+            claims = read_json("claims.json")["claims"]
+            opening = next(c["anchor"] for c in claims if c["id"] == "opening")
+            (root / "README.md").write_text(opening + "\n", encoding="utf-8")
+            edits = read_json("edits.json")
+            edits["opening"]["replacement"] = "Intent → design."
+            (folder / "edits.json").write_text(json.dumps(edits), encoding="utf-8")
+            self.assertIn("+Intent → design.\n", self.capture(folder, "replay.py", "--diff"))
 
 
 class ImpactTests(unittest.TestCase):
