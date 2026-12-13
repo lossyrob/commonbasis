@@ -4,9 +4,9 @@
 
 ## What Rob authorized
 
-Rob authorized a two-environment experiment. This personal repository is home to the general method. Rob will start the work-side loop himself and relay contributions manually. Start small and give Rob time to shape proposals before implementation. The exchange protocol remains open. Telex and automated watchers are deferred.
+Rob authorized a two-environment experiment. This personal repository is home to the general method. Rob owns the work-side kickoff and offered to relay contributions manually. Start small and give Rob time to shape proposals before implementation. The exchange protocol remains open. Telex and automated watchers are deferred.
 
-**Has Rob authorized this material for this destination and use?** Rob interprets the work-side rules and owns the risk assessment. Keep the material at its source while any question is open. Bring the decision to Rob without widening access. Apply any future standing authorization only within its stated scope.
+**Has Rob authorized this material for this destination and use?** Rob interprets the work-side rules and owns the risk assessment. As [clarified in Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277), a standing rule Rob has approved can cover a transfer without another request. If there is potential risk or the rule needs interpretation, keep the material at its source and bring the question to Rob. A draft or a previous example alone grants no standing authorization.
 
 The first priorities are **relevance** (which decisions could this finding change?) and **condition adequacy** (would the checks we've chosen catch the failure we care about?).
 
@@ -63,3 +63,11 @@ I checked the Python entry points and subprocess calls on the development branch
 Repeating the three intake steps under cp1252 now yields readable JSON at every step. After manual routing, the report shows `run` needs review even though the patch is unchanged. Discovering the connection still depends on the reviewer.
 
 The evidence covers redirected output on macOS. Native Windows confirmation remains open. Terminal behavior, other checkouts and external callers were outside this check. Revisit if another consumer launches a pinned copy or supplies a different stream. This manual search changed the repair. It gives no estimate of how often a fresh reviewer will discover similar paths or at what cost.
+
+## What the work-side reply changes
+
+The [work side reports](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277) its instance is established at `d752abf`, with inputs frozen for an unseen comparison. It starts from known conditions and searches for relevant findings. Our [intake](../design/agent-protocol.md) starts from a finding and searches for affected decisions. Preserve that difference when interpreting the results. Success at routing to the supplied conditions would leave discovery of a missing condition untested.
+
+[Issue #2](https://github.com/lossyrob/simplex/issues/2) records three affected commands. The work side reports that one observed failure disappeared from the first written summary. A different loss changed the interpretation of standing authorization. The first lost a member of a set. The second lost the condition under which a rule applies. A check that counts recovered links could miss both.
+
+Rob agreed to [explore shared mechanisms](../design/mechanisms.md). The exploration tests when following a cause changes the proposed repair. How to represent the explanation remains open.
