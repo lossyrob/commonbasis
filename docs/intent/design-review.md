@@ -1,0 +1,54 @@
+# What changed in the first design review
+
+13 December 2026 · Simplex founding conversation, after [U12](conversation.md#u12).
+The quotations below are excerpts from Rob's messages in order. The summaries and proposed tests are the coordinating agent's reading. The [initial assessment](README.md) and [first trial](first-trial.md) remain available.
+
+## Review and direction
+
+> I agree. Good to pause here and do a design review.
+
+> I would rather just have sort of a consolidated approach to interacting with the system.
+
+Both design sessions found gaps and finished without a blocking decision. The coordinator incorporated changes before bringing the proposals back for discussion. That deprived Rob of a chance to shape the work even though the agents had enough information to continue.
+
+**Working agreement for Simplex.** Use the founding conversation for review. Rob can go directly to a specialist for focused discussion. Pause between proposing a direction and implementing it. Keep coordination light. Which agents participate, how they communicate and who owns changes to scope remain design questions.
+
+## Work in flight
+
+> How does my work account for the other open work and not break because it didn't consider the incoming change?
+
+> If there was a design change that we would need from that, we could influence that by making a review before it went into main.
+
+**Problem to solve.** A useful answer may need to say both what a particular revision supports and what to coordinate now. A team can commit to a capability while the proposed interface is still negotiable. An open PR alone tells us little about that commitment. The [README example](../../experiments/alignment/targets.md) gives us a way to test this distinction.
+
+## Constructing an answer
+
+> the knowledge base should be references to those and not contain all that context.
+
+> There could be different hydrations of a formalization of the project from different perspectives that get compiled, and that's all based on the conceptual knowledge.
+
+**Preference and hypothesis.** Keep sources where they are. Try assembling a view for a specific question from references, scoped findings and the assumptions needed for this decision. A reviewer should be able to challenge which sources we chose and how we translated them. Representation, retention when sources change and choice of solver remain open.
+
+## Independent challenge
+
+> If we're using a cache, they're all telling themselves the same story, which can be a problem of its own.
+
+**Concern.** Repeated investigations cost time. Repeated interpretations can hide the same omission. One experiment could give an investigator source locations without the prior verdict, then compare conclusions. Record what the reviewers shared. [Discussion 12](https://github.com/lossyrob/work-notes/discussions/12) describes reviewers inheriting the same premise about deployment order. Its proposed remedies remain candidates.
+
+## Learning how to reason
+
+The coordinator asked whether ways of reasoning about a project should themselves be open to revision in light of evidence. Rob's reply included this passage.
+
+> evolve the way that the processes happen based on what it learns, what's effective. I agree with that as a direction.
+
+**Endorsed direction.** Let experience improve the process across uses within a project or team and, where warranted, across projects. The next question is how to tell whether a practice helped. No particular rule, automatic adoption mechanism or transfer between projects has been approved.
+
+**Effect on the README.** Reopen the [purpose question](../../experiments/alignment/claims.json) for editorial review. The draft covers learning about the work. This exchange adds learning about the method. One possible addition under Working principles is “Keep track of which questions exposed a gap, what they cost to ask and when to ask them again.” The [original five contributions](../../experiments/alignment/contributions.ndjson) remain a historical sample. Its replay cannot pick up this finding from prose alone. This review leaves the wording open.
+
+## Prior work
+
+Rob supplied [Work Geometry v3.6](https://gist.github.com/lossyrob/55206059b259f30c236c318a3d9bfdd6/d6152be8d24690c1dffb3a56cb5791da486efe60). It is an argument with predictions to test. Three applications to the [proposed next iteration](../iterations/01-pending-work.md) are especially useful.
+
+- **§§2, 5–6.** Can someone new recover the intended outcome and what is owed? Try to defeat the claim at the boundary where pending work meets integrated work.
+- **§§7, 10–11.** Give Rob the choices that lead to different futures. Keep mechanical observations, reviewer interpretations and decisions distinguishable.
+- **§13.** Compare against a competent ordinary review. Count rework and the attention spent maintaining the process. Drop a practice if the simpler approach works as well for less effort.
