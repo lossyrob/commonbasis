@@ -23,4 +23,35 @@ The agent runs the turn. [The checkpoint](../../loop.py) reads the checkout, run
 
 ### Still open
 
-The [next turn](../../NEXT.md) addresses whether the surviving evidence independently suffices. A later turn should revisit silent delivery failures and changes to a receipt under a reused ID. Track native Windows confirmation of the checkpoint and any evaluation results when they arrive. The original issue remains open.
+[Turn 2](#turn-2--13-december-2026) addresses whether the surviving evidence independently suffices. A later turn should revisit silent delivery failures and changes to a receipt under a reused ID. Track native Windows confirmation of the checkpoint and any evaluation results when they arrive. The original issue remains open.
+
+## Turn 2 · 13 December 2026
+
+Rob approved the [independent support experiment](https://github.com/lossyrob/simplex/blob/23f13304d66cdcb43c3e1f6ab928cb0c75aa4df2/NEXT.md). The [last discussion reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20373040) and [issue comment](https://github.com/lossyrob/simplex/issues/2#issuecomment-7680205606) were unchanged at intake. No open PRs.
+
+### What each source can establish
+
+Both [receipts](../../experiments/alignment/contributions.ndjson#L2-L3) cite revision `09b36ce`. The [friction note, c02](https://github.com/lossyrob/simplex/blob/09b36cebbb0fc31d6cd5a48a8cc652a727d841ca/experiments/catalog/friction.ndjson#L2) reports the green result. The [worked example, c03](https://github.com/lossyrob/simplex/blob/09b36cebbb0fc31d6cd5a48a8cc652a727d841ca/experiments/catalog/03-bootstrap.md#L9-L58) adds the scenario, scope, procedure and results. Both accounts first appear in the same commit. We have no evidence of two independent runs or of which account informed the other.
+
+The [two proposed passages](../../experiments/alignment/edits.json) make different promises. The first cites a particular historical example. The second advertises a demonstration readers can run now. The replay held both for every explicit challenge and left the opening paragraph proposed. Here is my recommendation **after rechecking**, assuming the challenged source itself is unavailable and the executable inputs remain trusted.
+
+| Source set aside | Historical example | Current demonstration |
+|---|---|---|
+| c02 | Can proceed. The worked example is available and reproduces. | Can proceed on the direct run. |
+| c03 | Hold the cited wording. The short report cannot replace the linked example. | Can proceed on the direct run. |
+| Both | Hold the cited wording. A new run establishes reproducibility, not what someone observed then. | Can proceed on the direct run. |
+
+If only the summary of c03 is disputed, inspect the original note before withholding its citation. A challenge to the model itself requires a different test.
+
+### What changed the decision
+
+Run `python3 -B experiments/alignment/support.py` with Git history available. The [probe](../../experiments/alignment/support.py) uses disposable copies of `09b36ce` and `23f1330`. Python 3.9.6, 3.10.17 and 3.11.12 produced identical results under cp1252 and UTF-8.
+
+- **No prose or routing files.** In the original checker, recording a fresh contrary observation left fleet coverage entailed. Including it produced conflict. Today's impact check found the inventory conflict and kept A and B entailed in one run.
+- **Missing citation.** With the summaries intact and no explicit correction, the replay still proposed a link to the removed file.
+- **Earlier snapshot only.** Removing the current audit ended the live conflict. Both edits went on hold even though the historical result and its citation survived.
+- **Shared premise.** The two revisions contain the same catalog model. Withdrawing the complete-inventory premise in both copies left fleet coverage open in each, while A and B stayed entailed. The runs provide separate checks of behavior but cannot independently validate that premise.
+
+### Design review
+
+**Recommendation.** Lift a hold for a specific statement when its evidence still establishes it without relying on the disputed part. Record what was challenged, what the new check established and any premise the two paths still share. A surviving receipt count alone would miss both the broken citation and the unnecessary hold. No rule or README edit was adopted. The [next proposal](../../NEXT.md) tests separate checks before changing the replay.

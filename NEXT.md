@@ -1,9 +1,11 @@
-# Next turn - Can either source support the recommendation alone?
+# Next turn - Test separate checks for the two inventory statements
 
-Challenge c02, then c03, then both. Rebuild the two inventory recommendations
-from the remaining primary evidence. Check whether one source simply repeats
-the other. Use the opening paragraph as an unrelated control.
+In disposable copies, compare the shared check with two targeted checks.
+For the historical example, recover the citation and reproduce its result.
+For the live summary, require a current inventory conflict and preserved
+delivery to A and B in the same run.
 
-Return a decision for each passage, the evidence that would change it and
-one recommendation about when to lift a hold. Stop for design review before
-adopting a general rule or publishing an edit.
+Try a missing citation, a stale audit, both together and an unrelated edit.
+Include a source that still exists but no longer supports the wording.
+Report false clearances, unnecessary holds and the extra work required.
+Stop for review before changing the normal replay or publishing any edit.
