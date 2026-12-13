@@ -29,3 +29,5 @@ Two paths can depend on the same implementation or independently repeat the same
 **Design proposal.** Give the explanation a reference when another investigation can use it. Attach a prediction to each candidate path, with evidence for or against it at a revision. A change to that path can reopen just its assessment. A challenge to the explanation can reopen every assessment that relied on it, including dismissals. Keep the underlying observations.
 
 Try a sentence, a source and a distinguishing test before adding a new graph type. Revisit the representation if a later investigator has to reconstruct this explanation or misses a decision that depended on it.
+
+The [next experiments](../../experiments/alignment/mechanisms/) apply this explanation to a new reader and investigate a separate failure in how findings reach decisions.

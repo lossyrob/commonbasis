@@ -14,6 +14,7 @@ The root [README](README.md) is the document the first experiment tries to keep 
 | What changes with the target? | [Historical revisions](experiments/alignment/targets.md), [combined changes](experiments/alignment/pending.md), [evidence from different runs](experiments/alignment/condition-review.md) |
 | Did an extra link help reviewers? | [Iteration 1](docs/iterations/01-pending-work.md), [paired review](experiments/alignment/paired/README.md), [scoring criteria](experiments/alignment/paired/scoring.md) |
 | What did Rob authorize across environments? What is under review now? | [Iteration 2 · Relevance and condition adequacy](docs/iterations/02-relevance.md), [work-side reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277), [shared mechanisms](docs/design/mechanisms.md) |
+| Can a known failure mechanism predict another miss? | [Experiments and results](experiments/alignment/mechanisms/), [predictions](experiments/alignment/mechanisms/predictions.md), [replay](experiments/alignment/mechanisms/run.py) |
 
 ## Check a result
 

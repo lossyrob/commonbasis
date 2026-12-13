@@ -71,3 +71,7 @@ The [work side reports](https://github.com/lossyrob/simplex/discussions/1#discus
 [Issue #2](https://github.com/lossyrob/simplex/issues/2) records three affected commands. The work side reports that one observed failure disappeared from the first written summary. A different loss changed the interpretation of standing authorization. The first lost a member of a set. The second lost the condition under which a rule applies. A check that counts recovered links could miss both.
 
 Rob agreed to [explore shared mechanisms](../design/mechanisms.md). The exploration tests when following a cause changes the proposed repair. How to represent the explanation remains open.
+
+## Discovery and reuse
+
+Rob authorized the [reply on measurements](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20372500) and the [personal experiments](../../experiments/alignment/mechanisms/). An empty queue missed broken routes. Checking each intended destination caught the four constructed losses, yet an explicit correction left two recommendations unchanged. The next decision is how those recommendations should appear while the correction awaits review.
