@@ -1,0 +1,64 @@
+{
+  "claims": [
+    {
+      "id": "opening",
+      "anchor": "Simplex is an experiment in keeping that question alive across people, agents and releases.",
+      "kind": "intent",
+      "question": "Does the opening paragraph explain how teams compare designs, revise remaining work and maintain earlier deliveries?",
+      "sources": [
+        "docs/intent/conversation.md#u03",
+        "docs/intent/conversation.md#u05",
+        "docs/intent/conversation.md#u12"
+      ],
+      "watches": ["intent.purpose"]
+    },
+    {
+      "id": "selection-example",
+      "anchor": "Our checker keeps reporting success until someone explicitly adds the new observation to the question.",
+      "kind": "behavior",
+      "question": "Does recording the second enrollment path alone leave the closed fleet check reporting success?",
+      "sources": [
+        "experiments/catalog/03-bootstrap.md#reproduce-the-finding",
+        "experiments/catalog/check.py"
+      ],
+      "watches": ["catalog.selection"]
+    },
+    {
+      "id": "selection-summary",
+      "anchor": "Selecting the relevant evidence is still manual.",
+      "kind": "behavior",
+      "question": "Which observations can the catalog checker find on its own, and which still require explicit selection?",
+      "sources": [
+        "experiments/catalog/catalog.json",
+        "experiments/catalog/check.py",
+        "experiments/catalog/03-bootstrap.md#what-happened"
+      ],
+      "watches": ["catalog.selection"]
+    },
+    {
+      "id": "run",
+      "anchor": "cd experiments/catalog\npython3 -B check.py\npython3 -B test_propagation.py\npython3 -B -m unittest -v",
+      "kind": "instructions",
+      "question": "Can a reader run all three commands from the stated directory with the documented Python version and no network or extra packages?",
+      "sources": [
+        "experiments/catalog/README.md#try-the-experiment",
+        "experiments/catalog/02-propagation.md#replay-a-fork-in-the-work",
+        "experiments/catalog/check.py",
+        "experiments/catalog/test_propagation.py",
+        "experiments/catalog/test_check.py"
+      ],
+      "watches": ["catalog.instructions"]
+    },
+    {
+      "id": "original-pair",
+      "anchor": "The original results for A and B still matter.",
+      "kind": "historical",
+      "question": "What did the original pair check establish about A and B independently of inventory completeness?",
+      "sources": [
+        "experiments/catalog/results.md#if-b-passed-on-this-build-could-we-close-the-pair",
+        "experiments/catalog/03-bootstrap.md#what-happened"
+      ],
+      "watches": []
+    }
+  ]
+}

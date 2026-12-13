@@ -1,0 +1,20 @@
+{
+  "reviews": [
+    {
+      "signal": "intent.purpose",
+      "receipts": ["c01"],
+      "reason": "Rob endorsed the assistant’s framing of design, replanning and maintenance as aims. Exact wording and publication remain open."
+    },
+    {
+      "signal": "catalog.selection",
+      "receipts": ["c02", "c03"],
+      "reason": "The reproduction confirms the report. Recording the observation alone left the fleet check green. Explicit inclusion exposed a conflict while the pair still passed."
+    }
+  ],
+  "unmatched": [
+    {
+      "id": "c04",
+      "reason": "The installer check already listed the API rejection. Filtering a supplied observation by workload tells us nothing about discovering omitted evidence."
+    }
+  ]
+}
