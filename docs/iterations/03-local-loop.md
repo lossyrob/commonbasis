@@ -470,3 +470,7 @@ The bounded block is over. Propose one feasibility review of personal history be
 **If the pause lifted.** [One preview](12-unlinked.md#proposed-next-crank) would put the best-supported wording next to the actual patch and show what would change on withdrawal. It leaves adoption and publication to Rob. The earlier checker and blind study choices can wait. The independent field example remains outstanding. No follow-on work started.
 
 **Verification.** All 93 tests passed under Python 3.9, 3.10 and 3.11. Each version reproduced the six reading comparisons, two catalog runs, live result and three responses to withdrawal. Both saved outputs matched. The separate correction rehearsal reopened both expected passages. Chrome verified the result, short recommendation, turn record, proposal, history, task links and widths down to 320 pixels.
+
+### After the pause
+
+- **Clarified** [Did the obligation reach the place where someone acts?](../../feedback/discussion-1.md#discovery-and-maintenance). The work-side field report sharpened the proposed README preview. Check what a reader actually receives. Whether maintenance prevents a wrong action remains open.

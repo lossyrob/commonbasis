@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **preview** - [Which wording should an agent actually use today?](docs/iterations/12-unlinked.md#proposed-next-crank) Produce one current preview of the two README passages alongside the existing patch. Check the surrounding text in a disposable copy and show exactly what a withdrawal would change. Recommend how to make the answer available during ordinary work. Stop before changing defaults, editing the README or checker, or publishing anything.
+- **preview** - [Which wording should an agent actually use today?](docs/iterations/12-unlinked.md#proposed-next-crank) Compare a current preview of the two README passages with the existing patch in a disposable copy. Read back the draft in context and the summary alone. Does the assumption about B survive? What would a withdrawal change, including in adjacent prose? Recommend how to make the answer available during ordinary work. Stop before changing defaults, editing the README or checker, or publishing anything.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 

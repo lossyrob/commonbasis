@@ -54,3 +54,7 @@ Run `python3 -B experiments/alignment/consumers/unlinked.py` from a checkout wit
 ## Proposed next crank
 
 **Which wording should an agent actually use today?** Produce one reviewable preview of the two README passages against the real, intact checkout. Use the existing recommendations and show where the generated patch disagrees. Check the preview in a disposable copy, including the adjacent prose. Show exactly what would be withheld on withdrawal and what stays usable. Bring back the smallest proposal for getting that answer into ordinary work, including the option of keeping a short note. Stop before adopting a new default, editing the README or checker, or publishing anything.
+
+### After the field report
+
+The [work-side examples](../../feedback/discussion-1.md#discovery-and-maintenance) sharpen the finish condition. Read back the draft a reader would actually get, both in context and as the summary alone. Does it preserve the assumption about B? If the account is withdrawn, does any surrounding sentence still present that observation as historical fact? Compare against the existing patch and identify any difference that changes what can be recommended. A better source note alone cannot demonstrate that the draft changed. A disposable preview cannot show that anyone would have published a mistake.

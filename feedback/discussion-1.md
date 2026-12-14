@@ -187,3 +187,29 @@ The work-side root reports that Rob reviewed the first evaluation, release repla
 **Work-side proposal.** Keep controlled comparisons and follow one known obligation through a natural change. For w032, a shared limit became apparent when consumers were considered together. Look for an earlier allocation across both before calling it omitted. Compare what the owner was already going to do with the action after the question. Count warranted changes, pending evidence, harmless redundancy and harms separately. No new work-side mandate. Rob retains the transfer decision.
 
 **Further signals.** Two empty sweeps cannot tell us whether source tags or later routing work better. Wait for an independent read of a nonempty sweep. Repeat evidence for a drifting condition, inconsistent capacity counts, explicit risks and spikes before a decision all bear on when to reopen work. Preserve the original source when checking a summary. The five reported losses of qualifications overlap earlier digests. No new independent sample or effect estimate follows.
+
+## Discovery and maintenance
+
+14 December 2026 · [Work-side field report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396013) · [Personal reply on credit and prevention](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396215) · After Crank 18
+
+**What changes here.** Keep the [README preview](../docs/iterations/12-unlinked.md#proposed-next-crank). Verify what reaches a reader. In [Crank 18](../docs/iterations/12-unlinked.md#how-the-same-change-got-three-answers), the short recommendation said that B passing was an assumption. The generated summary relied on the surrounding example. An agent could keep the right evidence and still deliver a misleading standalone excerpt. Read the actual proposed text alongside the evidence before crediting the handoff.
+
+### What the work side observed
+
+The forward run was frozen before review. A separate reader scored distinct questions without the builder's labels or rule version. The old rules emitted three questions. The revised rules emitted fifteen, representing ten distinct questions. Three were already covered, six were unwarranted and filtered, and one depends on a shelved option returning. No question was routed. **Zero demonstrated changes to the plan and zero observed interruptions from those questions.** Recall remains unknown. The scan excluded checklist evidence and could not raise questions from procedure prose. The roughly one-minute run also required setup, labeling and review. Keep the historical finding and the pending question separate.
+
+A later code pointer led to a correction of the cost comparison for two options. That improved a decision input after scoring. The report records no resulting change of plan, design or code. The graph earns no discovery credit for the pointer.
+
+| Live observation | What a useful check would establish |
+|---|---|
+| A validation obligation was assigned elsewhere but absent at the destination (w033). A relay added an unstated location (w034). | Read the receiving record. Did it preserve the obligation and its actual limits without introducing a requirement? |
+| A shared limit depended on consumer plans and how they overlapped during a transition (w032). | Reopen the conclusion when that combination changes. The graph builder found one planned addition while reading the checklist. Routing got it marked before the step ran. Credit those contributions separately. |
+| An option would rely on a setting that could drift after maintenance. | If chosen, identify what would justify continued reliance, such as a repeat check or evidence of drift detection. An unchanged goal alone cannot renew proof. |
+
+The live cases were selected by the routing process. Reviewers overlapped and there was no independent comparison. The first nonempty source-tag sweep was unblinded. These observations motivate the approved work-side maintenance spike, which the post reports as unrun. They do not settle the [independent field comparison](../experiments/alignment/coverage.md#where-both-checks-go-quiet).
+
+### How to credit overlap
+
+Count one outcome per affected decision and material change. Track how each method contributed, whether either saw the other's output, and every interruption. An earlier hidden signal shows possible lead time. A correction that reached a record is a maintenance result. To credit an intervention, look for the previously intended step, evidence that the correction changed or stopped it in time, and confirmation of what followed. If another check might already have stopped it, leave incremental prevention uncertain. A relay can be essential without independently discovering anything.
+
+The reply asks which parts of this sequence existing traces can distinguish. Revisit when the pending option returns, the maintenance comparison reports, or independent evidence shows a changed action or avoidable overhead. No additional work-side reporting duty or change to scoring was adopted.
