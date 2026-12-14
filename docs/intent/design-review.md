@@ -1,5 +1,17 @@
 # What changed in the first design review
 
+## Maintaining an evolving understanding
+
+14 December 2026 · After Crank 18 · Rob's response to the [discussion of discovery and maintenance](../../feedback/discussion-1.md#discovery-and-maintenance)
+
+> the ability to maintain the correctness of an evolving understanding is a first-class capability of Simplex.
+
+**Endorsed direction.** This applies to how a project is understood as it evolves, including the work of looking for inconsistencies. Rob described repeatedly uncovering issues by asking agents to examine a different part of a project or to validate a design from a new perspective. Directing attention to a previously neglected question can itself be valuable.
+
+> I would want it to be sort of the interface into maintaining those stores that works with many different agent platforms, approaches, and software factories, etc.
+
+**Preferred boundary.** This sharpens the [earlier portability aim](conversation.md#u03). Rob wants Simplex to define what it means for different participants to maintain that understanding. The choice of storage, workflows and agent platforms remains open. The [working definition](../design/overview.md#what-would-travel-between-platforms) is a proposal. The discussion did not select an implementation or authorize another crank.
+
 ## After fourteen cranks
 
 14 December 2026 · [Broader design review](../iterations/08-design-review.md) · [Crank 15](../iterations/03-local-loop.md#turn-15)

@@ -12,6 +12,16 @@ Imagine a design change that depends on an interface another engineer is still b
 
 [Operator observability](observability.md) is also an [endorsed aim](../intent/design-review.md#operator-observability). As Simplex gains autonomy, the operator needs to inspect why a choice changed, follow evidence outside the proposed work and challenge the system’s account.
 
+## What would travel between platforms?
+
+**Working definition.** Simplex would give people and agents a shared interface for keeping a project's understanding of its current state, intended outcomes and remaining work consistent with the evidence. This is one interpretation of [Rob's direction](../intent/design-review.md#maintaining-an-evolving-understanding).
+
+For a particular decision, maintaining correctness means keeping the conclusion within the bounds of its support. A participant should be able to recover the conclusion, the evidence and assumptions it relies on, and what has yet to be examined. Another participant should be able to challenge it, leave a narrower answer or an open question, and check whether a consequential correction reached the place where someone acts. A team could keep its existing stores and choose how to schedule and perform that work.
+
+**A new question can change the answer even when no file has changed.** Suppose a system has ten available slots. The old version needs six and the new one needs six. Each fits on its own. Someone asks whether a rollback requires both versions to run at once. The earlier checks still hold. The transition is unverified until we know how much overlap the plan requires. If all twelve slots are needed together, the plan exceeds capacity.
+
+The useful thing to carry forward might be the question about overlap and when to ask it again. A way to test that idea is to see whether a later agent recognizes when the answer needs revisiting and leaves unrelated work alone. How to choose which questions to retain is open.
+
 ## Candidate design
 
 | Responsibility | Possible representation | Open question |

@@ -474,3 +474,4 @@ The bounded block is over. Propose one feasibility review of personal history be
 ### After the pause
 
 - **Clarified** [Did the obligation reach the place where someone acts?](../../feedback/discussion-1.md#discovery-and-maintenance). The work-side field report sharpened the proposed README preview. Check what a reader actually receives. Whether maintenance prevents a wrong action remains open.
+- **Intent** [Maintaining an evolving understanding](../intent/design-review.md#maintaining-an-evolving-understanding). Rob endorsed this capability and wants the interface to work across agent platforms. What a new question should cause Simplex to revisit remains open.
