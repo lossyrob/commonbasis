@@ -1,7 +1,7 @@
 {
-  "turn": 35,
+  "turn": 36,
   "limit": 1,
-  "scope": ["openingbasis"],
+  "scope": ["openingcandidate"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -431,10 +431,29 @@
     },
     {
       "id": "openingcandidate",
-      "title": "What would adopting just the opening require?",
+      "title": "The candidate keeps both catalog edits pending and reproduces the original trial. Every later README edit would prompt a review.",
+      "evidence": "docs/iterations/30-candidate.md",
       "source": "docs/iterations/28-rereview.md#conditional-follow-up",
       "after": ["openingbasis"],
       "finish": "Only if supported, prepare one reviewable candidate in a disposable copy. Compare ordinary checks, earlier evidence, pending work and upkeep with leaving things alone. Stop for adoption, new commitments or authority changes. No live changes, extra agents or outreach."
+    },
+    {
+      "id": "applyopening",
+      "title": "Adopt the reviewed README opening and its checks locally",
+      "source": "docs/iterations/30-candidate.md",
+      "after": ["openingcandidate"],
+      "question": "Adopt the new README opening and its checks locally?",
+      "brief": {
+        "kind": "now",
+        "summary": "I recommend adoption. The opening explains how teams could keep their own tools and what works today. Every later README edit would prompt an agent review.",
+        "context": "Today's checkpoint depends on old wording to reproduce the first experiment. The candidate keeps that experiment reproducible and compares later edits with the reviewed README.",
+        "example": "It caught the loss of “synthetic” from the example and a false promise of automatic sharing. It also flagged a harmless heading change.",
+        "judgment": "Does the new opening express your intent accurately enough to justify a review of each future README change? Routine comparisons can stay with agents.",
+        "recommendation": "Adopt the two paragraphs and the accompanying checks locally. Keep both catalog edits pending and leave publication separate.",
+        "alternative": "Keep the current paragraph and checks. That avoids extra upkeep and leaves readers to find the collaboration goal in the design notes."
+      },
+      "wait": "Await Rob's decision. The live README and checker stay unchanged.",
+      "finish": "If authorized, recheck current sources and the exact reviewed patch. Apply it locally, verify current and historical results, correction handling, pending work and the operator view. Stop for changed scope or meaning. No publication."
     },
     {
       "id": "pilot",

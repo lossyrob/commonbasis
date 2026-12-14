@@ -678,6 +678,20 @@ The bounded block is over. Propose one feasibility review of personal history be
 
 **Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged at intake. No open PR or outreach.
 
+**Verification.** The candidate passed 101 tests on each of Python 3.9, 3.10 and 3.11 in disposable copies. I also verified it on the Crank 36 decision snapshot. The live checkout passed all 99 tests on each version, matched the two saved outputs and reopened both catalog passages on correction. Chrome verified the decision and full wording down to 320 pixels.
+
+## Turn 36
+
+14 December 2026 · Starting checkpoint `c29ca56` · Second and last checkpoint in this pair
+
+**[One adoption decision](30-candidate.md).** I recommend the two opening paragraphs and the accompanying checks locally. The original trial reproduced, the live replay left the two catalog edits pending and all six changes outside the opening prompted review, including two harmless cases. The price is checking every README change. Nothing was applied to the live README or checker.
+
+**Forecast and attention.** Both tasks filled their planned slots in order. One approval saved one routine interruption. No earlier operator decision or rework was needed. The short pause report was easier to present in full than as changes with a reminder. The long log favored starting with changes.
+
+**If the pause lifted.** No work could start from the recorded queue. The next action depends on Rob's [local adoption decision](30-candidate.md#decision-boundary). The older decisions on catalog checks and a discovery study can wait. The field comparison needs an independent case. No new crank started.
+
+**Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged. No open PR or external post. The [handoff scoring question](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) remains local.
+
 **Verification.** All ten historical reports and their linked results were readable at their own revisions. Python 3.9, 3.10 and 3.11 gave the same counts, passed all 99 live tests, matched both saved outputs and reopened both expected passages on correction.
 
 **Verification.** The seven inputs gave identical outcomes and text counts on Python 3.9, 3.10 and 3.11. The changes reconstructed each document. All 99 live tests passed on each version. Both saved outputs matched and the correction reached the two expected passages. Chrome opened the evidence and next condition down to 320 pixels.
