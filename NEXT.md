@@ -1,8 +1,8 @@
-# Local turn 18 - paused
+# Local turn 19 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **unlinked** - Search and records found all eight uses. The same withdrawal produced three different recommendations. - [evidence](docs/iterations/12-unlinked.md)
+- **preview** - The summary makes clear that B passing is assumed. Withdrawal changes one sentence. - [evidence](docs/iterations/13-preview.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **preview** - [Which wording should an agent actually use today?](docs/iterations/12-unlinked.md#proposed-next-crank) Compare a current preview of the two README passages with the existing patch in a disposable copy. Read back the draft in context and the summary alone. Does the assumption about B survive? What would a withdrawal change, including in adjacent prose? Recommend how to make the answer available during ordinary work. Stop before changing defaults, editing the README or checker, or publishing anything.
+- **meaning** - [What must survive a change of workflow?](docs/iterations/13-preview.md#proposed-next-crank) Use ordinary files and the short note to compare a rephrased assumption with a claim that B actually passed. Show what evidence carries over, what new work is owed and what would close it. Compare with the current tools. Stop before adding a schema, changing defaults or involving another environment.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 

@@ -1,5 +1,17 @@
 # What changed in the first design review
 
+## How the two definitions fit
+
+14 December 2026 · Discussion alongside [Crank 19](../iterations/13-preview.md) · An open question from Rob
+
+Rob asked how the [portable interface](../design/overview.md#what-would-travel-between-platforms) fits with the [founding purpose](conversation.md#u12), and whether one should supersede the other.
+
+**Proposed synthesis.** Keep the founding purpose as the test of the whole system. Use the interface to define what must survive a change of tools or participants. Someone should be able to recover the intended outcome, compare designs, challenge the evidence, revise the work still owed and return the result of acting on it. The team chooses how to execute the work. A later participant can still tell whether an obligation was met, changed, deferred by its owner or left open.
+
+**Where they compete.** Making one processor responsible for every step would tie the method to a particular way of organizing work. Limiting the interface to keeping records consistent could leave a well-documented problem without a path to resolution. The personal instance can exercise the whole loop while other workflows use the same meaning for an open obligation and for evidence that settles it.
+
+**A practical test.** If an editor changes “assuming B passes” to “B passed,” keeping that stronger claim requires evidence of an actual run even if every task in the old plan is closed. If only the wording changes, existing support may suffice. [The preview](../iterations/13-preview.md#what-the-reader-actually-receives) shows why matching text alone cannot settle either case. This interpretation remains open for discussion. No definition has been retired.
+
 ## Maintaining an evolving understanding
 
 14 December 2026 · After Crank 18 · Rob's response to the [discussion of discovery and maintenance](../../feedback/discussion-1.md#discovery-and-maintenance)

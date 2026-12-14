@@ -8,6 +8,8 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 
 | Question | Where to look |
 |---|---|
+| What does Simplex need to do across workflows? | [Founding purpose](docs/intent/conversation.md#u12), [the interface proposal](docs/intent/design-review.md#how-the-two-definitions-fit) |
+| Which two README passages would we recommend today? | [Current preview and withdrawal alternative](docs/iterations/13-preview.md), [why the saved patch differs](docs/iterations/13-preview.md#what-the-reader-actually-receives) |
 | How can a commitment outlive its tasks? | [First integrated trial](docs/iterations/09-commitment.md), [current reader recommendation](experiments/alignment/selection.md), [why we shifted direction](docs/iterations/08-design-review.md) |
 | Did the plan help a fresh reader? | [Crank 16 comparison](docs/iterations/10-readers.md), [both answers](experiments/alignment/reader-answers.md), [new work-side evidence and scoring proposal](feedback/discussion-1.md#structured-join-spike) |
 | Which other uses of a changed source need work? | [Fourteen links and three changes](docs/iterations/11-consumers.md), [replay the comparison](docs/iterations/11-consumers.md#reproduce-the-comparison) |

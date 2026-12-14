@@ -1,7 +1,7 @@
 {
-  "turn": 18,
+  "turn": 19,
   "limit": 1,
-  "scope": ["unlinked"],
+  "scope": ["preview"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -37,7 +37,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20391801": "2026-12-14T14:29:35Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20392116": "2026-12-14T14:41:42Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396013": "2026-12-14T17:11:03Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396215": "2026-12-14T17:17:27Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396215": "2026-12-14T17:17:27Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396354": "2026-12-14T17:21:02Z"
   },
   "items": [
     {
@@ -272,10 +273,18 @@
     },
     {
       "id": "preview",
-      "title": "Which wording should an agent actually use today?",
+      "title": "The summary makes clear that B passing is assumed. Withdrawal changes one sentence.",
       "source": "docs/iterations/12-unlinked.md#proposed-next-crank",
       "after": ["unlinked"],
+      "evidence": "docs/iterations/13-preview.md",
       "finish": "Compare a current preview of the two README passages with the existing patch in a disposable copy. Read back the draft in context and the summary alone. Does the assumption about B survive? What would a withdrawal change, including in adjacent prose? Recommend how to make the answer available during ordinary work. Stop before changing defaults, editing the README or checker, or publishing anything."
+    },
+    {
+      "id": "meaning",
+      "title": "What must survive a change of workflow?",
+      "source": "docs/iterations/13-preview.md#proposed-next-crank",
+      "after": ["preview"],
+      "finish": "Use ordinary files and the short note to compare a rephrased assumption with a claim that B actually passed. Show what evidence carries over, what new work is owed and what would close it. Compare with the current tools. Stop before adding a schema, changing defaults or involving another environment."
     },
     {
       "id": "pilot",

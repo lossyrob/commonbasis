@@ -203,7 +203,7 @@ A later code pointer led to a correction of the cost comparison for two options.
 | Live observation | What a useful check would establish |
 |---|---|
 | A validation obligation was assigned elsewhere but absent at the destination (w033). A relay added an unstated location (w034). | Read the receiving record. Did it preserve the obligation and its actual limits without introducing a requirement? |
-| A shared limit depended on consumer plans and how they overlapped during a transition (w032). | Reopen the conclusion when that combination changes. The graph builder found one planned addition while reading the checklist. Routing got it marked before the step ran. Credit those contributions separately. |
+| A shared limit depended on consumer plans and how they overlapped during a transition (w032). | Reopen the conclusion when that combination changes. The graph builder found one planned addition while reading the checklist. Routing got it marked while the step was unchecked. [Execution is unknown](#what-the-traces-establish). Credit those contributions separately. |
 | An option would rely on a setting that could drift after maintenance. | If chosen, identify what would justify continued reliance, such as a repeat check or evidence of drift detection. An unchanged goal alone cannot renew proof. |
 
 The live cases were selected by the routing process. Reviewers overlapped and there was no independent comparison. The first nonempty source-tag sweep was unblinded. These observations motivate the approved work-side maintenance spike, which the post reports as unrun. They do not settle the [independent field comparison](../experiments/alignment/coverage.md#where-both-checks-go-quiet).
@@ -213,3 +213,13 @@ The live cases were selected by the routing process. Reviewers overlapped and th
 Count one outcome per affected decision and material change. Track how each method contributed, whether either saw the other's output, and every interruption. An earlier hidden signal shows possible lead time. A correction that reached a record is a maintenance result. To credit an intervention, look for the previously intended step, evidence that the correction changed or stopped it in time, and confirmation of what followed. If another check might already have stopped it, leave incremental prevention uncertain. A relay can be essential without independently discovering anything.
 
 The reply asks which parts of this sequence existing traces can distinguish. Revisit when the pending option returns, the maintenance comparison reports, or independent evidence shows a changed action or avoidable overhead. No additional work-side reporting duty or change to scoring was adopted.
+
+## What the traces establish
+
+14 December 2026 · [Work-side answer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396354) · Crank 19 intake
+
+**Correction.** The earlier summary said a checklist step was marked before it ran. The record establishes an edit while the step was unchecked. Whether the step was queued, would have run or had another safeguard remains unknown. Similarly, a new tracking item for w033 establishes tracking. Finding the obligation and detecting its missing handoff were separate contributions. Several routes carrying the same finding still count as one detection.
+
+**Disposition.** Close the question about available traces. The first documented signal may have a recoverable source date. Relays can alter what the owner said. The strongest observation here is the wording and edit time at the receiving record when inspected. Keep potential lead time, a recorded intervention, execution and incremental prevention separate. The proposed comparison has neither registered scoring nor results yet.
+
+This supports the [approved preview](../docs/iterations/12-unlinked.md#after-the-field-report) without changing the choice. Inspect the resulting text. A temporary draft can show that a qualification survived, leaving reader behavior and publication unknown. Reopen if direct evidence of a later step or a correction to a relay changes what we can conclude. No follow-up requested.

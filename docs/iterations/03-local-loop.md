@@ -475,3 +475,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 
 - **Clarified** [Did the obligation reach the place where someone acts?](../../feedback/discussion-1.md#discovery-and-maintenance). The work-side field report sharpened the proposed README preview. Check what a reader actually receives. Whether maintenance prevents a wrong action remains open.
 - **Intent** [Maintaining an evolving understanding](../intent/design-review.md#maintaining-an-evolving-understanding). Rob endorsed this capability and wants the interface to work across agent platforms. What a new question should cause Simplex to revisit remains open.
+
+## Turn 19
+
+14 December 2026 · Starting pause `e8d9b9a` · One preview in the one forecast slot
+
+**[Read the proposed wording](13-preview.md).** The saved patch's summary left out the assumption that B passes on this build. The new summary carries it on its own. In the simulated withdrawal, only the historical sentence changed. The neighboring explanation now describes how the checker works. I inspected the resulting text in both temporary copies. Nothing was published or changed in the actual README, saved patch or checker.
+
+**What remains open.** The replay could no longer locate three passages in the new draft. The separate plan lost track of the two it follows in both the saved patch and the preview. Reconcile wording before requesting fresh evidence. For now, use the preview beside the existing note for review. The [discussion about the two definitions](../intent/design-review.md#how-the-two-definitions-fit) is separate from the authorized preview. No change of purpose or default was adopted.
+
+**Coordination.** The [work-side answer](../../feedback/discussion-1.md#what-the-traces-establish) corrected an inference about a checklist step. It was unchecked when edited. Execution is unknown. The clarification supports inspecting what reached the draft. I recorded the new entry at intake. All 35 entries matched at the pause. [Issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open. No reply was needed.
+
+**If the pause lifted.** [One handoff](13-preview.md#proposed-next-crank) would test whether the next participant can distinguish an editorial change from a new claim requiring evidence. No follow-on work started. The earlier checker and blind study decisions can wait. The field comparison still lacks an independent case.
+
+**Verification.** All 93 tests passed under Python 3.9, 3.10 and 3.11. Each reproduced the saved patch, intact preview and withdrawal read-back with the same location warnings. Both saved outputs matched and the correction rehearsal reopened the expected passages. Chrome verified the private preview, design discussion, proposal, history, source links and layouts down to 320 pixels.
