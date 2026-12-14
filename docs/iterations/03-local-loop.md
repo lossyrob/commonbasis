@@ -589,3 +589,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and the pause. [Discussion #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or additional reply.
 
 **Verification.** Ten delivery variants reproduced on Python 3.9, 3.10 and 3.11. All 99 project tests passed on each, both saved outputs matched and the README rehearsal reopened the expected passages. Chrome verified the notices, proposals, task details, sources and history in the copies. The current dashboard showed both checkpoints, one ready task, one conditional task and four waits down to 320 pixels.
+
+## Turn 27
+
+14 December 2026 · Starting pause `507d4ad` · First checkpoint of the approved three-crank trial
+
+**[Would a team need to switch tools?](21-purpose.md)** The README explains the problem and human responsibility. The earlier draft adds planning and maintenance. Both leave a reader to find the collaboration goal and the limits of the working local example elsewhere. This is a specific gap worth testing. We have no evidence yet that a reader would misinterpret it.
+
+**Boundary decision.** One task filled one slot. The [reader questions and criteria](21-purpose.md#reader-questions) are recorded before drafting. Rob approved the three-crank trial including two independent read-only agents if there are two credible versions. That clears the authorization wait. The [disposable preview](20-delivery.md#conditional-preview) can proceed. Keep the other three waits. No decision about direction or the real README was taken.
+
+**Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and the checkpoint. [Discussion #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or outreach.
+
+**Verification.** All 99 checks passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The separate rehearsal reopened the two expected passages. Chrome verified the plan, source and forecast at desktop and phone widths.

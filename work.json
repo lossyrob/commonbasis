@@ -1,7 +1,7 @@
 {
-  "turn": 26,
+  "turn": 27,
   "limit": 1,
-  "scope": ["delivery"],
+  "scope": ["purpose"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -341,9 +341,10 @@
     },
     {
       "id": "purpose",
-      "title": "Does the README still explain what Simplex is for?",
+      "title": "The opening leaves teams guessing whether they can keep their own tools and what they can try locally.",
       "source": "docs/iterations/20-delivery.md#proposed-next-crank",
       "after": ["delivery"],
+      "evidence": "docs/iterations/21-purpose.md",
       "finish": "Compare the opening and earlier draft with the intended shared interface, participation by different factories and demonstrated capabilities. Identify any material gap with sources. Set reader questions and criteria before drafting. Stop for a new decision about project direction."
     },
     {
@@ -358,7 +359,6 @@
       "title": "Can fresh readers tell what a team could use today?",
       "source": "docs/iterations/20-delivery.md#conditional-reader-check",
       "after": ["openingdraft"],
-      "wait": "Rob can authorize two independent, read-only local reader agents as part of the proposed three-crank trial. Only run them if 28 yields two credible versions.",
       "finish": "Give each independent reader one version and the same ordinary sources and questions. Withhold scoring criteria and the other response. Compare interpretations, sources, confusion and cost. Stop before publication, real README edits, adoption or external requests."
     },
     {
