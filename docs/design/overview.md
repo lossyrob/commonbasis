@@ -22,6 +22,20 @@ For a particular decision, maintaining correctness means keeping the conclusion 
 
 The useful thing to carry forward might be the question about overlap and when to ask it again. A way to test that idea is to see whether a later agent recognizes when the answer needs revisiting and leaves unrelated work alone. How to choose which questions to retain is open.
 
+## How factories could participate
+
+Rob [described three ways to use Simplex](../intent/design-review.md#one-project-and-many-software-factories). Here is how they might coexist during the same release. A test passed on build 7. The team is considering build 8.
+
+| Participation | What one factory might do |
+|---|---|
+| Read the shared state | Find the passing result, the build it covers and the open question about build 8. Use that information in its own plan. |
+| Help maintain the shared state | Use its own workflow to check what changed between builds. Contribute the evidence and explain which part of the earlier result still applies. Leave any disagreement visible. |
+| Run the Simplex processor | Follow the outstanding obligation, arrange the remaining check through the chosen execution environment and reconcile the result with the release decision. |
+
+**Proposed boundary.** The computational model specifies what a contribution means for the shared state. The processor decides when to apply those operations and how to pursue the remaining work within its authority. A late result for build 7 remains useful evidence about build 7. Closing the question for build 8 requires a reason that the evidence applies there. Factories could use different methods to establish that reason.
+
+One test of portability would be whether another factory can continue from the result without adopting the first factory's scheduling, agent roles or private reasoning history. This is a design goal. Cross-platform operation has yet to be demonstrated.
+
 ## Candidate design
 
 | Responsibility | Possible representation | Open question |

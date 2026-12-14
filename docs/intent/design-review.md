@@ -1,5 +1,17 @@
 # What changed in the first design review
 
+## One project and many software factories
+
+14 December 2026 · After Crank 19 · Rob's response to [the two definitions](#how-the-two-definitions-fit)
+
+> I agree that there's a sort of necessary link of the shared representation, but also a computation model for operating on that knowledge, and that the variance of implementation.
+
+**Endorsed direction.** Rob wants developers to be free to experiment with different ways of running a software factory while sharing an understanding of the same project. He described three ways to participate. A factory can read project knowledge. It can also participate in the computations that maintain that knowledge. Or it can use the Simplex processor in its own execution environment to run the factory.
+
+**Personal direction.** Rob intends to pursue the third use himself while developing the shared representation and computational model for the first two. The ambition is for different factories to collaborate on the same project. The particular operations, storage, scheduling and rules for resolving disagreement remain open. No team adoption, implementation or further crank was authorized by this discussion.
+
+The [worked example](../design/overview.md#how-factories-could-participate) is the coordinating agent's interpretation.
+
 ## How the two definitions fit
 
 14 December 2026 · Discussion alongside [Crank 19](../iterations/13-preview.md) · An open question from Rob
@@ -10,7 +22,7 @@ Rob asked how the [portable interface](../design/overview.md#what-would-travel-b
 
 **Where they compete.** Making one processor responsible for every step would tie the method to a particular way of organizing work. Limiting the interface to keeping records consistent could leave a well-documented problem without a path to resolution. The personal instance can exercise the whole loop while other workflows use the same meaning for an open obligation and for evidence that settles it.
 
-**A practical test.** If an editor changes “assuming B passes” to “B passed,” keeping that stronger claim requires evidence of an actual run even if every task in the old plan is closed. If only the wording changes, existing support may suffice. [The preview](../iterations/13-preview.md#what-the-reader-actually-receives) shows why matching text alone cannot settle either case. This interpretation remains open for discussion. No definition has been retired.
+**A practical test.** If an editor changes “assuming B passes” to “B passed,” keeping that stronger claim requires evidence of an actual run even if every task in the old plan is closed. If only the wording changes, existing support may suffice. [The preview](../iterations/13-preview.md#what-the-reader-actually-receives) shows why matching text alone cannot settle either case. [Rob's subsequent response](#one-project-and-many-software-factories) endorses the broad relationship between representation, computation and varied implementations. No definition has been retired.
 
 ## Maintaining an evolving understanding
 

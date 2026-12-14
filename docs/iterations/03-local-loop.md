@@ -489,3 +489,7 @@ The bounded block is over. Propose one feasibility review of personal history be
 **If the pause lifted.** [One handoff](13-preview.md#proposed-next-crank) would test whether the next participant can distinguish an editorial change from a new claim requiring evidence. No follow-on work started. The earlier checker and blind study decisions can wait. The field comparison still lacks an independent case.
 
 **Verification.** All 93 tests passed under Python 3.9, 3.10 and 3.11. Each reproduced the saved patch, intact preview and withdrawal read-back with the same location warnings. Both saved outputs matched and the correction rehearsal reopened the expected passages. Chrome verified the private preview, design discussion, proposal, history, source links and layouts down to 320 pixels.
+
+### After the pause
+
+- **Intent** [One project and many software factories](../intent/design-review.md#one-project-and-many-software-factories). Rob wants to run the full Simplex loop while other factories can read or help maintain the same project knowledge. Which operations they need to share remains open.

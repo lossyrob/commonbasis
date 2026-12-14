@@ -11,6 +11,8 @@ This is an agent’s reading of Rob’s [first eleven messages](conversation.md)
 
 **After Crank 18.** Rob [endorsed maintaining the correctness of an evolving understanding](design-review.md#maintaining-an-evolving-understanding) as a first-class capability and described a preference for an interface usable across agent platforms and software factories.
 
+**After Crank 19.** Rob [connected shared project knowledge to a computational model](design-review.md#one-project-and-many-software-factories). He intends to use the full processor himself while supporting factories that read or help maintain the shared state through their own workflows.
+
 ## What Simplex is trying to do
 
 Help people and agents work out what should change, decide how to change it and establish whether it worked. As intent, implementation and evidence evolve, reconsider the work that remains, including maintenance of previously delivered capabilities.
