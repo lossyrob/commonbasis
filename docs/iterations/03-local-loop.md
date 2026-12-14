@@ -442,3 +442,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 **If the pause lifted.** One proposed investigation would follow the changed source to other consumers. Both readers found an additional link in the README. The next test would distinguish an actual repair from a reference that needs no work. The README adoption and blind study decisions can still wait. The independent field example has not arrived. No next wave started.
 
 **Verification.** All 87 tests passed under Python 3.9, 3.10 and 3.11. Both saved outputs matched and the correction rehearsal reopened both affected passages. The [comparison](10-readers.md#reading-and-setup) reproduced all 43 lookup sizes under each interpreter. Both disposable trees matched the common source digest before cleanup. Chrome verified result links, both answers, the proposal, history and widths down to 320 pixels. No new default, README edit or checker change.
+
+## Turn 17
+
+14 December 2026 · Starting pause `fce9214` · One task, three disposable copies
+
+**[One repair fixed 13 links](11-consumers.md).** In the separate withdrawal case, all links worked. I would reassess four passages. Reading only links to the withdrawn section missed two, including a handoff that says the run confirmed a report. An unused heading changed without consequence. Filename search found all 14 links, matching the scanner. Keep search for this case and check why a passage relies on the source before deciding what to hold.
+
+**Scope and cost.** One wave used the one forecast slot. This was my reading of a known case. The scanner left all 5,577 bytes of matching lines to read on withdrawal. Repeating each notice added no new repair or review locations. No operator intervention was needed. The real source, README, checker and work-side process are unchanged.
+
+**Coordination.** All 32 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20392116) matched at intake and at the pause. [Issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open. No new post.
+
+**If the pause lifted.** [One task](11-consumers.md#proposed-next-crank) would check whether existing claim records help reach README assertions that lack a link on the same line. The earlier adoption and blind study decisions can wait. The independent field example remains outstanding. No follow-on work began.
+
+**Verification.** All 90 tests passed under Python 3.9, 3.10 and 3.11. The comparison reproduced all three cases on each version. Both saved outputs matched and the correction rehearsal reopened the two expected passages. Chrome verified the private result, the handoff example, the proposal, history, local task links and layouts down to 320 pixels.

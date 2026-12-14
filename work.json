@@ -1,7 +1,7 @@
 {
-  "turn": 16,
+  "turn": 17,
   "limit": 1,
-  "scope": ["readers"],
+  "scope": ["consumers"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -254,10 +254,18 @@
     },
     {
       "id": "consumers",
-      "title": "Which other uses of a changed source need work?",
+      "title": "One repair fixed 13 links. A separate withdrawal called four passages into question.",
       "source": "docs/iterations/10-readers.md#proposed-next-crank",
       "after": ["readers"],
+      "evidence": "docs/iterations/11-consumers.md",
       "finish": "In disposable personal copies, find other uses of the cited account. Separate navigation repair, evidence review and harmless changes. Count misses, needless holds, duplicates and effort against ordinary search. Leave the README, checker and work-side process unchanged."
+    },
+    {
+      "id": "unlinked",
+      "title": "Can we find a claim that has no link beside it?",
+      "source": "docs/iterations/11-consumers.md#proposed-next-crank",
+      "after": ["consumers"],
+      "finish": "In a disposable copy, compare existing claim records with ordinary search in context after the same withdrawal. Trace current and proposed README wording, check independent support and count missed actions, duplicate requests, needless holds and reading. Recommend whether to keep using the records. Leave the README, checker, saved examples and work-side process unchanged."
     },
     {
       "id": "pilot",

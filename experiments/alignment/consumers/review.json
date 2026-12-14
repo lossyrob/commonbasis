@@ -1,0 +1,21 @@
+{
+  "revision": "fce92141998aac334387232db7770231392d342e",
+  "source": "experiments/catalog/03-bootstrap.md",
+  "withdrawn_section": "what-happened",
+  "uses": {
+    "README.md:13": ["local", "navigate", "Points to the open question, which survives withdrawal of the observation."],
+    "REVIEW.md:17": ["local", "navigate", "An index entry for the initial failure. It locates the record."],
+    "docs/design/agent-protocol.md:21": ["local", "reassess", "Uses the run to confirm the report even though the link points to the reproduction steps."],
+    "docs/design/knowledge-model.md:14": ["local", "navigate", "Directions for replaying the investigation. The procedure remains available."],
+    "docs/intent/README.md:36": ["local", "reassess", "Uses the example as evidence that choosing premises remains a problem."],
+    "docs/intent/README.md:46": ["local", "navigate", "Proposes testing the handoff question. It can still be tested."],
+    "docs/intent/first-trial.md:16": ["local", "navigate", "Asks a reader to run the example with an additional observation."],
+    "docs/iterations/03-local-loop.md:44": ["pinned", "preserve", "Reports what a specific earlier revision contained. The original text is still recoverable."],
+    "docs/iterations/09-commitment.md:15": ["local", "reassess", "Supports the recommendation to use the historical statement in a draft. Preserve the dated check."],
+    "experiments/alignment/passages.md:32": ["local", "preserve", "Records the method and observations of an earlier reproduction."],
+    "experiments/alignment/reader-answers.md:28": ["local", "preserve", "Transcribes a reader's historical answer. Do not silently rewrite it."],
+    "experiments/alignment/selection.md:5": ["local", "reassess", "The recommended historical wording relies directly on the reported observation."],
+    "experiments/alignment/targets.md:22": ["local", "navigate", "The question is open even if the account is withdrawn."],
+    "experiments/catalog/README.md:5": ["local", "navigate", "An entry point to the original handoff."]
+  }
+}

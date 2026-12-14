@@ -1,8 +1,8 @@
-# Local turn 16 - paused
+# Local turn 17 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **readers** - Both readers handled all ten changes and found another link outside the plan - [evidence](docs/iterations/10-readers.md)
+- **consumers** - One repair fixed 13 links. A separate withdrawal called four passages into question. - [evidence](docs/iterations/11-consumers.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **consumers** - [Which other uses of a changed source need work?](docs/iterations/10-readers.md#proposed-next-crank) In disposable personal copies, find other uses of the cited account. Separate navigation repair, evidence review and harmless changes. Count misses, needless holds, duplicates and effort against ordinary search. Leave the README, checker and work-side process unchanged.
+- **unlinked** - [Can we find a claim that has no link beside it?](docs/iterations/11-consumers.md#proposed-next-crank) In a disposable copy, compare existing claim records with ordinary search in context after the same withdrawal. Trace current and proposed README wording, check independent support and count missed actions, duplicate requests, needless holds and reading. Recommend whether to keep using the records. Leave the README, checker, saved examples and work-side process unchanged.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
