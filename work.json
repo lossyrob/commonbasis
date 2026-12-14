@@ -1,7 +1,7 @@
 {
-  "turn": 32,
+  "turn": 33,
   "limit": 1,
-  "scope": ["regression"],
+  "scope": ["uncovered"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -391,7 +391,8 @@
     },
     {
       "id": "uncovered",
-      "title": "Can an agent see what an approved edit did not cover?",
+      "title": "The comparison exposed every planted change. Two edits on one line needed different decisions.",
+      "evidence": "docs/iterations/27-uncovered.md",
       "source": "docs/iterations/26-regression.md#proposed-next-crank",
       "after": ["regression"],
       "brief": {

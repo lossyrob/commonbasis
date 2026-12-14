@@ -667,3 +667,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** Discussion #1 matched all 41 entries at both boundaries. Issue #2 and Discussion #3 were unchanged. No open PR. The [methods question](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) remains local under the block's outreach limit.
 
 **Verification.** On each of Python 3.9, 3.10 and 3.11 the 18 changed inputs gave the same pattern of stops and misses. All 99 live checks passed, both saved outputs matched and the correction reopened the expected two passages. Chrome verified the three checkpoints, evidence and next proposal down to 320 pixels.
+
+## Turn 33
+
+14 December 2026 · Starting checkpoint `be2ce14` · First of two conditionally approved checkpoints
+
+**[One changed line, two decisions](27-uncovered.md).** All five kinds of change outside the opening were visible. A reviewer could keep “compact” and still need to restore “synthetic.” The six differences with context took 4,473 bytes compared with 18,542 for the whole documents. Neither measure establishes what someone would understand.
+
+**Forecast.** The one planned comparison filled the slot. No new authority was needed. All consequential changes surfaced, so continue with the [approved test of a partial and late review](26-regression.md#conditional-follow-up). Two operator decisions and the independent field case still wait.
+
+**Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged at intake. No open PR or outreach.
+
+**Verification.** The seven inputs gave identical outcomes and text counts on Python 3.9, 3.10 and 3.11. The changes reconstructed each document. All 99 live tests passed on each version. Both saved outputs matched and the correction reached the two expected passages. Chrome opened the evidence and next condition down to 320 pixels.
