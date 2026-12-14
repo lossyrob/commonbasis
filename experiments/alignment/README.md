@@ -22,6 +22,8 @@ From the root, run `python3 -B loop.py --notes experiments/alignment/correction.
 
 The [extra note](correction.ndjson) challenges `c02`. Both dependent passages move to `review`. Each keeps its assessment on the same inputs without the challenge in `without_correction`. The affected edits are withheld, existing wording stays put and the catalog results are unchanged. The diff command names affected passages on stderr. The extra notes last for this invocation only. The [historical mechanism probe](mechanisms/) deliberately runs the old code.
 
+The [changed finding trial](receipts.md) compares retries, rewrites, reversals and explicit corrections. Two conflicting versions in the same input cause an error. Replacing the first version between runs can silently reuse an old decision.
+
 ## Where the decisions happen
 
 1. A contributor leaves a short note. A collector supplies identity and source context. See the five [sample receipts](contributions.ndjson) and [protocol](../../docs/design/agent-protocol.md).

@@ -6,12 +6,16 @@
 
 ## What happened in the reported incident
 
+**Updated at Crank 6.** The [work-side account based on both receivers' logs](../../feedback/discussion-1.md#w009) reports late delivery and reversed order. Both follow-ups were sent **before** the gate opened and arrived before their kickoffs. Both receivers noticed. One recovered the instructions from the sender's history and finished before the original arrived. The seven simulations below still describe their constructed cases. None reproduces that sequence. In particular, the sender's delivery record alone cannot establish when the receiver learned what to do.
+
+### Earlier interpretation, superseded
+
 Two sessions awaited an operator decision. Their kickoffs were queued before the startup gate opened. The follow-up was sent after it opened.
 
 - One receiver **reported** getting only the follow-up. That supports investigating delivery. The receiver did not report ignoring instructions.
 - The other loss was **inferred** from matching conditions. Both kickoffs were resent immediately. Whether the second receiver would have noticed a problem is **unobserved**.
 
-The [corrected account](../../feedback/discussion-1.md#w009) takes precedence over the first digest. A confirmed arrival of the original message would change the diagnosis for that receiver. The ordering alone cannot tell us why delivery failed.
+The [first correction](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565) was the source for this interpretation. The later report of confirmed arrival changed the diagnosis for both receivers.
 
 ## How the examples differ
 

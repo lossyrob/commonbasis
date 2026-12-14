@@ -127,7 +127,7 @@ Keep the two slots for the next proposal. The closing reply moved the handoff ex
 
 ### After the pause
 
-- **Correction** [One missing kickoff was reported](../../feedback/discussion-1.md#w009). Whether the other receiver would have noticed is unknown. The next experiment needs to preserve that distinction.
+- **Correction** [One missing kickoff was reported](../../feedback/discussion-1.md#w009). Detection by the other receiver was unknown at this pause. The later review of both logs supersedes this account.
 - **Provisional** [Two reviews missed the same release blocker](../../feedback/discussion-1.md#second-pilot). Ordinary review and an agent using its own checklist both caught the other blocker only after an audit named it.
 - **Verified** [Windows verification closed the archive gap](#native-verification). All seven projections matched the LF checkout on the tested revision.
 - **Intent** [Operator observability became a design goal](../intent/design-review.md#operator-observability). Rob asked to explore the project independently before widening autonomy.
@@ -166,7 +166,7 @@ I [sent that recommendation](https://github.com/lossyrob/simplex/discussions/1#d
 
 In the [seven simulated handoffs](../../experiments/alignment/handoff.md), six produced an empty outgoing queue and a reply to the follow-up. The lost assignment and the complete control were among those six. Even a successful resend left the first attempt unexplained. Who owned that assignment, where it arrived and what the receiver did with it separated all seven histories.
 
-For the [reported incident](../../feedback/discussion-1.md#w009), one receiver reported only the later message. Loss for the other receiver remains an inference. The immediate resends prevent judging whether the second receiver would have noticed. The experiment cannot diagnose the actual transport.
+At this pause one receiver reported only the later message. We inferred loss for the other receiver and treated its noticing as unobserved. The [later correction from both receiver logs](../../feedback/discussion-1.md#w009) supersedes that interpretation. The experiment cannot diagnose the actual transport.
 
 ### A report without a failure
 

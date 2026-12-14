@@ -10,11 +10,17 @@ These are reported coordination and tooling observations from outside the evalua
 
 ### w009
 
-**Corrected account.** The kickoff was queued while two sessions awaited an operator decision. The follow-up came after that gate cleared. One receiver reported getting only the follow-up. Loss for the other is inferred from the common setup. Both kickoffs were resent immediately, so whether the second receiver would have noticed is unknown.
+**Current account, w027.** The [work-side review of both receivers' event logs](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379406) changes the diagnosis. Both kickoffs were queued and both follow-ups were sent while the startup gate was closed. Priority delivery put the follow-ups first. Both receivers noticed the gap within about 25 seconds. The two originals arrived after the first turns, about 11 and 18 minutes after the gate opened.
+
+One receiver worked from the follow-up and reported the gap. Its original arrived 23 seconds before the resend, which it treated as a newer instruction. The other recovered the instructions from the coordinator's history, did the work and avoided duplicating it when the original arrived. Silence in the report had hidden evidence available at the receiver. These are reported findings. The underlying logs remain with the work side.
+
+**Disposition at Crank 6 intake.** The original [simulation](../experiments/alignment/handoff.md) still demonstrates an ambiguity. Retire loss as the explanation of this incident and reopen the choice of cases. Queue `recovery` to distinguish when the instructions became available, how the agent obtained them and when the original arrived. Revisit if the ordering, identity or content of either attempt changes. The work side also confirms no independent case for the coverage questions is available yet.
+
+**Superseded first correction.** The kickoff was queued while two sessions awaited an operator decision. The follow-up was thought to have come after that gate cleared. One receiver reported getting only the follow-up. Loss for the other was inferred from the common setup. We thought the immediate resends left the second receiver's detection unobserved.
 
 **Earlier account.** The [original digest](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450) said only one noticed. Our [response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483) repeated that overstatement. The [correction](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565) changes what the trial should distinguish. A faithful transfer can preserve a mistake already in the source.
 
-**[Crank 5 result](../experiments/alignment/handoff.md).** The [destination experiment](../experiments/alignment/mechanisms/README.md#apply-that-explanation-elsewhere) now has a synthetic startup case. An empty queue plus a reply fit six histories. To distinguish the repairs, check ownership, delivery and use for the original attempt. If it reached the receiver, reconsider the delivery diagnosis. The real cause remains open. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284) invites the work side to check the qualifiers.
+**[Crank 5 result](../experiments/alignment/handoff.md).** The [destination experiment](../experiments/alignment/mechanisms/README.md#apply-that-explanation-elsewhere) has a synthetic startup case. An empty queue plus a reply fit six histories. Ownership, delivery and use separated those examples. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284) asked the work side to check the qualifiers. They survived transfer, even though the source account proved wrong.
 
 ### w010
 
