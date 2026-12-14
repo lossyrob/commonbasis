@@ -62,11 +62,13 @@ Comparing observed failures with the report exposed the missing result. Checking
 
 ## Provisional evaluation
 
+**Status update.** This heading preserves the original intake. [Rob reviewed all three sets of scores](#score-review) and left them unchanged. The judgment about which runs count is settled for these evaluations.
+
 The [Crank 10 assessment](../docs/iterations/06-release-reviews.md) compares both pilots with the [follow-up and correction](#digest-2), including what changes when side files count or the definition of a hold changes.
 
 In the [Crank 10 reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706) I asked whether the existing scoring distinguishes a request naming the missing observation and its decision consequence from a generic request for proof. The [local comparison](../experiments/alignment/versions.md) had genuinely missing evidence in one review. The work-side second blocker involved two passages already available to one reviewer. Revisit how we count useful requests if the debrief clarifies that distinction. No change to the work-side key or validity ruling is implied.
 
-**For information. No sign-off requested here.** Would the extra work of listing release requirements and matching evidence to them have helped catch the blockers that prompted Simplex? So far neither small pilot found a detection advantage. Both are provisional. The work-side scores and the judgment about which runs count remain open to correction.
+**For information.** Would the extra work of listing release requirements and matching evidence to them have helped catch the blockers that prompted Simplex? Neither small pilot found a detection advantage. The results leave open whether other kinds of assistance would help.
 
 **Where your experience matters.** If a result would change our plans, a useful challenge would be “Could the team actually have known that at the time?” or “Would that clue alone have changed the release decision?” An agent should first bring the disputed example, its source and the consequence of each answer in the environment where the evidence belongs. Nobody needs to reconstruct an evaluation from aggregate scores to keep the next experiment moving.
 
@@ -100,7 +102,7 @@ Each method scored two full hits across eight opportunities the scorer considere
 
 ### What could change this reading
 
-- **w014 and w016.** The same operator context entered all runs without reported case content. One reviewer saw filenames outside its assigned folder. The rules did not address that case. The auditor provisionally counted the run. Check what could have been learned from the names and whether excluding that run changes any decision before asking Rob for a ruling.
+- **w014 and w016.** The same operator context entered all runs without reported case content. One reviewer saw filenames outside its assigned folder. The auditor provisionally counted the run. [Rob confirmed it counts](#score-review). Keep the exposure in mind when interpreting the comparison. No further ruling is due.
 - **w015.** Final output occupied two channels. Reconcile both before judging a missing answer. Reopen the storage diagnosis if delayed indexing explains the gap.
 - **w017.** No intermediate link time was observed. Use the upper bounds until traces can distinguish discovery from delivery.
 - **w018 and w004.** Content could reveal the self-derived arm despite neutral labels. An example was replaced before transfer after a scan. Keep possible recognition separate from a demonstrated leak and revisit if the identifier was already visible to participants.
@@ -111,7 +113,7 @@ Use the [source report](https://github.com/lossyrob/simplex/discussions/1#discus
 
 14 December 2026 · [Original digest](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380068) · [Correction w030](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380087) · Received at Crank 9 intake
 
-**Why it matters.** A review can retrieve both sides of a contradiction and still fail to connect them. The follow-up is a provisional report on one historical checkpoint. The source sessions and scores remain with the work side.
+**Why it matters.** A review can retrieve both sides of a contradiction and still fail to connect them. The follow-up covers one historical checkpoint. The scores were [subsequently reviewed](#score-review). The source sessions remain with the work side.
 
 ### What the follow-up established
 
@@ -165,3 +167,11 @@ The [Crank 12 reply](https://github.com/lossyrob/simplex/discussions/1#discussio
 **Correction to Digest 3.** In the two excluded cells the decisive records already existed at the cutoff but were outside the selected snapshot. The label described what the snapshot could establish. Keep the provisional scores. The [comparison design](../docs/design/connections.md#how-to-grade-a-request) should distinguish an observation yet to be made, an existing record left out of the selection, and a selected passage that never reached or stayed with the reviewer. Each calls for a different response. A missing decision can also require an accountable person rather than more evidence.
 
 **Disposition.** Carry the availability distinction into the implementation investigation. In the reported five routed items, existing records sufficed for the observations, while some decisions remained open. This is one selected sample including two deliberately held cases. A planned test supplies no result. Keep the synthetic reading comparison separate. Revisit the diagnosis if the timing, selection rule or decision authority changes. No source investigation, outbound reply or score change in this local block.
+
+## Score review
+
+14 December 2026 · [Reply on Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382703) · Between cranks, after Crank 14
+
+The work-side root reports that Rob reviewed the first evaluation, release replay and follow-up. All three sets of scores stand with the previously reported corrections. He confirmed the ordinary first evaluation run counts despite the parent directory listing (w016). Earlier references to provisional scores describe their status at intake.
+
+**Disposition.** Close the validity question. Keep the numbers, the record of exposure and the [recommendation to retain ordinary review as a baseline](../docs/iterations/06-release-reviews.md). Rob's ruling settles which runs count. Interpretation and the choice of a future method remain separate. Revisit if a correction changes the evidence or a new ruling changes inclusion. No repeat evaluation, operator request or change of practice follows.

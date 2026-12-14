@@ -4,7 +4,7 @@
 
 **Keep ordinary review as the comparison point.** Neither pilot showed that listing release requirements first caught more blockers. The follow-up showed why simply giving a reviewer more reading can fail. One reviewer had both sides of a contradiction available when answering and never connected them.
 
-**For information.** These are provisional work-side results. No sign-off is needed here. This assessment uses the reports already shared on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1). The underlying records, authority to rule on a run and decisions about the release remain on the work side.
+**Update after Crank 14.** [Rob reviewed all three sets of scores](../../feedback/discussion-1.md#score-review) and left the corrected figures unchanged. The first ordinary run counts. No sign-off is due. The interpretation here is mine, based on the reports shared on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1). The underlying records and release decisions remain on the work side.
 
 ## What failed at each stage?
 
@@ -35,11 +35,11 @@ Preserving a qualification in an answer differs from retaining a passage in work
 | Count side files consistently in the follow-up comparison | The apparent improvement from miss to partial on the second gap disappears. The earlier file already earned partial credit | No evidence of a new link made by the additional reading |
 | Reward a prediction the owners later confirmed | All three first-pilot reviewers asserted that consequence. The key asked what the evidence warranted at the cutoff | This changes the question. A correct guess could be useful for investigation while still being insufficient grounds to block release |
 
-The work-side reports also flag role cues, unequal delegation, possible memory exposure and a disputed directory listing. They leave too little information to rescore an excluded run here. Dropping a comparison would weaken the evidence. It would not by itself demonstrate a benefit. See [the reported limitations](../../feedback/discussion-1.md#what-could-change-this-reading).
+The work-side reports also flag role cues, unequal delegation, possible memory exposure and a directory listing. The ruling preserves the run while leaving the effect of seeing filenames unknown. See [the reported limitations](../../feedback/discussion-1.md#what-could-change-this-reading).
 
 ## Where to look next
 
-**Crank 11 update.** The [scoring clarification](../../feedback/discussion-1.md#digest-3) preserves the provisional results. The [proposed comparison](../design/connections.md) distinguishes what a reviewer had from what the reviewer did with it. No study has started.
+**Crank 11 update.** The [scoring clarification](../../feedback/discussion-1.md#digest-3) left the figures unchanged. The [proposed comparison](../design/connections.md) distinguishes what a reviewer had from what the reviewer did with it. No study has started.
 
 **Start with the specific decision that went wrong.** When a source never reached the reviewer, investigate selection and truncation. When an earlier passage disappeared, examine what was retained. When both sides were available, ask which promise makes them incompatible, what could reconcile them and which action would follow. If nobody can state that promise from the records, examine the adequacy of the requirement and who owns the interpretation.
 

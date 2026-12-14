@@ -409,3 +409,8 @@ The bounded block is over. Propose one feasibility review of personal history be
 **If the pause lifted.** No recorded task could start. The README check and the separate blind release study can wait for Rob. The two review questions still need an independent example from ordinary work. No decision is due now.
 
 **Verification.** On Python 3.9, 3.10 and 3.11 all 81 tests passed, both saved outputs matched and the correction rehearsal reopened both affected passages. The private view showed one result, zero ready tasks, zero conditional tasks and three waits. Chrome checks covered the assessment, turn record, pause report, history, local task links and layouts down to 320 pixels.
+
+### After the pause
+
+- **Clarified** [What should Simplex do after fourteen cranks?](08-design-review.md). The review proposes following one commitment through a change of plan. No new work has been authorized.
+- **Verified** [Rob reviewed all three sets of scores](../../feedback/discussion-1.md#score-review). The figures and the disputed run stand. What the results mean for the design remains open.

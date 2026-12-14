@@ -8,6 +8,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 
 | Question | Where to look |
 |---|---|
+| What have fourteen cranks established, and where should Simplex go next? | [Design review and proposed next step](docs/iterations/08-design-review.md) |
 | What work is ready, what would continue and when does it stop? | [Pause report and forecast](NEXT.md), [ordered queue](work.json), [checkpoint and decisions](docs/iterations/03-local-loop.md), [run the local checks](AGENTS.md#check-the-work) |
 | What did Rob ask for and endorse? | [Founding excerpts](docs/intent/conversation.md), [initial assessment](docs/intent/README.md), [later design reviews](docs/intent/design-review.md) |
 | What could be simpler? | [Knowledge model](docs/design/knowledge-model.md), [conditions](docs/design/conditions.md), [agent handoff](docs/design/agent-protocol.md) |
@@ -16,7 +17,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | What reaches the README? | [Replay and limits](experiments/alignment/README.md), [claims](experiments/alignment/claims.json), [routing](experiments/alignment/routing.json), [proposed edits](experiments/alignment/proposed.patch) |
 | Does the README still capture the goal? | [Crank 8 wording recommendation and evidence](docs/iterations/05-readme-intent.md) |
 | Could a reviewer discover a missing release requirement? | [Proposed blind comparison and scoring rules](docs/design/omissions.md) |
-| Did structured review catch more blockers? | [Two provisional pilots and a follow-up](docs/iterations/06-release-reviews.md), [reported corrections](feedback/discussion-1.md#digest-2) |
+| Did structured review catch more blockers? | [Two pilots and a follow-up](docs/iterations/06-release-reviews.md), [reported corrections](feedback/discussion-1.md#digest-2), [Rob's score review](feedback/discussion-1.md#score-review) |
 | Which details matter when summarizing a finding? | [Four handoffs and the cost of restoring context](experiments/alignment/qualifiers.md) |
 | What if both reviewers already have the decisive evidence? | [Proposed comparison of reasoning and release decisions](docs/design/connections.md), [work-side scoring clarification](feedback/discussion-1.md#digest-3) |
 | When does a reviewer need to check the source again? | [What the draft hides](experiments/alignment/reconsider.md), [two reviewers and 16 changes](experiments/alignment/versions.md), [recorded answers](experiments/alignment/versions/reviews.json) |
