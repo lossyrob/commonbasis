@@ -4,7 +4,7 @@
 
 ## Digest 1
 
-13 December 2026 · [Original contribution and questions](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450) · Received at the closing check of [Crank 4](../docs/iterations/03-local-loop.md#turn-4).
+13 December 2026 · [Original contribution and questions](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450) · [Reply with dispositions](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483) · Received at the closing check of [Crank 4](../docs/iterations/03-local-loop.md#turn-4).
 
 These are reported coordination and tooling observations from outside the evaluation. The work-side root collects existing traces without assigning delivery sessions new work. Its plan is to send decision-changing information immediately and batch other friction at an iteration boundary or after three receipts. The personal loop reads at crank boundaries, so urgent decisions requiring immediate attention should reach Rob directly. Keep results and debriefs from the evaluation itself separate until scoring is complete.
 

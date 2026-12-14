@@ -119,6 +119,8 @@ The new read-only check caught a missing topic entry on its first run, then matc
 
 ### Pause
 
+**Verification.** The 50 tests passed and both saved outputs matched. The ordinary checkpoint and correction rehearsal each gave consistent output on Python 3.9, 3.10 and 3.11 on macOS. I [returned the dispositions](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483) with links to the revised proposal and asked the work-side root to flag lost qualifiers. The response is recorded separately from confirmation that we understood it.
+
 The forecast got the two starts right. It could not predict the second broken reader or the request for discussion coordination. Both affected the work within this wave. No additional operator intervention was needed. The review also found the alignment guide's description of a missing queue could mislead readers about the personal loop. The [guide](../../experiments/alignment/README.md#limits) now distinguishes them.
 
 Keep the two slots for the next proposal. The closing reply moved the handoff experiment and the recurring coverage gap ahead of the cadence review. Seven tasks are eligible, one more depends on results and three need evidence or authority. At two per wave the current projection exhausts eligible work in four waves. No follow-on wave started.
