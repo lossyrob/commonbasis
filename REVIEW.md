@@ -9,7 +9,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | Question | Where to look |
 |---|---|
 | What does Simplex need to do across workflows? | [One project, many software factories](https://github.com/lossyrob/simplex/discussions/3), [founding purpose](docs/intent/conversation.md#u12), [three ways to participate](docs/design/overview.md#how-factories-could-participate) |
-| How much history does a returning reader need? | [Recovering a real change to the rollback plan](docs/iterations/19-changes.md) |
+| How much history does a returning reader need? | [Recovering a real change to the rollback plan](docs/iterations/19-changes.md), [what reached the pause report and overview](docs/iterations/20-delivery.md) |
 | Where could a correction get lost in Simplex itself? | [From a changed source to the operator view](docs/iterations/17-trace.md), [checking a passage or the whole document](docs/iterations/18-reread.md), [how the first pair went](docs/iterations/18-reread.md#how-the-pair-went) |
 | Can a refreshed view still recommend the wrong action? | [Two corrections and one missed test](docs/iterations/16-reopen.md), [handoffs](experiments/alignment/reopen.md), [when to pause for Rob](docs/iterations/16-reopen.md#when-to-pause) |
 | Can the right next step change while a check stays open? | [Four visits to a fictional release](docs/iterations/15-rollback.md), [original documents](experiments/alignment/rollback.md), [reading and setup costs](docs/iterations/15-rollback.md#was-the-view-worth-it) |

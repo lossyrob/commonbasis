@@ -1,7 +1,7 @@
 {
-  "turn": 25,
+  "turn": 26,
   "limit": 1,
-  "scope": ["changes"],
+  "scope": ["delivery"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -333,10 +333,33 @@
     },
     {
       "id": "delivery",
-      "title": "Can one correction reach both readers?",
+      "title": "One title change delivered the next action to both readers. The finish condition needed a separate edit.",
       "source": "docs/iterations/18-reread.md#conditional-second-crank",
       "after": ["changes"],
+      "evidence": "docs/iterations/20-delivery.md",
       "finish": "In disposable copies use the existing correction and proposal records. Find the fewest edits that deliver the revised action to the pause report and operator overview while preserving the earlier decision. Check a repeated notice for duplicate work. Stop before changing live behavior, adopting a rule or reaching out."
+    },
+    {
+      "id": "purpose",
+      "title": "Does the README still explain what Simplex is for?",
+      "source": "docs/iterations/20-delivery.md#proposed-next-crank",
+      "after": ["delivery"],
+      "finish": "Compare the opening and earlier draft with the intended shared interface, participation by different factories and demonstrated capabilities. Identify any material gap with sources. Set reader questions and criteria before drafting. Stop for a new decision about project direction."
+    },
+    {
+      "id": "openingdraft",
+      "title": "Can a small edit resolve the ambiguity?",
+      "source": "docs/iterations/20-delivery.md#conditional-preview",
+      "after": ["purpose"],
+      "finish": "Only for a specific gap from 27, read back the smallest defensible draft in disposable copies against the current opening and surrounding text. Verify claims and preserve earlier examples and decisions. Stop if a new commitment is needed or there is no credible comparison."
+    },
+    {
+      "id": "openingreaders",
+      "title": "Can fresh readers tell what a team could use today?",
+      "source": "docs/iterations/20-delivery.md#conditional-reader-check",
+      "after": ["openingdraft"],
+      "wait": "Rob can authorize two independent, read-only local reader agents as part of the proposed three-crank trial. Only run them if 28 yields two credible versions.",
+      "finish": "Give each independent reader one version and the same ordinary sources and questions. Withhold scoring criteria and the other response. Compare interpretations, sources, confusion and cost. Stop before publication, real README edits, adoption or external requests."
     },
     {
       "id": "pilot",

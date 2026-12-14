@@ -575,3 +575,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** [Three planned studies](../../feedback/discussion-1.md#three-proposed-work-side-studies) arrived at intake with no results. Rob separately authorized the [methods reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598). I verified its text and parent. No case material passed between environments. All 39 entries matched after posting and at the checkpoint. [Discussion #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged at intake. No open PR.
 
 **Verification.** Python 3.9, 3.10 and 3.11 reproduced the text sizes and passed all 99 checks. The saved outputs matched and the separate correction rehearsal reopened both expected passages. Chrome verified the evidence, linked comparison and conditional second task.
+
+## Turn 26
+
+14 December 2026 · Starting checkpoint `dcb31d1` · Second checkpoint of the second approved pair
+
+**[One title reached both readers](20-delivery.md).** The historical proposal asked whether a new claim changed the work. In a disposable copy I put the concrete action in the existing title. The agent's pause report and Rob's overview both showed it. Updating the finish condition too made the added test explicit. A repeated notice appeared twice, with one queued task.
+
+**Cadence.** One comparison took the single forecast slot. [Recovering the historical action](19-changes.md) and checking its delivery saved one approval interruption. The [separate methods reply](../../feedback/discussion-1.md#three-proposed-work-side-studies) needed one decision at intake. No material rework or missed intervention arose from continuing. Rob confirmed the earlier combined report worked.
+
+**If the pause lifted.** I recommend [a trial of up to three cranks](20-delivery.md#how-the-second-pair-went). Check the README opening against the evolving purpose. If there is a material gap, prepare a disposable preview. A comparison by two fresh readers waits for Rob's explicit approval and a defensible draft. The other three waits remain separate. No follow-on started.
+
+**Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and the pause. [Discussion #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or additional reply.
+
+**Verification.** Ten delivery variants reproduced on Python 3.9, 3.10 and 3.11. All 99 project tests passed on each, both saved outputs matched and the README rehearsal reopened the expected passages. Chrome verified the notices, proposals, task details, sources and history in the copies. The current dashboard showed both checkpoints, one ready task, one conditional task and four waits down to 320 pixels.

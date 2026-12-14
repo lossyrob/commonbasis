@@ -1,8 +1,8 @@
-# Local turn 25 - paused
+# Local turn 26 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **changes** - The change gave the new action. Nearby lines and one link recovered the earlier tests and why repeating them would add little. - [evidence](docs/iterations/19-changes.md)
+- **delivery** - One title change delivered the next action to both readers. The finish condition needed a separate edit. - [evidence](docs/iterations/20-delivery.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **delivery** - [Can one correction reach both readers?](docs/iterations/18-reread.md#conditional-second-crank) In disposable copies use the existing correction and proposal records. Find the fewest edits that deliver the revised action to the pause report and operator overview while preserving the earlier decision. Check a repeated notice for duplicate work. Stop before changing live behavior, adopting a rule or reaching out.
+- **purpose** - [Does the README still explain what Simplex is for?](docs/iterations/20-delivery.md#proposed-next-crank) Compare the opening and earlier draft with the intended shared interface, participation by different factories and demonstrated capabilities. Identify any material gap with sources. Set reader questions and criteria before drafting. Stop for a new decision about project direction.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
@@ -22,9 +22,14 @@ Stop when each item has evidence or a recorded blocker. Leave unused slots empty
 **1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
 
+### Wave 2
+
+- **openingdraft** - [Can a small edit resolve the ambiguity?](docs/iterations/20-delivery.md#conditional-preview) (after purpose)
+
 ### Still waiting even if all eligible work succeeds
 
 - **adopt** - [How Simplex checks two proposed README edits](experiments/alignment/passages.md#what-a-reader-is-being-promised) - The checker and README stay as they are. Other experiments can proceed.
+- **openingreaders** - [Can fresh readers tell what a team could use today?](docs/iterations/20-delivery.md#conditional-reader-check) (after openingdraft) - Rob can authorize two independent, read-only local reader agents as part of the proposed three-crank trial. Only run them if 28 yields two credible versions.
 - **pilot** - [Prepare a blind comparison of release reviews](docs/design/omissions.md#what-to-compare) - Preparation can wait for review of the design and cost. Other experiments can proceed.
 - **field** - [Do the two review questions change what an investigator does?](experiments/alignment/coverage.md#where-both-checks-go-quiet) - Await an independent case from ordinary work. No action needed from Rob or delivery sessions.
 
