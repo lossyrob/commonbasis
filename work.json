@@ -1,7 +1,7 @@
 {
-  "turn": 34,
+  "turn": 35,
   "limit": 1,
-  "scope": ["rereview"],
+  "scope": ["openingbasis"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -415,7 +415,8 @@
     },
     {
       "id": "openingbasis",
-      "title": "Does the proposed opening still describe Simplex as its sources change?",
+      "title": "The draft held across ten reports. Rereading the short report cost slightly less text than the changes plus a reminder.",
+      "evidence": "docs/iterations/29-basis.md",
       "source": "docs/iterations/28-rereview.md#proposed-next-crank",
       "after": ["rereview"],
       "brief": {

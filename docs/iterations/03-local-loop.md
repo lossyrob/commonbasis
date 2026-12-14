@@ -678,6 +678,8 @@ The bounded block is over. Propose one feasibility review of personal history be
 
 **Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged at intake. No open PR or outreach.
 
+**Verification.** All ten historical reports and their linked results were readable at their own revisions. Python 3.9, 3.10 and 3.11 gave the same counts, passed all 99 live tests, matched both saved outputs and reopened both expected passages on correction.
+
 **Verification.** The seven inputs gave identical outcomes and text counts on Python 3.9, 3.10 and 3.11. The changes reconstructed each document. All 99 live tests passed on each version. Both saved outputs matched and the correction reached the two expected passages. Chrome opened the evidence and next condition down to 320 pixels.
 
 ## Turn 34
@@ -693,3 +695,13 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** Discussion #1 matched the 41 reviewed entries at both boundaries. Issue #2 and Discussion #3 were unchanged. No open PR or external post. The [question about evaluating handoffs](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) remains local under the outreach limit.
 
 **Verification.** The four endings and five changed documents agreed on Python 3.9, 3.10 and 3.11. All 99 live tests passed on each version, saved outputs matched and a correction reopened both expected passages. Chrome opened the result and next proposal at desktop and phone widths.
+
+## Turn 35
+
+14 December 2026 · Starting checkpoint `2997d97` · First of two conditionally approved checkpoints
+
+**[The opening still fits](29-basis.md).** The reading copy linked to Crank 25. The wording was recorded at Crank 28. Through Crank 34 all nine updates, including the six after drafting, preserved support for the opening. Read the short report in full. For the longer log, start with the changes.
+
+**Forecast.** The one planned comparison filled the slot. Continue to [prepare one candidate](28-rereview.md#conditional-follow-up) under the same approval. No approval to adopt the text, change the live checks or publish. The two earlier decisions and independent field case can wait.
+
+**Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged at intake. No open PR or outreach.
