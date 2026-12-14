@@ -678,22 +678,6 @@ The bounded block is over. Propose one feasibility review of personal history be
 
 **Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged at intake. No open PR or outreach.
 
-**Verification.** The candidate passed 101 tests on each of Python 3.9, 3.10 and 3.11 in disposable copies. I also verified it on the Crank 36 decision snapshot. The live checkout passed all 99 tests on each version, matched the two saved outputs and reopened both catalog passages on correction. Chrome verified the decision and full wording down to 320 pixels.
-
-## Turn 36
-
-14 December 2026 · Starting checkpoint `c29ca56` · Second and last checkpoint in this pair
-
-**[One adoption decision](30-candidate.md).** I recommend the two opening paragraphs and the accompanying checks locally. The original trial reproduced, the live replay left the two catalog edits pending and all six changes outside the opening prompted review, including two harmless cases. The price is checking every README change. Nothing was applied to the live README or checker.
-
-**Forecast and attention.** Both tasks filled their planned slots in order. One approval saved one routine interruption. No earlier operator decision or rework was needed. The short pause report was easier to present in full than as changes with a reminder. The long log favored starting with changes.
-
-**If the pause lifted.** No work could start from the recorded queue. The next action depends on Rob's [local adoption decision](30-candidate.md#decision-boundary). The older decisions on catalog checks and a discovery study can wait. The field comparison needs an independent case. No new crank started.
-
-**Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged. No open PR or external post. The [handoff scoring question](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) remains local.
-
-**Verification.** All ten historical reports and their linked results were readable at their own revisions. Python 3.9, 3.10 and 3.11 gave the same counts, passed all 99 live tests, matched both saved outputs and reopened both expected passages on correction.
-
 **Verification.** The seven inputs gave identical outcomes and text counts on Python 3.9, 3.10 and 3.11. The changes reconstructed each document. All 99 live tests passed on each version. Both saved outputs matched and the correction reached the two expected passages. Chrome opened the evidence and next condition down to 320 pixels.
 
 ## Turn 34
@@ -719,3 +703,41 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Forecast.** The one planned comparison filled the slot. Continue to [prepare one candidate](28-rereview.md#conditional-follow-up) under the same approval. No approval to adopt the text, change the live checks or publish. The two earlier decisions and independent field case can wait.
 
 **Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged at intake. No open PR or outreach.
+
+**Verification.** All ten historical reports and their linked results were readable at their own revisions. Python 3.9, 3.10 and 3.11 gave the same counts, passed all 99 live tests, matched both saved outputs and reopened both expected passages on correction.
+
+## Turn 36
+
+14 December 2026 · Starting checkpoint `c29ca56` · Second and last checkpoint in this pair
+
+**[One adoption decision](30-candidate.md).** I recommend the two opening paragraphs and the accompanying checks locally. The original trial reproduced, the live replay left the two catalog edits pending and all six changes outside the opening prompted review, including two harmless cases. The price is checking every README change. Nothing was applied to the live README or checker.
+
+**Forecast and attention.** Both tasks filled their planned slots in order. One approval saved one routine interruption. No earlier operator decision or rework was needed. The short pause report was easier to present in full than as changes with a reminder. The long log favored starting with changes.
+
+**If the pause lifted.** No work could start from the recorded queue. The next action depends on Rob's [local adoption decision](30-candidate.md#decision-boundary). The older decisions on catalog checks and a discovery study can wait. The field comparison needs an independent case. No new crank started.
+
+**Coordination.** Discussion #1 matched all 41 entries at intake and at the pause. Issue #2 and Discussion #3 were unchanged. No open PR or external post. The [handoff scoring question](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) remains local.
+
+**Verification.** The candidate passed 101 tests on each of Python 3.9, 3.10 and 3.11 in disposable copies. I also verified it on the Crank 36 decision snapshot. The live checkout passed all 99 tests on each version, matched the two saved outputs and reopened both catalog passages on correction. Chrome verified the decision and full wording down to 320 pixels.
+
+## Turn 37
+
+14 December 2026 · Starting checkpoint `8e871df` · Local adoption
+
+**Rob's decision.** Rob approved [the two paragraphs and accompanying checks](30-candidate.md) for local use. I applied the reviewed patch unchanged. The [new opening](30-candidate.md#what-readers-would-see) describes cooperation across tools as a goal and gives the local checkpoint as a working example. Nothing was published. Both catalog edits and the choice of how to check them remain separate.
+
+**What the next reviewer can rely on.** The [live replay](../../experiments/alignment/README.md#replay-from-the-repository-root) now reports the opening present. The two catalog proposals form a 2,144-byte patch. The original input still produces all three suggestions and matches the saved 2,894-byte patch. A challenge to the original purpose reopened only the opening. A challenge to the inventory reopened only the two catalog passages.
+
+**Upkeep.** A README fingerprint mismatch prompts an agent review before further work. Inspect the changes and carry unresolved questions forward. Check linked sources separately when relying on them. A matching README cannot establish that its sources are still current.
+
+**Record correction.** I had inserted Crank 36 after Crank 33. The verification notes for Cranks 35 and 36 also appeared under the wrong headings. The same closing line occurred more than once. I reconstructed the order using `2997d97`, `c29ca56` and `8e871df`. All prior lines, including repetitions, were preserved. The historical commits remain available.
+
+**Forecast.** Rob's decision cleared the only new wait. The one approved task filled one slot. The two earlier decisions can wait. The field comparison still needs independent evidence. No other task started.
+
+**Coordination.** All 41 entries on Discussion #1 matched at intake and at the pause. Issue #2 and Discussion #3 were unchanged. No open PR or external post.
+
+**Verification.** All 101 tests passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The two pending edits applied in a dry run. The candidate replay also prompted inspection of all six edits outside the opening in a disposable copy.
+
+### Proposed check of the turn record
+
+If the pause lifted, I would replay the placement error using the saved reports and their correction. Check whether verifying the turn order alone would identify each mistake, then check where the verification text actually reached the reader. Include a harmless update. Report the narrowest useful check and its upkeep before proposing any change to the live checkpoint.

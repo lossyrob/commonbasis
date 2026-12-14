@@ -35,7 +35,7 @@ def trial(disconnect=False, replacement=None):
             "".join(json.dumps(row) + "\n" for row in notes), encoding="utf-8")
         with patch.object(replay, "HERE", folder):
             report, draft = replay.run(
-                (replay.ROOT / "README.md").read_text(encoding="utf-8"),
+                (HERE / "original.txt").read_text(encoding="utf-8"),
                 replay.read_rows(HERE / "arrivals.ndjson"))
     row = next(r for r in report["passages"] if r["claim"] == DECISION)
     return report, draft, row, current

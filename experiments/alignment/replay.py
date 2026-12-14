@@ -1,6 +1,7 @@
 """Print the review or a proposed README diff. Never write to the project."""
 import argparse
 import difflib
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -57,8 +58,14 @@ def assess(text, claims, edits, signals, results, corrections=None):
         edit = edits.get(key)
         new = edit and edit["replacement"]
         count = text.count(anchor)
-        present = new and count == 0 and text.count(new) == 1
-        if not present and (count != 1 or (new and new in text)):
+        if edit and "reviewed" in edit:
+            # An older anchor or proposal alongside the reviewed text is ambiguous.
+            present = count == 0 and new not in text and text.count(edit["reviewed"]) == 1
+            ambiguous = not present
+        else:
+            present = new and count == 0 and text.count(new) == 1
+            ambiguous = not present and (count != 1 or (new and new in text))
+        if ambiguous:
             state, reason = "locate", "Recheck the missing or ambiguous passage."
         elif not receipts and not any(w in signals for w in claim["watches"]):
             state, reason = "unchanged", "No matching review."
@@ -71,7 +78,8 @@ def assess(text, claims, edits, signals, results, corrections=None):
         elif not new:
             state, reason = "retain", edit["reason"]
         elif present:
-            state, reason = "present", "Proposed wording already present."
+            state = "present"
+            reason = "Reviewed wording present." if "reviewed" in edit else "Proposed wording already present."
         else:
             state, reason = "propose", edit["reason"]
         row = dict(claim=key, state=state, receipts=receipts, reason=reason)
@@ -89,7 +97,7 @@ def assess(text, claims, edits, signals, results, corrections=None):
     return rows, proposed
 
 
-def run(text, arrivals, extra_notes=()):
+def run(text, arrivals, extra_notes=(), *, live=False):
     claims = read_json("claims.json")["claims"]
     routing = read_json("routing.json")
     notes = read_rows(HERE / "contributions.ndjson") + list(extra_notes)
@@ -108,11 +116,22 @@ def run(text, arrivals, extra_notes=()):
            or r["sufficient_before"] != r["sufficient_after"]
            for r in results.values()):
         signals.setdefault("catalog.selection", set())
-    rows, proposed = assess(text, claims, read_json("edits.json"), signals, results, corrections)
+    edits = read_json("edits.json")
+    if live:
+        reviewed = read_json("reviewed.json")
+        edits["opening"]["reviewed"] = reviewed["opening"]
+    rows, proposed = assess(text, claims, edits, signals, results, corrections)
+    report = dict(passages=rows, untriaged=pending, comparisons=results)
+    if live:
+        opening = next(r for r in rows if r["claim"] == "opening")
+        opening["sources"] = reviewed["sources"]
+        # A location match cannot detect contradictory text elsewhere.
+        if hashlib.sha256(text.encode("utf-8")).hexdigest() != reviewed["readme_sha256"]:
+            report["readme_review"] = "Review changes to README.md since the last reviewed version."
     lines = difflib.unified_diff(text.splitlines(True), proposed.splitlines(True),
                                  fromfile="a/README.md", tofile="b/README.md", n=2)
     diff = "".join("\n" if line == " \n" else line for line in lines)
-    return dict(passages=rows, untriaged=pending, comparisons=results), diff
+    return report, diff
 
 
 if __name__ == "__main__":
@@ -120,11 +139,16 @@ if __name__ == "__main__":
     parser.add_argument("--diff", action="store_true", help="print only the candidate patch")
     parser.add_argument("--baseline", action="store_true", help="omit the new observations")
     parser.add_argument("--notes", type=Path, help="also read these NDJSON receipts")
+    parser.add_argument("--historical", action="store_true", help="use the original README and proposals")
     args = parser.parse_args()
-    original = (ROOT / "README.md").read_text(encoding="utf-8")
+    source = HERE / "original.txt" if args.historical else ROOT / "README.md"
+    original = source.read_text(encoding="utf-8")
     arrivals = [] if args.baseline else read_rows(HERE / "arrivals.ndjson")
-    result, patch = run(original, arrivals, read_rows(args.notes) if args.notes else ())
+    result, patch = run(original, arrivals, read_rows(args.notes) if args.notes else (),
+                        live=not args.historical)
     if args.diff:
+        if "readme_review" in result:
+            print(result["readme_review"], file=sys.stderr)
         for row in result["passages"]:
             if row.get("challenges"):
                 print("Review", row["claim"], "due to", sorted(row["challenges"]), file=sys.stderr)

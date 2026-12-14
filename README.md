@@ -2,7 +2,9 @@
 
 **What work remains, and how would we know we were done?**
 
-Simplex is an experiment in keeping that question alive across people, agents and releases. A team expresses an intention, gathers evidence about the current system and works out what would close the gap. When evidence or intent changes, the team should be able to see which decisions need another look.
+Simplex explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.
+
+Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.
 
 ## Start with a failure
 

@@ -66,8 +66,8 @@ def checkpoint(notes=None):
         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
                        cwd=ROOT, check=True)
     compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")
-    compare(capture(REPLAY, "--diff"), ROOT / "experiments/alignment/proposed.patch")
-    print("Catalog report and README patch match the saved outputs.")
+    compare(capture(REPLAY, "--historical", "--diff"), ROOT / "experiments/alignment/proposed.patch")
+    print("Catalog report and historical README patch match the saved outputs.")
     extra = ["--notes", notes.resolve()] if notes else []
     return json.loads(capture(REPLAY, *extra).decode("utf-8"))
 
@@ -75,6 +75,8 @@ def checkpoint(notes=None):
 def intake(report):
     """Surface the rehearsal as one review, ahead of the standing queue."""
     reviews = []
+    if "readme_review" in report:
+        reviews.append("- " + report["readme_review"])
     for row in report["passages"]:
         if row["state"] in ("review", "locate"):
             reason = row["reason"]

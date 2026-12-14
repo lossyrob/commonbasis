@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -55,11 +56,11 @@ class RedirectedOutputTests(unittest.TestCase):
             folder = root / "experiments" / "alignment"
             claims = read_json("claims.json")["claims"]
             opening = next(c["anchor"] for c in claims if c["id"] == "opening")
-            (root / "README.md").write_text(opening + "\n", encoding="utf-8")
+            (folder / "original.txt").write_text(opening + "\n", encoding="utf-8")
             edits = read_json("edits.json")
             edits["opening"]["replacement"] = "Intent → design."
             (folder / "edits.json").write_text(json.dumps(edits), encoding="utf-8")
-            self.assertIn("+Intent → design.\n", self.capture(folder, "replay.py", "--diff"))
+            self.assertIn("+Intent → design.\n", self.capture(folder, "replay.py", "--historical", "--diff"))
 
 
 class ImpactTests(unittest.TestCase):
@@ -124,8 +125,25 @@ class HandoffTests(unittest.TestCase):
 
     def test_live_passages_still_locatable(self):
         live = (ROOT / "README.md").read_text(encoding="utf-8")
-        report, _ = run(live, self.events)
+        report, _ = run(live, self.events, live=True)
         self.assertEqual([p["claim"] for p in report["passages"] if p["state"] == "locate"], [])
+
+    def test_original_input_is_the_readme_at_09b36ce(self):
+        original = (HERE / "original.txt").read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(original.encode()).hexdigest(),
+                         "ab1285aae08acd476b56d29808befefdbb9dafc5d421a342e1e453158b46910a")
+
+    def test_reviewed_opening_can_still_be_challenged(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        current, _ = run(text, self.events, live=True)
+        rows = {r["claim"]: r for r in current["passages"]}
+        self.assertEqual(rows["opening"]["state"], "present")
+        held, _ = run(text, self.events, [dict(id="later", corrects="c01")], live=True)
+        self.assertEqual([r["claim"] for r in held["passages"] if r["state"] == "review"],
+                         ["opening"])
+        changed, _ = run(text + "\nOther text.\n", self.events, live=True)
+        self.assertIn("readme_review", changed)
+        self.assertEqual(current["passages"], changed["passages"])
 
     def test_grouped_review_and_unseen_receipt(self):
         extra = dict(self.notes[0], id="new")

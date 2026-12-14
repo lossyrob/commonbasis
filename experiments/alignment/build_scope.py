@@ -50,7 +50,7 @@ def consumers(build):
     with patch.object(test_propagation, "load", return_value=deepcopy(model)):
         fleet, remaining = test_propagation.replay("run_A", "manifest", "inventory")
     with patch.object(replay, "load", return_value=model):
-        result, _ = replay.run((replay.ROOT / "README.md").read_text(encoding="utf-8"), [audit])
+        result, _ = replay.run((HERE / "original.txt").read_text(encoding="utf-8"), [audit])
     states = {r["claim"]: r["state"] for r in result["passages"]}
     if states["opening"] != "propose" or result["comparisons"]["credential"]["before"] != "open":
         raise ValueError("Unrelated controls changed")

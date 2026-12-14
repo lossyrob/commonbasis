@@ -12,9 +12,11 @@ python3 -B experiments/alignment/replay.py
 python3 -B -m unittest discover -s experiments/alignment
 ```
 
-The baseline includes the intent discussion and original reports. It proposes an opening paragraph only. The second command tests [new observations](arrivals.ndjson) against the existing evidence questions. The third prints a candidate README update including the two behavior passages. The fourth explains the receipts and the conditional results in JSON. These commands leave the README untouched.
+The opening is present. The baseline omits incoming observations and proposes no edits. The second command tests [new observations](arrivals.ndjson) against the existing evidence questions. The third prints the two pending catalog suggestions. The fourth explains the receipts and the conditional results in JSON. These commands leave the README untouched.
 
-The [saved patch](proposed.patch) captures the three proposed edits against the root README at `09b36ce`. It is a historical comparison. Use the live replay to check the current text. Publication is a separate decision.
+The [saved patch](proposed.patch) captures the three proposed edits against the root README at `09b36ce`. Use `python3 -B experiments/alignment/replay.py --historical --diff` to reproduce it from [the original input](original.txt). Leave both files fixed when reviewing new wording.
+
+The [current review](reviewed.json) records the opening, supporting sources and the SHA-256 of the whole README in UTF-8 with LF endings. The original purpose receipt can reopen the opening. Its newer sources still need a reader. A changed README also prompts inspection of changes outside tracked passages. Compare with the version where that digest was recorded. Keep any unresolved question visible if a newer edit arrives. Update the digest only after reviewing the entire difference. A digest match alone says nothing about changes to linked sources or permission to publish.
 
 ## Try a correction
 
