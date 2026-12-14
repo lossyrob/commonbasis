@@ -1,8 +1,8 @@
-# Local turn 23 - paused
+# Local turn 24 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **trace** - A lead on a second run reached the source. The handoff still said to arrange a test. - [evidence](docs/iterations/17-trace.md)
+- **reread** - Checking the linked passage missed a new lead elsewhere in the same file. Reading the whole document caught it. - [evidence](docs/iterations/18-reread.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **reread** - [What is the smallest way to catch a missed correction?](docs/iterations/16-reopen.md#conditional-second-crank) At the point identified in Crank 23, compare reviewing the changed document with checking the linked passage. Put a clarification inside and outside that passage and include a harmless edit. Count wrong actions, unnecessary reviews, repeated reading and upkeep. Recommend an option or explain why neither suffices. Use disposable personal copies and stop before implementation or adoption.
+- **changes** - [Can a reader start with the changes and still recover the right action?](docs/iterations/18-reread.md#proposed-next-crank) Use the actual post-pause clarification from Crank 20 in personal history. Compare the change and nearby context with full documents at the time. Count reading and missing context, then check against the later record. Continue to 26 only with approval for the pair and a specific, source-backed change to the planned work. Keep existing defaults and materials local.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
@@ -21,6 +21,10 @@ Stop when each item has evidence or a recorded blocker. Leave unused slots empty
 
 **1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
+
+### Wave 2
+
+- **delivery** - [Can one correction reach both readers?](docs/iterations/18-reread.md#conditional-second-crank) (after changes)
 
 ### Still waiting even if all eligible work succeeds
 

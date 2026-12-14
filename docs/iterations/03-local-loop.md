@@ -549,3 +549,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** All 37 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273) matched at both boundaries. The [factory reply](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged at intake. No open PR or new outreach.
 
 **Verification.** Both full-history traces and all 99 project checks passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The separate correction rehearsal reopened the two expected passages. Chrome verified the four-click path in each copy and the intermediate checkpoint's evidence and single proposed follow-up.
+
+## Turn 24
+
+14 December 2026 · Starting checkpoint `f8e8e31` · Second checkpoint of the approved pair
+
+**[Read beyond the link](18-reread.md).** A new lead on a rollback test could save a duplicate run. Checking the linked section missed it when the same update appeared elsewhere. Reading the whole file gave the right action in all four variants. It took two more reviews including one harmless change. Of 9,300 bytes presented, 8,648 were repeated.
+
+**How the pair went.** The [first investigation](17-trace.md) identified the stale instruction. Its planned follow-up used the single forecast slot. One approval interruption saved. No consequential choice, missed intervention or material rework from continuing. The archive rehearsal needed repeating with local history. [Review burden](18-reread.md#how-the-pair-went) still needs Rob's judgment. No operating change adopted.
+
+**If the pause lifted.** I would compare a real [change with its surrounding context](18-reread.md#proposed-next-crank) against reading the full documents. [Delivery to both readers](18-reread.md#conditional-second-crank) follows only if there is a specific change worth tracing. This is a proposal for a second pair. Neither task has started. Keep the earlier README and study decisions deferred and the field comparison waiting for independent evidence.
+
+**Coordination.** All 37 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273) matched at intake and the pause. The [example on #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or outbound post.
+
+**Verification.** The four variants reproduced the same reading counts on Python 3.9, 3.10 and 3.11. All 99 checks passed on each. The saved outputs matched and the separate README rehearsal reopened the expected passages. Chrome verified both checkpoints, result links and the conditional proposal on desktop and down to 320 pixels.

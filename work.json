@@ -1,7 +1,7 @@
 {
-  "turn": 23,
+  "turn": 24,
   "limit": 1,
-  "scope": ["trace"],
+  "scope": ["reread"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -315,10 +315,25 @@
     },
     {
       "id": "reread",
-      "title": "What is the smallest way to catch a missed correction?",
+      "title": "Checking the linked passage missed a new lead elsewhere in the same file. Reading the whole document caught it.",
       "source": "docs/iterations/16-reopen.md#conditional-second-crank",
       "after": ["trace"],
+      "evidence": "docs/iterations/18-reread.md",
       "finish": "At the point identified in Crank 23, compare reviewing the changed document with checking the linked passage. Put a clarification inside and outside that passage and include a harmless edit. Count wrong actions, unnecessary reviews, repeated reading and upkeep. Recommend an option or explain why neither suffices. Use disposable personal copies and stop before implementation or adoption."
+    },
+    {
+      "id": "changes",
+      "title": "Can a reader start with the changes and still recover the right action?",
+      "source": "docs/iterations/18-reread.md#proposed-next-crank",
+      "after": ["reread"],
+      "finish": "Use the actual post-pause clarification from Crank 20 in personal history. Compare the change and nearby context with full documents at the time. Count reading and missing context, then check against the later record. Continue to 26 only with approval for the pair and a specific, source-backed change to the planned work. Keep existing defaults and materials local."
+    },
+    {
+      "id": "delivery",
+      "title": "Can one correction reach both readers?",
+      "source": "docs/iterations/18-reread.md#conditional-second-crank",
+      "after": ["changes"],
+      "finish": "In disposable copies use the existing correction and proposal records. Find the fewest edits that deliver the revised action to the pause report and operator overview while preserving the earlier decision. Check a repeated notice for duplicate work. Stop before changing live behavior, adopting a rule or reaching out."
     },
     {
       "id": "pilot",
