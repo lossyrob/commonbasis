@@ -21,8 +21,11 @@ def snapshot(revision, dest):
     scope = ["README.md", "experiments"]
     if revision == PENDING:
         scope.append("docs/design/reconsideration.md")
+    # Keep the saved patch and its target in the same original LF form.
+    # A CRLF blank context line can make git apply reject the entire patch.
     data = subprocess.check_output(
-        ["git", "archive", "--format=zip", revision, *scope]
+        ["git", "-c", "core.autocrlf=false", "archive", "--format=zip", revision, *scope],
+        cwd=Path(__file__).resolve().parents[2],
     )
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         archive.extractall(dest)

@@ -27,7 +27,7 @@ From a checkout with these Git objects, run the following with Python 3.9 or lat
 
 ```sh
 python3 -B - <<'PY'
-import io, json, subprocess, sys, tempfile, zipfile
+import io, json, os, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 def git(*args):
@@ -52,8 +52,10 @@ with tempfile.TemporaryDirectory() as tmp:
         trial = target / "experiments/alignment"
         evidence = "unavailable"
         if (trial / "impact.py").is_file():
+            # The archived writer uses the pipe encoding for its Unicode output.
             result = json.loads(subprocess.check_output(
-                [sys.executable, "-B", "impact.py"], cwd=trial))
+                [sys.executable, "-B", "impact.py"], cwd=trial,
+                env=dict(os.environ, PYTHONIOENCODING="utf-8")))
             evidence = (result["closed"]["if_included"], result["pair"]["if_included"])
         print(ref, "edit", "README alignment trial" in patch,
               "directory", trial.is_dir(), "inventory/pair", evidence)

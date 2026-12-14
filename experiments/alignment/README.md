@@ -45,7 +45,7 @@ The old [checker](../catalog/check.py) still uses explicit inputs. Here the new 
 
 ## Limits
 
-This trial uses a finite model, a manually selected intake batch and authored relationships. Sharing a proposition is only a reason to check. The program cannot detect an unmodeled enrollment path, verify the source, adjudicate conflicting testimony or infer which promises the operator intends. The review is reproducible on demand. There is no background process or persistent work queue.
+This trial uses a finite model, a manually selected intake batch and authored relationships. Sharing a proposition is only a reason to check. The program cannot detect an unmodeled enrollment path, verify the source, adjudicate conflicting testimony or infer which promises the operator intends. The review is reproducible on demand. The [personal loop](../../docs/iterations/03-local-loop.md) maintains a separate queue and calls this replay. The [historical and live comparison](passages.md) tests alternative checks in disposable copies.
 
 See the [session comparison](../../docs/design/session-trial.md) for a change withheld from the first designers and the gaps that remained.
 

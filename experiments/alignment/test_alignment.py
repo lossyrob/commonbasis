@@ -7,9 +7,29 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import probe_pending
 from impact import HERE, load, read_rows, review
 from replay import ROOT, assess, read_json, route, run
+
+
+class ArchiveTests(unittest.TestCase):
+    def test_saved_draft_applies_with_autocrlf_enabled(self):
+        if not shutil.which("git") or subprocess.run(
+            ["git", "cat-file", "-e", probe_pending.PENDING], cwd=ROOT,
+            capture_output=True,
+        ).returncode:
+            self.skipTest("Pending projection requires the pinned Git object")
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            os.environ, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf",
+            GIT_CONFIG_VALUE_0="true",
+        ):
+            probe_pending.snapshot(probe_pending.PENDING, Path(tmp))
+            draft = (Path(tmp) / probe_pending.TRIAL / "proposed.patch").read_bytes()
+            self.assertNotIn(b"\r\n", draft)
+            subprocess.run(["git", "apply", "--check", "-"], cwd=tmp, check=True,
+                           input=draft)
 
 
 class RedirectedOutputTests(unittest.TestCase):
