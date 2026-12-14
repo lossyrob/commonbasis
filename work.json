@@ -1,7 +1,7 @@
 {
-  "turn": 22,
+  "turn": 23,
   "limit": 1,
-  "scope": ["reopen"],
+  "scope": ["trace"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -307,9 +307,10 @@
     },
     {
       "id": "trace",
-      "title": "Can a correction reach Simplex’s own next recommendation?",
+      "title": "A lead on a second run reached the source. The handoff still said to arrange a test.",
       "source": "docs/iterations/16-reopen.md#proposed-next-crank",
       "after": ["reopen"],
+      "evidence": "docs/iterations/17-trace.md",
       "finish": "In disposable copies, add a lead about a second rollback run and compare a harmless edit. Trace what reaches the reader through the note, pause report and operator view. Verify both actions and preserve the history. Continue to Crank 24 only with approval for the pair and a demonstrated gap that still warrants the planned comparison."
     },
     {

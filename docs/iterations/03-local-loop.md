@@ -537,3 +537,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** All 37 entries in [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273) matched at intake and at the pause. The [example on #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or outbound post.
 
 **Verification.** Python 3.9, 3.10 and 3.11 reproduced both outcomes. The six existing demo tests passed in both rebuilt copies despite the wrong action in one. Chrome verified the visible advice and the correction behind it. All 99 project checks passed on each version, the saved outputs matched and the separate correction rehearsal reopened both expected README passages. The operator view showed one ready task, one conditional task and three waits.
+
+## Turn 23
+
+14 December 2026 · Starting pause `7ea68b9` · First checkpoint of the approved pair
+
+**[The evidence was four clicks away](17-trace.md).** In a disposable copy a witness described another rollback run on Harbor.note. Find its report before arranging another. The timestamp control still called for a test. Both refreshed overviews gave the earlier instruction. The first missed update was in the short handoff next to its source.
+
+**Boundary decision.** One task used the forecast slot. The new lead changes the action without proving a pass. The control and the link trace explain the miss. Under Rob's approval for this pair, the only eligible follow-up is the [comparison of two reading strategies](16-reopen.md#conditional-second-crank). Keep all three earlier waits. No new authorization or change of direction is needed.
+
+**Coordination.** All 37 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273) matched at both boundaries. The [factory reply](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged at intake. No open PR or new outreach.
+
+**Verification.** Both full-history traces and all 99 project checks passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The separate correction rehearsal reopened the two expected passages. Chrome verified the four-click path in each copy and the intermediate checkpoint's evidence and single proposed follow-up.
