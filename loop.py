@@ -87,6 +87,30 @@ def intake(report):
     return reviews
 
 
+def check_brief(row):
+    """Scheduling alone cannot decide whether the operator owes a judgment."""
+    if "brief" not in row:
+        return  # Older queues had only an unclassified question.
+    brief = row["brief"]
+    name = row["id"]
+    if not isinstance(brief, dict) or brief.get("kind") not in ("now", "later", "info"):
+        raise ValueError(f"{name} needs an attention category")
+    fields = ["summary", "context", "judgment"]
+    if brief["kind"] == "info":
+        if "question" in row:
+            raise ValueError(f"{name} cannot ask for approval in an informational note")
+        fields.append("revisit")
+    else:
+        if not row.get("question") or not (row.get("wait") or row.get("evidence")):
+            raise ValueError(f"{name} needs a question and what waits for an answer")
+        fields.extend(["recommendation", "alternative"])
+    if "example" in brief:
+        fields.append("example")
+    for field in fields:
+        if not isinstance(brief.get(field), str) or not brief[field].strip():
+            raise ValueError(f"{name} needs a nonempty {field} in its brief")
+
+
 def schedule(work):
     """Simulate successive waves at the proposed bound, keeping outcomes intact."""
     for key in ("turn", "limit", "next_limit"):
@@ -97,7 +121,7 @@ def schedule(work):
         key = row["id"]
         if not isinstance(key, str) or not key.strip() or key in items:
             raise ValueError(f"Invalid or repeated task ID {key!r}")
-        unknown = row.keys() - {"id", "title", "source", "finish", "after", "evidence", "wait", "question"}
+        unknown = row.keys() - {"id", "title", "source", "finish", "after", "evidence", "wait", "question", "brief"}
         if unknown:
             raise ValueError(f"Unknown task fields for {key}: {sorted(unknown)}")
         for field in ("title", "source", "finish", "evidence", "wait", "question"):
@@ -107,6 +131,7 @@ def schedule(work):
                 raise ValueError(f"{key} needs a nonempty {field}")
         if "wait" in row and "evidence" in row:
             raise ValueError(f"{key} is both waiting and complete")
+        check_brief(row)
         items[key] = row
 
     scope = work["scope"]
@@ -167,7 +192,7 @@ def render(work, report):
         row = items[key]
         line = f'- **{key}** - [{row["title"]}]({row["source"]})'
         if detail:
-            line += f'. {row["finish"]}'
+            line += (" " if row["title"].endswith("?") else ". ") + row["finish"]
         needs = unmet(key)
         if needs:
             line += " (after " + ", ".join(needs) + ")"
@@ -177,6 +202,17 @@ def render(work, report):
             line += " - " + row["wait"]
         lines.append(line)
 
+    labels = {"now": "Decision needed", "later": "Can wait", "info": "For information"}
+    for row in items.values():
+        if "question" in row and "brief" not in row and "evidence" not in row:
+            raise ValueError(f'Explain who needs to decide and why in a brief for {row["id"]}')
+    briefs = [r for r in items.values() if "brief" in r and "evidence" not in r]
+    if briefs:
+        lines.extend(["", "## What needs attention", ""])
+        for row in sorted(briefs, key=lambda r: list(labels).index(r["brief"]["kind"])):
+            brief = row["brief"]
+            lines.append(f'- **{labels[brief["kind"]]}** · [{row.get("question", row["title"])}]'
+                         f'({row["source"]}) {brief["summary"]}')
     lines.extend(["", "## Proposed next turn", ""])
     if reviews:
         lines.extend(["Review this intake before scheduling other work.", "", *reviews])

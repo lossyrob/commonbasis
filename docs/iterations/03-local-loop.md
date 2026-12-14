@@ -128,16 +128,17 @@ Keep the two slots for the next proposal. The closing reply moved the handoff ex
 ### After the pause
 
 - **Correction** [One missing kickoff was reported](../../feedback/discussion-1.md#w009). Whether the other receiver would have noticed is unknown. The next experiment needs to preserve that distinction.
-- **Provisional** [Three reviews tied on the two positive cases](../../feedback/discussion-1.md#provisional-evaluation). Each found one. Their performance on controls and qualifiers differed. The scores await Rob's review.
+- **Provisional** [Two reviews missed the same release blocker](../../feedback/discussion-1.md#second-pilot). Ordinary review and an agent using its own checklist both caught the other blocker only after an audit named it.
 - **Verified** [Windows verification closed the archive gap](#native-verification). All seven projections matched the LF checkout on the tested revision.
 - **Intent** [Operator observability became a design goal](../intent/design-review.md#operator-observability). Rob asked to explore the project independently before widening autonomy.
 - **Clarified** [The earlier sweep did see the nested reply](../../feedback/discussion-1.md#w012). A separate observer found it about 16 minutes earlier.
+- **Intent** [Returning to a decision should take less work](../design/observability.md#returning-after-time-away). Explain what changes if Rob does nothing. Keep the investigation available for deeper review.
 
 ### Native verification
 
 The [new result on issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684247219) confirms that on Windows 11 with Python 3.12.10, the CRLF checkout of 901218a reproduced the LF output. Only the deliberately incompatible projection had the six expected failures. The historical targets and statement comparison also passed. That revision had 47 tests. The 46 in the previous record describes the earlier bootstrap revision.
 
-Refreshing identical content rewrote CRLF as LF, making Git status misleading. Preserve the existing checkout convention when refreshing a changed report and leave identical text untouched. Native verification of the new generator is still open.
+Refreshing identical content rewrote CRLF as LF, making Git status misleading. At `35e4d65` the [follow-up on issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) verified the fix and the generator on native Windows. Both checkout styles retained identical content on a no-op refresh and preserved the existing line endings on a changed queue. Browser rendering on Windows remains untested.
 
 ### First operator view
 
@@ -145,4 +146,10 @@ The [view](../design/observability.md) is an operator-directed iteration between
 
 The browser trial found that the cadence task both became eligible and moved out of the next proposal. Showing only its eligibility hid the prioritization decision. The history comparison now shows both. No agent traces or timing claims are inferred from Git. Revisit the view if a reviewer cannot recover why a priority changed.
 
-I [returned the updated interpretation](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20377104) to the work-side root. The ordinary checkpoint and the correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. The first browser trial exercised the overview, search, linked records and historical changes in Chrome from 320 to 1340 pixels wide. The generator and line-ending preservation still need native Windows evidence.
+I [returned the updated interpretation](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20377104) to the work-side root. The ordinary checkpoint and the correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. The first browser trial exercised the overview, search, linked records and historical changes in Chrome from 320 to 1340 pixels wide. See [native verification](#native-verification) for later evidence.
+
+### Returning to the view
+
+Rob reached the recommendation from Waiting without enough context to judge it. The evaluation read like a request to endorse scores. Both issues stemmed from presenting an open question as a demand for attention. The [second view](../design/observability.md#returning-after-time-away) leaves the README change on hold and the pilots provisional. Neither requires approval to run the proposed experiments. Crank 5 remains paused.
+
+The [second pilot](../../feedback/discussion-1.md#second-pilot) sharpens the evaluation question. First find out whether a reviewer reached and connected the decisive material. If making those passages available still leaves the release consequence unclear, test the adequacy of the requirement. Keep both explanations open. This is a recommendation for a diagnostic, with no change to the approved scope.

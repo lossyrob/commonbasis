@@ -8,7 +8,9 @@ Simplex is using its own README as the first test of how people and agents keep 
 
 [Browse the project locally](docs/design/observability.md) by running `python3 -B observe.py` and opening `simplex.html`. This runs the checkpoint and rebuilds only the ignored view. `loop.py --refresh` also updates the view. After committing, rerun the generator so its revision and history match. Keep it private.
 
-Use the current turn's Markdown record for the overview. Under an optional `### After the pause` heading, add one line per consequential update in the form `- **Correction** [Headline](relative-source.md#heading). What changed and what remains uncertain.` Keep source links relative to the turn record. With no updates the view lists scoped work. A task's optional `question` gives the operator an explicit choice to inspect.
+Use the current turn's Markdown record for the overview. Under an optional `### After the pause` heading, add one line per consequential update in the form `- **Correction** [Headline](relative-source.md#heading). What changed and what remains uncertain.` Keep source links relative to the turn record. With no updates the view lists scoped work.
+
+Assume Rob is returning without context. [Protect operator attention](docs/design/observability.md#returning-after-time-away). At intake the coordinating agent can add a `brief` to selected tasks. Use `kind` of `now`, `later` or `info`, a plain `summary`, `context`, optional `example` and `judgment` explaining where Rob's experience matters. For a decision, give the task a `question` and `wait` describing what happens without an answer. Include a `recommendation` and `alternative` in the brief. For information, say when to `revisit` instead. Keep routine checks with agents. Preserve provisional findings and any actual authorization boundary.
 
 ## One local turn
 

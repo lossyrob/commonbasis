@@ -119,6 +119,40 @@ class CheckpointTests(unittest.TestCase):
         self.work["items"].pop()
         self.assertFalse(render(self.work, self.report)[1])
 
+    def test_information_does_not_request_approval_or_reorder_work(self):
+        before = schedule(self.work)[1:]
+        row = self.work["items"][1]
+        row["brief"] = dict(kind="info", summary="Scores are provisional.",
+                            context="Pilot", judgment="Challenge a false premise.",
+                            revisit="Before adopting a rule")
+        report, _ = render(self.work, self.report)
+        self.assertIn("For information", report)
+        self.assertNotIn("Decision needed", report)
+        self.assertEqual(schedule(self.work)[1:], before)
+        row["question"] = "Approve the scores?"
+        with self.assertRaisesRegex(ValueError, "informational"):
+            render(self.work, self.report)
+
+    def test_a_later_choice_stays_blocked_and_must_explain_the_tradeoff(self):
+        row = next(r for r in self.work["items"] if r["id"] == "decision")
+        row["question"] = "Change the default?"
+        schedule(self.work)  # Historical snapshots predate briefs.
+        with self.assertRaisesRegex(ValueError, "brief"):
+            render(self.work, self.report)
+        row["brief"] = dict(kind="later", summary="Keep the existing default.",
+                            context="Two edits share one check.", judgment="Weigh review cost.",
+                            recommendation="Split checks.")
+        with self.assertRaisesRegex(ValueError, "alternative"):
+            render(self.work, self.report)
+        row["brief"]["alternative"] = "Keep one check."
+        self.assertIn("Can wait", render(self.work, self.report)[0])
+        row["brief"]["kind"] = "now"
+        self.assertIn("Decision needed", render(self.work, self.report)[0])
+        self.assertIn("decision", schedule(self.work)[2])
+        row.pop("wait")
+        with self.assertRaisesRegex(ValueError, "waits"):
+            schedule(self.work)
+
     def test_halt_on_invalid_or_unaccounted_scope(self):
         for changes in [dict(limit=0), dict(next_limit=True), dict(scope=[]),
                         dict(scope=["a"]), dict(scope=["unknown"]), dict(scope=["initial"] * 2),

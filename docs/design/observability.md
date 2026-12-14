@@ -14,6 +14,16 @@ Run `python3 -B observe.py` from a checkout of the development branch. Open `sim
 
 The operator can bring a source, task ID or a disagreement back to the coordinating conversation. The view has no authority to change a decision, post feedback or start work.
 
+## Returning after time away
+
+The [first operator review](../intent/design-review.md#attention-after-time-away) exposed a cost. Even reaching the right recommendation left the operator reconstructing the project before learning whether a decision was needed.
+
+Start with the problem, a familiar example and the consequence of doing nothing. Only request a judgment if a named action would change depending on the answer. Have the agent first test what it can, give its recommendation and alternative, and explain the value or risk only the operator can weigh. If the evidence sits elsewhere, take the specific disputed case to the operator there. Leave access to deeper sources independent of urgency.
+
+The view distinguishes **Decision needed**, **Can wait** and **For information**. Waiting describes a task. Urgency describes a choice. The README change can wait without blocking other research. Provisional scores describe the state of evidence. Displaying them leaves the validity judgment open. Neither case is permission to act.
+
+Test the next iteration by seeing if a returning reader can explain what could go wrong, what would change with their answer and what they can safely skip, before opening the technical source.
+
 ## Derivation and limits
 
 The [generator](../../observe.py) uses the same verified queue, replay intake and scheduler as the [checkpoint](../../loop.py). It checks the saved proposal and rebuilds a private, disposable snapshot. A normal checkpoint stays read-only. An explicit refresh updates both outputs. If generation fails, the previous page can still be on disk. Check its timestamp and source revision. A local edit indicator means the working tree can differ from GitHub.

@@ -131,12 +131,41 @@ function intro(title,sub,paused=false) {
 function stat(label,num,type,color,filter) {
   return `<button data-filter="${filter}"><span class="symbol ${color}">${icon(type,21)}</span><span><strong>${num}</strong><small>${label}</small></span><span class="chev">${icon("out",14)}</span></button>`;
 }
-function row(key,i,question=false){
-  const t=items[key];
-  return `<button class="row" ${detail(task(key))}>${question?"":`<span class="number">${i+1}</span>`}<span><b>${esc(question?t.question:t.title)}</b>${question?`<span class="sub">${esc(t.wait||"Operator review pending")}</span>`:""}</span>${chevron}</button>`;
+const attention = {
+  now: ["Decision needed", "amber"],
+  later: ["Can wait", "purple"],
+  info: ["For information", "blue"]
+};
+function row(key,i){
+  return `<button class="row" ${detail(task(key))}><span class="number">${i+1}</span><b>${esc(items[key].title)}</b>${chevron}</button>`;
+}
+function attentionPanel(){
+  const active=Object.keys(items).filter(k=>items[k].brief&&!W.done.includes(k));
+  const urgent=active.filter(k=>items[k].brief.kind==="now");
+  function entry(k){
+    const t=items[k], brief=t.brief;
+    return `<button class="row brief-link" ${detail(task(k))}><span>${tag(...attention[brief.kind])}<b>${esc(t.question||t.title)}</b><span class="sub">${esc(brief.summary)}</span></span>${chevron}</button>`;
+  }
+  return `<section class="panel review ${urgent.length?"":"quiet"}">
+    <div class="sectionhead"><h2>Other decisions and findings</h2></div>
+    ${urgent.length?"":'<p class="note">No additional decisions needed now.</p>'}
+    ${Object.keys(attention).map(kind=>active.filter(k=>items[k].brief.kind===kind).map(entry).join("")).join("")}
+  </section>`;
+}
+function orientation(t){
+  const b=t.brief;
+  const copy=(title,s)=>s?`<h3>${title}</h3><p>${esc(s)}</p>`:"";
+  return `<div class="flex">${tag(...attention[b.kind])}</div>
+    <h2 id="readerTitle">${esc(t.question||t.title)}</h2>
+    <aside>${esc(b.summary)}</aside>
+    ${copy("Why we’re looking at this",b.context)}
+    ${copy(b.kind==="info"?"What happened":"A concrete example",b.example)}
+    ${copy(b.kind==="info"?"Where your experience could matter":"Where your judgment matters",b.judgment)}
+    ${copy("Recommendation",b.recommendation)}
+    ${copy("Tradeoff",b.alternative)}
+    ${copy(b.kind==="info"?"When to revisit":"If you leave this for now",b.revisit||t.wait)}`;
 }
 function overview() {
-  const questions=Object.keys(items).filter(k=>items[k].question&&!W.done.includes(k));
   const changes=recent.length?recent:W.scope.map(k=>({id:task(k),type:"Recorded",title:items[k].title,note:items[k].wait||"Evidence recorded"}));
   const proposals=W.reviews.length?`<p>Review incoming evidence first.</p>${W.reviews.map(r=>`<p class="sub">${esc(r)}</p>`).join("")}`:W.proposed.map((k,i)=>row(k,i)).join("")||"<p>No eligible work.</p>";
   return intro("Crank "+W.turn,"Personal instance",true)+`
@@ -152,10 +181,9 @@ function overview() {
     <div class="footnote flex spread"><button class="link" ${detail(turnID(W.turn))}>Read the crank record ${icon("arrow")}</button><span class="note">${W.scope.length} of ${W.limit} slots used</span></div>
     </section>
     <div class="stack">
-      <section class="panel review"><div class="sectionhead"><h2>Operator review</h2>${tag(questions.length+" open","amber")}</div>
-      ${questions.map((k,i)=>row(k,i,true)).join("")||'<p class="note">No explicit operator questions recorded.</p>'}</section>
-      <section class="panel next"><div class="sectionhead"><h2>Proposed next</h2>${tag("Crank "+(W.turn+1),"green")}</div>${proposals}
+      <section class="panel next"><div class="sectionhead"><h2>Proposed next</h2>${tag("Crank "+(W.turn+1),"green")}</div>${W.proposed.length?'<p class="note">Work stays paused until you choose whether to run the proposed wave.</p>':""}${proposals}
       <div class="footnote flex spread"><button class="link" ${detail("NEXT.md")}>See the proposal ${icon("arrow")}</button><span class="note">${W.proposed.length||W.reviews.length?"Awaiting go-ahead":"No eligible work"}</span></div></section>
+      ${attentionPanel()}
     </div>
   </div>
   <section class="panel forecast"><div class="sectionhead"><h2>Continuation forecast</h2><button class="link" ${detail(D.record+"#operator-checkpoint")}>How this works ${icon("arrow")}</button></div>
@@ -166,7 +194,7 @@ function overview() {
 
 const library = [
   ...Object.entries(items).map(([key,t])=>({id:task(key),title:t.title,group:"Work",state:status(key),
-    body:[key,t.question,t.finish,t.wait,t.source,t.evidence].join(" "),note:t.wait||t.finish})),
+    body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,t.source,t.evidence].join(" "),note:t.brief?attention[t.brief.kind][0]+" · "+t.brief.summary:t.wait||t.finish})),
   ...[...sources.values()].map(s=>({...s,note:s.path}))
 ];
 let category="All", query="";
@@ -203,17 +231,20 @@ function taskView(k){
   const dependents=Object.keys(items).filter(key=>items[key].after?.includes(k));
   const origin = t.source.startsWith("https://")?"Open original post":nameOf(t.source);
   const result = t.evidence?.startsWith("https://")?"Open verification":nameOf(t.evidence);
-  return `<div class="flex">${tag(state,tones[state])}${W.proposed.includes(k)?tag("Proposed next","green"):""}<span class="mono">${esc(k)}</span></div>
-  <h2 id="readerTitle">${esc(t.title)}</h2>
-  ${t.question?`<aside><div class="kicker">Operator question</div>${esc(t.question)}</aside>`:""}
+  const technical=`<div class="flex">${tag(state,tones[state])}${W.proposed.includes(k)?tag("Proposed next","green"):""}<span class="mono">${esc(k)}</span></div>
+  ${t.brief?`<h3>${esc(t.title)}</h3>`:`<h2 id="readerTitle">${esc(t.title)}</h2>`}
   ${t.wait?`<h3>What would unblock it?</h3><p>${esc(t.wait)}</p>`:""}
   <h3>Finish condition</h3><p>${esc(t.finish)}</p>
   ${wave<0?"":`<h3>Why wave ${wave+1}?</h3><p>${W.ready.includes(k)?"Eligible now.":"A prerequisite still needs evidence."} The forecast takes up to ${W.width} eligible tasks in queue order. It assumes earlier waves succeed.</p>`}
-  <h3>Follow the evidence</h3>${rel(t.source,"Source",origin)}${rel(t.evidence,"Result",result)}
+  `;
+  const links=`<h3>Follow the evidence</h3>${rel(t.source,"Source",origin)}${rel(t.evidence,"Result",result)}
   ${t.after?.length||dependents.length?`<h3>Work connections</h3>
   ${(t.after||[]).map(id=>rel(task(id),"Needs",items[id].title+" · "+status(id))).join("")}
   ${dependents.map(id=>rel(task(id),"Enables")).join("")}`:""}
   <div class="footnote note">Source · ${outside(fileURL("work.json"),"Work queue")}<br>Recorded evidence represents a reviewer’s judgment. Open the result to check its scope.</div>`;
+  if(!t.brief)return technical+links;
+  if(W.done.includes(k))return `<h2 id="readerTitle">${esc(t.title)}</h2>`+technical+links;
+  return orientation(t)+links+`<details><summary>Work status and finish condition</summary>${technical}</details>`;
 }
 function docView(o) {
   const linked=Object.entries(items).filter(([k,t])=>[t.source,t.evidence].some(s=>s===o.id||(o.id===o.path&&s?.startsWith(o.path+"#"))));
@@ -252,11 +283,11 @@ function summaryList(keys,frame) {
 }
 function compareTask(k,caption,prev,f){
   const a=prev.items[k], b=f.items[k];
-  const fields={title:"Title",finish:"Finish condition",question:"Operator question",source:"Source",evidence:"Evidence",wait:"Wait",after:"Prerequisites"};
+  const fields={brief:"Operator context",title:"Title",finish:"Finish condition",question:"Operator question",source:"Source",evidence:"Evidence",wait:"Wait",after:"Prerequisites"};
   const changes=Object.entries(fields).filter(([key])=>JSON.stringify(a?.[key])!==JSON.stringify(b?.[key]));
   const label=esc(b?.title||a?.title);
   const values=changes.map(([key,title])=>{
-    const value=v=>esc(Array.isArray(v)?v.join(", "):v);
+    const value=v=>esc(key==="brief"?attention[v.kind][0]+" · "+v.summary:Array.isArray(v)?v.join(", "):v);
     return `<h4>${title}</h4>${a?.[key]?`<div class="old"><b>Before</b> ${value(a[key])}</div>`:""}${b?.[key]?`<div class="new"><b>After</b> ${value(b[key])}</div>`:""}`;
   }).join("");
   const current=items[k]?rel(task(k),"Current"):"";

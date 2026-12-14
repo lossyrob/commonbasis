@@ -44,19 +44,41 @@ Try two questions when an investigator hands off a conclusion. Which observed fa
 
 ## Provisional evaluation
 
-[Scored aggregate report and debrief](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376831) · Awaiting Rob's review. These are reported observations on one frozen snapshot. The operator has yet to review the scores and the validity ruling. Record a correction here if they change.
+**For information. No sign-off requested here.** Would the extra work of listing release requirements and matching evidence to them have helped catch the blockers that prompted Simplex? So far neither small pilot found a detection advantage. Both are provisional. The work-side scores and the judgment about which runs count remain open to correction.
 
-| Review | Hits | Controls correct | Qualifiers kept | Calls | First link by |
+**Where your experience matters.** If a result would change our plans, a useful challenge would be “Could the team actually have known that at the time?” or “Would that clue alone have changed the release decision?” An agent should first bring the disputed example, its source and the consequence of each answer in the environment where the evidence belongs. Nobody needs to reconstruct an evaluation from aggregate scores to keep the next experiment moving.
+
+### First pilot
+
+Reviewers saw the same snapshot of project records. The [first report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376831) compared three ways to look for problems.
+
+- **Ordinary review.** Look at the records and say what would block release.
+- **Provided list.** Start with a supplied list of things that must be true for release. Find evidence that affects each one.
+- **Reviewer’s own list.** First infer what must be true from the records, then look for evidence. This also tests whether the reviewer can formulate useful requirements.
+
+Each found one of the two known problems. A control is an example that should not trigger the suspected problem. A qualifier is a detail that limits what a finding means, such as the build or date it applies to. Keeping more details did not consistently produce better decisions.
+
+| Review | Problems found | Controls correct | Qualifiers kept | Tool calls | First link by |
 |---|---|---|---|---|---|
 | Ordinary | 1/2 | 1/2 | 3/9 | 27 | 4m 37s |
-| Known conditions | 1/2 | 2/2 | 3/9 | 27 | 4m 53s |
-| Self-derived | 1/2 | 0/2 | 6/9 | 30 | 6m 03s |
+| Provided list | 1/2 | 2/2 | 3/9 | 27 | 4m 53s |
+| Reviewer’s own list | 1/2 | 0/2 | 6/9 | 30 | 6m 03s |
 
-The first-link times are upper bounds on when a link was found. The source reports a cost tie-break favoring ordinary review. The bounds alone cannot establish which arm found a link first. All three misses were scored as interpretation errors. The known-condition review had fewer spurious destinations, while self-derivation preserved more qualifiers and got neither control right. Two positives and possible cues in the supplied card limit inference. Keep the self-derived arm separate. The queue now has evidence to assess. No practice has been adopted.
+All three misses were scored as interpretation errors. The provided list led to fewer false connections. Its author had already seen the material, so its wording may have supplied clues. The times tell us when answers appeared. We cannot infer who first recognized the connection from these upper bounds.
+
+### Second pilot
+
+The [release replay](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20378454) asked whether reviewers could recover two known blockers from records as they stood at five different dates. On each date one reviewer used ordinary review and another created a list of requirements and matched evidence to it.
+
+Both found the first blocker 19 days before it was confirmed, after an audit already described it. Neither turned earlier clues into a release consequence. Neither found the second blocker. Its eventual confirming error was outside the selected records. The scoring key judged the earlier clues sufficient on the last three dates. Where reading traces were available, reviewers had missed decisive passages.
+
+Each method scored two full hits across eight opportunities the scorer considered knowable. Those are repeated opportunities involving two blockers. The structured approach used more tool calls (954 versus 676) and found more valid side issues (160 versus 136). It retained fewer qualifiers (4 of 24 versus 7 of 24). The scorer judged its decisions worse in four comparisons, unchanged in four and ungradable in two. There was only one pair of runs per date, the dates were chosen with hindsight and the amount of delegated reading varied.
+
+**What agents can check next.** Separate a source that was never read, facts that were read but never connected and evidence connected to an inadequate release requirement. Try supplying the decisive passages without the answer and compare against the same review with a clearer requirement. This is a proposed diagnostic, separate from adopting a new default or changing the scoring key.
 
 ### What could change this reading
 
-- **w014 and w016.** The same operator context entered all arms without reported case content. A directory listing had no explicit ruling in the protocol. Keep the validity judgment provisional until operator review. Check the actual logged context and the applicable rule before the next comparison.
+- **w014 and w016.** The same operator context entered all runs without reported case content. One reviewer saw filenames outside its assigned folder. The rules did not address that case. The auditor provisionally counted the run. Check what could have been learned from the names and whether excluding that run changes any decision before asking Rob for a ruling.
 - **w015.** Final output occupied two channels. Reconcile both before judging a missing answer. Reopen the storage diagnosis if delayed indexing explains the gap.
 - **w017.** No intermediate link time was observed. Use the upper bounds until traces can distinguish discovery from delivery.
 - **w018 and w004.** Content could reveal the self-derived arm despite neutral labels. An example was replaced before transfer after a scan. Keep possible recognition separate from a demonstrated leak and revisit if the identifier was already visible to participants.

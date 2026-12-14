@@ -98,3 +98,11 @@ The proposal paired increasing autonomy with the operator's ability to inspect a
 > Agreed with everything. Let's incorporate observability into the intended system and start iterating on it
 
 **Endorsed direction.** An operator should be able to follow a change from source through interpretation to the work it affects, recover earlier assessments and identify gaps in the system's own account. Make both the project and the actions of Simplex observable. Use that visibility to judge whether to extend autonomy. The [first read-only view](../design/observability.md) is an implementation trial. This direction grants no additional authority to dispatch, publish or accept risk.
+
+## Attention after time away
+
+After using the operator view, Rob described two failures. The recommendation about the README assumed he remembered the experiment. The evaluation scores appeared to require endorsement without explaining what he could challenge.
+
+> Operator attention is a scarce resource. I want to make sure to spend it wisely and I only want to go deep and get the context so that I can understand and decide when my decisions really matter.
+
+**Direction.** Assume a returning operator has lost the context. Explain why the issue matters, where judgment has leverage and how to explore independently. Technical terms can stay in the supporting work. The [attention categories](../design/observability.md#returning-after-time-away) are a trial interpretation of this feedback.

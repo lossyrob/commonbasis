@@ -15,7 +15,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483": "2026-12-14T00:59:29Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565": "2026-12-14T01:02:29Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376831": "2026-12-14T01:15:20Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20377104": "2026-12-14T01:31:11Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20377104": "2026-12-14T01:31:11Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20378454": "2026-12-14T02:59:50Z"
   },
   "items": [
     {
@@ -49,13 +50,13 @@
     },
     {
       "id": "handoff",
-      "title": "Test whether a follow-up can hide a missing kickoff",
+      "title": "Can an agent reply without ever receiving its assignment?",
       "source": "feedback/discussion-1.md#w009",
       "finish": "Test a kickoff queued before an operator releases the startup gate, followed by a message sent after release. Compare lost delivery, no uptake, reassignment and a complete control. Separate a reported loss from an inferred loss and unobserved detection. Identify the smallest distinguishing evidence, leave ambiguous cases open and return the result on #1."
     },
     {
       "id": "coverage",
-      "title": "Test where a failure drops out of an investigation",
+      "title": "Can we catch failures left out of an investigation or its report?",
       "source": "feedback/discussion-1.md#recurrence",
       "finish": "Compare the current handoff with two questions about omitted results and untested consumers. Include an unaffected control, count misses and overhead, then pause before adopting a rule."
     },
@@ -99,12 +100,21 @@
     },
     {
       "id": "adopt",
-      "title": "Change the normal replay to use separate checks",
-      "question": "Should historical and live claims use separate checks?",
-      "source": "experiments/alignment/passages.md#recommendation",
+      "title": "How Simplex checks two proposed README edits",
+      "question": "Is a working demo enough to recommend both README edits?",
+      "brief": {
+        "kind": "later",
+        "summary": "I recommend checking each sentence separately. The current checker stays in place until you decide.",
+        "context": "We’re testing whether an agent can keep project documentation accurate. One proposed README sentence describes an old experiment. The other says what a reader can run today. Simplex uses today’s demo to decide whether to suggest both edits.",
+        "example": "If the old write-up disappears, the demo can still pass and Simplex can suggest a broken link. If the demo breaks, Simplex can withhold an accurate account of the past.",
+        "recommendation": "Check the old write-up for the first sentence. For the second, run the demo. It promises to show how discovering a possible third server leaves delivery to the first two intact. A reader should see both results in one run.",
+        "alternative": "Keeping one check is simpler. In nine examples it let three unsupported edits through. Checking the whole source caught all three but also flagged two harmless changes.",
+        "judgment": "The tradeoff is how much extra agent review to spend avoiding misleading suggestions. We have counts of mistakes, but no measure of the review time yet."
+      },
+      "source": "experiments/alignment/passages.md#what-a-reader-is-being-promised",
       "after": ["passages"],
-      "wait": "Rob must review the comparison and choose whether to adopt it.",
-      "finish": "Verify the chosen behavior against positive and negative cases before proposing release."
+      "wait": "The checker and README stay as they are. Other experiments can proceed.",
+      "finish": "If a change is authorized, verify both misleading and harmless edits before proposing release."
     },
     {
       "id": "windows",
@@ -116,10 +126,17 @@
     },
     {
       "id": "evaluation",
-      "title": "Assess the unseen comparison against ordinary review",
-      "question": "Do the provisional scores and the ruling on run isolation hold up?",
+      "title": "Did a more structured review catch more release blockers?",
+      "brief": {
+        "kind": "info",
+        "summary": "A checklist didn’t improve detection in either small pilot. The scores are provisional. No sign-off requested.",
+        "context": "Could an agent have warned us before rollout? Three reviewers searched the same project records. One looked for blockers as usual, one checked a supplied list of release requirements and one built its own list first.",
+        "example": "All three caught one of two known problems. A second test compared ordinary review with making your own list at five points in a past release. Both found the first blocker after an audit named it. Both missed the second.",
+        "judgment": "You might know a clue was unavailable at the time, or that it wouldn’t have changed the release decision. Agents can check what was read and how it was scored.",
+        "revisit": "If a disputed assumption would change the next step, we’ll bring you that case, the evidence and the options where you can review them."
+      },
       "source": "feedback/discussion-1.md#provisional-evaluation",
-      "finish": "Treat the scores as provisional pending Rob’s review. Separate known-condition routing from discovery, then assess actions, preserved qualifiers, failure stage and cost."
+      "finish": "Compare the pilots separately. Check whether the decisive sources were reached, interpreted correctly and connected to a release decision. Identify what could reverse the recommendation. Leave any work-side validity ruling open."
     }
   ]
 }

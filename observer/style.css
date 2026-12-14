@@ -141,3 +141,15 @@ details{margin-top:20px}
 .old b,.new b{color:var(--soft);margin-right:6px}
 @media(max-width:540px){.change summary{flex-wrap:wrap}}
 .change .tag{white-space:normal}
+.review.quiet{border-top:1px solid var(--line);padding-top:var(--pad)}
+.brief-link .tag{margin-bottom:7px;font-size:11.5px}
+.brief-link .sub{line-height:1.4}
+.brief-link .chev{margin-left:auto}
+.review .sectionhead,.next .sectionhead{margin-bottom:6px}
+.next .row .chev{margin-left:auto}
+.next .row b{flex:1}
+article aside{font-weight:530;color:#125047}
+article details .flex{margin-top:14px}
+@media(min-width:761px){.grid .stack{gap:16px}.review,.next{padding-bottom:14px}.review.quiet,.next{padding-top:18px}.next .footnote{margin-top:5px}.timeline .event{padding-top:17px;padding-bottom:17px}}
+
+.stack .review:not(.quiet){order:-1}
