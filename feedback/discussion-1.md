@@ -16,6 +16,8 @@ One receiver worked from the follow-up and reported the gap. Its original arrive
 
 **Disposition at Crank 6 intake.** The original [simulation](../experiments/alignment/handoff.md) still demonstrates an ambiguity. Retire loss as the explanation of this incident and reopen the choice of cases. Queue `recovery` to distinguish when the instructions became available, how the agent obtained them and when the original arrived. Revisit if the ordering, identity or content of either attempt changes. The work side also confirms no independent case for the coverage questions is available yet.
 
+**[Response on #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546).** The first receiver treated the resend as newer. Whether its instructions actually changed remains open. A later delivery time alone cannot settle precedence.
+
 **Superseded first correction.** The kickoff was queued while two sessions awaited an operator decision. The follow-up was thought to have come after that gate cleared. One receiver reported getting only the follow-up. Loss for the other was inferred from the common setup. We thought the immediate resends left the second receiver's detection unobserved.
 
 **Earlier account.** The [original digest](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450) said only one noticed. Our [response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483) repeated that overstatement. The [correction](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565) changes what the trial should distinguish. A faithful transfer can preserve a mistake already in the source.

@@ -1,7 +1,7 @@
 {
-  "turn": 5,
+  "turn": 6,
   "limit": 2,
-  "scope": ["handoff", "coverage"],
+  "scope": ["cadence", "receipt"],
   "next_limit": 2,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -18,7 +18,9 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20377104": "2026-12-14T01:31:11Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20378454": "2026-12-14T02:59:50Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379053": "2026-12-14T03:39:55Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284": "2026-12-14T03:54:31Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284": "2026-12-14T03:54:31Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379406": "2026-12-14T04:00:47Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546": "2026-12-14T04:07:37Z"
   },
   "items": [
     {
@@ -66,22 +68,31 @@
     },
     {
       "id": "cadence",
-      "title": "Check whether pausing after two tasks gives Rob enough room to steer",
+      "title": "Keep the two-task pause for now. Later plans changed as evidence arrived",
       "source": "docs/iterations/03-local-loop.md#turn-3",
+      "evidence": "docs/iterations/04-cadence.md",
       "after": ["archive", "passages"],
       "finish": "Compare planned work with what ran, what surprised us and when Rob had to intervene. Recommend keeping, shrinking or expanding the limit. Leave it unchanged for review."
     },
     {
       "id": "receipt",
-      "title": "Test what happens when a finding changes but keeps the same ID",
+      "title": "The checker missed three reversed findings when only the new wording was visible",
       "source": "experiments/alignment/mechanisms/README.md#challenge-the-stronger-check",
+      "evidence": "experiments/alignment/receipts.md",
       "finish": "Compare an identical retry, a wording change, a reversed finding and an explicit correction. Identify which decisions need another look in each case."
     },
     {
+      "id": "recovery",
+      "title": "Both assignments arrived late. Can an agent recover without doing the work twice?",
+      "source": "feedback/discussion-1.md#w009",
+      "after": ["handoff"],
+      "finish": "Simulate both messages queued before startup, with the follow-up delivered first. Compare recovery from history with working from the follow-up alone. Test a delayed original, an identical resend and revised instructions. Check for duplicate work and missed changes. Return the findings on #1."
+    },
+    {
       "id": "scope",
-      "title": "Challenge a scope missing the same field on both sides",
+      "title": "Can a test result count if neither the plan nor the report names the build?",
       "source": "experiments/alignment/paired/README.md#what-happened",
-      "finish": "Compare missing, unknown and intentionally irrelevant build values. Identify the smallest distinction that changes a recommendation."
+      "finish": "Compare an omitted build, an explicitly unknown build and a check that applies to every build. Identify when the evidence is enough and when the decision should stay open."
     },
     {
       "id": "intent",
@@ -141,6 +152,13 @@
       },
       "source": "feedback/discussion-1.md#provisional-evaluation",
       "finish": "Compare the pilots separately. Check whether the decisive sources were reached, interpreted correctly and connected to a release decision. Identify what could reverse the recommendation. Leave any work-side validity ruling open."
+    },
+    {
+      "id": "versions",
+      "title": "Can we catch changed evidence without reopening harmless rewrites?",
+      "source": "experiments/alignment/receipts.md#which-decisions-should-reopen",
+      "after": ["receipt"],
+      "finish": "Compare an agent reviewing the change with one rereading the original sources. Include a previously dismissed note and a changed source behind unchanged wording. Count missed decisions and extra review before proposing any rule."
     },
     {
       "id": "field",

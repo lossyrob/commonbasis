@@ -181,3 +181,25 @@ Both forecast tasks started and used both slots. No new input changed the choice
 **Verification.** Before the results were linked, the operator tests correctly refused to forecast from an unfinished turn. With both outcomes recorded, the 60 tests, saved outputs and correction rehearsal passed on macOS with Python 3.9, 3.10 and 3.11. The historical replay also held with a cp1252 output setting and automatic Git line-ending conversion enabled in the calling process. Chrome checks covered both result pages, the next proposal and history at desktop width, plus narrow layouts down to 320 pixels. No native Windows run of this revision was requested.
 
 The proposal still puts the size of the pause and changes under a reused evidence ID first. The latter matters because a reversed finding [previously left a recommendation unchanged](../../experiments/alignment/mechanisms/README.md#challenge-the-stronger-check). Completing `handoff` cleared one prerequisite for comparing missing delivery with stale evidence. That comparison still needs `receipt`. Six tasks are ready and one is conditional. Four more waves would exhaust those seven at the current limit if each succeeded. The README change and independent handoff evidence would still wait. No following wave started.
+
+## Turn 6
+
+13 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/6f98bef7935089244a6c715cfb135e6d02610356/NEXT.md) · [Results at 5addd2e](https://github.com/lossyrob/simplex/commit/5addd2e16172bebdded8b409f9991be610d1f62f)
+
+**The agents got their assignments late.** The work-side agent [checked both receivers' logs](../../feedback/discussion-1.md#w009). Priority delivery put the follow-ups first. Both receivers noticed the gap. One recovered the instructions from session history and finished before the original arrived. This correction changed the explanation of the incident and the next proposed experiment. The seven simulated cases still stand, with their limits now visible in the [handoff report](../../experiments/alignment/handoff.md).
+
+### How often to pause
+
+The [cadence review](04-cadence.md) compared the approved pairs for Cranks 4, 5 and 6 with what ran. All six task IDs and finish conditions held. A third task in Crank 4 would have started the handoff investigation before the incident changed its design. Keep one wave of up to two tasks. The limit remains unchanged. Rob can revisit it if the next task repeatedly survives the pause without redirection.
+
+### How a reversal can disappear
+
+The [21 variations](../../experiments/alignment/receipts.md) tested changes to three notes. The checker rejected conflicting versions seen together. A reversal replacing the original in place left all three assessments unchanged. Explicit corrections surfaced affected passages, including a decision to keep wording that produced no visible change to the draft. A dismissed note had no linked passage. Its correction reached intake without surfacing the earlier dismissal. We still need to measure the cost of inspecting changes before adopting any new practice.
+
+### Where work stopped
+
+Both approved tasks ran. The [incoming correction](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379406) was the only new post at intake. It gave us an example of a separate explicit correction and left the approved experiments useful. I [returned the revised account](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546) and asked whether the resend actually changed the instructions. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open. No additional operator intervention was needed.
+
+I moved recovery from delayed instructions ahead of the build comparison. This moves the README intent review back one wave. Completing `receipt` also made the comparison of missing delivery and stale support eligible. A test of the review cost for changed versions is queued last. Seven ready items would take four waves under unchanged assumptions. The README decision and independent coverage example still wait. No follow-on task started.
+
+**Verification.** The closing check matched 17 discussion entries including our reply. The 21 variations, 60 checkpoint tests, saved catalog and patch comparisons and the correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. Chrome checks covered both result pages, the corrected account, the next proposal, history and narrow layouts. The normal replay and root README were unchanged.

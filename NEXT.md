@@ -1,9 +1,9 @@
-# Local turn 5 - paused
+# Local turn 6 - paused
 
 Stopped after one wave with 2 of 2 slots used. No follow-on work started.
 
-- **handoff** - In a simulation, a reply hid a lost assignment - [evidence](experiments/alignment/handoff.md)
-- **coverage** - One failure was left out of a report. Another program went untested. - [evidence](experiments/alignment/coverage.md)
+- **cadence** - Keep the two-task pause for now. Later plans changed as evidence arrived - [evidence](docs/iterations/04-cadence.md)
+- **receipt** - The checker missed three reversed findings when only the new wording was visible - [evidence](experiments/alignment/receipts.md)
 
 ## What needs attention
 
@@ -14,29 +14,29 @@ Stopped after one wave with 2 of 2 slots used. No follow-on work started.
 
 One wave with a limit of 2. Only the following work is proposed.
 
-- **cadence** - [Check whether pausing after two tasks gives Rob enough room to steer](docs/iterations/03-local-loop.md#turn-3). Compare planned work with what ran, what surprised us and when Rob had to intervene. Recommend keeping, shrinking or expanding the limit. Leave it unchanged for review.
-- **receipt** - [Test what happens when a finding changes but keeps the same ID](experiments/alignment/mechanisms/README.md#challenge-the-stronger-check). Compare an identical retry, a wording change, a reversed finding and an explicit correction. Identify which decisions need another look in each case.
+- **recovery** - [Both assignments arrived late. Can an agent recover without doing the work twice?](feedback/discussion-1.md#w009) Simulate both messages queued before startup, with the follow-up delivered first. Compare recovery from history with working from the follow-up alone. Test a delayed original, an identical resend and revised instructions. Check for duplicate work and missed changes. Return the findings on #1.
+- **scope** - [Can a test result count if neither the plan nor the report names the build?](experiments/alignment/paired/README.md#what-happened) Compare an omitted build, an explicitly unknown build and a check that applies to every build. Identify when the evidence is enough and when the decision should stay open.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
 ## If the pause were lifted
 
-**6 ready now**. The forecast takes up to 2 at a time in queue order, assuming success, unchanged authority and no new findings.
+**7 ready now**. The forecast takes up to 2 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
 
 ### Wave 2
 
-- **scope** - [Challenge a scope missing the same field on both sides](experiments/alignment/paired/README.md#what-happened) (ready now)
 - **intent** - [Reconcile the README purpose with what the operator endorsed](docs/intent/design-review.md#learning-how-to-reason) (ready now)
+- **omissions** - [Design a test for a condition no reviewer was given](docs/design/overview.md#candidate-design) (ready now)
 
 ### Wave 3
 
-- **omissions** - [Design a test for a condition no reviewer was given](docs/design/overview.md#candidate-design) (ready now)
-- **reconsider** - [Distinguish missing delivery from stale support](docs/design/agent-protocol.md#pick-up-the-work) (after receipt)
+- **reconsider** - [Distinguish missing delivery from stale support](docs/design/agent-protocol.md#pick-up-the-work) (ready now)
+- **evaluation** - [Did a more structured review catch more release blockers?](feedback/discussion-1.md#provisional-evaluation) (ready now)
 
 ### Wave 4
 
-- **evaluation** - [Did a more structured review catch more release blockers?](feedback/discussion-1.md#provisional-evaluation) (ready now)
+- **versions** - [Can we catch changed evidence without reopening harmless rewrites?](experiments/alignment/receipts.md#which-decisions-should-reopen) (ready now)
 
 ### Still waiting even if all eligible work succeeds
 
