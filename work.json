@@ -1,7 +1,7 @@
 {
-  "turn": 21,
+  "turn": 22,
   "limit": 1,
-  "scope": ["rollback"],
+  "scope": ["reopen"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -299,10 +299,25 @@
     },
     {
       "id": "reopen",
-      "title": "What should reopen if a passing report is corrected?",
+      "title": "The fictional rollback test used Bay.note. Arrange the missing Harbor.note test even though the refreshed view shows zero open.",
       "source": "docs/iterations/15-rollback.md#proposed-next-crank",
       "after": ["rollback"],
+      "evidence": "docs/iterations/16-reopen.md",
       "finish": "In disposable copies, append a correction that the rollback test used a different file. Compare direct reading, a short linked note and the current view. Check which answers and actions change, what history survives and what upkeep each needs. Include a harmless correction. Stop before changing the demo, adopting a process or involving another environment."
+    },
+    {
+      "id": "trace",
+      "title": "Can a correction reach Simplex’s own next recommendation?",
+      "source": "docs/iterations/16-reopen.md#proposed-next-crank",
+      "after": ["reopen"],
+      "finish": "In disposable copies, add a lead about a second rollback run and compare a harmless edit. Trace what reaches the reader through the note, pause report and operator view. Verify both actions and preserve the history. Continue to Crank 24 only with approval for the pair and a demonstrated gap that still warrants the planned comparison."
+    },
+    {
+      "id": "reread",
+      "title": "What is the smallest way to catch a missed correction?",
+      "source": "docs/iterations/16-reopen.md#conditional-second-crank",
+      "after": ["trace"],
+      "finish": "At the point identified in Crank 23, compare reviewing the changed document with checking the linked passage. Put a clarification inside and outside that passage and include a harmless edit. Count wrong actions, unnecessary reviews, repeated reading and upkeep. Recommend an option or explain why neither suffices. Use disposable personal copies and stop before implementation or adoption."
     },
     {
       "id": "pilot",

@@ -1,8 +1,8 @@
-# Local turn 21 - paused
+# Local turn 22 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **rollback** - Rollback still lacked proof, but a comment changed the next step from scheduling a test to checking the claimed result. - [evidence](docs/iterations/15-rollback.md)
+- **reopen** - The fictional rollback test used Bay.note. Arrange the missing Harbor.note test even though the refreshed view shows zero open. - [evidence](docs/iterations/16-reopen.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **reopen** - [What should reopen if a passing report is corrected?](docs/iterations/15-rollback.md#proposed-next-crank) In disposable copies, append a correction that the rollback test used a different file. Compare direct reading, a short linked note and the current view. Check which answers and actions change, what history survives and what upkeep each needs. Include a harmless correction. Stop before changing the demo, adopting a process or involving another environment.
+- **trace** - [Can a correction reach Simplex’s own next recommendation?](docs/iterations/16-reopen.md#proposed-next-crank) In disposable copies, add a lead about a second rollback run and compare a harmless edit. Trace what reaches the reader through the note, pause report and operator view. Verify both actions and preserve the history. Continue to Crank 24 only with approval for the pair and a demonstrated gap that still warrants the planned comparison.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
@@ -21,6 +21,10 @@ Stop when each item has evidence or a recorded blocker. Leave unused slots empty
 
 **1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
+
+### Wave 2
+
+- **reread** - [What is the smallest way to catch a missed correction?](docs/iterations/16-reopen.md#conditional-second-crank) (after trace)
 
 ### Still waiting even if all eligible work succeeds
 

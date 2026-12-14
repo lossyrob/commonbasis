@@ -523,3 +523,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 **If the pause lifted.** I would [check a later correction](15-rollback.md#proposed-next-crank) against a short linked note before adding machinery. That is the only ready task. It has not started. The README and study decisions can wait. The field comparison still needs an independent case.
 
 **Verification.** All 99 tests passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The separate correction rehearsal reopened both expected README passages. Chrome verified the demo at five widths from 320 to 1280 pixels, including backward navigation and keyboard selection. The operator view linked to the evidence, source excerpts and proposal.
+
+## Turn 22
+
+14 December 2026 · Starting pause `704136d` · One comparison in the one forecast slot
+
+**[A refreshed view gave the wrong advice](16-reopen.md).** The fictional rollback run used Bay.note. Arrange the missing Harbor.note check. Both same-build passes stand. The control changed the report time and required no work. In both copies the rebuilt view showed zero open checks. The short note alone made the same mistake. Following its link exposed the correction. The original example stays unchanged.
+
+**What to bring to Rob.** Rob asked for a way to reduce routine approvals while preserving judgment. I recommend [one trial of two named cranks](16-reopen.md#when-to-pause), retaining a verified checkpoint after each. No standing change to the loop. No design decision is needed to complete this comparison.
+
+**If the pause lifted.** [Crank 23](16-reopen.md#proposed-next-crank) would trace a further correction through our own handoff. [Crank 24](16-reopen.md#conditional-second-crank) would compare two ways to catch a miss only if the first result warrants it and Rob authorizes the pair. The queue forecasts both waves assuming success. No follow-on started. The two earlier decisions can wait and the field comparison still needs an independent case.
+
+**Coordination.** All 37 entries in [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273) matched at intake and at the pause. The [example on #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or outbound post.
+
+**Verification.** Python 3.9, 3.10 and 3.11 reproduced both outcomes. The six existing demo tests passed in both rebuilt copies despite the wrong action in one. Chrome verified the visible advice and the correction behind it. All 99 project checks passed on each version, the saved outputs matched and the separate correction rehearsal reopened both expected README passages. The operator view showed one ready task, one conditional task and three waits.

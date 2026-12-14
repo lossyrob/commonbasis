@@ -9,6 +9,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | Question | Where to look |
 |---|---|
 | What does Simplex need to do across workflows? | [One project, many software factories](https://github.com/lossyrob/simplex/discussions/3), [founding purpose](docs/intent/conversation.md#u12), [three ways to participate](docs/design/overview.md#how-factories-could-participate) |
+| Can a refreshed view still recommend the wrong action? | [Two corrections and one missed test](docs/iterations/16-reopen.md), [handoffs](experiments/alignment/reopen.md), [when to pause for Rob](docs/iterations/16-reopen.md#when-to-pause) |
 | Can the right next step change while a check stays open? | [Four visits to a fictional release](docs/iterations/15-rollback.md), [original documents](experiments/alignment/rollback.md), [reading and setup costs](docs/iterations/15-rollback.md#was-the-view-worth-it) |
 | Does a new sentence require new evidence? | [Two edits and a short handoff](docs/iterations/14-meaning.md), [what the tools returned](docs/iterations/14-meaning.md#what-the-tools-returned) |
 | Which two README passages would we recommend today? | [Current preview and withdrawal alternative](docs/iterations/13-preview.md), [why the saved patch differs](docs/iterations/13-preview.md#what-the-reader-actually-receives) |
