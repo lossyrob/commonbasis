@@ -251,3 +251,27 @@ The [new clarification on w029](../../feedback/discussion-1.md#w009) separated t
 Both approved tasks ran in the forecast order without further operator intervention. Keep two slots. The next pair examines reuse and distinguishes missing delivery from evidence that no longer holds. One more wave would assess the earlier evaluation reports and compare ways to review changed findings. That would exhaust the four eligible tasks. Changing the checker, preparing a blind case and obtaining independent coverage evidence would still wait. No following wave started.
 
 **Verification.** The closing check matched all 21 discussion entries. The 66 tests, comparison with both saved outputs and correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. The root README and trial inputs matched the starting revision. Chrome checks covered the two recommendations, the deferred study decision, history and narrow layouts. These checks establish the state of the repository and the view. Whether the proposed prompt improves discovery remains untested.
+
+## Turn 9
+
+14 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/f809c90307715ec88193bfc69ef7b072ac7858ef/NEXT.md) · [Experiments at 24edd7d](https://github.com/lossyrob/simplex/commit/24edd7d947a98cd954b661aea321c851210265c9)
+
+**What makes an earlier answer safe to use?** A green check can belong to a different build. An unchanged document can conceal a lost finding. In both cases the useful question was what the specific decision relied on the last time someone checked.
+
+### Reusing earlier work
+
+In the [build simulation](../../experiments/alignment/reuse.md), checking the scope of each result took five reruns and three log lookups instead of nine reruns. It skipped no required check in the three cases. Reusing by task name would have cleared seven failing combinations out of ten possible outcomes. The investigator supplied the rule for when an earlier approval still applies. Revisit the result if another dependency matters or checking scope costs more than repeating the work.
+
+A restriction arrived after one server test. A corrected log could prove the other server had passed without allowing anyone to rerun it. Keep evidence for a conclusion separate from permission for a new action.
+
+### A decision that looks unchanged
+
+The [README comparison](../../experiments/alignment/reconsider.md) produced the same draft with a missing connection, a reversed note, both faults and neither. To tell which repair to make we needed the expected finding, the decision record and the version reviewed. Where a record is absent the diagnosis remains uncertain. Even if everything matches, a reviewer could still overlook a contradiction.
+
+### Intake and pause
+
+[Digest 2 and its correction](../../feedback/discussion-1.md#digest-2) arrived before the wave. One reviewer retrieved all 13 decisive passages and earned no full hit. Counting side files removed the apparent gain on one blocker for the other reviewer. I [returned the results and asked about the interpretation](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380553). The scores remain provisional. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open.
+
+Both forecast tasks ran with no further operator intervention. Keep two slots for assessing the review results and comparing ways to catch meaningful changes to evidence. A later wave could test whether summaries preserve the qualifications that changed a decision, prompted by the repeated corrections on #1. That would exhaust the three ready tasks. Changing the checker, preparing a blind pilot and obtaining an independent case still wait. No follow-on work started.
+
+**Verification.** The closing check matched all 24 discussion entries, including the reply. All 73 tests passed on Python 3.9, 3.10 and 3.11 on macOS. Both saved outputs matched and the correction rehearsal reopened both affected passages on each version. The root README, catalog, replay and trial inputs are unchanged. Chrome checks covered both results, both proposed tasks, history and layouts down to 320 pixels.
