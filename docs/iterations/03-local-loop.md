@@ -395,3 +395,17 @@ No initial result required another to be redone. The reversal test deliberately 
 The bounded block is over. Propose one feasibility review of personal history before investing in further trials. Without the pause that review alone would be eligible. The earlier README decision and blind comparison remain deferred. The independent coverage example still waits. No next turn, protocol change or release decision is authorized.
 
 **Verification.** All 29 personal discussion entries matched at the pause. On Python 3.9, 3.10 and 3.11 on macOS, 81 checkpoint tests passed, both saved outputs matched, the correction rehearsal reopened both affected passages, and the handoff sizes and all 32 behavior checks reproduced. Chrome checks covered the three results, history, proposed task and widths down to 320 pixels. The root README, original fixtures, checker, scheduler and view generator are unchanged. Results remain local.
+
+## Turn 14
+
+14 December 2026 · Approved proposal in local revision `c4b63f4` · Personal checkout only
+
+**Drop the Git status case.** We wanted to know whether an implementer would discover an earlier commitment before choosing a fix. The [historical assessment](07-history.md) found that normal intake led straight to a report explaining why Git showed a change after refreshing an unchanged file. No separate decision in the records examined was needed to reach that diagnosis. Removing the clue would distort the original work.
+
+**Scope and cost.** One feasibility check ran as forecast. One case examined, zero trial materials, comparisons, retries or mid-turn requests to Rob. No implementation or policy changed. Wait for an ordinary task where the choice of fix depends on an earlier decision outside the request.
+
+**Intake and pause.** At both boundaries, all 29 entries on Discussion #1 matched, [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and there were no open pull requests. Those current checks were separate from the historical evidence. Nothing was posted or published.
+
+**If the pause lifted.** No recorded task could start. The README check and the separate blind release study can wait for Rob. The two review questions still need an independent example from ordinary work. No decision is due now.
+
+**Verification.** On Python 3.9, 3.10 and 3.11 all 81 tests passed, both saved outputs matched and the correction rehearsal reopened both affected passages. The private view showed one result, zero ready tasks, zero conditional tasks and three waits. Chrome checks covered the assessment, turn record, pause report, history, local task links and layouts down to 320 pixels.

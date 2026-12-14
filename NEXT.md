@@ -1,10 +1,8 @@
-# Local turn 13 - paused
+# Local turn 14 - paused
 
-Stopped after one wave with 3 of 3 slots used. No follow-on work started.
+Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **implementation** - All four implementers found the controlling decision, with or without topic links - [evidence](experiments/alignment/implementation.md)
-- **withdrawal** - The same withdrawn change left three different obligations depending on the owner's decision - [evidence](experiments/alignment/withdrawal.md)
-- **reading** - Shortening the handoff saved reading at restart but two rounds still cost more overall - [evidence](experiments/alignment/reading.md)
+- **history** - Skip the Git status case because the original report already explains the failure - [evidence](docs/iterations/07-history.md)
 
 ## What needs attention
 
@@ -13,16 +11,11 @@ Stopped after one wave with 3 of 3 slots used. No follow-on work started.
 
 ## Proposed next turn
 
-One wave with a limit of 1. Only the following work is proposed.
-
-- **history** - [Is there a fair test of finding an earlier commitment in the personal project's own history?](experiments/alignment/implementation.md#how-far-this-travels) Assess one past change using only personal Simplex records available before the fix. Check for hindsight, hints and whether a reviewer could trivially read everything. Recommend proceeding or dropping the case. Stop before preparing materials or running another comparison.
-
-Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
+No recorded task is ready. Recheck when evidence or authority changes.
 
 ## If the pause were lifted
 
-**1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
-Wave 1 is the proposed turn above.
+No further wave can start from the recorded queue.
 
 ### Still waiting even if all eligible work succeeds
 

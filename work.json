@@ -1,7 +1,7 @@
 {
-  "turn": 13,
-  "limit": 3,
-  "scope": ["implementation", "withdrawal", "reading"],
+  "turn": 14,
+  "limit": 1,
+  "scope": ["history"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -227,9 +227,10 @@
     },
     {
       "id": "history",
-      "title": "Is there a fair test of finding an earlier commitment in the personal project's own history?",
+      "title": "Skip the Git status case because the original report already explains the failure",
       "source": "experiments/alignment/implementation.md#how-far-this-travels",
       "after": ["implementation"],
+      "evidence": "docs/iterations/07-history.md",
       "finish": "Assess one past change using only personal Simplex records available before the fix. Check for hindsight, hints and whether a reviewer could trivially read everything. Recommend proceeding or dropping the case. Stop before preparing materials or running another comparison."
     },
     {

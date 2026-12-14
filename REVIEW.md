@@ -22,6 +22,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | When does a reviewer need to check the source again? | [What the draft hides](experiments/alignment/reconsider.md), [two reviewers and 16 changes](experiments/alignment/versions.md), [recorded answers](experiments/alignment/versions/reviews.json) |
 | Can a new session finish the previous review? | [Eight requests, one unavailable source and the cost of restarting](experiments/alignment/resume.md) |
 | Did an implementer check the earlier decision in time? | [Comparison design](docs/design/implementation.md), [four synthetic implementations](experiments/alignment/implementation.md) |
+| Would a real Simplex change test that skill? | [Why the original Git status report gives too much away](docs/iterations/07-history.md) |
 | Does a withdrawn change release the team from the obligation? | [Three hypothetical decisions on identical code](experiments/alignment/withdrawal.md) |
 | Can a shorter handoff save reading across both rounds? | [Matched inputs and exact reconstruction](experiments/alignment/reading.md) |
 | What changes with the target? | [Historical revisions](experiments/alignment/targets.md), [combined changes](experiments/alignment/pending.md), [evidence from different runs](experiments/alignment/condition-review.md) |
