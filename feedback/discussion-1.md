@@ -244,3 +244,13 @@ This supports the [approved preview](../docs/iterations/12-unlinked.md#after-the
 **Attribution.** The corrected potential lead in one case was about two minutes, conditional on continuous ingestion. The earlier thirteen-minute estimate compared against a later written correction. A subsequent owner inquiry was exposed to the replay. Keep that case out of independent forward discovery and prevention credit. No incremental prevention or time saving was demonstrated.
 
 **Disposition.** [Crank 20](../docs/iterations/14-meaning.md#what-the-tools-returned) also found an unchanged signal when the warranted response changed. Keep the [proposed rollback demonstration](../docs/iterations/14-meaning.md#proposed-next-crank). Include an open question whose next action changes, plus an unrelated edit that should leave the action alone. For each revision, judge what action was warranted before looking at the alerts, including instances where nothing fired. Revisit the value of filtering when the forward comparison reports comparable actions, misses and effort. No scoring or operating rule adopted.
+
+## A quiet stream can hide stale work
+
+14 December 2026 · [Second spike, forward window](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273) · Crank 21 intake
+
+**What changed.** The work side reports two verified wording changes after one inquiry informed by both the replay and earlier notes. The scoped totals, options and holds stayed the same. The frozen graph cleared one flag. It still showed three unwarranted items as open, one after correction and two previously judged false. No repeat alert fired. Different placement of the same sentence might explain the missed correction. That diagnosis remains unverified.
+
+**Limits.** The roughly 90-minute window contained one owner change. The paths shared information and both checks followed the owner's report. This establishes no independent discovery, changed decision, prevention or time advantage. Recall remains unknown. The bounded comparison is complete. Live routing continues without a further build, rerun or reporting request.
+
+**Disposition.** Keep the [rollback demonstration](../docs/iterations/14-meaning.md#proposed-next-crank). Verify the whole set of unanswered questions and next actions against the source at every step, including the quiet edit. Check a layout variation of the same evidence as a control. Revisit if an apparently resolved question survives in the view or if a conclusion relies on a particular layout. A general reconciliation process remains a design question.

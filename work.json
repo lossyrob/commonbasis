@@ -1,7 +1,7 @@
 {
-  "turn": 20,
+  "turn": 21,
   "limit": 1,
-  "scope": ["meaning"],
+  "scope": ["rollback"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -39,7 +39,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396013": "2026-12-14T17:11:03Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396215": "2026-12-14T17:17:27Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396354": "2026-12-14T17:21:02Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20398423": "2026-12-14T18:34:28Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20398423": "2026-12-14T18:34:28Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273": "2026-12-14T19:04:22Z"
   },
   "items": [
     {
@@ -290,10 +291,18 @@
     },
     {
       "id": "rollback",
-      "title": "Can a closed ticket leave rollback unverified?",
+      "title": "Rollback still lacked proof, but a comment changed the next step from scheduling a test to checking the claimed result.",
       "source": "docs/iterations/14-meaning.md#proposed-next-crank",
       "after": ["meaning"],
+      "evidence": "docs/iterations/15-rollback.md",
       "finish": "Use a fictional release note, ticket and test report. Add a claim that rollback passed, then the matching result, then an unrelated edit. Check whether the next action changes while proof is still missing. Compare repeated work with and without the read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default."
+    },
+    {
+      "id": "reopen",
+      "title": "What should reopen if a passing report is corrected?",
+      "source": "docs/iterations/15-rollback.md#proposed-next-crank",
+      "after": ["rollback"],
+      "finish": "In disposable copies, append a correction that the rollback test used a different file. Compare direct reading, a short linked note and the current view. Check which answers and actions change, what history survives and what upkeep each needs. Include a harmless correction. Stop before changing the demo, adopting a process or involving another environment."
     },
     {
       "id": "pilot",

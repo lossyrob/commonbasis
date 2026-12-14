@@ -509,3 +509,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 ### After the pause
 
 - **Clarified** [Same status, different remedy](../../feedback/discussion-1.md#same-status-different-remedy). A work-side replay missed a change that made the earlier fix inadequate. The proposed rollback demo now asks whether the next action changes while the answer stays open. The forward comparison is pending.
+
+## Turn 21
+
+14 December 2026 · Starting pause `974c555` · One demonstration in the one forecast slot
+
+**[The test might already have run](15-rollback.md).** A release planner wanted to know if build 7 could read files saved by build 8. A closed ticket covered only build 8 reading its own file. A comment gave the planner a reason to look for the result before scheduling another run. Only the test report answered the question. The unrelated menu edit left all three answers intact.
+
+**What changed for the design.** Updating only when a check changed status left one stale instruction. A careful reader following the edits could reach the same four answers with less reading than the view required after setup. No test run was shown to have been saved. Keep the evidence and next action together in this example. No new reporting duty or decision for Rob.
+
+**Coordination.** The [forward result on #1](../../feedback/discussion-1.md#a-quiet-stream-can-hide-stale-work) prompted checking the full list of outstanding work and a change in paragraph placement. All 37 entries matched at the pause. The [factory example on #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or new request. The demo stays local.
+
+**If the pause lifted.** I would [check a later correction](15-rollback.md#proposed-next-crank) against a short linked note before adding machinery. That is the only ready task. It has not started. The README and study decisions can wait. The field comparison still needs an independent case.
+
+**Verification.** All 99 tests passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The separate correction rehearsal reopened both expected README passages. Chrome verified the demo at five widths from 320 to 1280 pixels, including backward navigation and keyboard selection. The operator view linked to the evidence, source excerpts and proposal.

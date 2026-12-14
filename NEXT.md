@@ -1,8 +1,8 @@
-# Local turn 20 - paused
+# Local turn 21 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **meaning** - Turning an assumption into a claim that B passed triggered no new warning. - [evidence](docs/iterations/14-meaning.md)
+- **rollback** - Rollback still lacked proof, but a comment changed the next step from scheduling a test to checking the claimed result. - [evidence](docs/iterations/15-rollback.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **rollback** - [Can a closed ticket leave rollback unverified?](docs/iterations/14-meaning.md#proposed-next-crank) Use a fictional release note, ticket and test report. Add a claim that rollback passed, then the matching result, then an unrelated edit. Check whether the next action changes while proof is still missing. Compare repeated work with and without the read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default.
+- **reopen** - [What should reopen if a passing report is corrected?](docs/iterations/15-rollback.md#proposed-next-crank) In disposable copies, append a correction that the rollback test used a different file. Compare direct reading, a short linked note and the current view. Check which answers and actions change, what history survives and what upkeep each needs. Include a harmless correction. Stop before changing the demo, adopting a process or involving another environment.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
