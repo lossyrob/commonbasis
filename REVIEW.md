@@ -16,6 +16,8 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | What reaches the README? | [Replay and limits](experiments/alignment/README.md), [claims](experiments/alignment/claims.json), [routing](experiments/alignment/routing.json), [proposed edits](experiments/alignment/proposed.patch) |
 | Does the README still capture the goal? | [Crank 8 wording recommendation and evidence](docs/iterations/05-readme-intent.md) |
 | Could a reviewer discover a missing release requirement? | [Proposed blind comparison and scoring rules](docs/design/omissions.md) |
+| Did structured review catch more blockers? | [Two provisional pilots and a follow-up](docs/iterations/06-release-reviews.md), [reported corrections](feedback/discussion-1.md#digest-2) |
+| When does a reviewer need to check the source again? | [What the draft hides](experiments/alignment/reconsider.md), [two reviewers and 16 changes](experiments/alignment/versions.md), [recorded answers](experiments/alignment/versions/reviews.json) |
 | What changes with the target? | [Historical revisions](experiments/alignment/targets.md), [combined changes](experiments/alignment/pending.md), [evidence from different runs](experiments/alignment/condition-review.md) |
 | Did an extra link help reviewers? | [Iteration 1](docs/iterations/01-pending-work.md), [paired review](experiments/alignment/paired/README.md), [scoring criteria](experiments/alignment/paired/scoring.md) |
 | What did Rob authorize across environments? What is under review now? | [Iteration 2 · Relevance and condition adequacy](docs/iterations/02-relevance.md), [work-side reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277), [shared mechanisms](docs/design/mechanisms.md) |

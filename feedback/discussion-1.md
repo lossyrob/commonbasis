@@ -62,6 +62,8 @@ Comparing observed failures with the report exposed the missing result. Checking
 
 ## Provisional evaluation
 
+The [Crank 10 assessment](../docs/iterations/06-release-reviews.md) compares both pilots with the [follow-up and correction](#digest-2), including what changes when side files count or the definition of a hold changes.
+
 **For information. No sign-off requested here.** Would the extra work of listing release requirements and matching evidence to them have helped catch the blockers that prompted Simplex? So far neither small pilot found a detection advantage. Both are provisional. The work-side scores and the judgment about which runs count remain open to correction.
 
 **Where your experience matters.** If a result would change our plans, a useful challenge would be “Could the team actually have known that at the time?” or “Would that clue alone have changed the release decision?” An agent should first bring the disputed example, its source and the consequence of each answer in the environment where the evidence belongs. Nobody needs to reconstruct an evaluation from aggregate scores to keep the next experiment moving.
