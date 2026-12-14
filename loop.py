@@ -1,5 +1,6 @@
-"""Check one local Simplex checkpoint and propose one next action. Read only."""
+"""Verify a bounded turn and forecast further work. Never dispatch tasks."""
 import argparse
+from graphlib import TopologicalSorter
 import json
 from pathlib import Path
 import subprocess
@@ -34,7 +35,8 @@ def checkpoint(notes=None):
     return json.loads(capture(REPLAY, *extra).decode("utf-8"))
 
 
-def next_action(report, plan):
+def intake(report):
+    """Surface the rehearsal as one review, ahead of the standing queue."""
     reviews = []
     for row in report["passages"]:
         if row["state"] in ("review", "locate"):
@@ -43,28 +45,167 @@ def next_action(report, plan):
                 reason = ", ".join(f"{new} challenges {old}"
                                    for new, old in sorted(row["challenges"].items()))
             reviews.append(f'- {row["claim"]} ({reason})')
-    if reviews:
-        return "Reassess the affected passages before using them.\n" + "\n".join(reviews)
     if report["untriaged"]:
-        return "Investigate pending receipts " + ", ".join(report["untriaged"])
-    if not plan.strip():
-        raise ValueError("No next action recorded in NEXT.md.")
-    return plan.strip()
+        reviews.append("- Investigate pending receipts " + ", ".join(report["untriaged"]))
+    return reviews
+
+
+def schedule(work):
+    """Simulate successive waves at the proposed bound, keeping outcomes intact."""
+    for key in ("turn", "limit", "next_limit"):
+        if type(work[key]) is not int or work[key] < 1:
+            raise ValueError(f"{key} must be a positive integer")
+    items = {}
+    for row in work["items"]:
+        key = row["id"]
+        if not isinstance(key, str) or not key.strip() or key in items:
+            raise ValueError(f"Invalid or repeated task ID {key!r}")
+        unknown = row.keys() - {"id", "title", "source", "finish", "after", "evidence", "wait"}
+        if unknown:
+            raise ValueError(f"Unknown task fields for {key}: {sorted(unknown)}")
+        for field in ("title", "source", "finish", "evidence", "wait"):
+            if field in ("evidence", "wait") and field not in row:
+                continue
+            if not isinstance(row.get(field), str) or not row[field].strip():
+                raise ValueError(f"{key} needs a nonempty {field}")
+        if "wait" in row and "evidence" in row:
+            raise ValueError(f"{key} is both waiting and complete")
+        items[key] = row
+
+    scope = work["scope"]
+    if not isinstance(scope, list) or not scope or len(set(scope)) != len(scope):
+        raise ValueError("A turn needs a nonempty list of distinct task IDs")
+    if len(scope) > work["limit"] or set(scope) - items.keys():
+        raise ValueError("Turn scope exceeds the limit or contains unknown tasks")
+
+    done = {k for k, r in items.items() if "evidence" in r}
+    dependencies = {}
+    for key, row in items.items():
+        needs = row.get("after", [])
+        if (not isinstance(needs, list) or set(needs) - items.keys()
+                or len(set(needs)) != len(needs)):
+            raise ValueError(f"Invalid or missing prerequisite for {key}")
+        dependencies[key] = set(needs)
+        if key in done and dependencies[key] - done:
+            raise ValueError(f"{key} has evidence but an unresolved prerequisite")
+        if key in scope and dependencies[key].intersection(scope):
+            raise ValueError("Dependent tasks cannot start in the same wave")
+    TopologicalSorter(dependencies).prepare()  # Reject cycles even behind a wait.
+    for key in scope:
+        if key not in done and "wait" not in items[key]:
+            raise ValueError(f"Account for {key} before proposing another turn")
+
+    # A projection may assume success of eligible tasks, never permission or
+    # external evidence. Keep the actual completed set intact.
+    assumed = done.copy()
+    waves = []
+    while True:
+        ready = [k for k, row in items.items() if k not in assumed
+                 and "wait" not in row and dependencies[k] <= assumed]
+        if not ready:
+            break
+        wave = ready[:work["next_limit"]]
+        waves.append(wave)
+        assumed.update(wave)
+    return items, waves, [k for k in items if k not in assumed]
+
+
+def render(work, report):
+    items, waves, waiting = schedule(work)
+    reviews = intake(report)
+    proposed = waves[0] if waves and not reviews else []
+    limit = work["next_limit"]
+    lines = [f'# Local turn {work["turn"]} - paused', "",
+             f'Stopped after one wave with {len(work["scope"])} of {work["limit"]} '
+             'slots used. No follow-on work started.', ""]
+    for key in work["scope"]:
+        row = items[key]
+        outcome = f'[evidence]({row["evidence"]})' if "evidence" in row else row["wait"]
+        lines.append(f'- **{key}** - {row["title"]} - {outcome}')
+
+    def unmet(key):
+        return [d for d in items[key].get("after", []) if "evidence" not in items[d]]
+
+    def add(key, detail=False):
+        row = items[key]
+        line = f'- **{key}** - [{row["title"]}]({row["source"]})'
+        if detail:
+            line += f'. {row["finish"]}'
+        needs = unmet(key)
+        if needs:
+            line += " (after " + ", ".join(needs) + ")"
+        elif not detail and "wait" not in row:
+            line += " (ready now)"
+        if "wait" in row:
+            line += " - " + row["wait"]
+        lines.append(line)
+
+    lines.extend(["", "## Proposed next turn", ""])
+    if reviews:
+        lines.extend(["Review this intake before scheduling other work.", "", *reviews])
+    elif proposed:
+        lines.extend([f"One wave with a limit of {limit}. Only the following work is proposed.", ""])
+        for key in proposed:
+            add(key, detail=True)
+    else:
+        lines.append("No recorded task is ready. Recheck when evidence or authority changes.")
+    if reviews or proposed:
+        lines.extend(["", "Stop when each item has evidence or a recorded blocker. "
+                      "Leave unused slots empty. Verify, refresh this report and ask before continuing."])
+    lines.extend(["", "## If the pause were lifted", ""])
+    if reviews:
+        lines.append("Intake takes priority. The projection below assumes review changes nothing.")
+        lines.append("")
+    if waves:
+        ready = sum(not unmet(k) for wave in waves for k in wave)
+        lines.append(f"**{ready} ready now**. The forecast takes up to {limit} at a time "
+                     "in queue order, assuming success, unchanged authority and no new findings.")
+        if proposed:
+            lines.append("Wave 1 is the proposed turn above.")
+    else:
+        lines.append("No further wave can start from the recorded queue.")
+    start = 1 if proposed else 0
+    for number, wave in enumerate(waves[start:], start=start + 1):
+        lines.extend(["", f"### Wave {number}", ""])
+        for key in wave:
+            add(key)
+    if waiting:
+        lines.extend(["", "### Still waiting even if all eligible work succeeds", ""])
+        for key in waiting:
+            add(key)
+    lines.extend(["", "Forecast based on [recorded work](work.json). "
+                  "See the [operator checkpoint](docs/iterations/03-local-loop.md#operator-checkpoint)."])
+    return "\n".join(lines) + "\n", bool(reviews or proposed)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--notes", type=Path, help="try additional README receipts for this run")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--notes", type=Path, help="try additional README receipts for this run")
+    mode.add_argument("--refresh", action="store_true", help="replace NEXT.md after checks pass")
     args = parser.parse_args()
     try:
         report = checkpoint(args.notes)
-        if report["untriaged"]:
-            print("Pending receipts:", ", ".join(report["untriaged"]))
-        action = next_action(report, (ROOT / "NEXT.md").read_text(encoding="utf-8"))
-    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
+        action, has_proposal = render(work, report)
+        for row in work["items"]:
+            link = row.get("evidence")
+            if link and not link.startswith("https://") and not (ROOT / link.split("#")[0]).is_file():
+                raise ValueError(f'Missing evidence file for {row["id"]}: {link}')
+        saved = ROOT / "NEXT.md"
+        if args.refresh:
+            saved.write_bytes(action.encode("utf-8"))
+        elif not args.notes and saved.read_text(encoding="utf-8") != action:
+            raise ValueError("\n".join(["NEXT.md is stale. Review the changes before refreshing.",
+                                        *intake(report)]))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         print(f"Paused. Check the failure before continuing.\n{exc}", file=sys.stderr)
         return 1
-    print(f"\n{action}\n\nPaused. Go ahead with this one turn?")
+    print("\n" + action)
+    if has_proposal:
+        print("Paused. Go ahead with just the proposed turn?")
+    else:
+        print("Paused. No work to authorize.")
     return 0
 
 

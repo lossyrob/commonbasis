@@ -1,11 +1,27 @@
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
+from io import StringIO
+import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from loop import compare, next_action
+from loop import compare, main, render, schedule
+
+
+def task(key, **kwargs):
+    return dict(id=key, title="Test " + key, source="source.md", finish="Check " + key, **kwargs)
 
 
 class CheckpointTests(unittest.TestCase):
+    def setUp(self):
+        self.report = dict(passages=[], untriaged=[])
+        self.work = dict(turn=1, limit=1, scope=["initial"], next_limit=2, items=[
+            task("initial", evidence="result.md"), task("a", after=["initial"]),
+            task("b", after=["a"]), task("c"), task("d"),
+            task("decision", wait="Ask Rob", after=["a"]), task("ship", after=["decision"])])
+
     def test_checkout_can_use_crlf_but_writer_must_preserve_utf8_and_lf(self):
         with tempfile.TemporaryDirectory() as tmp:
             reference = Path(tmp) / "example"
@@ -16,18 +32,103 @@ class CheckpointTests(unittest.TestCase):
                     compare(changed, reference)
 
     def test_evidence_takes_priority_without_consuming_the_plan(self):
-        report = dict(passages=[], untriaged=[])
-        plan = "Test independent support."
-        self.assertEqual(next_action(report, plan), plan)
-        report["untriaged"].append("new")
-        self.assertIn("pending receipts", next_action(report, plan))
-        report["passages"].append(dict(claim="summary", state="review",
-                                       reason="Reassess", challenges={"new": "old"}))
+        original = deepcopy(self.work)
+        self.report["untriaged"].append("new")
+        self.assertIn("pending receipts", render(self.work, self.report)[0])
+        self.report["passages"].append(dict(claim="summary", state="review",
+                                            reason="Reassess", challenges={"new": "old"}))
         for _ in range(2):
-            action = next_action(report, plan)
-            self.assertIn("summary (new challenges old)", action)
-            self.assertNotIn(plan, action)
+            action, active = render(self.work, self.report)
+            self.assertTrue(active)
+            proposal, forecast = action.split("## If the pause were lifted")
+            self.assertIn("summary (new challenges old)", proposal)
+            self.assertNotIn("Test a", proposal)
+            self.assertIn("Test a", forecast)
+        self.assertEqual(self.work, original)
 
-    def test_no_implicit_follow_up(self):
-        with self.assertRaises(ValueError):
-            next_action(dict(passages=[], untriaged=[]), " ")
+    def test_projection_respects_priority_dependencies_and_authority(self):
+        original = deepcopy(self.work)
+        _, waves, waiting = schedule(self.work)
+        self.assertEqual(waves, [["a", "c"], ["b", "d"]])
+        self.assertEqual(waiting, ["decision", "ship"])
+        report, active = render(self.work, self.report)
+        self.assertTrue(active)
+        proposal, forecast = report.split("## If the pause were lifted")
+        self.assertIn("Check a", proposal)
+        self.assertIn("Check c", proposal)
+        self.assertNotIn("Test b", proposal)
+        self.assertIn("3 ready now", forecast)
+        self.assertIn("Ask Rob", forecast)
+        self.assertEqual(self.work, original)
+
+    def test_changing_width_never_starts_a_dependency_in_the_same_wave(self):
+        self.work["next_limit"] = 1
+        self.assertEqual(schedule(self.work)[1], [["a"], ["b"], ["c"], ["d"]])
+        self.work["next_limit"] = 10
+        self.assertEqual(schedule(self.work)[1], [["a", "c", "d"], ["b"]])
+
+    def test_blocked_slot_stays_accounted_for_and_keeps_dependents_waiting(self):
+        self.work.update(limit=2, scope=["initial", "c"])
+        self.work["items"][3]["wait"] = "Need observation"
+        self.work["items"][4]["after"] = ["c"]
+        _, waves, waiting = schedule(self.work)
+        self.assertEqual(waves, [["a"], ["b"]])
+        self.assertEqual(waiting, ["c", "d", "decision", "ship"])
+        report, _ = render(self.work, self.report)
+        self.assertIn("Need observation", report.split("## Proposed")[0])
+
+    def test_quiescent_queue_can_still_have_open_work(self):
+        self.work["items"] = [self.work["items"][0], task("other", wait="External result")]
+        report, active = render(self.work, self.report)
+        self.assertFalse(active)
+        self.assertIn("External result", report)
+        self.assertIn("No further wave", report)
+        self.work["items"].pop()
+        self.assertFalse(render(self.work, self.report)[1])
+
+    def test_halt_on_invalid_or_unaccounted_scope(self):
+        for changes in [dict(limit=0), dict(next_limit=True), dict(scope=[]),
+                        dict(scope=["a"]), dict(scope=["unknown"]), dict(scope=["initial"] * 2),
+                        dict(scope=["initial", "a"]), dict(limit=2, scope=["initial", "a"])]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                schedule(dict(self.work, **changes))
+
+    def test_halt_on_broken_graph_or_ambiguous_status(self):
+        for row in [task("a"), task("bad", after=["unknown"]), task("bad", after=["a"], evidence="x"),
+                    task("bad", wait="pause", evidence="x"), task("bad", waits="Ask Rob"),
+                    task("bad", evidence=" "), task("bad", after=["bad"], wait="Ask Rob")]:
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                schedule(dict(self.work, items=self.work["items"] + [row]))
+
+    def test_only_a_successful_explicit_refresh_updates_the_pause(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("loop.ROOT", Path(tmp)), \
+                patch("loop.checkpoint", return_value=self.report), \
+                redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            work = Path(tmp) / "work.json"
+            saved = Path(tmp) / "NEXT.md"
+            (Path(tmp) / "result.md").write_bytes(b"outcome")
+            work.write_text(json.dumps(self.work), encoding="utf-8")
+            saved.write_bytes(b"previous")
+            with patch("sys.argv", ["loop.py"]):
+                self.assertEqual(main(), 1)
+                self.assertEqual(saved.read_bytes(), b"previous")
+            with patch("sys.argv", ["loop.py", "--refresh"]):
+                self.assertEqual(main(), 0)
+            expected = saved.read_bytes()
+            self.assertEqual(expected, render(self.work, self.report)[0].encode())
+            self.report["untriaged"].append("new")
+            with patch("sys.argv", ["loop.py", "--notes", "example"]):
+                self.assertEqual(main(), 0)
+            work.write_text("{}", encoding="utf-8")
+            with patch("sys.argv", ["loop.py", "--refresh"]):
+                self.assertEqual(main(), 1)
+            self.assertEqual(saved.read_bytes(), expected)
+
+    def test_missing_evidence_file_halts_refresh(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("loop.ROOT", Path(tmp)), \
+                patch("loop.checkpoint", return_value=self.report), \
+                patch("sys.argv", ["loop.py", "--refresh"]), redirect_stderr(StringIO()) as err:
+            (Path(tmp) / "work.json").write_text(json.dumps(self.work), encoding="utf-8")
+            self.assertEqual(main(), 1)
+            self.assertIn("Missing evidence file for initial", err.getvalue())
+            self.assertFalse((Path(tmp) / "NEXT.md").exists())

@@ -1,0 +1,102 @@
+{
+  "turn": 3,
+  "limit": 1,
+  "scope": ["bootstrap"],
+  "next_limit": 2,
+  "items": [
+    {
+      "id": "bootstrap",
+      "title": "Start the personal instance and make the pause inspectable",
+      "source": "docs/iterations/03-local-loop.md#turn-3",
+      "finish": "Review the project, record outstanding work, compute eligibility and verify the stop and continuation preview.",
+      "evidence": "docs/iterations/03-local-loop.md#turn-3"
+    },
+    {
+      "id": "support",
+      "title": "Recheck independent support for the inventory statements",
+      "source": "experiments/alignment/support.py",
+      "finish": "Challenge each receipt and both together, then isolate the shared inventory premise.",
+      "evidence": "docs/iterations/03-local-loop.md#what-changed-the-decision"
+    },
+    {
+      "id": "archive",
+      "title": "Repair the pending-work probe on CRLF checkouts",
+      "source": "https://github.com/lossyrob/simplex/issues/2#issuecomment-7681494601",
+      "finish": "Reproduce patch line 5, fix the archive boundary and verify all seven projections with core.autocrlf on and off. Check the other archive consumers. Leave the pinned inputs intact."
+    },
+    {
+      "id": "passages",
+      "title": "Compare separate checks for historical and live claims",
+      "source": "docs/iterations/03-local-loop.md#design-review",
+      "after": ["support"],
+      "finish": "In disposable copies compare the shared check with two tests. Recover the citation and reproduce the historical result. For the live claim require a current inventory conflict with A and B still entailed in the same run. Try a missing citation, stale audit, both, a misleading source and an unrelated edit. Compare false clearances, needless holds and effort. Stop before adopting a rule or editing the README."
+    },
+    {
+      "id": "cadence",
+      "title": "Compare the pause forecast with what actually started",
+      "source": "docs/iterations/03-local-loop.md#turn-3",
+      "after": ["archive", "passages"],
+      "finish": "Compare the two proposed tasks with their outcomes, new work and operator interventions. Recommend keeping, shrinking or expanding the bound."
+    },
+    {
+      "id": "handoff",
+      "title": "Trace a routed finding that reaches the wrong decision",
+      "source": "experiments/alignment/mechanisms/README.md#apply-that-explanation-elsewhere",
+      "finish": "Compare destination checks with a deliberate reassignment and a lost recipient. Propose when to reopen a handoff."
+    },
+    {
+      "id": "receipt",
+      "title": "Detect changed evidence under a reused receipt ID",
+      "source": "experiments/alignment/mechanisms/README.md#challenge-the-stronger-check",
+      "finish": "Separate an identical retry, editorial change, reversed finding and explicit correction. Report which decisions would reopen."
+    },
+    {
+      "id": "scope",
+      "title": "Challenge a scope missing the same field on both sides",
+      "source": "experiments/alignment/paired/README.md#what-happened",
+      "finish": "Compare missing, unknown and intentionally irrelevant build values. Identify the smallest distinction that changes a recommendation."
+    },
+    {
+      "id": "intent",
+      "title": "Reconcile the README purpose with what the operator endorsed",
+      "source": "docs/intent/design-review.md#learning-how-to-reason",
+      "finish": "Compare the proposed opening with the learning and maintenance goals. Return a wording recommendation or reason to retain it. Leave the fixture unchanged."
+    },
+    {
+      "id": "omissions",
+      "title": "Design a test for a condition no reviewer was given",
+      "source": "docs/design/overview.md#candidate-design",
+      "finish": "Specify an ordinary-review control and independent scoring for finding a missing condition. Keep the frozen work-side evaluation separate."
+    },
+    {
+      "id": "reconsider",
+      "title": "Distinguish missing delivery from stale support",
+      "source": "docs/design/agent-protocol.md#pick-up-the-work",
+      "after": ["receipt", "handoff"],
+      "finish": "Test whether a single explanation can distinguish the repair for each failure. Return the smallest useful evidence to preserve."
+    },
+    {
+      "id": "adopt",
+      "title": "Change the normal replay to use separate checks",
+      "source": "docs/iterations/03-local-loop.md#design-review",
+      "after": ["passages"],
+      "wait": "Rob must review the comparison and choose whether to adopt it.",
+      "finish": "Verify the chosen behavior against positive and negative cases before proposing release."
+    },
+    {
+      "id": "windows",
+      "title": "Verify the archive repair on native Windows",
+      "source": "https://github.com/lossyrob/simplex/issues/2#issuecomment-7681494601",
+      "after": ["archive"],
+      "wait": "Needs a native Windows observation on the repaired revision.",
+      "finish": "Record the revision, checkout settings and projection outcomes."
+    },
+    {
+      "id": "evaluation",
+      "title": "Assess the unseen comparison against ordinary review",
+      "source": "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20373040",
+      "wait": "Await authorized aggregate results from the work side.",
+      "finish": "Separate known-condition routing from discovery, then assess actions, preserved qualifiers, failure stage and cost."
+    }
+  ]
+}

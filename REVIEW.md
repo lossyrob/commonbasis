@@ -6,7 +6,7 @@ The root [README](README.md) is the document the first experiment tries to keep 
 
 | Question | Where to look |
 |---|---|
-| What is the personal loop doing next? | [Checkpoint and decisions](docs/iterations/03-local-loop.md), [next turn](NEXT.md), [run the local checks](AGENTS.md#check-the-work) |
+| What work is ready, what would continue and when does it stop? | [Pause report and forecast](NEXT.md), [ordered queue](work.json), [checkpoint and decisions](docs/iterations/03-local-loop.md), [run the local checks](AGENTS.md#check-the-work) |
 | What did Rob ask for and endorse? | [Founding excerpts](docs/intent/conversation.md), [initial assessment](docs/intent/README.md), [later design reviews](docs/intent/design-review.md) |
 | What could be simpler? | [Knowledge model](docs/design/knowledge-model.md), [conditions](docs/design/conditions.md), [agent handoff](docs/design/agent-protocol.md) |
 | What can we actually infer? | [Catalog inputs](experiments/catalog/catalog.json), [checker](experiments/catalog/check.py), [worked results](experiments/catalog/results.md), [remaining work](experiments/catalog/02-propagation.md) |
@@ -27,7 +27,7 @@ python3 -B experiments/alignment/probe_pending.py
 python3 -B experiments/alignment/paired/reproduce.py
 ```
 
-The first deliberately constructs a combination with six failing tests. The second checks software behavior. Session judgments and timings are recorded observations.
+The first deliberately constructs a combination with six failing tests. With `core.autocrlf=true` it can [fail earlier while applying a patch](docs/iterations/03-local-loop.md#turn-3). The second checks software behavior. Session judgments and timings are recorded observations.
 
 ## Bring your own context
 

@@ -1,8 +1,18 @@
-# Local loop · One turn at a time
+# Local loop · Bounded turns
 
-[Next turn](../../NEXT.md) · [How to run](../../AGENTS.md#one-local-turn) · [Previous evidence](02-relevance.md#discovery-and-reuse)
+[Pause report](../../NEXT.md) · [Work queue](../../work.json) · [How to run](../../AGENTS.md#one-local-turn) · [Previous evidence](02-relevance.md#discovery-and-reuse)
 
-The agent runs the turn. [The checkpoint](../../loop.py) reads the checkout, runs the tests and compares both saved outputs. Failed checks stop the turn. An affected recommendation takes priority over ordinary pending notes. Without either, the checkpoint offers the proposal in NEXT.md. It exits after asking for a go-ahead. The agent records each turn here and replaces the proposal. Git preserves the previous versions. Rerunning the command grants no approval and starts no workers.
+## Operator checkpoint
+
+One crank currently covers intake, one wave of approved work, verification and a pause. A wave consists of named tasks that can start on the same evidence. They may run in either order or concurrently if they can safely share the checkout and sources. The agent owns the stop. The [checkpoint](../../loop.py) verifies the record and computes what could follow. It starts no workers.
+
+**Before starting**, compare the proposed scope and sources with current intent, pending changes, incoming findings and unresolved decisions. Revisit affected work. A changed choice goes back to Rob. Freeze the names, finish conditions and cap before doing the work.
+
+**During the wave**, a finished or blocked task consumes its slot. Stop early for a failed check, a changed decision or a risk outside the agreement. Preserve the results so far and say what prevented the rest. At the boundary, record new obligations, evidence, unresolved questions and what would reopen an outcome. Compare what started and what took operator attention with the prior forecast. Git retains the earlier report.
+
+**At the pause**, the agent reviews the [queue](../../work.json) in priority order. A task with an evidence link is recorded as complete. A wait needs an explicit change by the agent reviewing the new evidence or decision. Other tasks are eligible once all their prerequisites have evidence. A README challenge or untriaged receipt takes priority over the queue. The checkpoint tests the checkout, compares the two saved outputs and refuses to propose another wave if a scoped task lacks an outcome.
+
+**Without the pause**, take the first eligible tasks up to the proposed cap. Assume they succeed, reconsider eligibility and repeat until nothing else can start. Keep every decision and external evidence requirement in place. This is quiescence for the recorded work under those assumptions. A real processor would recompute after each result. The forecast cannot predict new work, judge the evidence behind a link or discover an unrecorded dependency.
 
 ## Turn 1 · 13 December 2026
 
@@ -54,4 +64,29 @@ Run `python3 -B experiments/alignment/support.py` with Git history available. Th
 
 ### Design review
 
-**Recommendation.** Lift a hold for a specific statement when its evidence still establishes it without relying on the disputed part. Record what was challenged, what the new check established and any premise the two paths still share. A surviving receipt count alone would miss both the broken citation and the unnecessary hold. No rule or README edit was adopted. The [next proposal](../../NEXT.md) tests separate checks before changing the replay.
+**Recommendation.** Lift a hold for a specific statement when its evidence still establishes it without relying on the disputed part. Record what was challenged, what the new check established and any premise the two paths still share. A surviving receipt count alone would miss both the broken citation and the unnecessary hold. No rule or README edit was adopted. The [proposal at the end of Turn 2](https://github.com/lossyrob/simplex/blob/32a6aeb19896403c11481b64a99f111b3a296655/NEXT.md) tests separate checks before changing the replay.
+
+## Turn 3
+
+13 December 2026 · Starting point `32a6aeb`
+
+**Rob's direction.** Prioritize operating Simplex on itself. Bound each crank deliberately and show what the computer would have continued doing at every pause. Widen the bounds as experience warrants. The single wave, queue format, ordering and proposed two slots are this session's trial choices.
+
+**What changed the plan.** The previous proposal covered only the inventory comparison. Rob prioritized the operating instance and a new [issue #2 comment](https://github.com/lossyrob/simplex/issues/2#issuecomment-7681494601) surfaced a separate repair. The [last discussion reply processed](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20373040) still reports registration without outcomes. No open PRs at intake. No work-side activity was requested.
+
+**New evidence.** The issue reports that the previous checkpoint at `32a6aeb` passed on Windows 11 with Python 3.12.10, both launchers, LF and CRLF checkouts, including the correction rehearsal. The separate [pending-work probe](../../experiments/alignment/probe_pending.py) failed while applying a patch. I reproduced the difference locally by running that probe with process-local Git configuration. With `core.autocrlf=false` it completed. With `true` it stopped at `error: corrupt patch at line 5`. This probe runs outside the checkpoint. The repair, other archive readers and native confirmation remain open.
+
+**Scope and result.** One task, `bootstrap`. I reviewed the project sources, preserved the inventory proposal and recorded the following work in the personal queue.
+
+| Area considered | What the review left open |
+|---|---|
+| Intent and design | The README purpose and a way to challenge a condition nobody supplied. |
+| Investigation and evidence | Separate historical and live checks, a missing scope field, a lost handoff and a reused receipt ID. |
+| Execution and maintenance | The archive failure, other consumers and native verification. |
+| Decisions and learning | Review before adopting a rule, the independent evaluation and whether a larger crank is worthwhile. |
+
+**Verification.** The 46 tests passed on macOS. For both the ordinary checkpoint and the correction rehearsal, Python 3.9, 3.10 and 3.11 produced identical output across UTF-8 and cp1252 settings. The catalog report and historical patch still matched. In a disposable copy I converted work.json and NEXT.md to CRLF. The checkpoint passed, then rejected a hand-edited report. A missing evidence file, a scoped task without an outcome and a cycle behind a wait each stopped refresh and preserved the saved report. Native Windows evidence covers the preceding version only.
+
+**Pause.** Seven tasks could start now. I would take the reproducible failure and the previous proposal first. They use separate checks and neither requires adopting a design. Five other tasks are ready. Success could enable two more tasks, including comparing this forecast with actual execution. At two per wave the projection runs out after five waves. Adopting a replay change, native verification and the work-side comparison still need a decision or evidence. No queued follow-up started.
+
+**How to judge the next bound.** Record surprises, rework, effort and interventions at the next pause. Would continuing without Rob have started something he would redirect? If so, locate the missing stop or dependency. If the choices held, try increasing either the number of independent tasks or the number of successive waves between pauses, one at a time. Leave changes to authority with Rob.

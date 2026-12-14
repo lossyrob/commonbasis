@@ -6,9 +6,10 @@ Simplex is using its own README as the first test of how people and agents keep 
 
 ## One local turn
 
-1. Read [NEXT.md](NEXT.md) and the [turn record](docs/iterations/03-local-loop.md). Rob's go-ahead covers one proposed turn. A design +1 endorses the stated direction only. Bring a choice that changes the purpose, scope or risk back to Rob with a recommendation, alternatives and consequences.
-2. Check the branch, open changes and new replies including nested replies on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1) and [issue #2](https://github.com/lossyrob/simplex/issues/2). Use the last processed links in the record. If new evidence changes the proposed decision, surface that before continuing. The personal loop has no watcher. Posting requires its own authorization.
-3. Do the agreed work. Record what changed, what still holds, outstanding evidence and any design question. Replace NEXT.md with one bounded proposal including a stopping condition. Run the checkpoint below, report the result and ask for the next go-ahead. Stop there.
+1. Read the [pause report](NEXT.md), [queue](work.json) and [turn record](docs/iterations/03-local-loop.md). Run the read-only checkpoint. Rob's go-ahead covers the named proposal he saw. A design +1 endorses the direction only. The forecast grants no permission.
+2. Check the branch, open changes and new replies including nested replies on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1) and [issue #2](https://github.com/lossyrob/simplex/issues/2). Use the last processed links in the record. The personal loop has no watcher. Posting requires its own authorization. If evidence changes the choice, stop and bring Rob a recommendation, alternatives and consequences.
+3. Before execution, increment `turn` in work.json and freeze the approved IDs in `scope` with the approved `limit`. Check the finish conditions and prerequisites against the proposal. Give a new intake review its own task if approved. Run one wave. Stop each task at its finish condition or a blocker. Queue discoveries and newly enabled tasks for later. Never fill a vacated slot.
+4. Record results and outstanding evidence in the turn record. For each scoped task link `evidence` or describe the `wait` and what would clear it. Review the queue order and choose a proposed `next_limit`. Run `python3 -B loop.py --refresh`, inspect the generated NEXT.md, then verify with the read-only checkpoint. Report what changed, how execution compared with the forecast, what would run without the pause and what still needs a decision. Ask for the next go-ahead and stop.
 
 ## Starting or handing off work
 
@@ -22,7 +23,7 @@ Simplex is using its own README as the first test of how people and agents keep 
 
 ## Check the work
 
-Run `python3 -B loop.py` from the repository root with Python 3.9 or later. On Windows use `python -B loop.py` or `py -3 -B loop.py` with a working Python installation. The checkpoint runs the suites, compares the reports directly and prints the next question. It uses the standard library and leaves the checkout unchanged.
+Run `python3 -B loop.py` from the repository root with Python 3.9 or later. On Windows use `python -B loop.py` or `py -3 -B loop.py` with a working Python installation. The checkpoint runs the suites, compares both saved outputs and checks that NEXT.md matches the queue and replay. It uses the standard library and leaves the checkout unchanged. A failing check or unaccounted task stops the proposal. Inspect the failure before refreshing. Use `--notes` for a read-only intake rehearsal.
 
 For a focused check, the individual commands below use POSIX spelling. Substitute your Python launcher as needed.
 
