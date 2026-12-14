@@ -325,3 +325,37 @@ Both approved tasks ran in forecast order. No operator intervention was needed. 
 As forecast, the only ready task left is following the eight requests for evidence from [Crank 10](../../experiments/alignment/versions.md). Propose one slot for that task. Without the pause it would run next, then nothing else could start on the current record. Changing the README checker and preparing the earlier discovery study can wait. The coverage question still needs an independent example. No later work started.
 
 **Verification.** All 27 Discussion #1 entries matched at the closing check. The 76 tests, both saved output comparisons and correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. All three reproduced the same word counts. Removing each of the twelve source extracts in memory triggered a failed match. This checks the text and counts only. Chrome checks covered both results, the single proposal, history and layouts down to 320 pixels.
+
+## Turn 12
+
+14 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/0f0f49c4249500d9c1c3cbe4b5c8cddee00b1e1c/NEXT.md) · [Review at e6aa521](https://github.com/lossyrob/simplex/commit/e6aa52161576ed98e45264c3ba8a83b0cf879a8e)
+
+**Resume an interrupted review when its earlier judgments still apply.** The fresh reviewer finished seven of eight requests without redoing settled work. The first request covered two judgments about a fleet check. A revision notice said the source had changed. With the new passage withheld, the reviewer asked for that passage and left both judgments open. No action is needed from Rob on this synthetic case.
+
+### What it cost to continue
+
+The [comparison](../../experiments/alignment/resume.md) preserved the ten earlier decisions and resolved ten more in agreement with the full review. The second reviewer received the requested passages directly. Finding them in a real project remains untested.
+
+Starting at the interruption, the follow-up required 7,141 bytes against 11,682 for a restart with the same missing passage. Counting the initial review as well, both rounds took 12,316 bytes against 11,774 for the original complete review. The repeated context outweighed the shorter source excerpts. These are input sizes only.
+
+### What the pause cost
+
+The one forecast task ran. No approved work was discarded, repeated or redirected. The missing passage was an intentional control. An earlier operator checkpoint would not have changed the comparison. There were zero mid-wave questions for Rob and no new risk decisions, with one result and one continuation choice at the pause. Actual reading time is unknown.
+
+Discussion #1 matched at intake. I [returned the result](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921) and asked about the difference between missing evidence and difficulty finding its version. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open.
+
+### The working agent question
+
+The [project goal](../design/overview.md#direction) reaches further than recovering evidence during review. Could an agent notice an earlier commitment while a workaround is still cheap to change? The next proposal includes investigating how to test this fairly. An implementer should have an ordinary task and access to the history as it existed then. Highlighting the decisive document would remove the very search we want to observe.
+
+The comparison should distinguish what was explicitly accepted from what the agent assumed, whether implementation evidence challenged the plan or the goal, and whether a question actually required human judgment. Include a harmless alternative. Keep the evidence for timing and rationale, the cost of setup and maintenance, and any needless interruptions visible. This is a question for design review. No study was designed or started this turn.
+
+### Proposed cadence trial
+
+The previous ready queue is exhausted. Rob asked for a trial of [variable wave size](04-cadence.md#what-would-change-the-recommendation) where the work permits it. Propose **three independent investigations** for one wave. The first can use the existing project goals to assess the working-agent comparison. The second can use the earlier [withdrawal example](../../experiments/alignment/pending.md#observations) to ask which commitments survive. The third can measure the source of repeated reading in the frozen [two-round review](../../experiments/alignment/resume.md#did-the-handoff-save-reading). Each can finish in a separate note without consuming another result.
+
+At the next pause, record any work repeated or discarded, when a decision could have prevented it, and operator questions, decisions and reading burden. Distinguish measured effort from estimates. Keep consequential choices and operating changes for smaller, separately authorized waves. No permanent cap change follows from this proposal.
+
+If continued, those three tasks would run together and exhaust the currently eligible queue. The README checker change and the earlier blind study can wait. The coverage comparison still awaits an independent case. No next-wave work started.
+
+**Verification.** The closing discussion check matched all 28 entries including the reply. On Python 3.9, 3.10 and 3.11 on macOS, all 79 tests passed, both saved outputs matched and the correction rehearsal reopened both affected passages. All three review input hashes matched and the reconstructed follow-up was byte-identical to the reviewer's file. Chrome checks covered the result, the three proposals, history and layouts down to 320 pixels. The README, checker and original trial fixtures are unchanged.

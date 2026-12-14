@@ -1,8 +1,8 @@
 {
-  "turn": 11,
-  "limit": 2,
-  "scope": ["qualifiers", "connections"],
-  "next_limit": 1,
+  "turn": 12,
+  "limit": 1,
+  "scope": ["resume"],
+  "next_limit": 3,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20370527": "2026-12-13T18:39:21Z",
@@ -30,7 +30,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380553": "2026-12-14T05:19:09Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706": "2026-12-14T05:29:48Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380851": "2026-12-14T05:35:10Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293": "2026-12-14T05:47:24Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293": "2026-12-14T05:47:24Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921": "2026-12-14T06:21:53Z"
   },
   "items": [
     {
@@ -195,10 +196,30 @@
     },
     {
       "id": "resume",
-      "title": "Can another reviewer finish the eight requests for evidence without repeating the whole review?",
+      "title": "A fresh reviewer resolved seven requests and kept two judgments open for one missing source",
       "source": "experiments/alignment/versions.md#if-a-system-forced-an-answer",
+      "evidence": "experiments/alignment/resume.md",
       "after": ["versions"],
       "finish": "Use the outstanding requests from the change-only review. Check which judgments can be recovered from the requested passages, include one unavailable source, and compare unresolved decisions and reading effort with the full review. Leave the checker unchanged."
+    },
+    {
+      "id": "implementation",
+      "title": "How would we tell whether an implementing agent checks earlier decisions before choosing a workaround?",
+      "source": "docs/iterations/03-local-loop.md#the-working-agent-question",
+      "finish": "Assess how to compare ordinary and Simplex-assisted work with dispersed records and no hints. Define evidence of timely discovery, warranted questions, false interruptions and upkeep. Design only, with no cases prepared or sessions run."
+    },
+    {
+      "id": "withdrawal",
+      "title": "If a proposed change disappears, what does the team still owe?",
+      "source": "experiments/alignment/pending.md#observations",
+      "finish": "Hold the withdrawn trial's code fixed. Compare a standing commitment, an agreed deferral and a changed target in hypothetical histories. Identify what work and proof remain in each. Leave real scope and the README unchanged."
+    },
+    {
+      "id": "reading",
+      "title": "Can a shorter handoff preserve every decision and still save reading?",
+      "source": "experiments/alignment/resume.md#did-the-handoff-save-reading",
+      "after": ["resume"],
+      "finish": "Compare both rounds with a single review under equal source availability. Try removing repeated context in a disposable copy, verify exact recovery of the distinct requests and evidence, and count the full input cost. No new reviewers or protocol changes."
     },
     {
       "id": "pilot",

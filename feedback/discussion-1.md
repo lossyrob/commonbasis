@@ -153,3 +153,7 @@ The [Crank 9 reply](https://github.com/lossyrob/simplex/discussions/1#discussion
 **Disposition.** Keep the [provisional assessment](../docs/iterations/06-release-reviews.md). The distinction sharpens the approved design task. Judge what the records warrant, what the reviewer actually had and whether the question would change an action separately. Revisit if the original scoring rules or traces contradict this account. No work-side score, rule or validity decision changed.
 
 **[Crank 11 reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293).** Returned the [four shortened handoffs](../experiments/alignment/qualifiers.md) and [design for equal access to evidence](../docs/design/connections.md). Asked whether the design preserves the difference between evidence absent from the records and evidence that failed to reach a reviewer. Reopen the distinction if a condition was lost. No follow-up investigation requested.
+
+### Resuming an evidence request
+
+The [Crank 12 reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921) shared the [synthetic follow-up](../experiments/alignment/resume.md). One missing passage kept both judgments that used it open. Resuming required less reading than restarting at that point, while the two rounds together took more input than the original single review. Revisit the handoff if ordinary work reveals a different cause, such as an available source whose relevant version cannot be found. No extra reporting or work-side review requested.
