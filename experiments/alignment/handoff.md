@@ -6,6 +6,8 @@
 
 ## What happened in the reported incident
 
+**Crank 7 follow-up.** The [recovery experiment](recovery.md) tests both messages queued before startup, instructions recovered from another source and two kinds of revised resend. It also shows how an agent can follow the right revision and still reuse the wrong work.
+
 **Updated at Crank 6.** The [work-side account based on both receivers' logs](../../feedback/discussion-1.md#w009) reports late delivery and reversed order. Both follow-ups were sent **before** the gate opened and arrived before their kickoffs. Both receivers noticed. One recovered the instructions from the sender's history and finished before the original arrived. The seven simulations below still describe their constructed cases. None reproduces that sequence. In particular, the sender's delivery record alone cannot establish when the receiver learned what to do.
 
 ### Earlier interpretation, superseded

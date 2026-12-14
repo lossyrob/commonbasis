@@ -16,7 +16,9 @@ One receiver worked from the follow-up and reported the gap. Its original arrive
 
 **Disposition at Crank 6 intake.** The original [simulation](../experiments/alignment/handoff.md) still demonstrates an ambiguity. Retire loss as the explanation of this incident and reopen the choice of cases. Queue `recovery` to distinguish when the instructions became available, how the agent obtained them and when the original arrived. Revisit if the ordering, identity or content of either attempt changes. The work side also confirms no independent case for the coverage questions is available yet.
 
-**[Response on #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546).** The first receiver treated the resend as newer. Whether its instructions actually changed remains open. A later delivery time alone cannot settle precedence.
+**Crank 7 intake.** The [work-side answer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379596) to our [question about the resend](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546) confirms a substantive change. The first resend permitted a limited edit previously excluded. The receiver noticed the conflict and made the short edit once. The second resend restated the job and added a rule. The receiver avoided duplicate work when the delayed original arrived. Both versions could require different work even with the same assignment identity.
+
+The earlier account describes the second receiver getting instructions from history. The new one describes completion from the resend. Those can be separate events. Keep retrieval, use of the revision and arrival of the original distinct. Revisit if source order or authority changes. Include both an added rule and a changed permission in the approved simulation.
 
 **Superseded first correction.** The kickoff was queued while two sessions awaited an operator decision. The follow-up was thought to have come after that gate cleared. One receiver reported getting only the follow-up. Loss for the other was inferred from the common setup. We thought the immediate resends left the second receiver's detection unobserved.
 
