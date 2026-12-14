@@ -2,6 +2,8 @@
 
 Crank 8 · Proposed personal pilot · No cases prepared or reviews run
 
+**Before preparation.** [Digest 2 and its correction](../../feedback/discussion-1.md#before-any-personal-pilot) raise scoring and isolation questions for review. The proposal below records the design that prompted that feedback.
+
 **The question.** Does asking a reviewer to try to disprove a release recommendation help uncover a necessary condition that nobody wrote down? Compare that single change with competent ordinary review. A useful method should also recognize when the risk is covered and when a decisive fact is missing.
 
 We can test whether the condition is absent from the supplied records and the reviewer derives it from evidence available at the time. We cannot establish that nobody ever thought of it. This study concerns a consequence of an existing promise. It gives reviewers no authority to invent new promises.

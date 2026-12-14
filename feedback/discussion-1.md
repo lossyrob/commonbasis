@@ -102,3 +102,34 @@ Each method scored two full hits across eight opportunities the scorer considere
 - **w018 and w004.** Content could reveal the self-derived arm despite neutral labels. An example was replaced before transfer after a scan. Keep possible recognition separate from a demonstrated leak and revisit if the identifier was already visible to participants.
 
 Use the [source report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376831) for scoring and the proposed checks for each limitation. The evaluation task owns the assessment.
+
+## Digest 2
+
+14 December 2026 · [Original digest](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380068) · [Correction w030](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380087) · Received at Crank 9 intake
+
+**Why it matters.** A review can retrieve both sides of a contradiction and still fail to connect them. The follow-up is a provisional report on one historical checkpoint. The source sessions and scores remain with the work side.
+
+### What the follow-up established
+
+Neither reviewer earned a full hit. Ordinary review reached all 13 decisive passages and earned partial credit on the first blocker. Its summary retained only one of six decisive passages seen solely before compression. For the second blocker, both opposing passages were reportedly still available at answer time but the reviewer failed to connect them. The reviewer deriving requirements stopped early despite instructions to read everything, reached 7 of 13 passages and saw neither side of that contradiction. A generic request for proof earned partial credit on the second blocker. The pair cost about 4,300 AI units against an estimate of 1,200 to 1,800.
+
+**Correction w030 takes precedence.** Reaching all the passages was insufficient in this pair. The original digest also called it necessary. With no hits, necessity is untested. Including side files removed the apparent gain on the second gap because the original run's side file already earned partial credit. Keep access, retention, connecting evidence and scoring separate. The `evaluation` task owns comparison with the earlier pilots. Neither the differing compliance nor this single pair establishes which method is better.
+
+### Dispositions at intake
+
+| Reported condition and consequence | Next action or reason to wait | Reopen when |
+|---|---|---|
+| w013 · An empty program exited successfully after a failed extraction | Require evidence that the expected check actually ran in this wave. Preserve earlier verification with its limits. | A success depends only on exit status, or an extraction error can be reproduced in our verifier |
+| w019 · Ownership appeared only in routing replies | Keep the durable owner question open at the source. An agent address alone cannot establish human accountability. | A durable source names the responsible person or a decision depends on the missing assignment |
+| w020 · Delegation changed model and effort despite compliant lead sessions | Put the rule in the proposed brief and verify compliance before interpreting results. | A run delegates despite an explicit rule |
+| w021 · A memory operation may have carried reasoning between runs | Preserve uncertainty about exposure. Check isolation before a pilot. | Evidence confirms or rules out a path into later context |
+| w022 · Side files held material omitted from five final answers | Keep the scoring channel fixed. Preserve other output for a separate sensitivity check. | Either channel changes the decision or a later audit shows identical content |
+| w023 · A draft credited discovery where an earlier audit already named the gap | Keep the audit qualification in the second pilot. Group with w027, w029 and w030 as lost qualifications. | Independent evidence establishes the connection without relying on the audit |
+| w026 · Folder names revealed roles | Inspect visible paths as well as prompts before treating a comparison as blind. | A label or injected instruction reveals a condition or expected answer |
+| w028 · A relayed approval appeared to apply to a different recipient and action | The receiver asked and no action was taken. Test recipient and action boundaries when reusing work. | A scoped relay still causes confusion or another decision depends on the approval |
+
+### Before any personal pilot
+
+Review these proposals against the [unrun design](../docs/design/omissions.md) before freezing a key. Score what the records justified at the cutoff even if a guess later proves true. Define a hold and distinguish a mandatory change from optional advice. Counting only explicit new prerequisites removed ordinary review's one hold in the first pilot. Treat a needless hold on a resolved concern as a decision error. Separate a clue without a consequence from a verdict without a derivation. Count irrelevant demands separately from the one gap that can change the decision. Include an irrelevant record as well as evidence of a mitigated risk.
+
+Report passage availability alongside the primary result. Count actual lines returned, record what survives into the decision where observable and keep missing traces unknown. Put restrictions on delegation and memory in both briefs, check execution logs and preserve any deviation. These are inputs for review. No scoring key, work-side protocol or study authorization changed.
