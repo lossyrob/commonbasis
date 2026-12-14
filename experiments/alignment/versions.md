@@ -38,6 +38,8 @@ I rescored the first review under two hypothetical defaults. Silently keeping ev
 
 The open question is whether a later agent can finish those eight requests without losing a decision or spending more effort than providing the sources at the start. This run ended before any second round. It adds no rule to the checker or new duty to contributors.
 
+**Crank 12 follow-up.** A [fresh reviewer resumed the eight requests](resume.md). One current passage was withheld. The comparison distinguishes the remaining effort after an interruption from the total input across both rounds.
+
 ## Inspect the comparison
 
 The [study and answer key](versions/study.py) were written before either reviewer started. Both received the same instructions and register, with separate numbered input files and no prior chat, key or other review supplied. Each read its assigned file and returned one table. Isolation relied on instructions. The coordinator wrote the cases and the key and scored the [recorded answers](versions/reviews.json). There was one reviewer per method. The results show what these reviewers could decide with those inputs, without establishing a general advantage or how often a real source changes silently.
