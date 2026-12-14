@@ -1,7 +1,7 @@
 {
-  "turn": 27,
+  "turn": 28,
   "limit": 1,
-  "scope": ["purpose"],
+  "scope": ["openingdraft"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -349,9 +349,10 @@
     },
     {
       "id": "openingdraft",
-      "title": "Can a small edit resolve the ambiguity?",
+      "title": "The draft separates collaboration goals from a local example. Adopting it would also require revisiting the historical replay.",
       "source": "docs/iterations/20-delivery.md#conditional-preview",
       "after": ["purpose"],
+      "evidence": "docs/iterations/22-opening.md",
       "finish": "Only for a specific gap from 27, read back the smallest defensible draft in disposable copies against the current opening and surrounding text. Verify claims and preserve earlier examples and decisions. Stop if a new commitment is needed or there is no credible comparison."
     },
     {

@@ -1,8 +1,8 @@
-# Local turn 27 - paused
+# Local turn 28 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **purpose** - The opening leaves teams guessing whether they can keep their own tools and what they can try locally. - [evidence](docs/iterations/21-purpose.md)
+- **openingdraft** - The draft separates collaboration goals from a local example. Adopting it would also require revisiting the historical replay. - [evidence](docs/iterations/22-opening.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **openingdraft** - [Can a small edit resolve the ambiguity?](docs/iterations/20-delivery.md#conditional-preview) Only for a specific gap from 27, read back the smallest defensible draft in disposable copies against the current opening and surrounding text. Verify claims and preserve earlier examples and decisions. Stop if a new commitment is needed or there is no credible comparison.
+- **openingreaders** - [Can fresh readers tell what a team could use today?](docs/iterations/20-delivery.md#conditional-reader-check) Give each independent reader one version and the same ordinary sources and questions. Withhold scoring criteria and the other response. Compare interpretations, sources, confusion and cost. Stop before publication, real README edits, adoption or external requests.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
@@ -21,10 +21,6 @@ Stop when each item has evidence or a recorded blocker. Leave unused slots empty
 
 **1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
-
-### Wave 2
-
-- **openingreaders** - [Can fresh readers tell what a team could use today?](docs/iterations/20-delivery.md#conditional-reader-check) (after openingdraft)
 
 ### Still waiting even if all eligible work succeeds
 

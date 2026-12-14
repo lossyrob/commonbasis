@@ -601,3 +601,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and the checkpoint. [Discussion #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or outreach.
 
 **Verification.** All 99 checks passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The separate rehearsal reopened the two expected passages. Chrome verified the plan, source and forecast at desktop and phone widths.
+
+## Turn 28
+
+14 December 2026 · Starting checkpoint `95fe6ce` · Second checkpoint of the approved three-crank trial
+
+**[A two-paragraph preview](22-opening.md)** lets a team distinguish intended collaboration from an available local checkpoint. The question, catalog example and principles stay the same. The opening and two links add 214 bytes.
+
+**Boundary decision.** One task used the forecast slot. The [disposable adoption check](22-opening.md#what-would-break-on-adoption) exposed two dependencies on the earlier text. That matters before adoption. Both texts can still be compared as readings of the project. No unexplained failure, live edit or change of direction. The only next task is the [authorized independent comparison](20-delivery.md#conditional-reader-check). Three earlier waits remain.
+
+**Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and the checkpoint. [Issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) and the [factory discussion](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) were unchanged. No open PR or new post.
+
+**Verification.** Python 3.9, 3.10 and 3.11 reproduced both text hashes and the changed opening assessment. All 99 live checks passed, both historical outputs matched and the separate correction rehearsal reopened the two expected passages. Chrome verified the dashboard, links and proposal.
