@@ -613,3 +613,19 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and the checkpoint. [Issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) and the [factory discussion](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) were unchanged. No open PR or new post.
 
 **Verification.** Python 3.9, 3.10 and 3.11 reproduced both text hashes and the changed opening assessment. All 99 live checks passed, both historical outputs matched and the separate correction rehearsal reopened the two expected passages. Chrome verified the dashboard, links and proposal.
+
+## Turn 29
+
+14 December 2026 · Starting checkpoint `d74fadc` · Third checkpoint of the approved trial
+
+**[What the readers understood](23-readers.md).** On the first pass only the draft reader recognized that teams could keep different workflows. Both got there after reading more. Both kept risk acceptance with people. The [draft](22-opening.md#proposed-opening) is worth further review. The live README is unchanged.
+
+**Important limit.** Both sessions reported earlier project context despite starting without a conversation fork. Neither reported the other version or this study's scoring criteria. Keep the [answers](../../experiments/alignment/opening-readers.md) as editorial observations. Exclude them from claims about completely fresh readers.
+
+**Cadence.** One reader comparison filled the final forecast slot. Three checkpoints on one approval saved two routine interruptions. No mid-block decision or rework caused by continuing. There is no standing increase in the cap.
+
+**If the pause lifted.** I would [trace the two replay dependencies](23-readers.md#proposed-next-crank), then conditionally [rehearse the opening change](23-readers.md#conditional-rehearsal) and [challenge the result](23-readers.md#conditional-challenge) in disposable copies. No follow-on started. The two earlier decisions can wait. The field comparison still needs independent evidence.
+
+**Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and at the pause. The [factory discussion](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or external post.
+
+**Verification.** Both README hashes and the other 148 files in each temporary copy matched before and after reading. I removed the copies. All 99 live checks passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched and the correction rehearsal reopened the expected passages. Chrome verified the three checkpoints, answers, source links and forecast down to 320 pixels.
