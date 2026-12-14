@@ -1,8 +1,8 @@
-# Local turn 17 - paused
+# Local turn 18 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **consumers** - One repair fixed 13 links. A separate withdrawal called four passages into question. - [evidence](docs/iterations/11-consumers.md)
+- **unlinked** - Search and records found all eight uses. The same withdrawal produced three different recommendations. - [evidence](docs/iterations/12-unlinked.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **unlinked** - [Can we find a claim that has no link beside it?](docs/iterations/11-consumers.md#proposed-next-crank) In a disposable copy, compare existing claim records with ordinary search in context after the same withdrawal. Trace current and proposed README wording, check independent support and count missed actions, duplicate requests, needless holds and reading. Recommend whether to keep using the records. Leave the README, checker, saved examples and work-side process unchanged.
+- **preview** - [Which wording should an agent actually use today?](docs/iterations/12-unlinked.md#proposed-next-crank) Produce one current preview of the two README passages alongside the existing patch. Check the surrounding text in a disposable copy and show exactly what a withdrawal would change. Recommend how to make the answer available during ordinary work. Stop before changing defaults, editing the README or checker, or publishing anything.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 

@@ -456,3 +456,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 **If the pause lifted.** [One task](11-consumers.md#proposed-next-crank) would check whether existing claim records help reach README assertions that lack a link on the same line. The earlier adoption and blind study decisions can wait. The independent field example remains outstanding. No follow-on work began.
 
 **Verification.** All 90 tests passed under Python 3.9, 3.10 and 3.11. The comparison reproduced all three cases on each version. Both saved outputs matched and the correction rehearsal reopened the two expected passages. Chrome verified the private result, the handoff example, the proposal, history, local task links and layouts down to 320 pixels.
+
+## Turn 18
+
+14 December 2026 · Starting pause `44b874a` · One task, one simulated withdrawal
+
+**[One withdrawal produced three recommendations](12-unlinked.md).** The normal replay still proposed both edits after the file changed. With an explicit correction it withheld both. The separate check of the short recommendation questioned only the historical account. That matches my assessment. Both reproductions support describing the checker's behavior. Neither settles the withdrawal. Keep one request for both historical citations. The live result still depends on B passing on this build.
+
+**What the records bought.** A filename search with context reached six of eight uses including both citations. Searching for `catalog` too reached all eight. The existing records found all eight but omitted the hypothetical setup unless I included context. Then they returned 3,450 bytes against 4,145 for broader search, plus 6,287 bytes of structured input for software to process. Keep the records for repeated checks. For this one-off review I would read the three short documents. One investigator scored a familiar case.
+
+**Scope and coordination.** The one approved task used the forecast slot. No mid-wave decision or change to the real README, checker, saved examples or work-side process. All 32 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20392116) matched at intake and at the pause. [Issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged. No PR was open and no message was sent.
+
+**If the pause lifted.** [One preview](12-unlinked.md#proposed-next-crank) would put the best-supported wording next to the actual patch and show what would change on withdrawal. It leaves adoption and publication to Rob. The earlier checker and blind study choices can wait. The independent field example remains outstanding. No follow-on work started.
+
+**Verification.** All 93 tests passed under Python 3.9, 3.10 and 3.11. Each version reproduced the six reading comparisons, two catalog runs, live result and three responses to withdrawal. Both saved outputs matched. The separate correction rehearsal reopened both expected passages. Chrome verified the result, short recommendation, turn record, proposal, history, task links and widths down to 320 pixels.

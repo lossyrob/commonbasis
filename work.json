@@ -1,7 +1,7 @@
 {
-  "turn": 17,
+  "turn": 18,
   "limit": 1,
-  "scope": ["consumers"],
+  "scope": ["unlinked"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -262,10 +262,18 @@
     },
     {
       "id": "unlinked",
-      "title": "Can we find a claim that has no link beside it?",
+      "title": "Search and records found all eight uses. The same withdrawal produced three different recommendations.",
       "source": "docs/iterations/11-consumers.md#proposed-next-crank",
       "after": ["consumers"],
+      "evidence": "docs/iterations/12-unlinked.md",
       "finish": "In a disposable copy, compare existing claim records with ordinary search in context after the same withdrawal. Trace current and proposed README wording, check independent support and count missed actions, duplicate requests, needless holds and reading. Recommend whether to keep using the records. Leave the README, checker, saved examples and work-side process unchanged."
+    },
+    {
+      "id": "preview",
+      "title": "Which wording should an agent actually use today?",
+      "source": "docs/iterations/12-unlinked.md#proposed-next-crank",
+      "after": ["unlinked"],
+      "finish": "Produce one current preview of the two README passages alongside the existing patch. Check the surrounding text in a disposable copy and show exactly what a withdrawal would change. Recommend how to make the answer available during ordinary work. Stop before changing defaults, editing the README or checker, or publishing anything."
     },
     {
       "id": "pilot",
