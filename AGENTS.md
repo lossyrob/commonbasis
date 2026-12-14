@@ -4,6 +4,12 @@ For a project review, [REVIEW.md](REVIEW.md) maps questions to the intent, desig
 
 Simplex is using its own README as the first test of how people and agents keep a project aligned with intent. [Start with the trial](experiments/alignment/README.md). The [founding conversation](docs/intent/conversation.md#u12) records the purpose Rob endorsed. [Design notes](docs/intent/README.md) distinguish that purpose from candidate approaches.
 
+## Operator view
+
+[Browse the project locally](docs/design/observability.md) by running `python3 -B observe.py` and opening `simplex.html`. This runs the checkpoint and rebuilds only the ignored view. `loop.py --refresh` also updates the view. After committing, rerun the generator so its revision and history match. Keep it private.
+
+Use the current turn's Markdown record for the overview. Under an optional `### After the pause` heading, add one line per consequential update in the form `- **Correction** [Headline](relative-source.md#heading). What changed and what remains uncertain.` Keep source links relative to the turn record. With no updates the view lists scoped work. A task's optional `question` gives the operator an explicit choice to inspect.
+
 ## One local turn
 
 1. Read the [pause report](NEXT.md), [queue](work.json) and [turn record](docs/iterations/03-local-loop.md). Run the read-only checkpoint. Rob's go-ahead covers the named proposal he saw. A design +1 endorses the direction only. The forecast grants no permission.

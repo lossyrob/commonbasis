@@ -124,3 +124,23 @@ The new read-only check caught a missing topic entry on its first run, then matc
 The forecast got the two starts right. It could not predict the second broken reader or the request for discussion coordination. Both affected the work within this wave. No additional operator intervention was needed. The review also found the alignment guide's description of a missing queue could mislead readers about the personal loop. The [guide](../../experiments/alignment/README.md#limits) now distinguishes them.
 
 Keep the two slots for the next proposal. The closing reply moved the handoff experiment and the recurring coverage gap ahead of the cadence review. Seven tasks are eligible, one more depends on results and three need evidence or authority. At two per wave the current projection exhausts eligible work in four waves. No follow-on wave started.
+
+### After the pause
+
+- **Correction** [One missing kickoff was reported](../../feedback/discussion-1.md#w009). Whether the other receiver would have noticed is unknown. The next experiment needs to preserve that distinction.
+- **Provisional** [Three reviews tied on the two positive cases](../../feedback/discussion-1.md#provisional-evaluation). Each found one. Their performance on controls and qualifiers differed. The scores await Rob's review.
+- **Verified** [Windows verification closed the archive gap](#native-verification). All seven projections matched the LF checkout on the tested revision.
+- **Intent** [Operator observability became a design goal](../intent/design-review.md#operator-observability). Rob asked to explore the project independently before widening autonomy.
+- **Clarified** [The earlier sweep did see the nested reply](../../feedback/discussion-1.md#w012). A separate observer found it about 16 minutes earlier.
+
+### Native verification
+
+The [new result on issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684247219) confirms that on Windows 11 with Python 3.12.10, the CRLF checkout of 901218a reproduced the LF output. Only the deliberately incompatible projection had the six expected failures. The historical targets and statement comparison also passed. That revision had 47 tests. The 46 in the previous record describes the earlier bootstrap revision.
+
+Refreshing identical content rewrote CRLF as LF, making Git status misleading. Preserve the existing checkout convention when refreshing a changed report and leave identical text untouched. Native verification of the new generator is still open.
+
+### First operator view
+
+The [view](../design/observability.md) is an operator-directed iteration between cranks. No Crank 5 work started. I kept the handoff and coverage experiments first, revised the handoff condition using the correction and released the evaluation task from its wait. It remains in its original queue position. Its provisional status is visible for review independently of scheduling priority. Receipt of results does not ratify them.
+
+The browser trial found that the cadence task both became eligible and moved out of the next proposal. Showing only its eligibility hid the prioritization decision. The history comparison now shows both. No agent traces or timing claims are inferred from Git. Revisit the view if a reviewer cannot recover why a priority changed.

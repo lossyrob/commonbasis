@@ -10,6 +10,8 @@ Rob [endorsed the purpose](../intent/conversation.md#u12), [learning from how th
 
 Imagine a design change that depends on an interface another engineer is still building. A useful answer would tell us what works today, which promise the other change could satisfy, which assumption might invalidate the plan and whether to ask for an amendment while it is cheap. If the PR disappears, check whether the team still owes the outcome. If the requirement changes, reconsider whether that work is still worth doing. After delivery, new evidence can reopen the question.
 
+[Operator observability](observability.md) is also an [endorsed aim](../intent/design-review.md#operator-observability). As Simplex gains autonomy, the operator needs to inspect why a choice changed, follow evidence outside the proposed work and challenge the system’s account.
+
 ## Candidate design
 
 | Responsibility | Possible representation | Open question |

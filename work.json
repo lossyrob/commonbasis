@@ -12,7 +12,9 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299": "2026-12-14T00:49:17Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376419": "2026-12-14T00:55:58Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450": "2026-12-14T00:57:27Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483": "2026-12-14T00:59:29Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483": "2026-12-14T00:59:29Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565": "2026-12-14T01:02:29Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376831": "2026-12-14T01:15:20Z"
   },
   "items": [
     {
@@ -48,7 +50,7 @@
       "id": "handoff",
       "title": "Test whether a follow-up can hide a missing kickoff",
       "source": "feedback/discussion-1.md#w009",
-      "finish": "Compare a lost kickoff with delivery without uptake, a deliberate reassignment and a complete handoff in synthetic cases. Identify the smallest distinguishing evidence, leave ambiguous cases open and return the result on #1."
+      "finish": "Test a kickoff queued before an operator releases the startup gate, followed by a message sent after release. Compare lost delivery, no uptake, reassignment and a complete control. Separate a reported loss from an inferred loss and unobserved detection. Identify the smallest distinguishing evidence, leave ambiguous cases open and return the result on #1."
     },
     {
       "id": "coverage",
@@ -97,6 +99,7 @@
     {
       "id": "adopt",
       "title": "Change the normal replay to use separate checks",
+      "question": "Should historical and live claims use separate checks?",
       "source": "experiments/alignment/passages.md#recommendation",
       "after": ["passages"],
       "wait": "Rob must review the comparison and choose whether to adopt it.",
@@ -107,15 +110,15 @@
       "title": "Verify the archive repair on native Windows",
       "source": "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376419",
       "after": ["archive"],
-      "wait": "Await a native Windows result for 901218a with core.autocrlf=true. Check issue #2.",
+      "evidence": "docs/iterations/03-local-loop.md#native-verification",
       "finish": "Record the revision, checkout settings and projection outcomes."
     },
     {
       "id": "evaluation",
       "title": "Assess the unseen comparison against ordinary review",
-      "source": "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20373040",
-      "wait": "Await authorized aggregate results from the work side.",
-      "finish": "Separate known-condition routing from discovery, then assess actions, preserved qualifiers, failure stage and cost."
+      "question": "Do the provisional scores and the ruling on run isolation hold up?",
+      "source": "feedback/discussion-1.md#provisional-evaluation",
+      "finish": "Treat the scores as provisional pending Rob’s review. Separate known-condition routing from discovery, then assess actions, preserved qualifiers, failure stage and cost."
     }
   ]
 }

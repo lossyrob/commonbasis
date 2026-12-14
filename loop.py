@@ -62,7 +62,7 @@ def compare(output, reference):
 
 def checkpoint(notes=None):
     for suite in [("discover", "-s", "experiments/catalog"),
-                  ("discover", "-s", "experiments/alignment"), ("test_loop",)]:
+                  ("discover", "-s", "experiments/alignment"), ("test_loop", "test_observe")]:
         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
                        cwd=ROOT, check=True)
     compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")
@@ -97,11 +97,11 @@ def schedule(work):
         key = row["id"]
         if not isinstance(key, str) or not key.strip() or key in items:
             raise ValueError(f"Invalid or repeated task ID {key!r}")
-        unknown = row.keys() - {"id", "title", "source", "finish", "after", "evidence", "wait"}
+        unknown = row.keys() - {"id", "title", "source", "finish", "after", "evidence", "wait", "question"}
         if unknown:
             raise ValueError(f"Unknown task fields for {key}: {sorted(unknown)}")
-        for field in ("title", "source", "finish", "evidence", "wait"):
-            if field in ("evidence", "wait") and field not in row:
+        for field in ("title", "source", "finish", "evidence", "wait", "question"):
+            if field in ("evidence", "wait", "question") and field not in row:
                 continue
             if not isinstance(row.get(field), str) or not row[field].strip():
                 raise ValueError(f"{key} needs a nonempty {field}")
@@ -215,14 +215,24 @@ def render(work, report):
     return "\n".join(lines) + "\n", bool(reviews or proposed)
 
 
-def main():
+def save_report(path, action):
+    old = path.read_bytes() if path.exists() else b""
+    if old.replace(b"\r\n", b"\n") == action.encode("utf-8"):
+        return
+    newline = "\r\n" if b"\r\n" in old else "\n"
+    path.write_bytes(action.replace("\n", newline).encode("utf-8"))
+
+
+def main(observe_only=False):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--notes", type=Path, help="try additional README receipts for this run")
-    mode.add_argument("--refresh", action="store_true", help="replace NEXT.md after checks pass")
+    mode.add_argument("--refresh", action="store_true", help="refresh NEXT.md and simplex.html after checks pass")
     mode.add_argument("--discussion", action="store_true",
                       help="only check Discussion #1 for changes via the GitHub CLI")
     args = parser.parse_args()
+    if observe_only and (args.notes or args.refresh or args.discussion):
+        parser.error("Use observe.py without arguments to rebuild the view from a verified pause.")
     try:
         work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
         if args.discussion:
@@ -239,11 +249,17 @@ def main():
             if link and not link.startswith("https://") and not (ROOT / link.split("#")[0]).is_file():
                 raise ValueError(f'Missing evidence file for {row["id"]}: {link}')
         saved = ROOT / "NEXT.md"
-        if args.refresh:
-            saved.write_bytes(action.encode("utf-8"))
-        elif not args.notes and saved.read_text(encoding="utf-8") != action:
+        if not args.refresh and not args.notes and saved.read_text(encoding="utf-8") != action:
             raise ValueError("\n".join(["NEXT.md is stale. Review the changes before refreshing.",
                                         *intake(report)]))
+        if args.refresh or observe_only:
+            import observe
+            markup = observe.build(ROOT, work, report, action)
+            if args.refresh:
+                save_report(saved, action)
+            observe.write(ROOT, markup)
+            if observe_only:
+                return 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         print(f"Paused. Check the failure before continuing.\n{exc}", file=sys.stderr)
         return 1

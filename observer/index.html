@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Simplex · Operator view</title>
+<style>{{style.css}}</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#overview"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#08786d" d="M15.8 1 1 27h9l10.4-18z"/><path fill="#1b3b3b" d="m22 11-4.5 7.8 4.6 8.2h9z"/><path fill="#57bba3" d="m16 21-3.6 6H20z"/></svg>Simplex</a>
+<nav aria-label="Views"><a href="#overview">Overview</a><a href="#explore">Explore</a><a href="#history">History</a></nav>
+<button id="search" aria-label="Search work and sources"><span id="glass"></span><span>Search</span><kbd>/</kbd></button>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer class="wrap" id="foot"></footer>
+<dialog id="reader" aria-labelledby="readerTitle"><div id="readerTop"><button id="back">← Back</button><button id="close" aria-label="Close details">×</button></div><article id="page"></article></dialog>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{app.js}}</script>
+</body></html>

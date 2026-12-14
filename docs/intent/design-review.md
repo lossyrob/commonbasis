@@ -86,3 +86,15 @@ Rob plans to use sessions with prior experience of the motivating work.
 > It should just be able to look at the work of the repository. It should be able to gather what it needs to know from the repository
 
 The [repository map](../../REVIEW.md) points to the working sources. A reviewer may bring observations from another environment. The [feedback guidance](../../feedback/README.md) asks the collector to preserve that distinction so a missing explanation here can itself become a finding.
+
+## Operator observability
+
+13 December 2026, after Crank 4. Rob described the need in the founding session.
+
+> Give myself a little bit of a way to explore this system as it evolves so that I can, following my own intuition, poke around at things and gain understanding.
+
+The proposal paired increasing autonomy with the operator's ability to inspect and challenge it. It included an overview, exploration beyond the system's priorities and a history of how understanding changed. Rob endorsed the direction in his next message.
+
+> Agreed with everything. Let's incorporate observability into the intended system and start iterating on it
+
+**Endorsed direction.** An operator should be able to follow a change from source through interpretation to the work it affects, recover earlier assessments and identify gaps in the system's own account. Make both the project and the actions of Simplex observable. Use that visibility to judge whether to extend autonomy. The [first read-only view](../design/observability.md) is an implementation trial. This direction grants no additional authority to dispatch, publish or accept risk.

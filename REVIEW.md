@@ -2,6 +2,8 @@
 
 The root [README](README.md) is the document the first experiment tries to keep current. Its proposed edits are still under review. The [design overview](docs/design/overview.md) describes the larger aim, how much exists and what remains open.
 
+To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [operator view](docs/design/observability.md) explains the sources and limits of the overview, exploration and history.
+
 ## Follow a question to its sources
 
 | Question | Where to look |
