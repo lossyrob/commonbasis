@@ -1,7 +1,7 @@
 {
-  "turn": 9,
+  "turn": 10,
   "limit": 2,
-  "scope": ["reuse", "reconsider"],
+  "scope": ["evaluation", "versions"],
   "next_limit": 2,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -27,7 +27,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379910": "2026-12-14T04:30:56Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380068": "2026-12-14T04:43:45Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380087": "2026-12-14T04:45:14Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380553": "2026-12-14T05:19:09Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380553": "2026-12-14T05:19:09Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706": "2026-12-14T05:29:48Z"
   },
   "items": [
     {
@@ -161,22 +162,16 @@
     },
     {
       "id": "evaluation",
-      "title": "Did a more structured review catch more release blockers?",
-      "brief": {
-        "kind": "info",
-        "summary": "Neither small pilot showed more blockers caught. In a follow-up, one reviewer retrieved all 13 key passages and still earned no full hit. Scores are provisional. No sign-off requested.",
-        "context": "Could an agent have warned us before rollout? Three reviewers searched the same project records. One looked for blockers as usual, one checked a supplied list of release requirements and one built its own list first.",
-        "example": "All three caught one of two known problems. A second test compared ordinary review with making your own list at five points in a past release. Both found the first blocker after an audit named it. Both missed the second.",
-        "judgment": "You might know a clue was unavailable at the time, or that it wouldn’t have changed the release decision. Agents can check what was read and how it was scored.",
-        "revisit": "If a disputed assumption would change the next step, we’ll bring you that case, the evidence and the options where you can review them."
-      },
+      "title": "Neither pilot showed more blockers caught by listing requirements first",
       "source": "feedback/discussion-1.md#provisional-evaluation",
+      "evidence": "docs/iterations/06-release-reviews.md",
       "finish": "Compare both pilots and the follow-up separately. Distinguish what reviewers retrieved, retained and connected to a release decision. Check whether counting side notes or defining a hold differently changes the recommendation. Leave work-side validity rulings open."
     },
     {
       "id": "versions",
-      "title": "Can we catch changed evidence without reopening harmless rewrites?",
+      "title": "Checking the sources resolved 12 decisions that the notes left open",
       "source": "experiments/alignment/receipts.md#which-decisions-should-reopen",
+      "evidence": "experiments/alignment/versions.md",
       "after": ["receipt", "reconsider"],
       "finish": "Compare an agent reviewing the change with one rereading the original sources. Include a previously dismissed note and a changed source behind unchanged wording. Count missed decisions and extra review before proposing any rule."
     },
@@ -186,6 +181,20 @@
       "source": "feedback/discussion-1.md#what-we-returned",
       "after": ["reconsider"],
       "finish": "Compare short summaries with the corrected accounts of w023, w027, w029 and w030. Include a harmless omission. Check which decisions would change and how much extra reading would prevent the error. Leave contributing sessions free of new reporting requirements."
+    },
+    {
+      "id": "connections",
+      "title": "How could we test whether a reviewer connects two facts to a release decision?",
+      "source": "docs/iterations/06-release-reviews.md#where-to-look-next",
+      "after": ["evaluation"],
+      "finish": "Design a comparison where both reviewers have the same passages and requirement. Distinguish a real contradiction, a resolved mismatch and missing evidence. Explain what would justify a hold or a specific question. Stop at the design, with no pilot preparation or runs."
+    },
+    {
+      "id": "resume",
+      "title": "Can another reviewer finish the eight requests for evidence without repeating the whole review?",
+      "source": "experiments/alignment/versions.md#if-a-system-forced-an-answer",
+      "after": ["versions"],
+      "finish": "Use the outstanding requests from the change-only review. Check which judgments can be recovered from the requested passages, include one unavailable source, and compare unresolved decisions and reading effort with the full review. Leave the checker unchanged."
     },
     {
       "id": "pilot",

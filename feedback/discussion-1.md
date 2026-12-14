@@ -64,6 +64,8 @@ Comparing observed failures with the report exposed the missing result. Checking
 
 The [Crank 10 assessment](../docs/iterations/06-release-reviews.md) compares both pilots with the [follow-up and correction](#digest-2), including what changes when side files count or the definition of a hold changes.
 
+In the [Crank 10 reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706) I asked whether the existing scoring distinguishes a request naming the missing observation and its decision consequence from a generic request for proof. The [local comparison](../experiments/alignment/versions.md) had genuinely missing evidence in one review. The work-side second blocker involved two passages already available to one reviewer. Revisit how we count useful requests if the debrief clarifies that distinction. No change to the work-side key or validity ruling is implied.
+
 **For information. No sign-off requested here.** Would the extra work of listing release requirements and matching evidence to them have helped catch the blockers that prompted Simplex? So far neither small pilot found a detection advantage. Both are provisional. The work-side scores and the judgment about which runs count remain open to correction.
 
 **Where your experience matters.** If a result would change our plans, a useful challenge would be “Could the team actually have known that at the time?” or “Would that clue alone have changed the release decision?” An agent should first bring the disputed example, its source and the consequence of each answer in the environment where the evidence belongs. Nobody needs to reconstruct an evaluation from aggregate scores to keep the next experiment moving.

@@ -275,3 +275,29 @@ The [README comparison](../../experiments/alignment/reconsider.md) produced the 
 Both forecast tasks ran with no further operator intervention. Keep two slots for assessing the review results and comparing ways to catch meaningful changes to evidence. A later wave could test whether summaries preserve the qualifications that changed a decision, prompted by the repeated corrections on #1. That would exhaust the three ready tasks. Changing the checker, preparing a blind pilot and obtaining an independent case still wait. No follow-on work started.
 
 **Verification.** The closing check matched all 24 discussion entries, including the reply. All 73 tests passed on Python 3.9, 3.10 and 3.11 on macOS. Both saved outputs matched and the correction rehearsal reopened both affected passages on each version. The root README, catalog, replay and trial inputs are unchanged. Chrome checks covered both results, both proposed tasks, history and layouts down to 320 pixels.
+
+## Turn 10
+
+14 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/0151dd32463dece0c17d1ea7c7fc762b534119b1/NEXT.md) · [Results at e1fb63b](https://github.com/lossyrob/simplex/commit/e1fb63b49b8aeb14b961d4011b01470bbf755b2f)
+
+**When is asking for evidence the right move?** In the local trial, two identical notes warranted opposite decisions because one source had been corrected. Asking for the source protected both decisions. In the work-side follow-up, a reviewer already had both sides of a contradiction. Getting those passages again would leave the harder question of what they meant for release.
+
+### Where the release reviews fell short
+
+The [two provisional pilots](06-release-reviews.md) showed no increase in blockers caught by listing requirements first. Counting side files changed partial credit but left full hits tied. Narrowing what counts as a hold changed one reported count. The follow-up identified a specific failure to connect available evidence. It cannot establish that every passage must be read, or that a more structured review would fix the problem.
+
+Keep ordinary review as the baseline. No sign-off requested. Bring Rob a specific disputed example in its original environment if knowing what was available or warranted at the time would change the recommendation.
+
+### Which source checks mattered
+
+In the [local comparison](../../experiments/alignment/versions.md), one reviewer settled ten decisions and requested eight source comparisons for the other twelve. The reviewer given all sixteen pairs of passages settled all 22 decisions against the key. Neither made a wrong call. Assuming every open decision could stand would have missed six required reviews. Reopening them all would have added six unnecessary ones.
+
+The two reviewers worked independently on constructed arrivals. We have no observation yet of a reviewer following through on those requests or of the time that would take. No new rule was installed.
+
+### Intake and pause
+
+Both tasks ran as proposed without further operator intervention. Discussion #1 had no changes at intake. I [returned the findings](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706) and asked how a specific request for missing evidence would be scored. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) remained unchanged and no PR was open.
+
+The prior forecast left one ready task after this wave. Keep that comparison of shortened handoffs first. The findings add two possibilities. With two slots, next also design a test of connecting facts to release decisions. A later wave could follow the eight requests through to a fresh review. That would exhaust three eligible tasks. Changing the README checker, preparing the blind pilot and obtaining an independent example still wait. No following task started.
+
+**Verification.** The closing discussion check matched all 25 entries including the reply. On Python 3.9, 3.10 and 3.11 on macOS, all 76 tests passed, both review inputs matched their recorded hashes, both saved outputs matched and the correction rehearsal flagged both affected passages. The README, catalog, replay and original fixtures are unchanged. Chrome checks covered the two results, all three queued tasks, history and layouts down to 320 pixels.

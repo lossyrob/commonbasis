@@ -1,22 +1,21 @@
-# Local turn 9 - paused
+# Local turn 10 - paused
 
 Stopped after one wave with 2 of 2 slots used. No follow-on work started.
 
-- **reuse** - Checking which results still applied avoided four of nine reruns in the simulation - [evidence](experiments/alignment/reuse.md)
-- **reconsider** - The same README draft hid a misdirected finding and a change in its meaning - [evidence](experiments/alignment/reconsider.md)
+- **evaluation** - Neither pilot showed more blockers caught by listing requirements first - [evidence](docs/iterations/06-release-reviews.md)
+- **versions** - Checking the sources resolved 12 decisions that the notes left open - [evidence](experiments/alignment/versions.md)
 
 ## What needs attention
 
 - **Can wait** · [Is a working demo enough to recommend both README edits?](experiments/alignment/passages.md#what-a-reader-is-being-promised) I recommend checking each sentence separately. The current checker stays in place until you decide.
 - **Can wait** · [Is the proposed discovery study worth preparing?](docs/design/omissions.md#what-to-compare) The design is ready. No cases have been prepared and no reviewers have started.
-- **For information** · [Did a more structured review catch more release blockers?](feedback/discussion-1.md#provisional-evaluation) Neither small pilot showed more blockers caught. In a follow-up, one reviewer retrieved all 13 key passages and still earned no full hit. Scores are provisional. No sign-off requested.
 
 ## Proposed next turn
 
 One wave with a limit of 2. Only the following work is proposed.
 
-- **evaluation** - [Did a more structured review catch more release blockers?](feedback/discussion-1.md#provisional-evaluation) Compare both pilots and the follow-up separately. Distinguish what reviewers retrieved, retained and connected to a release decision. Check whether counting side notes or defining a hold differently changes the recommendation. Leave work-side validity rulings open.
-- **versions** - [Can we catch changed evidence without reopening harmless rewrites?](experiments/alignment/receipts.md#which-decisions-should-reopen) Compare an agent reviewing the change with one rereading the original sources. Include a previously dismissed note and a changed source behind unchanged wording. Count missed decisions and extra review before proposing any rule.
+- **qualifiers** - [Can we shorten a handoff without losing what made a decision valid?](feedback/discussion-1.md#what-we-returned) Compare short summaries with the corrected accounts of w023, w027, w029 and w030. Include a harmless omission. Check which decisions would change and how much extra reading would prevent the error. Leave contributing sessions free of new reporting requirements.
+- **connections** - [How could we test whether a reviewer connects two facts to a release decision?](docs/iterations/06-release-reviews.md#where-to-look-next) Design a comparison where both reviewers have the same passages and requirement. Distinguish a real contradiction, a resolved mismatch and missing evidence. Explain what would justify a hold or a specific question. Stop at the design, with no pilot preparation or runs.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
@@ -27,7 +26,7 @@ Wave 1 is the proposed turn above.
 
 ### Wave 2
 
-- **qualifiers** - [Can we shorten a handoff without losing what made a decision valid?](feedback/discussion-1.md#what-we-returned) (ready now)
+- **resume** - [Can another reviewer finish the eight requests for evidence without repeating the whole review?](experiments/alignment/versions.md#if-a-system-forced-an-answer) (ready now)
 
 ### Still waiting even if all eligible work succeeds
 
