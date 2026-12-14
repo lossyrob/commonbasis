@@ -1,7 +1,7 @@
 {
-  "turn": 31,
+  "turn": 32,
   "limit": 1,
-  "scope": ["rehearsal"],
+  "scope": ["regression"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -383,10 +383,33 @@
     },
     {
       "id": "regression",
-      "title": "Would the rehearsal hide an actual regression?",
+      "title": "The rehearsal caught all five challenges to the opening. Two consequential changes elsewhere lost their only warning.",
+      "evidence": "docs/iterations/26-regression.md",
       "source": "docs/iterations/23-readers.md#conditional-challenge",
       "after": ["rehearsal"],
       "finish": "Only if both versions work, test an unreviewed opening, a lost qualification and a harmless adjacent edit in disposable copies. Compare the historical and live checks, remaining work and upkeep. Stop before adoption, publication, new agents or outreach."
+    },
+    {
+      "id": "uncovered",
+      "title": "Can an agent see what an approved edit did not cover?",
+      "source": "docs/iterations/26-regression.md#proposed-next-crank",
+      "after": ["regression"],
+      "brief": {
+        "kind": "info",
+        "summary": "In the rehearsal, Simplex missed an unsupported promise of automatic sharing across tools. The live checker is unchanged.",
+        "context": "The old test noticed changes near its suggested edits by accident. Separating the original example from the current README removed that warning.",
+        "example": "Deleting the word “synthetic” and changing “small” to “compact” both passed. Only the first changes what readers can infer about the evidence.",
+        "judgment": "An agent can investigate which changes matter. Your judgment would matter if a new capability or delegation were actually proposed.",
+        "revisit": "Before adopting a new checker or changing what the project promises."
+      },
+      "finish": "In disposable copies, compare existing checks, the remaining changes with context and the whole README. Show what the reviewer receives, missed changes, repeat work and cost. Stop for any new authority rule."
+    },
+    {
+      "id": "rereview",
+      "title": "Does one review stay settled when the next edit arrives?",
+      "source": "docs/iterations/26-regression.md#conditional-follow-up",
+      "after": ["uncovered"],
+      "finish": "Only if the consequential edits surfaced, simulate a partial review, a retry and a newer edit before an earlier answer returns. Check for silent clearance or duplicate work. Compare upkeep with rereading. No adoption, real edits to the README or checker, new agents or outreach."
     },
     {
       "id": "pilot",

@@ -653,3 +653,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** Discussion #1 matched all 41 entries at both boundaries. Issue #2 and Discussion #3 were unchanged at intake. No open PR or external post.
 
 **Verification.** On Python 3.9, 3.10 and 3.11 the clone passed all 99 tests on the ordinary input and on each of two separate challenges. The live checkpoint also passed all 99, matched both saved outputs and reopened both expected passages on correction. Temporary copies removed.
+
+## Turn 32
+
+14 December 2026 · Starting checkpoint `74dc741` · Third and last checkpoint in the approved block
+
+**[Which warnings would disappear?](26-regression.md)** The rehearsal flagged all five unreviewed changes to the new opening. It missed the loss of “synthetic” from the description of the evidence and a new promise of automatic sharing across tools. Both changes used to trip the historical comparison. Both versions missed the reversal of who accepts risk. Keep the live checks in place.
+
+**Forecast and attention.** The third task filled the third planned slot. One approval covered three checkpoints, avoiding two routine interruptions. The first challenge run exposed a mistaken failure count in my test harness. Correcting it required no design choice or rework from deferring a pause. The result changes the recommendation about adoption. No real wording, checker, earlier evidence or authority changed.
+
+**If the pause lifted.** I would [show what an approved change left uncovered](26-regression.md#proposed-next-crank), then conditionally [test a late review against a newer edit](26-regression.md#conditional-follow-up). Both are proposals. The older decisions on the catalog checks and discovery study can wait. The field comparison still needs independent evidence.
+
+**Coordination.** Discussion #1 matched all 41 entries at both boundaries. Issue #2 and Discussion #3 were unchanged. No open PR. The [methods question](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) remains local under the block's outreach limit.
+
+**Verification.** On each of Python 3.9, 3.10 and 3.11 the 18 changed inputs gave the same pattern of stops and misses. All 99 live checks passed, both saved outputs matched and the correction reopened the expected two passages. Chrome verified the three checkpoints, evidence and next proposal down to 320 pixels.
