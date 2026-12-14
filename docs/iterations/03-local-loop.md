@@ -301,3 +301,27 @@ Both tasks ran as proposed without further operator intervention. Discussion #1 
 The prior forecast left one ready task after this wave. Keep that comparison of shortened handoffs first. The findings add two possibilities. With two slots, next also design a test of connecting facts to release decisions. A later wave could follow the eight requests through to a fresh review. That would exhaust three eligible tasks. Changing the README checker, preparing the blind pilot and obtaining an independent example still wait. No following task started.
 
 **Verification.** The closing discussion check matched all 25 entries including the reply. On Python 3.9, 3.10 and 3.11 on macOS, all 76 tests passed, both review inputs matched their recorded hashes, both saved outputs matched and the correction rehearsal flagged both affected passages. The README, catalog, replay and original fixtures are unchanged. Chrome checks covered the two results, all three queued tasks, history and layouts down to 320 pixels.
+
+## Turn 11
+
+14 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/07069b6664a6ab7044eaf3627504fa970919cf2c/NEXT.md) · [Results at 6c944dc](https://github.com/lossyrob/simplex/commit/6c944dc095fab25ef3bc1f9d6798b59ca26783e2)
+
+**What would we do differently if a missing detail came back?** Saying a review caught a blocker 19 days early sounds promising. Knowing that an audit had already named it changes the next test. To learn whether a reviewer can discover the problem independently, use the evidence from before the audit.
+
+### Shortening a handoff
+
+In the [four-account comparison](../../experiments/alignment/qualifiers.md), the short extracts took 36 words. Restoring the distinctions relevant to the selected decisions took another 72. The underlying paragraphs totaled 434. Removing the four words about how quickly both receivers noticed a missing assignment made no difference to whether they noticed. It would matter if we were checking response time.
+
+These were manual cuts after reading the corrections. They show which questions the wording leaves open. We have no measurement of how often a fresh reader would make an error. A faithful summary can also preserve a mistaken source. In the delivery incident, checking receiver logs changed the diagnosis. Contributing sessions have no new reporting requirement.
+
+### A release decision with the evidence in view
+
+[Digest 3](../../feedback/discussion-1.md#digest-3) confirmed the account of the second blocker. Neither earlier scoring key judged a request by whether the reviewer already had the decisive evidence. The [proposed comparison](../design/connections.md) gives both methods the same explicit requirement and passages. It asks whether a reviewer connects them to the correct action, including clearing a resolved concern and asking a useful question when a fact really is missing. No cases were prepared and no sessions ran.
+
+### Intake and pause
+
+Both approved tasks ran in forecast order. No operator intervention was needed. The [reply on Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293) asks whether the design preserves the distinction between a missing record and a record that never reached the reviewer. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open.
+
+As forecast, the only ready task left is following the eight requests for evidence from [Crank 10](../../experiments/alignment/versions.md). Propose one slot for that task. Without the pause it would run next, then nothing else could start on the current record. Changing the README checker and preparing the earlier discovery study can wait. The coverage question still needs an independent example. No later work started.
+
+**Verification.** All 27 Discussion #1 entries matched at the closing check. The 76 tests, both saved output comparisons and correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. All three reproduced the same word counts. Removing each of the twelve source extracts in memory triggered a failed match. This checks the text and counts only. Chrome checks covered both results, the single proposal, history and layouts down to 320 pixels.

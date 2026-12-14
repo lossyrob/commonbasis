@@ -1,8 +1,8 @@
 {
-  "turn": 10,
+  "turn": 11,
   "limit": 2,
-  "scope": ["evaluation", "versions"],
-  "next_limit": 2,
+  "scope": ["qualifiers", "connections"],
+  "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20370527": "2026-12-13T18:39:21Z",
@@ -28,7 +28,9 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380068": "2026-12-14T04:43:45Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380087": "2026-12-14T04:45:14Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380553": "2026-12-14T05:19:09Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706": "2026-12-14T05:29:48Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706": "2026-12-14T05:29:48Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380851": "2026-12-14T05:35:10Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293": "2026-12-14T05:47:24Z"
   },
   "items": [
     {
@@ -177,15 +179,17 @@
     },
     {
       "id": "qualifiers",
-      "title": "Can we shorten a handoff without losing what made a decision valid?",
+      "title": "Six words about an earlier audit changed what a review could claim",
       "source": "feedback/discussion-1.md#what-we-returned",
+      "evidence": "experiments/alignment/qualifiers.md",
       "after": ["reconsider"],
       "finish": "Compare short summaries with the corrected accounts of w023, w027, w029 and w030. Include a harmless omission. Check which decisions would change and how much extra reading would prevent the error. Leave contributing sessions free of new reporting requirements."
     },
     {
       "id": "connections",
-      "title": "How could we test whether a reviewer connects two facts to a release decision?",
+      "title": "Designed a test of how reviewers use the same evidence to decide whether to release",
       "source": "docs/iterations/06-release-reviews.md#where-to-look-next",
+      "evidence": "docs/design/connections.md",
       "after": ["evaluation"],
       "finish": "Design a comparison where both reviewers have the same passages and requirement. Distinguish a real contradiction, a resolved mismatch and missing evidence. Explain what would justify a hold or a specific question. Stop at the design, with no pilot preparation or runs."
     },

@@ -1,9 +1,9 @@
-# Local turn 10 - paused
+# Local turn 11 - paused
 
 Stopped after one wave with 2 of 2 slots used. No follow-on work started.
 
-- **evaluation** - Neither pilot showed more blockers caught by listing requirements first - [evidence](docs/iterations/06-release-reviews.md)
-- **versions** - Checking the sources resolved 12 decisions that the notes left open - [evidence](experiments/alignment/versions.md)
+- **qualifiers** - Six words about an earlier audit changed what a review could claim - [evidence](experiments/alignment/qualifiers.md)
+- **connections** - Designed a test of how reviewers use the same evidence to decide whether to release - [evidence](docs/design/connections.md)
 
 ## What needs attention
 
@@ -12,21 +12,16 @@ Stopped after one wave with 2 of 2 slots used. No follow-on work started.
 
 ## Proposed next turn
 
-One wave with a limit of 2. Only the following work is proposed.
+One wave with a limit of 1. Only the following work is proposed.
 
-- **qualifiers** - [Can we shorten a handoff without losing what made a decision valid?](feedback/discussion-1.md#what-we-returned) Compare short summaries with the corrected accounts of w023, w027, w029 and w030. Include a harmless omission. Check which decisions would change and how much extra reading would prevent the error. Leave contributing sessions free of new reporting requirements.
-- **connections** - [How could we test whether a reviewer connects two facts to a release decision?](docs/iterations/06-release-reviews.md#where-to-look-next) Design a comparison where both reviewers have the same passages and requirement. Distinguish a real contradiction, a resolved mismatch and missing evidence. Explain what would justify a hold or a specific question. Stop at the design, with no pilot preparation or runs.
+- **resume** - [Can another reviewer finish the eight requests for evidence without repeating the whole review?](experiments/alignment/versions.md#if-a-system-forced-an-answer) Use the outstanding requests from the change-only review. Check which judgments can be recovered from the requested passages, include one unavailable source, and compare unresolved decisions and reading effort with the full review. Leave the checker unchanged.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
 ## If the pause were lifted
 
-**3 ready now**. The forecast takes up to 2 at a time in queue order, assuming success, unchanged authority and no new findings.
+**1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
-
-### Wave 2
-
-- **resume** - [Can another reviewer finish the eight requests for evidence without repeating the whole review?](experiments/alignment/versions.md#if-a-system-forced-an-answer) (ready now)
 
 ### Still waiting even if all eligible work succeeds
 
