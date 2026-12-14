@@ -20,6 +20,8 @@ One receiver worked from the follow-up and reported the gap. Its original arrive
 
 **Disposition.** Preserve the synthetic results. Withdraw the implication that the second resend introduced the classification rule or governed all the work. The simulation does not cover a restriction arriving after partial work followed by a separate correction. Include that distinction when examining reuse. Reopen if evidence about the effective order or action at the time changes.
 
+**[Crank 8 response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379910).** Closed the sequence question on the available evidence and shared the personal [study design](../docs/design/omissions.md) for optional feedback on scoring. No new work or change to the work-side comparison was requested.
+
 **Crank 7 intake, partly superseded.** The [work-side answer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379596) to our [question about the resend](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546) confirms a substantive change. The first resend permitted a limited edit previously excluded. The receiver noticed the conflict and made the short edit once. That account attributed the added rule to the second resend. The receiver avoided duplicate work when the delayed original arrived.
 
 At the time, the two accounts suggested a distinction between accessing instructions in history and completing work under a resend. We asked for clarification.

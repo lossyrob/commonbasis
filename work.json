@@ -1,7 +1,7 @@
 {
-  "turn": 7,
+  "turn": 8,
   "limit": 2,
-  "scope": ["recovery", "scope"],
+  "scope": ["intent", "omissions"],
   "next_limit": 2,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -22,7 +22,9 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379406": "2026-12-14T04:00:47Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546": "2026-12-14T04:07:37Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379596": "2026-12-14T04:10:25Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379674": "2026-12-14T04:16:15Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379674": "2026-12-14T04:16:15Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379753": "2026-12-14T04:20:14Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379910": "2026-12-14T04:30:56Z"
   },
   "items": [
     {
@@ -100,14 +102,16 @@
     },
     {
       "id": "intent",
-      "title": "Does the proposed README explain how Simplex learns and maintains completed work?",
+      "title": "The README draft covers maintenance but leaves out how the team improves its reviews",
       "source": "docs/intent/design-review.md#learning-how-to-reason",
+      "evidence": "docs/iterations/05-readme-intent.md",
       "finish": "Compare the proposed opening with Rob’s stated goals. Recommend wording or explain why the existing proposal is sufficient. Leave the README and trial inputs unchanged."
     },
     {
       "id": "omissions",
-      "title": "Can a reviewer find a release requirement nobody thought to write down?",
+      "title": "Designed a blind comparison of two ways to find an unstated requirement",
       "source": "docs/design/overview.md#candidate-design",
+      "evidence": "docs/design/omissions.md",
       "finish": "Design a comparison with ordinary review. Specify how an independent reviewer would score discovery without giving away the missing requirement. Stop at the design and keep the work-side evaluation separate."
     },
     {
@@ -115,14 +119,14 @@
       "title": "Which past results can we reuse after a change of build?",
       "source": "experiments/alignment/recovery.md#where-the-best-result-fails",
       "after": ["recovery", "scope"],
-      "finish": "Compare rechecking everything with checking only the work affected by the changed request. Include one result that remains valid, one that needs a new run and one whose applicability is unknown. Count missed work and unnecessary repeats. Stop before changing the checker."
+      "finish": "Compare repeating all checks with reusing results that still apply. Include one valid result, one needing a new run and one whose relevance is unknown. Challenge reuse with a restriction arriving partway through work and a later correction. Count misses and unnecessary repeats. Leave the checker unchanged."
     },
     {
       "id": "reconsider",
-      "title": "Distinguish missing delivery from stale support",
+      "title": "Did a finding fail to reach a decision, or did the evidence behind it change?",
       "source": "docs/design/agent-protocol.md#pick-up-the-work",
       "after": ["receipt", "handoff"],
-      "finish": "Test whether a single explanation can distinguish the repair for each failure. Return the smallest useful evidence to preserve."
+      "finish": "Construct two cases with the same visible outcome. Test which records tell us whether to restore a missing connection or reassess an old conclusion. Return the smallest useful distinction and what would still be uncertain."
     },
     {
       "id": "adopt",
@@ -170,6 +174,24 @@
       "source": "experiments/alignment/receipts.md#which-decisions-should-reopen",
       "after": ["receipt"],
       "finish": "Compare an agent reviewing the change with one rereading the original sources. Include a previously dismissed note and a changed source behind unchanged wording. Count missed decisions and extra review before proposing any rule."
+    },
+    {
+      "id": "pilot",
+      "title": "Prepare a blind comparison of release reviews",
+      "source": "docs/design/omissions.md#what-to-compare",
+      "after": ["omissions"],
+      "question": "Is the proposed discovery study worth preparing?",
+      "brief": {
+        "kind": "later",
+        "summary": "The design is ready. No cases have been prepared and no reviewers have started.",
+        "context": "A release can pass every listed check and still break a promise nobody translated into a requirement. We want to know if deliberately looking for a counterexample helps.",
+        "example": "A contest accepts entries until 5 pm, but judges get a list at 4:30. A reviewer should look for a later import before declaring that entries were lost.",
+        "judgment": "The proposed comparison costs up to 120 reviewer-minutes plus setup and scoring. It would tell us whether a larger trial is worth considering. Two projects cannot establish general effectiveness.",
+        "recommendation": "Start by checking whether one fresh fictional case can be scored fairly before investing in the full comparison.",
+        "alternative": "Defer the pilot and rely on ordinary review while we gather more examples from everyday work."
+      },
+      "wait": "Preparation can wait for review of the design and cost. Other experiments can proceed.",
+      "finish": "If selected, prepare a new fictional case and independently challenge whether a fair answer can be derived from its records. Keep the answer separate. Stop before running any reviewer sessions."
     },
     {
       "id": "field",

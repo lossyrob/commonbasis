@@ -227,3 +227,27 @@ The two forecast tasks ran without an additional operator decision. I [sent the 
 I kept the previously forecast README intent review and missing-requirement test design first. The missing build illustrates why discovering an unstated requirement matters. The new `reuse` experiment follows them, alongside the comparison of missing delivery and stale support. Evaluation and changed versions would follow. Six ready tasks would take three more waves at the current limit. Changing the README checker and obtaining an independent coverage example still wait. No further task started.
 
 **Verification.** The closing check matched 19 discussion entries including the reply. The recovery simulation and build comparison agreed across Python 3.9, 3.10 and 3.11 on macOS. All 66 checkpoint tests, saved output comparisons and the correction rehearsal passed on each. Chrome checks covered both result pages, the turn record, the proposal, history and narrow layouts through 320 pixels. The tests exercise the local model. They do not reproduce the work-side transport.
+
+## Turn 8
+
+13 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/1bc911ec2ae4e5d675e10328ae9f3b4e723f61cc/NEXT.md) · [Recommendations at ec48e46](https://github.com/lossyrob/simplex/commit/ec48e464bd84e784516def4cb5ab7015391c1a6a)
+
+**How would we know a review practice helps?** The two tasks converged on this question. The README draft explains how a team can keep earlier deliveries working. It leaves implicit how the team might improve the reviews themselves. The proposed study gives one way to test a practice before adopting it.
+
+### The opening and the principles
+
+Keep the opening question, mention comparing designs and retain the checks on earlier deliveries and human responsibility. Add [one working principle](05-readme-intent.md#recommended-wording) about which checks exposed gaps, which missed them and what they cost. The replay still relies on the earlier endorsement through `c01`. The later learning principle is outside its six tracked passages. The recommendation remains editorial. The README, saved draft and trial inputs are unchanged.
+
+### Finding an unstated requirement
+
+The [proposed study](../design/omissions.md) asks whether trying to disprove a release recommendation helps a reviewer derive a necessary condition from available records. A reviewer must distinguish a real failure from a risk already covered and a question the evidence cannot settle. The proposed scorer sees the evidence and answer before learning which method produced it.
+
+The pilot would use 12 reviews on two fictional projects. Its purpose is to decide whether replication is worthwhile. No cases were prepared and no sessions ran. The `pilot` task can wait. If selected, first challenge the fairness of a single case before committing to the comparison.
+
+### Intake and next steps
+
+The [new clarification on w029](../../feedback/discussion-1.md#w009) separated the restriction on editing from the classification rule that arrived later. I corrected the [description of the earlier simulation](../../experiments/alignment/recovery.md#what-we-learned-from-the-work-side), retained the results and [returned the interpretation on #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379910). The clarification adds a case for the next reuse test. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open.
+
+Both approved tasks ran in the forecast order without further operator intervention. Keep two slots. The next pair examines reuse and distinguishes missing delivery from evidence that no longer holds. One more wave would assess the earlier evaluation reports and compare ways to review changed findings. That would exhaust the four eligible tasks. Changing the checker, preparing a blind case and obtaining independent coverage evidence would still wait. No following wave started.
+
+**Verification.** The closing check matched all 21 discussion entries. The 66 tests, comparison with both saved outputs and correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. The root README and trial inputs matched the starting revision. Chrome checks covered the two recommendations, the deferred study decision, history and narrow layouts. These checks establish the state of the repository and the view. Whether the proposed prompt improves discovery remains untested.
