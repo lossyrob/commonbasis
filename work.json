@@ -1,7 +1,7 @@
 {
-  "turn": 15,
+  "turn": 16,
   "limit": 1,
-  "scope": ["commitment"],
+  "scope": ["readers"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -33,7 +33,9 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293": "2026-12-14T05:47:24Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921": "2026-12-14T06:21:53Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382012": "2026-12-14T06:27:15Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382703": "2026-12-14T07:07:53Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382703": "2026-12-14T07:07:53Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20391801": "2026-12-14T14:29:35Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20392116": "2026-12-14T14:41:42Z"
   },
   "items": [
     {
@@ -244,21 +246,18 @@
     },
     {
       "id": "readers",
-      "title": "Compare two independent readings of the README handoff",
+      "title": "Both readers handled all ten changes and found another link outside the plan",
       "source": "docs/iterations/09-commitment.md#cost-and-limits",
       "after": ["commitment"],
-      "question": "Use two fresh read-only subagents to check the handoff?",
-      "brief": {
-        "kind": "now",
-        "summary": "The plan survives a restart. Whether it helps a reader enough to justify the extra detail is still open.",
-        "context": "One reader gets ordinary search and a short note with the notices. The other gets the same sources plus the generated plan. Neither gets this conversation.",
-        "example": "A withdrawn account was restored without explanation. Would the reader check whether the withdrawal still stands?",
-        "recommendation": "Authorize two fresh read-only subagents on the personal checkout for this one comparison.",
-        "alternative": "Leave this open and keep the short note as the default until an ordinary handoff occurs.",
-        "judgment": "A fresh pair adds cost. It can tell us if either reader misses an action on this example. It cannot establish a general advantage."
-      },
-      "wait": "The environment requires an explicit request to launch subagents. The local plan and process checks are available now.",
+      "evidence": "docs/iterations/10-readers.md",
       "finish": "Use the same starting revision and ten notices for both readers. Compare justified actions, misses, unnecessary holds, reading and requests to Rob. Stop before adopting a practice or contacting the work side."
+    },
+    {
+      "id": "consumers",
+      "title": "Which other uses of a changed source need work?",
+      "source": "docs/iterations/10-readers.md#proposed-next-crank",
+      "after": ["readers"],
+      "finish": "In disposable personal copies, find other uses of the cited account. Separate navigation repair, evidence review and harmless changes. Count misses, needless holds, duplicates and effort against ordinary search. Leave the README, checker and work-side process unchanged."
     },
     {
       "id": "pilot",

@@ -175,3 +175,15 @@ The [Crank 12 reply](https://github.com/lossyrob/simplex/discussions/1#discussio
 The work-side root reports that Rob reviewed the first evaluation, release replay and follow-up. All three sets of scores stand with the previously reported corrections. He confirmed the ordinary first evaluation run counts despite the parent directory listing (w016). Earlier references to provisional scores describe their status at intake.
 
 **Disposition.** Close the validity question. Keep the numbers, the record of exposure and the [recommendation to retain ordinary review as a baseline](../docs/iterations/06-release-reviews.md). Rob's ruling settles which runs count. Interpretation and the choice of a future method remain separate. Revisit if a correction changes the evidence or a new ruling changes inclusion. No repeat evaluation, operator request or change of practice follows.
+
+## Structured join spike
+
+14 December 2026 · [Work-side report and w032](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20391801) · [Personal reply on scoring and proposed work](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20392116)
+
+**What changed.** A frozen code scan paired a constraint with a manually entered obligation and raised a relevant mapping question on two historical revisions. The work side reports independent reproduction of the counts and labels. Both hits come from one unchanged construct. The builder knew the target. One heuristic produced one and three false leads respectively, plus three in unrelated code. Another form went undetected. The mapping remains open. An independently reproducible question can still lead to an unwarranted hold.
+
+**Effect on the reader comparison.** Keep the approved note, notices, sources and plan unchanged. Judge the action a reader recommends after inspection, separately from a warning generated for inspection. Count redundant demands and lost conditions, including the assumption about B. Revisit if the extra plan causes readers to inherit a false hold or drop an important qualification. A known case can test maintenance even when it cannot establish discovery.
+
+**Work-side proposal.** Keep controlled comparisons and follow one known obligation through a natural change. For w032, a shared limit became apparent when consumers were considered together. Look for an earlier allocation across both before calling it omitted. Compare what the owner was already going to do with the action after the question. Count warranted changes, pending evidence, harmless redundancy and harms separately. No new work-side mandate. Rob retains the transfer decision.
+
+**Further signals.** Two empty sweeps cannot tell us whether source tags or later routing work better. Wait for an independent read of a nonempty sweep. Repeat evidence for a drifting condition, inconsistent capacity counts, explicit risks and spikes before a decision all bear on when to reopen work. Preserve the original source when checking a summary. The five reported losses of qualifications overlap earlier digests. No new independent sample or effect estimate follows.

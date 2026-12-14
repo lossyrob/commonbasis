@@ -54,7 +54,7 @@ Four live runs covered the initial state and ten notices. Seven reused the prior
 
 The [short note](../../experiments/alignment/selection.md) is 900 bytes. With `--notices` the starting reading is 1,592 bytes. With `--timeline` it is 4,504 bytes. That is 2,912 extra bytes, before any searches. Building this example took a note, a saved observation, a Python planner and a test module. It reused the existing claim identifiers, reproduction and impact checks. No contributor had to classify an observation. Setup time, human reading time and token cost were not measured.
 
-**Independent reading remains open.** The process check establishes that state survives. It cannot show whether a fresh agent acts better than one using ordinary search and the short note. A request for permission to use two fresh readers is pending. No reader sessions or work-side changes have started. The earlier [comparison criterion](08-design-review.md#proposed-next-step) still applies. Prefer the note if it gets the same justified action with less upkeep.
+**Crank 16 update.** The [two fresh readings](10-readers.md) yielded the same justified actions. One reader requested less material with the plan. This leaves its effect on typical reading and total cost open. Keep the short note as the default for this case under the earlier [comparison criterion](08-design-review.md#proposed-next-step).
 
 ## What to propose to the work side
 
@@ -62,4 +62,4 @@ The [short note](../../experiments/alignment/selection.md) is 900 bytes. With `-
 
 My proposed question for the work-side root is whether an existing obligation can be followed through its next natural change using records the team already produces. Before review, would a different task, verification or question be warranted? Record what the team was already going to do, what changed, whether the change helped, any false interruption and the upkeep. If the trial would influence a scored run, defer it or use a separate case.
 
-Keep the evidence and any consequential decision in the originating environment. Only share what Rob authorizes. This is a proposal for Rob to consider. No request has gone out.
+Keep the evidence and any consequential decision in the originating environment. Only share what Rob authorizes. [Crank 16 update](../../feedback/discussion-1.md#structured-join-spike) records the proposal sent at Rob's request. The work-side team decides whether it fits the forward run.

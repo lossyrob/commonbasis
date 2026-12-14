@@ -9,6 +9,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | Question | Where to look |
 |---|---|
 | How can a commitment outlive its tasks? | [First integrated trial](docs/iterations/09-commitment.md), [current reader recommendation](experiments/alignment/selection.md), [why we shifted direction](docs/iterations/08-design-review.md) |
+| Did the plan help a fresh reader? | [Crank 16 comparison](docs/iterations/10-readers.md), [both answers](experiments/alignment/reader-answers.md), [new work-side evidence and scoring proposal](feedback/discussion-1.md#structured-join-spike) |
 | What work is ready, what would continue and when does it stop? | [Pause report and forecast](NEXT.md), [ordered queue](work.json), [checkpoint and decisions](docs/iterations/03-local-loop.md), [run the local checks](AGENTS.md#check-the-work) |
 | What did Rob ask for and endorse? | [Founding excerpts](docs/intent/conversation.md), [initial assessment](docs/intent/README.md), [later design reviews](docs/intent/design-review.md) |
 | What could be simpler? | [Knowledge model](docs/design/knowledge-model.md), [conditions](docs/design/conditions.md), [agent handoff](docs/design/agent-protocol.md) |
