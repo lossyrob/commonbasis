@@ -1,7 +1,7 @@
 {
-  "turn": 33,
+  "turn": 34,
   "limit": 1,
-  "scope": ["uncovered"],
+  "scope": ["rereview"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -407,10 +407,33 @@
     },
     {
       "id": "rereview",
-      "title": "Does one review stay settled when the next edit arrives?",
+      "title": "Matching seven lines would have cleared a contradiction elsewhere. Checking the README version held both risky edits and one harmless heading for review.",
+      "evidence": "docs/iterations/28-rereview.md",
       "source": "docs/iterations/26-regression.md#conditional-follow-up",
       "after": ["uncovered"],
       "finish": "Only if the consequential edits surfaced, simulate a partial review, a retry and a newer edit before an earlier answer returns. Check for silent clearance or duplicate work. Compare upkeep with rereading. No adoption, real edits to the README or checker, new agents or outreach."
+    },
+    {
+      "id": "openingbasis",
+      "title": "Does the proposed opening still describe Simplex as its sources change?",
+      "source": "docs/iterations/28-rereview.md#proposed-next-crank",
+      "after": ["rereview"],
+      "brief": {
+        "kind": "info",
+        "summary": "The proposed opening links to a report that changes every turn. Check what that report still supports before asking Rob about adoption.",
+        "context": "Two sentences can contradict each other even when the passage a reviewer checked is intact. A source behind the passage can change independently too.",
+        "example": "A report can still show what an agent checked even as the proposed work changes.",
+        "judgment": "Rob would need to assess an altered promise about what Simplex does or who gets to decide. Agents can review routine updates.",
+        "revisit": "When there is a concrete change to adopt or a commitment the sources no longer support."
+      },
+      "finish": "Use actual personal history from the preview through Crank 34. Keep the wording fixed. Compare reviewing changes and a short note with rereading the cited sources. Count routine updates and identify any unsupported claim or decision."
+    },
+    {
+      "id": "openingcandidate",
+      "title": "What would adopting just the opening require?",
+      "source": "docs/iterations/28-rereview.md#conditional-follow-up",
+      "after": ["openingbasis"],
+      "finish": "Only if supported, prepare one reviewable candidate in a disposable copy. Compare ordinary checks, earlier evidence, pending work and upkeep with leaving things alone. Stop for adoption, new commitments or authority changes. No live changes, extra agents or outreach."
     },
     {
       "id": "pilot",
