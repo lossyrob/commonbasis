@@ -1,8 +1,8 @@
-# Local turn 30 - paused
+# Local turn 31 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **protections** - A harmless heading broke the historical patch comparison. Reversing who accepts risk left it intact. - [evidence](docs/iterations/24-protections.md)
+- **rehearsal** - The original three edits were reproducible. Simulating approval of the opening left exactly two edits pending. - [evidence](docs/iterations/25-rehearsal.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **rehearsal** - [Can the preview and the original replay both work?](docs/iterations/23-readers.md#conditional-rehearsal) Only if the protections are clear, rehearse the smallest separation in a disposable copy. Simulate accepting only the opening. Preserve the original patch, prior evidence and two pending edits. Stop for a policy choice.
+- **regression** - [Would the rehearsal hide an actual regression?](docs/iterations/23-readers.md#conditional-challenge) Only if both versions work, test an unreviewed opening, a lost qualification and a harmless adjacent edit in disposable copies. Compare the historical and live checks, remaining work and upkeep. Stop before adoption, publication, new agents or outreach.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
@@ -21,10 +21,6 @@ Stop when each item has evidence or a recorded blocker. Leave unused slots empty
 
 **1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
-
-### Wave 2
-
-- **regression** - [Would the rehearsal hide an actual regression?](docs/iterations/23-readers.md#conditional-challenge) (after rehearsal)
 
 ### Still waiting even if all eligible work succeeds
 

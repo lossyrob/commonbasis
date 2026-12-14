@@ -641,3 +641,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** Recorded [two new study updates](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) at intake. Preserve the distinction between a verdict and the action it supports. All 41 entries on Discussion #1 matched at the pause. Issue #2 and Discussion #3 were unchanged. No open PR or outreach.
 
 **Verification.** All 99 tests passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The correction reopened the same two catalog passages. The four input comparisons used the working replay without editing its files.
+
+## Turn 31
+
+14 December 2026 · Starting checkpoint `aa06d18` · Second of three conditionally approved checkpoints
+
+**[Rehearsal in a disposable copy](25-rehearsal.md).** The original three suggestions still replayed. After a simulated choice, the opening was present and both catalog suggestions stayed pending. Corrections to different evidence reopened different work. The older build experiment gave identical output.
+
+**Forecast.** One rehearsal filled the one slot. Both inputs worked without a new policy. Continue to the [authorized challenge](23-readers.md#conditional-challenge). The earlier decisions and field evidence still wait. No real opening, checker, example or default changed.
+
+**Coordination.** Discussion #1 matched all 41 entries at both boundaries. Issue #2 and Discussion #3 were unchanged at intake. No open PR or external post.
+
+**Verification.** On Python 3.9, 3.10 and 3.11 the clone passed all 99 tests on the ordinary input and on each of two separate challenges. The live checkpoint also passed all 99, matched both saved outputs and reopened both expected passages on correction. Temporary copies removed.

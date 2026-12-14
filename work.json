@@ -1,7 +1,7 @@
 {
-  "turn": 30,
+  "turn": 31,
   "limit": 1,
-  "scope": ["protections"],
+  "scope": ["rehearsal"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -375,7 +375,8 @@
     },
     {
       "id": "rehearsal",
-      "title": "Can the preview and the original replay both work?",
+      "title": "The original three edits were reproducible. Simulating approval of the opening left exactly two edits pending.",
+      "evidence": "docs/iterations/25-rehearsal.md",
       "source": "docs/iterations/23-readers.md#conditional-rehearsal",
       "after": ["protections"],
       "finish": "Only if the protections are clear, rehearse the smallest separation in a disposable copy. Simulate accepting only the opening. Preserve the original patch, prior evidence and two pending edits. Stop for a policy choice."
