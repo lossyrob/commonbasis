@@ -7,7 +7,40 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from loop import compare, main, render, schedule
+from loop import check_discussion, compare, main, render, schedule
+
+
+class DiscussionTests(unittest.TestCase):
+    def setUp(self):
+        self.replies = dict(totalCount=1, nodes=[dict(url="reply", updatedAt="2")])
+        parent = dict(url="parent", updatedAt="1", replies=self.replies)
+        self.thread = dict(url="root", createdAt="0", lastEditedAt=None,
+                           comments=dict(totalCount=1, nodes=[parent]))
+        self.seen = dict(root="0", parent="1", reply="2")
+
+    def test_recheck_does_not_acknowledge_an_edited_or_new_nested_reply(self):
+        with redirect_stdout(StringIO()):
+            check_discussion(self.seen, self.thread)
+        self.replies["nodes"][0]["updatedAt"] = "3"
+        self.replies["nodes"].append(dict(url="later", updatedAt="4"))
+        self.replies["totalCount"] += 1
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "Updated reply 3\nNew later 4"):
+                check_discussion(self.seen, self.thread)
+        self.assertEqual(self.seen, dict(root="0", parent="1", reply="2"))
+
+    def test_edited_topic_and_disappeared_reply_need_review(self):
+        self.thread["lastEditedAt"] = "3"
+        self.replies.update(totalCount=0, nodes=[])
+        with self.assertRaisesRegex(ValueError, "Updated root 3\nNo longer visible reply"):
+            check_discussion(self.seen, self.thread)
+
+    def test_partial_result_never_signals_a_clean_check(self):
+        for page in [self.replies, self.thread["comments"]]:
+            page["totalCount"] += 1
+            with self.assertRaisesRegex(ValueError, "Incomplete discussion"):
+                check_discussion(self.seen, self.thread)
+            page["totalCount"] -= 1
 
 
 def task(key, **kwargs):

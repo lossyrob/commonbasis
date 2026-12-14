@@ -6,7 +6,7 @@
 
 One crank currently covers intake, one wave of approved work, verification and a pause. A wave consists of named tasks that can start on the same evidence. They may run in either order or concurrently if they can safely share the checkout and sources. The agent owns the stop. The [checkpoint](../../loop.py) verifies the record and computes what could follow. It starts no workers.
 
-**Before starting**, compare the proposed scope and sources with current intent, pending changes, incoming findings and unresolved decisions. Revisit affected work. A changed choice goes back to Rob. Freeze the names, finish conditions and cap before doing the work.
+**Before starting**, compare the proposed scope and sources with current intent, pending changes, incoming findings and unresolved decisions. Run the [discussion check](../../AGENTS.md#discussion-at-intake-and-at-the-pause) at intake and again at the pause. Revisit affected work. A changed choice goes back to Rob. Freeze the names, finish conditions and cap before doing the work.
 
 **During the wave**, a finished or blocked task consumes its slot. Stop early for a failed check, a changed decision or a risk outside the agreement. Preserve the results so far and say what prevented the rest. At the boundary, record new obligations, evidence, unresolved questions and what would reopen an outcome. Compare what started and what took operator attention with the prior forecast. Git retains the earlier report.
 
@@ -90,3 +90,35 @@ Run `python3 -B experiments/alignment/support.py` with Git history available. Th
 **Pause.** Seven tasks could start now. I would take the reproducible failure and the previous proposal first. They use separate checks and neither requires adopting a design. Five other tasks are ready. Success could enable two more tasks, including comparing this forecast with actual execution. At two per wave the projection runs out after five waves. Adopting a replay change, native verification and the work-side comparison still need a decision or evidence. No queued follow-up started.
 
 **How to judge the next bound.** Record surprises, rework, effort and interventions at the next pause. Would continuing without Rob have started something he would redirect? If so, locate the missing stop or dependency. If the choices held, try increasing either the number of independent tasks or the number of successive waves between pauses, one at a time. Leave changes to authority with Rob.
+
+## Turn 4
+
+13 December 2026 · [Approved wave at 5b28eaf](https://github.com/lossyrob/simplex/blob/5b28eaf5aef27c92a1cdaf86370d2a4df62c47c4/NEXT.md) · [Experiment revision 901218a](https://github.com/lossyrob/simplex/commit/901218ad9f700d26d017d7ee64690e0c8aecba3a)
+
+Both proposed tasks ran. Rob also asked to keep the work-side root session involved through Discussion #1 and make friction from its evaluation an input to future cranks. There were no new incoming posts at intake. No open pull requests. The pinned work-side evaluation and the root README stayed unchanged.
+
+### Archive repair
+
+The [work-side report](https://github.com/lossyrob/simplex/issues/2#issuecomment-7681494601) distinguished the passing Windows checkpoint from the failing [pending-work probe](../../experiments/alignment/probe_pending.py). With Git autocrlf off, line 5 of the saved patch was LF. With it on, the archived README and patch both had CRLF and Git rejected that blank context line. Normalizing the patch alone also passed a local application check. I chose to turn conversion off for the two archive calls so both sides of the comparison keep their original bytes. No Git settings were changed on disk.
+
+- Python 3.9, 3.10 and 3.11 on macOS produced the same seven projections with autocrlf on and off under cp1252. Only the intentionally incompatible combination reported six expected test failures. The new [regression test](../../experiments/alignment/test_alignment.py) checks the pending archive and patch application when Git history is available.
+- The paired reconstruction, mechanism trial and support probe matched across both settings. Looking beyond Python files uncovered another archive reader in [targets.md](../../experiments/alignment/targets.md#reproduce). Its historical child failed writing the arrow under cp1252 in both modes. Requesting UTF-8 from that child made the four target results match in both modes and encodings. I exercised the Python body locally. Windows shell syntax and the repaired probe on native Windows remain unverified.
+- The [result sent back](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376419) asks for a native observation on `901218a`. The `windows` item stays open pending that evidence.
+
+### Evidence review
+
+The [nine cases](../../experiments/alignment/passages.md) exposed three false clearances and two unnecessary holds with the shared check. Testing just the cited section missed a withdrawal above it. Comparing the entire source caught every constructed withdrawal or reversal but held two harmless edits. I recommend separate conditions, one live report for the coupled demonstration, and review of source differences before reusing a historical assessment. The normal replay still uses the shared check. The `adopt` item waits for Rob.
+
+### Discussion and friction
+
+At intake the last reply was the [work-side registration](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20373040). The [personal proposal](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299) asked where to capture observations and what can travel during an evaluation. At the pause the check caught [Digest 1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450), a new nested work-side reply. It supplied four observations from outside the runs. The `evaluation` item separately waits for aggregate outcomes.
+
+The [four dispositions](../../feedback/discussion-1.md#digest-1) changed the next proposal. The planned friction trial and the pre-existing handoff investigation now share one task, `handoff`, with w009 as the first case. The recurrence question created `coverage`. Hold w010 in the originating project, monitor w011 and retain evidence of current reply coverage for w012.
+
+The new read-only check caught a missing topic entry on its first run, then matched the six reviewed entries. After posting the result it detected the new nested reply before acknowledgment. I read the reply back and recorded its version. Tests also exercise edits, disappearance and incomplete pages. The personal session reads and interprets changes at both boundaries. There is no continuous observer or automatic posting.
+
+### Pause
+
+The forecast got the two starts right. It could not predict the second broken reader or the request for discussion coordination. Both affected the work within this wave. No additional operator intervention was needed. The review also found the alignment guide's description of a missing queue could mislead readers about the personal loop. The [guide](../../experiments/alignment/README.md#limits) now distinguishes them.
+
+Keep the two slots for the next proposal. The closing reply moved the handoff experiment and the recurring coverage gap ahead of the cadence review. Seven tasks are eligible, one more depends on results and three need evidence or authority. At two per wave the current projection exhausts eligible work in four waves. No follow-on wave started.

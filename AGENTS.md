@@ -7,9 +7,15 @@ Simplex is using its own README as the first test of how people and agents keep 
 ## One local turn
 
 1. Read the [pause report](NEXT.md), [queue](work.json) and [turn record](docs/iterations/03-local-loop.md). Run the read-only checkpoint. Rob's go-ahead covers the named proposal he saw. A design +1 endorses the direction only. The forecast grants no permission.
-2. Check the branch, open changes and new replies including nested replies on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1) and [issue #2](https://github.com/lossyrob/simplex/issues/2). Use the last processed links in the record. The personal loop has no watcher. Posting requires its own authorization. If evidence changes the choice, stop and bring Rob a recommendation, alternatives and consequences.
+2. Check the branch, open changes and [issue #2](https://github.com/lossyrob/simplex/issues/2) against the last processed links in the turn record. Check [Discussion #1](https://github.com/lossyrob/simplex/discussions/1) as described below. If evidence changes the choice, stop and bring Rob a recommendation, alternatives and consequences.
 3. Before execution, increment `turn` in work.json and freeze the approved IDs in `scope` with the approved `limit`. Check the finish conditions and prerequisites against the proposal. Give a new intake review its own task if approved. Run one wave. Stop each task at its finish condition or a blocker. Queue discoveries and newly enabled tasks for later. Never fill a vacated slot.
-4. Record results and outstanding evidence in the turn record. For each scoped task link `evidence` or describe the `wait` and what would clear it. Review the queue order and choose a proposed `next_limit`. Run `python3 -B loop.py --refresh`, inspect the generated NEXT.md, then verify with the read-only checkpoint. Report what changed, how execution compared with the forecast, what would run without the pause and what still needs a decision. Ask for the next go-ahead and stop.
+4. Recheck the discussion at the pause. Record results and outstanding evidence in the turn record. For each scoped task link `evidence` or describe the `wait` and what would clear it. Review the queue order and choose a proposed `next_limit`. Run `python3 -B loop.py --refresh`, inspect the generated NEXT.md, then verify with the read-only checkpoint. Report what changed, how execution compared with the forecast, what would run without the pause and what still needs a decision. Ask for the next go-ahead and stop.
+
+## Discussion at intake and at the pause
+
+Run `python3 -B loop.py --discussion` at both boundaries. This separate read-only check uses an authenticated GitHub CLI. It compares the topic, comments and nested replies with `discussion_1` in work.json. If the CLI is unavailable or a page is incomplete, read the whole thread through GitHub. Record any coverage gap explicitly. The offline tests cannot establish that the thread is current.
+
+Read each changed post in context. Follow the [feedback handoff](feedback/README.md#work-side-friction). Record the disposition before updating its URL and timestamp in work.json. Check again after posting. Rob has asked this session to continue method and friction coordination on #1. Keep responses within that scope and his transfer authorization. Other posting needs separate authority. No personal background watcher runs.
 
 ## Starting or handing off work
 

@@ -9,6 +9,43 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 REPLAY = "experiments/alignment/replay.py"
+DISCUSSION = """query {
+  repository(owner:"lossyrob", name:"simplex") {
+    discussion(number:1) {
+      url createdAt lastEditedAt
+      comments(first:100) {
+        totalCount
+        nodes {
+          url updatedAt
+          replies(first:100) { totalCount nodes { url updatedAt } }
+        }
+      }
+    }
+  }
+}"""
+
+
+def check_discussion(seen, thread):
+    """Compare post versions, including replies to older comments. Never acknowledge on read."""
+    def complete(page):
+        if len(page["nodes"]) != page["totalCount"]:
+            raise ValueError("Incomplete discussion. Inspect all pages before recording intake.")
+        return page["nodes"]
+
+    current = {thread["url"]: thread["lastEditedAt"] or thread["createdAt"]}
+    for comment in complete(thread["comments"]):
+        for post in [comment, *complete(comment["replies"])]:
+            current[post["url"]] = post["updatedAt"]
+    changes = []
+    for url, timestamp in current.items():
+        if seen.get(url) != timestamp:
+            kind = "Updated" if url in seen else "New"
+            changes.append(f"{kind} {url} {timestamp}")
+    for url in sorted(seen.keys() - current.keys()):
+        changes.append(f"No longer visible {url}")
+    if changes:
+        raise ValueError("\n".join(["Review Discussion #1 and record the disposition.", *changes]))
+    print(f"Discussion #1 matches the reviewed record ({len(current)} entries).")
 
 
 def capture(*args):
@@ -183,10 +220,19 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--notes", type=Path, help="try additional README receipts for this run")
     mode.add_argument("--refresh", action="store_true", help="replace NEXT.md after checks pass")
+    mode.add_argument("--discussion", action="store_true",
+                      help="only check Discussion #1 for changes via the GitHub CLI")
     args = parser.parse_args()
     try:
-        report = checkpoint(args.notes)
         work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
+        if args.discussion:
+            data = json.loads(subprocess.check_output(
+                ["gh", "api", "graphql", "-f", "query=" + DISCUSSION], cwd=ROOT))
+            if data.get("errors"):
+                raise ValueError("GitHub returned an incomplete discussion.")
+            check_discussion(work["discussion_1"], data["data"]["repository"]["discussion"])
+            return 0
+        report = checkpoint(args.notes)
         action, has_proposal = render(work, report)
         for row in work["items"]:
             link = row.get("evidence")

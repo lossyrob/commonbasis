@@ -16,7 +16,8 @@ The root [README](README.md) is the document the first experiment tries to keep 
 | Did an extra link help reviewers? | [Iteration 1](docs/iterations/01-pending-work.md), [paired review](experiments/alignment/paired/README.md), [scoring criteria](experiments/alignment/paired/scoring.md) |
 | What did Rob authorize across environments? What is under review now? | [Iteration 2 · Relevance and condition adequacy](docs/iterations/02-relevance.md), [work-side reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277), [shared mechanisms](docs/design/mechanisms.md) |
 | Can a known failure mechanism predict another miss? | [Experiments and results](experiments/alignment/mechanisms/), [predictions](experiments/alignment/mechanisms/predictions.md), [replay](experiments/alignment/mechanisms/run.py) |
-| Can the remaining evidence support a challenged recommendation? | [Turn 2](docs/iterations/03-local-loop.md#what-each-source-can-establish), [independent support probe](experiments/alignment/support.py) |
+| Can the remaining evidence support a challenged recommendation? | [Turn 2](docs/iterations/03-local-loop.md#what-each-source-can-establish), [independent support probe](experiments/alignment/support.py), [historical and live checks](experiments/alignment/passages.md) |
+| How do work-side observations affect future cranks? | [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299), [feedback handoff](feedback/README.md#work-side-friction), [Crank 4](docs/iterations/03-local-loop.md#turn-4) |
 
 ## Check a result
 
@@ -25,9 +26,10 @@ The root [README](README.md) is the document the first experiment tries to keep 
 ```sh
 python3 -B experiments/alignment/probe_pending.py
 python3 -B experiments/alignment/paired/reproduce.py
+python3 -B experiments/alignment/passages.py
 ```
 
-The first deliberately constructs a combination with six failing tests. With `core.autocrlf=true` it can [fail earlier while applying a patch](docs/iterations/03-local-loop.md#turn-3). The second checks software behavior. Session judgments and timings are recorded observations.
+The first deliberately constructs a combination with six failing tests. The [archive repair](docs/iterations/03-local-loop.md#archive-repair) keeps the saved draft and target in their pinned form under either checkout setting. The second checks software behavior. Session judgments and timings are recorded observations. The third compares four ways of reviewing two statements across nine disposable copies.
 
 ## Bring your own context
 

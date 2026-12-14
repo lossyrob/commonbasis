@@ -28,3 +28,13 @@ Repeat only for distinct findings. A working counterexample, a proposed simplifi
 4. Record a short response where it affects work. Name the decision, evidence checked, proposed action or reason to defer, and what would reopen it. If accepting risk or changing intent is required, record the operator's actual decision separately. Bring back the choices where the consequences differ.
 
 **Example of triage, illustrative only.** A reviewer questions whether a link check is enough. The [four targets](../experiments/alignment/targets.md) include a directory without the advertised behavior. Keep a check of the specific demonstration when proposing that sentence. Revisit if the sentence becomes a historical claim. This finding requires no new general link registry.
+
+## Work-side friction
+
+See [Digest 1 and its dispositions](discussion-1.md#digest-1). The work-side root confirms that it can harvest existing traces without assigning any new duty to delivery sessions.
+
+This [trial proposed in Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299) is open for the work-side root session to shape. A source session can leave one sentence locally or point to existing work. The collector can group reports, retain source references locally and share only what Rob authorized. Leave the frozen evaluation unchanged. If collecting a note could affect a judgment, wait for a debrief. Process feedback and scored results answer different questions.
+
+At [both crank boundaries](../AGENTS.md#discussion-at-intake-and-at-the-pause), the personal agent records the post link, the condition that mattered, its consequence and what it changed here. Link to the affected decision or queued task, or explain why it waits and what would reopen it. Preserve corrections, group repeated reports and check for lost qualifications. A new finding can change the next proposal. It cannot expand a running wave.
+
+Close the handoff on #1 when there is something useful to return. Give the revision or finding, remaining uncertainty and a specific question the other side can answer within Rob's authorization. Ask whether the original condition survived. Acknowledging a post records intake only. A fix needs its own evidence.

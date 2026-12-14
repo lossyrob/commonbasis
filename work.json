@@ -1,8 +1,18 @@
 {
-  "turn": 3,
-  "limit": 1,
-  "scope": ["bootstrap"],
+  "turn": 4,
+  "limit": 2,
+  "scope": ["archive", "passages"],
   "next_limit": 2,
+  "discussion_1": {
+    "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20370527": "2026-12-13T18:39:21Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277": "2026-12-13T19:20:24Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20372500": "2026-12-13T20:26:39Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20373040": "2026-12-13T20:57:49Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299": "2026-12-14T00:49:17Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376419": "2026-12-14T00:55:58Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450": "2026-12-14T00:57:27Z"
+  },
   "items": [
     {
       "id": "bootstrap",
@@ -22,14 +32,28 @@
       "id": "archive",
       "title": "Repair the pending-work probe on CRLF checkouts",
       "source": "https://github.com/lossyrob/simplex/issues/2#issuecomment-7681494601",
+      "evidence": "docs/iterations/03-local-loop.md#archive-repair",
       "finish": "Reproduce patch line 5, fix the archive boundary and verify all seven projections with core.autocrlf on and off. Check the other archive consumers. Leave the pinned inputs intact."
     },
     {
       "id": "passages",
       "title": "Compare separate checks for historical and live claims",
       "source": "docs/iterations/03-local-loop.md#design-review",
+      "evidence": "experiments/alignment/passages.md",
       "after": ["support"],
       "finish": "In disposable copies compare the shared check with two tests. Recover the citation and reproduce the historical result. For the live claim require a current inventory conflict with A and B still entailed in the same run. Try a missing citation, stale audit, both, a misleading source and an unrelated edit. Compare false clearances, needless holds and effort. Stop before adopting a rule or editing the README."
+    },
+    {
+      "id": "handoff",
+      "title": "Test whether a follow-up can hide a missing kickoff",
+      "source": "feedback/discussion-1.md#w009",
+      "finish": "Compare a lost kickoff with delivery without uptake, a deliberate reassignment and a complete handoff in synthetic cases. Identify the smallest distinguishing evidence, leave ambiguous cases open and return the result on #1."
+    },
+    {
+      "id": "coverage",
+      "title": "Test where a failure drops out of an investigation",
+      "source": "feedback/discussion-1.md#recurrence",
+      "finish": "Compare the current handoff with two questions about omitted results and untested consumers. Include an unaffected control, count misses and overhead, then pause before adopting a rule."
     },
     {
       "id": "cadence",
@@ -37,12 +61,6 @@
       "source": "docs/iterations/03-local-loop.md#turn-3",
       "after": ["archive", "passages"],
       "finish": "Compare the two proposed tasks with their outcomes, new work and operator interventions. Recommend keeping, shrinking or expanding the bound."
-    },
-    {
-      "id": "handoff",
-      "title": "Trace a routed finding that reaches the wrong decision",
-      "source": "experiments/alignment/mechanisms/README.md#apply-that-explanation-elsewhere",
-      "finish": "Compare destination checks with a deliberate reassignment and a lost recipient. Propose when to reopen a handoff."
     },
     {
       "id": "receipt",
@@ -78,7 +96,7 @@
     {
       "id": "adopt",
       "title": "Change the normal replay to use separate checks",
-      "source": "docs/iterations/03-local-loop.md#design-review",
+      "source": "experiments/alignment/passages.md#recommendation",
       "after": ["passages"],
       "wait": "Rob must review the comparison and choose whether to adopt it.",
       "finish": "Verify the chosen behavior against positive and negative cases before proposing release."
@@ -86,9 +104,9 @@
     {
       "id": "windows",
       "title": "Verify the archive repair on native Windows",
-      "source": "https://github.com/lossyrob/simplex/issues/2#issuecomment-7681494601",
+      "source": "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376419",
       "after": ["archive"],
-      "wait": "Needs a native Windows observation on the repaired revision.",
+      "wait": "Await a native Windows result for 901218a with core.autocrlf=true. Check issue #2.",
       "finish": "Record the revision, checkout settings and projection outcomes."
     },
     {
