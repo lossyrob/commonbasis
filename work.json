@@ -1,7 +1,7 @@
 {
-  "turn": 6,
+  "turn": 7,
   "limit": 2,
-  "scope": ["cadence", "receipt"],
+  "scope": ["recovery", "scope"],
   "next_limit": 2,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -20,7 +20,9 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379053": "2026-12-14T03:39:55Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284": "2026-12-14T03:54:31Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379406": "2026-12-14T04:00:47Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546": "2026-12-14T04:07:37Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546": "2026-12-14T04:07:37Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379596": "2026-12-14T04:10:25Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379674": "2026-12-14T04:16:15Z"
   },
   "items": [
     {
@@ -83,28 +85,37 @@
     },
     {
       "id": "recovery",
-      "title": "Both assignments arrived late. Can an agent recover without doing the work twice?",
+      "title": "In simulation, a completed review hid the need to check a new build",
       "source": "feedback/discussion-1.md#w009",
+      "evidence": "experiments/alignment/recovery.md",
       "after": ["handoff"],
       "finish": "Simulate both messages queued before startup, with the follow-up delivered first. Compare recovery from history with working from the follow-up alone. Test a delayed original, an identical resend and revised instructions. Check for duplicate work and missed changes. Return the findings on #1."
     },
     {
       "id": "scope",
-      "title": "Can a test result count if neither the plan nor the report names the build?",
+      "title": "Removing the build numbers made a required retest disappear",
       "source": "experiments/alignment/paired/README.md#what-happened",
+      "evidence": "experiments/alignment/build_scope.md",
       "finish": "Compare an omitted build, an explicitly unknown build and a check that applies to every build. Identify when the evidence is enough and when the decision should stay open."
     },
     {
       "id": "intent",
-      "title": "Reconcile the README purpose with what the operator endorsed",
+      "title": "Does the proposed README explain how Simplex learns and maintains completed work?",
       "source": "docs/intent/design-review.md#learning-how-to-reason",
-      "finish": "Compare the proposed opening with the learning and maintenance goals. Return a wording recommendation or reason to retain it. Leave the fixture unchanged."
+      "finish": "Compare the proposed opening with Rob’s stated goals. Recommend wording or explain why the existing proposal is sufficient. Leave the README and trial inputs unchanged."
     },
     {
       "id": "omissions",
-      "title": "Design a test for a condition no reviewer was given",
+      "title": "Can a reviewer find a release requirement nobody thought to write down?",
       "source": "docs/design/overview.md#candidate-design",
-      "finish": "Specify an ordinary-review control and independent scoring for finding a missing condition. Keep the frozen work-side evaluation separate."
+      "finish": "Design a comparison with ordinary review. Specify how an independent reviewer would score discovery without giving away the missing requirement. Stop at the design and keep the work-side evaluation separate."
+    },
+    {
+      "id": "reuse",
+      "title": "Which past results can we reuse after a change of build?",
+      "source": "experiments/alignment/recovery.md#where-the-best-result-fails",
+      "after": ["recovery", "scope"],
+      "finish": "Compare rechecking everything with checking only the work affected by the changed request. Include one result that remains valid, one that needs a new run and one whose applicability is unknown. Count missed work and unnecessary repeats. Stop before changing the checker."
     },
     {
       "id": "reconsider",

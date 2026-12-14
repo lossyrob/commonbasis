@@ -1,9 +1,9 @@
-# Local turn 6 - paused
+# Local turn 7 - paused
 
 Stopped after one wave with 2 of 2 slots used. No follow-on work started.
 
-- **cadence** - Keep the two-task pause for now. Later plans changed as evidence arrived - [evidence](docs/iterations/04-cadence.md)
-- **receipt** - The checker missed three reversed findings when only the new wording was visible - [evidence](experiments/alignment/receipts.md)
+- **recovery** - In simulation, a completed review hid the need to check a new build - [evidence](experiments/alignment/recovery.md)
+- **scope** - Removing the build numbers made a required retest disappear - [evidence](experiments/alignment/build_scope.md)
 
 ## What needs attention
 
@@ -14,28 +14,24 @@ Stopped after one wave with 2 of 2 slots used. No follow-on work started.
 
 One wave with a limit of 2. Only the following work is proposed.
 
-- **recovery** - [Both assignments arrived late. Can an agent recover without doing the work twice?](feedback/discussion-1.md#w009) Simulate both messages queued before startup, with the follow-up delivered first. Compare recovery from history with working from the follow-up alone. Test a delayed original, an identical resend and revised instructions. Check for duplicate work and missed changes. Return the findings on #1.
-- **scope** - [Can a test result count if neither the plan nor the report names the build?](experiments/alignment/paired/README.md#what-happened) Compare an omitted build, an explicitly unknown build and a check that applies to every build. Identify when the evidence is enough and when the decision should stay open.
+- **intent** - [Does the proposed README explain how Simplex learns and maintains completed work?](docs/intent/design-review.md#learning-how-to-reason) Compare the proposed opening with Rob’s stated goals. Recommend wording or explain why the existing proposal is sufficient. Leave the README and trial inputs unchanged.
+- **omissions** - [Can a reviewer find a release requirement nobody thought to write down?](docs/design/overview.md#candidate-design) Design a comparison with ordinary review. Specify how an independent reviewer would score discovery without giving away the missing requirement. Stop at the design and keep the work-side evaluation separate.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
 ## If the pause were lifted
 
-**7 ready now**. The forecast takes up to 2 at a time in queue order, assuming success, unchanged authority and no new findings.
+**6 ready now**. The forecast takes up to 2 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
 
 ### Wave 2
 
-- **intent** - [Reconcile the README purpose with what the operator endorsed](docs/intent/design-review.md#learning-how-to-reason) (ready now)
-- **omissions** - [Design a test for a condition no reviewer was given](docs/design/overview.md#candidate-design) (ready now)
+- **reuse** - [Which past results can we reuse after a change of build?](experiments/alignment/recovery.md#where-the-best-result-fails) (ready now)
+- **reconsider** - [Distinguish missing delivery from stale support](docs/design/agent-protocol.md#pick-up-the-work) (ready now)
 
 ### Wave 3
 
-- **reconsider** - [Distinguish missing delivery from stale support](docs/design/agent-protocol.md#pick-up-the-work) (ready now)
 - **evaluation** - [Did a more structured review catch more release blockers?](feedback/discussion-1.md#provisional-evaluation) (ready now)
-
-### Wave 4
-
 - **versions** - [Can we catch changed evidence without reopening harmless rewrites?](experiments/alignment/receipts.md#which-decisions-should-reopen) (ready now)
 
 ### Still waiting even if all eligible work succeeds

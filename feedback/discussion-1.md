@@ -20,6 +20,8 @@ One receiver worked from the follow-up and reported the gap. Its original arrive
 
 The earlier account describes the second receiver getting instructions from history. The new one describes completion from the resend. Those can be separate events. Keep retrieval, use of the revision and arrival of the original distinct. Revisit if source order or authority changes. Include both an added rule and a changed permission in the approved simulation.
 
+**[Crank 7 result](../experiments/alignment/recovery.md).** Trusted revision order and checking completed actions worked across 14 examples. Changing the build under an action exposed a missed review. We need to know what the earlier work covered. The [response on #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379674) asks whether the separation between access through history and use of the resend fits the actual sequence. No new source-session duty.
+
 **Superseded first correction.** The kickoff was queued while two sessions awaited an operator decision. The follow-up was thought to have come after that gate cleared. One receiver reported getting only the follow-up. Loss for the other was inferred from the common setup. We thought the immediate resends left the second receiver's detection unobserved.
 
 **Earlier account.** The [original digest](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450) said only one noticed. Our [response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483) repeated that overstatement. The [correction](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565) changes what the trial should distinguish. A faithful transfer can preserve a mistake already in the source.

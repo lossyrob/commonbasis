@@ -203,3 +203,27 @@ Both approved tasks ran. The [incoming correction](https://github.com/lossyrob/s
 I moved recovery from delayed instructions ahead of the build comparison. This moves the README intent review back one wave. Completing `receipt` also made the comparison of missing delivery and stale support eligible. A test of the review cost for changed versions is queued last. Seven ready items would take four waves under unchanged assumptions. The README decision and independent coverage example still wait. No follow-on task started.
 
 **Verification.** The closing check matched 17 discussion entries including our reply. The 21 variations, 60 checkpoint tests, saved catalog and patch comparisons and the correction rehearsal passed on Python 3.9, 3.10 and 3.11 on macOS. Chrome checks covered both result pages, the corrected account, the next proposal, history and narrow layouts. The normal replay and root README were unchanged.
+
+## Turn 7
+
+13 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/70f347fe4867f1ee58d3df4ed1e4bcdaa4ea73da/NEXT.md) · [Experiments at 5fd03b3](https://github.com/lossyrob/simplex/commit/5fd03b3fedb7074e5cd7b383802cbd311c97cf8f)
+
+**What does “review complete” cover?** A review of build r7 can be complete while r8 still needs checking. Both experiments exposed ways the system could lose that remaining work. Before reusing a result, establish which request governs and whether the earlier evidence still covers it.
+
+### A message that arrives twice
+
+The [new reply at intake](../../feedback/discussion-1.md#w009) confirmed two meaningful changes to the resends. One relaxed an editing restriction. The other added a rule. The reported receivers handled both successfully. This sharpened the approved test without changing the choice of tasks.
+
+In the [simulation](../../experiments/alignment/recovery.md), ignoring later copies missed changed work in 6 of 14 cases. Tracking completed actions and trusting the sender's revision order handled those 14. Then the target changed under the same task name. The simulated agent knew the current revision and still skipped the new review. Checking the target as well prevented that mistake in this example.
+
+### A test that disappears
+
+In the [build experiment](../../experiments/alignment/build_scope.md), server A had passed on r7 and B on r6. Hiding the build on both sides, or marking both unknown, made the checker accept the pair. The remaining-work calculation dropped B's retest and the README trial proposed two previously held edits. A check can legitimately apply across builds when that coverage has support. The [catalog guide](../../experiments/catalog/README.md#try-the-experiment) now explains the limitation. The checker and root README are unchanged.
+
+### Pause after the two experiments
+
+The two forecast tasks ran without an additional operator decision. I [sent the results](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379674) and asked whether our distinction between getting instructions from history and acting on the resend preserved the sequence. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open.
+
+I kept the previously forecast README intent review and missing-requirement test design first. The missing build illustrates why discovering an unstated requirement matters. The new `reuse` experiment follows them, alongside the comparison of missing delivery and stale support. Evaluation and changed versions would follow. Six ready tasks would take three more waves at the current limit. Changing the README checker and obtaining an independent coverage example still wait. No further task started.
+
+**Verification.** The closing check matched 19 discussion entries including the reply. The recovery simulation and build comparison agreed across Python 3.9, 3.10 and 3.11 on macOS. All 66 checkpoint tests, saved output comparisons and the correction rehearsal passed on each. Chrome checks covered both result pages, the turn record, the proposal, history and narrow layouts through 320 pixels. The tests exercise the local model. They do not reproduce the work-side transport.
