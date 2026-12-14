@@ -493,3 +493,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 ### After the pause
 
 - **Intent** [One project and many software factories](../intent/design-review.md#one-project-and-many-software-factories). Rob wants to run the full Simplex loop while other factories can read or help maintain the same project knowledge. Which operations they need to share remains open.
+
+## Turn 20
+
+14 December 2026 · Starting pause `dec4576` · One handoff in the one forecast slot
+
+**[Two sentences needed different decisions](14-meaning.md).** Rephrasing the assumption about B preserved the meaning. Claiming B passed would require a matching result. I recommend keeping the conditional sentence for this synthetic example. The tools produced identical reports, suggested diffs and plans. The existing warnings about where to find the passages continued. A reader looking only for new work could miss the stronger claim. The [handoff](14-meaning.md#the-handoff) points to both the current and conditional answers.
+
+**Coordination.** Before the wave, Rob requested a dedicated thread on cooperation across software factories. I opened [Discussion #3](https://github.com/lossyrob/simplex/discussions/3) in Ideas and verified the text and both pinned sources. Its opening post carries the design context because GitHub's trial branch was eleven commits behind this checkout. No branch was pushed. The thread is separate from [Discussion #1](https://github.com/lossyrob/simplex/discussions/1), where all 35 entries matched at intake and the pause. [Issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open.
+
+**If the pause lifted.** The [first reply on #3](14-meaning.md#what-the-first-factory-reply-changes) arrived during verification and supplied an invented handoff between factories. I would use [one local rollback demonstration](14-meaning.md#proposed-next-crank) ahead of a late review of the README. No new work started. The checker and blind study decisions can wait. The field comparison still needs an independent case.
+
+**Verification.** All 93 tests passed on Python 3.9, 3.10 and 3.11. The same replay output and plan comparison held on all three. Both saved outputs matched and the separate correction rehearsal reopened both expected passages.

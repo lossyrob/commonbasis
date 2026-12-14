@@ -1,8 +1,8 @@
-# Local turn 19 - paused
+# Local turn 20 - paused
 
 Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
-- **preview** - The summary makes clear that B passing is assumed. Withdrawal changes one sentence. - [evidence](docs/iterations/13-preview.md)
+- **meaning** - Turning an assumption into a claim that B passed triggered no new warning. - [evidence](docs/iterations/14-meaning.md)
 
 ## What needs attention
 
@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **meaning** - [What must survive a change of workflow?](docs/iterations/13-preview.md#proposed-next-crank) Use ordinary files and the short note to compare a rephrased assumption with a claim that B actually passed. Show what evidence carries over, what new work is owed and what would close it. Compare with the current tools. Stop before adding a schema, changing defaults or involving another environment.
+- **rollback** - [Can a closed ticket leave rollback unverified?](docs/iterations/14-meaning.md#proposed-next-crank) Use a fictional release note, ticket and test report to show which question a passing test answers. Add the missing rollback result, then an unrelated edit. Compare the work a reader would repeat with and without a read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 

@@ -1,7 +1,7 @@
 {
-  "turn": 19,
+  "turn": 20,
   "limit": 1,
-  "scope": ["preview"],
+  "scope": ["meaning"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -281,10 +281,18 @@
     },
     {
       "id": "meaning",
-      "title": "What must survive a change of workflow?",
+      "title": "Turning an assumption into a claim that B passed triggered no new warning.",
       "source": "docs/iterations/13-preview.md#proposed-next-crank",
       "after": ["preview"],
+      "evidence": "docs/iterations/14-meaning.md",
       "finish": "Use ordinary files and the short note to compare a rephrased assumption with a claim that B actually passed. Show what evidence carries over, what new work is owed and what would close it. Compare with the current tools. Stop before adding a schema, changing defaults or involving another environment."
+    },
+    {
+      "id": "rollback",
+      "title": "Can a closed ticket leave rollback unverified?",
+      "source": "docs/iterations/14-meaning.md#proposed-next-crank",
+      "after": ["meaning"],
+      "finish": "Use a fictional release note, ticket and test report to show which question a passing test answers. Add the missing rollback result, then an unrelated edit. Compare the work a reader would repeat with and without a read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default."
     },
     {
       "id": "pilot",
