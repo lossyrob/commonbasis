@@ -1,5 +1,15 @@
 # What changed in the first design review
 
+## After fourteen cranks
+
+14 December 2026 · [Broader design review](../iterations/08-design-review.md) · [Crank 15](../iterations/03-local-loop.md#turn-15)
+
+> I agree that the direction shift to build the first integrated operating instance is a good shift.
+
+**Endorsed direction.** Rob authorized the first bounded local trial. Carry a commitment through changes to evidence and recover the work it calls for across sessions. The recommendation, implementation and proposed use on the work side remain open to review. Rob asked us to consider whether the work-side purpose should also change. No new work-side assignment or authority to publish follows.
+
+## Founding review
+
 13 December 2026 · Simplex founding conversation, after [U12](conversation.md#u12).
 The quotations below are excerpts from Rob's messages in order. The summaries and proposed tests are the coordinating agent's reading. The [initial assessment](README.md) and [first trial](first-trial.md) remain available.
 

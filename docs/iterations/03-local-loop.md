@@ -414,3 +414,17 @@ The bounded block is over. Propose one feasibility review of personal history be
 
 - **Clarified** [What should Simplex do after fourteen cranks?](08-design-review.md). The review proposes following one commitment through a change of plan. No new work has been authorized.
 - **Verified** [Rob reviewed all three sets of scores](../../feedback/discussion-1.md#score-review). The figures and the disputed run stand. What the results mean for the design remains open.
+
+## Turn 15
+
+14 December 2026 · Local revision `7abd1cd` · One commitment, one wave
+
+**What changed.** The previous forecast had no eligible work. Rob [chose the integrated direction](../intent/design-review.md#after-fourteen-cranks) and approved the [bounded trial](08-design-review.md#proposed-next-step). The operating queue now points to [a separate, executable plan](09-commitment.md) for the two README selection claims. Its hypothetical tasks stay outside the queue. The [current recommendation](../../experiments/alignment/selection.md) is draft advice only.
+
+**What we learned.** The same file came back twice. After a simple loss, the historical citation could be used again. After a withdrawal, restoring the old text left the withdrawal unexplained. My first implementation cleared both. The corrected expectation failed at notice 9, then passed after the handoff preserved unreviewed versions. A harmless heading change still costs a review.
+
+**Attention and pause.** Ten fresh Python processes recovered the intended plans. No independent reader has tried either handoff. One request for permission to use two fresh subagents is pending. That comparison is the one proposed continuation when authorized. Even without the pause, no recorded task can start under current authority. The earlier README and blind study choices can wait. The field example remains unavailable.
+
+**Coordination.** All 30 entries on Discussion #1 matched at intake and at the pause. [Issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no pull request was open. Rob asked us to consider the purpose of the other instance. The [proposal](09-commitment.md#what-to-propose-to-the-work-side) would keep the evaluations and add one ordinary obligation alongside them. No work-side request, publication or change of mandate.
+
+**Verification.** All 87 tests passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The correction rehearsal reopened the two expected passages. A dashboard check exposed a reference to the root README outside the private view. I verified the text against the published revision, pinned that reference and rechecked the handoff after adjusting the note. Chrome verified the recommendation, question, history, local links and layouts down to 320 pixels. The root README, normal replay, checker, scheduler and dashboard code are unchanged.

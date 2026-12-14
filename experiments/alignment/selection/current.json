@@ -1,0 +1,39 @@
+{
+  "note": "experiments/alignment/selection.md",
+  "wording": "e7cb3fd14c563fc44cee3eb6592bd4bdb46524ed89804a24df496d797a86cf6d",
+  "claims": {
+    "selection-example": {
+      "source": "experiments/catalog/03-bootstrap.md",
+      "revision": "09b36cebbb0fc31d6cd5a48a8cc652a727d841ca",
+      "unreviewed": [],
+      "observed": [
+        "entailed",
+        "entailed",
+        "conflict",
+        "open",
+        "entailed"
+      ],
+      "digest": "b8ddc21130110a77b2b0739ad73f58c4d5c4b149e3bb252091776c282f501072",
+      "work": null
+    },
+    "selection-summary": {
+      "source": "experiments/alignment/impact.py",
+      "inputs": "experiments/alignment/arrivals.ndjson",
+      "basis": "8fbf20248fa4294c1e3b0422fc5a9e601345237d35462a273d4246155f36f0ac",
+      "runtime": "cpython 3.9.6",
+      "fleet": [
+        "entailed",
+        "conflict"
+      ],
+      "pair": [
+        "entailed",
+        "entailed"
+      ],
+      "conflict": [
+        "enrollment-audit"
+      ],
+      "assumes_b": true,
+      "work": null
+    }
+  }
+}
