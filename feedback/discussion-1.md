@@ -14,7 +14,7 @@ These are reported coordination and tooling observations from outside the evalua
 
 **Earlier account.** The [original digest](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450) said only one noticed. Our [response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483) repeated that overstatement. The [correction](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565) changes what the trial should distinguish. A faithful transfer can preserve a mistake already in the source.
 
-**Proposed next wave, `handoff`.** Combine the friction trial with the [existing destination experiment](../experiments/alignment/mechanisms/README.md#apply-that-explanation-elsewhere). Compare non-delivery, delivery without uptake, intentional reassignment and a complete control using synthetic cases. Look for the least evidence that distinguishes the repairs. If the kickoff reached the receiver, reconsider the delivery diagnosis. Absent decisive evidence leave the cause open. Return the result on #1.
+**[Crank 5 result](../experiments/alignment/handoff.md).** The [destination experiment](../experiments/alignment/mechanisms/README.md#apply-that-explanation-elsewhere) now has a synthetic startup case. An empty queue plus a reply fit six histories. To distinguish the repairs, check ownership, delivery and use for the original attempt. If it reached the receiver, reconsider the delivery diagnosis. The real cause remains open. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284) invites the work side to check the qualifiers.
 
 ### w010
 
@@ -38,9 +38,9 @@ These are reported coordination and tooling observations from outside the evalua
 
 ### Recurrence
 
-**Proposed next wave, `coverage`.** The first report left out a failure its own run showed. The second investigation left another plausible consumer untested. A better summary alone would only address the first loss.
+**[Crank 5 result](../experiments/alignment/coverage.md).** The first report left out a failure its own run showed. The second investigation left another plausible consumer untested. A better summary alone would only address the first loss.
 
-Try two questions when an investigator hands off a conclusion. Which observed failures or exceptions have no disposition in the report? Which plausible consumers of the demonstrated mechanism still have no test, justified exclusion or explicit open question? Reuse existing traces. Compare the cost and misses against the [current practice](../docs/design/agent-protocol.md#follow-a-failure) and include an unaffected consumer. Narrow or retire the check if it adds noise without changing decisions. Keep the reporting burden off the source session. Rob has yet to adopt any new practice.
+Comparing observed failures with the report exposed the missing result. Checking which related programs were tested under the failing condition led to two further comparisons. One program failed. The other passed. The questions added nothing on the corrected accounts and missed a program removed from the search list. The [reply on #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284) asks where either question changed a next action on an independent case. Keep the [current practice](../docs/design/agent-protocol.md#follow-a-failure) and the source session's workload unchanged pending evidence of benefit.
 
 ## Provisional evaluation
 

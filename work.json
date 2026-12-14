@@ -1,7 +1,7 @@
 {
-  "turn": 4,
+  "turn": 5,
   "limit": 2,
-  "scope": ["archive", "passages"],
+  "scope": ["handoff", "coverage"],
   "next_limit": 2,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -17,7 +17,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376831": "2026-12-14T01:15:20Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20377104": "2026-12-14T01:31:11Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20378454": "2026-12-14T02:59:50Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379053": "2026-12-14T03:39:55Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379053": "2026-12-14T03:39:55Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284": "2026-12-14T03:54:31Z"
   },
   "items": [
     {
@@ -51,28 +52,30 @@
     },
     {
       "id": "handoff",
-      "title": "Can an agent reply without ever receiving its assignment?",
+      "title": "In a simulation, a reply hid a lost assignment",
       "source": "feedback/discussion-1.md#w009",
+      "evidence": "experiments/alignment/handoff.md",
       "finish": "Test a kickoff queued before an operator releases the startup gate, followed by a message sent after release. Compare lost delivery, no uptake, reassignment and a complete control. Separate a reported loss from an inferred loss and unobserved detection. Identify the smallest distinguishing evidence, leave ambiguous cases open and return the result on #1."
     },
     {
       "id": "coverage",
-      "title": "Can we catch failures left out of an investigation or its report?",
+      "title": "One failure was left out of a report. Another program went untested.",
       "source": "feedback/discussion-1.md#recurrence",
+      "evidence": "experiments/alignment/coverage.md",
       "finish": "Compare the current handoff with two questions about omitted results and untested consumers. Include an unaffected control, count misses and overhead, then pause before adopting a rule."
     },
     {
       "id": "cadence",
-      "title": "Compare the pause forecast with what actually started",
+      "title": "Check whether pausing after two tasks gives Rob enough room to steer",
       "source": "docs/iterations/03-local-loop.md#turn-3",
       "after": ["archive", "passages"],
-      "finish": "Compare the two proposed tasks with their outcomes, new work and operator interventions. Recommend keeping, shrinking or expanding the bound."
+      "finish": "Compare planned work with what ran, what surprised us and when Rob had to intervene. Recommend keeping, shrinking or expanding the limit. Leave it unchanged for review."
     },
     {
       "id": "receipt",
-      "title": "Detect changed evidence under a reused receipt ID",
+      "title": "Test what happens when a finding changes but keeps the same ID",
       "source": "experiments/alignment/mechanisms/README.md#challenge-the-stronger-check",
-      "finish": "Separate an identical retry, editorial change, reversed finding and explicit correction. Report which decisions would reopen."
+      "finish": "Compare an identical retry, a wording change, a reversed finding and an explicit correction. Identify which decisions need another look in each case."
     },
     {
       "id": "scope",
@@ -138,6 +141,14 @@
       },
       "source": "feedback/discussion-1.md#provisional-evaluation",
       "finish": "Compare the pilots separately. Check whether the decisive sources were reached, interpreted correctly and connected to a release decision. Identify what could reverse the recommendation. Leave any work-side validity ruling open."
+    },
+    {
+      "id": "field",
+      "title": "Do the two review questions change what an investigator does?",
+      "source": "experiments/alignment/coverage.md#where-both-checks-go-quiet",
+      "after": ["coverage"],
+      "wait": "Await an independent case from ordinary work. No action needed from Rob or delivery sessions.",
+      "finish": "Compare the original handoff with the action after each question. Record missed failures, extra tests and effort. Recommend retaining, narrowing or dropping the questions before any adoption."
     }
   ]
 }

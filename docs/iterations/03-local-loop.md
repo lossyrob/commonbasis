@@ -155,3 +155,29 @@ Rob reached the recommendation from Waiting without enough context to judge it. 
 The [second pilot](../../feedback/discussion-1.md#second-pilot) sharpens the evaluation question. First find out whether a reviewer reached and connected the decisive material. If making those passages available still leaves the release consequence unclear, test the adequacy of the requirement. Keep both explanations open. This is a recommendation for a diagnostic, with no change to the approved scope.
 
 I [sent that recommendation](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379053) and asked for a specific case with consequences before requesting an operator ruling. The checkpoint and correction rehearsal passed all 56 tests on macOS. The Chrome trial included the route from Waiting to the README example and from the evaluation to its source table. Whether the revised view saves Rob time remains open.
+
+## Turn 5
+
+13 December 2026 · [Approved proposal](https://github.com/lossyrob/simplex/blob/8aa9601b198ab05f8594e290d738c560228a61b6/NEXT.md) · [Experiments at 58f5f15](https://github.com/lossyrob/simplex/commit/58f5f159608ee0c96ff111d57cf21414a558c4b6)
+
+**What changed.** We tested two ways work can look complete too early. A reply can hide a missing assignment. A careful account of a test can still leave a related program untested. In both cases the useful question was which specific piece of work the evidence actually covered.
+
+### A reply without an assignment
+
+In the [seven simulated handoffs](../../experiments/alignment/handoff.md), six produced an empty outgoing queue and a reply to the follow-up. The lost assignment and the complete control were among those six. Even a successful resend left the first attempt unexplained. Who owned that assignment, where it arrived and what the receiver did with it separated all seven histories.
+
+For the [reported incident](../../feedback/discussion-1.md#w009), one receiver reported only the later message. Loss for the other receiver remains an inference. The immediate resends prevent judging whether the second receiver would have noticed. The experiment cannot diagnose the actual transport.
+
+### A report without a failure
+
+The [historical replay](../../experiments/alignment/coverage.md) recovered the missing result from three observed failures. Testing two related programs under the affected checkout setting exposed a separate failure and cleared one control. The extra checks surfaced nothing on the corrected accounts. Removing the failing program from the search list also silenced both checks. This is why their value on a fresh investigation remains open.
+
+**Recommendation.** Try the two questions at investigator handoff when existing traces permit comparison. Leave the current practice unchanged. The new `field` task waits for independent evidence. The [reply to the work-side root](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284) asks whether the qualifiers survived and whether a question changed an action at a measurable cost. It requests no new delivery work.
+
+### Stop and continuation
+
+Both forecast tasks started and used both slots. No new input changed the choice and no further operator intervention was needed. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged and no PR was open. The intake matched all 14 discussion entries. The closing check matched all 15 including our reply. Its acceptance remains unknown.
+
+**Verification.** Before the results were linked, the operator tests correctly refused to forecast from an unfinished turn. With both outcomes recorded, the 60 tests, saved outputs and correction rehearsal passed on macOS with Python 3.9, 3.10 and 3.11. The historical replay also held with a cp1252 output setting and automatic Git line-ending conversion enabled in the calling process. Chrome checks covered both result pages, the next proposal and history at desktop width, plus narrow layouts down to 320 pixels. No native Windows run of this revision was requested.
+
+The proposal still puts the size of the pause and changes under a reused evidence ID first. The latter matters because a reversed finding [previously left a recommendation unchanged](../../experiments/alignment/mechanisms/README.md#challenge-the-stronger-check). Completing `handoff` cleared one prerequisite for comparing missing delivery with stale evidence. That comparison still needs `receipt`. Six tasks are ready and one is conditional. Four more waves would exhaust those seven at the current limit if each succeeded. The README change and independent handoff evidence would still wait. No following wave started.
