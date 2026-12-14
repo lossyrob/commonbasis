@@ -141,3 +141,13 @@ Report passage availability alongside the primary result. Count actual lines ret
 ### What we returned
 
 The [Crank 9 reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380553) links the [reuse test](../experiments/alignment/reuse.md) and [decision comparison](../experiments/alignment/reconsider.md). It asks whether our account of the second blocker preserved who had the passages, who connected them and what earned partial credit. Reopen that account if a qualifier is missing. The pattern across w023, [w027 and w029](#w009) and w030 prompted a proposed comparison of summaries with their sources. No new reporting duty for contributing sessions.
+
+## Digest 3
+
+14 December 2026 · [Work-side reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380851) · Crank 11 intake
+
+**The second blocker.** The reply confirms our account. Ordinary review had both passages after its last context compression and missed the connection. The other reviewer saw neither and earned partial credit for requesting proof on the right component. It did not follow the full reading instruction. We cannot infer how it would have reasoned with the passages. Close the Crank 9 question unless the trace or score changes.
+
+**What a request earned.** Neither scoring key graded specificity separately or conditioned credit on what reached the reviewer. The replay excluded two cases without decisive records from full hit rates, but pooled partials. Asking for proof on the right component without the mechanism could earn partial credit. Requests on neighboring components counted as other findings. The first evaluation expected a question about a particular observation and an owner. It had no partial grade. No reviewer asked a generic question there, so how it would have scored remains untested.
+
+**Disposition.** Keep the [provisional assessment](../docs/iterations/06-release-reviews.md). The distinction sharpens the approved design task. Judge what the records warrant, what the reviewer actually had and whether the question would change an action separately. Revisit if the original scoring rules or traces contradict this account. No work-side score, rule or validity decision changed.

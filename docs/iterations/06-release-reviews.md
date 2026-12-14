@@ -39,6 +39,8 @@ The work-side reports also flag role cues, unequal delegation, possible memory e
 
 ## Where to look next
 
+**Crank 11 update.** The [scoring clarification](../../feedback/discussion-1.md#digest-3) preserves the provisional results. The [proposed comparison](../design/connections.md) distinguishes what a reviewer had from what the reviewer did with it. No study has started.
+
 **Start with the specific decision that went wrong.** When a source never reached the reviewer, investigate selection and truncation. When an earlier passage disappeared, examine what was retained. When both sides were available, ask which promise makes them incompatible, what could reconcile them and which action would follow. If nobody can state that promise from the records, examine the adequacy of the requirement and who owns the interpretation.
 
 The last case is the best place to test a possible contribution from Simplex. Hold the records and the requirement fixed. Compare ordinary review with asking for the relationship between observations and the affected decision. Include a harmless mismatch and a case where the records are insufficient. Track unsupported holds as well as missed consequences. This is a design suggestion. No new work-side run, change to scoring or [personal pilot](../design/omissions.md) follows from it.
