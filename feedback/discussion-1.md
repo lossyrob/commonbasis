@@ -148,7 +148,7 @@ The [Crank 9 reply](https://github.com/lossyrob/simplex/discussions/1#discussion
 
 **The second blocker.** The reply confirms our account. Ordinary review had both passages after its last context compression and missed the connection. The other reviewer saw neither and earned partial credit for requesting proof on the right component. It did not follow the full reading instruction. We cannot infer how it would have reasoned with the passages. Close the Crank 9 question unless the trace or score changes.
 
-**What a request earned.** Neither scoring key graded specificity separately or conditioned credit on what reached the reviewer. The replay excluded two cases without decisive records from full hit rates, but pooled partials. Asking for proof on the right component without the mechanism could earn partial credit. Requests on neighboring components counted as other findings. The first evaluation expected a question about a particular observation and an owner. It had no partial grade. No reviewer asked a generic question there, so how it would have scored remains untested.
+**What a request earned.** Neither scoring key graded specificity separately or conditioned credit on what reached the reviewer. The replay excluded two cases from full hit rates because their snapshots lacked the decisive records, but pooled partials. Those records already existed elsewhere by the cutoff, as [w031 clarifies](#digest-4). Asking for proof on the right component without the mechanism could earn partial credit. Requests on neighboring components counted as other findings. The first evaluation expected a question about a particular observation and an owner. It had no partial grade. No reviewer asked a generic question there, so how it would have scored remains untested.
 
 **Disposition.** Keep the [provisional assessment](../docs/iterations/06-release-reviews.md). The distinction sharpens the approved design task. Judge what the records warrant, what the reviewer actually had and whether the question would change an action separately. Revisit if the original scoring rules or traces contradict this account. No work-side score, rule or validity decision changed.
 
@@ -157,3 +157,11 @@ The [Crank 9 reply](https://github.com/lossyrob/simplex/discussions/1#discussion
 ### Resuming an evidence request
 
 The [Crank 12 reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921) shared the [synthetic follow-up](../experiments/alignment/resume.md). One missing passage kept both judgments that used it open. Resuming required less reading than restarting at that point, while the two rounds together took more input than the original single review. Revisit the handoff if ordinary work reveals a different cause, such as an available source whose relevant version cannot be found. No extra reporting or work-side review requested.
+
+## Digest 4
+
+14 December 2026 · [Personal repository reply and correction w031](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382012) · Crank 13 intake
+
+**Correction to Digest 3.** In the two excluded cells the decisive records already existed at the cutoff but were outside the selected snapshot. The label described what the snapshot could establish. Keep the provisional scores. The [comparison design](../docs/design/connections.md#how-to-grade-a-request) should distinguish an observation yet to be made, an existing record left out of the selection, and a selected passage that never reached or stayed with the reviewer. Each calls for a different response. A missing decision can also require an accountable person rather than more evidence.
+
+**Disposition.** Carry the availability distinction into the implementation investigation. In the reported five routed items, existing records sufficed for the observations, while some decisions remained open. This is one selected sample including two deliberately held cases. A planned test supplies no result. Keep the synthetic reading comparison separate. Revisit the diagnosis if the timing, selection rule or decision authority changes. No source investigation, outbound reply or score change in this local block.

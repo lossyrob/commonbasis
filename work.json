@@ -1,8 +1,8 @@
 {
-  "turn": 12,
-  "limit": 1,
-  "scope": ["resume"],
-  "next_limit": 3,
+  "turn": 13,
+  "limit": 3,
+  "scope": ["implementation", "withdrawal", "reading"],
+  "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20370527": "2026-12-13T18:39:21Z",
@@ -31,7 +31,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706": "2026-12-14T05:29:48Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380851": "2026-12-14T05:35:10Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293": "2026-12-14T05:47:24Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921": "2026-12-14T06:21:53Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921": "2026-12-14T06:21:53Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382012": "2026-12-14T06:27:15Z"
   },
   "items": [
     {
@@ -204,22 +205,32 @@
     },
     {
       "id": "implementation",
-      "title": "How would we tell whether an implementing agent checks earlier decisions before choosing a workaround?",
+      "title": "All four implementers found the controlling decision, with or without topic links",
       "source": "docs/iterations/03-local-loop.md#the-working-agent-question",
-      "finish": "Assess how to compare ordinary and Simplex-assisted work with dispersed records and no hints. Define evidence of timely discovery, warranted questions, false interruptions and upkeep. Design only, with no cases prepared or sessions run."
+      "evidence": "experiments/alignment/implementation.md",
+      "finish": "Assess how to compare ordinary and Simplex-assisted work with dispersed records and no hints. Define evidence of timely discovery, warranted questions, false interruptions and upkeep. After design, the Crank 13 authorization also allowed reversible synthetic checks within the seven-iteration block."
     },
     {
       "id": "withdrawal",
-      "title": "If a proposed change disappears, what does the team still owe?",
+      "title": "The same withdrawn change left three different obligations depending on the owner's decision",
       "source": "experiments/alignment/pending.md#observations",
+      "evidence": "experiments/alignment/withdrawal.md",
       "finish": "Hold the withdrawn trial's code fixed. Compare a standing commitment, an agreed deferral and a changed target in hypothetical histories. Identify what work and proof remain in each. Leave real scope and the README unchanged."
     },
     {
       "id": "reading",
-      "title": "Can a shorter handoff preserve every decision and still save reading?",
+      "title": "Shortening the handoff saved reading at restart but two rounds still cost more overall",
       "source": "experiments/alignment/resume.md#did-the-handoff-save-reading",
+      "evidence": "experiments/alignment/reading.md",
       "after": ["resume"],
       "finish": "Compare both rounds with a single review under equal source availability. Try removing repeated context in a disposable copy, verify exact recovery of the distinct requests and evidence, and count the full input cost. No new reviewers or protocol changes."
+    },
+    {
+      "id": "history",
+      "title": "Is there a fair test of finding an earlier commitment in the personal project's own history?",
+      "source": "experiments/alignment/implementation.md#how-far-this-travels",
+      "after": ["implementation"],
+      "finish": "Assess one past change using only personal Simplex records available before the fix. Check for hindsight, hints and whether a reviewer could trivially read everything. Recommend proceeding or dropping the case. Stop before preparing materials or running another comparison."
     },
     {
       "id": "pilot",

@@ -1,8 +1,10 @@
-# Local turn 12 - paused
+# Local turn 13 - paused
 
-Stopped after one wave with 1 of 1 slots used. No follow-on work started.
+Stopped after one wave with 3 of 3 slots used. No follow-on work started.
 
-- **resume** - A fresh reviewer resolved seven requests and kept two judgments open for one missing source - [evidence](experiments/alignment/resume.md)
+- **implementation** - All four implementers found the controlling decision, with or without topic links - [evidence](experiments/alignment/implementation.md)
+- **withdrawal** - The same withdrawn change left three different obligations depending on the owner's decision - [evidence](experiments/alignment/withdrawal.md)
+- **reading** - Shortening the handoff saved reading at restart but two rounds still cost more overall - [evidence](experiments/alignment/reading.md)
 
 ## What needs attention
 
@@ -11,17 +13,15 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 ## Proposed next turn
 
-One wave with a limit of 3. Only the following work is proposed.
+One wave with a limit of 1. Only the following work is proposed.
 
-- **implementation** - [How would we tell whether an implementing agent checks earlier decisions before choosing a workaround?](docs/iterations/03-local-loop.md#the-working-agent-question) Assess how to compare ordinary and Simplex-assisted work with dispersed records and no hints. Define evidence of timely discovery, warranted questions, false interruptions and upkeep. Design only, with no cases prepared or sessions run.
-- **withdrawal** - [If a proposed change disappears, what does the team still owe?](experiments/alignment/pending.md#observations) Hold the withdrawn trial's code fixed. Compare a standing commitment, an agreed deferral and a changed target in hypothetical histories. Identify what work and proof remain in each. Leave real scope and the README unchanged.
-- **reading** - [Can a shorter handoff preserve every decision and still save reading?](experiments/alignment/resume.md#did-the-handoff-save-reading) Compare both rounds with a single review under equal source availability. Try removing repeated context in a disposable copy, verify exact recovery of the distinct requests and evidence, and count the full input cost. No new reviewers or protocol changes.
+- **history** - [Is there a fair test of finding an earlier commitment in the personal project's own history?](experiments/alignment/implementation.md#how-far-this-travels) Assess one past change using only personal Simplex records available before the fix. Check for hindsight, hints and whether a reviewer could trivially read everything. Recommend proceeding or dropping the case. Stop before preparing materials or running another comparison.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 
 ## If the pause were lifted
 
-**3 ready now**. The forecast takes up to 3 at a time in queue order, assuming success, unchanged authority and no new findings.
+**1 ready now**. The forecast takes up to 1 at a time in queue order, assuming success, unchanged authority and no new findings.
 Wave 1 is the proposed turn above.
 
 ### Still waiting even if all eligible work succeeds

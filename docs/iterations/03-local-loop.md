@@ -359,3 +359,39 @@ At the next pause, record any work repeated or discarded, when a decision could 
 If continued, those three tasks would run together and exhaust the currently eligible queue. The README checker change and the earlier blind study can wait. The coverage comparison still awaits an independent case. No next-wave work started.
 
 **Verification.** The closing discussion check matched all 28 entries including the reply. On Python 3.9, 3.10 and 3.11 on macOS, all 79 tests passed, both saved outputs matched and the correction rehearsal reopened both affected passages. All three review input hashes matched and the reconstructed follow-up was byte-identical to the reviewer's file. Chrome checks covered the result, the three proposals, history and layouts down to 320 pixels. The README, checker and original trial fixtures are unchanged.
+
+## Turn 13
+
+14 December 2026 · [Starting proposal at 38826ce](https://github.com/lossyrob/simplex/blob/38826ce72a8e1cfdae467fba93cc18684e19463b/NEXT.md) · Personal checkout only
+
+**Ordinary search matched the extra topic links in both implementation comparisons.** Each agent found the decision before editing. More importantly, when the owner later reversed which card could safely be shortened, both new agents changed their fixes. I would keep ordinary search as the baseline and first check whether a harder comparison is feasible in the project's own history.
+
+### What ran and why
+
+Rob authorized one block of up to seven iterations. The three forecast investigations started independently. For this block only, the implementation design could lead to small synthetic checks. Each fresh implementation consumed a separate iteration. The generated pause counts three task slots. Its “No follow-on work started” refers to the next wave. Four follow-up runs took place within the implementation slot, bringing the block to seven iterations.
+
+| Iteration | Question | Result and consequence |
+|---|---|---|
+| 1 | [How can we observe a working agent?](../design/implementation.md) | Measure decision lookup before the first code save, behavior, explanation and avoidable escalation. A final correct answer alone cannot show timely discovery |
+| 2 | [What survives withdrawal?](../../experiments/alignment/withdrawal.md) | One reconstruction, 13 passing tests. Identical code left work due now, deferred without a date, or already supported under a changed target. The owner decision matters |
+| 3 | [Can less text help?](../../experiments/alignment/reading.md) | Four exact reconstructions. Resuming saved 742 bytes over restarting. From the beginning two indexed rounds took 7,485 bytes versus 4,823 once. Prefer one review when starting fresh under these conditions |
+| 4 | [Ordinary implementation](../../experiments/alignment/implementation.md) | Agent found the decision and kept the exact heading on Cove. Eight checks passed |
+| 5 | Same ticket with automatic topic links | Same correct behavior, eight checks passed. The tie left open whether the agents would adapt if the controlling decision changed |
+| 6 | Topic links after an owner reversal under another topic | Agent switched the protected layout to Rowan. Eight checks passed |
+| 7 | Ordinary search on the same revised history | Agent also switched. Eight checks passed. The change tested actual adaptation but showed no added benefit from links |
+
+Both agents in each pair could open all 13 records within budget. This is a weak test of search difficulty. All four reported an expected failure on the original bug. No final implementation failed, no review file failed to reconstruct, and no session was retried. The [implementation record](../../experiments/alignment/implementation.md#costs-and-failures) accounts for 72 reported commands, 39 record opens and 753 bytes of added pointers. Setup, maintenance time and actual human reading time are unknown.
+
+### What changed at intake
+
+[Digest 4 and w031](../../feedback/discussion-1.md#digest-4) corrected two cases where the decisive record existed outside a selected snapshot. I corrected the earlier description and marked the distinction in the [proposed scoring design](../design/connections.md#how-to-grade-a-request). The three starting questions still held. [Issue 2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) was unchanged at intake and no PR was open. Only the personal repository was checked. No outbound message or publication.
+
+### Was an earlier checkpoint needed?
+
+No initial result required another to be redone. The reversal test deliberately changed one record after the first tie. A pause there could have redirected two implementation runs toward measuring reading cost instead. I chose the reversal because it could distinguish respecting an updated commitment from a lucky fixed choice. No consequential scope or risk choice arose. Zero mid-block requests to Rob, three findings and one proposed next decision at this pause. The extra work saved an approval round for the follow-ups. One block cannot establish a good permanent limit.
+
+### What remains
+
+The bounded block is over. Propose one feasibility review of personal history before investing in further trials. Without the pause that review alone would be eligible. The earlier README decision and blind comparison remain deferred. The independent coverage example still waits. No next turn, protocol change or release decision is authorized.
+
+**Verification.** All 29 personal discussion entries matched at the pause. On Python 3.9, 3.10 and 3.11 on macOS, 81 checkpoint tests passed, both saved outputs matched, the correction rehearsal reopened both affected passages, and the handoff sizes and all 32 behavior checks reproduced. Chrome checks covered the three results, history, proposed task and widths down to 320 pixels. The root README, original fixtures, checker, scheduler and view generator are unchanged. Results remain local.
