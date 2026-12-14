@@ -13,7 +13,7 @@ Stopped after one wave with 1 of 1 slots used. No follow-on work started.
 
 One wave with a limit of 1. Only the following work is proposed.
 
-- **rollback** - [Can a closed ticket leave rollback unverified?](docs/iterations/14-meaning.md#proposed-next-crank) Use a fictional release note, ticket and test report to show which question a passing test answers. Add the missing rollback result, then an unrelated edit. Compare the work a reader would repeat with and without a read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default.
+- **rollback** - [Can a closed ticket leave rollback unverified?](docs/iterations/14-meaning.md#proposed-next-crank) Use a fictional release note, ticket and test report. Add a claim that rollback passed, then the matching result, then an unrelated edit. Check whether the next action changes while proof is still missing. Compare repeated work with and without the read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default.
 
 Stop when each item has evidence or a recorded blocker. Leave unused slots empty. Verify, refresh this report and ask before continuing.
 

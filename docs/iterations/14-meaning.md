@@ -51,3 +51,7 @@ This gives us a sharper way to test the distinction in the README. Preserve the 
 **Can a closed ticket leave rollback unverified?** Make one local, read-only demonstration from a fictional release note, ticket history and test report. Show the original build 7 result and the later 8-to-8 pass. Keep 8 writing and 7 reading open. Add the missing 8-to-7 result through the ordinary report, then change something unrelated. Verify exactly which answer and next action change each time. Compare the source reading and repeated work with and without the view, including setup. Stop before adding a shared schema, reporting duty, external pilot or new default.
 
 I would use this case ahead of the alternative I first considered, applying a late review to the two README edits. It adds a second workflow's question and a check on practical value for someone who only reads. The late-review case remains available if the main uncertainty becomes which version was approved.
+
+### After the maintenance replay
+
+The [reported miss](../../feedback/discussion-1.md#same-status-different-remedy) suggests adding one intermediate step. First, the record explicitly says the 8-to-7 check remains to be run. Then a comment claims it passed without linking the result. Rollback stays unverified, but the next action changes from arranging a test to finding and checking the claimed result before repeating work. Only matching evidence can substantiate the pass. Record the expected action at each revision, even when the view is silent. Keep the unrelated edit as a control.

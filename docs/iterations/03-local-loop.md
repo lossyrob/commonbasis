@@ -505,3 +505,7 @@ The bounded block is over. Propose one feasibility review of personal history be
 **If the pause lifted.** The [first reply on #3](14-meaning.md#what-the-first-factory-reply-changes) arrived during verification and supplied an invented handoff between factories. I would use [one local rollback demonstration](14-meaning.md#proposed-next-crank) ahead of a late review of the README. No new work started. The checker and blind study decisions can wait. The field comparison still needs an independent case.
 
 **Verification.** All 93 tests passed on Python 3.9, 3.10 and 3.11. The same replay output and plan comparison held on all three. Both saved outputs matched and the separate correction rehearsal reopened both expected passages.
+
+### After the pause
+
+- **Clarified** [Same status, different remedy](../../feedback/discussion-1.md#same-status-different-remedy). A work-side replay missed a change that made the earlier fix inadequate. The proposed rollback demo now asks whether the next action changes while the answer stays open. The forward comparison is pending.

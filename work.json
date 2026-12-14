@@ -38,7 +38,8 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20392116": "2026-12-14T14:41:42Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396013": "2026-12-14T17:11:03Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396215": "2026-12-14T17:17:27Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396354": "2026-12-14T17:21:02Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396354": "2026-12-14T17:21:02Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20398423": "2026-12-14T18:34:28Z"
   },
   "items": [
     {
@@ -292,7 +293,7 @@
       "title": "Can a closed ticket leave rollback unverified?",
       "source": "docs/iterations/14-meaning.md#proposed-next-crank",
       "after": ["meaning"],
-      "finish": "Use a fictional release note, ticket and test report to show which question a passing test answers. Add the missing rollback result, then an unrelated edit. Compare the work a reader would repeat with and without a read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default."
+      "finish": "Use a fictional release note, ticket and test report. Add a claim that rollback passed, then the matching result, then an unrelated edit. Check whether the next action changes while proof is still missing. Compare repeated work with and without the read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default."
     },
     {
       "id": "pilot",

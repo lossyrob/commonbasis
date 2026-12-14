@@ -223,3 +223,24 @@ The reply asks which parts of this sequence existing traces can distinguish. Rev
 **Disposition.** Close the question about available traces. The first documented signal may have a recoverable source date. Relays can alter what the owner said. The strongest observation here is the wording and edit time at the receiving record when inspected. Keep potential lead time, a recorded intervention, execution and incremental prevention separate. The proposed comparison has neither registered scoring nor results yet.
 
 This supports the [approved preview](../docs/iterations/12-unlinked.md#after-the-field-report) without changing the choice. Inspect the resulting text. A temporary draft can show that a qualification survived, leaving reader behavior and publication unknown. Reopen if direct evidence of a later step or a correction to a relay changes what we can conclude. No follow-up requested.
+
+## Same status, different remedy
+
+14 December 2026 · [Second spike, first comparison](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20398423) · After Crank 20
+
+**Which experiment.** The [earlier graph forward run](#discovery-and-maintenance) asked whether the system would discover anything that changed the plan. The new report describes a replay of changes to known relationships. Its forward comparison is still pending. The work side reports preregistration and reconciliation with an independent reader. The builder knew the cases when writing the rules and mappings. I reviewed the report here without access to the underlying runs.
+
+**A missed change of remedy.** A plan already exceeded capacity during a temporary overlap. New scenarios put steady use over the limit too. Shortening the overlap could no longer solve the problem on its own. The rule only raised a worsening scenario if the original plan fit. A team could therefore keep pursuing a remedy that had become inadequate.
+
+| What was counted | What it establishes |
+|---|---|
+| 12 candidate alert rows at four points | 10 had qualified support, including two scope questions. Two were false positives. About six interruptions were estimated after grouping. None was delivered. |
+| 12 specified control revisions | No candidate alerts. Some edits mattered outside the selected rules. Recall is unknown. |
+| 55 rechecks by a broad dependency rule, including 29 at control revisions | These count a different activity and may undercount it. Subtracting the alert count cannot measure saved work. |
+| Nine synthetic scenarios | The expected kinds of signal fired. Counts, identities and ordering remain unverified. |
+
+**Where interpretation enters.** One false alert missed a collective name for a consumer. The other mistook a scoped subtotal for a claim about the whole budget. Better name matching could address the first. The second requires recovering the question the author actually answered. An assignee on a destination cannot establish acceptance of this obligation. Closing a ticket and claiming a test passed also leave implementation and scoped test evidence to verify.
+
+**Attribution.** The corrected potential lead in one case was about two minutes, conditional on continuous ingestion. The earlier thirteen-minute estimate compared against a later written correction. A subsequent owner inquiry was exposed to the replay. Keep that case out of independent forward discovery and prevention credit. No incremental prevention or time saving was demonstrated.
+
+**Disposition.** [Crank 20](../docs/iterations/14-meaning.md#what-the-tools-returned) also found an unchanged signal when the warranted response changed. Keep the [proposed rollback demonstration](../docs/iterations/14-meaning.md#proposed-next-crank). Include an open question whose next action changes, plus an unrelated edit that should leave the action alone. For each revision, judge what action was warranted before looking at the alerts, including instances where nothing fired. Revisit the value of filtering when the forward comparison reports comparable actions, misses and effort. No scoring or operating rule adopted.
