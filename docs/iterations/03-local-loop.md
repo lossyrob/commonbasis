@@ -212,7 +212,7 @@ I moved recovery from delayed instructions ahead of the build comparison. This m
 
 ### A message that arrives twice
 
-The [new reply at intake](../../feedback/discussion-1.md#w009) confirmed two meaningful changes to the resends. One relaxed an editing restriction. The other added a rule. The reported receivers handled both successfully. This sharpened the approved test without changing the choice of tasks.
+The reply at intake reported a relaxed editing restriction and an added rule. The [later clarification](../../feedback/discussion-1.md#w009) separates the second resend, which restricted editing, from the correction that added the rule. The reported receivers handled the changes successfully. The original report sharpened the approved test without changing the choice of tasks.
 
 In the [simulation](../../experiments/alignment/recovery.md), ignoring later copies missed changed work in 6 of 14 cases. Tracking completed actions and trusting the sender's revision order handled those 14. Then the target changed under the same task name. The simulated agent knew the current revision and still skipped the new review. Checking the target as well prevented that mistake in this example.
 

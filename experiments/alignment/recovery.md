@@ -8,7 +8,9 @@
 
 The [corrected incident](../../feedback/discussion-1.md#w009) changed our [earlier test](handoff.md). Both follow-ups had been sent while the startup gate was closed. They arrived first. One receiver found instructions in the coordinator's history before the original arrived.
 
-The [next report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379596) adds the deciding detail. The first resend allowed a limited edit previously excluded. The receiver made the edit once. The other resend restated the work and added a rule. That receiver ignored the delayed original after completing the job. These are reported outcomes. We did not inspect the underlying logs or infer that the transport supplies authoritative version numbers.
+The [next report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379596) said the first resend allowed a limited edit previously excluded. The receiver made the edit once. It attributed a new rule to the second resend.
+
+**Crank 8 correction.** The [clarification from the second receiver's log](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379753) separates the resend that restricted editing from a later message adding the rule. Most of the work used recovered instructions. The delayed original arrived after completion. The simulation below tests the added rule as one revision. It does not reproduce this whole sequence. These are reported outcomes. We did not inspect the underlying logs or infer that the transport supplies authoritative version numbers.
 
 ## Four ways of handling a resend
 

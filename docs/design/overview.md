@@ -26,6 +26,8 @@ Imagine a design change that depends on an interface another engineer is still b
 
 The [Work Geometry essay, v3.6](https://gist.github.com/lossyrob/55206059b259f30c236c318a3d9bfdd6/d6152be8d24690c1dffb3a56cb5791da486efe60) informs these questions. Its practical challenge is whether a fresh participant can tell what is wanted, what is supported, what is owed and who can decide. It calls for independent attempts to find failures, preserving the origin of judgments and measuring the human effort spent. Streamliner's [conceptual model](https://github.com/lossyrob/streamliner/blob/76a82e9cf21dc56296fe514645c99e024cfb8d2d/WORK-GEOMETRY-MODEL.md) is related work. Both are optional background. No orchestration architecture has been selected.
 
+The [missing requirement study](omissions.md) proposes testing one way to challenge a release decision against ordinary review. The [README review](../iterations/05-readme-intent.md) proposes how to explain learning from such comparisons. Neither proposal establishes that the method helps.
+
 ## What exists
 
 The repository has two standard-library Python experiments, source-linked notes and a project history in Git. In the [catalog example](../../experiments/catalog/) the checker tries every assignment of up to 14 Boolean variables compatible with the selected premises. It separates design promises from observations. Within that model the goal can follow, be ruled out, remain open, or face inconsistent premises. A separate replay searches combinations of supplied successful checks.
