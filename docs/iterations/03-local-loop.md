@@ -629,3 +629,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** All 39 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) matched at intake and at the pause. The [factory discussion](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or external post.
 
 **Verification.** Both README hashes and the other 148 files in each temporary copy matched before and after reading. I removed the copies. All 99 live checks passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched and the correction rehearsal reopened the expected passages. Chrome verified the three checkpoints, answers, source links and forecast down to 320 pixels.
+
+## Turn 30
+
+14 December 2026 · Starting checkpoint `56e53ac` · First of three conditionally approved checkpoints
+
+**[What has to survive an edit](24-protections.md).** The saved patch can change for an innocent reason and stay identical under a consequential change. The four-history test and a separate build experiment rely on the original input. The current review needs today's README.
+
+**Forecast.** One trace filled the one slot. No evidence needs to be discarded. Continue to the [disposable rehearsal](23-readers.md#conditional-rehearsal) under the same approval, then challenge it only if both answers survive. The two deferred decisions and the independent field case still wait.
+
+**Coordination.** Recorded [two new study updates](../../feedback/discussion-1.md#reconstruction-and-blind-judgments) at intake. Preserve the distinction between a verdict and the action it supports. All 41 entries on Discussion #1 matched at the pause. Issue #2 and Discussion #3 were unchanged. No open PR or outreach.
+
+**Verification.** All 99 tests passed on Python 3.9, 3.10 and 3.11. Both saved outputs matched. The correction reopened the same two catalog passages. The four input comparisons used the working replay without editing its files.

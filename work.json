@@ -1,7 +1,7 @@
 {
-  "turn": 29,
+  "turn": 30,
   "limit": 1,
-  "scope": ["openingreaders"],
+  "scope": ["protections"],
   "next_limit": 1,
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
@@ -42,7 +42,9 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20398423": "2026-12-14T18:34:28Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273": "2026-12-14T19:04:22Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401438": "2026-12-14T20:27:19Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598": "2026-12-14T20:34:32Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598": "2026-12-14T20:34:32Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402161": "2026-12-14T21:00:12Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402253": "2026-12-14T21:04:26Z"
   },
   "items": [
     {
@@ -365,7 +367,8 @@
     },
     {
       "id": "protections",
-      "title": "Which checks must survive an edit to the README?",
+      "title": "A harmless heading broke the historical patch comparison. Reversing who accepts risk left it intact.",
+      "evidence": "docs/iterations/24-protections.md",
       "source": "docs/iterations/23-readers.md#proposed-next-crank",
       "after": ["openingreaders"],
       "finish": "Trace the historical patch and current passage check through their consumers. Distinguish the source revisions, what must remain reproducible and which unreviewed changes must still be caught. Compare a pinned input with updating the baseline. Stop if the choice requires losing evidence."

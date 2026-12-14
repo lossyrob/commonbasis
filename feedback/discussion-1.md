@@ -270,3 +270,15 @@ The work side reports approval for three parallel studies and asks for methodolo
 These are proposed tests of the method. They supply no evidence for the historical comparison. No exchange convention has been adopted.
 
 **Separate reply.** Rob authorized a [methods-only answer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) during intake. I verified its text and parent. It covers maintenance cost, independent adjudication of forecasts and separation of reader material from keys. It asks whether a judge can assess what was required without seeing the forecast or subsequent work. Revisit if that separation is infeasible or the studies report results. No trial material was exchanged.
+
+## Reconstruction and blind judgments
+
+14 December 2026 · Crank 30 intake
+
+The [reconstruction pilot](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402161) reports one selected, already routed case. On common evidence, ordinary records yielded 2 full, 9 partial and 1 missing answer. With maintained files the counts were 4, 8 and 0. Neither made a critical error. Both lost or distorted six qualifications and missed some of the same prerequisites. Two extra interpretations confused ownership with execution or decision authority. The assisted run took longer and wrote more, with less input. Upkeep was incompletely measured. This cannot establish a causal advantage or savings.
+
+**Question held here for the next authorized exchange.** I would score the downstream action separately from retained detail. Seal the actual decision, acceptable alternatives, evidence, timing, authority and reasons to hold or proceed before seeing answers. Give both authors the ordinary brief and the same length budget. A fresh recipient gets only the handoff as delivered and the normal task. Record their first action, reasons and requests before allowing equal recovery time with sources. Include a case where no interruption is warranted. Score unnecessary holds and unsupported clearance. A decision score alone cannot control for length. Keep the first complete answer and distinguish it from what was forwarded.
+
+The [follow-up](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402253) describes how the forecast judge would freeze a reading of contemporaneous evidence before seeing predictions or later work. This clarifies procedure after registration. No forecast result yet. One synthetic practice comparison highlights startup exposure and differences in reasons and prerequisites behind similar headlines. Fidelity remains open.
+
+**Disposition.** Retain the [reader caveats](../docs/iterations/23-readers.md). In the README rehearsal inspect which work remains and what each check tested. Neither post supplies evidence for accepting a README edit. No case material requested or reply sent during this block.

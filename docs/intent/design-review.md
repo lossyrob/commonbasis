@@ -152,3 +152,13 @@ After using the operator view, Rob described two failures. The recommendation ab
 > Operator attention is a scarce resource. I want to make sure to spend it wisely and I only want to go deep and get the context so that I can understand and decide when my decisions really matter.
 
 **Direction.** Assume a returning operator has lost the context. Explain why the issue matters, where judgment has leverage and how to explore independently. Technical terms can stay in the supporting work. The [attention categories](../design/observability.md#returning-after-time-away) are a trial interpretation of this feedback.
+
+## Three loops
+
+14 December 2026 · Rob endorsed this way of thinking about Simplex when approving Cranks 30–32.
+
+- **Project work.** What needs to change to deliver the intent?
+- **Knowledge maintenance.** As the world changes, which conclusions still hold and what evidence needs another look?
+- **Model evolution.** When the questions or checks themselves miss something important, how should they change?
+
+Keep the evidence for an earlier answer available while reconsidering today's obligation, what would satisfy it and what to do next. The [README trial](../iterations/24-protections.md) explores how these concerns interact. The distinction is a design direction. Decisions about wording, authority and changing the live checks remain separate.
