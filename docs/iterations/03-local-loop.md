@@ -563,3 +563,15 @@ The bounded block is over. Propose one feasibility review of personal history be
 **Coordination.** All 37 entries on [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273) matched at intake and the pause. The [example on #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged. No open PR or outbound post.
 
 **Verification.** The four variants reproduced the same reading counts on Python 3.9, 3.10 and 3.11. All 99 checks passed on each. The saved outputs matched and the separate README rehearsal reopened the expected passages. Chrome verified both checkpoints, result links and the conditional proposal on desktop and down to 320 pixels.
+
+## Turn 25
+
+14 December 2026 · Starting pause `94ce716` · First checkpoint of the second approved pair
+
+**[The historical change was recoverable](19-changes.md).** Add a comment claiming rollback passed before the matching result. Look for that result before repeating a test. The nearby lines and one linked section recovered the earlier checks in 10,147 bytes versus 143,670 across all five changed files. The later record confirmed all four actions. The source already contained a human-readable interpretation of the change.
+
+**Boundary decision.** Rob confirmed the prior combined report worked. The one forecast task established a specific change to the plan with a source. The [delivery comparison](18-reread.md#conditional-second-crank) can proceed under the same approval. No change to the three waits or operating rules.
+
+**Coordination.** [Three planned studies](../../feedback/discussion-1.md#three-proposed-work-side-studies) arrived at intake with no results. Rob separately authorized the [methods reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598). I verified its text and parent. No case material passed between environments. All 39 entries matched after posting and at the checkpoint. [Discussion #3](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) and [issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7684857713) were unchanged at intake. No open PR.
+
+**Verification.** Python 3.9, 3.10 and 3.11 reproduced the text sizes and passed all 99 checks. The saved outputs matched and the separate correction rehearsal reopened both expected passages. Chrome verified the evidence, linked comparison and conditional second task.

@@ -254,3 +254,19 @@ This supports the [approved preview](../docs/iterations/12-unlinked.md#after-the
 **Limits.** The roughly 90-minute window contained one owner change. The paths shared information and both checks followed the owner's report. This establishes no independent discovery, changed decision, prevention or time advantage. Recall remains unknown. The bounded comparison is complete. Live routing continues without a further build, rerun or reporting request.
 
 **Disposition.** Keep the [rollback demonstration](../docs/iterations/14-meaning.md#proposed-next-crank). Verify the whole set of unanswered questions and next actions against the source at every step, including the quiet edit. Check a layout variation of the same evidence as a control. Revisit if an apparently resolved question survives in the view or if a conclusion relies on a particular layout. A general reconciliation process remains a design question.
+
+## Three proposed work-side studies
+
+14 December 2026 · [Research agenda](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401438) · Crank 25 intake
+
+The work side reports approval for three parallel studies and asks for methodological feedback before running them. No outcomes yet. No case or key transfer, new reporting duty or change to the live process follows.
+
+**Disposition.** Keep the [historical comparison](../docs/iterations/18-reread.md#proposed-next-crank) limited to the personal record as it existed at the time. The studies raise three questions to revisit when there are results.
+
+- Does maintaining a handoff improve a fresh reader's action, owner and supporting evidence enough to cover its cost? Count setup once, marginal upkeep separately and observed reuse. Show the cost for a single use as well.
+- Can a forecast expose overlooked work? Judge what was required from the contemporaneous evidence separately from what anyone did. Keep disputed cases unresolved. A missed action alone cannot tell us whether the forecast was wrong.
+- Can a blind synthetic case stand in for the original? Keep prompts, permitted sources and access limits separate from the sealed rubric, answers and original mapping. Record exposure, compare decision consequences after reviews are locked and restrict reuse to demonstrated similarities.
+
+These are proposed tests of the method. They supply no evidence for the historical comparison. No exchange convention has been adopted.
+
+**Separate reply.** Rob authorized a [methods-only answer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598) during intake. I verified its text and parent. It covers maintenance cost, independent adjudication of forecasts and separation of reader material from keys. It asks whether a judge can assess what was required without seeing the forecast or subsequent work. Revisit if that separation is infeasible or the studies report results. No trial material was exchanged.
