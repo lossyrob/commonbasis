@@ -78,33 +78,36 @@ def _validate(rows):
     return list(TopologicalSorter(needs).static_order())
 
 
-def select(rows, mode, at, omit=()):
+def select(rows, mode, at, omit=(), *, annotations_at=None):
     """Project a validated, single-audience history independent of line order."""
     order = _validate(rows)
     cutoff = stamp(at)
+    if mode not in ("historical", "reconstruct", "annotated"):
+        raise ValueError("Unknown replay mode")
+    if (mode == "annotated") != (annotations_at is not None):
+        raise ValueError("The annotated mode requires --annotations-at. Other modes do not accept it.")
+    recorded = stamp(annotations_at) if mode == "annotated" else cutoff
     omitted = set(omit)
-    if mode not in ("historical", "reconstruct") or (omitted and mode != "historical"):
-        raise ValueError("Remove a stored assertion only in historical mode")
+    if omitted and mode == "reconstruct":
+        raise ValueError("Reconstruction includes no assertions to remove")
     eligible, latest = {}, {}
     for row in rows:
         when = stamp(row["available_at"])
-        if when > cutoff:
-            continue
-        if mode == "historical":
-            if row["recorded_at"] is None or stamp(row["recorded_at"]) > cutoff:
-                continue
-        elif row["kind"] != "source":
-            continue
         if row["kind"] == "source":
+            if when > cutoff:
+                continue
+            if mode == "historical" and (row["recorded_at"] is None or stamp(row["recorded_at"]) > cutoff):
+                continue
             ref = row["ref"]
             if ref not in latest or when > stamp(latest[ref]["available_at"]):
                 latest[ref] = row
-        else:
+        elif (mode != "reconstruct" and row["recorded_at"] is not None
+              and when <= recorded and stamp(row["recorded_at"]) <= recorded):
             eligible[row["id"]] = row
 
     # A gap occupies its version's place. Never fall back to a superseded body.
     result = {r["id"]: dict(r) for r in latest.values()}
-    if mode == "reconstruct":
+    if mode != "historical":
         for row in result.values():
             del row["recorded_at"]
     usable = {key for key, row in result.items() if "gap" not in row}
@@ -122,23 +125,35 @@ def select(rows, mode, at, omit=()):
     return sorted(result.values(), key=lambda r: (stamp(r["available_at"]), r["id"]))
 
 
+def render(rows, mode, at, omit=(), *, annotations_at=None):
+    """Build only the supplied view. No counts or digests of excluded inputs."""
+    records = select(rows, mode, at, omit, annotations_at=annotations_at)
+    if mode == "annotated":
+        records.insert(0, dict(kind="view", mode=mode, source_at=at, annotations_at=annotations_at))
+    return "".join(json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n" for row in records)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("mode", choices=["historical", "reconstruct"])
+    cli.add_argument("mode", choices=["historical", "reconstruct", "annotated"])
+    cli.add_argument("--annotations-at", help="separate cutoff for saved interpretations in annotated mode")
     cli.add_argument("at", help="UTC timestamp, or HH:MM for the guide")
     cli.add_argument("--history", type=Path, default=GUIDE)
     cli.add_argument("--omit", action="append", default=[], metavar="ASSERTION")
     args = cli.parse_args()
-    at = args.at
-    if args.history == GUIDE and len(at) == 5:
-        at = "2026-01-12T" + at + ":00Z"
+
+    def timestamp(value):
+        if value is not None and args.history == GUIDE and len(value) == 5:
+            return "2026-01-12T" + value + ":00Z"
+        return value
+
     try:
         rows = load(args.history)
-        records = select(rows, args.mode, at, args.omit)
+        result = render(rows, args.mode, timestamp(args.at), args.omit,
+                        annotations_at=timestamp(args.annotations_at))
     except (ValueError, OSError) as exc:
         cli.error(str(exc))
-    for row in records:
-        print(json.dumps(row, sort_keys=True, ensure_ascii=True))
+    sys.stdout.write(result)
 
 
 if __name__ == "__main__":
