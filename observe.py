@@ -31,6 +31,9 @@ def projection(work, report):
     ready = [k for k in items if k not in waiting and k not in done
              and set(items[k].get("after", [])) <= set(done)]
     reviews = loop.intake(report)
+    if "project" in work:
+        return dict(items=items, waiting=waiting, ready=ready, done=done,
+                    waves=[], proposed=[], reviews=reviews, project=True)
     return dict(turn=work["turn"], scope=work["scope"], limit=work["limit"],
                 width=work["next_limit"], items=items, waves=waves, waiting=waiting,
                 done=done, ready=ready, reviews=reviews,
@@ -48,7 +51,8 @@ def history(root, current):
     """First recorded pause per turn. Later intake stays distinct from that pause."""
     entries = []
     empty = dict(passages=[], untriaged=[])
-    for sha in git(root, "log", "--first-parent", "--reverse", "--format=%H", "--", "NEXT.md").splitlines():
+    # A merge may bring in the entire history on its second parent.
+    for sha in git(root, "log", "--topo-order", "--reverse", "--format=%H", "--", "NEXT.md").splitlines():
         saved = git(root, "show", sha + ":NEXT.md")
         if not saved:
             continue
@@ -60,7 +64,10 @@ def history(root, current):
             continue
         try:
             work = json.loads(raw)
-            if any(e["turn"] == work["turn"] for e in entries):
+            if "project" in work:
+                entries.append(dict(project=True, text=saved, revision=sha))
+                continue
+            if any(e.get("turn") == work["turn"] for e in entries):
                 continue
             past = projection(work, empty)
         except (ValueError, KeyError, TypeError):
@@ -68,7 +75,10 @@ def history(root, current):
         plans = recorded_plan(saved)
         past.update(revision=sha, text=saved, waves=plans, proposed=plans[0])
         entries.append(past)
-    if not entries or entries[-1]["turn"] != current["turn"]:
+    if current.get("project"):
+        if not entries or entries[-1]["text"] != current["text"].strip():
+            entries.append(current)
+    elif not entries or entries[-1]["turn"] != current["turn"]:
         entries.append(current)
     elif any(current[k] != entries[-1].get(k) for k in ("items", "proposed", "scope")):
         entries.append(dict(current, interim=True))
@@ -77,7 +87,8 @@ def history(root, current):
 
 def documents(root):
     # Keep the index deliberately scoped. Never walk arbitrary project or feedback files.
-    paths = [root / "REVIEW.md", root / "feedback/discussion-1.md", root / "feedback/README.md"]
+    paths = [root / name for name in ("README.md", "AGENTS.md", "REVIEW.md",
+                                       "feedback/discussion-1.md", "feedback/README.md")]
     for folder in ("docs/design", "docs/intent", "docs/iterations", "experiments/alignment",
                    "experiments/catalog", "experiments/alignment/mechanisms", "experiments/alignment/paired"):
         paths.extend(sorted((root / folder).glob("*.md")))
@@ -97,6 +108,8 @@ def build(root, work, report, action):
                 revision=sha, dirty=dirty, branch=git(root, "branch", "--show-current"),
                 built=datetime.now().astimezone().isoformat(timespec="seconds"),
                 discussion=work.get("discussion_1", {}))
+    if current.get("project"):
+        data["plan"] = report.get("plan") or loop.current_plan(root, current["items"], report)
     # JSON lives inside a script element. Never allow a source to terminate it.
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
     markup = (ASSETS / "index.html").read_text(encoding="utf-8")

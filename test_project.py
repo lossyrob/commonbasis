@@ -1,0 +1,128 @@
+"""Exercise a different project and its checkpoints without touching the working tree."""
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+
+import loop
+import project
+
+
+class ProjectTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.file = self.root / "service.md"
+        self.file.write_text("# Service\n## Limits\nSix slots\n## Other\nX\n", encoding="utf8")
+        (self.root / "intent.md").write_text("Allow rollback", encoding="utf8")
+        self.state = {
+            "milestone": "Reliable recovery", "record": "limits", "update": "Reviewed yesterday",
+            "facts": {}, "commitments": {}
+        }
+        for key, ref in [("limits", "service.md#limits"), ("intent", "intent.md"), ("other", "service.md#other")]:
+            self.state["facts"][key] = dict(source=ref, observed="Account of " + key,
+                                            sha256=project.fingerprint(self.root, ref))
+        self.rows = self.state["commitments"]
+        for key, evidence in [("deploy", "limits"), ("rollback", "limits"), ("logging", "other")]:
+            self.rows[key] = dict(goal=key, intent="intent", basis=[evidence],
+                                  assessment="Previous conclusion", reopen="capacity changes.")
+        self.rows["deploy"].update(gap="Unknown overlap", step="Try a rollback", work=["approval"])
+        self.work = dict(project="project.json", items=[
+            dict(id="approval", title="Go live?", source="intent.md", finish="Authorized", wait="Ask owner")])
+        self.save()
+
+    def save(self):
+        for name, data in [("project", self.state), ("work", self.work)]:
+            (self.root / (name + ".json")).write_text(json.dumps(data), encoding="utf8")
+
+    def plan(self):
+        return loop.current_plan(self.root, loop.schedule(self.work)[0], dict(passages=[], untriaged=[]))
+
+    def run_cli(self, *args):
+        out, err = StringIO(), StringIO()
+        with patch("loop.ROOT", self.root), patch("sys.argv", ["loop.py", *args]), \
+                patch("loop.checkpoint", return_value=dict(passages=[], untriaged=[])), \
+                redirect_stdout(out), redirect_stderr(err):
+            status = loop.main()
+        return status, out.getvalue(), err.getvalue()
+
+    def test_change_reaches_both_consumers_and_replaces_old_advice(self):
+        self.file.write_text("# Service\n## Limits\nTen slots\n## Other\nX\n", encoding="utf8")
+        plan = self.plan()
+        self.assertEqual(plan["order"], ["deploy", "rollback"])
+        self.assertEqual([r["stale"] for r in plan["rows"]], [["limits"], ["limits"], []])
+        self.assertNotIn("Try a rollback", project.render(plan, {"approval": self.work["items"][0]}))
+        self.assertEqual(self.plan(), plan)
+        self.assertEqual(plan["outstanding"], ["approval"])
+        self.assertEqual(self.work["items"][0]["wait"], "Ask owner")
+
+    def test_scope_and_line_endings(self):
+        self.file.write_bytes(self.file.read_bytes().replace(b"\n", b"\r\n"))
+        self.assertEqual(self.plan()["order"], ["deploy"])
+        self.file.write_bytes(self.file.read_bytes().replace(b"X", b"Y"))
+        self.assertEqual(self.plan()["order"], ["logging", "deploy"])
+
+    def test_refresh_never_accepts_changed_source_or_proves_completeness(self):
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        before = (self.root / "project.json").read_bytes()
+        self.file.unlink()
+        self.assertIn("stale", self.run_cli()[2])
+        preview = self.run_cli("--plan")[1]
+        self.assertIn("missing or ambiguous", preview)
+        self.assertNotIn("Previous conclusion", preview)
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        self.assertEqual((self.root / "project.json").read_bytes(), before)
+        self.assertEqual(self.run_cli()[1], preview)
+        page = (self.root / "simplex.html").read_text(encoding="utf8")
+        embedded = json.loads(page.split('id="data">')[1].split("</script>")[0])
+        self.assertEqual(embedded["plan"], self.plan())
+        self.assertIn("Ask owner", embedded["now"]["text"])
+
+    def test_facts_exclude_assessment_and_advice(self):
+        status, output, _ = self.run_cli("--facts")
+        self.assertEqual(status, 0)
+        self.assertEqual(set(json.loads(output)), set(self.state["facts"]))
+        self.assertNotIn("Previous conclusion", output)
+        self.assertNotIn("Try a rollback", output)
+
+    def test_references_show_only_source_locations(self):
+        status, output, _ = self.run_cli("--references")
+        self.assertEqual(status, 0)
+        self.assertEqual(output.splitlines(), ["intent.md", "service.md#limits", "service.md#other"])
+
+    def test_uncovered_commitment_and_unconnected_task(self):
+        self.rows["deploy"]["basis"] = []
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["kind"], "Missing evidence")
+        self.rows["deploy"]["work"] = []
+        self.save()
+        with self.assertRaisesRegex(ValueError, "Connect outstanding work"):
+            self.plan()
+
+    def test_changed_intent_reaches_all_and_missing_claim_does_not_clear_wait(self):
+        (self.root / "intent.md").write_text("No rollback", encoding="utf8")
+        self.assertEqual(len(self.plan()["order"]), 3)
+        self.state["facts"]["intent"]["sha256"] = project.fingerprint(self.root, "intent.md")
+        self.rows["deploy"].pop("gap")
+        self.rows["deploy"].pop("step")
+        self.save()
+        self.assertEqual(self.plan()["order"], [])
+        self.assertEqual(self.plan()["outstanding"], ["approval"])
+
+    def test_reject_unsafe_or_ambiguous_references(self):
+        for name in ("../secret", "simplex.html", "NEXT.md"):
+            with self.assertRaises(ValueError):
+                project.fingerprint(self.root, name)
+        self.file.write_text("## Limits\nA\n## Limits\nB\n", encoding="utf8")
+        self.assertIsNone(project.fingerprint(self.root, "service.md#limits"))
+        for field, bad in [("basis", ["unknown"]), ("work", ["unknown"]), ("basis", ["intent"])]:
+            with self.subTest(field=field):
+                state = deepcopy(self.state)
+                state["commitments"]["deploy"][field] = bad
+                with self.assertRaises(ValueError):
+                    project.derive(state, self.state["facts"], {"approval": {}}, [])

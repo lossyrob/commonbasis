@@ -4,7 +4,9 @@
 
 ## Operator checkpoint
 
-One crank currently covers intake, one wave of approved work, verification and a pause. A wave consists of named tasks that can start on the same evidence. They may run in either order or concurrently if they can safely share the checkout and sources. The agent owns the stop. The [checkpoint](../../loop.py) verifies the record and computes what could follow. It starts no workers.
+**Since checkpoint 37.** The [milestone procedure](../../AGENTS.md#one-local-turn) and [project plan](../../NEXT.md) supersede this procedure. The following describes the original checkpoints. The first 37 remain available for comparison.
+
+One crank covered intake, one wave of approved work, verification and a pause. A wave consisted of named tasks that could start on the same evidence. The agent owned the stop. The [checkpoint](../../loop.py) verified the record and computed what could follow. It started no workers.
 
 **Before starting**, compare the proposed scope and sources with current intent, pending changes, incoming findings and unresolved decisions. Run the [discussion check](../../AGENTS.md#discussion-at-intake-and-at-the-pause) at intake and again at the pause. Revisit affected work. A changed choice goes back to Rob. Freeze the names, finish conditions and cap before doing the work.
 

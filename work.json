@@ -1,8 +1,5 @@
 {
-  "turn": 37,
-  "limit": 1,
-  "scope": ["applyopening"],
-  "next_limit": 1,
+  "project": "project.json",
   "discussion_1": {
     "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20370527": "2026-12-13T18:39:21Z",
@@ -44,7 +41,10 @@
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401438": "2026-12-14T20:27:19Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598": "2026-12-14T20:34:32Z",
     "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402161": "2026-12-14T21:00:12Z",
-    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402253": "2026-12-14T21:04:26Z"
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402253": "2026-12-14T21:04:26Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20404378": "2026-12-14T22:40:39Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20409945": "2026-12-15T03:31:38Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410040": "2026-12-15T03:37:24Z"
   },
   "items": [
     {
@@ -457,6 +457,7 @@
     },
     {
       "id": "placement",
+      "wait": "Deferred while we test recovery of project state. Revisit if a decision depends on a disputed record or the error recurs.",
       "title": "Would the checkpoint catch a verification note attached to the wrong turn?",
       "source": "docs/iterations/03-local-loop.md#proposed-check-of-the-turn-record",
       "after": ["applyopening"],

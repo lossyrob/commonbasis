@@ -1,0 +1,130 @@
+{
+  "milestone": "Simplex directs its own development",
+  "record": "record",
+  "update": "After the merge, only one of 37 checkpoints appeared in History. The reader now recovers all 37. The overview and review guide agree on which README changes landed and which two are still pending.",
+  "facts": {
+    "direction": {
+      "source": "docs/intent/design-review.md#directing-development",
+      "observed": "Rob authorized milestone work and useful Discussion #1 updates. Ready PRs target main. Rob approves and merges.",
+      "sha256": "d28cb4dc064533fcbd27392b3e59443722f5829e7c098eb0f49e99e4d7224136"
+    },
+    "start": {
+      "source": "docs/iterations/31-project.md#starting-point",
+      "observed": "The only eligible proposal at fabc1d6 concerned verification notes that had already been moved.",
+      "sha256": "240a162033c615339e3bdd76b77d7aa3d5529047dcb1a2d0217f3751f12ab8c7"
+    },
+    "opening": {
+      "source": "README.md",
+      "observed": "The opening separates a collaboration goal from a working local checkpoint.",
+      "sha256": "a3e2628625a957fadb2743b73dab457edb38191ad94e2f1c3fa48bfa26b15e2d"
+    },
+    "adoption": {
+      "source": "docs/iterations/03-local-loop.md#turn-37",
+      "observed": "The approved opening was applied locally. The two catalog proposals stayed separate.",
+      "sha256": "cd01369fd56cc642b591f4bdb8fc7a70ad89dfece6247d57197ad72140e1e9c8"
+    },
+    "overview": {
+      "source": "docs/design/overview.md#what-exists",
+      "observed": "The overview distinguishes the current opening from the historical input and describes milestone planning.",
+      "sha256": "9aa210bb4bfe595acf31d2a24b4eed43be2f9339f0a765d6ef51d5749911010f"
+    },
+    "guide": {
+      "source": "REVIEW.md",
+      "observed": "The review guide identifies which edits remain pending.",
+      "sha256": "c94dbb785bed7bfc5ba51a086828a4aecda863a3345aa9b55f8544f6574803ae"
+    },
+    "purpose": {
+      "source": "docs/intent/conversation.md#u10",
+      "observed": "Rob asked how statements describing Simplex could stay aligned as the project evolves.",
+      "sha256": "e5f39a26b5e7a82bc5bbc2c754cd957c6f126560a52767cafe187ce0bc644a86"
+    },
+    "participation": {
+      "source": "docs/intent/design-review.md#one-project-and-many-software-factories",
+      "observed": "Rob described reading, contributing and running the processor as ways to participate.",
+      "sha256": "0c87f4e1d099afdcbe7f03dcde5ab0df5251f18e323c7a60f9beaa2035e9fa1a"
+    },
+    "challenge": {
+      "source": "feedback/discussion-1.md#reusing-observations",
+      "observed": "The discussion distinguishes a source being opened from a passage reaching the reader. Missing trace evidence leaves that question open.",
+      "sha256": "85cab4eafc387784bcfceeaeafc50c12b89d843e8da995818aa51c8ce50a7f49"
+    },
+    "merge": {
+      "observed": "After PR #4, the reader showed only checkpoint 37 even though Git retained the earlier history.",
+      "source": "docs/iterations/31-project.md#merging-the-baseline",
+      "sha256": "160483f77d52e7f1b9567f0ff2d14b911bc49e76e6b54dfd43bf667a9f5eae20"
+    },
+    "process": {
+      "observed": "The operating instructions now specify intake, bounded delegation and PR review by Rob.",
+      "source": "AGENTS.md#one-local-turn",
+      "sha256": "4ea142af67bffb591efbbc57566e4db7b0f34a52b507df184e3b10ccb2d23768"
+    },
+    "history": {
+      "observed": "The reader follows the history of NEXT.md through merges.",
+      "source": "observe.py",
+      "sha256": "5b0a43427ee56979b243f68efb14b3f0b0763014cf44e6d6a5744274b7c3437b"
+    },
+    "method": {
+      "observed": "The local planner can withhold an assessment when a linked source changes.",
+      "source": "project.py",
+      "sha256": "d94a8b9ae0aa8b98cc20c318158d7520a598a28545e4968e5a20efaf00a87670"
+    },
+    "record": {
+      "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
+      "source": "docs/iterations/31-project.md#what-changed-the-work",
+      "sha256": "ce63941b4d14633ce97a231d19dffab923b510d425f1348fbc25506d28dcbccf"
+    }
+  },
+  "commitments": {
+    "readers": {
+      "goal": "Explain what works today",
+      "intent": "purpose",
+      "basis": [
+        "opening",
+        "adoption",
+        "overview",
+        "guide",
+        "record"
+      ],
+      "work": [
+        "applyopening",
+        "adopt"
+      ],
+      "assessment": "The opening is on main. Both reader guides in this change distinguish the pending catalog edits from the original three suggestions.",
+      "reopen": "the opening, the claims it relies on or a reader’s experience changes."
+    },
+    "continuity": {
+      "goal": "Resume work from the evidence",
+      "intent": "direction",
+      "basis": [
+        "start",
+        "overview",
+        "merge",
+        "process",
+        "history",
+        "method",
+        "record"
+      ],
+      "work": [
+        "placement"
+      ],
+      "assessment": "The project now carries the reason for deferring the log investigation. History follows changes through merges. A person still checks for pending and merged work.",
+      "reopen": "the objective, operating instructions or supporting evidence changes."
+    },
+    "challenge": {
+      "goal": "Let another workflow challenge the plan",
+      "intent": "participation",
+      "basis": [
+        "challenge",
+        "method"
+      ],
+      "work": [
+        "field",
+        "pilot"
+      ],
+      "assessment": "A reader can start with source locations alone or with scoped observations. We have yet to observe a fresh participant using them.",
+      "gap": "A reader may receive a file without the passage that changes the decision. Repeating a previous action can also be correct.",
+      "step": "On the next handoff, check which evidence reached the reader and whether their proposed action fits it.",
+      "reopen": "a new reader misses a qualification, discovers an omitted source or reports unnecessary upkeep."
+    }
+  }
+}

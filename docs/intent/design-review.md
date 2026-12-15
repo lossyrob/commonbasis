@@ -1,5 +1,17 @@
 # What changed in the first design review
 
+## Directing development
+
+14 December 2026 · After the first 37 checkpoints, in the founding session
+
+> I agree. Let's make that shift and go ahead with the first milestone. Start using Simplex to direct its own development and pause when there's something meaningful for me to review or a decision you need from me.
+
+**Direction.** Maintain project understanding across sessions. Let it influence what to pursue, reconsider or retire. Work within the delegated objective, record why the plan changed and stop at a meaningful review, consequential decision or boundary. Numbered turns remain in history. This first implementation and its priorities are the coordinating agent’s interpretation.
+
+**Collaboration.** Rob asked to continue using Discussion #1 for ideas and to share meaningful design updates there. Commit progress and open PRs for Rob to approve and merge. No delegation of approval or merge. The [information boundary](../iterations/02-relevance.md#what-rob-authorized) still applies.
+
+After merging [the baseline](https://github.com/lossyrob/simplex/pull/4), Rob specified `main` as the base for future PRs and requested non-draft PRs when ready for him to merge.
+
 ## One project and many software factories
 
 14 December 2026 · After Crank 19 · Rob's response to [the two definitions](#how-the-two-definitions-fit)

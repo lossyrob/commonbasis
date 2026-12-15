@@ -282,3 +282,15 @@ The [reconstruction pilot](https://github.com/lossyrob/simplex/discussions/1#dis
 The [follow-up](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402253) describes how the forecast judge would freeze a reading of contemporaneous evidence before seeing predictions or later work. This clarifies procedure after registration. No forecast result yet. One synthetic practice comparison highlights startup exposure and differences in reasons and prerequisites behind similar headlines. Fidelity remains open.
 
 **Disposition.** Retain the [reader caveats](../docs/iterations/23-readers.md). In the README rehearsal inspect which work remains and what each check tested. Neither post supplies evidence for accepting a README edit. No case material requested or reply sent during this block.
+
+## Reusing observations
+
+14 December 2026 · Milestone intake
+
+The [field proposal](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20404378) asks if a reader given versioned observations can spend more time looking beyond familiar evidence. Repeated reads alone do not establish waste. A dependency can change even when the source itself is unchanged. The forecasts remain unscored. No study was authorized here.
+
+**Disposition.** Give a reader a way to inspect scoped observations before seeing recommended work. Keep a way to start from the original sources. The selected sources and extracts can still bias the reader. [Our response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20409945) suggests a references-only comparison and asks whether the record separates failing to reach a source from failing to act on it. Reconsider the design if readers carry stale interpretations, miss alternatives or spend more effort maintaining the extracts than they recover.
+
+The [trace clarification](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410040) changes the handoff question. A search may supply decisive text without opening a file. A file read may stop before the passage. A helper may see it without conveying it. Check the returned passage, its revision and the advice that actually traveled. Without a trace, availability is unknown. Even a complete trace cannot establish why a connection went unexpressed. An unchanged action may be warranted.
+
+**Change here.** Offer just the references as well as the selected observations. For an ordinary handoff, compare what reached the reader with what was passed on. A causal study would separately require independent judgments of the warranted action before and after a change and appropriate comparisons. No study started.

@@ -112,33 +112,14 @@ function prose(body,path) {
 function turnID(num) {
   return [...sources.values()].find(o=>o.path===D.record&&new RegExp("^Turn "+num+"( |$)").test(o.title))?.id || D.record;
 }
-function events() {
-  const id=turnID(W.turn);
-  const body=id===D.record?"":sources.get(id)?.body||"";
-  const after=body.split("### After the pause")[1]?.split("\n### ")[0] || "";
-  return Array.from(after.matchAll(/^- \*\*(.+?)\*\* \[(.+?)\]\((.+?)\)\. (.+)$/gm),m=>
-    ({type:m[1],title:m[2],id:resolve(D.record,m[3]),note:m[4]}));
-}
-const recent=events();
-const eventIcons={Correction:["edit","amber"],Provisional:["science","purple"],Verified:["done","green"],Intent:["flag","blue"],Clarified:["talk","gray"]};
-const eventRow = e => {
-  const [glyph,color]=eventIcons[e.type]||["talk","gray"];
-  return `<button class="event" ${detail(e.id)}><span class="symbol ${color}">${icon(glyph,16)}</span><span><b>${esc(e.title)}</b><span class="sub">${esc(e.note)}</span></span>${chevron}</button>`;
-};
 function intro(title,sub,paused=false) {
   return `<div class="intro flex spread"><div><div class="kicker">${esc(sub)}</div><div class="flex"><h1>${esc(title)}</h1>${paused?'<span class="tag amber"><span class="dot"></span>Paused</span>':""}</div></div><div class="meta">Snapshot · ${esc(toDate(D.built))}<br>${icon("branch",13)} <span class="mono">${esc(D.branch||"local")} · ${esc(D.revision.slice(0,7)||"no Git history")}${D.dirty?" + local edits":""}</span></div></div>`;
-}
-function stat(label,num,type,color,filter) {
-  return `<button data-filter="${filter}"><span class="symbol ${color}">${icon(type,21)}</span><span><strong>${num}</strong><small>${label}</small></span><span class="chev">${icon("out",14)}</span></button>`;
 }
 const attention = {
   now: ["Decision needed", "amber"],
   later: ["Can wait", "purple"],
   info: ["For information", "blue"]
 };
-function row(key,i){
-  return `<button class="row" ${detail(task(key))}><span class="number">${i+1}</span><b>${esc(items[key].title)}</b>${chevron}</button>`;
-}
 function attentionPanel(){
   const active=Object.keys(items).filter(k=>items[k].brief&&!W.done.includes(k));
   const urgent=active.filter(k=>items[k].brief.kind==="now");
@@ -165,41 +146,57 @@ function orientation(t){
     ${copy("Tradeoff",b.alternative)}
     ${copy(b.kind==="info"?"When to revisit":"If you leave this for now",b.revisit||t.wait)}`;
 }
-function overview() {
-  const changes=recent.length?recent:W.scope.map(k=>({id:task(k),type:"Recorded",title:items[k].title,note:items[k].wait||"Evidence recorded"}));
-  const proposals=W.reviews.length?`<p>Review incoming evidence first.</p>${W.reviews.map(r=>`<p class="sub">${esc(r)}</p>`).join("")}`:W.proposed.map((k,i)=>row(k,i)).join("")||"<p>No eligible work.</p>";
-  return intro("Crank "+W.turn,"Personal instance",true)+`
-  <section class="stats" aria-label="Work by status">
-    ${stat("Ready now",W.ready.length,"ready","green","Ready")}
-    ${stat("Conditional",W.waves.flat().length-W.ready.length,"conditional","purple","Conditional")}
-    ${stat("Waiting",W.waiting.length,"waiting","amber","Waiting")}
-    ${stat("Evidence recorded",W.done.length,"done","blue","Evidence recorded")}
-  </section>
-  <div class="grid">
-    <section class="panel"><div class="sectionhead"><h2>${recent.length?"Since the pause":"This crank"}</h2><a class="link" href="#history">View history ${icon("arrow")}</a></div>
-    <div class="timeline">${changes.map(eventRow).join("")}</div>
-    <div class="footnote flex spread"><button class="link" ${detail(turnID(W.turn))}>Read the crank record ${icon("arrow")}</button><span class="note">${W.scope.length} of ${W.limit} slots used</span></div>
-    </section>
+const P = D.plan;
+const commitment = key => P.rows.find(r=>r.id===key);
+const outcomeTag = r => tag(r.kind, r.stale.length?"amber":r.action?"blue":"green");
+const reading = r => r.kind==="Monitor" || r.kind==="Open question" ? r.assessment : r.action;
+function commitmentView(r){
+  return `<div class="flex">${outcomeTag(r)}</div><h2 id="readerTitle">${esc(r.goal)}</h2>
+    <h3>Current assessment</h3><p>${esc(reading(r))}</p>
+    ${r.kind==="Open question"?`<h3>Why this matters</h3><p>${esc(r.gap)}</p><h3>Suggested work</h3><p>${esc(r.action)}</p>`:""}
+    <h3>When to revisit</h3><p>Revisit when ${esc(r.reopen)}</p>
+    <h3>Sources behind this reading</h3>
+    ${r.refs.map(id=>{
+      const f=P.facts[id], label=f.status==="unchanged"?(r.intent===id?"Intent":"Observed"):"Recheck";
+      return rel(f.source,label,f.observed);
+    }).join("")}
+    ${r.work?.length?`<h3>Related work</h3>${r.work.map(id=>rel(task(id),status(id))).join("")}`:""}
+    <div class="footnote note">A source check compares text. An agent assesses what it means and what might be missing.</div>`;
+}
+function overview(){
+  const record=P.facts[P.record];
+  const attention=P.reviews.length>0;
+  const next=P.order.map(commitment);
+  const waiting=P.outstanding.filter(k=>items[k].wait);
+  const urgent=waiting.some(k=>items[k].brief?.kind==="now");
+  return intro(P.milestone,"Personal project · Milestone review")+`
+    <section class="panel summary"><div class="sectionhead"><h2>What changed</h2>
+    <button class="link" ${detail(record.source)}>Evidence and limits ${icon("arrow")}</button></div>
+    <p>${esc(record.status==="unchanged"?P.update:"The progress record needs review.")}</p></section>
+    <div class="grid">
+    <section class="panel"><div class="sectionhead"><h2>What we’re working toward</h2></div>
+    ${P.rows.map(r=>`<button class="row brief-link" ${detail("goal:"+r.id)}><span>${outcomeTag(r)}<b>${esc(r.goal)}</b><span class="sub">${esc(reading(r))}</span></span>${chevron}</button>`).join("")}
+    <div class="footnote note">Open a commitment for the sources and what would change the assessment.</div></section>
     <div class="stack">
-      <section class="panel next"><div class="sectionhead"><h2>Proposed next</h2>${tag("Crank "+(W.turn+1),"green")}</div>${W.proposed.length?'<p class="note">Work stays paused until you choose whether to run the proposed wave.</p>':""}${proposals}
-      <div class="footnote flex spread"><button class="link" ${detail("NEXT.md")}>See the proposal ${icon("arrow")}</button><span class="note">${W.proposed.length||W.reviews.length?"Awaiting go-ahead":"No eligible work"}</span></div></section>
-      ${attentionPanel()}
-    </div>
-  </div>
-  <section class="panel forecast"><div class="sectionhead"><h2>Continuation forecast</h2><button class="link" ${detail(D.record+"#operator-checkpoint")}>How this works ${icon("arrow")}</button></div>
-  <p class="sub">Up to ${W.width} tasks per wave if each succeeds. Assumes unchanged authority and no new evidence.${W.reviews.length?" Pending intake must be resolved first.":""}</p>
-  <div class="waves">${W.waves.map((wave,i)=>`<div class="wave"><div class="wavehead"><i class="dot"></i>Wave ${i+1}${i===0&&W.proposed.length?" · Proposed":""}</div>${wave.map(k=>`<button ${detail(task(k))}>${esc(items[k].title)}${!W.ready.includes(k)?'<span class="sub">Conditional</span>':""}</button>`).join("")}</div>`).join("")||"No further wave can start."}</div>
-  <div class="footnote"><button class="link" data-filter="Waiting">Still waiting after the forecast (${W.waiting.length}) ${icon("arrow")}</button></div></section>`;
+    <section class="panel next"><div class="sectionhead"><h2>${attention?"Check incoming evidence":"Suggested work"}</h2></div>
+    ${attention?P.reviews.map(v=>`<p>${esc(v)}</p>`).join(""):next.map(r=>`<button class="row" ${detail("goal:"+r.id)}><span><b>${esc(r.action)}</b><span class="sub">${esc(r.kind==="Open question"?r.gap:r.goal)}</span></span>${chevron}</button>`).join("")||"<p>No action from the tracked commitments.</p>"}
+    <div class="footnote flex spread"><button class="link" ${detail("NEXT.md")}>Full plan ${icon("arrow")}</button><a class="link" href="#history">History ${icon("arrow")}</a></div></section>
+    <section class="panel"><div class="sectionhead"><h2>Existing work</h2>${tag(urgent?"Decision needed":"No decision due",urgent?"amber":"gray")}</div>
+    ${P.outstanding.map(k=>`<button class="row" ${detail(task(k))}><span><b>${esc(items[k].question||items[k].title)}</b><span class="sub">${esc(items[k].wait||status(k))}</span></span>${chevron}</button>`).join("")||"<p>No outstanding tasks.</p>"}
+    </section></div></div>
+    <div class="forecast">${urgent?attentionPanel():""}</div>`;
 }
 
 const library = [
+  ...P.rows.map(r=>({id:"goal:"+r.id,title:r.goal,group:"Commitments",depth:1,
+    body:[reading(r),r.action,r.reopen].join(" "),note:reading(r)})),
   ...Object.entries(items).map(([key,t])=>({id:task(key),title:t.title,group:"Work",state:status(key),
     body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,t.source,t.evidence].join(" "),note:t.brief?attention[t.brief.kind][0]+" · "+t.brief.summary:t.wait||t.finish})),
   ...[...sources.values()].map(s=>({...s,note:s.path}))
 ];
 let category="All", query="";
 function explore(){
-  const cats=["All","Work","Intent","Design","Experiments","Feedback","Records"];
+  const cats=["All","Commitments","Work","Intent","Design","Experiments","Feedback","Records"];
   return intro("Explore","Personal instance")+`<section class="panel">
   <label class="searchbox">${icon("search",19)}<input id="find" type="search" autocomplete="off" placeholder="Find a task, decision, source or phrase" aria-label="Search this snapshot" value="${esc(query)}"></label>
   <div class="filters">${cats.map(c=>`<button data-filter="${c}">${c}</button>`).join("")}</div>
@@ -227,7 +224,7 @@ function rel(id,label,name=nameOf(id)) {
 }
 const stack=[];
 function taskView(k){
-  const t=items[k], wave=W.waves.findIndex(w=>w.includes(k)), state=status(k);
+  const t=items[k], state=status(k);
   const dependents=Object.keys(items).filter(key=>items[key].after?.includes(k));
   const origin = t.source.startsWith("https://")?"Open original post":nameOf(t.source);
   const result = t.evidence?.startsWith("https://")?"Open verification":nameOf(t.evidence);
@@ -235,7 +232,6 @@ function taskView(k){
   ${t.brief?`<h3>${esc(t.title)}</h3>`:`<h2 id="readerTitle">${esc(t.title)}</h2>`}
   ${t.wait?`<h3>What would unblock it?</h3><p>${esc(t.wait)}</p>`:""}
   <h3>Finish condition</h3><p>${esc(t.finish)}</p>
-  ${wave<0?"":`<h3>Why wave ${wave+1}?</h3><p>${W.ready.includes(k)?"Eligible now.":"A prerequisite still needs evidence."} The forecast takes up to ${W.width} eligible tasks in queue order. It assumes earlier waves succeed.</p>`}
   `;
   const links=`<h3>Follow the evidence</h3>${rel(t.source,"Source",origin)}${rel(t.evidence,"Result",result)}
   ${t.after?.length||dependents.length?`<h3>Work connections</h3>
@@ -265,6 +261,7 @@ function show(id,back=false) {
     stack.push({id,scroll:0});
   }
   if(id.startsWith("task:")&&items[id.slice(5)]) $("page").innerHTML=taskView(id.slice(5));
+  else if(id.startsWith("goal:")&&commitment(id.slice(5))) $("page").innerHTML=commitmentView(commitment(id.slice(5)));
   else if(sources.has(id)) $("page").innerHTML=docView(sources.get(id));
   else $("page").innerHTML=`<h2 id="readerTitle">Source outside this view</h2>${rel(id,"Inspect")}`;
   $("back").textContent=stack.length>1?"← Back":"← Return";
@@ -298,7 +295,9 @@ function historyView(){
   const i=Number.isInteger(selected)&&frames[selected]?selected:frames.length-1;
   const f=frames[i], prev=frames[i-1];
   let body="";
-  if(f.items){
+  if(f.project){
+    body=`<section class="panel"><h2>Milestone plan</h2><p class="note">Saved wording at this point. Links open the current sources.</p>${prose(f.text,"NEXT.md")}</section>`;
+  }else if(f.items){
     const prior=prev?.items && (f.interim ? prev.proposed : prev.waves[1]);
     const diff=[];
     if(prev?.items) {
@@ -322,8 +321,9 @@ function historyView(){
       ${diff.map(([k,text])=>compareTask(k,text,prev,f)).join("")}
       <div class="footnote note">${f.ready.length} ready · ${f.waiting.length} waiting · ${f.done.length} with evidence</div></section>`;
   }else body=`<section class="panel"><h2>Before the structured queue</h2><p class="sub">This crank preserved a written proposal. Task states and forecast counts are unavailable.</p>${prose(f.text,"NEXT.md")}</section>`;
-  return intro("History","Personal instance")+`<div class="historytabs">${frames.map((f,j)=>`<button data-frame="${j}" aria-pressed="${i===j}">${f.interim?"Latest intake":"Crank "+f.turn}</button>`).join("")}</div>
-  ${body}<div class="footnote flex spread"><button class="link" ${detail(turnID(f.turn))}>Crank ${f.turn} record ${icon("arrow")}</button>
+  const label=(f,j)=>f.project?(j===frames.length-1?"Current plan":"Plan · "+f.revision.slice(0,7)):"Crank "+f.turn;
+  return intro("History","Personal instance")+`<div class="historytabs">${frames.map((f,j)=>`<button data-frame="${j}" aria-pressed="${i===j}">${esc(label(f,j))}</button>`).join("")}</div>
+  ${body}<div class="footnote flex spread">${f.project?"":`<button class="link" ${detail(turnID(f.turn))}>Crank ${f.turn} record ${icon("arrow")}</button>`}
   ${f.revision?outside(repo+"/blob/"+f.revision+"/NEXT.md","Saved proposal · "+f.revision.slice(0,7)):"Current checkout"}</div>
   <p class="note">${D.revision?"History uses the earliest available pause for each crank on this branch. A shallow checkout may omit earlier records.":"Git history unavailable. Only the current checkout is shown."}</p>`;
 }
