@@ -2,9 +2,9 @@
 
 ## What changed
 
-[PR #12](https://github.com/lossyrob/simplex/pull/12) landed after correction and independent re-review. On the held revision, six links were wrong despite twelve correct labels. The browser check passed on the fix and on main.
+In a hypothetical split of the Windows issue, a reader asked who would fix a failing command. Once a run verified the fix, the reader could proceed without that answer.
 
-[Evidence and limits](docs/design/observability.md#checking-a-reader-change) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/33-split-work.md#which-question-changes-the-action) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare three records of a split. Can a reader tell an accepted handoff, an explicit deferral and an unconfirmed handoff apart? Check delivery separately.
-  A missing behavior alone cannot tell us who accepted the work.
+- **Resume work from the evidence** Show which links to evidence or work changed during review. Check that reordering alone raises no question about coverage.
+  A proposal can remove evidence from one goal while keeping it for another. The comparison can look just like a reordered list.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,15 +29,15 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-The project tracks the browser script as well as the generator. For a claim about the destination, check what the browser offers at the intended revision.
+The checkpoint checks that evidence is connected somewhere. A reviewer still has to find which goal lost a link and why.
 
-Revisit when a reader change could affect links, a handoff relies on unavailable evidence or a review stalls unrelated work.
+Revisit when work moves between goals, a handoff depends on unavailable evidence or a review stalls unrelated work.
 
 ### Let another workflow challenge the plan
 
-A link to replacement work can leave two questions open. Did anyone accept this requirement? Does the delivered revision meet the consumer’s need?
+A receiving ticket alone left acceptance open. One reader could use a verified result without asking someone to take on completed work.
 
-Revisit when an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update.
+Revisit when a real split changes what a consumer still needs, or a short handoff turns missing evidence into a conclusion.
 
 ## Other work
 
