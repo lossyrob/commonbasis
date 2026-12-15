@@ -348,6 +348,8 @@ def current_plan(root, items, report):
 
 def revision_reader(root, revision):
     """Read local Git objects as data. Never execute code from another revision."""
+    if not revision.strip():
+        raise ValueError("Choose a Git revision")
     env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
 
     sha = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
@@ -355,9 +357,14 @@ def revision_reader(root, revision):
 
     @lru_cache(maxsize=None)
     def read_base(name):
-        data = subprocess.run(["git", "cat-file", "blob", sha + ":" + name], cwd=root, env=env,
-                              capture_output=True)
-        return data.stdout.decode("utf-8") if not data.returncode else None
+        # A symlink is itself a blob. Never present its target path as the document.
+        entry = subprocess.check_output(["git", "--literal-pathspecs", "ls-tree", "--full-tree",
+                                         "-z", sha, "--", name], cwd=root, env=env)
+        header, _, path = entry.partition(b"\t")
+        if path != name.encode("utf-8") + b"\0" or not header.startswith((b"100644 ", b"100755 ")):
+            return None
+        oid = header.split()[2].decode("ascii")
+        return subprocess.check_output(["git", "cat-file", "blob", oid], cwd=root, env=env).decode("utf-8")
 
     prior, prior_work = read_base("project.json"), read_base("work.json")
     if prior is None or prior_work is None:
@@ -443,6 +450,9 @@ def main(observe_only=False):
                       help="compare local mentions for a supplied GitHub post across two Git revisions")
     mode.add_argument("--citations", metavar="REF", help="list direct citations in a recorded Markdown file")
     mode.add_argument("--passage", metavar="REF", help="read one exact recorded Markdown passage")
+    parser.add_argument("--at", metavar="REV", help="use one commit for --citations or --passage")
+    parser.add_argument("--with-observations", action="store_true",
+                        help="also show recorded interpretations of the requested --passage")
     mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
     mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
     mode.add_argument("--references", action="store_true", help="list only the selected source locations")
@@ -451,6 +461,10 @@ def main(observe_only=False):
                       help="only check Discussion #1 for changes via the GitHub CLI")
     args = parser.parse_args()
     reference = args.citations if args.citations is not None else args.passage
+    if args.at is not None and reference is None:
+        parser.error("--at requires --citations or --passage")
+    if args.with_observations and args.passage is None:
+        parser.error("--with-observations requires --passage")
     lookup = args.task is not None or args.source is not None or reference is not None or args.incoming
     if observe_only and (lookup or any(vars(args).values())):
         parser.error("Use observe.py without arguments to rebuild the view from a verified pause.")
@@ -462,14 +476,21 @@ def main(observe_only=False):
             result = incoming_between(ROOT, json.load(sys.stdin), *args.incoming_between)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0
-        work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
+        if args.at is not None:
+            sha, state, work, read = revision_reader(ROOT, args.at)
+        else:
+            work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
         if lookup:
             items = schedule(work)[0]
             if "project" not in work:
                 raise ValueError("This lookup needs a current project record.")
             if reference is not None:
-                result = project.citations(ROOT, project.load(ROOT), items, reference,
-                                           passage=args.passage is not None)
+                if args.at is None:
+                    state, read = project.load(ROOT), None
+                result = project.citations(ROOT, state, items, reference, passage=args.passage is not None,
+                                           read=read, with_observations=args.with_observations)
+                if args.at is not None:
+                    result["revision"] = sha
                 print(json.dumps(result, indent=2, ensure_ascii=False))
                 return 0
             if args.task is not None and args.task not in items:

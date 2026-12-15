@@ -103,7 +103,16 @@ python3 -B loop.py --passage "docs/iterations/03-local-loop.md#native-verificati
 
 Compare `file_sha256` across calls before combining results. A difference means recheck the list. A passage has its own `sha256` in the reading, using the same normalized line endings and heading boundaries as the project check. Each observation compares its saved digest separately. Task citations are unversioned even if another observation cites the same passage. The current file digest cannot establish which revision a writer read earlier.
 
-Use `--source` to find affected work and `--task` to inspect a decision. These extra citations are reading options. They omit uncited sections and cannot establish whether work should resume. See the [two comparisons](../iterations/42-citations.md).
+To reconstruct a reading, add `--at REV` to either command. Reuse the full returned `revision` for later calls in case a branch moves. This requires local Git history with compatible project and work records. The citations, passage and observation all come from that commit. Today's reader interprets the files. It does not run the code from the commit.
+
+```sh
+python3 -B loop.py --passage docs/iterations/46-successor.md --at 7ae375e
+python3 -B loop.py --passage docs/iterations/46-successor.md --at 7ae375e --with-observations
+```
+
+Try forming your own view between calls. The first result still includes citation IDs and anything the source itself says. The second adds the stored wording for each observation, even when the text it cites has changed or gone missing. Check each status before using it. Even an unchanged passage can support a [different interpretation](../iterations/50-passages.md).
+
+Use `--source` to find affected work and `--task` to inspect a decision in the current checkout. These extra citations are reading options. They omit uncited sections and cannot establish whether work should resume. See the [two comparisons](../iterations/42-citations.md).
 
 ## Reading one task
 

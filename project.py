@@ -21,12 +21,15 @@ def _section(text, anchor):
 def source_text(root, source, read=None):
     """Read one recorded text file or uniquely named Markdown section."""
     name, _, anchor = source.partition("#")
-    path = (root / name).resolve()
-    if (not name or Path(name).is_absolute() or root.resolve() not in path.parents
+    if (not name or Path(name).anchor or not Path(name).parts
             or ".." in Path(name).parts or ".git" in Path(name).parts
             or name in ("NEXT.md", "simplex.html", "project.json", "work.json")):
         raise ValueError(f"Invalid project source {source}")
     if read is None:
+        # A Git reader must be independent of the working tree, including local links.
+        path = (root / name).resolve()
+        if root.resolve() not in path.parents:
+            raise ValueError(f"Invalid project source {source}")
         if not path.is_file():
             return None
         text = path.read_text(encoding="utf-8")
@@ -198,7 +201,7 @@ def _affected(children, readers):
     return affected
 
 
-def citations(root, state, items, source, *, passage=False):
+def citations(root, state, items, source, *, passage=False, read=None, with_observations=False):
     """Direct local citations only. Never widen the work or dependency graph."""
     name = source.partition("#")[0]
     if (not name.endswith(".md") or "://" in name or Path(name).is_absolute()
@@ -210,7 +213,11 @@ def citations(root, state, items, source, *, passage=False):
         if ref.partition("#")[0] == name and (not passage or ref == source):
             groups.setdefault(ref, []).append(entry)
 
+    if not isinstance(state["facts"], dict):
+        raise ValueError("Expected project observations")
     for key, fact in state["facts"].items():
+        if not isinstance(fact["source"], str):
+            raise ValueError("Expected a source for " + key)
         add(fact["source"], dict(role="observation", id=key, reviewed=fact["sha256"]))
     for key, item in items.items():
         for role in ("source", "evidence"):
@@ -219,9 +226,9 @@ def citations(root, state, items, source, *, passage=False):
 
     if not groups:
         raise ValueError("No recorded citation for this " + ("exact passage" if passage else "file"))
-    if any((root / part).is_symlink() for part in [Path(name), *Path(name).parents] if part.parts):
+    if read is None and any((root / part).is_symlink() for part in [Path(name), *Path(name).parents] if part.parts):
         raise ValueError("Use a recorded local file without symbolic links")
-    body = source_text(root, name)
+    body = source_text(root, name, read)
     digest = sha256(body.encode()).hexdigest() if body is not None else None
     rows = []
     for ref, links in groups.items():
@@ -229,8 +236,15 @@ def citations(root, state, items, source, *, passage=False):
         actual = sha256(text.encode()).hexdigest() if text is not None else None
         for link in links:
             prior = link.pop("reviewed", None)
-            if passage and prior is not None:
-                link["reviewed"] = prior
+            if link["role"] == "observation":
+                if not isinstance(prior, str) or not re.fullmatch("[0-9a-f]{64}", prior):
+                    raise ValueError("Invalid reviewed digest for " + link["id"])
+                if passage:
+                    link["reviewed"] = prior
+                if with_observations:
+                    fact = state["facts"][link["id"]]
+                    require(fact, "observed")
+                    link["observed"] = fact["observed"]
             if actual is None:
                 link["status"] = "missing or ambiguous"
             elif prior is None:
@@ -241,9 +255,10 @@ def citations(root, state, items, source, *, passage=False):
         if passage:
             row.update(text=text, sha256=actual)
         rows.append(row)
+    scope = ("Current local Markdown. " if read is None else "Markdown at the specified commit. ")
     return dict(file=name, file_sha256=digest, passages=rows,
-                scope="Current local Markdown. Direct citations only. A shared file does not "
-                      "establish a dependency or authorize work. Check --source for affected work.")
+                scope=scope + "Direct citations only. A match cannot establish what a worker saw, "
+                              "whether an interpretation holds or whether work is authorized.")
 
 
 def url_mentions(root, plan, items, *, read=None):

@@ -158,13 +158,19 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(output.splitlines(), ["intent.md", "service.md#limits", "service.md#other"])
 
+    def git(self, *args):
+        return subprocess.check_output(["git", "-c", "user.name=Example", "-c", "user.email=a@example.org",
+                                        "-c", "commit.gpgsign=false", "-c", "core.hooksPath=disabled",
+                                        *args], cwd=self.root, stderr=subprocess.PIPE).decode().strip()
+
+    def commit(self, label):
+        self.git("add", ".")
+        self.git("commit", "-m", label)
+        return self.git("rev-parse", "HEAD")
+
     @unittest.skipUnless(shutil.which("git"), "requires Git")
     def test_against_keeps_old_dependencies_visible_after_local_review(self):
-        def git(*args):
-            return subprocess.check_output(["git", "-c", "user.name=Example", "-c", "user.email=a@example.org",
-                                            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=disabled",
-                                            *args], cwd=self.root, stderr=subprocess.PIPE).decode().strip()
-
+        git = self.git
         git("init")
         git("add", ".")
         git("commit", "-m", "Initial review")
@@ -560,15 +566,7 @@ class ProjectTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "requires Git")
     def test_incoming_between_reads_each_commit_without_using_the_checkout(self):
-        def git(*args):
-            return subprocess.check_output(["git", "-c", "user.name=Example", "-c", "user.email=a@example.org",
-                                            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=disabled", *args],
-                                           cwd=self.root, stderr=subprocess.PIPE).decode().strip()
-
-        def commit(label):
-            git("add", ".")
-            git("commit", "-m", label)
-            return git("rev-parse", "HEAD")
+        git, commit = self.git, self.commit
 
         repo = "https://github.com/lossyrob/simplex/"
         issue, parent, post = repo + "issues/2", repo + "discussions/6#discussioncomment-8", repo + "pull/9"
@@ -647,6 +645,90 @@ class ProjectTests(unittest.TestCase):
         items = loop.schedule(self.work)[0]
         lines = project.compare(self.root, self.state, revised, items, items)
         self.assertIn('- Observation limits observed — "Account of limits" → "Request pending"', lines)
+
+    def read_passage(self, at, ref="service.md#limits", *options):
+        with patch("loop.capture", side_effect=AssertionError("unexpected replay")):
+            status, out, err = self.run_cli("--at", at, "--passage", ref, *options)
+        self.assertEqual(status, 0, err)
+        return json.loads(out)
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_reading_precedes_interpretation_at_the_same_commit(self):
+        self.git("init")
+        old = self.commit("Old reading")
+        self.state["facts"]["limits"]["observed"] = "Corrected meaning"
+        self.save()
+        fixed = self.commit("Interpretation only")
+        self.file.write_text("## Limits\nTen slots\n")
+        changed = self.commit("Source only")
+        self.file.write_text("## Limits\nLocal draft")
+        for name in ("work.json", "project.json"):
+            (self.root / name).write_text("unfinished")
+        before = self.git("diff")
+        ref = "service.md#limits"
+        for rev, expected in [(old, "Account of limits"), (fixed, "Corrected meaning"), (changed, "Corrected meaning")]:
+            direct = self.read_passage(rev)
+            listing = json.loads(self.run_cli("--citations", ref, "--at", rev)[1])
+            full = self.read_passage(rev, ref, "--with-observations")
+            for result in (direct, listing, full):
+                self.assertEqual(result["revision"], rev)
+                self.assertEqual(result["file_sha256"], direct["file_sha256"])
+                self.assertNotIn("Local draft", str(result))
+            self.assertNotIn("observed", str(direct))
+            self.assertNotIn("observed", str(listing))
+            fact, = full["passages"][0]["citations"]
+            self.assertEqual(fact.pop("observed"), expected)
+            self.assertEqual(direct, full)
+            self.assertEqual(fact["status"], "changed" if rev == changed else "unchanged")
+        self.assertEqual(self.git("diff"), before)
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_use_the_earlier_citation_set_even_when_sources_are_missing(self):
+        self.git("init")
+        original = self.commit("Original")
+        self.file.write_text("## Limits\nOne\n## Limits\nTwo")
+        duplicate = self.commit("Ambiguous")
+        self.file.unlink()
+        missing = self.commit("Gone")
+        self.file.write_text("## Limits\nRestored")
+        self.work["items"][0]["source"] = "service.md"
+        self.save()
+        for rev in [duplicate, missing]:
+            row, = self.read_passage(rev)["passages"]
+            self.assertIsNone(row["text"])
+            self.assertEqual(row["citations"][0]["status"], "missing or ambiguous")
+        self.assertEqual(self.run_cli("--at", original, "--passage", "service.md")[:2], (1, ""))
+        self.assertEqual(self.run_cli("--at", "", "--passage", "service.md#limits")[:2], (1, ""))
+        self.assertEqual(self.run_cli("--passage", "service.md")[0], 0)
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_git_link_is_not_a_passage_and_local_link_cannot_replace_history(self):
+        self.git("init")
+        old = self.commit("Original")
+        self.file.unlink()
+        try:
+            self.file.symlink_to("intent.md")
+        except OSError as exc:
+            self.skipTest(str(exc))
+        linked = self.commit("Link")
+        if not self.git("ls-tree", linked, "--", "service.md").startswith("120000"):
+            self.skipTest("Git did not record a symbolic link")
+        self.assertIn("Six slots", self.read_passage(old)["passages"][0]["text"])
+        result = self.read_passage(linked)
+        self.assertIsNone(result["passages"][0]["text"])
+        self.assertIsNone(result["file_sha256"])
+        self.assertEqual(self.run_cli("--passage", "service.md#limits")[:2], (1, ""))
+
+    def test_choice_to_reveal_requires_a_specific_passage(self):
+        with self.assertRaises(SystemExit):
+            self.run_cli("--citations", "service.md", "--with-observations")
+        with self.assertRaises(SystemExit):
+            self.run_cli("--refresh", "--at", "HEAD")
+        self.state["facts"]["limits"]["observed"] = None
+        self.save()
+        args = ("--passage", "service.md#limits")
+        self.assertEqual(self.run_cli(*args)[0], 0)
+        self.assertEqual(self.run_cli(*args, "--with-observations")[:2], (1, ""))
 
     def test_choose_a_passage_without_widening_affected_work(self):
         self.work["items"].append(dict(id="memo", title="Past check", source="service.md#other",
