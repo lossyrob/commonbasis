@@ -2,9 +2,9 @@
 
 ## What changed
 
-Workers can choose another cited passage without expanding the task review. On a repeated question both readers understood which version was verified. Only one would check for newer evidence before arranging another test.
+A new PR changed what a worker should do even though the issue text stayed fixed. All three returning readers caught it. Sending changes saved text, while fresh workers still reopened the original request.
 
-[Evidence and limits](docs/iterations/42-citations.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/43-arrivals.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Replay the arrival of a PR while the issue text stays fixed. Compare reopening the thread and pending work with keeping the question and its scope explicit. Include an unrelated reply and check for premature closure.
-  An old assessment can still match all its sources after a new reply has answered its question. Checking the cited text alone would miss the reply.
+- **Let another workflow challenge the plan** Remove a stored interpretation and then its source separately. Check whether a reader can still support the decision, recover the original reason and choose the next action.
+  A correction can remove a recorded reason while another passage still supports the same action. Reporting only what disappeared could restart settled work.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Readers distinguished historical from current coverage. On a repeat they chose different first actions after reading the same evidence. Neither lookup demonstrated a general advantage.
+On a familiar handoff, sending only changes cut text for continuing workers. Repeating the question did not change their main decisions. Later instructions were visible.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

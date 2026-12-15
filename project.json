@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "citations",
-  "update": "Workers can choose another cited passage without expanding the task review. On a repeated question both readers understood which version was verified. Only one would check for newer evidence before arranging another test.",
+  "record": "arrivals",
+  "update": "A new PR changed what a worker should do even though the issue text stayed fixed. All three returning readers caught it. Sending changes saved text, while fresh workers still reopened the original request.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -257,6 +257,11 @@
       "observed": "The paired readings agreed on the revision limits. First actions differed on a repeat. A new reply can change an open question without changing its prior evidence.",
       "source": "docs/iterations/42-citations.md",
       "sha256": "fb8a9d55d47d0adf97523d3e3b6fa0c85dc32dc772c453a216632943152dcfa9"
+    },
+    "arrivals": {
+      "observed": "Three continuing readers responded to new proposals without closing work early. Dated changes saved text. Four fresh readers given changes reopened the full view.",
+      "source": "docs/iterations/43-arrivals.md",
+      "sha256": "1eff9a23359d1a941a652c3832c79eabea57fb9b2256e82ef00b4251e2b49b5c"
     }
   },
   "commitments": {
@@ -338,16 +343,17 @@
         "budget",
         "annotations",
         "passageLookup",
-        "citations"
+        "citations",
+        "arrivals"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Readers distinguished historical from current coverage. On a repeat they chose different first actions after reading the same evidence. Neither lookup demonstrated a general advantage.",
+      "assessment": "On a familiar handoff, sending only changes cut text for continuing workers. Repeating the question did not change their main decisions. Later instructions were visible.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "An old assessment can still match all its sources after a new reply has answered its question. Checking the cited text alone would miss the reply.",
-      "step": "Replay the arrival of a PR while the issue text stays fixed. Compare reopening the thread and pending work with keeping the question and its scope explicit. Include an unrelated reply and check for premature closure."
+      "gap": "A correction can remove a recorded reason while another passage still supports the same action. Reporting only what disappeared could restart settled work.",
+      "step": "Remove a stored interpretation and then its source separately. Check whether a reader can still support the decision, recover the original reason and choose the next action."
     }
   }
 }
