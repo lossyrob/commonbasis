@@ -485,6 +485,19 @@ class ProjectTests(unittest.TestCase):
         path.write_text("## Check\n## Check\n", encoding="utf8")
         self.assertEqual(self.by_source(link)["unread_passages"], ["receipt.md#check"])
 
+    def test_a_second_observation_cannot_clear_an_older_reading_of_a_mention(self):
+        url = "https://example.org/issues/6"
+        self.file.write_text(f"## Limits\n[issue]({url})\n## Other\nX\n", encoding="utf8")
+        facts = self.state["facts"]
+        facts["fresh"] = dict(facts["limits"], sha256=project.fingerprint(self.root, "service.md#limits"))
+        self.rows["rollback"]["basis"] = ["fresh"]
+        for order in (facts, dict(reversed(facts.items()))):
+            self.state["facts"] = order
+            self.save()
+            mention, = self.by_source(url)["mentions"]
+            self.assertEqual(mention["status"], "changed")
+            self.assertEqual(self.plan()["facts"]["fresh"]["status"], "unchanged")
+
     def test_whole_thread_mention_does_not_expand_direct_matches(self):
         issue = "https://example.org/issues/6"
         self.file.write_text(f"## Limits\n[issue]({issue})\n## Other\nX\n", encoding="utf8")

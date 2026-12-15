@@ -76,7 +76,7 @@
     "method": {
       "observed": "The planner traces recorded sources and tasks. HTTPS lookups also show mentions in selected local passages, outside the dependency traversal.",
       "source": "project.py",
-      "sha256": "ec610937135c38af84f4437f2d16a90327d423f9a332f8bf0318386a6f5f5ac0"
+      "sha256": "d31bd6edf8ce25dce22d24a01f021368020f841ba75224a0433640477fe166a2"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",

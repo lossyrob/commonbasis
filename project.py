@@ -268,7 +268,13 @@ def source_work(root, plan, items, source):
     # Prose can suggest where to read. Keep it out of the dependency traversal above.
     mentions, unread = {}, []
     if name.startswith("https://"):
-        passages = {f["source"]: f["status"] for f in plan["facts"].values()}
+        passages = {}
+        for fact in plan["facts"].values():
+            # A second, more recent reading of the same passage cannot
+            # settle a separate conclusion based on an older version.
+            ref = fact["source"]
+            if ref not in passages or fact["status"] == "changed":
+                passages[ref] = fact["status"]
         for task in items.values():
             for role in ("source", "evidence"):
                 if role in task:

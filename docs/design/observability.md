@@ -46,7 +46,7 @@ python3 -B loop.py --source https://example.org/unrelated
 
 The Windows thread finds the archive repair by its comment link. The native verification and cadence investigation follow the repair through `after`. All three have recorded results. The study passage leads to the open `pilot` decision and its wait, even though the task starts at the cost estimate. The unrelated URL should return no matches. A successful lookup exits zero even with no matches.
 
-Both the handoff issue and its comment lead to the [earlier handoff](../iterations/32-issue-handoff.md#what-reached-the-next-reader) under `mentions`. Read the local `passage` and look for the link labelled “handoff result”. The `status` compares the local text with its reviewed version. It says nothing about the current state of GitHub. A mention alone adds no goals, tasks or requests for a decision.
+Both the handoff issue and its comment lead to the [earlier handoff](../iterations/32-issue-handoff.md#what-reached-the-next-reader) under `mentions`. Read the local `passage` and look for the link labelled “handoff result”. A `status` of `changed` means at least one reviewed observation for that passage used different text. Use `--facts` to check which observations differ. It says nothing about the current state of GitHub. A mention alone adds no goals, tasks or requests for a decision.
 
 Read `outstanding` first. Check any `recheck` reasons, questions and waits. In `recorded`, follow the evidence link to see what was actually checked. Each task appears once. Its `via` entries explain how to trace it back.
 
