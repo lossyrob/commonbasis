@@ -22,7 +22,8 @@ The [milestone](docs/intent/design-review.md#directing-development) supersedes t
 2. Read [NEXT.md](NEXT.md), the [project record](project.json) and relevant [work](work.json). Run the checkpoint. Use `python3 -B loop.py --plan` to inspect drift before refreshing. Check consequences outside the known links. State the objective, scope, stopping condition and what evidence would change the plan.
 3. Work within the delegation. Follow evidence through design, implementation and verification where useful. Reconcile the [affected commitments](docs/design/project.md) as results arrive. Keep pending changes separate from merged ones. Preserve waits, unresolved evidence and open alternatives. A contributor can leave a sentence and source.
    Group changes by outcome. While a PR is open, [check what actually depends on it](docs/design/project.md#working-during-review). Continue useful independent work. Test dependent ideas provisionally and recheck them if the proposal changes. Opening or merging a PR alone is no reason to pause or ask for another go-ahead.
-4. Pause for meaningful review, consequential judgment, a boundary or lack of useful work. Recheck Discussion #1. Compare what happened with what was expected, record remaining uncertainty, and inspect the proposal after `python3 -B loop.py --refresh`. Verify with the read-only checkpoint. Commit progress. Target `main` with a non-draft PR when ready for Rob to merge. Rob owns approval and merge. Report what changed, why, what still holds and what would follow.
+4. Commit progress and target `main` with a non-draft PR when ready. Rob owns approval and merge by default. For an explicitly delegated milestone, follow the [review procedure](docs/design/project.md#delegated-review) within its stated limits. A reviewer can request a repair and recheck the revised proposal without an operator interruption.
+5. Pause at the agreed outcome or budget, for consequential judgment, at a boundary or when useful work runs out. Recheck Discussion #1. Compare what happened with what was expected, record remaining uncertainty, and inspect the proposal after `python3 -B loop.py --refresh`. Verify with the read-only checkpoint. Report what changed, why, what still holds and what would follow.
 
 ## Discussion at intake and at the pause
 
@@ -43,6 +44,8 @@ Read each changed post in context. Follow the [feedback handoff](feedback/README
 ## Check the work
 
 Run `python3 -B loop.py` from the repository root with Python 3.9 or later. On Windows use `python -B loop.py` or `py -3 -B loop.py` with a working Python installation. The checkpoint runs the suites, compares both saved outputs and checks that NEXT.md matches the queue and replay. It uses the standard library and leaves the checkout unchanged. A failing check or unaccounted task stops the proposal. Inspect the failure before refreshing. Use `--notes` for a read-only intake rehearsal.
+
+For a decision about the private reader’s revision links, [check the rendered destinations](docs/design/observability.md#checking-a-reader-change). The ordinary checkpoint exercises the comparison logic without launching a browser.
 
 For a focused check, the individual commands below use POSIX spelling. Substitute your Python launcher as needed.
 

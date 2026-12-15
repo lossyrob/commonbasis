@@ -1,12 +1,12 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "locations",
-  "update": "The private reader showed seven local copies alongside the saved documents. Explore now labels local files and offers a base link only where the indexed path exists at the recorded revision.",
+  "record": "joined",
+  "update": "[PR #12](https://github.com/lossyrob/simplex/pull/12) landed after correction and independent re-review. On the held revision, six links were wrong despite twelve correct labels. The browser check passed on the fix and on main.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
-      "observed": "Rob authorized milestone work and useful Discussion #1 updates. Ready PRs target main. Rob approves and merges.",
-      "sha256": "d28cb4dc064533fcbd27392b3e59443722f5829e7c098eb0f49e99e4d7224136"
+      "observed": "Rob retains direction and risk decisions. He endorsed bounded milestone delegation with independent review, correction, re-review and merge. A current delegation is required.",
+      "sha256": "1802b481f2b43694cb2e1f854ac69681c95e8bea2b8dd6482a7ed5f5cba140d3"
     },
     "start": {
       "source": "docs/iterations/31-project.md#starting-point",
@@ -25,8 +25,8 @@
     },
     "overview": {
       "source": "docs/design/overview.md#what-exists",
-      "observed": "The overview distinguishes the current opening from the historical input and describes milestone planning.",
-      "sha256": "9aa210bb4bfe595acf31d2a24b4eed43be2f9339f0a765d6ef51d5749911010f"
+      "observed": "The overview distinguishes current behavior from the historical input and describes milestone planning and bounded delegation.",
+      "sha256": "b5c61c30bf39fb90c97245aca799fbff841396353aaf7135f33c350ec8d1c9dc"
     },
     "guide": {
       "source": "REVIEW.md",
@@ -54,9 +54,9 @@
       "sha256": "160483f77d52e7f1b9567f0ff2d14b911bc49e76e6b54dfd43bf667a9f5eae20"
     },
     "process": {
-      "observed": "The coordinator should keep independent work moving through PR review and retain the checks on pending changes and authority.",
+      "observed": "The coordinator keeps independent work moving and stops at the outcome, budget, consequential choice or boundary. Merge is reserved to Rob by default.",
       "source": "AGENTS.md#one-local-turn",
-      "sha256": "bbc5c3f6dffbf0df0b84fda78466fefcd657bdf10fd93dcd5fbc1bc1d079b5b2"
+      "sha256": "971f26cedec71867af373eb25226b52676c96437578285b3baaca8630ffde1ec"
     },
     "history": {
       "observed": "The private reader compares indexed paths with the recorded Git tree. It keeps local notes accessible without linking them to missing files.",
@@ -127,6 +127,26 @@
       "observed": "Seven duplicate paths and a filename containing a hash exposed two ways a local document could get a false GitHub link.",
       "source": "docs/design/observability.md#which-sources-can-another-reader-open",
       "sha256": "dea8e87072d3f5dd7ed137a6a9c8818c3c3dc27b235887423f08c713cfaa3606"
+    },
+    "review": {
+      "observed": "Review applies to the exact head and base. A fix needs another review. Confirm the outcome on main separately.",
+      "source": "docs/design/project.md#delegated-review",
+      "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
+    },
+    "destination": {
+      "observed": "The reader builds revision links using the indexed path and its Git state. A change to link handling warrants a browser check.",
+      "source": "observer/app.js",
+      "sha256": "169c2f8aa26836f66a34e24fa3a1a91849a54458b4a29f7248405b292e580f36"
+    },
+    "joined": {
+      "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
+      "source": "docs/design/observability.md#checking-a-reader-change",
+      "sha256": "c5c3a76536cd0a811039f6be254e8434365c021d716fa853813a24bf55a631f3"
+    },
+    "split": {
+      "observed": "A consumer found a required behavior missing. The records left ownership open. Another behavior had an explicit deferral.",
+      "source": "docs/design/project.md#when-work-splits",
+      "sha256": "4af7161ad7c41cf51ec289c535bef03785e82954ee109852edcdbc5e4919e844"
     }
   },
   "commitments": {
@@ -163,13 +183,16 @@
         "upkeep",
         "flow",
         "attention",
-        "locations"
+        "locations",
+        "review",
+        "destination",
+        "joined"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Agents continued investigating while review was open. The handoff separates decisions from waits. A source visible locally can still be missing for the next reader.",
-      "reopen": "a handoff depends on an unpublished source, a review stalls unrelated work or an earlier decision reappears as pending."
+      "assessment": "The project tracks the browser script as well as the generator. For a claim about the destination, check what the browser offers at the intended revision.",
+      "reopen": "a reader change could affect links, a handoff relies on unavailable evidence or a review stalls unrelated work."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -183,14 +206,17 @@
         "statusScope",
         "issueRead",
         "outputs",
-        "flow"
+        "flow",
+        "split"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "In one comparison, readers given different starting information chose equally sound actions. We still need an ordinary implementation where a prerequisite changes.",
-      "reopen": "an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update."
+      "assessment": "A link to replacement work can leave two questions open. Did anyone accept this requirement? Does the delivered revision meet the consumer’s need?",
+      "reopen": "an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update.",
+      "gap": "A missing behavior alone cannot tell us who accepted the work.",
+      "step": "Compare three records of a split. Can a reader tell an accepted handoff, an explicit deferral and an unconfirmed handoff apart? Check delivery separately."
     }
   }
 }

@@ -28,6 +28,14 @@ The issue carries the actionable work. The plan explains how it relates to other
 
 **After the merge.** A [reader on Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410975) found that the timeline showed [#8 merged](https://github.com/lossyrob/simplex/pull/8) while the comments still requested review. The coordinator corrected the [existing comment](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756). Rechecking both views showed the merge, still five comments and no new native Windows result. When a pending change affects the next action, link the PR as soon as it exists. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411099) asks whether the link reaches a working reader. A clipped comment may still mislead.
 
+## When work splits
+
+The [first question](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412658) assumed a missing behavior had lost its owner. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412788) established a gap for a consumer. It left ownership unknown. A different behavior had been explicitly deferred. Links to replacement work alone could not settle either question.
+
+**Proposed comparison for [#6](https://github.com/lossyrob/simplex/issues/6).** Start with ordinary issue history. Compare an accepted handoff of a required behavior, a dated decision deferring it within a stated scope and a link to replacement work with no evidence of acceptance. In the third case ask who accepted it if the answer matters. Leave ownership open and let independent work continue.
+
+As a control, keep the accepted handoff fixed and change only what the consumer could do at the delivered revision. A reader should be able to change the delivery judgment without changing who accepted the work. The [correction on #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412808) keeps a checklist optional. Test its upkeep and value if ordinary records prove insufficient. No new reporting duty or automatic hold follows from this proposal.
+
 ## What changes a recommendation
 
 Each commitment has a goal, an intent reference, supporting observations, the current assessment and reasons to reconsider. A gap and a suggested step travel together. A maintainer supplies that reasoning. The [projection](../../project.py) applies the following rules.
@@ -50,6 +58,17 @@ Rob pointed out that the coordinator kept stopping at each PR. The [short handof
 **Replay.** For merges `eed2ec5`, `08d7313` and `2373a6b`, compare the first parent's records with the second parent's checkout. Each proposal had current fingerprints of its own. Each comparison found direct changes affecting two of three earlier commitments. In #7 the handoff recommendation changed while its previously cited sections stayed unchanged. In #9 a change to project.py reached two commitments. A lack of direct changes cannot establish independence.
 
 **Discussion.** All three readers scored 6/6 on action in the [single comparison](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411226). Coverage of listed locations differed, and all three hit the lookup limit. Keep source locations and prior observations separately available. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411904) asks whether a missed comparison mattered to the downstream decision. There is no basis here for ranking the strategies.
+
+## Delegated review
+
+Start from [Rob’s current delegation](../intent/design-review.md#directing-development). Name the outcome, time or resource budget, other limits and stopping condition before working. The coordinator can keep independent work moving while the reviewer checks a fixed proposal. State what the next action consumes. A gate can be necessary to merge a specific revision while unrelated investigation can proceed immediately.
+
+1. Keep a coherent outcome in one PR where practical. An independent reviewer checks the complete change against the current base, including a consequence outside the tracked links. Identify both commits and which checks actually ran.
+2. A hold blocks integration. Resolve ordinary findings, push the correction and obtain independent clearance on the revised change. A changed base also needs a fresh review. Escalate unresolved disagreement, changes to intent, authority or accepted risk. Keep release behavior and external access within their existing limits.
+3. Before merging, confirm the delegation still covers this change, both revisions still match, the checkpoint passes, relevant behavior has evidence, and no check or review is outstanding. Merge the reviewed head only. Verify the result on main, including its contents. If the outcome is unknown, read the remote state before retrying. Use the PR and merge record for this evidence.
+4. End the delegation at the milestone outcome, the budget, a boundary or lack of useful work. An ordinary correction does not spend a separate approval. A completed milestone cannot authorize another one.
+
+The first use under this arrangement covered the [corrected reader](https://github.com/lossyrob/simplex/commit/6f76f7bd6019f97d9d3808d3b05db5cf9773473c) and the [check of its evidence](observability.md#checking-a-reader-change). The earlier reviewer had cleared the corrected head against the same base. Only the authorization to merge was still missing. That distinction let the coordinator recheck the inputs and complete the merge when Rob changed the delegation.
 
 ## Repository upkeep
 

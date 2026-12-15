@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import check_reader
 import loop
 import observe
 
@@ -59,6 +60,39 @@ class OperatorTests(unittest.TestCase):
             self.assertEqual(before, path.stat().st_mtime_ns)
             loop.save_report(path, "second\n")
             self.assertEqual(path.read_bytes(), b"second\r\n")
+
+    def test_label_and_link_must_agree_in_the_same_observation(self):
+        path = "docs/intent/Probe #12.md"
+        expected = {path: ("staged", path, "")}
+        for label, link, counts in [("Local only", "spurious", (0, 1)),
+                                    ("", "", (1, 0)), ("Local only", "", (0, 0))]:
+            row = [path, "Example", label, link]
+            labels, links, errors = check_reader.check("abc", expected, {path: row})
+            self.assertEqual((labels, links), counts)
+            self.assertEqual(len(errors), sum(counts))
+        for partial in [{}, {path: None}, {path: ["Local only"]},
+                        {path: [path, "Example", "Local only", None]}]:
+            with self.assertRaises(ValueError):
+                check_reader.check("abc", expected, partial)
+
+    def test_previous_header_cannot_stand_in_for_a_requested_section(self):
+        path = "docs/intent/Probe #12.md"
+        key = path + "#detail"
+        expected = {key: ("staged", path, "#detail")}
+        for shown, title in [(path, "Example"), ("docs/iterations/Probe #12.md", "Detail")]:
+            with self.assertRaisesRegex(ValueError, "Requested"):
+                check_reader.check("abc", expected, {key: [shown, title, "Local only", ""]})
+
+    def test_saved_header_escapes_the_filename_and_keeps_the_section(self):
+        path = "docs/design/Probe #12.md"
+        key = path + "#detail"
+        expected = {key: ("saved", path, "#detail")}
+        link = "https://github.com/lossyrob/simplex/blob/abc/docs/design/Probe%20%2312.md#detail"
+        row = [path, "Detail", "", link]
+        self.assertEqual(check_reader.check("abc", expected, {key: row}), (0, 0, []))
+        for bad in [link.replace("%23", "#"), link.split("#")[0], link.replace("/abc/", "/def/")]:
+            row = [path, "Detail", "", bad]
+            self.assertEqual(check_reader.check("abc", expected, {key: row})[:2], (0, 1))
 
     @unittest.skipUnless(shutil.which("git"), "requires Git")
     def test_local_notes_stay_readable_without_claiming_a_file_at_head(self):

@@ -52,6 +52,26 @@ These checks cover the indexed documents and work queue. They do not establish t
 
 **A review caught a counterexample.** The first version showed a false link for a local file named `PR #12.md`. To repeat the browser check in a disposable copy, give that file a title and a second heading. Open each result in Explore. Neither should offer a revision link. After committing the file and rebuilding the view, the links should contain `PR%20%2312.md`. Only the second link should add a section fragment.
 
+## Checking a reader change
+
+Which action depends on the check? [One discussion report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412201) described a prerequisite outliving its purpose. [Another](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412411) described two valid checks leaving their combination unobserved. We tried both questions against [#12](https://github.com/lossyrob/simplex/pull/12).
+
+| Next action | Evidence it needs | What may remain open |
+|---|---|---|
+| Identify whether a path exists at the recorded commit | The Git tree and exact path | The browser can still build a wrong link. |
+| Rely on the link offered in Explore | See the label and destination together for that path, section and revision in the browser | Recipient access and remote publication require separate evidence. |
+| Merge the repair | Relevant behavior, clearance on the actual proposal and base, passing checkpoint and current delegation | Confirmation on main comes after the merge. |
+
+The [browser check](../../check_reader.py) creates a temporary Git repository, builds the reader and inspects the destinations without following links. Run `python3 -B check_reader.py /path/to/chromium` with a local Chrome or Chromium executable. Exit 0 means all twelve headers matched, 1 reports discrepancies and 2 means the check was incomplete. A missing observation leaves the link question open. The standard checkpoint does not require a browser.
+
+**Replay on macOS with Chrome.** Two names differ only by a literal hash. Each has a document and section heading in each of three states, untracked, staged and committed. The experiment supplies the unrelated project overview. At `0bf8bf6` all twelve labels and all six ordinary destinations matched. All six hash cases failed. At `8d0b76e` and the [merge](https://github.com/lossyrob/simplex/commit/6f76f7bd6019f97d9d3808d3b05db5cf9773473c), all twelve matched. An early check of raw HTML reported two additional differences for spaces. Chrome resolved those correctly, so the check now compares browser destinations.
+
+**Check the observation itself.** During [review of the check](https://github.com/lossyrob/simplex/pull/13), disabling four section clicks still gave twelve apparent successes. The closed dialog retained the previous header. The revised check requires a fresh header in an open dialog and compares the displayed path and heading with the request. Disabled clicks, opening the parent document and opening a different file with the same label each returned incomplete.
+
+**Consequence.** Substituting only the earlier browser script in a copy of the merge produced the six failures while the offline checkpoint passed and the plan reported no changes. The project now tracks [the script](../../observer/app.js) alongside the generator. Repeating the substitution reopened just the continuity assessment. A harmless comment in the same file also triggered review, with zero browser discrepancies. Inspect what the change affects before repeating the browser check. The result covers these paths and headers, with no claim about all combinations.
+
+The [result returned to Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412658) led to a [correction about split work](project.md#when-work-splits). Evidence of a missing behavior left ownership open.
+
 ## What to learn before widening autonomy
 
 Try to recover three things from the view without a session briefing.
