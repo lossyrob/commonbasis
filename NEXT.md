@@ -2,9 +2,9 @@
 
 ## What changed
 
-The plan comparison now shows changes to evidence links, prerequisites and recommendation wording. Reordering the same links stays quiet.
+All seven workers handled a small handover correctly. Simplex itself missed a changed study budget when the link stayed the same.
 
-[Evidence and limits](docs/design/project.md#reviewing-a-changed-plan) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/34-before-action.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Give a working agent the same instruction in four disposable cases. Vary whether the prerequisites are met and whether it has permission. Check that unrelated work continues.
-  A correct recommendation can still be followed too early. Comparing unchanged records cannot catch that.
+- **Resume work from the evidence** Compare the contents of existing task references with the review base and follow relevant changes through prerequisites.
+  An unchanged link can hide a changed condition or a missing heading.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-A reader could distinguish acceptance from delivery in one example. Whether a working agent checks permission and timing before acting remains open.
+Ordinary records were enough in seven small cases. Whether an aid helps on dispersed or changing sources remains open.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
