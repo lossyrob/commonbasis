@@ -10,6 +10,8 @@ Simplex is using its own README as the first test of how people and agents keep 
 
 The overview follows [project commitments](project.json). The [current plan](NEXT.md) is generated. The [historical record](docs/iterations/03-local-loop.md) preserves the earlier checkpoints. Keep the latest change, affected assessment and evidence in the project record. Put new interpretation in a linked note when the source needs explanation.
 
+Watch [repository upkeep](docs/design/project.md#repository-upkeep) in History. Use `--plan` for intermediate checks. Bundle reviewed state with the change it explains, and share a changed prerequisite promptly if another worker depends on it.
+
 Assume Rob is returning without context. [Protect operator attention](docs/design/observability.md#returning-after-time-away). At intake the coordinating agent can add a `brief` to selected tasks. Use `kind` of `now`, `later` or `info`, a plain `summary`, `context`, optional `example` and `judgment` explaining where Rob's experience matters. For a decision, give the task a `question` and `wait` describing what happens without an answer. Include a `recommendation` and `alternative` in the brief. For information, say when to `revisit` instead. Keep routine checks with agents. Preserve provisional findings and any actual authorization boundary.
 
 ## One local turn

@@ -90,6 +90,33 @@ class ProjectTests(unittest.TestCase):
         self.assertNotIn("Previous conclusion", output)
         self.assertNotIn("Try a rollback", output)
 
+    def test_handoff_omits_repeated_evidence_but_keeps_decisions_and_warnings(self):
+        saved = self.root / "NEXT.md"
+        status, full, _ = self.run_cli("--refresh")
+        self.assertEqual(status, 0)
+        initial = saved.read_text(encoding="utf8")
+        for text in ("Try a rollback", "Unknown overlap", "Ask owner", "Revisit when capacity changes."):
+            self.assertIn(text, initial)
+        self.assertIn("Account of limits", full)
+        self.assertNotIn("Account of limits", initial)
+        self.state["facts"]["limits"]["observed"] = "Same capacity, clarified scope"
+        self.save()
+        self.assertEqual(self.run_cli()[0], 0)
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        self.assertEqual(saved.read_text(encoding="utf8"), initial)
+        page = (self.root / "simplex.html").read_text(encoding="utf8")
+        data = json.loads(page.split('id="data">')[1].split("</script>")[0])
+        self.assertIn("clarified scope", data["docs"]["NEXT.md"])
+        self.assertEqual(data["now"]["text"], initial)
+        self.file.write_text("## Limits\nNew limit\n## Other\nX\n", encoding="utf8")
+        self.assertIn("stale", self.run_cli()[2])
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        changed = saved.read_text(encoding="utf8")
+        self.assertIn("service.md#limits (changed)", changed)
+        self.assertIn("clarified scope", changed)
+        self.assertNotIn("Try a rollback", changed)
+        self.assertIn("Ask owner", changed)
+
     def test_references_show_only_source_locations(self):
         status, output, _ = self.run_cli("--references")
         self.assertEqual(status, 0)

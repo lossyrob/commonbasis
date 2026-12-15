@@ -98,7 +98,8 @@ def derive(state, facts, items, reviews):
                 reviews=reviews, outstanding=outstanding)
 
 
-def render(plan, items):
+def render(plan, items, *, brief=False):
+    """The tracked handoff keeps the decisions. Expand source lists on demand."""
     facts = plan["facts"]
     record = facts[plan["record"]]
     lines = ["# " + plan["milestone"], "", "## What changed", "",
@@ -118,6 +119,9 @@ def render(plan, items):
         lines.append("No additional action follows from the tracked commitments.")
     lines.extend(["", "Recommendations grant no authority. Rob reviews and merges PRs.", "",
                   "## What supports the plan", ""])
+    if brief:
+        lines.extend(["See the [project record](project.json) or run `python3 -B loop.py --plan` "
+                      "for the observations and links behind each assessment.", ""])
     for row in plan["rows"]:
         lines.append(f'### {row["goal"]}')
         lines.append("")
@@ -126,13 +130,15 @@ def render(plan, items):
         else:
             lines.append(row["assessment"])
         lines.extend(["", "Revisit when " + row["reopen"], ""])
-        for ref in row["refs"]:
+        refs = row["stale"] if brief else row["refs"]
+        for ref in refs:
             fact = facts[ref]
             label = "Intent" if ref == row["intent"] else "Evidence"
             if ref in row["stale"]:
                 label += " · " + fact["status"]
             lines.append(f'- [{label}]({fact["source"]}) · {fact["observed"]}')
-        lines.append("")
+        if refs:
+            lines.append("")
     if plan["outstanding"]:
         lines.extend(["## Existing work", ""])
     for key in plan["outstanding"]:
