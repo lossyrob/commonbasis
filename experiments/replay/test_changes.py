@@ -1,6 +1,8 @@
 """Replay updates without importing later versions or turning silence into a decision."""
 import hashlib
 import json
+import subprocess
+import sys
 import unittest
 
 from arrivals import CUTS, HISTORY, QUESTION, readings
@@ -13,6 +15,20 @@ def at(minute):
 
 
 class Changes(unittest.TestCase):
+    def test_documented_commands(self):
+        command = [sys.executable, "-B", str(GUIDE.with_name("changes.py"))]
+        issue = json.loads(subprocess.check_output(command + [
+            "reconstruct", "2026-12-15T14:21:32Z", "2026-12-15T14:21:45Z",
+            "--history", str(HISTORY)]))
+        self.assertEqual([r["id"] for r in issue["added"]], ["pr-20-1", "reference-20"])
+        guide = json.loads(subprocess.check_output(command + ["historical", at(45), at(51)]))
+        self.assertEqual(guide["absent_assertions"], ["a2", "a3", "a4"])
+        notes = json.loads(subprocess.check_output(command + [
+            "annotated", at(22), at(22), "--notes-start", at(26), "--notes-end", at(45)]))
+        self.assertEqual([r["id"] for r in notes["added"]], ["a4"])
+        backwards = subprocess.run(command + ["historical", at(51), at(45)], capture_output=True)
+        self.assertEqual((backwards.returncode, backwards.stdout), (2, b""))
+
     def test_receipts_match_every_delivery(self):
         log = load(HISTORY.with_name("arrival-runs.jsonl"))
         samples = [(name, i, page) for name in ("full", "changes", "question")
