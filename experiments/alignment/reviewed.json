@@ -1,5 +1,5 @@
 {
-  "readme_sha256": "a3e2628625a957fadb2743b73dab457edb38191ad94e2f1c3fa48bfa26b15e2d",
+  "readme_sha256": "213fd32b6d051afe7d5646bccea6bdca5a66e0778dfa408bd68c0723afcb9345",
   "opening": "Simplex explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.\n\nToday, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.",
   "sources": [
     "docs/intent/conversation.md#u12",

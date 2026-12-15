@@ -16,7 +16,7 @@
     "opening": {
       "source": "README.md",
       "observed": "The opening separates a collaboration goal from a working local checkpoint.",
-      "sha256": "a3e2628625a957fadb2743b73dab457edb38191ad94e2f1c3fa48bfa26b15e2d"
+      "sha256": "213fd32b6d051afe7d5646bccea6bdca5a66e0778dfa408bd68c0723afcb9345"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
