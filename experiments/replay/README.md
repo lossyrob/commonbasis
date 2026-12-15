@@ -85,3 +85,15 @@ python3 -B experiments/replay/changes.py historical 2026-01-12T09:45:00Z 2026-01
 The first example adds a PR and a reference without replacing anything. The second replaces one source version and leaves three interpretations absent. `added` holds new records. `replaced` pairs each prior source ID with the newly visible version of that reference, including gaps. `absent_assertions` lists interpretations that lost support in the selected view.
 
 Keep the full view available. The comparison leaves out unchanged records and any intermediate versions absent at both endpoints. It cannot detect edits made in place to the archive itself. Preserve immutable versions. An arrival can prompt inspection without establishing completion. See [the returning worker comparison](../../docs/iterations/43-arrivals.md).
+
+## When a new order arrives
+
+Rebuild the fictional [successor readings](../../docs/iterations/46-successor.md) from the guide at 09:51 UTC and independent extensions. Choose one case from A through F. The ticket and records together contain exactly the same bytes as the combined view.
+
+```sh
+python3 -B experiments/replay/successor.py A ticket
+python3 -B experiments/replay/successor.py A records
+python3 -B experiments/replay/successor.py A both
+```
+
+The [receipts](successor-runs.jsonl) list the files read, byte counts, SHA-256 of the concatenated input and a coordinator’s summary of each response. The tests verify the inputs. Scoring a response still takes judgment.

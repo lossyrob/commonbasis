@@ -2,9 +2,9 @@
 
 ## What changed
 
-A reply arrived during review. Its link led to a passage only in the pending change. It also suggested a sharper test of when the next worker should ask a person.
+The same uncertainty justified asking the editor when choosing a remedy, and waiting when only checking addresses. All twelve workers kept the original order settled.
 
-[Evidence and limits](docs/iterations/45-intake.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/46-successor.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Try an edition with a different distribution list. Check whether workers ask only when the old exception’s scope changes their next action. Include a clear policy and a harmless update as controls.
-  Can a successor keep a completed delivery settled while recognizing a new decision? Finding related work without a useful link remains open.
+- **Let another workflow challenge the plan** Test whether a worker comparing Simplex briefs can see changes to the scope of a choice, the available alternatives and when to involve a person.
+  A recommendation can look unchanged while the reason to ask someone or the alternative has changed. Finding related work without an explicit link also remains open.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-A new reply can change what a worker should check even if the older evidence is unchanged. A parent link often gives only general context. Extra reading leads saved one search in a single pair.
+Workers distinguished a missing fact from a choice for the editor. Five of six ticket-first workers opened the separate records. The evidence was preselected. The comparison establishes no general advantage for a shorter ticket.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

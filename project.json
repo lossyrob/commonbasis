@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "replyContext",
-  "update": "A reply arrived during review. Its link led to a passage only in the pending change. It also suggested a sharper test of when the next worker should ask a person.",
+  "record": "successor",
+  "update": "The same uncertainty justified asking the editor when choosing a remedy, and waiting when only checking addresses. All twelve workers kept the original order settled.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -272,6 +272,11 @@
       "observed": "Both readers found the correction. During review a new reply pointed to a post cited only in the pending change. The suggested test separates a settled delivery from the scope of a new distribution.",
       "source": "docs/iterations/45-intake.md",
       "sha256": "faa7c69172d8715cde560d24d52e729e5cabe0fb86d7528ca6f12ba202c205d4"
+    },
+    "successor": {
+      "observed": "Only the unresolved choice due today prompted workers to ask the editor for a ruling. A missing address correction prompted a request for a fact. No ruling was received.",
+      "source": "docs/iterations/46-successor.md",
+      "sha256": "b101b31fb92f7302b7993916169c9b0100937550a7ed109f8096552eade73c13"
     }
   },
   "commitments": {
@@ -356,16 +361,17 @@
         "citations",
         "arrivals",
         "remaining",
-        "replyContext"
+        "replyContext",
+        "successor"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "A new reply can change what a worker should check even if the older evidence is unchanged. A parent link often gives only general context. Extra reading leads saved one search in a single pair.",
+      "assessment": "Workers distinguished a missing fact from a choice for the editor. Five of six ticket-first workers opened the separate records. The evidence was preselected. The comparison establishes no general advantage for a shorter ticket.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "Can a successor keep a completed delivery settled while recognizing a new decision? Finding related work without a useful link remains open.",
-      "step": "Try an edition with a different distribution list. Check whether workers ask only when the old exception’s scope changes their next action. Include a clear policy and a harmless update as controls."
+      "gap": "A recommendation can look unchanged while the reason to ask someone or the alternative has changed. Finding related work without an explicit link also remains open.",
+      "step": "Test whether a worker comparing Simplex briefs can see changes to the scope of a choice, the available alternatives and when to involve a person."
     }
   }
 }
