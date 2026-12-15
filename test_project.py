@@ -702,6 +702,25 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.run_cli("--passage", "service.md")[0], 0)
 
     @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_git_tree_spelling_preserves_the_recorded_citation(self):
+        self.git("init")
+        ref = "./service.md#limits"
+        self.state["facts"]["limits"]["source"] = ref
+        self.save()
+        rev = self.commit("Relative citation")
+        live = json.loads(self.run_cli("--passage", ref)[1])
+        row, = self.read_passage(rev, ref)["passages"]
+        self.assertEqual(row["source"], ref)
+        self.assertEqual(row["citations"][0]["status"], "unchanged")
+        self.assertEqual([row], live["passages"])
+        read = loop.revision_reader(self.root, rev)[3]
+        self.assertEqual(read("./service.md"), read("service.md"))
+        with self.assertRaises(ValueError):
+            read("folder/../service.md")
+        with self.assertRaises(ValueError):
+            project.source_text(self.root, "./NEXT.md", read)
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
     def test_git_link_is_not_a_passage_and_local_link_cannot_replace_history(self):
         self.git("init")
         old = self.commit("Original")

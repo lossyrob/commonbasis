@@ -14,6 +14,8 @@ I checked the history up to `c1b2e17` before this group of changes. To repeat th
 
 The tests cover a local draft, broken local records, a later citation, an edited source, an absent file, an ambiguous heading and symbolic links. The shared Git reader now checks the tree entry before reading a blob. The nine earlier incoming comparisons for [pending work](48-pending.md) returned the same results with that change.
 
+Independent review found a false absence for `./README.md`. Git returns `README.md` in its tree listing. The corrected lookup uses that spelling to find the file and keeps the original citation in the result. A regression test compares live and historical readings with this form of reference.
+
 ## What this leaves open
 
 The report can already contain a conclusion. Reading it first might help challenge a faulty observation, just repeat the author's story or cost an extra turn without changing anything. Compare the two reading orders on real corrections and their revised versions. Check a disagreement against the underlying responses where available. Keep this separate from discovery of sources nobody thought to cite.

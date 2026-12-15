@@ -76,7 +76,7 @@
     "method": {
       "observed": "Workers can compare what two selected passages say and which observations changed. Cross-references and number candidates are reading leads only.",
       "source": "project.py",
-      "sha256": "707560e02f1ba3e23afbfd021edde0a28b8a51cef30bfdb7a09269cd68e36377"
+      "sha256": "5a61330533bfa5cb79bf1d4df4c8fcfb5c951083b74539461f82fb9f840a4361"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -201,7 +201,7 @@
     "baseRead": {
       "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout.",
       "source": "loop.py",
-      "sha256": "12a507824087b79b3596bb55fe5b9efb1cc21f1334ed395aee7bcb3c3532b29f"
+      "sha256": "cb0a0b7db48432e341ced2ff9d01b67407efd9bf1a9c42884586481b32cb89d1"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -296,7 +296,7 @@
     "pinnedRead": {
       "observed": "All 64 historical readings recovered the expected passage digest and matching observation on request. Only 20 of the same addresses still matched at the study cutoff. This sample selected edits.",
       "source": "docs/iterations/50-passages.md",
-      "sha256": "b172608d715b1e103542ef6593124ea371464971c7ec687865147f9713dcb948"
+      "sha256": "526bb6ff46920af4fee904c6f9dbc2f29f90218457773e4eeec478e83872ded9"
     }
   },
   "commitments": {

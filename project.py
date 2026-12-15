@@ -21,9 +21,9 @@ def _section(text, anchor):
 def source_text(root, source, read=None):
     """Read one recorded text file or uniquely named Markdown section."""
     name, _, anchor = source.partition("#")
-    if (not name or Path(name).anchor or not Path(name).parts
-            or ".." in Path(name).parts or ".git" in Path(name).parts
-            or name in ("NEXT.md", "simplex.html", "project.json", "work.json")):
+    relative = Path(name)
+    if (relative.anchor or not relative.parts or ".." in relative.parts or ".git" in relative.parts
+            or relative.as_posix() in ("NEXT.md", "simplex.html", "project.json", "work.json")):
         raise ValueError(f"Invalid project source {source}")
     if read is None:
         # A Git reader must be independent of the working tree, including local links.

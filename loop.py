@@ -357,6 +357,11 @@ def revision_reader(root, revision):
 
     @lru_cache(maxsize=None)
     def read_base(name):
+        # Git prints canonical tree names even for a citation like ./README.md.
+        path = Path(name)
+        if path.anchor or not path.parts or ".." in path.parts or ".git" in path.parts:
+            raise ValueError("Invalid Git path " + name)
+        name = path.as_posix()
         # A symlink is itself a blob. Never present its target path as the document.
         entry = subprocess.check_output(["git", "--literal-pathspecs", "ls-tree", "--full-tree",
                                          "-z", sha, "--", name], cwd=root, env=env)
