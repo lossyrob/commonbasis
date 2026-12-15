@@ -153,3 +153,9 @@ article details .flex{margin-top:14px}
 @media(min-width:761px){.grid .stack{gap:16px}.review,.next{padding-bottom:14px}.review.quiet,.next{padding-top:18px}.next .footnote{margin-top:5px}.timeline .event{padding-top:17px;padding-bottom:17px}}
 
 .stack .review:not(.quiet){order:-1}
+.summary{margin-bottom:20px;background:linear-gradient(100deg,#e8f7f1,#f9fdfb);border-color:#cbe6dc}
+.summary p{max-width:88ch;font-size:16px;line-height:1.55}
+.grid,.stack{align-items:start}
+.row span{min-width:0}
+.row .chev{flex:none}
+.grid .panel{overflow-wrap:anywhere}

@@ -1,6 +1,8 @@
 # Where to find the Simplex work
 
-The root [README](README.md) is the document the first experiment tries to keep current. Its proposed edits are still under review. The [design overview](docs/design/overview.md) describes the larger aim, how much exists and what remains open.
+Start with the [project plan](NEXT.md), [what changed the plan](docs/iterations/31-project.md) and [how it works](docs/design/project.md). For an independent reading, start with primary sources or run `python3 -B loop.py --facts` before reading the recommendations.
+
+The [README](README.md) includes the approved opening. The two catalog edits remain pending. The [design overview](docs/design/overview.md) describes the larger aim, how much exists and what remains open.
 
 To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [operator view](docs/design/observability.md) explains the sources and limits of the overview, exploration and history.
 
@@ -23,7 +25,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | Did the plan help a fresh reader? | [Crank 16 comparison](docs/iterations/10-readers.md), [both answers](experiments/alignment/reader-answers.md), [new work-side evidence and scoring proposal](feedback/discussion-1.md#structured-join-spike) |
 | Which other uses of a changed source need work? | [Fourteen links and three changes](docs/iterations/11-consumers.md), [replay the comparison](docs/iterations/11-consumers.md#reproduce-the-comparison) |
 | Can we find a claim with no link beside it? | [Search and the existing records](docs/iterations/12-unlinked.md), [why three recommendations differed](docs/iterations/12-unlinked.md#how-the-same-change-got-three-answers) |
-| What work is ready, what would continue and when does it stop? | [Pause report and forecast](NEXT.md), [ordered queue](work.json), [checkpoint and decisions](docs/iterations/03-local-loop.md), [run the local checks](AGENTS.md#check-the-work) |
+| What deserves work and when do we stop? | [Plan](NEXT.md), [commitments](project.json), [recorded tasks](work.json), [milestone procedure](AGENTS.md#one-local-turn), [run the local checks](AGENTS.md#check-the-work) |
 | What did Rob ask for and endorse? | [Founding excerpts](docs/intent/conversation.md), [initial assessment](docs/intent/README.md), [later design reviews](docs/intent/design-review.md) |
 | What could be simpler? | [Knowledge model](docs/design/knowledge-model.md), [conditions](docs/design/conditions.md), [agent handoff](docs/design/agent-protocol.md) |
 | What can we actually infer? | [Catalog inputs](experiments/catalog/catalog.json), [checker](experiments/catalog/check.py), [worked results](experiments/catalog/results.md), [remaining work](experiments/catalog/02-propagation.md) |
@@ -45,7 +47,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | What did Rob authorize across environments? What is under review now? | [Iteration 2 · Relevance and condition adequacy](docs/iterations/02-relevance.md), [work-side reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277), [shared mechanisms](docs/design/mechanisms.md) |
 | Can a known failure mechanism predict another miss? | [Experiments and results](experiments/alignment/mechanisms/), [predictions](experiments/alignment/mechanisms/predictions.md), [replay](experiments/alignment/mechanisms/run.py) |
 | Can the remaining evidence support a challenged recommendation? | [Turn 2](docs/iterations/03-local-loop.md#what-each-source-can-establish), [independent support probe](experiments/alignment/support.py), [historical and live checks](experiments/alignment/passages.md) |
-| How do work-side observations affect future cranks? | [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299), [feedback handoff](feedback/README.md#work-side-friction), [Crank 4](docs/iterations/03-local-loop.md#turn-4) |
+| How do work-side observations affect plans? | [Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299), [feedback handoff](feedback/README.md#work-side-friction), [Crank 4](docs/iterations/03-local-loop.md#turn-4) |
 
 ## Check a result
 

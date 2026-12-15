@@ -1,5 +1,7 @@
 from copy import deepcopy
 import json
+import subprocess
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,7 +12,10 @@ import observe
 
 class OperatorTests(unittest.TestCase):
     def setUp(self):
-        self.work = json.loads((loop.ROOT / "work.json").read_bytes())
+        self.work = dict(turn=3, limit=1, next_limit=1, scope=["a"], items=[
+            dict(id="a", title="A", source="a.md", finish="Check A", evidence="a.md"),
+            dict(id="b", title="B", source="b.md", finish="Check B", after=["a"]),
+            dict(id="c", title="C", source="c.md", finish="Check C", after=["b"])])
         self.report = {"passages": [], "untriaged": []}
 
     def test_forecast_and_proposal_come_from_checkpoint(self):
@@ -52,3 +57,30 @@ class OperatorTests(unittest.TestCase):
             self.assertEqual(before, path.stat().st_mtime_ns)
             loop.save_report(path, "second\n")
             self.assertEqual(path.read_bytes(), b"second\r\n")
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_merge_retains_checkpoints_from_the_incoming_branch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=Example", "-c", "user.email=a@example.org",
+                                "-c", "commit.gpgsign=false", "-c", "core.hooksPath=disabled",
+                                *args], cwd=root, check=True, capture_output=True)
+
+            git("init")
+            git("commit", "--allow-empty", "-m", "Start")
+            git("branch", "baseline")
+            for turn in (3, 4):
+                work = dict(self.work, turn=turn)
+                (root / "work.json").write_text(json.dumps(work), encoding="utf-8")
+                (root / "NEXT.md").write_text(loop.render(work, self.report)[0], encoding="utf-8")
+                git("add", "work.json", "NEXT.md")
+                git("commit", "-m", str(turn))
+            git("branch", "incoming")
+            git("checkout", "baseline")
+            git("merge", "--no-ff", "incoming", "-m", "Merge")
+            current = dict(project=True, text="Current")
+            entries = observe.history(root, current)
+            self.assertEqual([r.get("turn") for r in entries], [3, 4, None])
+            self.assertEqual(entries[-1], current)

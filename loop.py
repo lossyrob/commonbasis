@@ -1,10 +1,12 @@
-"""Verify a bounded turn and forecast further work. Never dispatch tasks."""
+"""Verify the checkout and derive a project recommendation. Never dispatch tasks."""
 import argparse
 from graphlib import TopologicalSorter
 import json
 from pathlib import Path
 import subprocess
 import sys
+
+import project
 
 
 ROOT = Path(__file__).resolve().parent
@@ -62,7 +64,7 @@ def compare(output, reference):
 
 def checkpoint(notes=None):
     for suite in [("discover", "-s", "experiments/catalog"),
-                  ("discover", "-s", "experiments/alignment"), ("test_loop", "test_observe")]:
+                  ("discover", "-s", "experiments/alignment"), ("test_loop", "test_observe", "test_project")]:
         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
                        cwd=ROOT, check=True)
     compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")
@@ -114,10 +116,14 @@ def check_brief(row):
 
 
 def schedule(work):
-    """Simulate successive waves at the proposed bound, keeping outcomes intact."""
-    for key in ("turn", "limit", "next_limit"):
-        if type(work[key]) is not int or work[key] < 1:
-            raise ValueError(f"{key} must be a positive integer")
+    """Check task dependencies. Historical snapshots also have wave limits."""
+    current = "project" in work
+    if current and work["project"] != "project.json":
+        raise ValueError("Unknown project record")
+    if not current:
+        for key in ("turn", "limit", "next_limit"):
+            if type(work[key]) is not int or work[key] < 1:
+                raise ValueError(f"{key} must be a positive integer")
     items = {}
     for row in work["items"]:
         key = row["id"]
@@ -136,10 +142,10 @@ def schedule(work):
         check_brief(row)
         items[key] = row
 
-    scope = work["scope"]
-    if not isinstance(scope, list) or not scope or len(set(scope)) != len(scope):
+    scope = [] if current else work["scope"]
+    if not current and (not isinstance(scope, list) or not scope or len(set(scope)) != len(scope)):
         raise ValueError("A turn needs a nonempty list of distinct task IDs")
-    if len(scope) > work["limit"] or set(scope) - items.keys():
+    if not current and (len(scope) > work["limit"] or set(scope) - items.keys()):
         raise ValueError("Turn scope exceeds the limit or contains unknown tasks")
 
     done = {k for k, r in items.items() if "evidence" in r}
@@ -168,7 +174,7 @@ def schedule(work):
                  and "wait" not in row and dependencies[k] <= assumed]
         if not ready:
             break
-        wave = ready[:work["next_limit"]]
+        wave = ready if current else ready[:work["next_limit"]]
         waves.append(wave)
         assumed.update(wave)
     return items, waves, [k for k in items if k not in assumed]
@@ -177,6 +183,12 @@ def schedule(work):
 def render(work, report):
     items, waves, waiting = schedule(work)
     reviews = intake(report)
+    for row in items.values():
+        if "question" in row and "brief" not in row and "evidence" not in row:
+            raise ValueError(f'Explain who needs to decide and why in a brief for {row["id"]}')
+    if "project" in work:
+        plan = report.get("plan") or current_plan(ROOT, items, report)
+        return project.render(plan, items), bool(reviews or plan["order"])
     proposed = waves[0] if waves and not reviews else []
     limit = work["next_limit"]
     lines = [f'# Local turn {work["turn"]} - paused', "",
@@ -205,9 +217,6 @@ def render(work, report):
         lines.append(line)
 
     labels = {"now": "Decision needed", "later": "Can wait", "info": "For information"}
-    for row in items.values():
-        if "question" in row and "brief" not in row and "evidence" not in row:
-            raise ValueError(f'Explain who needs to decide and why in a brief for {row["id"]}')
     briefs = [r for r in items.values() if "brief" in r and "evidence" not in r]
     if briefs:
         lines.extend(["", "## What needs attention", ""])
@@ -253,6 +262,11 @@ def render(work, report):
     return "\n".join(lines) + "\n", bool(reviews or proposed)
 
 
+def current_plan(root, items, report):
+    state = project.load(root)
+    return project.derive(state, project.observations(root, state), items, intake(report))
+
+
 def save_report(path, action):
     old = path.read_bytes() if path.exists() else b""
     if old.replace(b"\r\n", b"\n") == action.encode("utf-8"):
@@ -265,14 +279,23 @@ def main(observe_only=False):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--notes", type=Path, help="try additional README receipts for this run")
+    mode.add_argument("--plan", action="store_true", help="preview the current recommendation without saving")
+    mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
+    mode.add_argument("--references", action="store_true", help="list only the selected source locations")
     mode.add_argument("--refresh", action="store_true", help="refresh NEXT.md and simplex.html after checks pass")
     mode.add_argument("--discussion", action="store_true",
                       help="only check Discussion #1 for changes via the GitHub CLI")
     args = parser.parse_args()
-    if observe_only and (args.notes or args.refresh or args.discussion):
+    if observe_only and any(vars(args).values()):
         parser.error("Use observe.py without arguments to rebuild the view from a verified pause.")
     try:
+        if args.references:
+            print("\n".join(sorted({f["source"] for f in project.load(ROOT)["facts"].values()})))
+            return 0
         work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
+        if args.facts:
+            print(json.dumps(project.observations(ROOT, project.load(ROOT)), indent=2))
+            return 0
         if args.discussion:
             data = json.loads(subprocess.check_output(
                 ["gh", "api", "graphql", "-f", "query=" + DISCUSSION], cwd=ROOT))
@@ -281,13 +304,15 @@ def main(observe_only=False):
             check_discussion(work["discussion_1"], data["data"]["repository"]["discussion"])
             return 0
         report = checkpoint(args.notes)
+        if "project" in work:
+            report["plan"] = current_plan(ROOT, schedule(work)[0], report)
         action, has_proposal = render(work, report)
         for row in work["items"]:
             link = row.get("evidence")
             if link and not link.startswith("https://") and not (ROOT / link.split("#")[0]).is_file():
                 raise ValueError(f'Missing evidence file for {row["id"]}: {link}')
         saved = ROOT / "NEXT.md"
-        if not args.refresh and not args.notes and saved.read_text(encoding="utf-8") != action:
+        if not args.refresh and not args.notes and not args.plan and saved.read_text(encoding="utf-8") != action:
             raise ValueError("\n".join(["NEXT.md is stale. Review the changes before refreshing.",
                                         *intake(report)]))
         if args.refresh or observe_only:
@@ -302,6 +327,8 @@ def main(observe_only=False):
         print(f"Paused. Check the failure before continuing.\n{exc}", file=sys.stderr)
         return 1
     print("\n" + action)
+    if "project" in work:
+        return 0
     if has_proposal:
         print("Paused. Go ahead with just the proposed turn?")
     else:
