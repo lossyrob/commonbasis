@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "conditions",
-  "update": "The review now shows what changed even if a recommendation stays the same. A decision displays what actually waits, even if an older reminder remains in the record.",
+  "record": "pendingRead",
+  "update": "We can now compare a reply against main and pending work. In our own review, the evidence stayed the same while we corrected a summary that implied someone had answered.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "bfe9cb5028d93a18740a3f15e60ce5985cd37c27f09961af607cbd8ca1ae3f1b"
     },
     "method": {
-      "observed": "Review follows current and earlier prerequisites and quotes changes to the recorded brief. A local mention creates no dependency.",
+      "observed": "Workers can compare what two selected passages say and which observations changed. Cross-references and number candidates are reading leads only.",
       "source": "project.py",
-      "sha256": "5d8e56d9f9543f1574e778bcc6a986dd5478349ec3c622c5e090dd3931f61227"
+      "sha256": "eb340ab0db13ba2a45e8c51b9b73ece1e4f17df825abdca32679fd9c77e47028"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -169,9 +169,9 @@
       "sha256": "83e121c8d2cdcaa1ced6176396c202eb9447de1f7d15c4c03c7ddc3da7116ea8"
     },
     "changes": {
-      "observed": "The comparison shows the old and new wording for all documented parts of a brief and keeps prerequisite membership separate.",
+      "observed": "Review quotes changed observation wording and every documented part of a brief. No edit confers approval.",
       "source": "docs/design/project.md#reviewing-a-changed-plan",
-      "sha256": "72b31c1d0034d3ae1a25f1649a514aadfcdcec3982aebef8d7b1d36226eae7c7"
+      "sha256": "317f11e0d0fd71bba940015d0f9340e8c13ec9f0ac20c35185c4847c4651d5d3"
     },
     "shift": {
       "observed": "Seven ordinary workers left the expected files, including three after a pause. This small exercise cannot show an advantage for Simplex.",
@@ -199,9 +199,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The discussion check gives changed replies their parent. A supplied post can be read locally without acknowledging it or changing work. Base review still checks changed task inputs.",
+      "observed": "The new comparison uses local Git objects for each side separately. It reads earlier records without running their code. Full task and source lookups still use the working checkout.",
       "source": "loop.py",
-      "sha256": "04e98d7f3a6b2029e6c1290daab4c1e27a7eff91a992ff57019660b349ece223"
+      "sha256": "54c0c11bcb487a411323978bf21ff0d4fe57947e2a3b3f65bf9991aae1b91222"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -282,6 +282,11 @@
       "observed": "Five edits that previously flagged a task without showing the wording now identify the change. Chrome revealed two different ways to hide the affected choice in a test project.",
       "source": "docs/iterations/47-conditions.md",
       "sha256": "c689f4c373cb1c33f45352bf4d24c216fe30ba27c6b78f072ed91742e9b153eb"
+    },
+    "pendingRead": {
+      "observed": "Two proposals contained useful mentions before merge. In a third, the source passage stayed unchanged while the reading changed from implying a ruling to recording a request.",
+      "source": "docs/iterations/48-pending.md",
+      "sha256": "924bd5bce08cb96076c8f9d61601f450a58c17c7547ff6377b45a4a1c501ea53"
     }
   },
   "commitments": {
@@ -330,12 +335,13 @@
         "handoffRead",
         "oldLinks",
         "passageLookup",
-        "conditions"
+        "conditions",
+        "pendingRead"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Review follows old and current prerequisites and the wording of a choice. Earlier queue entries show changed alternatives. A saved milestone report can omit details, so use the revision comparison to inspect them.",
+      "assessment": "Workers can compare incoming references across two known revisions, inspect a changed alternative and distinguish a changed observation from changed source text. They still need to check live status and authority.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
     },
     "challenge": {
@@ -369,16 +375,17 @@
         "remaining",
         "replyContext",
         "successor",
-        "conditions"
+        "conditions",
+        "pendingRead"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Workers preserved earlier closure in the order exercise. When the next action differs, a change to an alternative can matter even if the recommendation stays unchanged.",
+      "assessment": "The comparison surfaced an interpretation change after review. Two proposals had useful citations before merge. Neither result establishes that a worker would notice the original mistake.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A reply can point to work found only in a pending revision. The local reading currently sees one checkout at a time.",
-      "step": "Compare what a reply can find on main and in an open proposal. Check whether any of the unlinked replies can support a fair historical test."
+      "gap": "An extract can omit the same qualification for every worker. The fifteen unlinked replies predate the project record, leaving discovery from prose alone untested.",
+      "step": "Test whether a successor distinguishes a request from an answer before anyone catches the mistake. Vary whether the answer arrived and whether the handoff kept that detail. Check the original separately."
     }
   }
 }

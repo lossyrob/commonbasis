@@ -74,7 +74,21 @@ The command takes GitHub's `url`, `body` and optional `replyTo { url }` fields. 
 
 Each URL appears once with its roles. Look for `exact_mentions` and check their status. `other_mentions` counts broader thread or fragment matches available through `--source`. The task and goal results retain that wider search, including waits. Check `unread_passages` before assuming coverage. A parent can lead to the same generic passage for many replies.
 
-This recognizes literal Simplex issue, PR and discussion URLs, with optional issue or discussion comment fragments, in simple links or ordinary whitespace-delimited text. Bare numbers, redirects, query strings and review comments can be missed. Examples can match. [Two workers](../iterations/45-intake.md) found the same correction with and without this shortcut.
+This recognizes literal Simplex issue, PR and discussion URLs, with optional issue or discussion comment fragments, in simple links or ordinary whitespace-delimited text. Redirects, query strings, relative paths and review comments can be missed. Examples can match. [Two workers](../iterations/45-intake.md) found the same correction with and without this shortcut.
+
+For bare numbers such as `#19`, `unresolved_numbers` lists possible whole tracker URLs already cited by selected Markdown. It can be empty or ambiguous. Verify the project and resource type yourself. The lookup follows no work from a bare number.
+
+## Comparing a proposal with main
+
+When you know both revisions, pass the same JSON to `--incoming-between BEFORE AFTER`. Supply two locally available Git commits with project records. Prefer the exact base and reviewed head over moving branch names. This shortened example uses the [earlier proposal](../iterations/48-pending.md) before review.
+
+```sh
+printf '%s' '{"url":"https://github.com/lossyrob/simplex/pull/20","body":"First implementation for #19, part of #6."}' | python3 -B loop.py --incoming-between d970d02 4e68579
+```
+
+The result gives both commit IDs. Each side uses its own recorded passages. Inspect `unread_passages` first. A matching address unreadable on the other side appears under `unread_counterpart`. A match in only one selection can reflect a new citation, a different selection or a rename. For matches in both, `changed_text` and `same_text` compare the entire selected passage with normalized line endings. Number candidates are marked `possible`.
+
+Check `observation_edits` separately. It compares wording and attribution for observations at matching passage addresses. A null side means no observation under that ID at that address. Neither match checks the original testimony. Inspect actual files and current PR status separately. No earlier code runs, no work is scheduled and the comparison leaves the checkout unchanged.
 
 ## Reading another passage
 

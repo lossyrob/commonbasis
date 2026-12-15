@@ -246,16 +246,20 @@ def citations(root, state, items, source, *, passage=False):
                       "establish a dependency or authorize work. Check --source for affected work.")
 
 
-def url_mentions(root, plan, items):
+def url_mentions(root, plan, items, *, read=None):
     """Read each recorded passage once for a local group of URL lookups."""
     links, unread = [], []
     passages = {}
     for fact in plan["facts"].values():
+        if not isinstance(fact, dict):
+            raise ValueError("Expected an observation with a source")
+        require(fact, "source")
         # A second, more recent reading of the same passage cannot
         # settle a separate conclusion based on an older version.
         ref = fact["source"]
-        if ref not in passages or fact["status"] == "changed":
-            passages[ref] = fact["status"]
+        status = fact.get("status", "unversioned")
+        if ref not in passages or status == "changed":
+            passages[ref] = status
     for task in items.values():
         for role in ("source", "evidence"):
             if role in task:
@@ -263,7 +267,7 @@ def url_mentions(root, plan, items):
     for passage, status in passages.items():
         if passage.startswith("https://") or not passage.partition("#")[0].endswith(".md"):
             continue
-        text = source_text(root, passage)
+        text = source_text(root, passage, read)
         if text is None:
             unread.append(passage)
             continue
@@ -434,6 +438,16 @@ def _wording(label, before, after, fields):
             yield f"- {label} {field} — {quote(a)} → {quote(b)}"
 
 
+def observation_edits(before, after, passages):
+    """Compare attribution and wording only at the selected addresses."""
+    def stated(facts):
+        return {(f["source"], key): f["observed"] for key, f in facts.items() if f["source"] in passages}
+
+    old, new = stated(before), stated(after)
+    return [dict(passage=path, id=key, before=old.get((path, key)), after=new.get((path, key)))
+            for path, key in sorted(old.keys() | new.keys()) if old.get((path, key)) != new.get((path, key))]
+
+
 def _review_changes(prior, current, old_items, items):
     """Compare recorded connections and guidance without inferring a transfer or approval."""
     old, new = _goal_links(prior), _goal_links(current)
@@ -457,7 +471,7 @@ def _review_changes(prior, current, old_items, items):
             if prior["facts"][ref] != current["facts"][ref]:
                 yield f"- Brief {key} observation {ref} edited"
     for key in sorted(prior["facts"].keys() & current["facts"].keys()):
-        yield from _wording(f"Observation {key}", prior["facts"][key], current["facts"][key], ("source",))
+        yield from _wording(f"Observation {key}", prior["facts"][key], current["facts"][key], ("source", "observed"))
 
     before, after = prior["commitments"], current["commitments"]
     for key in sorted(before.keys() | after.keys()):
