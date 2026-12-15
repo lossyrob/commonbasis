@@ -51,6 +51,17 @@ Rob pointed out that the coordinator kept stopping at each PR. The [short handof
 
 **Discussion.** All three readers scored 6/6 on action in the [single comparison](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411226). Coverage of listed locations differed, and all three hit the lookup limit. Keep source locations and prior observations separately available. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411904) asks whether a missed comparison mattered to the downstream decision. There is no basis here for ranking the strategies.
 
+## Delegated review
+
+Start from [Rob’s current delegation](../intent/design-review.md#directing-development). Name the outcome, limits and stopping condition before working. The coordinator can keep independent work moving while the reviewer checks a fixed proposal. State what the next action consumes. A gate can be necessary to merge a specific revision while unrelated investigation can proceed immediately.
+
+1. Keep a coherent outcome in one PR where practical. An independent reviewer checks the complete change against the current base, including a consequence outside the tracked links. Identify both commits and which checks actually ran.
+2. A hold blocks integration. Resolve ordinary findings, push the correction and obtain independent clearance on the revised change. A changed base also needs a fresh review. Escalate unresolved disagreement, changes to intent, authority or accepted risk. Keep release behavior and external access within their existing limits.
+3. Before merging, confirm the delegation still covers this change, both revisions still match, the checkpoint passes, relevant behavior has evidence, and no check or review is outstanding. Merge the reviewed head only. Verify the result on main, including its contents. If the outcome is unknown, read the remote state before retrying. Use the PR and merge record for this evidence.
+4. End the delegation at the milestone outcome, the budget, a boundary or lack of useful work. An ordinary correction does not spend a separate approval. A completed milestone cannot authorize another one.
+
+The first use under this arrangement covered the [corrected reader](https://github.com/lossyrob/simplex/commit/6f76f7bd6019f97d9d3808d3b05db5cf9773473c) and the [check of its evidence](observability.md#checking-a-reader-change). The earlier reviewer had cleared the corrected head against the same base. Only the authorization to merge was still missing. That distinction let the coordinator recheck the inputs and complete the merge when Rob changed the delegation.
+
 ## Repository upkeep
 
 Rob found that committing every change to an earlier project's graph made normal development untenable. He moved most state local and shared it periodically. For Simplex, try this boundary first. **Would another worker choose differently or lose the reason for a decision without this update?** Share that change promptly. Keep intermediate checks, comparisons and counts local. Bundle the reviewed state with the change it explains. Use an existing issue or source link where it suffices.

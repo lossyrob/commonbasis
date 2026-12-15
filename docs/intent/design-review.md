@@ -18,9 +18,11 @@ The [manual handoff](../design/project.md#working-through-an-issue) is a proposa
 
 **Direction.** Maintain project understanding across sessions. Let it influence what to pursue, reconsider or retire. Work within the delegated objective, record why the plan changed and stop at a meaningful review, consequential decision or boundary. Numbered turns remain in history. This first implementation and its priorities are the coordinating agent’s interpretation.
 
-**Collaboration.** Rob asked to continue using Discussion #1 for ideas and to share meaningful design updates there. Commit progress and open PRs for Rob to approve and merge. No delegation of approval or merge. The [information boundary](../iterations/02-relevance.md#what-rob-authorized) still applies.
+**Collaboration.** Rob asked to continue using Discussion #1 for ideas and to share meaningful design updates there. The initial arrangement reserved approval and merge to Rob. The [information boundary](../iterations/02-relevance.md#what-rob-authorized) still applies.
 
 After merging [the baseline](https://github.com/lossyrob/simplex/pull/4), Rob specified `main` as the base for future PRs and requested non-draft PRs when ready for him to merge.
+
+**15 December 2026.** The first limited delegation ended after a reviewer found a blocking bug in [#12](https://github.com/lossyrob/simplex/pull/12). Rob then endorsed delegating a bounded milestone, including independent review, correction, re-review and merge of routine reversible changes. Bring changes to intent, authority, accepted risk and unresolved reviewer disagreements to Rob. The [procedure](../design/project.md#delegated-review) describes how to use a current delegation. This record grants no standing permission.
 
 ## One project and many software factories
 

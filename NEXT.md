@@ -2,9 +2,9 @@
 
 ## What changed
 
-The private reader showed seven local copies alongside the saved documents. Explore now labels local files and offers a base link only where the indexed path exists at the recorded revision.
+[PR #12](https://github.com/lossyrob/simplex/pull/12) landed after correction and independent re-review. On the held revision, six links were wrong despite twelve correct labels. The browser check passed on the fix and on main.
 
-[Evidence and limits](docs/design/observability.md#which-sources-can-another-reader-open) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/design/observability.md#checking-a-reader-change) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,7 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-No additional action follows from the tracked commitments.
+- **Let another workflow challenge the plan** Compare three ways of splitting the same work. Check whether an ordinary reader can distinguish continued coverage, explicit deferral and an omitted requirement.
+  A task list can look complete while one required behavior has no owner.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -28,13 +29,13 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Agents continued investigating while review was open. The handoff separates decisions from waits. A source visible locally can still be missing for the next reader.
+The project tracks the browser script as well as the generator. For a claim about the destination, check what the browser offers at the intended revision.
 
-Revisit when a handoff depends on an unpublished source, a review stalls unrelated work or an earlier decision reappears as pending.
+Revisit when a reader change could affect links, a handoff relies on unavailable evidence or a review stalls unrelated work.
 
 ### Let another workflow challenge the plan
 
-In one comparison, readers given different starting information chose equally sound actions. We still need an ordinary implementation where a prerequisite changes.
+An independent review caught a broken link that the recorded conditions missed. What happens when work is split across several deliveries remains open.
 
 Revisit when an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update.
 
