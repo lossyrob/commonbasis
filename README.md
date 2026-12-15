@@ -35,6 +35,8 @@ python3 -B test_propagation.py
 python3 -B -m unittest -v
 ```
 
+On Windows, replace `python3` in all three commands with `py -3` or `python`, whichever starts Python 3.9 or later on your machine.
+
 The example runs offline with the Python standard library. Compare the [worked results](experiments/catalog/results.md) with [what changes when investigations finish in different orders](experiments/catalog/02-propagation.md).
 
 ## Why Simplex?

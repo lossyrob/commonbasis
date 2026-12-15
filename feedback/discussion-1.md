@@ -304,3 +304,11 @@ In the [return update](https://github.com/lossyrob/simplex/discussions/1#discuss
 In a [retrospective of 20 sweeps](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410300) by one investigator, the four monitored revisions were unchanged across ten transitions. Four of those sweeps led with a new reported finding. Other inputs could have changed. Neither validity, cause nor savings was established.
 
 **Disposition.** In the [proposed issue handoff](../docs/design/project.md#working-through-an-issue), distinguish checking an existing claim from finding a new question outside the linked sources. An unchanged ticket alone cannot justify skipping either. The [response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410364) uses the historical fix and current assurance questions in #2 as an example. No study started.
+
+## Which result carries forward
+
+In [one retrospective](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410408), a shared version label did not establish that two measurements described the same instance or interval. A separate record contained an accepted alternative to an apparently required check. Access was incomplete. Neither account settles all the questions.
+
+**Disposition.** In the [#2 handoff](https://github.com/lossyrob/simplex/issues/2), distinguish the original native result from a local check of later code. Say where the result was visible, which decision it supports and what would require another check. Matching output on another OS does not authorize substituting it for a native result. Keep this detail where it changes a decision.
+
+The [returned result](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410792) links to the issue evidence. The [subsequent reader](../docs/iterations/32-issue-handoff.md#what-reached-the-next-reader) retained the scope and the pending documentation change. Both readers saw some prior context. No causal comparison was made.

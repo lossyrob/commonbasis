@@ -13,18 +13,18 @@ What work still deserves doing, given this checkout, the operator's intent and t
 
 ## Working through an issue
 
-[Issue #6](https://github.com/lossyrob/simplex/issues/6) tracks the [interoperability target](../intent/design-review.md#work-in-existing-trackers). Use the next suitable handoff to test it. The reader should be able to start in the tracker and follow ordinary project links without reading NEXT.md or running a Simplex command.
+[Issue #6](https://github.com/lossyrob/simplex/issues/6) tracks the [interoperability target](../intent/design-review.md#work-in-existing-trackers). The reader should be able to start in the tracker and follow ordinary project links without reading NEXT.md or running a Simplex command. In the [first use](../iterations/32-issue-handoff.md), two readers distinguished the original crash from current assurance, with some startup context already available.
 
 **An example already here.** At the review of `0f06dff`, [issue #2](https://github.com/lossyrob/simplex/issues/2) was open. A [Windows verification](https://github.com/lossyrob/simplex/issues/2#issuecomment-7680205606) reported the original failure fixed at `07e4cf5`. That revision is on main. Of the three scripts named in the report, only `replay.py` changed between those revisions. A reader deciding whether to repeat the fix should see the earlier result. A reader who needs current Windows assurance should first inspect the changes to the affected path. The issue state alone settles neither question. This review leaves #2 unchanged.
 
-**Proposed first pass**
+**Handoff questions**
 
 1. Start with a real change, its existing issue, comments, decisions and work in flight. Find the issue by repository and number. Link related items across projects where access permits. A single commitment may span several issues, and one issue may serve several commitments.
 2. Have a reader use their ordinary tools. Record the first action and why, including what evidence actually reached them, before showing the Simplex recommendation. Compare the action with what was warranted then. A different implementation can still meet the obligation.
 3. Follow a material change in either direction. A comment can supply evidence that retires a planned check. A withdrawn PR can leave an obligation outstanding and warrant a correction to the issue. Re-read the latest thread and pending work before proposing an update. Keep the author's account intact and surface only a change that affects a reader's action, scope or criteria for completion.
 4. Check whether another reader can recover what remains and why. As the [sweep report](../../feedback/discussion-1.md#when-the-ticket-stays-still) suggests, distinguish checking the original claim from asking a new question. Even with an unchanged issue, consider a dependency, use case or decision outside its links. Include a stable comparison where leaving the issue alone is correct. Count missed qualifications, duplicate work, needless notifications and upkeep. Record unknowns wherever the evidence stops.
 
-The issue carries the actionable work. The plan explains how it relates to other commitments and which evidence could change the recommendation. Keep the live item in its tracker. The local fingerprint covers this note only. No automatic synchronization, closure or study follows from recording this target.
+The issue carries the actionable work. The plan explains how it relates to other commitments and which evidence could change the recommendation. Keep the live item in its tracker. The local fingerprint covers this note only. Check for a newer decision in the issue or PR before repeating a status update.
 
 ## What changes a recommendation
 
