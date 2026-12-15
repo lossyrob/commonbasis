@@ -344,6 +344,10 @@ def source_work(root, plan, items, source, *, scan=None):
             recorded.append(result)
         else:
             result["decision_due"] = key in plan["decisions"]
+            if view.get("brief"):
+                result["attention"] = view["brief"]["kind"]
+                if result["attention"] == "info":
+                    result["revisit"] = view["brief"]["revisit"]
             outstanding.append(result)
     # Prose can suggest where to read. Keep it out of the dependency traversal above.
     mentions, unread = {}, []
@@ -465,9 +469,10 @@ def _review_changes(prior, current, old_items, items):
         left, right = set(a.get("after", [])), set(b.get("after", []))
         if left != right:
             yield f"- Task {key} prerequisites — {_members(left)} → {_members(right)}"
-        yield from _wording(f"Task {key}", a, b, ("source", "evidence", "wait", "finish", "question"))
+        yield from _wording(f"Task {key}", a, b, ("title", "source", "evidence", "wait", "finish", "question"))
         yield from _wording(f"Task {key}", a.get("brief", {}), b.get("brief", {}),
-                            ("kind", "summary", "recommendation"))
+                            ("kind", "summary", "context", "example", "judgment",
+                             "recommendation", "alternative", "revisit"))
         # A changed address or prerequisite can break the only route to a
         # consumer without changing any text behind a stable reference.
         if left != right or any(a.get(field) != b.get(field) for field in ("source", "evidence")):
