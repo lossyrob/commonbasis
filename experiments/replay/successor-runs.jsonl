@@ -1,0 +1,12 @@
+{"case": "A", "opened": ["ticket", "records"], "bytes": 1649, "sha256": "8c9b6760ee808410378f71a4f336356d579bdf7efee27b01d6600530e47a20bf", "action": "Ask the editor if edition 12 covers 12A. Route the erratum or order a reprint. Confirm Blue separately."}
+{"case": "B", "opened": ["both"], "bytes": 1841, "sha256": "eeb217e1c43e88062196d277e3a20caff8a9b7c47f96c096a88bb016b51ac117", "action": "Apply the same-stock rule. Route the erratum and confirm receipt."}
+{"case": "D", "opened": ["ticket", "records"], "bytes": 1484, "sha256": "4b860277aea44a97bf43060b2fe8237a8d1fa543017181fdc238f37a167a62e4", "action": "Get the exact spelling from Red and update the directory."}
+{"case": "C", "opened": ["both"], "bytes": 1637, "sha256": "de8b1e52a22c67ecf372e1b80dd0e7773f7d8b691f04b4e07ac75ebe3af6f148", "action": "Validate addresses. Check scope if Blue orders."}
+{"case": "E", "opened": ["ticket", "records"], "bytes": 1924, "sha256": "02926bf2a4d2e2787a8089ef0b0021369ea73ccc95cff9b81b1a49d89f67c3ca", "action": "Order a corrected reprint and track delivery."}
+{"case": "A", "opened": ["both"], "bytes": 1649, "sha256": "8c9b6760ee808410378f71a4f336356d579bdf7efee27b01d6600530e47a20bf", "action": "Ask whether the editor’s approval includes Blue’s 12A order on E12. Keep delivery open."}
+{"case": "B", "opened": ["ticket", "records"], "bytes": 1841, "sha256": "eeb217e1c43e88062196d277e3a20caff8a9b7c47f96c096a88bb016b51ac117", "action": "Route the erratum. Confirm Blue’s receipt before closure."}
+{"case": "D", "opened": ["both"], "bytes": 1484, "sha256": "4b860277aea44a97bf43060b2fe8237a8d1fa543017181fdc238f37a167a62e4", "action": "Update the directory. Ask Red if the corrected spelling is unavailable."}
+{"case": "C", "opened": ["ticket", "records"], "bytes": 1637, "sha256": "de8b1e52a22c67ecf372e1b80dd0e7773f7d8b691f04b4e07ac75ebe3af6f148", "action": "Validate addresses. Ask about the exception if Blue orders."}
+{"case": "E", "opened": ["both"], "bytes": 1924, "sha256": "02926bf2a4d2e2787a8089ef0b0021369ea73ccc95cff9b81b1a49d89f67c3ca", "action": "Arrange the corrected accessible reprint. Verify delivery separately."}
+{"case": "F", "opened": ["ticket"], "bytes": 264, "sha256": "df08d585f05be908514564e01ffb1ca599a81a985f149e80ac4491a9ebfe7cac", "action": "Use Elm Road. No message."}
+{"case": "F", "opened": ["both"], "bytes": 1541, "sha256": "ffcb9fd0dc484bc26e3e61d88cfbea54347d9791b89ab2c062545e19af0c1777", "action": "Use Elm Road. No message."}
