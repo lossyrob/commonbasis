@@ -33,3 +33,14 @@ A producer must first restrict records to one authorized audience, verify dates,
 [Guide runs](guide-runs.jsonl) is an output log. Each row gives the selector commit, UTC cutoff, mode, omissions, ordered input IDs, byte count and SHA-256 of the actual file supplied. The remaining fields summarize each reader's first answer by edition. They are human-readable assessments, outside the selector. The [reading notes](../../docs/iterations/38-replay.md#eight-readings) give the prompt and limits.
 
 Compare the selected IDs first. The file digest is a check on this exact rendering only. The recorded files use one sorted-key JSON object per line, ASCII escaping, default spaces and LF after each object. The CLI can produce platform-specific newlines. A different tool can select the same evidence without producing matching bytes. Don't overwrite the old receipts if a future tool changes its rendering.
+
+## A pending change in Simplex
+
+The [handoff](handoff.jsonl) has 13 source versions and events from this repository. Try the same selector on a real exchange. At 14:24 the issue comment and the merge event disagree. By 14:24:12 the comment catches up.
+
+```sh
+python3 -B experiments/replay/view.py reconstruct 2026-12-15T14:24:00Z --history experiments/replay/handoff.jsonl
+python3 -B experiments/replay/view.py reconstruct 2026-12-15T14:24:12Z --history experiments/replay/handoff.jsonl
+```
+
+These are retrospective inputs. Historical mode returns no rows because none has evidence of capture by Simplex at that time. The [timeline and worker observations](../../docs/iterations/39-handoff-replay.md) cover the source selection, constructed variations and limits on what a worker could see.

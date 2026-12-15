@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "replaySpec",
-  "update": "The reader missing an editor’s decision would have ordered an extra reprint. Three readers recovered the exception without its stored explanation. Two tools agreed on 495 selections. Review caught a timestamp outside that set that revealed a later answer.",
+  "record": "handoffReplay",
+  "update": "Three workers spotted overlapping work before editing. A fourth saw only an unrelated proposal and wrote a useful test. All four saw later instructions. A dated checkout alone cannot establish what a worker knew.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -41,7 +41,7 @@
     "guide": {
       "source": "REVIEW.md",
       "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "f5ecccc4fa9d0959039b998d8ebef169dc5b2a7b9ff8d45968b32fbc19176e1f"
+      "sha256": "af0eaeb1ccebd054b9b8f5c6366fe72309ef69fa2faa1c77c0ba1c9ade52bd33"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -232,6 +232,11 @@
       "observed": "Eight readings of the guide distinguished a missing decision from a missing explanation. The Python and SQLite readers agreed on 495 input sets.",
       "source": "docs/iterations/38-replay.md",
       "sha256": "2d4ab8bb48d26db1263c4ee3b72d32a65ddeff37c4f1426cf72f3c4e4df4170c"
+    },
+    "handoffReplay": {
+      "observed": "Four workers distinguished pending implementation from unrelated work. Inherited guidance revealed the command. Grouping references by URL or passage hid different context.",
+      "source": "docs/iterations/39-handoff-replay.md",
+      "sha256": "d25d82237fb101829b8340488d80227a28b8e39c4c03f373ec1000bb12fad9b2"
     }
   },
   "commitments": {
@@ -307,16 +312,17 @@
         "handoffRead",
         "fromIssue",
         "oldLinks",
-        "replaySpec"
+        "replaySpec",
+        "handoffReplay"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The guide’s exception was recoverable from its source. A delayed source changed the remedy. An earlier worker reused a linked PR. None of these comparisons establishes a general advantage.",
+      "assessment": "The workers distinguished pending work from unrelated changes with some later context. The guide showed a cost of delayed capture. Showing more distinct references has yet to change a demonstrated decision.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The editor’s decision was explicit and the sources were supplied. In a repository a worker must also find relevant work in progress.",
-      "step": "Rebuild the issue handoff before the status update. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR."
+      "gap": "A link to an earlier result can appear without the passage explaining which version it covers. Favoring unique links can hide that explanation.",
+      "step": "Compare ordinary navigation with a link and its supporting passage together. Check whether a worker repeats a settled check or trusts an old result on a changed version. Record inherited context and reading effort."
     }
   }
 }

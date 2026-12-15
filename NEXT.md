@@ -2,9 +2,9 @@
 
 ## What changed
 
-The reader missing an editor’s decision would have ordered an extra reprint. Three readers recovered the exception without its stored explanation. Two tools agreed on 495 selections. Review caught a timestamp outside that set that revealed a later answer.
+Three workers spotted overlapping work before editing. A fourth saw only an unrelated proposal and wrote a useful test. All four saw later instructions. A dated checkout alone cannot establish what a worker knew.
 
-[Evidence and limits](docs/iterations/38-replay.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/39-handoff-replay.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Rebuild the issue handoff before the status update. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR.
-  The editor’s decision was explicit and the sources were supplied. In a repository a worker must also find relevant work in progress.
+- **Let another workflow challenge the plan** Compare ordinary navigation with a link and its supporting passage together. Check whether a worker repeats a settled check or trusts an old result on a changed version. Record inherited context and reading effort.
+  A link to an earlier result can appear without the passage explaining which version it covers. Favoring unique links can hide that explanation.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The guide’s exception was recoverable from its source. A delayed source changed the remedy. An earlier worker reused a linked PR. None of these comparisons establishes a general advantage.
+The workers distinguished pending work from unrelated changes with some later context. The guide showed a cost of delayed capture. Showing more distinct references has yet to change a demonstrated decision.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
