@@ -2,9 +2,9 @@
 
 ## What changed
 
-Removing a prerequisite while changing its evidence hid two open tasks from review. The comparison now shows the earlier connections too. One task warranted a closer look and the other could wait.
+At 09:22 the editor had published a decision that the example store had yet to capture. We can now rebuild each view and remove a stored explanation while keeping its sources.
 
-[Evidence and limits](docs/iterations/37-former-links.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/38-replay.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Replay a real change from the issue and the open PRs available at the time. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR.
-  The handoff worked with an explicit PR link. A separate change to a shared input can matter before anyone links it to the issue.
+- **Let another workflow challenge the plan** Compare the first action with and without the explanation, then replay the issue handoff with an overlapping PR and an unrelated control.
+  A reader might recover the exception without the stored explanation. Selecting the right records says little about the action a reader takes.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 

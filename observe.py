@@ -125,7 +125,7 @@ def documents(root):
     # Keep the index deliberately scoped. Never walk arbitrary project or feedback files.
     paths = [root / name for name in ("README.md", "AGENTS.md", "REVIEW.md",
                                        "feedback/discussion-1.md", "feedback/README.md")]
-    for folder in ("docs/design", "docs/intent", "docs/iterations", "experiments/alignment",
+    for folder in ("docs/design", "docs/intent", "docs/iterations", "experiments/replay", "experiments/alignment",
                    "experiments/catalog", "experiments/alignment/mechanisms", "experiments/alignment/paired"):
         paths.extend(sorted((root / folder).glob("*.md")))
     return {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8") for p in paths
