@@ -254,9 +254,9 @@
       "sha256": "6835ce5d658391b317d14204a5fdd3a695bef31ee4bb9f4b592eb1a5e6c58b9d"
     },
     "citations": {
-      "observed": "Three pairs agreed on the revision limits. On the repeated handoff one reader would verify immediately and the other would check for newer results first. The cause is uncertain.",
+      "observed": "The paired readings agreed on the revision limits. First actions differed on a repeat. A new reply can change an open question without changing its prior evidence.",
       "source": "docs/iterations/42-citations.md",
-      "sha256": "2d9f1a0eca2919bc81b9e677fbae2015950e23f478eaf73899a3946584c323b0"
+      "sha256": "fb8a9d55d47d0adf97523d3e3b6fa0c85dc32dc772c453a216632943152dcfa9"
     }
   },
   "commitments": {
@@ -346,8 +346,8 @@
       ],
       "assessment": "Readers distinguished historical from current coverage. On a repeat they chose different first actions after reading the same evidence. Neither lookup demonstrated a general advantage.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A changed passage can support several conclusions. The digest tells us that the text changed but cannot tell us which conclusions still hold.",
-      "step": "Follow a real correction through a prior decision. Show which actions need reconsideration, which still have support and why. Check the result against what a worker would do with the existing warning."
+      "gap": "An old assessment can still match all its sources after a new reply has answered its question. Checking the cited text alone would miss the reply.",
+      "step": "Replay the arrival of a PR while the issue text stays fixed. Compare reopening the thread and pending work with keeping the question and its scope explicit. Include an unrelated reply and check for premature closure."
     }
   }
 }

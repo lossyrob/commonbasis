@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Follow a real correction through a prior decision. Show which actions need reconsideration, which still have support and why. Check the result against what a worker would do with the existing warning.
-  A changed passage can support several conclusions. The digest tells us that the text changed but cannot tell us which conclusions still hold.
+- **Let another workflow challenge the plan** Replay the arrival of a PR while the issue text stays fixed. Compare reopening the thread and pending work with keeping the question and its scope explicit. Include an unrelated reply and check for premature closure.
+  An old assessment can still match all its sources after a new reply has answered its question. Checking the cited text alone would miss the reply.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
