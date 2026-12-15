@@ -2,7 +2,7 @@
 
 ## What changed
 
-Reading the report before seeing the claim changed no review verdicts. A shorter summary lost an important distinction. Of four workers shown a false approval, two proposed asking again, one would wait and one would send a requested reminder.
+Reviewers reached the same verdicts on two corrections whether they saw the report first or together with the claim. A shorter account obscured who would contact the editor. Of four workers shown a false approval, three would repeat the question, including one at the editor’s request. The fourth would wait.
 
 [Evidence and limits](docs/iterations/51-reuse.md) · [How to resume](AGENTS.md#one-local-turn)
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-On two known corrections, a separate first reading added four replies and changed no verdicts. Checking which other cases fit a claim exposed a limit on reusing it. The extra reading remains optional.
+On two known corrections, both groups reached the same verdicts. Reading the report first took four extra replies. Checking which other cases fit the claim exposed a limit on reusing it. The extra reading remains optional.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

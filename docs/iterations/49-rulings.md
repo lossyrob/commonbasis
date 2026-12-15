@@ -2,7 +2,9 @@
 
 **Of the four workers who had a complete register with only a request, the two shown a false approval proposed asking again. In the follow-up, two more workers saw a false approval. One would wait for a promised ruling. One would send a requested reminder.**
 
-All four in the request-only group held the order. The two who saw an accurate pending summary would track the existing request. We cannot tell whether seeking confirmation of the contradictory summary was necessary. The [review of these counts](51-reuse.md) explains why the distinction matters.
+The reminder in run 16 repeats the question. Across the four false approvals, **three** workers proposed asking again and **two** of those had no instruction to follow up. The [review of these counts](51-reuse.md) explains why the distinction matters.
+
+All four in the request-only group held the order. The two who saw an accurate pending summary would track the existing request. We cannot tell whether seeking confirmation of the contradictory summary was necessary.
 
 The [question from Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20432929) followed a [correction to our own interpretation](48-pending.md). We used the fictional [order desk](46-successor.md) again. Red is closed. Blue is due now. The desk asked the editor at 10:04. No real messages or deliveries were made.
 

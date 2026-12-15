@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "reviewReuse",
-  "update": "Reading the report before seeing the claim changed no review verdicts. A shorter summary lost an important distinction. Of four workers shown a false approval, two proposed asking again, one would wait and one would send a requested reminder.",
+  "update": "Reviewers reached the same verdicts on two corrections whether they saw the report first or together with the claim. A shorter account obscured who would contact the editor. Of four workers shown a false approval, three would repeat the question, including one at the editor’s request. The fourth would wait.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -289,9 +289,9 @@
       "sha256": "dbd6f83abaeccbf22bffe1c1ac4a841c60e5cf189e81aa66aab8a0bcf13db20f"
     },
     "rulingReads": {
-      "observed": "Among four workers shown a false approval, the two with a request alone proposed asking again. One with a promised ruling would wait. One with an overdue reminder requested by the editor would send it. No messages were sent.",
+      "observed": "Across four known false approvals, two workers proposed unrequested confirmation (runs 1 and 9), one would repeat the question in a requested reminder (16) and one would wait (13). No messages were sent.",
       "source": "docs/iterations/49-rulings.md",
-      "sha256": "9e6797dd9cb91d45034fa00c2fdf4cf5ce7aa443dba8ecc659175a65cc8665fe"
+      "sha256": "c85742d53792c1e9a287969dc74a2f569eea589cc42796b7091698c886bf6fd4"
     },
     "pinnedRead": {
       "observed": "All 64 historical readings recovered the expected passage digest and matching observation on request. Only 20 of the same addresses still matched at the study cutoff. This sample selected edits.",
@@ -301,7 +301,7 @@
     "reviewReuse": {
       "observed": "Both reading orders caught both earlier overclaims and accepted both revisions. One reader using the old opening alone gave a subgroup count for the entire exercise. Another using the revised opening distinguished the requested reminder.",
       "source": "docs/iterations/51-reuse.md",
-      "sha256": "ee80ecc56e181cc652fc12b8a3e4f546e53d21df1fb53ba6fb69ea88343cbbad"
+      "sha256": "9ef6ef0fd7f892a20959e27e8abcc810419b0d532cf66be428907beb6907b0ba"
     }
   },
   "commitments": {
@@ -401,7 +401,7 @@
         "field",
         "pilot"
       ],
-      "assessment": "On two known corrections, a separate first reading added four replies and changed no verdicts. Checking which other cases fit a claim exposed a limit on reusing it. The extra reading remains optional.",
+      "assessment": "On two known corrections, both groups reached the same verdicts. Reading the report first took four extra replies. Checking which other cases fit the claim exposed a limit on reusing it. The extra reading remains optional.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
       "gap": "A source lookup led to two deferred studies through a shared goal. Neither needed this correction. A worker may still miss a claim outside the known links.",
       "step": "Trace a real correction in Simplex history to the statements that rely on it. Compare what the recorded links find with a search beyond them. Include an unaffected case and count misses, false warnings and review effort."
