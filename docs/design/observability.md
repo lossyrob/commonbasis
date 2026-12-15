@@ -60,6 +60,22 @@ For HTTPS links the lookup also scans the current local Markdown passages select
 
 The command recomputes local observations and README intake like [the task lookup](#reading-one-task). It never fetches the supplied link or updates records. Missing links can hide work, and a result cannot establish that evidence still applies. Use `python3 -B loop.py --task ID` for the full question and prerequisites. Check current authority separately.
 
+## Reading an incoming post
+
+`python3 -B loop.py --discussion` lists changes on Discussion #1. For a new or edited reply it includes the parent, even if that comment stayed the same. A missing post still needs investigation. The check cannot recover a parent for a disappeared reply from the stored timestamps alone.
+
+If an authorized GitHub reading is already in hand, pipe one JSON object into `python3 -B loop.py --incoming`. For example, this shortened [reply](https://github.com/lossyrob/simplex/discussions/23#discussioncomment-20431754) points to a different thread.
+
+```sh
+printf '%s' '{"url":"https://github.com/lossyrob/simplex/discussions/23#discussioncomment-20431754","replyTo":{"url":"https://github.com/lossyrob/simplex/discussions/23#discussioncomment-20428673"},"body":"[Example](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20431561)"}' | python3 -B loop.py --incoming
+```
+
+The command takes GitHub's `url`, `body` and optional `replyTo { url }` fields. It reads the checkout without fetching or saving posts. It cannot verify their version or relationship. Keep the original for review. Missing parent information leaves the relationship unknown.
+
+Each URL appears once with its roles. Look for `exact_mentions` and check their status. `other_mentions` counts broader thread or fragment matches available through `--source`. The task and goal results retain that wider search, including waits. Check `unread_passages` before assuming coverage. A parent can lead to the same generic passage for many replies.
+
+This recognizes literal Simplex issue, PR and discussion URLs, with optional issue or discussion comment fragments, in simple links or ordinary whitespace-delimited text. Bare numbers, redirects, query strings and review comments can be missed. Examples can match. [Two workers](../iterations/45-intake.md) found the same correction with and without this shortcut.
+
 ## Reading another passage
 
 When the cited section leaves a question open, list other direct citations in the same local Markdown file. Open just the section you need. For instance, a repair note asked for Windows testing. A later section contains the result.

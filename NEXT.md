@@ -2,9 +2,9 @@
 
 ## What changed
 
-An editor’s later confirmation could still support closing the erratum even when the original approval was missing. Removing the confirmation instead left delivery open.
+Two workers found the same correction, one by search and one by following a supplied link. For 15 other replies the only exact lead was the general review guide.
 
-[Evidence and limits](docs/iterations/44-support.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/45-intake.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Try recovering the earlier context from a new reply. Check what a parent reference adds, what it misses and whether a short handoff can preserve the remaining uncertainty.
-  Intake flags a new discussion reply, but the earlier context it speaks to may be absent from the local reading.
+- **Let another workflow challenge the plan** Look for an unlinked update and a harmless comparison with recoverable history. Test whether workers find the affected commitment before acting or interrupt someone unnecessarily.
+  We have yet to show that a worker can find the right commitment when the update has no useful link.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Returning workers caught new proposals. Removing one cited source could erase the original justification without changing the warranted action. The small examples cannot establish a general advantage.
+A new reply can change what a worker should check even if the older evidence is unchanged. A parent link often gives only general context. Extra reading leads saved one search in a single pair.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

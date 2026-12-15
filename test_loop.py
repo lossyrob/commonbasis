@@ -35,6 +35,25 @@ class DiscussionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Updated root 3\nNo longer visible reply"):
             check_discussion(self.seen, self.thread)
 
+    def test_changed_replies_keep_their_own_parent_without_reopening_it(self):
+        self.replies["nodes"][0]["updatedAt"] = "3"
+        replies = dict(totalCount=1, nodes=[dict(url="second", updatedAt="4")])
+        self.thread["comments"]["nodes"].append(dict(url="other", updatedAt="2", replies=replies))
+        self.thread["comments"]["totalCount"] += 1
+        self.seen["other"] = "2"
+        with self.assertRaises(ValueError) as error:
+            check_discussion(self.seen, self.thread)
+        self.assertEqual(str(error.exception).splitlines()[1:], [
+            "Updated reply 3", "New second 4", "Parent of reply is parent", "Parent of second is other"])
+
+    def test_bad_rows_cannot_mask_an_incomplete_page_with_a_matching_count(self):
+        self.replies["totalCount"] += 1
+        for extra in [None, {}, dict(url="reply", updatedAt="2"), dict(url="parent", updatedAt="1"),
+                      dict(url="", updatedAt="3"), dict(url="extra", updatedAt=None)]:
+            self.replies["nodes"][1:] = [extra]
+            with self.assertRaisesRegex(ValueError, "Incomplete discussion"):
+                check_discussion(self.seen, self.thread)
+
     def test_partial_result_never_signals_a_clean_check(self):
         for page in [self.replies, self.thread["comments"]]:
             page["totalCount"] += 1

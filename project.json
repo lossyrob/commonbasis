@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "remaining",
-  "update": "An editor’s later confirmation could still support closing the erratum even when the original approval was missing. Removing the confirmation instead left delivery open.",
+  "record": "replyContext",
+  "update": "Two workers found the same correction, one by search and one by following a supplied link. For 15 other replies the only exact lead was the general review guide.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -76,7 +76,7 @@
     "method": {
       "observed": "Review follows open consumers through the base and current prerequisites separately. Mentions remain separate from dependencies.",
       "source": "project.py",
-      "sha256": "6e8abbec1e83adfdef43ac3c224826663d83eb7a6a73841f0aef730c55e57d14"
+      "sha256": "be519d7443a23854870a5f9ecce937927d12189aa32944c5257f12b23ba72b0c"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -199,9 +199,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "Review checks changed task inputs against the base. Task and source lookups use the checkout only.",
+      "observed": "The discussion check gives changed replies their parent. A supplied post can be read locally without acknowledging it or changing work. Base review still checks changed task inputs.",
       "source": "loop.py",
-      "sha256": "02b1f6347816e66ab01be55dbbbe86ae9c887860e19977b113f5a74520ef7ffd"
+      "sha256": "04e98d7f3a6b2029e6c1290daab4c1e27a7eff91a992ff57019660b349ece223"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -267,6 +267,11 @@
       "observed": "Withholding the decision lost the time of approval while another source still confirmed the remedy. Withholding confirmation left delivery open.",
       "source": "docs/iterations/44-support.md",
       "sha256": "52d0b9fdbc0d20d2e1a6712614a7d1d62b60173c887a5a86bfdcacfe6876b45f"
+    },
+    "replyContext": {
+      "observed": "An explicit link found the correction. A worker also found it by ordinary search. In 15 replies the only exact lead came from the parent and led to the general review guide.",
+      "source": "docs/iterations/45-intake.md",
+      "sha256": "3ce51528c5776dceee61d947072a5b6d66fa03c852ba3c7b39744ef0f6840f30"
     }
   },
   "commitments": {
@@ -350,16 +355,17 @@
         "passageLookup",
         "citations",
         "arrivals",
-        "remaining"
+        "remaining",
+        "replyContext"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Returning workers caught new proposals. Removing one cited source could erase the original justification without changing the warranted action. The small examples cannot establish a general advantage.",
+      "assessment": "A new reply can change what a worker should check even if the older evidence is unchanged. A parent link often gives only general context. Extra reading leads saved one search in a single pair.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "Intake flags a new discussion reply, but the earlier context it speaks to may be absent from the local reading.",
-      "step": "Try recovering the earlier context from a new reply. Check what a parent reference adds, what it misses and whether a short handoff can preserve the remaining uncertainty."
+      "gap": "We have yet to show that a worker can find the right commitment when the update has no useful link.",
+      "step": "Look for an unlinked update and a harmless comparison with recoverable history. Test whether workers find the affected commitment before acting or interrupt someone unnecessarily."
     }
   }
 }
