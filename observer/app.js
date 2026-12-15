@@ -142,22 +142,22 @@ const attention = {
   later: ["Can wait", "purple"],
   info: ["For information", "blue"]
 };
+const checkTag = t => t.recheck ? tag("Check evidence","amber") : "";
 function attentionPanel(){
   if(!P.decisions.length)return "";
   return `<section class="panel review">
     <div class="sectionhead"><h2>Operator decisions</h2></div>
     ${P.decisions.map(k=>`<button class="row brief-link" ${detail(task(k))}><span>
-      <b>${esc(items[k].question)}</b><span class="sub">${esc(items[k].wait)}</span>
+      ${checkTag(items[k])}<b>${esc(items[k].question)}</b><span class="sub">${esc(items[k].wait)}</span>
     </span>${chevron}</button>`).join("")}
   </section>`;
 }
 function orientation(t){
   const b=t.brief;
   const copy=(title,s)=>s?`<h3>${title}</h3><p>${esc(s)}</p>`:"";
-  const check=b.kind!=="info"&&P.recheck_options.includes(t.id);
   return `<div class="flex">${tag(...attention[b.kind])}</div>
     <h2 id="readerTitle">${esc(t.question||t.title)}</h2>
-    ${check?"<aside>Recheck the evidence before relying on the recorded options.</aside>":`<aside>${esc(b.summary)}</aside>
+    ${b.kind!=="info"&&t.recheck?"<aside>Options are hidden until the evidence is reviewed.</aside>":`<aside>${esc(b.summary)}</aside>
     ${copy("Why we’re looking at this",b.context)}
     ${copy(b.kind==="info"?"What happened":"A concrete example",b.example)}
     ${copy(b.kind==="info"?"Where your experience could matter":"Where your judgment matters",b.judgment)}
@@ -206,7 +206,7 @@ function overview(){
     ${other.map(k=>{
       const t=items[k];
       return `<button class="row brief-link" ${detail(task(k))}><span>
-        ${t.brief?tag(...attention[t.brief.kind]):tag(status(k))}
+        ${t.brief?tag(...attention[t.brief.kind]):tag(status(k))}${checkTag(t)}
         <b>${esc(t.title)}</b><span class="sub">${esc(t.wait||status(k))}</span>
       </span>${chevron}</button>`;
     }).join("")||"<p>No other outstanding tasks.</p>"}
@@ -215,15 +215,25 @@ function overview(){
 
 function taskNote(t){
   if(t.evidence)return t.evidence;
+  if(t.recheck)return "Check evidence · "+t.recheck.join(" ");
   if(!t.brief)return t.wait||t.finish;
-  const check=t.brief.kind!=="info"&&P.recheck_options.includes(t.id);
-  return attention[t.brief.kind][0]+" · "+(check?"Recheck the evidence.":t.brief.summary);
+  return attention[t.brief.kind][0]+" · "+t.brief.summary;
+}
+function taskLinks(t){
+  const links=new Set([t.source,t.evidence].filter(Boolean));
+  for(const f of t.checked_sources||[]){
+    if(f.status==="missing or ambiguous"){
+      links.delete(f.source);
+      links.add(f.source.split("#")[0]);
+    }else links.add(f.source);
+  }
+  return [...links];
 }
 const library = [
   ...P.rows.map(r=>({id:"goal:"+r.id,title:r.goal,group:"Commitments",depth:1,
     body:[reading(r),r.action,r.reopen].join(" "),note:reading(r)})),
   ...Object.entries(items).map(([key,t])=>({id:task(key),title:t.title,group:"Work",state:status(key),
-    body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,t.source,t.evidence].join(" "),note:taskNote(t)})),
+    body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,...taskLinks(t),...(t.recheck||[])].join(" "),note:taskNote(t)})),
   ...[...sources.values()].map(s=>({...s,note:[sourceLabel(s.path),s.path].filter(Boolean).join(" · ")}))
 ];
 let category="All", query="";
@@ -257,29 +267,40 @@ function rel(id,label,name=nameOf(id)) {
   return `<a class="rel" target="_blank" rel="noreferrer" href="${esc(url)}">${body}</a>`;
 }
 const stack=[];
+function taskSources(t){
+  const checked=t.checked_sources||[];
+  const origin=t.source.startsWith("https://")?"Open original post":nameOf(t.source);
+  const primary=checked.some(f=>f.source===t.source)?"":rel(t.source,"Source",origin);
+  return primary+checked.map(({source,status})=>{
+    if(status==="missing or ambiguous"){
+      const file=source.split("#")[0];
+      return sources.has(file)?rel(file,"Check file"): `<p>Unavailable · ${esc(source)}</p>`;
+    }
+    return rel(source,status==="changed"?"Changed":source===t.source?"Source":"Also check");
+  }).join("");
+}
 function taskView(k){
   const t=items[k], state=status(k);
   const dependents=Object.keys(items).filter(key=>items[key].after?.includes(k));
-  const origin = t.source.startsWith("https://")?"Open original post":nameOf(t.source);
   const result = t.evidence?.startsWith("https://")?"Open verification":nameOf(t.evidence);
   const technical=`<div class="flex">${tag(state,tones[state])}${W.proposed.includes(k)?tag("Proposed next","green"):""}<span class="mono">${esc(k)}</span></div>
   ${t.brief?`<h3>${esc(t.title)}</h3>`:`<h2 id="readerTitle">${esc(t.title)}</h2>`}
   ${t.wait?`<h3>What would unblock it?</h3><p>${esc(t.wait)}</p>`:""}
   <h3>Finish condition</h3><p>${esc(t.finish)}</p>
   `;
-  const links=`<h3>Follow the evidence</h3>${rel(t.source,"Source",origin)}${rel(t.evidence,"Result",result)}
+  const links=`${t.recheck?`<h3>What needs checking</h3>${t.recheck.map(r=>`<p>${esc(r)}</p>`).join("")}`:""}
+  <h3>Follow the evidence</h3>${taskSources(t)}${rel(t.evidence,"Result",result)}
   ${t.after?.length||dependents.length?`<h3>Work connections</h3>
   ${(t.after||[]).map(id=>rel(task(id),"Needs",items[id].title+" · "+status(id))).join("")}
   ${dependents.map(id=>rel(task(id),"Enables")).join("")}`:""}
   <div class="footnote note">Source · ${fileURL("work.json")?outside(fileURL("work.json"),"Work queue at revision"):"Local work queue"}<br>Recorded evidence represents a reviewer’s judgment. Open the result to check its scope.</div>`;
   if(!t.brief)return technical+links;
-  if(W.done.includes(k))return `<h2 id="readerTitle">${esc(t.title)}</h2>`+technical+links;
   return orientation(t)+links+`<details><summary>Work status and finish condition</summary>${technical}</details>`;
 }
 function docView(o) {
   const label=sourceLabel(o.path), url=fileURL(o.id);
   const target=o.path==="NEXT.md"?"Saved handoff":label?"Base file":"GitHub";
-  const linked=Object.entries(items).filter(([k,t])=>[t.source,t.evidence].some(s=>s===o.id||(o.id===o.path&&s?.startsWith(o.path+"#"))));
+  const linked=Object.entries(items).filter(([,t])=>taskLinks(t).some(s=>s===o.id||(o.id===o.path&&s.startsWith(o.path+"#"))));
   const backlinks=[...sources.values()].filter(s=>s.path!==o.path&&s.links.has(o.id)&&s.depth===1);
   const sections=o.id===o.path?[...sources.values()].filter(s=>s.path===o.path&&s.depth===2):[];
   return `${tag(o.group,tones[o.group])}<h2 id="readerTitle">${esc(o.title)}</h2>

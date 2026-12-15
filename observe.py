@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 import loop
+import project
 
 ROOT = Path(__file__).resolve().parent
 RECORD = "docs/iterations/03-local-loop.md"
@@ -161,6 +162,8 @@ def build(root, work, report, action, *, handoff=None):
                 discussion=work.get("discussion_1", {}))
     if current.get("project"):
         data["plan"] = report.get("plan") or loop.current_plan(root, current["items"], report)
+        current["items"] = {key: project.task_view(data["plan"], item)
+                            for key, item in current["items"].items()}
     # JSON lives inside a script element. Never allow a source to terminate it.
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
     markup = (ASSETS / "index.html").read_text(encoding="utf-8")

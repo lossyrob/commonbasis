@@ -406,6 +406,81 @@ class ProjectTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid observation list"):
                 self.plan()
 
+    def lookup(self, key="approval", **extra):
+        report = dict(passages=[], untriaged=[], **extra)
+        with patch("loop.capture", return_value=json.dumps(report).encode()) as read:
+            status, out, err = self.run_cli("--task", key)
+        self.assertEqual(status, 0, err)
+        read.assert_called_once_with(loop.REPLAY)
+        return json.loads(out)
+
+    def test_read_only_lookup_recomputes_advice_and_matches_current_search_data(self):
+        task, path = self.decision_source()
+        task["after"] = ["prepare"]
+        self.work["items"].append(dict(id="prepare", title="Preparation", source="intent.md",
+                                       finish="Review", evidence="service.md#other"))
+        self.save()
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        self.assertIn("`approval`", (self.root / "NEXT.md").read_text(encoding="utf8"))
+        path.write_text("## Plan\n240 minutes\n", encoding="utf8")
+        before = {f: f.read_bytes() for f in self.root.iterdir()}
+        view = self.lookup()
+        self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
+        self.assertFalse(view["decision_due"])
+        self.assertEqual(view["goals"], ["deploy"])
+        self.assertEqual(view["prerequisites"][0]["evidence"], "service.md#other")
+        current = view["task"]
+        self.assertEqual(current["brief"], {"kind": "later"})
+        self.assertEqual(current["wait"], task["wait"])
+        self.assertIn("cost.md#plan (changed)", current["recheck"][0])
+        self.assertNotIn("120 minutes", str(view))
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        page = (self.root / "simplex.html").read_text(encoding="utf8")
+        data = json.loads(page.split('id="data">')[1].split("</script>")[0])
+        self.assertEqual(data["now"]["items"]["approval"], current)
+        path.write_text("## Plan\n120 minutes\n", encoding="utf8")
+        self.assertEqual(self.lookup()["task"]["brief"], task["brief"])
+
+    def test_independent_condition_withdraws_only_the_options(self):
+        task, path = self.decision_source()
+        task["brief"]["kind"] = "now"
+        self.state["briefs"]["approval"].append("other")
+        self.save()
+        self.file.write_text("## Limits\nSix slots\n## Other\nWithdrawn\n", encoding="utf8")
+        view = self.lookup()
+        self.assertTrue(view["decision_due"])
+        self.assertEqual(view["task"]["checked_sources"], [
+            dict(source="cost.md#plan", status="unchanged"), dict(source="service.md#other", status="changed")])
+        self.assertIn("service.md#other", view["task"]["recheck"][0])
+        self.assertEqual(view["task"]["brief"], {"kind": "now"})
+        self.assertEqual(view["task"]["question"], task["question"])
+        self.assertIn("Start small", task["brief"].values())
+        path.unlink()
+        self.assertIn("missing or ambiguous", self.lookup()["task"]["recheck"][0])
+
+    def test_incoming_and_commitment_checks_reach_the_lookup(self):
+        self.decision_source()
+        self.file.write_text("## Other\nX\n", encoding="utf8")
+        view = self.lookup(readme_review="Check new terms")
+        self.assertIn("service.md#limits", view["task"]["recheck"][0])
+        self.assertEqual(view["task"]["recheck"][1], "- Check new terms")
+        self.assertNotIn("Start small", str(view))
+
+    def test_closed_task_is_evidence_and_unknown_id_has_no_output(self):
+        task, _ = self.decision_source()
+        task.pop("wait")
+        task["evidence"] = "intent.md"
+        self.save()
+        view = self.lookup()
+        self.assertFalse(view["decision_due"])
+        self.assertEqual(view["task"]["evidence"], "intent.md")
+        self.assertNotIn("brief", view["task"])
+        self.assertNotIn("question", view["task"])
+        for key in ("", "missing"):
+            status, out, err = self.run_cli("--task", key)
+            self.assertEqual((status, out), (1, ""))
+            self.assertIn("Unknown project task", err)
+
     def test_uncovered_commitment_and_unconnected_task(self):
         self.rows["deploy"]["basis"] = []
         self.save()

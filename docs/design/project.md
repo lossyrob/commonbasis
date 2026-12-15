@@ -89,7 +89,9 @@ Follow the task's recorded dependencies forward, including through tasks with re
 
 **When using a decision brief**, a comparison to current main may show nothing. For selected questions, `briefs` in [project.json](../../project.json) maps the task ID to the observations behind its options. Include the task's own source. If a reviewed source changes, goes missing or no longer matches the task, withhold those options and keep the question's timing and wait. Check the evidence and the actual wording together before updating a reviewed digest. A refresh cannot accept new evidence.
 
-**Scope and cost.** The Git comparison requires no saved copy per task. At the first trial, 96 local references led to 92 distinct addresses in 52 files. Two external references still required separate inspection. A change to the early `support` evidence reached 27 descendants but only two open tasks, `adopt` and `placement`. The later decision check stores three scoped observations for two questions. One covers the study cost. Two cover the README recommendation and its nine examples. An edit to another part of the study can still deserve review for the earlier whole-file result without invalidating the cost excerpt. A correction elsewhere may escape both checks. These are selected dependencies, with no guarantee that every qualification is present.
+**Scope and cost.** The Git comparison requires no saved copy per task. At the first trial, 96 local references led to 92 distinct addresses in 52 files. Two external references still required separate inspection. A change to the early `support` evidence reached 27 descendants but only two open tasks, `adopt` and `placement`.
+
+The first three observations covered the study cost, the README recommendation and its nine examples. A [withdrawal test](../iterations/35-task-handoff.md#what-changed-the-recommendation) added a fourth for whether the study proposal still stands. An edit to the illustration can still deserve review for the earlier whole-file result without invalidating either study passage. A correction elsewhere may escape both checks.
 
 ## Delegated review
 

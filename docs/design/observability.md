@@ -32,6 +32,14 @@ Reserve a suggested step for work a participant can investigate now. Use the exi
 
 The [discussion retrospective](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411962) separated a constraint on a revision from a decision due from a person. In our [trial](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412009), the reviewer checked a fixed proposal while the coordinator tested the question above. The [verified merge](https://github.com/lossyrob/simplex/commit/01f1143231cace2eaa5a7bab094388a8aad0b103) establishes follow-through. A review verdict alone would leave it open. In the separate reader comparison, one missing check weakened support for a claim without changing the next action. Preserve the check for decisions that need it.
 
+## Reading one task
+
+Look up an ID beside a task in [the plan](../../NEXT.md). For example, `python3 -B loop.py --task pilot` reads the proposed study. It prints JSON, recomputes the local observations and README intake, and works without Git or a current saved plan. It skips the test suites, remote checks and comparison with a previous revision. Run the checkpoint separately when checking the project.
+
+Start with the question, its wait and the source. Follow the linked sections and the results of immediate prerequisites. A changed source can make a recommendation unsafe to reuse while the decision can still wait. The reader marks **Check evidence** and the lookup gives the reasons under `recheck`. Both withhold affected decision options. A missing or ambiguous section calls for checking the document. Current task search excludes withdrawn options. Historical sources and the original queue can still contain them.
+
+Only selected decisions have `checked_sources`. An unchanged section can miss a correction elsewhere. A recorded result says someone supplied evidence. It cannot establish that the evidence still applies. Check the current authority, open changes and external records independently.
+
 ## Derivation and limits
 
 The [generator](../../observe.py) uses the same verified queue, replay intake and scheduler as the [checkpoint](../../loop.py). It checks the saved proposal and rebuilds a private, disposable snapshot. A normal checkpoint stays read-only. An explicit refresh updates both outputs. If generation fails, the previous page can still be on disk. Check its timestamp and source revision. A local edit indicator means the working tree can differ from GitHub.
