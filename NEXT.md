@@ -2,9 +2,9 @@
 
 ## What changed
 
-Two workers who spotted an invented approval still proposed asking again. A promised ruling time led two others to wait. A requested reminder was overdue, so another two proposed sending it.
+Workers can recover a passage and its interpretation from the same commit. In one review the wording changed from a ruling to a request for one while the source stayed identical.
 
-[Evidence and limits](docs/iterations/49-rulings.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/50-passages.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Try reading the underlying passage at a chosen revision before seeing the stored interpretation. Check that a later correction cannot enter the earlier reading.
-  A correction after review cannot tell us what an independent reader would have seen at the time. Discovery without links remains untested.
+- **Let another workflow challenge the plan** Compare reading the source first with reviewing both together on two corrected observations and their earlier versions. Check the underlying responses where available.
+  We have no evidence yet that taking an extra turn before seeing the claim improves judgment. Discovery without links remains untested.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,13 +29,13 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Workers can compare incoming references across two known revisions, inspect a changed alternative and distinguish a changed observation from changed source text. They still need to check live status and authority.
+Workers can now recover the actual cited text at either revision as well as compare incoming references. The wording of a claim can change independently. Live status and authority still need checking.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-In the exercise, workers proposed acting on the ruling even when the summary omitted it. All six with an optional register reported opening it. A faulty summary could still affect whether someone asks again.
+The historical lookup separated the passage from the recorded observation in 64 readings. The source can already contain the author's interpretation.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

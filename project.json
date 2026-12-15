@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "rulingReads",
-  "update": "Two workers who spotted an invented approval still proposed asking again. A promised ruling time led two others to wait. A requested reminder was overdue, so another two proposed sending it.",
+  "record": "pinnedRead",
+  "update": "Workers can recover a passage and its interpretation from the same commit. In one review the wording changed from a ruling to a request for one while the source stayed identical.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -76,7 +76,7 @@
     "method": {
       "observed": "Workers can compare what two selected passages say and which observations changed. Cross-references and number candidates are reading leads only.",
       "source": "project.py",
-      "sha256": "59bfd89a592c5860872396a85a1879b6ccfd37ee74ea5d409c193fdc74405894"
+      "sha256": "5a61330533bfa5cb79bf1d4df4c8fcfb5c951083b74539461f82fb9f840a4361"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -199,9 +199,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The new comparison uses local Git objects for each side separately. It reads earlier records without running their code. Full task and source lookups still use the working checkout.",
+      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout.",
       "source": "loop.py",
-      "sha256": "54c0c11bcb487a411323978bf21ff0d4fe57947e2a3b3f65bf9991aae1b91222"
+      "sha256": "cb0a0b7db48432e341ced2ff9d01b67407efd9bf1a9c42884586481b32cb89d1"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -249,9 +249,9 @@
       "sha256": "d0e853993e6e89de6a146826190f59b1e813d45e68c1e0f591f12b4f8c22c8fc"
     },
     "passageLookup": {
-      "observed": "Local Markdown citations can be listed and read one passage at a time. Neither operation revises work or extends dependencies.",
+      "observed": "A worker can read a cited passage from the checkout or a chosen commit before requesting its recorded interpretations. The lookup leaves the queue and dependencies alone.",
       "source": "docs/design/observability.md#reading-another-passage",
-      "sha256": "6835ce5d658391b317d14204a5fdd3a695bef31ee4bb9f4b592eb1a5e6c58b9d"
+      "sha256": "75e38be399afa52d33094b9d32c3e29c9657e294b2b3419f425a13429b91c47c"
     },
     "citations": {
       "observed": "The paired readings agreed on the revision limits. First actions differed on a repeat. A new reply can change an open question without changing its prior evidence.",
@@ -292,6 +292,11 @@
       "observed": "All four workers with a complete request-only register would hold Blue. Both shown an invented approval proposed asking again. The follow-up distinguished a promised ruling from an explicitly requested reminder.",
       "source": "docs/iterations/49-rulings.md",
       "sha256": "ca0f37a18fda9daaa9443b0f237a4a4e4664a500c10d9ae31e80c9b1294bbf27"
+    },
+    "pinnedRead": {
+      "observed": "All 64 historical readings recovered the expected passage digest and matching observation on request. Only 20 of the same addresses still matched at the study cutoff. This sample selected edits.",
+      "source": "docs/iterations/50-passages.md",
+      "sha256": "526bb6ff46920af4fee904c6f9dbc2f29f90218457773e4eeec478e83872ded9"
     }
   },
   "commitments": {
@@ -341,12 +346,13 @@
         "oldLinks",
         "passageLookup",
         "conditions",
-        "pendingRead"
+        "pendingRead",
+        "pinnedRead"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Workers can compare incoming references across two known revisions, inspect a changed alternative and distinguish a changed observation from changed source text. They still need to check live status and authority.",
+      "assessment": "Workers can now recover the actual cited text at either revision as well as compare incoming references. The wording of a claim can change independently. Live status and authority still need checking.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
     },
     "challenge": {
@@ -382,16 +388,17 @@
         "successor",
         "conditions",
         "pendingRead",
-        "rulingReads"
+        "rulingReads",
+        "pinnedRead"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "In the exercise, workers proposed acting on the ruling even when the summary omitted it. All six with an optional register reported opening it. A faulty summary could still affect whether someone asks again.",
+      "assessment": "The historical lookup separated the passage from the recorded observation in 64 readings. The source can already contain the author's interpretation.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A correction after review cannot tell us what an independent reader would have seen at the time. Discovery without links remains untested.",
-      "step": "Try reading the underlying passage at a chosen revision before seeing the stored interpretation. Check that a later correction cannot enter the earlier reading."
+      "gap": "We have no evidence yet that taking an extra turn before seeing the claim improves judgment. Discovery without links remains untested.",
+      "step": "Compare reading the source first with reviewing both together on two corrected observations and their earlier versions. Check the underlying responses where available."
     }
   }
 }
