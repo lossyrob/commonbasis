@@ -3,6 +3,7 @@ import argparse
 from graphlib import TopologicalSorter
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -72,8 +73,8 @@ TRACKER = (r"https://github\.com/lossyrob/simplex/"
            r"(?:issues|pull)/[1-9][0-9]*(?:#issuecomment-[0-9]+)?)")
 
 
-def incoming(post, plan, items):
-    """Find earlier readings of a supplied post, its parent and its explicit tracker links."""
+def post_roles(post):
+    """Keep explicit references separate from unresolved numbers in the prose."""
     if not isinstance(post, dict) or not isinstance(post.get("body"), str):
         raise ValueError("Supply a GitHub post with url and body as JSON.")
     roles = {}
@@ -89,11 +90,29 @@ def incoming(post, plan, items):
     parent = post.get("replyTo")
     if parent is not None:
         include(parent.get("url") if isinstance(parent, dict) else None, "parent")
-    # Only literal links. Never guess which tracker a bare number names.
     pattern = r"(?:^|[\s(<])(" + TRACKER + r")(?=$|[\s)>]|[.,;:!?](?:\s|$))"
     for match in re.finditer(pattern, post["body"]):
         include(match[1], "link")
+    return roles
 
+
+def number_hints(post, *scans):
+    """Offer only whole tracker URLs actually cited in selected passages."""
+    numbers = re.findall(r"(?:^|[\s(])#([1-9][0-9]*)(?=$|[\s)]|[.,;:!?](?:\s|$))", post["body"])
+    hints = {"#" + number: set() for number in numbers}
+    for links, _ in scans:
+        for url, *_ in links:
+            if "#" in url or not re.fullmatch(TRACKER, url):
+                continue
+            key = "#" + url.rsplit("/", 1)[1]
+            if key in hints:
+                hints[key].add(url)
+    return {key: sorted(values) for key, values in hints.items()}
+
+
+def incoming(post, plan, items):
+    """Find earlier readings of a supplied post, its parent and its explicit tracker links."""
+    roles = post_roles(post)
     scan = project.url_mentions(ROOT, plan, items)
     leads = []
     for url, labels in roles.items():
@@ -102,9 +121,10 @@ def incoming(post, plan, items):
         leads.append(dict(url=url, roles=labels, exact_mentions=exact,
                           other_mentions=len(result["mentions"]) - len(exact),
                           outstanding=result["outstanding"], recorded=result["recorded"], goals=result["goals"]))
-    return dict(leads=leads, parent_supplied=parent is not None, unread_passages=scan[1],
-                scope="Read the original post in context. Only explicit Simplex tracker URLs are followed "
-                      "locally. Use --source for broader mentions. " + project.SOURCE_SCOPE)
+    return dict(leads=leads, parent_supplied=post.get("replyTo") is not None, unread_passages=scan[1],
+                unresolved_numbers=number_hints(post, scan),
+                scope="Read the original post in context. Verify number hints separately. Only explicit "
+                      "URLs lead to work here. Use --source for broader mentions. " + project.SOURCE_SCOPE)
 
 
 def capture(*args):
@@ -326,21 +346,72 @@ def current_plan(root, items, report):
     return project.derive(state, project.observations(root, state), items, intake(report))
 
 
-def against(root, revision, work):
-    """Read prior records as data. Never check out or execute the other revision."""
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=root)
+def revision_reader(root, revision):
+    """Read local Git objects as data. Never execute code from another revision."""
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
 
-    sha = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
-    prior = json.loads(git("show", sha + ":project.json"))
-    prior_work = json.loads(git("show", sha + ":work.json"))
+    sha = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
+                                  cwd=root, env=env).decode().strip()
 
     @lru_cache(maxsize=None)
     def read_base(name):
-        data = subprocess.run(["git", "cat-file", "blob", sha + ":" + name], cwd=root,
+        data = subprocess.run(["git", "cat-file", "blob", sha + ":" + name], cwd=root, env=env,
                               capture_output=True)
         return data.stdout.decode("utf-8") if not data.returncode else None
 
+    prior, prior_work = read_base("project.json"), read_base("work.json")
+    if prior is None or prior_work is None:
+        raise ValueError(f"Cannot read project.json and work.json at {sha}. Check the revision and local history.")
+    return sha, json.loads(prior), json.loads(prior_work), read_base
+
+
+def incoming_between(root, post, before, after):
+    """Compare mentions, never apply a proposal's task state to the current plan."""
+    roles = post_roles(post)
+
+    def snapshot(rev):
+        sha, state, work, read = revision_reader(root, rev)
+        if not isinstance(work, dict) or work.get("project") != "project.json":
+            raise ValueError(f"No project record at {sha}")
+        if not isinstance(state, dict) or not isinstance(state.get("facts"), dict):
+            raise ValueError(f"Cannot read observations at {sha}")
+        scan = project.url_mentions(root, state, schedule(work)[0], read=read)
+        return dict(revision=sha, unread_passages=scan[1]), scan, read, state["facts"]
+
+    left, first, old, earlier = snapshot(before)
+    right, second, new, later = snapshot(after)
+    numbers = number_hints(post, first, second)
+    for number, urls in numbers.items():
+        for url in urls:
+            roles.setdefault(url, []).append("possible " + number)
+
+    leads, matched = [], set()
+    for url, labels in roles.items():
+        a, b = [{path for link, path, *_ in links if link == url} for links in (first[0], second[0])]
+        matched.update(a | b)
+        same, changed = [], []
+        for path in sorted(a & b):
+            if project.fingerprint(root, path, old) == project.fingerprint(root, path, new):
+                same.append(path)
+            else:
+                changed.append(path)
+        # A failed read on the other side cannot establish even a local loss or addition.
+        unknown = a.intersection(second[1]) | b.intersection(first[1])
+        leads.append(dict(url=url, roles=labels, before_only=sorted(a - b - unknown),
+                          after_only=sorted(b - a - unknown), unread_counterpart=sorted(unknown),
+                          same_text=same, changed_text=changed))
+    # The text can be identical while a recorded interpretation changes.
+    edits = project.observation_edits(earlier, later, matched)
+    return dict(before=left, after=right, leads=leads, unresolved_numbers=numbers, observation_edits=edits,
+                scope="Exact mentions in selected Markdown and recorded observations of those passages only. "
+                      "Same text cannot establish agreement. A passage can leave the selection "
+                      "without being deleted. Verify number hints, live status, work and authority separately. "
+                      "No replay, approval or change to the checkout.")
+
+
+def against(root, revision, work):
+    """Read prior records as data. Never check out or execute the other revision."""
+    sha, prior, prior_work, read_base = revision_reader(root, revision)
     before, current = schedule(prior_work)[0], schedule(work)[0]
     changes = project.compare(root, prior, project.load(root), before, current)
     inputs = project.task_inputs(root, before, current, read_base)
@@ -368,6 +439,8 @@ def main(observe_only=False):
     mode.add_argument("--task", metavar="ID", help="read one current task and its evidence as JSON")
     mode.add_argument("--source", metavar="REF", help="find work linked to a file, section or URL as JSON")
     mode.add_argument("--incoming", action="store_true", help="look up a supplied GitHub post from JSON on stdin")
+    mode.add_argument("--incoming-between", nargs=2, metavar=("BEFORE", "AFTER"),
+                      help="compare local mentions for a supplied GitHub post across two Git revisions")
     mode.add_argument("--citations", metavar="REF", help="list direct citations in a recorded Markdown file")
     mode.add_argument("--passage", metavar="REF", help="read one exact recorded Markdown passage")
     mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
@@ -384,6 +457,10 @@ def main(observe_only=False):
     try:
         if args.references:
             print("\n".join(sorted({f["source"] for f in project.load(ROOT)["facts"].values()})))
+            return 0
+        if args.incoming_between:
+            result = incoming_between(ROOT, json.load(sys.stdin), *args.incoming_between)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0
         work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
         if lookup:

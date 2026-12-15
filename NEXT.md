@@ -2,9 +2,9 @@
 
 ## What changed
 
-The review now shows what changed even if a recommendation stays the same. A decision displays what actually waits, even if an older reminder remains in the record.
+We can now compare a reply against main and pending work. In our own review, the evidence stayed the same while we corrected a summary that implied someone had answered.
 
-[Evidence and limits](docs/iterations/47-conditions.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/48-pending.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare what a reply can find on main and in an open proposal. Check whether any of the unlinked replies can support a fair historical test.
-  A reply can point to work found only in a pending revision. The local reading currently sees one checkout at a time.
+- **Let another workflow challenge the plan** Test a request that has already been sent. Vary the editor’s answer and the summary independently. Check which passage reached the worker, what they understood and whether they act too early or ask twice.
+  An extract can omit the same qualification for every worker. The fifteen unlinked replies predate the project record, leaving discovery from prose alone untested.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,13 +29,13 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Review follows old and current prerequisites and the wording of a choice. Earlier queue entries show changed alternatives. A saved milestone report can omit details, so use the revision comparison to inspect them.
+Workers can compare incoming references across two known revisions, inspect a changed alternative and distinguish a changed observation from changed source text. They still need to check live status and authority.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-Workers preserved earlier closure in the order exercise. When the next action differs, a change to an alternative can matter even if the recommendation stays unchanged.
+The comparison surfaced an interpretation change after review. Two proposals had useful citations before merge. Neither result establishes that a worker would notice the original mistake.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

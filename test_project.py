@@ -538,11 +538,115 @@ class ProjectTests(unittest.TestCase):
         self.assertIn("service.md#limits", view["unread_passages"])
         self.assertIn("no permission", view["scope"])
 
+    def test_numbers_remain_unresolved_even_when_one_candidate_matches(self):
+        repo = "https://github.com/lossyrob/simplex/"
+        issue, thread = repo + "issues/2", repo + "discussions/2"
+        self.file.write_text(f"## Limits\n[A]({issue}) [dup]({issue}) [B]({thread})\n"
+                             f"## Other\n[C]({issue}0) [D]({issue}3#issuecomment-1)")
+        self.work["items"][0]["source"] = issue
+        self.save()
+        body = "#2, #2 #20 #23 #24 issue#25 #26extra external/project#27 [url](https://example.org/#28)"
+        result = self.incoming(dict(url=repo + "pull/4", body=body))
+        self.assertEqual(result["unresolved_numbers"],
+                         {"#2": [thread, issue], "#20": [issue + "0"], "#23": [], "#24": []})
+        post, = result["leads"]
+        self.assertFalse(post["outstanding"])
+
     def test_incoming_rejects_partial_or_unrecognized_posts(self):
         url = "https://github.com/lossyrob/simplex/issues/2"
         for post in [[], {}, dict(url=url), dict(url=url, body="", replyTo={}),
                      dict(url="intent.md", body=""), dict(url=url, body=None)]:
             self.incoming(post, success=False)
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_incoming_between_reads_each_commit_without_using_the_checkout(self):
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "user.name=Example", "-c", "user.email=a@example.org",
+                                            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=disabled", *args],
+                                           cwd=self.root, stderr=subprocess.PIPE).decode().strip()
+
+        def commit(label):
+            git("add", ".")
+            git("commit", "-m", label)
+            return git("rev-parse", "HEAD")
+
+        repo = "https://github.com/lossyrob/simplex/"
+        issue, parent, post = repo + "issues/2", repo + "discussions/6#discussioncomment-8", repo + "pull/9"
+        data = json.dumps(dict(url=post, body=f"#2 and [link]({parent})"))
+
+        def compare(a, b, ok=True):
+            with patch("loop.capture", side_effect=AssertionError("unexpected replay")), \
+                    patch("sys.stdin", StringIO(data)):
+                status, out, err = self.run_cli("--incoming-between", a, b)
+            self.assertEqual(status, 0 if ok else 1, err)
+            if ok:
+                return json.loads(out)
+            self.assertFalse(out)
+            self.assertIn("project.json", err)
+
+        git("init")
+        (self.root / "project.json").unlink()
+        legacy = commit("Before project records")
+        self.save()
+        first = f"## Limits\n[held]({parent})\n## Other\n[old]({post})"
+        self.file.write_text(first)
+        (self.root / "intent.md").write_text(f"[here]({parent})")
+        old = commit("Original")
+        self.state["facts"]["limits"]["observed"] = "A ruling was requested."
+        self.save()
+        self.file.write_text(f"## Limits\n[held]({parent})\n## Other\n[new]({issue})")
+        (self.root / "intent.md").write_text(f"Different scope [here]({parent})")
+        new = commit("Proposed")
+        self.file.write_text(f"## Limits\n[held]({parent})\n## Other\n## Other\n")
+        broken = commit("Ambiguous")
+        self.file.write_text("Local edits must not leak")
+        (self.root / "work.json").write_text("unparseable local draft")
+        before = git("diff")
+        result = compare(old, new)
+        self.assertEqual(result["before"], dict(revision=old, unread_passages=[]))
+        self.assertEqual(result["after"]["revision"], new)
+        removed, linked, possible = result["leads"]
+        self.assertEqual(removed["before_only"], ["service.md#other"])
+        self.assertEqual(linked["same_text"], ["service.md#limits"])
+        self.assertEqual(result["observation_edits"], [
+            dict(passage="service.md#limits", id="limits", before="Account of limits",
+                 after="A ruling was requested.")])
+        self.assertEqual(linked["changed_text"], ["intent.md"])
+        self.assertEqual((possible["roles"], possible["after_only"]), (["possible #2"], ["service.md#other"]))
+        unknown = compare(new, broken)
+        self.assertEqual(unknown["after"]["unread_passages"], ["service.md#other"])
+        self.assertEqual(unknown["leads"][-1]["unread_counterpart"], ["service.md#other"])
+        self.assertEqual(unknown["leads"][-1]["before_only"], [])
+        reverse = compare(broken, new)["leads"][-1]
+        self.assertEqual(reverse["after_only"], [])
+        self.assertEqual(reverse["unread_counterpart"], ["service.md#other"])
+        compare(legacy, new, False)
+        self.assertEqual(git("diff"), before)
+
+    def test_invalid_reading_cannot_look_like_a_removed_observation(self):
+        valid = self.state["facts"]
+        for value in (None, "", "  ", False, []):
+            broken = deepcopy(valid)
+            broken["limits"]["observed"] = value
+            for old, new in ((valid, broken), (broken, valid)):
+                with self.assertRaisesRegex(ValueError, "observed"):
+                    project.observation_edits(old, new, {"service.md#limits"})
+
+    def test_reading_edits_keep_attribution_scoped_to_selected_passages(self):
+        before = self.state["facts"]
+        after = deepcopy(before)
+        after["limits"]["source"] = "moved.md"
+        after["review"] = dict(before["limits"], observed="A different reviewer")
+        after["other"]["observed"] = "Unrelated"
+        edits = project.observation_edits(before, after, {"service.md#limits"})
+        self.assertEqual([(r["id"], r["before"], r["after"]) for r in edits],
+                         [("limits", "Account of limits", None), ("review", None, "A different reviewer")])
+        self.assertEqual(project.observation_edits(before, before, {"service.md#limits"}), [])
+        revised = deepcopy(self.state)
+        revised["facts"]["limits"]["observed"] = "Request pending"
+        items = loop.schedule(self.work)[0]
+        lines = project.compare(self.root, self.state, revised, items, items)
+        self.assertIn('- Observation limits observed — "Account of limits" → "Request pending"', lines)
 
     def test_choose_a_passage_without_widening_affected_work(self):
         self.work["items"].append(dict(id="memo", title="Past check", source="service.md#other",

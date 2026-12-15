@@ -31,7 +31,7 @@ Run `python3 -B loop.py --discussion` at both boundaries. This separate read-onl
 
 Read each changed post in context. Follow the [feedback handoff](feedback/README.md#work-side-friction). Record the disposition before updating its URL and timestamp in work.json. Share meaningful design and progress updates and method or friction feedback on #1 within Rob's transfer authorization. Verify the post and check again after posting. No personal background watcher runs.
 
-For a changed reply, the check also gives its parent. The [optional local lookup](docs/design/observability.md#reading-an-incoming-post) can find earlier passages for a supplied post and its links. Read the thread itself before drawing conclusions.
+For a changed reply, the check also gives its parent. The [optional local lookup](docs/design/observability.md#reading-an-incoming-post) can find earlier passages for a supplied post and its links. When a proposal might already cover the work, [compare the base and head](docs/design/observability.md#comparing-a-proposal-with-main). Read the thread itself before drawing conclusions.
 
 ## Starting or handing off work
 
