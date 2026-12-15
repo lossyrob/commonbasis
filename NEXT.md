@@ -2,7 +2,7 @@
 
 ## What changed
 
-Workers caught a false approval but still proposed repeating the question. When the editor specified when to follow up, four later workers followed that timing.
+Two workers who spotted an invented approval still proposed asking again. A promised ruling time led two others to wait. A requested reminder was overdue, so another two proposed sending it.
 
 [Evidence and limits](docs/iterations/49-rulings.md) · [How to resume](AGENTS.md#one-local-turn)
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Workers can recover a missing decision by reading the original. In this small case all six with an optional register opened it. The wording of the summary could still matter to the next action.
+In the exercise, workers proposed acting on the ruling even when the summary omitted it. All six with an optional register reported opening it. A faulty summary could still affect whether someone asks again.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
