@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "oldLinks",
-  "update": "Removing a prerequisite while changing its evidence hid two open tasks from review. The comparison now shows the earlier connections too. One task warranted a closer look and the other could wait.",
+  "record": "replaySpec",
+  "update": "At 09:22 the editor had published a decision that the example store had yet to capture. We can now rebuild each view and remove a stored explanation while keeping its sources.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -41,7 +41,7 @@
     "guide": {
       "source": "REVIEW.md",
       "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "c94dbb785bed7bfc5ba51a086828a4aecda863a3345aa9b55f8544f6574803ae"
+      "sha256": "f5ecccc4fa9d0959039b998d8ebef169dc5b2a7b9ff8d45968b32fbc19176e1f"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -71,7 +71,7 @@
     "history": {
       "observed": "The local reader preserves recorded history and uses the same current task reading for search and detail as the worker lookup.",
       "source": "observe.py",
-      "sha256": "1d054ec3394e77f6398e5f2dc4f0d6d43008ad347961997d20c32fccf1e1b9f9"
+      "sha256": "bfe9cb5028d93a18740a3f15e60ce5985cd37c27f09961af607cbd8ca1ae3f1b"
     },
     "method": {
       "observed": "Review follows open consumers through the base and current prerequisites separately. Mentions remain separate from dependencies.",
@@ -201,7 +201,7 @@
     "baseRead": {
       "observed": "Review checks changed task inputs against the base. Task and source lookups use the checkout only.",
       "source": "loop.py",
-      "sha256": "a0d0f2764ca6771f05685d6f008f5dbabe6f9cd37f63b1a472706372f202d1f9"
+      "sha256": "a36d9ccb730a74d0967b80e6d93132b56fdac228c5f5e6f4a31fce0a0b16b7a2"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -227,6 +227,11 @@
       "observed": "A changed check and a removed prerequisite hid two open consumers. Both reviewers requested repair. Only the revised comparison surfaced both consumers up front.",
       "source": "docs/iterations/37-former-links.md",
       "sha256": "50e0f31a1878fd3cef8472055633b3fd90d9f197872ec5c1cef32da655926b79"
+    },
+    "replaySpec": {
+      "observed": "The guide separates capture from availability and removes interpretations dependent on withdrawn evidence.",
+      "source": "docs/iterations/38-replay.md",
+      "sha256": "b39e39366d8a57556602cc8d7246a77b0f14b00341de1931b91a7a370fb5d142"
     }
   },
   "commitments": {
@@ -301,7 +306,8 @@
         "baseRead",
         "handoffRead",
         "fromIssue",
-        "oldLinks"
+        "oldLinks",
+        "replaySpec"
       ],
       "work": [
         "field",
@@ -309,8 +315,8 @@
       ],
       "assessment": "A worker reused the linked pending PR. Both comparison readers requested the same repair. We have no evidence of a general advantage.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The handoff worked with an explicit PR link. A separate change to a shared input can matter before anyone links it to the issue.",
-      "step": "Replay a real change from the issue and the open PRs available at the time. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR."
+      "gap": "A reader might recover the exception without the stored explanation. Selecting the right records says little about the action a reader takes.",
+      "step": "Compare the first action with and without the explanation, then replay the issue handoff with an overlapping PR and an unrelated control."
     }
   }
 }

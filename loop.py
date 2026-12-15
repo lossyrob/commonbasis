@@ -65,7 +65,9 @@ def compare(output, reference):
 
 def checkpoint(notes=None):
     for suite in [("discover", "-s", "experiments/catalog"),
-                  ("discover", "-s", "experiments/alignment"), ("test_loop", "test_observe", "test_project")]:
+                  ("discover", "-s", "experiments/alignment"),
+                  ("discover", "-s", "experiments/replay"),
+                  ("test_loop", "test_observe", "test_project")]:
         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
                        cwd=ROOT, check=True)
     compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")

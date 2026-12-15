@@ -1,0 +1,29 @@
+# Rebuild one reader's inputs
+
+This is an experiment in exchanging small histories between tools. The [design and test](../../docs/iterations/38-replay.md) describe what it can establish. The README alignment experiment still runs separately.
+
+From the project root, try these on the fictional guide.
+
+```sh
+python3 -B experiments/replay/view.py historical 09:22
+python3 -B experiments/replay/view.py reconstruct 09:22
+python3 -B experiments/replay/view.py historical 09:30
+python3 -B experiments/replay/view.py historical 09:30 --omit a2
+python3 -B -m unittest discover -s experiments/replay
+```
+
+Supply only the selected output and the task to a reader. The full file, IDs of removed records, tests and run notes could suggest the answer. Use neutral identifiers in a blind comparison. Keep scoring and run outputs separate. This small fixture gives every reader access to the same sources.
+
+## Two ways to read one history
+
+Each line of [guide.jsonl](guide.jsonl) identifies a single version or interpretation. Times are UTC to the second. Short times above refer to 12 January 2026. Pass a full timestamp such as `2026-01-12T09:22:00Z` with `--history PATH`.
+
+* **historical** asks what the store could supply. Require availability and recording by the cutoff, inclusive. A null recording time means capture is unknown. This view cannot establish what a particular agent actually read.
+* **reconstruct** asks what an eligible reader could recover from sources available then. Ignore capture time, leave that field out and supply no prior interpretations. Infer anew.
+* **effective_at** says when the claim applies. A delayed report can describe an earlier event. A future commitment can be known today. This field never admits an input.
+
+For each independent source `ref`, take the latest eligible version by availability. Keep each comment's own ref even when several share a parent `item`. A known edit without recoverable text needs a `gap` in place of `text`. It displaces the previous version. Do not use today's body to fill a gap. Represent independent events such as a merge separately. Tied availability for versions of the same ref requires resolution upstream.
+
+An assertion has its own author, origin, scope and exact `basis` IDs. Include it only while all those versions or assertions survive and have content. Removing a visible assertion with `--omit` also removes its dependent interpretations. That conservative rule can lose a still-valid conclusion when a source changes. Reassess it separately.
+
+A producer must first restrict records to one authorized audience, verify dates, recover versions, and check for hindsight in the text and metadata. The selector validates the whole input and cannot detect absent records, untruthful timestamps, omitted dependencies, access changes or revealing prose. Keep the originals at their source. This example uses small, shareable text inline. It does not implement collection, access control or a replacement project store.
