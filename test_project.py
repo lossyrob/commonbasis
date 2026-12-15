@@ -181,6 +181,8 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(output.count("service.md#limits (changed since reviewed, record edited)"), 2)
         self.assertIn("task approval changed", output)
         self.assertIn("rollback — commitment edited", output)
+        self.assertIn('Evidence limits (service.md#limits) — goals ["deploy", "rollback"] → ["deploy"]', output)
+        self.assertIn('Task approval wait — "Ask owner" → "Ask a different owner"', output)
         self.assertIn("logging — no direct change found", output)
         self.assertEqual(git("diff"), before)
         self.assertFalse((self.root / "NEXT.md").exists())
@@ -200,6 +202,95 @@ class ProjectTests(unittest.TestCase):
         self.assertIn("Current check for deploy — Find evidence", result)
         self.assertIn("Current check for new goal — Recheck", result)
         self.assertNotIn("Try a rollback", result)
+
+    def comparison(self, change):
+        """Keep the prior records and all source files fixed."""
+        state, work = deepcopy(self.state), deepcopy(self.work)
+        change(state["commitments"], work["items"])
+        return "\n".join(project.compare(self.root, self.state, state,
+                                         loop.schedule(self.work)[0], loop.schedule(work)[0]))
+
+    def test_shared_evidence_can_be_unlinked_while_the_source_still_matches(self):
+        self.rows["rollback"]["basis"].append("other")
+        before = self.comparison(lambda rows, tasks: None)
+        reordered = self.comparison(lambda rows, tasks: rows["rollback"]["basis"].reverse())
+        self.assertEqual(before, reordered)
+        removed = self.comparison(lambda rows, tasks: rows["rollback"]["basis"].remove("limits"))
+        self.assertIn('Evidence limits (service.md#limits) — goals ["deploy", "rollback"] → ["deploy"]', removed)
+        self.assertNotIn("changed since reviewed", removed)
+
+    def test_show_the_difference_between_copying_and_moving_a_task(self):
+        def copy_link(rows, tasks):
+            rows["rollback"]["work"] = ["approval"]
+
+        def move_link(rows, tasks):
+            copy_link(rows, tasks)
+            del rows["deploy"]["work"]
+
+        self.assertIn('Task approval — goals ["deploy"] → ["deploy", "rollback"]', self.comparison(copy_link))
+        self.assertIn('Task approval — goals ["deploy"] → ["rollback"]', self.comparison(move_link))
+
+    def test_a_new_goal_can_use_a_former_evidence_link_as_intent(self):
+        def replace(rows, tasks):
+            rows["audit"] = dict(rows.pop("rollback"), intent="limits", basis=["intent"])
+
+        result = self.comparison(replace)
+        self.assertIn('Evidence limits (service.md#limits) — goals ["deploy", "rollback"] → ["deploy"]', result)
+        self.assertIn('Intent limits (service.md#limits) — goals [] → ["audit"]', result)
+        self.assertIn('Evidence intent (intent.md) — goals [] → ["audit"]', result)
+
+    def test_same_fact_id_can_point_to_a_different_source(self):
+        current = deepcopy(self.state)
+        current["facts"]["limits"] = dict(self.state["facts"]["other"])
+        items = loop.schedule(self.work)[0]
+        result = "\n".join(project.compare(self.root, self.state, current, items, items))
+        self.assertEqual(result.count('Observation limits source — "service.md#limits" → "service.md#other"'), 1)
+        self.assertNotIn("— goals", result)
+
+    def test_order_prerequisite_and_recommendation_are_different_changes(self):
+        self.work["items"].extend(dict(id=k, title=k, source="intent.md", finish=k, evidence="intent.md")
+                                  for k in ("merge", "verify"))
+        task = self.work["items"][0]
+        task.update(after=["merge", "verify"], question="Proceed?",
+                    brief=dict(kind="later", summary="Review", context="Scope", judgment="Risk",
+                               recommendation="Recommended after both steps.", alternative="Wait"))
+        self.rows["deploy"]["work"].append("merge")
+        self.rows["logging"]["work"] = ["approval"]
+
+        def reorder(rows, tasks):
+            rows["deploy"]["work"].reverse()
+            tasks[0]["after"].reverse()
+
+        before = self.comparison(lambda rows, tasks: None)
+        self.assertEqual(before, self.comparison(reorder))
+        dropped = self.comparison(lambda rows, tasks: tasks[0]["after"].pop())
+        self.assertEqual(dropped.count('Task approval prerequisites — ["merge", "verify"] → ["merge"]'), 1)
+        for text in ("Recommended.", "Approved after both steps."):
+            changed = self.comparison(lambda rows, tasks: tasks[0]["brief"].update(recommendation=text))
+            self.assertIn(f'Task approval recommendation — "Recommended after both steps." → "{text}"', changed)
+            self.assertIn("no authority", changed)
+            self.assertNotIn("prerequisites —", changed)
+
+        def combined(rows, tasks):
+            tasks[0]["after"].pop()
+            tasks[0]["brief"]["recommendation"] = "Approved after both steps."
+
+        both = self.comparison(combined)
+        self.assertIn('Task approval prerequisites — ["merge", "verify"] → ["merge"]', both)
+        self.assertIn('Task approval recommendation — "Recommended after both steps." → "Approved after both steps."', both)
+        self.assertEqual(task["wait"], "Ask owner")
+
+    def test_review_a_changed_proposal_and_removed_wait_without_clearing_anything(self):
+        def revise(rows, tasks):
+            rows["deploy"]["step"] = "Approved"
+            del tasks[0]["wait"]
+
+        result = self.comparison(revise)
+        self.assertIn('Goal deploy step — "Try a rollback" → "Approved"', result)
+        self.assertIn('Task approval wait — "Ask owner" → (absent)', result)
+        self.assertEqual(self.work["items"][0]["wait"], "Ask owner")
+        self.assertEqual(self.plan()["outstanding"], ["approval"])
+        self.assertEqual(self.plan()["decisions"], [])
 
     def test_uncovered_commitment_and_unconnected_task(self):
         self.rows["deploy"]["basis"] = []

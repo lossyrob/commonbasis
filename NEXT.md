@@ -2,9 +2,9 @@
 
 ## What changed
 
-In a hypothetical split of the Windows issue, a reader asked who would take on a failing demonstration. Once a run verified the fix, the reader could proceed without that answer.
+The plan comparison now shows changes to evidence links, prerequisites and recommendation wording. Reordering the same links stays quiet.
 
-[Evidence and limits](docs/iterations/33-split-work.md#which-question-changes-the-action) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/design/project.md#reviewing-a-changed-plan) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Resume work from the evidence** Show which links to evidence or work changed during review. Check that reordering alone raises no question about coverage.
-  A proposal can remove evidence from one goal while keeping it for another. The comparison can look just like a reordered list.
+- **Let another workflow challenge the plan** Give a working agent the same instruction in four disposable cases. Vary whether the prerequisites are met and whether it has permission. Check that unrelated work continues.
+  A correct recommendation can still be followed too early. Comparing unchanged records cannot catch that.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,15 +29,15 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-The checkpoint checks that evidence is connected somewhere. A reviewer still has to find which goal lost a link and why.
+Reviewers can see what changed before relying on a proposal. They still need separate evidence of delivery and authority to act.
 
-Revisit when work moves between goals, a handoff depends on unavailable evidence or a review stalls unrelated work.
+Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-A receiving ticket alone left acceptance open. One reader could use a verified result without asking someone to take on completed work.
+A reader could distinguish acceptance from delivery in one example. Whether a working agent checks permission and timing before acting remains open.
 
-Revisit when a real split changes what a consumer still needs, or a short handoff turns missing evidence into a conclusion.
+Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
 ## Other work
 

@@ -103,6 +103,66 @@ def derive(state, facts, items, reviews):
                 recheck_options=[k for k in outstanding if reviews or k in recheck])
 
 
+def _unordered(record, *fields):
+    """Only membership matters in these lists. Leave other fields intact."""
+    return dict(record, **{field: frozenset(record.get(field, ())) for field in fields})
+
+
+def _goal_links(state):
+    links = {}
+    for key, row in state["commitments"].items():
+        for role, ids in (("Intent", [row["intent"]]), ("Evidence", row["basis"]),
+                          ("Task", row.get("work", []))):
+            for ref in ids:
+                links.setdefault((role, ref), set()).add(key)
+    return links
+
+
+def _members(ids):
+    return json.dumps(sorted(ids), ensure_ascii=False)
+
+
+def _wording(label, before, after, fields):
+    def quote(value):
+        return "(absent)" if value is None else json.dumps(value, ensure_ascii=False)
+
+    for field in fields:
+        a, b = before.get(field), after.get(field)
+        if a != b:
+            yield f"- {label} {field} — {quote(a)} → {quote(b)}"
+
+
+def _review_changes(prior, current, old_items, items):
+    """Compare recorded connections and guidance without inferring a transfer or approval."""
+    old, new = _goal_links(prior), _goal_links(current)
+    for link in sorted(old.keys() | new.keys()):
+        role, ref = link
+        a, b = old.get(link, set()), new.get(link, set())
+        if a == b:
+            continue
+        label = f"{role} {ref}"
+        if role != "Task":
+            sources = [s["facts"][ref]["source"] for s in (prior, current) if ref in s["facts"]]
+            label += " (" + " → ".join(dict.fromkeys(sources)) + ")"
+        yield f"- {label} — goals {_members(a)} → {_members(b)}"
+
+    for key in sorted(prior["facts"].keys() & current["facts"].keys()):
+        yield from _wording(f"Observation {key}", prior["facts"][key], current["facts"][key], ("source",))
+
+    before, after = prior["commitments"], current["commitments"]
+    for key in sorted(before.keys() | after.keys()):
+        yield from _wording(f"Goal {key}", before.get(key, {}), after.get(key, {}), ("step",))
+
+    for key in sorted(old_items.keys() | items.keys()):
+        a, b = old_items.get(key, {}), items.get(key, {})
+        left, right = set(a.get("after", [])), set(b.get("after", []))
+        if left != right:
+            yield f"- Task {key} prerequisites — {_members(left)} → {_members(right)}"
+        yield from _wording(f"Task {key}", a, b, ("wait", "finish", "question"))
+        yield from _wording(f"Task {key}", a.get("brief", {}), b.get("brief", {}),
+                            ("kind", "summary", "recommendation"))
+
+
 def compare(root, prior, current, old_items, items):
     """Check the working files against both accounts, even if the new one drops a source."""
     old = derive(prior, observations(root, prior), old_items, [])
@@ -116,7 +176,7 @@ def compare(root, prior, current, old_items, items):
         changes = []
         if key not in after:
             changes.append("commitment removed")
-        elif before[key] != after[key]:
+        elif _unordered(before[key], "basis", "work") != _unordered(after[key], "basis", "work"):
             changes.append("commitment edited")
         for ref in row["refs"]:
             fact = old["facts"][ref]
@@ -130,8 +190,10 @@ def compare(root, prior, current, old_items, items):
             if reasons:
                 changes.append(f'{fact["source"]} ({", ".join(reasons)})')
         for task in row.get("work", []):
-            if old_items[task] != items.get(task):
-                changes.append(f"task {task} changed or removed")
+            if task not in items:
+                changes.append(f"task {task} removed")
+            elif _unordered(old_items[task], "after") != _unordered(items[task], "after"):
+                changes.append(f"task {task} changed")
         reason = " · ".join(changes) if changes else "no direct change found"
         lines.append(f'- {row["goal"]} — {reason}')
     for row in new["rows"]:
@@ -139,6 +201,10 @@ def compare(root, prior, current, old_items, items):
             lines.append(f'- {row["goal"]} — new commitment')
         if row["kind"] in ("Review source", "Missing evidence"):
             lines.append(f'- Current check for {row["goal"]} — {row["action"]}')
+    details = list(_review_changes(prior, current, old_items, items))
+    if details:
+        lines.append("Recorded changes for review. These edits grant no authority.")
+        lines.extend(details)
     return lines
 
 

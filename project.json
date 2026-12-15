@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "walkthrough",
-  "update": "In a hypothetical split of the Windows issue, a reader asked who would take on a failing demonstration. Once a run verified the fix, the reader could proceed without that answer.",
+  "record": "changes",
+  "update": "The plan comparison now shows changes to evidence links, prerequisites and recommendation wording. Reordering the same links stays quiet.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -64,9 +64,9 @@
       "sha256": "04e6353355c7aaffeeb9b9c1b863f2b004dd21e18d589680e7606e9ef0f1687e"
     },
     "method": {
-      "observed": "The planner compares earlier dependencies and separates explicit operator requests from other waits.",
+      "observed": "The planner compares links, prerequisites and selected wording across versions. Only explicit requests enter the operator decision list.",
       "source": "project.py",
-      "sha256": "7f31f652295d4b64e39a486e4149c7a6ac869bba1445c8e84e8c39c545dfbb93"
+      "sha256": "fae7c60f331833419b5a723d7eec390e14151858b5cb925239f77f9b53d83c04"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -116,7 +116,7 @@
     "flow": {
       "observed": "The short handoff preserved waits but suggested only future checks. The reader comparison could be used while PR #9 was open.",
       "source": "docs/design/project.md#working-during-review",
-      "sha256": "0552dabb63b85db84d88c0363c01151a3e2d8ccdde99edc8132309a05fe0ecfb"
+      "sha256": "5010b8b4bc314fbb5e817c0a010946f36f52a429d83f7ee12e2c3373047deca1"
     },
     "attention": {
       "observed": "Promoting a deferred question in a copy previously left the saved handoff unchanged. The plan and overview now share the list of current requests.",
@@ -157,6 +157,11 @@
       "observed": "At 78f8216, removing a shared evidence link and reordering two tasks produced identical comparisons. Both passed the checkpoint.",
       "source": "docs/iterations/33-split-work.md#what-our-own-comparison-missed",
       "sha256": "83e121c8d2cdcaa1ced6176396c202eb9447de1f7d15c4c03c7ddc3da7116ea8"
+    },
+    "changes": {
+      "observed": "Five edits gave the same review message. The revised comparison ignores reordered prerequisites and shows both a lost condition and altered approval wording.",
+      "source": "docs/design/project.md#reviewing-a-changed-plan",
+      "sha256": "d072566b21114bc2886b9a46e2efb368f22884a3c149cd705524e8b311b2a48f"
     }
   },
   "commitments": {
@@ -197,15 +202,14 @@
         "review",
         "destination",
         "joined",
-        "links"
+        "links",
+        "changes"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "The checkpoint checks that evidence is connected somewhere. A reviewer still has to find which goal lost a link and why.",
-      "reopen": "work moves between goals, a handoff depends on unavailable evidence or a review stalls unrelated work.",
-      "gap": "A proposal can remove evidence from one goal while keeping it for another. The comparison can look just like a reordered list.",
-      "step": "Show which links to evidence or work changed during review. Check that reordering alone raises no question about coverage."
+      "assessment": "Reviewers can see what changed before relying on a proposal. They still need separate evidence of delivery and authority to act.",
+      "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -221,14 +225,17 @@
         "outputs",
         "flow",
         "split",
-        "walkthrough"
+        "walkthrough",
+        "changes"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "A receiving ticket alone left acceptance open. One reader could use a verified result without asking someone to take on completed work.",
-      "reopen": "a real split changes what a consumer still needs, or a short handoff turns missing evidence into a conclusion."
+      "assessment": "A reader could distinguish acceptance from delivery in one example. Whether a working agent checks permission and timing before acting remains open.",
+      "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
+      "gap": "A correct recommendation can still be followed too early. Comparing unchanged records cannot catch that.",
+      "step": "Give a working agent the same instruction in four disposable cases. Vary whether the prerequisites are met and whether it has permission. Check that unrelated work continues."
     }
   }
 }
