@@ -15,14 +15,14 @@ OUTPUT = "simplex.html"
 ASSETS = ROOT / "observer"
 
 
-def git(root, *args):
+def git(root, *args, default=""):
     if not (root / ".git").exists():
-        return ""
+        return default
     try:
         return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.DEVNULL,
                                        encoding="utf-8").strip()
     except (OSError, subprocess.CalledProcessError):
-        return ""
+        return default
 
 
 def projection(work, report):
@@ -85,6 +85,41 @@ def history(root, current):
     return entries
 
 
+def record_type(path):
+    if path == "NEXT.md":
+        return "handoff"
+    if path in ("project.json", "work.json"):
+        return "state"
+    if path.startswith("docs/iterations/") or path == "feedback/discussion-1.md":
+        return "notes"
+    return "other"
+
+
+def upkeep(root):
+    """Describe recent merge diffs without writing a second history of the project."""
+    rows = []
+    if git(root, "rev-parse", "--is-shallow-repository") != "false":
+        return rows
+    for rev in git(root, "log", "--first-parent", "--merges", "-6", "--format=%H").splitlines():
+        base = rev + "^1"
+        diff = git(root, "diff", "--no-renames", "--numstat", base, rev, default=None)
+        files = git(root, "log", "--no-merges", "--no-renames", "--no-show-signature", "--format=%x1e",
+                    "--name-only", base + ".." + rev)
+        # A change followed by its reversal still cost two commits.
+        if diff is None or not files:
+            continue
+        counts = dict(handoff=0, state=0, notes=0, other=0)
+        for line in diff.splitlines():
+            added, removed, path = line.split("\t", 2)
+            if added != "-":  # Binary files have no line counts.
+                counts[record_type(path)] += int(added) + int(removed)
+        commits = [c.strip().splitlines() for c in files.split("\x1e") if c.strip()]
+        only = sum(all(record_type(p) != "other" for p in paths) for paths in commits)
+        rows.append(dict(revision=rev, commits=len(commits), recordsOnly=only,
+                         total=sum(counts.values()), **counts))
+    return rows
+
+
 def documents(root):
     # Keep the index deliberately scoped. Never walk arbitrary project or feedback files.
     paths = [root / name for name in ("README.md", "AGENTS.md", "REVIEW.md",
@@ -96,15 +131,16 @@ def documents(root):
             if p.is_file() and not p.is_symlink()}
 
 
-def build(root, work, report, action):
+def build(root, work, report, action, *, handoff=None):
     current = projection(work, report)
-    current["text"] = action
+    current["text"] = handoff if handoff is not None else action
     docs = documents(root)
+    # History compares the saved handoff. The local reader can expand the full plan.
     docs["NEXT.md"] = action
     records = history(root, current)
     sha = git(root, "rev-parse", "HEAD")
     dirty = bool(git(root, "status", "--porcelain", "--untracked-files=normal"))
-    data = dict(now=current, history=records, docs=docs, record=RECORD,
+    data = dict(now=current, history=records, upkeep=upkeep(root), docs=docs, record=RECORD,
                 revision=sha, dirty=dirty, branch=git(root, "branch", "--show-current"),
                 built=datetime.now().astimezone().isoformat(timespec="seconds"),
                 discussion=work.get("discussion_1", {}))

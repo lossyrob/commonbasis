@@ -46,6 +46,7 @@ class OperatorTests(unittest.TestCase):
             data = json.loads(page.split('id="data">')[1].split("</script>")[0])
             self.assertEqual(data["docs"]["REVIEW.md"], text)
             self.assertEqual(data["history"], [data["now"]])
+            self.assertEqual(data["upkeep"], [])
             self.assertNotIn("{{data}}", page)
 
     def test_refresh_preserves_crlf_and_skips_identical_content(self):
@@ -72,6 +73,9 @@ class OperatorTests(unittest.TestCase):
             git("commit", "--allow-empty", "-m", "Start")
             git("branch", "baseline")
             for turn in (3, 4):
+                if turn == 4:
+                    (root / "feature.txt").write_bytes(b"one\ntwo\n")
+                    git("add", "feature.txt")
                 work = dict(self.work, turn=turn)
                 (root / "work.json").write_text(json.dumps(work), encoding="utf-8")
                 (root / "NEXT.md").write_text(loop.render(work, self.report)[0], encoding="utf-8")
@@ -84,3 +88,20 @@ class OperatorTests(unittest.TestCase):
             entries = observe.history(root, current)
             self.assertEqual([r.get("turn") for r in entries], [3, 4, None])
             self.assertEqual(entries[-1], current)
+            row, = observe.upkeep(root)
+            self.assertEqual((row["recordsOnly"], row["commits"]), (1, 2))
+            self.assertGreater(row["handoff"], 0)
+            self.assertGreater(row["state"], 0)
+            self.assertEqual(row["other"], 2)
+            self.assertEqual(row["total"], row["state"] + row["handoff"] + 2)
+
+            # A records change and reversal disappear from the diff, not from the cost.
+            git("checkout", "-b", "revisions")
+            (root / "NEXT.md").write_bytes(b"Temporary plan\n")
+            git("commit", "-am", "Revise")
+            git("revert", "--no-edit", "HEAD")
+            git("checkout", "baseline")
+            git("merge", "--no-ff", "revisions", "-m", "Merge revisions")
+            recent, earlier = observe.upkeep(root)
+            self.assertEqual(earlier, row)
+            self.assertEqual((recent["recordsOnly"], recent["commits"], recent["total"]), (2, 2, 0))

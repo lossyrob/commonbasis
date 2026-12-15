@@ -290,6 +290,19 @@ function compareTask(k,caption,prev,f){
   const current=items[k]?rel(task(k),"Current"):"";
   return `<details class="change"><summary>${tag(caption,"blue")}<span>${label}</span></summary>${values}${current}</details>`;
 }
+function upkeepView(){
+  if(!D.upkeep.length)return "";
+  const rows=D.upkeep.map(r=>`<tr>
+    <td>${outside(repo+"/commit/"+r.revision,r.revision.slice(0,7))}</td>
+    <td>${r.recordsOnly} of ${r.commits}</td><td>${r.handoff}</td><td>${r.state}</td>
+    <td>${r.notes}</td><td>${r.total}</td></tr>`).join("");
+  return `<details class="panel" style="margin:0 0 20px">
+    <summary>Repository upkeep · Recent merges</summary>
+    <div class="table"><table><thead><tr><th>Merge</th><th>Commits touching only records</th>
+      <th>NEXT.md</th><th>State</th><th>Notes</th><th>All lines</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="note">Newest first. Counts exclude empty commits and merges within the branch. Records include NEXT.md, state (project.json and work.json) and notes (iterations and the Discussion #1 log). The four line counts show additions plus deletions against the first parent. All lines includes other files too. These figures include useful evidence and decisions. They can’t tell us how much effort was wasted.</p>
+  </details>`;
+}
 function historyView(){
   const selected=Number(location.hash.split("/")[1]);
   const i=Number.isInteger(selected)&&frames[selected]?selected:frames.length-1;
@@ -322,7 +335,7 @@ function historyView(){
       <div class="footnote note">${f.ready.length} ready · ${f.waiting.length} waiting · ${f.done.length} with evidence</div></section>`;
   }else body=`<section class="panel"><h2>Before the structured queue</h2><p class="sub">This crank preserved a written proposal. Task states and forecast counts are unavailable.</p>${prose(f.text,"NEXT.md")}</section>`;
   const label=(f,j)=>f.project?(j===frames.length-1?"Current plan":"Plan · "+f.revision.slice(0,7)):"Crank "+f.turn;
-  return intro("History","Personal instance")+`<div class="historytabs">${frames.map((f,j)=>`<button data-frame="${j}" aria-pressed="${i===j}">${esc(label(f,j))}</button>`).join("")}</div>
+  return intro("History","Personal instance")+upkeepView()+`<div class="historytabs">${frames.map((f,j)=>`<button data-frame="${j}" aria-pressed="${i===j}">${esc(label(f,j))}</button>`).join("")}</div>
   ${body}<div class="footnote flex spread">${f.project?"":`<button class="link" ${detail(turnID(f.turn))}>Crank ${f.turn} record ${icon("arrow")}</button>`}
   ${f.revision?outside(repo+"/blob/"+f.revision+"/NEXT.md","Saved proposal · "+f.revision.slice(0,7)):"Current checkout"}</div>
   <p class="note">${D.revision?"History uses the earliest available pause for each crank on this branch. A shallow checkout may omit earlier records.":"Git history unavailable. Only the current checkout is shown."}</p>`;

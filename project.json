@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "issueRead",
-  "update": "On [GitHub issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756), a reader spotted missing Windows instructions. The next reader distinguished the original repair from the new launcher note and from what still lacks a native Windows check.",
+  "record": "upkeep",
+  "update": "The shorter handoff would have saved 12 changed lines across two merges. History now shows how many commits touched only project records. The [issue #2 update](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756) also reflects the merge of PR #8.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -59,14 +59,14 @@
       "sha256": "93bf270f8b8d71c321927b17f72b38816f2374d5e579ab4994921dc3193620c2"
     },
     "history": {
-      "observed": "The reader follows the history of NEXT.md through merges.",
+      "observed": "The reader follows NEXT.md through merges and computes commit and line counts from Git on demand.",
       "source": "observe.py",
-      "sha256": "5b0a43427ee56979b243f68efb14b3f0b0763014cf44e6d6a5744274b7c3437b"
+      "sha256": "08084ea52f4934569ccf6760cbf53e597f722c19d0fcd7242b90920de0ef8540"
     },
     "method": {
-      "observed": "The local planner can withhold an assessment when a linked source changes.",
+      "observed": "The short and expanded plans use the same decisions. Both withhold affected advice when a linked source changes.",
       "source": "project.py",
-      "sha256": "d94a8b9ae0aa8b98cc20c318158d7520a598a28545e4968e5a20efaf00a87670"
+      "sha256": "bf249d5bc0cfdd4413aafe67821cdf5d98a9f7c758340f232a08025cd3770ee9"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -79,9 +79,9 @@
       "sha256": "f0a32eadf6d1cb066219f1734c02df1594fb2253d242e0b76374395490c76656"
     },
     "handoff": {
-      "observed": "Issue #6 tracks the handoff through existing project tools. The first case used issue #2.",
+      "observed": "After PR #8 merged, the timeline and the issue comments disagreed about review until the existing comment was updated.",
       "source": "docs/design/project.md#working-through-an-issue",
-      "sha256": "a3436b3ec1f76f0e09fbcaa7912a9ae83d1922942018d7d2423f567a9395beaf"
+      "sha256": "88a81ca8f980385522ff62dd6678d2b05e72af108437ca657969fad3f8add920"
     },
     "sweeps": {
       "observed": "One investigator reported findings even with unchanged monitored revisions. Their validity and cause remain open.",
@@ -107,6 +107,11 @@
       "observed": "All six local pipe and file cases failed at d752abf and matched the reference at 07e4cf5 and eed2ec5.",
       "source": "docs/iterations/32-issue-handoff.md#which-evidence-supports-which-decision",
       "sha256": "2d7259172191c497ccf97b0a8d7a79a5b1c0de679f2d1944583f268e58791f5f"
+    },
+    "upkeep": {
+      "observed": "Rob wants fewer bookkeeping commits. Replaying #7 and #8 removed 12 repeated lines. Neither merge had a commit confined to the measured records.",
+      "source": "docs/design/project.md#repository-upkeep",
+      "sha256": "91345a34595046a70d09edee8ede5f6f33852e7d48b5832794970172d170d61e"
     }
   },
   "commitments": {
@@ -139,13 +144,16 @@
         "process",
         "history",
         "method",
-        "record"
+        "record",
+        "upkeep"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "The project now carries the reason for deferring the log investigation. History follows changes through merges. A person still checks for pending and merged work.",
-      "reopen": "the objective, operating instructions or supporting evidence changes."
+      "assessment": "Observations stay in the shared project record. The full plan expands them locally. The handoff keeps decisions, waits and warnings. We still check pending work on GitHub.",
+      "reopen": "the objective, operating instructions or supporting evidence changes.",
+      "gap": "Smaller diffs alone tell us little about the cost of keeping state current.",
+      "step": "At the next merge, resume from the short handoff. Check for missing context and any commits needed only to keep records in sync."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -164,9 +172,9 @@
         "field",
         "pilot"
       ],
-      "assessment": "The issue carried the distinction into the next recommendation. Prior context limits what we can attribute to the update. We have yet to observe a change to an implementation in progress.",
-      "gap": "The thread described the launcher note as pending. A later decision may change what a reader should do.",
-      "step": "When the launcher change lands or is withdrawn, check issue #2 against the PR. Update the thread only if the next action is unclear or wrong.",
+      "assessment": "The issue comments and timeline now agree that the launcher note merged. Current native Windows behavior remains unverified. Earlier readers had some prior context.",
+      "gap": "The first handoff tested triage. We have yet to see a changed prerequisite affect an implementation in progress.",
+      "step": "When a real prerequisite changes, check what the implementer can recover from the issue and linked PR before adding another status update.",
       "reopen": "a ticket, comment, related decision or pending PR changes what someone should do."
     }
   }

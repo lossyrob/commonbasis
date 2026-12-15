@@ -26,6 +26,8 @@ What work still deserves doing, given this checkout, the operator's intent and t
 
 The issue carries the actionable work. The plan explains how it relates to other commitments and which evidence could change the recommendation. Keep the live item in its tracker. The local fingerprint covers this note only. Check for a newer decision in the issue or PR before repeating a status update.
 
+**After the merge.** A [reader on Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410975) found that the timeline showed [#8 merged](https://github.com/lossyrob/simplex/pull/8) while the comments still requested review. The coordinator corrected the [existing comment](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756). Rechecking both views showed the merge, still five comments and no new native Windows result. When a pending change affects the next action, link the PR as soon as it exists. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411099) asks whether the link reaches a working reader. A clipped comment may still mislead.
+
 ## What changes a recommendation
 
 Each commitment has a goal, an intent reference, supporting observations, the current assessment and reasons to reconsider. A gap and a suggested step travel together. A maintainer supplies that reasoning. The [projection](../../project.py) applies the following rules.
@@ -36,3 +38,15 @@ Each commitment has a goal, an intent reference, supporting observations, the cu
 4. Keep unresolved tasks visible with their own prerequisites and waits. Each must be connected to a commitment. A recorded outcome on a task says only that the activity has evidence. Resolving a gap requires a fresh assessment.
 
 The local scope is a text file or a unique, simple Markdown heading and its subsections. Text comparison normalizes line endings. The small heading matcher expects plain headings outside examples. Duplicate headings require review. A fingerprint identifies content only. Restoring identical content cannot settle withdrawn testimony or newer decisions. Record those separately. The planner cannot find an unlinked dependency, judge sufficiency, infer intervening events or poll the world. In particular, a clean local check does not establish whether an open PR has merged. The [intake procedure](../../AGENTS.md#one-local-turn) still matters.
+
+## Repository upkeep
+
+Rob found that committing every change to an earlier project's graph made normal development untenable. He moved most state local and shared it periodically. For Simplex, try this boundary first. **Would another worker choose differently or lose the reason for a decision without this update?** Share that change promptly. Keep intermediate checks, comparisons and counts local. Bundle the reviewed state with the change it explains. Use an existing issue or source link where it suffices.
+
+The tracked [handoff](../../NEXT.md) keeps the latest change, recommendations, limits, waits and warnings. [Project observations](../../project.json) stay shared. The full plan in the local reader and `--plan` expands them under each commitment. An edit to an observation alone can now leave the handoff unchanged. A changed source still withdraws the affected advice.
+
+**First comparison.** Replay the project records at `0f06dff`, `eed2ec5` and `08d7313` with both renderings of the same plan. The expanded versions matched the saved files. Counting added and deleted lines between snapshots, the shorter handoff would have reduced [#7](https://github.com/lossyrob/simplex/pull/7) from 17 to 12 handoff lines and [#8](https://github.com/lossyrob/simplex/pull/8) from 21 to 14. That saves 12 of 215 lines overall, before the one-time conversion. Neither merge included a commit devoted solely to the records below. This tells us little about time saved or the cost of maintaining the observations.
+
+**Where to look.** In the private reader, open History → Repository upkeep. For the latest six merges along the first parent, Git supplies text additions plus deletions against that parent and the incoming nonempty, non-merge commits. Count commits confined to NEXT.md, project.json, work.json, docs/iterations/ and feedback/discussion-1.md. Those paths include useful work. Squashes and fast-forwards have no merge row. A shallow or absent history hides the table.
+
+If record updates keep requiring separate commits or cause conflicts, try periodic publication to a dedicated branch or repository. Before switching, check whether a fresh checkout can recover the matching decisions and detect an out-of-date snapshot. A missed prerequisite would argue for sharing it sooner.

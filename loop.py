@@ -279,7 +279,7 @@ def main(observe_only=False):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--notes", type=Path, help="try additional README receipts for this run")
-    mode.add_argument("--plan", action="store_true", help="preview the current recommendation without saving")
+    mode.add_argument("--plan", action="store_true", help="preview the full plan and evidence without saving")
     mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
     mode.add_argument("--references", action="store_true", help="list only the selected source locations")
     mode.add_argument("--refresh", action="store_true", help="refresh NEXT.md and simplex.html after checks pass")
@@ -312,14 +312,16 @@ def main(observe_only=False):
             if link and not link.startswith("https://") and not (ROOT / link.split("#")[0]).is_file():
                 raise ValueError(f'Missing evidence file for {row["id"]}: {link}')
         saved = ROOT / "NEXT.md"
-        if not args.refresh and not args.notes and not args.plan and saved.read_text(encoding="utf-8") != action:
+        handoff = (project.render(report["plan"], {t["id"]: t for t in work["items"]}, brief=True)
+                   if "project" in work else action)
+        if not args.refresh and not args.notes and not args.plan and saved.read_text(encoding="utf-8") != handoff:
             raise ValueError("\n".join(["NEXT.md is stale. Review the changes before refreshing.",
                                         *intake(report)]))
         if args.refresh or observe_only:
             import observe
-            markup = observe.build(ROOT, work, report, action)
+            markup = observe.build(ROOT, work, report, action, handoff=handoff)
             if args.refresh:
-                save_report(saved, action)
+                save_report(saved, handoff)
             observe.write(ROOT, markup)
             if observe_only:
                 return 0
