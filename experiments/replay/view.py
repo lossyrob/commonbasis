@@ -21,8 +21,16 @@ def stamp(value):
     return instant
 
 
+def _unique(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("Duplicate field in replay input")
+    return record
+
+
 def load(path):
-    return [json.loads(line) for line in path.read_text(encoding="utf8").splitlines() if line.strip()]
+    with path.open(encoding="utf8") as lines:
+        return [json.loads(line, object_pairs_hook=_unique) for line in lines if line.strip()]
 
 
 def _validate(rows):

@@ -1,5 +1,7 @@
 """Small behavior checks, independent of any reader's answer."""
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from view import GUIDE, load, select
@@ -16,6 +18,18 @@ class Cutoff(unittest.TestCase):
 
     def view(self, time, mode="historical", omit=()):
         return {r["id"]: r for r in select(self.rows, mode, at(time), omit)}
+
+    def test_jsonl_rejects_duplicate_times_and_keeps_unicode_in_text(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "readings.jsonl"
+            raw = json.dumps(self.by_id["s5"])
+            extra = '"available_at": "' + at("09:30") + '"'
+            for line in [raw[:-1] + ', ' + extra + '}', '{' + extra + ', ' + raw[1:]]:
+                path.write_text(line, encoding="utf8")
+                with self.assertRaisesRegex(ValueError, "Duplicate field"):
+                    load(path)
+            path.write_text(raw.replace("online erratum", "online\u2028erratum"), encoding="utf8")
+            self.assertIn("online\u2028erratum", load(path)[0]["text"])
 
     def test_effect_available_recorded_and_interpreted_differ(self):
         early = {"s1", "s2", "s3", "s6"}
