@@ -172,7 +172,7 @@ function overview(){
   return intro(P.milestone,"Personal project · Milestone review")+`
     <section class="panel summary"><div class="sectionhead"><h2>What changed</h2>
     <button class="link" ${detail(record.source)}>Evidence and limits ${icon("arrow")}</button></div>
-    <p>${esc(record.status==="unchanged"?P.update:"The progress record needs review.")}</p></section>
+    <p>${record.status==="unchanged"?inline(P.update,"NEXT.md"):"The progress record needs review."}</p></section>
     <div class="grid">
     <section class="panel"><div class="sectionhead"><h2>What we’re working toward</h2></div>
     ${P.rows.map(r=>`<button class="row brief-link" ${detail("goal:"+r.id)}><span>${outcomeTag(r)}<b>${esc(r.goal)}</b><span class="sub">${esc(reading(r))}</span></span>${chevron}</button>`).join("")}

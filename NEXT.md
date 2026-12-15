@@ -2,14 +2,14 @@
 
 ## What changed
 
-After the merge, only one of 37 checkpoints appeared in History. The reader now recovers all 37. The overview and review guide agree on which README changes landed and which two are still pending.
+[GitHub issue #6](https://github.com/lossyrob/simplex/issues/6) tracks a proposed milestone. Can a contributor pick up work from an ordinary issue and still know what to do when the plan changes?
 
-[Evidence and limits](docs/iterations/31-project.md#what-changed-the-work) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/design/project.md#working-through-an-issue) · [How to resume](AGENTS.md#one-local-turn)
 
 ## What deserves attention
 
-- **Let another workflow challenge the plan** On the next handoff, check which evidence reached the reader and whether their proposed action fits it.
-  A reader may receive a file without the passage that changes the decision. Repeating a previous action can also be correct.
+- **Let another workflow challenge the plan** Try the next suitable handoff through an existing GitHub issue. Check what evidence reached the reader and whether their first action still makes sense when a dependency changes.
+  An open ticket can describe a failure that was already fixed. A closed ticket can leave a related promise unverified.
 
 Recommendations grant no authority. Rob reviews and merges PRs.
 
@@ -38,20 +38,23 @@ Revisit when the objective, operating instructions or supporting evidence change
 - [Evidence](docs/iterations/31-project.md#starting-point) · The only eligible proposal at fabc1d6 concerned verification notes that had already been moved.
 - [Evidence](docs/design/overview.md#what-exists) · The overview distinguishes the current opening from the historical input and describes milestone planning.
 - [Evidence](docs/iterations/31-project.md#merging-the-baseline) · After PR #4, the reader showed only checkpoint 37 even though Git retained the earlier history.
-- [Evidence](AGENTS.md#one-local-turn) · The operating instructions now specify intake, bounded delegation and PR review by Rob.
+- [Evidence](AGENTS.md#one-local-turn) · Intake now includes related issues, their comments and the GitHub handoff target. Rob retains PR approval and merge.
 - [Evidence](observe.py) · The reader follows the history of NEXT.md through merges.
 - [Evidence](project.py) · The local planner can withhold an assessment when a linked source changes.
 - [Evidence](docs/iterations/31-project.md#what-changed-the-work) · The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.
 
 ### Let another workflow challenge the plan
 
-A reader can start with source locations alone or with scoped observations. We have yet to observe a fresh participant using them.
+A contributor can read an issue without running Simplex. We have yet to see whether a changed decision reaches the issue and the next reader.
 
-Revisit when a new reader misses a qualification, discovers an omitted source or reports unnecessary upkeep.
+Revisit when a ticket, comment, related decision or pending PR changes what someone should do.
 
 - [Intent](docs/intent/design-review.md#one-project-and-many-software-factories) · Rob described reading, contributing and running the processor as ways to participate.
 - [Evidence](feedback/discussion-1.md#reusing-observations) · The discussion distinguishes a source being opened from a passage reaching the reader. Missing trace evidence leaves that question open.
 - [Evidence](project.py) · The local planner can withhold an assessment when a linked source changes.
+- [Evidence](docs/intent/design-review.md#work-in-existing-trackers) · Rob wants people and agents to use their existing tracker even when they do not run Simplex.
+- [Evidence](docs/design/project.md#working-through-an-issue) · Issue #6 tracks the proposed handoff. The review of #2 found an open issue and revision-specific verification.
+- [Evidence](feedback/discussion-1.md#when-the-ticket-stays-still) · One investigator reported findings even with unchanged monitored revisions. Their validity and cause remain open.
 
 ## Existing work
 

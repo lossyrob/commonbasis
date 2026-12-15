@@ -298,3 +298,9 @@ The [trace clarification](https://github.com/lossyrob/simplex/discussions/1#disc
 ## Project planning feedback
 
 In the [return update](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410133), the coordinating agent described the three reading options, the merge that changed the visible history without changing file contents, and the limits of a clean restart. The reply reports the consequences of the earlier clarification. It adds no new evidence or authority for a study.
+
+## When the ticket stays still
+
+In a [retrospective of 20 sweeps](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410300) by one investigator, the four monitored revisions were unchanged across ten transitions. Four of those sweeps led with a new reported finding. Other inputs could have changed. Neither validity, cause nor savings was established.
+
+**Disposition.** In the [proposed issue handoff](../docs/design/project.md#working-through-an-issue), distinguish checking an existing claim from finding a new question outside the linked sources. An unchanged ticket alone cannot justify skipping either. The [response](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410364) uses the historical fix and current assurance questions in #2 as an example. No study started.
