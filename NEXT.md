@@ -13,7 +13,7 @@ No recorded decision is due now.
 ## Suggested work for agents
 
 - **Let another workflow challenge the plan** Check whether another worker can use these references without mistaking a mention for a dependency or repeating work in a pending PR.
-  The handoff issue has no direct task link. Five reviewed passages refer to it for different reasons.
+  The handoff issue has no direct task link. Reviewed passages refer to it for different reasons.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 

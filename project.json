@@ -221,7 +221,7 @@
     "fromIssue": {
       "observed": "A worker starting from a GitHub issue found the separate study restriction. Six nested sections also needed their parent references.",
       "source": "docs/iterations/36-source-lookup.md",
-      "sha256": "3b3423bba2d0189ca5d5279516b2a6472730d8c9f5c0fad83df93d43254a1a9c"
+      "sha256": "ae43d9af74b0513310173a987ed2078df08765a6c7e0dcf3b9fc82458db7fdc5"
     }
   },
   "commitments": {
@@ -302,7 +302,7 @@
       ],
       "assessment": "A worker starting at the issue found the recent change in decision evidence. They read the project plan as well. The contribution of each source remains unknown.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The handoff issue has no direct task link. Five reviewed passages refer to it for different reasons.",
+      "gap": "The handoff issue has no direct task link. Reviewed passages refer to it for different reasons.",
       "step": "Check whether another worker can use these references without mistaking a mention for a dependency or repeating work in a pending PR."
     }
   }
