@@ -1,5 +1,7 @@
 # Rebuild one reader's inputs
 
+[Compare two readings](#what-arrived-between-readings) · [Read the same evidence with later annotations](#read-the-same-evidence-with-later-annotations)
+
 This is an experiment in exchanging small histories between tools. The [design and test](../../docs/iterations/38-replay.md) describe what it can establish. The README alignment experiment still runs separately.
 
 From the project root, try these on the fictional guide.
@@ -55,3 +57,16 @@ python3 -B experiments/replay/view.py reconstruct 2026-12-15T14:24:12Z --history
 ```
 
 These are retrospective inputs. Historical mode returns no rows because none has evidence of capture by Simplex at that time. The [timeline and worker observations](../../docs/iterations/39-handoff-replay.md) cover the source selection, constructed variations and limits on what a worker could see.
+
+## What arrived between readings?
+
+For the same audience authorized to see both views, compare the endpoints of one archive. Use full timestamps. In annotated mode supply both `--notes-start` and `--notes-end` too.
+
+```sh
+python3 -B experiments/replay/changes.py reconstruct 2026-12-15T14:21:32Z 2026-12-15T14:21:45Z --history experiments/replay/handoff.jsonl
+python3 -B experiments/replay/changes.py historical 2026-01-12T09:45:00Z 2026-01-12T09:51:00Z
+```
+
+The first example adds a PR and a reference without replacing anything. The second replaces one source version and leaves three interpretations absent. `added` holds new records. `replaced` pairs each prior source ID with the newly visible version of that reference, including gaps. `absent_assertions` lists interpretations that lost support in the selected view.
+
+Keep the full view available. The comparison leaves out unchanged records and any intermediate versions absent at both endpoints. It cannot detect edits made in place to the archive itself. Preserve immutable versions. An arrival can prompt inspection without establishing completion. See [the returning worker comparison](../../docs/iterations/43-arrivals.md).
