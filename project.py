@@ -205,8 +205,8 @@ def source_work(root, plan, items, source):
         raise ValueError("Supply a file or URL, optionally followed by #fragment.")
 
     @lru_cache(maxsize=None)
-    def local_text(path):
-        return source_text(root, path)
+    def local_text(ref):
+        return source_text(root, ref)
 
     def citation(role, ref, **details):
         path, _, fragment = ref.partition("#")
@@ -265,8 +265,29 @@ def source_work(root, plan, items, source):
         else:
             result["decision_due"] = key in plan["decisions"]
             outstanding.append(result)
+    # Prose can suggest where to read. Keep it out of the dependency traversal above.
+    mentions, unread = {}, []
+    if name.startswith("https://"):
+        passages = {f["source"]: f["status"] for f in plan["facts"].values()}
+        for task in items.values():
+            for role in ("source", "evidence"):
+                if role in task:
+                    passages.setdefault(task[role], "unversioned")
+        for passage, status in passages.items():
+            if passage.startswith("https://") or not passage.partition("#")[0].endswith(".md"):
+                continue
+            text = local_text(passage)
+            if text is None:
+                unread.append(passage)
+                continue
+            for label, url in re.findall(r"(?<!!)\[([^\]\n]*)\]\((https://[^\s()]+)\)", text):
+                if link := citation("mention", url, passage=passage, label=label, status=status):
+                    mentions.setdefault((passage, url), link)
     return dict(source=source, outstanding=outstanding, recorded=recorded, goals=goals,
-                scope="Local recorded links only. A match suggests where to inspect, and an empty "
+                mentions=sorted(mentions.values(), key=lambda m: "#" not in m["source"]),
+                unread_passages=unread,
+                scope="Local records only. Mentions are reading leads and imply no dependency or "
+                      "decision. A match suggests where to inspect, and an empty "
                       "result cannot rule out other dependencies. Follow --task ID and check the cited "
                       "evidence and current authority. This lookup grants no permission.")
 

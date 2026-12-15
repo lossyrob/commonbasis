@@ -38,11 +38,15 @@ From the repository root, give `--source` a recorded path, heading or URL. Use `
 
 ```sh
 python3 -B loop.py --source https://github.com/lossyrob/simplex/issues/2
+python3 -B loop.py --source https://github.com/lossyrob/simplex/issues/6
+python3 -B loop.py --source "https://github.com/lossyrob/simplex/issues/6#issuecomment-7723222524"
 python3 -B loop.py --source "docs/design/omissions.md#how-this-would-change-the-next-step"
-python3 -B loop.py --source docs/unrelated-example.md
+python3 -B loop.py --source https://example.org/unrelated
 ```
 
-The Windows thread finds the archive repair by its comment link. The native verification and cadence investigation follow the repair through `after`. All three have recorded results. The study passage leads to the open `pilot` decision and its wait, even though the task starts at the cost estimate. The unrelated path should return three empty lists. A successful lookup exits zero even with no matches.
+The Windows thread finds the archive repair by its comment link. The native verification and cadence investigation follow the repair through `after`. All three have recorded results. The study passage leads to the open `pilot` decision and its wait, even though the task starts at the cost estimate. The unrelated URL should return no matches. A successful lookup exits zero even with no matches.
+
+Both the handoff issue and its comment lead to the [earlier handoff](../iterations/32-issue-handoff.md#what-reached-the-next-reader) under `mentions`. Read the local `passage` and look for the link labelled “handoff result”. The `status` compares the local text with its reviewed version. It says nothing about the current state of GitHub. A mention alone adds no goals, tasks or requests for a decision.
 
 Read `outstanding` first. Check any `recheck` reasons, questions and waits. In `recorded`, follow the evidence link to see what was actually checked. Each task appears once. Its `via` entries explain how to trace it back.
 
@@ -50,7 +54,9 @@ Read `outstanding` first. Check any `recheck` reasons, questions and waits. In `
 - `goal` points into `goals`, where a matching observation supports the intent or basis of a commitment. A goal can have no linked tasks.
 - `after` points to a prerequisite in the results. Follow these IDs through intermediate results. An ordering constraint alone cannot show that a later conclusion depends on the change.
 
-Matching uses the recorded spelling, including case. A whole file or thread includes its fragments. Asking about a fragment finds the exact reference and citations of the whole resource. The `match` field distinguishes `exact`, `fragment` and `whole`. For unique local Markdown headings, it also identifies a cited `parent` or `child` using the same boundaries as the evidence check. A missing or duplicate heading can prevent that inference. URL aliases and references in prose are outside this lookup.
+Matching uses the recorded spelling, including case. A whole file or thread includes its fragments. Asking about a fragment finds the exact reference and citations of the whole resource. The `match` field distinguishes `exact`, `fragment` and `whole`. For unique local Markdown headings, it also identifies a cited `parent` or `child` using the same boundaries as the evidence check. A missing or duplicate heading can prevent that inference.
+
+For HTTPS links the lookup also scans the current local Markdown passages selected in project observations and task sources or results. It lists simple inline links once per passage and URL, with fragment links first. `unversioned` means the task references text without a separate reviewed digest at that address. Check `unread_passages` for missing or ambiguous sources. The scan can pick up example links and miss other Markdown forms, plain URLs, aliases and untracked passages.
 
 The command recomputes local observations and README intake like [the task lookup](#reading-one-task). It never fetches the supplied link or updates records. Missing links can hide work, and a result cannot establish that evidence still applies. Use `python3 -B loop.py --task ID` for the full question and prerequisites. Check current authority separately.
 

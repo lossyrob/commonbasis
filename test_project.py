@@ -448,6 +448,55 @@ class ProjectTests(unittest.TestCase):
             self.assertIn("no permission", view["scope"])
         self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
 
+    def test_mentions_are_scoped_leads_even_when_a_decision_is_due(self):
+        issue = "https://example.org/issues/6"
+        comment = issue + "#issuecomment-42"
+        task, path = self.decision_source()
+        task["brief"]["kind"] = "now"
+        self.save()
+        path.write_text(f"[outside]({issue}0)\n## Plan\n[report]({comment}) [again]({comment})\n"
+                        f"## Notes\n[untracked]({issue})\n", encoding="utf8")
+        self.assertTrue(self.lookup()["decision_due"])
+        before = {f: f.read_bytes() for f in self.root.iterdir()}
+        for link, match in ((issue, "fragment"), (comment, "exact")):
+            view = self.by_source(link)
+            self.assertEqual((view["outstanding"], view["recorded"], view["goals"]), ([], [], []))
+            self.assertEqual(view["mentions"], [dict(role="mention", source=comment, match=match,
+                label="report", passage="cost.md#plan", status="changed")])
+        for link in (issue + "0", issue + "#issuecomment-4", "https://example.org/issues/1"):
+            self.assertEqual(self.by_source(link)["mentions"], [])
+        self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
+        path.unlink()
+        self.assertEqual(self.by_source(comment)["mentions"], [])
+
+    def test_mentions_in_task_evidence_keep_their_own_scope_and_missing_status(self):
+        link = "https://example.org/issues/2#follow-up"
+        path = self.root / "receipt.md"
+        path.write_text(f"## Check\n[Windows]({link})\n## Other\n[Another]({link}2)\n", encoding="utf8")
+        self.work["items"].append(dict(id="check", title="Check", source="intent.md", finish="Run",
+                                       evidence="receipt.md#check"))
+        self.save()
+        view = self.by_source(link)
+        self.assertFalse(view["recorded"] or view["outstanding"] or view["goals"])
+        mention, = view["mentions"]
+        self.assertEqual(mention["status"], "unversioned")
+        self.assertEqual(mention["passage"], "receipt.md#check")
+        self.assertEqual(self.by_source(link + "2")["mentions"], [])
+        path.write_text("## Check\n## Check\n", encoding="utf8")
+        self.assertEqual(self.by_source(link)["unread_passages"], ["receipt.md#check"])
+
+    def test_whole_thread_mention_does_not_expand_direct_matches(self):
+        issue = "https://example.org/issues/6"
+        self.file.write_text(f"## Limits\n[issue]({issue})\n## Other\nX\n", encoding="utf8")
+        self.state["facts"]["limits"]["sha256"] = project.fingerprint(self.root, "service.md#limits")
+        self.work["items"].append(dict(id="repair", title="Fix", source=issue, finish="OK", evidence="intent.md"))
+        self.save()
+        view = self.by_source(issue + "#comment")
+        self.assertEqual([row["id"] for row in view["recorded"]], ["repair"])
+        self.assertEqual((view["outstanding"], view["goals"]), ([], []))
+        mention, = view["mentions"]
+        self.assertEqual((mention["match"], mention["status"]), ("whole", "unchanged"))
+
     def test_source_lookup_distinguishes_whole_file_from_decision_scope(self):
         task, _ = self.decision_source()
         self.state["briefs"]["approval"].append("other")
