@@ -2,14 +2,14 @@
 
 ## What changed
 
-[GitHub issue #6](https://github.com/lossyrob/simplex/issues/6) tracks a proposed milestone. Can a contributor pick up work from an ordinary issue and still know what to do when the plan changes?
+On [GitHub issue #2](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756), a reader spotted missing Windows instructions. The next reader distinguished the original repair from the new launcher note and from what still lacks a native Windows check.
 
-[Evidence and limits](docs/design/project.md#working-through-an-issue) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/32-issue-handoff.md#what-reached-the-next-reader) · [How to resume](AGENTS.md#one-local-turn)
 
 ## What deserves attention
 
-- **Let another workflow challenge the plan** Try the next suitable handoff through an existing GitHub issue. Check what evidence reached the reader and whether their first action still makes sense when a dependency changes.
-  An open ticket can describe a failure that was already fixed. A closed ticket can leave a related promise unverified.
+- **Let another workflow challenge the plan** When the launcher change lands or is withdrawn, check issue #2 against the PR. Update the thread only if the next action is unclear or wrong.
+  The thread described the launcher note as pending. A later decision may change what a reader should do.
 
 Recommendations grant no authority. Rob reviews and merges PRs.
 
@@ -17,9 +17,9 @@ Recommendations grant no authority. Rob reviews and merges PRs.
 
 ### Explain what works today
 
-The opening is on main. Both reader guides in this change distinguish the pending catalog edits from the original three suggestions.
+The root and catalog guides in this checkout offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing covers earlier revisions.
 
-Revisit when the opening, the claims it relies on or a reader’s experience changes.
+Revisit when a command, supported environment or user report changes the guidance.
 
 - [Intent](docs/intent/conversation.md#u10) · Rob asked how statements describing Simplex could stay aligned as the project evolves.
 - [Evidence](README.md) · The opening separates a collaboration goal from a working local checkpoint.
@@ -27,6 +27,8 @@ Revisit when the opening, the claims it relies on or a reader’s experience cha
 - [Evidence](docs/design/overview.md#what-exists) · The overview distinguishes the current opening from the historical input and describes milestone planning.
 - [Evidence](REVIEW.md) · The review guide identifies which edits remain pending.
 - [Evidence](docs/iterations/31-project.md#what-changed-the-work) · The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.
+- [Evidence](experiments/catalog/README.md#try-the-experiment) · The catalog guide already offers Windows launcher alternatives.
+- [Evidence](docs/iterations/32-issue-handoff.md#which-evidence-supports-which-decision) · All six local pipe and file cases failed at d752abf and matched the reference at 07e4cf5 and eed2ec5.
 
 ### Resume work from the evidence
 
@@ -45,7 +47,7 @@ Revisit when the objective, operating instructions or supporting evidence change
 
 ### Let another workflow challenge the plan
 
-A contributor can read an issue without running Simplex. We have yet to see whether a changed decision reaches the issue and the next reader.
+The issue carried the distinction into the next recommendation. Prior context limits what we can attribute to the update. We have yet to observe a change to an implementation in progress.
 
 Revisit when a ticket, comment, related decision or pending PR changes what someone should do.
 
@@ -53,8 +55,11 @@ Revisit when a ticket, comment, related decision or pending PR changes what some
 - [Evidence](feedback/discussion-1.md#reusing-observations) · The discussion distinguishes a source being opened from a passage reaching the reader. Missing trace evidence leaves that question open.
 - [Evidence](project.py) · The local planner can withhold an assessment when a linked source changes.
 - [Evidence](docs/intent/design-review.md#work-in-existing-trackers) · Rob wants people and agents to use their existing tracker even when they do not run Simplex.
-- [Evidence](docs/design/project.md#working-through-an-issue) · Issue #6 tracks the proposed handoff. The review of #2 found an open issue and revision-specific verification.
+- [Evidence](docs/design/project.md#working-through-an-issue) · Issue #6 tracks the handoff through existing project tools. The first case used issue #2.
 - [Evidence](feedback/discussion-1.md#when-the-ticket-stays-still) · One investigator reported findings even with unchanged monitored revisions. Their validity and cause remain open.
+- [Evidence](feedback/discussion-1.md#which-result-carries-forward) · Discussion #1 reports that matching version labels alone could not establish whether two observations covered the same instance and interval.
+- [Evidence](docs/iterations/32-issue-handoff.md#what-reached-the-next-reader) · The subsequent reader cited the issue update and kept the older native result separate from the newer local one. Both readers reported prior context.
+- [Evidence](docs/iterations/32-issue-handoff.md#which-evidence-supports-which-decision) · All six local pipe and file cases failed at d752abf and matched the reference at 07e4cf5 and eed2ec5.
 
 ## Existing work
 
