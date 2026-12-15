@@ -16,7 +16,7 @@ Supply only the selected output and the task to a reader. The full file, IDs of 
 
 ## Two ways to read one history
 
-Each line of [guide.jsonl](guide.jsonl) identifies a single version or interpretation. Times are UTC to the second. Short times above refer to 12 January 2026. Pass a full timestamp such as `2026-01-12T09:22:00Z` with `--history PATH`.
+Each line of [guide.jsonl](guide.jsonl) identifies a single version or interpretation. Times are UTC to the second with uppercase T and Z and fixed-width fields. Short times above refer to 12 January 2026. Pass a full timestamp such as `2026-01-12T09:22:00Z` with `--history PATH`. The comparison reader in [independent.py](independent.py) assumes valid records, mode and omissions. Its SQLite query relies on this exact timestamp order.
 
 * **historical** asks what the store could supply. Require availability and recording by the cutoff, inclusive. A null recording time means capture is unknown. This view cannot establish what a particular agent actually read.
 * **reconstruct** asks what an eligible reader could recover from sources available then. Ignore capture time, leave that field out and supply no prior interpretations. Infer anew.
@@ -27,3 +27,9 @@ For each independent source `ref`, take the latest eligible version by availabil
 An assertion has its own author, origin, scope and exact `basis` IDs. Include it only while all those versions or assertions survive and have content. Removing a visible assertion with `--omit` also removes its dependent interpretations. That conservative rule can lose a still-valid conclusion when a source changes. Reassess it separately.
 
 A producer must first restrict records to one authorized audience, verify dates, recover versions, and check for hindsight in the text and metadata. The selector validates the whole input and cannot detect absent records, untruthful timestamps, omitted dependencies, access changes or revealing prose. Keep the originals at their source. This example uses small, shareable text inline. It does not implement collection, access control or a replacement project store.
+
+## Compare a run
+
+[Guide runs](guide-runs.jsonl) is an output log. Each row gives the selector commit, UTC cutoff, mode, omissions, ordered input IDs, byte count and SHA-256 of the actual file supplied. The remaining fields summarize each reader's first answer by edition. They are human-readable assessments, outside the selector. The [reading notes](../../docs/iterations/38-replay.md#eight-readings) give the prompt and limits.
+
+Compare the selected IDs first. The file digest is a check on this exact rendering only. The recorded files use one sorted-key JSON object per line, ASCII escaping, default spaces and LF after each object. The CLI can produce platform-specific newlines. A different tool can select the same evidence without producing matching bytes. Don't overwrite the old receipts if a future tool changes its rendering.

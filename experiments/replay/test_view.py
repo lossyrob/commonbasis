@@ -1,4 +1,5 @@
 """Small behavior checks, independent of any reader's answer."""
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,6 +19,18 @@ class Cutoff(unittest.TestCase):
 
     def view(self, time, mode="historical", omit=()):
         return {r["id"]: r for r in select(self.rows, mode, at(time), omit)}
+
+    def test_can_rebuild_each_reader_input_without_run_outputs(self):
+        runs = load(GUIDE.with_name("guide-runs.jsonl"))
+        self.assertEqual([r["id"] for r in runs], [f"g{i}" for i in range(1, 9)])
+        for run in runs:
+            with self.subTest(run=run["id"]):
+                inputs = select(self.rows, run["mode"], run["at"], run["omit"])
+                self.assertEqual([r["id"] for r in inputs], run["inputs"])
+                self.assertTrue(set(run["cited"]) <= set(run["inputs"]))
+                data = "".join(json.dumps(r, sort_keys=True) + "\n" for r in inputs).encode("ascii")
+                self.assertEqual(len(data), run["bytes"])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), run["sha256"])
 
     def test_jsonl_rejects_duplicate_times_and_keeps_unicode_in_text(self):
         with TemporaryDirectory() as folder:

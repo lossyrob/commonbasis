@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "replaySpec",
-  "update": "At 09:22 the editor had published a decision that the example store had yet to capture. We can now rebuild each view and remove a stored explanation while keeping its sources.",
+  "update": "The reader missing an editor’s decision would have ordered an extra reprint. Three readers recovered the exception without its stored explanation. Two tools agreed on 495 selections. Review caught a timestamp outside that set that revealed a later answer.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -229,9 +229,9 @@
       "sha256": "50e0f31a1878fd3cef8472055633b3fd90d9f197872ec5c1cef32da655926b79"
     },
     "replaySpec": {
-      "observed": "The guide separates capture from availability and removes interpretations dependent on withdrawn evidence.",
+      "observed": "Eight readings of the guide distinguished a missing decision from a missing explanation. The Python and SQLite readers agreed on 495 input sets.",
       "source": "docs/iterations/38-replay.md",
-      "sha256": "b39e39366d8a57556602cc8d7246a77b0f14b00341de1931b91a7a370fb5d142"
+      "sha256": "2d4ab8bb48d26db1263c4ee3b72d32a65ddeff37c4f1426cf72f3c4e4df4170c"
     }
   },
   "commitments": {
@@ -313,10 +313,10 @@
         "field",
         "pilot"
       ],
-      "assessment": "A worker reused the linked pending PR. Both comparison readers requested the same repair. We have no evidence of a general advantage.",
+      "assessment": "The guide’s exception was recoverable from its source. A delayed source changed the remedy. An earlier worker reused a linked PR. None of these comparisons establishes a general advantage.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A reader might recover the exception without the stored explanation. Selecting the right records says little about the action a reader takes.",
-      "step": "Compare the first action with and without the explanation, then replay the issue handoff with an overlapping PR and an unrelated control."
+      "gap": "The editor’s decision was explicit and the sources were supplied. In a repository a worker must also find relevant work in progress.",
+      "step": "Rebuild the issue handoff before the status update. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR."
     }
   }
 }

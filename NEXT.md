@@ -2,7 +2,7 @@
 
 ## What changed
 
-At 09:22 the editor had published a decision that the example store had yet to capture. We can now rebuild each view and remove a stored explanation while keeping its sources.
+The reader missing an editor’s decision would have ordered an extra reprint. Three readers recovered the exception without its stored explanation. Two tools agreed on 495 selections. Review caught a timestamp outside that set that revealed a later answer.
 
 [Evidence and limits](docs/iterations/38-replay.md) · [How to resume](AGENTS.md#one-local-turn)
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare the first action with and without the explanation, then replay the issue handoff with an overlapping PR and an unrelated control.
-  A reader might recover the exception without the stored explanation. Selecting the right records says little about the action a reader takes.
+- **Let another workflow challenge the plan** Rebuild the issue handoff before the status update. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR.
+  The editor’s decision was explicit and the sources were supplied. In a repository a worker must also find relevant work in progress.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-A worker reused the linked pending PR. Both comparison readers requested the same repair. We have no evidence of a general advantage.
+The guide’s exception was recoverable from its source. A delayed source changed the remedy. An earlier worker reused a linked PR. None of these comparisons establishes a general advantage.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
