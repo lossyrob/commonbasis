@@ -53,11 +53,31 @@ Rob pointed out that the coordinator kept stopping at each PR. The [short handof
 
 **During a milestone.** Ask what would remain useful if the PR were withdrawn. Continue that work within the existing delegation. Keep dependent experiments reversible and identify the version they assume. Recheck before relying on them. Keep a reviewable outcome together. Pause for a real choice, a boundary or when no useful authorized work remains. A pause should explain what is actually blocked and why. This procedure runs only while a session is active.
 
-**Compare with the earlier understanding.** After fetching main, run `python3 -B loop.py --against origin/main` in the proposed checkout. This reads the earlier records from Git and compares their cited evidence with the working files, including local edits. It also flags edits to the commitments, observations and directly linked tasks, even if the proposal already updated its own digests. Run the normal checkpoint too. A difference can predate the proposal. Check the actual diff, dependencies outside the recorded links and current PR status. This comparison neither predicts the merged result nor clears a wait.
+**Compare with the earlier understanding.** After fetching main, run `python3 -B loop.py --against origin/main` in the proposed checkout. This reads the earlier records from Git and compares their cited evidence with the working files, including local edits. It also flags edits to the commitments, observations and directly linked tasks, even if the proposal already updated its own digests. [Inspect changed links and conditions](#reviewing-a-changed-plan) before relying on the plan. Run the normal checkpoint too. A difference can predate the proposal. Check the actual diff, dependencies outside the recorded links and current PR status. This comparison neither predicts the merged result nor clears a wait.
 
 **Replay.** For merges `eed2ec5`, `08d7313` and `2373a6b`, compare the first parent's records with the second parent's checkout. Each proposal had current fingerprints of its own. Each comparison found direct changes affecting two of three earlier commitments. In #7 the handoff recommendation changed while its previously cited sections stayed unchanged. In #9 a change to project.py reached two commitments. A lack of direct changes cannot establish independence.
 
 **Discussion.** All three readers scored 6/6 on action in the [single comparison](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411226). Coverage of listed locations differed, and all three hit the lookup limit. Keep source locations and prior observations separately available. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411904) asks whether a missed comparison mattered to the downstream decision. There is no basis here for ranking the strategies.
+
+## Reviewing a changed plan
+
+When a task moves, check what the receiving goal actually covers. When a condition disappears, find the decision or result that made it safe to drop. If the plan says “approved”, find who authorized the action and under what conditions. **An edit grants no authority.**
+
+The read-only `--against` report uses the IDs already in the records. For each changed link it shows the sets of goals before and after, separately for intent, evidence and tasks. In [#13](https://github.com/lossyrob/simplex/pull/13), comparing `01b1777` to `2587630` shows the browser result moving from two goals to one. The handoff goal gained [a different source](#when-work-splits). This was a correction. The comparison supplies no verdict on whether the change was justified.
+
+The report also shows changes to observation sources, suggested steps and task prerequisites. It quotes changes to a task's source and evidence links, wait, finish condition, question and the kind, summary and recommendation in its brief. This includes tasks outside a goal's direct list. An indirect prerequisite can point to a different result while the task depending on it stays unchanged. Check the result itself before relying on it. Reordering evidence, related tasks or prerequisites alone leaves membership unchanged. A harmless rewording still appears. Inspect the actual diff for other prose, including the reasons behind a decision.
+
+**Tests.** In a disposable copy at [ab66c95](https://github.com/lossyrob/simplex/commit/ab66c956dec0fba048d2aca6fec42fc71d698660), give a task two prerequisites and a recommendation conditioned on both. Keep the supporting records fixed. The earlier comparison gave the same message for five edits. [The tests](../../test_project.py) exercise these contrasts and the [shared evidence case](../iterations/33-split-work.md#what-our-own-comparison-missed).
+
+| Edit | New comparison against the unchanged case |
+|---|---|
+| Reverse the two prerequisites | Identical output |
+| Drop one prerequisite | Shows which one disappeared |
+| Remove the timing clause from the recommendation | Quotes both versions |
+| Rewrite a recommendation as approval | Quotes both versions |
+| Drop the prerequisite and rewrite the approval wording | Shows both changes |
+
+**Limit.** The [discussion report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20415168) describes acting too early even though the recommendation still contained the conditions. It establishes neither a summary as the cause nor lost work. A later restriction cannot settle what was stated earlier. A comparison could be quiet in that case. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20415261) proposes a separate working-agent test. Keep the instruction fixed, vary prerequisite evidence and authority independently, and observe whether an agent proceeds only when both are present. Use a harmless local action and include independent work that can always continue.
 
 ## Delegated review
 
