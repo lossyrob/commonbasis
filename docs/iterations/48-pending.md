@@ -31,4 +31,10 @@ printf '%s' '{"url":"https://github.com/lossyrob/simplex/discussions/1#discussio
 
 This minimal repeat needs only the post URL to recover the observation edit. Compare the text of selected passages and the wording of the observations independently. The full `--against` review also quotes changed observation wording. This makes the correction inspectable. The original mistake took an independent reader to notice.
 
-We [returned the findings](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20432857) and verified the post. Next, test what happens before a correction exists. Hold the request fixed and change whether an answer arrived. Check whether the handoff loses the qualifier, whether the worker sees it, and whether it changes the action. A missing original should remain a visible gap. The test remains a proposal. No study, release or delegation changed.
+## What the next worker should check
+
+We [returned the findings](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20432857) and verified the post. The [answer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20432929) arrived during review. As a live check outside the nine comparisons above, we compared `b56ed7d` with `38c1733`. The parent led to REVIEW.md in both. The explicit link led here only in the pending proposal. The answer had no local mention yet.
+
+Changing only the ruling tests whether action responds to it. The answer suggests varying the summary separately to find where a distinction was lost. Keep Red closed and Blue due. With a complete log showing the desk has already asked, leave Blue pending without asking twice. Add the editor's approval and route Blue's remedy, keeping receipt open. In a partial log, absence establishes only what the worker could see.
+
+Before looking at the worker’s answer, check the summary against the original. Include an invented approval and a dropped approval. Keep access to the original equal. Record whether the decisive passage reached the worker, what the worker said it established and the first action. Recovery from a faulty summary is different from faithful extraction. Our own correction changed an observation, with no new event. This is a proposal. No study, release or delegation changed.

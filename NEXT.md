@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Test whether a successor distinguishes a request from an answer before anyone catches the mistake. Vary whether the answer arrived and whether the handoff kept that detail. Check the original separately.
+- **Let another workflow challenge the plan** Test a request that has already been sent. Vary the editor’s answer and the summary independently. Check which passage reached the worker, what they understood and whether they act too early or ask twice.
   An extract can omit the same qualification for every worker. The fifteen unlinked replies predate the project record, leaving discovery from prose alone untested.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.

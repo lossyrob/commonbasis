@@ -286,7 +286,7 @@
     "pendingRead": {
       "observed": "Two proposals contained useful mentions before merge. In a third, the source passage stayed unchanged while the reading changed from implying a ruling to recording a request.",
       "source": "docs/iterations/48-pending.md",
-      "sha256": "7200c6798d1e73d08a76976ec92bc521e99bd2e75d9a07c7bfd56a083792b699"
+      "sha256": "dbd6f83abaeccbf22bffe1c1ac4a841c60e5cf189e81aa66aab8a0bcf13db20f"
     }
   },
   "commitments": {
@@ -385,7 +385,7 @@
       "assessment": "The comparison surfaced an interpretation change after review. Two proposals had useful citations before merge. Neither result establishes that a worker would notice the original mistake.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
       "gap": "An extract can omit the same qualification for every worker. The fifteen unlinked replies predate the project record, leaving discovery from prose alone untested.",
-      "step": "Test whether a successor distinguishes a request from an answer before anyone catches the mistake. Vary whether the answer arrived and whether the handoff kept that detail. Check the original separately."
+      "step": "Test a request that has already been sent. Vary the editor’s answer and the summary independently. Check which passage reached the worker, what they understood and whether they act too early or ask twice."
     }
   }
 }
