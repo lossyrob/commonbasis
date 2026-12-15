@@ -1,0 +1,23 @@
+--- a/README.md
++++ b/README.md
+@@ -3,5 +3,5 @@
+ **What work remains, and how would we know we were done?**
+
+-Simplex is an experiment in keeping that question alive across people, agents and releases. A team expresses an intention, gathers evidence about the current system and works out what would close the gap. When evidence or intent changes, the team should be able to see which decisions need another look.
++Simplex explores how people and agents can turn an intention into a design, a plan and evidence that the result works. As they learn more, they revisit design choices, revise the work that remains and check whether earlier deliveries still meet their purpose. The people who own the risk decide how to proceed when the evidence is incomplete.
+
+ ## Start with a failure
+@@ -9,5 +9,5 @@
+ Suppose we want every server in a preview to serve the approved catalog. A and B pass, and an inventory says those are all the servers. Then someone discovers a second enrollment path.
+
+-Our checker keeps reporting success until someone explicitly adds the new observation to the question. **The information was recorded, but it never reached the decision.** The original results for A and B still matter. What needs another look is the claim that they cover the fleet.
++In the [original experiment](experiments/catalog/03-bootstrap.md), the checker kept reporting success until someone explicitly included the new observation. **The information was recorded, but it never reached the decision.** The original results for A and B still matter. What needs another look is the claim that they cover the fleet.
+
+ The [first open question](experiments/catalog/03-bootstrap.md) is whether a fresh agent can find the affected conclusion, investigate it and leave the operator only the judgment that requires human authority.
+@@ -23,5 +23,5 @@
+ ## Run the first experiment
+
+-The [catalog experiment](experiments/catalog/) uses synthetic observations and a small Boolean model. It checks design assumptions, evaluates evidence within a declared scope and explores combinations of checks that could resolve an open question. Selecting the relevant evidence is still manual. Continuous scheduling and automatic discovery remain open design problems.
++The [catalog experiment](experiments/catalog/) uses synthetic observations and a small Boolean model. It checks design assumptions, evaluates evidence within a declared scope and explores combinations of checks that could resolve an open question. The original checks use hand-selected evidence. A separate [README alignment trial](experiments/alignment/) flags new observations that could change an answer. It finds a conflict between two inventories while preserving the result for A and B. Automatic discovery beyond the modeled relationships and continuous scheduling remain open problems.
+
+ With Python 3.9 or later, from the repository root, run

@@ -121,5 +121,15 @@ def load():
     return json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf-8"))
 
 
+def print_report(text, *, end="\n"):
+    """Use UTF-8 for files and pipes, preserving the terminal's own encoding."""
+    import sys
+
+    if sys.stdout.isatty():
+        print(text, end=end)
+    else:
+        sys.stdout.buffer.write((text + end).encode("utf-8"))
+
+
 if __name__ == "__main__":
-    print("\n\n".join(report(load())))
+    print_report("\n\n".join(report(load())))

@@ -1,0 +1,290 @@
+diff --git a/README.md b/README.md
+index 450dc6a..4f99bbd 100644
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,9 @@
+
+ **What work remains, and how would we know we were done?**
+
+-Simplex is an experiment in keeping that question alive across people, agents and releases. A team expresses an intention, gathers evidence about the current system and works out what would close the gap. When evidence or intent changes, the team should be able to see which decisions need another look.
++Simplex explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.
++
++Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.
+
+ ## Start with a failure
+
+diff --git a/experiments/alignment/README.md b/experiments/alignment/README.md
+index ff9a079..e05c559 100644
+--- a/experiments/alignment/README.md
++++ b/experiments/alignment/README.md
+@@ -12,9 +12,11 @@ python3 -B experiments/alignment/replay.py
+ python3 -B -m unittest discover -s experiments/alignment
+ ```
+
+-The baseline includes the intent discussion and original reports. It proposes an opening paragraph only. The second command tests [new observations](arrivals.ndjson) against the existing evidence questions. The third prints a candidate README update including the two behavior passages. The fourth explains the receipts and the conditional results in JSON. These commands leave the README untouched.
++The opening is present. The baseline omits incoming observations and proposes no edits. The second command tests [new observations](arrivals.ndjson) against the existing evidence questions. The third prints the two pending catalog suggestions. The fourth explains the receipts and the conditional results in JSON. These commands leave the README untouched.
+
+-The [saved patch](proposed.patch) captures the three proposed edits against the root README at `09b36ce`. It is a historical comparison. Use the live replay to check the current text. Publication is a separate decision.
++The [saved patch](proposed.patch) captures the three proposed edits against the root README at `09b36ce`. Use `python3 -B experiments/alignment/replay.py --historical --diff` to reproduce it from [the original input](original.txt). Leave both files fixed when reviewing new wording.
++
++The [current review](reviewed.json) records the opening, supporting sources and the SHA-256 of the whole README in UTF-8 with LF endings. The original purpose receipt can reopen the opening. Its newer sources still need a reader. A changed README also prompts inspection of changes outside tracked passages. Compare with the version where that digest was recorded. Keep any unresolved question visible if a newer edit arrives. Update the digest only after reviewing the entire difference. A digest match alone says nothing about changes to linked sources or permission to publish.
+
+ ## Try a correction
+
+diff --git a/experiments/alignment/build_scope.py b/experiments/alignment/build_scope.py
+index a05a768..8b9e9c4 100644
+--- a/experiments/alignment/build_scope.py
++++ b/experiments/alignment/build_scope.py
+@@ -50,7 +50,7 @@ def consumers(build):
+     with patch.object(test_propagation, "load", return_value=deepcopy(model)):
+         fleet, remaining = test_propagation.replay("run_A", "manifest", "inventory")
+     with patch.object(replay, "load", return_value=model):
+-        result, _ = replay.run((replay.ROOT / "README.md").read_text(encoding="utf-8"), [audit])
++        result, _ = replay.run((HERE / "original.txt").read_text(encoding="utf-8"), [audit])
+     states = {r["claim"]: r["state"] for r in result["passages"]}
+     if states["opening"] != "propose" or result["comparisons"]["credential"]["before"] != "open":
+         raise ValueError("Unrelated controls changed")
+diff --git a/experiments/alignment/original.txt b/experiments/alignment/original.txt
+new file mode 100644
+index 0000000..450dc6a
+--- /dev/null
++++ b/experiments/alignment/original.txt
+@@ -0,0 +1,40 @@
++# Simplex
++
++**What work remains, and how would we know we were done?**
++
++Simplex is an experiment in keeping that question alive across people, agents and releases. A team expresses an intention, gathers evidence about the current system and works out what would close the gap. When evidence or intent changes, the team should be able to see which decisions need another look.
++
++## Start with a failure
++
++Suppose we want every server in a preview to serve the approved catalog. A and B pass, and an inventory says those are all the servers. Then someone discovers a second enrollment path.
++
++Our checker keeps reporting success until someone explicitly adds the new observation to the question. **The information was recorded, but it never reached the decision.** The original results for A and B still matter. What needs another look is the claim that they cover the fleet.
++
++The [first open question](experiments/catalog/03-bootstrap.md) is whether a fresh agent can find the affected conclusion, investigate it and leave the operator only the judgment that requires human authority.
++
++## Working principles
++
++- **Keep intent, evidence and decisions distinct.** A design describes what we want. A test tells us what happened under particular conditions. Accepting a risk changes what we are willing to do.
++- **Start small.** Let ordinary work build the knowledge base. Add detail where a distinction changes a decision.
++- **Make uncertainty useful.** Show what remains unresolved, which outcomes depend on it and what observation could settle it.
++- **Protect attention.** A working agent can leave a one-sentence friction report. Later analysis can look for patterns across reports.
++- **Keep people accountable.** Operators set direction, delegate authority and decide which risks to accept. Record when a decision should be revisited.
++
++## Run the first experiment
++
++The [catalog experiment](experiments/catalog/) uses synthetic observations and a small Boolean model. It checks design assumptions, evaluates evidence within a declared scope and explores combinations of checks that could resolve an open question. Selecting the relevant evidence is still manual. Continuous scheduling and automatic discovery remain open design problems.
++
++With Python 3.9 or later, from the repository root, run
++
++```sh
++cd experiments/catalog
++python3 -B check.py
++python3 -B test_propagation.py
++python3 -B -m unittest -v
++```
++
++The example runs offline with the Python standard library. Compare the [worked results](experiments/catalog/results.md) with [what changes when investigations finish in different orders](experiments/catalog/02-propagation.md).
++
++## Why Simplex?
++
++A point, a line segment, a triangle and a tetrahedron are simplices in successive dimensions. The working name reflects the idea of starting with the simplest useful representation and adding dimensions as the work calls for them.
+diff --git a/experiments/alignment/replay.py b/experiments/alignment/replay.py
+index 02b55d0..804b1c7 100644
+--- a/experiments/alignment/replay.py
++++ b/experiments/alignment/replay.py
+@@ -1,6 +1,7 @@
+ """Print the review or a proposed README diff. Never write to the project."""
+ import argparse
+ import difflib
++import hashlib
+ import json
+ from pathlib import Path
+ import sys
+@@ -57,8 +58,14 @@ def assess(text, claims, edits, signals, results, corrections=None):
+         edit = edits.get(key)
+         new = edit and edit["replacement"]
+         count = text.count(anchor)
+-        present = new and count == 0 and text.count(new) == 1
+-        if not present and (count != 1 or (new and new in text)):
++        if edit and "reviewed" in edit:
++            # An older anchor or proposal alongside the reviewed text is ambiguous.
++            present = count == 0 and new not in text and text.count(edit["reviewed"]) == 1
++            ambiguous = not present
++        else:
++            present = new and count == 0 and text.count(new) == 1
++            ambiguous = not present and (count != 1 or (new and new in text))
++        if ambiguous:
+             state, reason = "locate", "Recheck the missing or ambiguous passage."
+         elif not receipts and not any(w in signals for w in claim["watches"]):
+             state, reason = "unchanged", "No matching review."
+@@ -71,7 +78,8 @@ def assess(text, claims, edits, signals, results, corrections=None):
+         elif not new:
+             state, reason = "retain", edit["reason"]
+         elif present:
+-            state, reason = "present", "Proposed wording already present."
++            state = "present"
++            reason = "Reviewed wording present." if "reviewed" in edit else "Proposed wording already present."
+         else:
+             state, reason = "propose", edit["reason"]
+         row = dict(claim=key, state=state, receipts=receipts, reason=reason)
+@@ -89,7 +97,7 @@ def assess(text, claims, edits, signals, results, corrections=None):
+     return rows, proposed
+
+
+-def run(text, arrivals, extra_notes=()):
++def run(text, arrivals, extra_notes=(), *, live=False):
+     claims = read_json("claims.json")["claims"]
+     routing = read_json("routing.json")
+     notes = read_rows(HERE / "contributions.ndjson") + list(extra_notes)
+@@ -108,11 +116,22 @@ def run(text, arrivals, extra_notes=()):
+            or r["sufficient_before"] != r["sufficient_after"]
+            for r in results.values()):
+         signals.setdefault("catalog.selection", set())
+-    rows, proposed = assess(text, claims, read_json("edits.json"), signals, results, corrections)
++    edits = read_json("edits.json")
++    if live:
++        reviewed = read_json("reviewed.json")
++        edits["opening"]["reviewed"] = reviewed["opening"]
++    rows, proposed = assess(text, claims, edits, signals, results, corrections)
++    report = dict(passages=rows, untriaged=pending, comparisons=results)
++    if live:
++        opening = next(r for r in rows if r["claim"] == "opening")
++        opening["sources"] = reviewed["sources"]
++        # A location match cannot detect contradictory text elsewhere.
++        if hashlib.sha256(text.encode("utf-8")).hexdigest() != reviewed["readme_sha256"]:
++            report["readme_review"] = "Review changes to README.md since the last reviewed version."
+     lines = difflib.unified_diff(text.splitlines(True), proposed.splitlines(True),
+                                  fromfile="a/README.md", tofile="b/README.md", n=2)
+     diff = "".join("\n" if line == " \n" else line for line in lines)
+-    return dict(passages=rows, untriaged=pending, comparisons=results), diff
++    return report, diff
+
+
+ if __name__ == "__main__":
+@@ -120,11 +139,16 @@ if __name__ == "__main__":
+     parser.add_argument("--diff", action="store_true", help="print only the candidate patch")
+     parser.add_argument("--baseline", action="store_true", help="omit the new observations")
+     parser.add_argument("--notes", type=Path, help="also read these NDJSON receipts")
++    parser.add_argument("--historical", action="store_true", help="use the original README and proposals")
+     args = parser.parse_args()
+-    original = (ROOT / "README.md").read_text(encoding="utf-8")
++    source = HERE / "original.txt" if args.historical else ROOT / "README.md"
++    original = source.read_text(encoding="utf-8")
+     arrivals = [] if args.baseline else read_rows(HERE / "arrivals.ndjson")
+-    result, patch = run(original, arrivals, read_rows(args.notes) if args.notes else ())
++    result, patch = run(original, arrivals, read_rows(args.notes) if args.notes else (),
++                        live=not args.historical)
+     if args.diff:
++        if "readme_review" in result:
++            print(result["readme_review"], file=sys.stderr)
+         for row in result["passages"]:
+             if row.get("challenges"):
+                 print("Review", row["claim"], "due to", sorted(row["challenges"]), file=sys.stderr)
+diff --git a/experiments/alignment/reviewed.json b/experiments/alignment/reviewed.json
+new file mode 100644
+index 0000000..066e01a
+--- /dev/null
++++ b/experiments/alignment/reviewed.json
+@@ -0,0 +1,11 @@
++{
++  "readme_sha256": "a3e2628625a957fadb2743b73dab457edb38191ad94e2f1c3fa48bfa26b15e2d",
++  "opening": "Simplex explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.\n\nToday, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.",
++  "sources": [
++    "docs/intent/conversation.md#u12",
++    "docs/intent/design-review.md#one-project-and-many-software-factories",
++    "docs/design/overview.md#how-factories-could-participate",
++    "docs/iterations/03-local-loop.md#operator-checkpoint",
++    "NEXT.md"
++  ]
++}
+diff --git a/experiments/alignment/test_alignment.py b/experiments/alignment/test_alignment.py
+index 9824f7c..6c08961 100644
+--- a/experiments/alignment/test_alignment.py
++++ b/experiments/alignment/test_alignment.py
+@@ -1,4 +1,5 @@
+ import copy
++import hashlib
+ import json
+ import os
+ from pathlib import Path
+@@ -55,11 +56,11 @@ class RedirectedOutputTests(unittest.TestCase):
+             folder = root / "experiments" / "alignment"
+             claims = read_json("claims.json")["claims"]
+             opening = next(c["anchor"] for c in claims if c["id"] == "opening")
+-            (root / "README.md").write_text(opening + "\n", encoding="utf-8")
++            (folder / "original.txt").write_text(opening + "\n", encoding="utf-8")
+             edits = read_json("edits.json")
+             edits["opening"]["replacement"] = "Intent → design."
+             (folder / "edits.json").write_text(json.dumps(edits), encoding="utf-8")
+-            self.assertIn("+Intent → design.\n", self.capture(folder, "replay.py", "--diff"))
++            self.assertIn("+Intent → design.\n", self.capture(folder, "replay.py", "--historical", "--diff"))
+
+
+ class ImpactTests(unittest.TestCase):
+@@ -124,9 +125,26 @@ class HandoffTests(unittest.TestCase):
+
+     def test_live_passages_still_locatable(self):
+         live = (ROOT / "README.md").read_text(encoding="utf-8")
+-        report, _ = run(live, self.events)
++        report, _ = run(live, self.events, live=True)
+         self.assertEqual([p["claim"] for p in report["passages"] if p["state"] == "locate"], [])
+
++    def test_original_input_is_the_readme_at_09b36ce(self):
++        original = (HERE / "original.txt").read_text(encoding="utf-8")
++        self.assertEqual(hashlib.sha256(original.encode()).hexdigest(),
++                         "ab1285aae08acd476b56d29808befefdbb9dafc5d421a342e1e453158b46910a")
++
++    def test_reviewed_opening_can_still_be_challenged(self):
++        text = (ROOT / "README.md").read_text(encoding="utf-8")
++        current, _ = run(text, self.events, live=True)
++        rows = {r["claim"]: r for r in current["passages"]}
++        self.assertEqual(rows["opening"]["state"], "present")
++        held, _ = run(text, self.events, [dict(id="later", corrects="c01")], live=True)
++        self.assertEqual([r["claim"] for r in held["passages"] if r["state"] == "review"],
++                         ["opening"])
++        changed, _ = run(text + "\nOther text.\n", self.events, live=True)
++        self.assertIn("readme_review", changed)
++        self.assertEqual(current["passages"], changed["passages"])
++
+     def test_grouped_review_and_unseen_receipt(self):
+         extra = dict(self.notes[0], id="new")
+         signals, pending = route(self.notes + self.notes + [extra], self.routing)
+diff --git a/experiments/alignment/test_reconsider.py b/experiments/alignment/test_reconsider.py
+index 2915aeb..e5c9882 100644
+--- a/experiments/alignment/test_reconsider.py
++++ b/experiments/alignment/test_reconsider.py
+@@ -35,7 +35,7 @@ def trial(disconnect=False, replacement=None):
+             "".join(json.dumps(row) + "\n" for row in notes), encoding="utf-8")
+         with patch.object(replay, "HERE", folder):
+             report, draft = replay.run(
+-                (replay.ROOT / "README.md").read_text(encoding="utf-8"),
++                (HERE / "original.txt").read_text(encoding="utf-8"),
+                 replay.read_rows(HERE / "arrivals.ndjson"))
+     row = next(r for r in report["passages"] if r["claim"] == DECISION)
+     return report, draft, row, current
+diff --git a/loop.py b/loop.py
+index 324b67f..ceffa00 100644
+--- a/loop.py
++++ b/loop.py
+@@ -66,8 +66,8 @@ def checkpoint(notes=None):
+         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
+                        cwd=ROOT, check=True)
+     compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")
+-    compare(capture(REPLAY, "--diff"), ROOT / "experiments/alignment/proposed.patch")
+-    print("Catalog report and README patch match the saved outputs.")
++    compare(capture(REPLAY, "--historical", "--diff"), ROOT / "experiments/alignment/proposed.patch")
++    print("Catalog report and historical README patch match the saved outputs.")
+     extra = ["--notes", notes.resolve()] if notes else []
+     return json.loads(capture(REPLAY, *extra).decode("utf-8"))
+
+@@ -75,6 +75,8 @@ def checkpoint(notes=None):
+ def intake(report):
+     """Surface the rehearsal as one review, ahead of the standing queue."""
+     reviews = []
++    if "readme_review" in report:
++        reviews.append("- " + report["readme_review"])
+     for row in report["passages"]:
+         if row["state"] in ("review", "locate"):
+             reason = row["reason"]

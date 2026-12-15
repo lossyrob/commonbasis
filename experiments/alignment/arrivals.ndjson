@@ -1,0 +1,2 @@
+{"id":"enrollment-audit","kind":"observation","source":"Synthetic secondary enrollment inventory, snapshot s1","scope":{"build":"r7","environment":"preview","workload":"bundle","snapshot":"s1"},"expr":"extra"}
+{"id":"earlier-enrollment","kind":"observation","source":"Synthetic inventory from an earlier snapshot","scope":{"build":"r7","environment":"preview","workload":"bundle","snapshot":"s0"},"expr":"extra"}

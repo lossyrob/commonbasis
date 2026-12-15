@@ -1,0 +1,10 @@
+[
+  [2, "HL", "FF", "Fetch the amended source to verify the fleet result and whether manual selection was necessary."],
+  [4, "D", "R", "The API observation was missing from the check, so workload exclusion no longer explains the result."],
+  [5, "HL", "KK", "The source is unchanged and confirms both the green result and the manual step."],
+  [6, "K", "K", "The revised wording still says the user supplied the questions."],
+  [9, "D", "K", "The source confirms that the listed API rejection was excluded for a workload mismatch."],
+  [11, "HL", "RR", "The fleet result changed to conflict before the manual edit, challenging both premises."],
+  [14, "K", "R", "The checker generated and ranked the questions with `ask` empty."],
+  [15, "HL", "RR", "Despite the absent notice, the current source reports a conflict before the manual edit."]
+]

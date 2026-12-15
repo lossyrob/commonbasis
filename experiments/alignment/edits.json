@@ -1,0 +1,24 @@
+{
+  "opening": {
+    "receipts": ["c01"],
+    "reason": "U12 supports a broader description of the purpose, including planning and maintenance. The wording below is a proposal.",
+    "replacement": "Simplex explores how people and agents can turn an intention into a design, a plan and evidence that the result works. As they learn more, they revisit design choices, revise the work that remains and check whether earlier deliveries still meet their purpose. The people who own the risk decide how to proceed when the evidence is incomplete."
+  },
+  "combinations": {
+    "receipts": ["c05"],
+    "reason": "The original replay explores combinations of a supplied pool. The sentence makes no claim that it invents the pool.",
+    "replacement": null
+  },
+  "selection-example": {
+    "receipts": ["c02", "c03"],
+    "requires": "inventory-conflict",
+    "reason": "Keep the original result and distinguish it from the separate review of new observations.",
+    "replacement": "In the [original experiment](experiments/catalog/03-bootstrap.md), the checker kept reporting success until someone explicitly included the new observation."
+  },
+  "selection-summary": {
+    "receipts": ["c02", "c03"],
+    "requires": "inventory-conflict",
+    "reason": "The trial finds a candidate conflict under matching conditions. It leaves the original premises unchanged.",
+    "replacement": "The original checks use hand-selected evidence. A separate [README alignment trial](experiments/alignment/) flags new observations that could change an answer. It finds a conflict between two inventories while preserving the result for A and B. Automatic discovery beyond the modeled relationships and continuous scheduling remain open problems."
+  }
+}

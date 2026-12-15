@@ -1,0 +1,499 @@
+{
+  "turn": 37,
+  "limit": 1,
+  "scope": ["applyopening"],
+  "next_limit": 1,
+  "discussion_1": {
+    "https://github.com/lossyrob/simplex/discussions/1": "2026-12-13T17:28:07Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20370527": "2026-12-13T18:39:21Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20371277": "2026-12-13T19:20:24Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20372500": "2026-12-13T20:26:39Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20373040": "2026-12-13T20:57:49Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376299": "2026-12-14T00:49:17Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376419": "2026-12-14T00:55:58Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376450": "2026-12-14T00:57:27Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376483": "2026-12-14T00:59:29Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376565": "2026-12-14T01:02:29Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376831": "2026-12-14T01:15:20Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20377104": "2026-12-14T01:31:11Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20378454": "2026-12-14T02:59:50Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379053": "2026-12-14T03:39:55Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379284": "2026-12-14T03:54:31Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379406": "2026-12-14T04:00:47Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379546": "2026-12-14T04:07:37Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379596": "2026-12-14T04:10:25Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379674": "2026-12-14T04:16:15Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379753": "2026-12-14T04:20:14Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20379910": "2026-12-14T04:30:56Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380068": "2026-12-14T04:43:45Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380087": "2026-12-14T04:45:14Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380553": "2026-12-14T05:19:09Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380706": "2026-12-14T05:29:48Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20380851": "2026-12-14T05:35:10Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381293": "2026-12-14T05:47:24Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20381921": "2026-12-14T06:21:53Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382012": "2026-12-14T06:27:15Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20382703": "2026-12-14T07:07:53Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20391801": "2026-12-14T14:29:35Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20392116": "2026-12-14T14:41:42Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396013": "2026-12-14T17:11:03Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396215": "2026-12-14T17:17:27Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20396354": "2026-12-14T17:21:02Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20398423": "2026-12-14T18:34:28Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20399273": "2026-12-14T19:04:22Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401438": "2026-12-14T20:27:19Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20401598": "2026-12-14T20:34:32Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402161": "2026-12-14T21:00:12Z",
+    "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20402253": "2026-12-14T21:04:26Z"
+  },
+  "items": [
+    {
+      "id": "bootstrap",
+      "title": "Start the personal instance and make the pause inspectable",
+      "source": "docs/iterations/03-local-loop.md#turn-3",
+      "finish": "Review the project, record outstanding work, compute eligibility and verify the stop and continuation preview.",
+      "evidence": "docs/iterations/03-local-loop.md#turn-3"
+    },
+    {
+      "id": "support",
+      "title": "Recheck independent support for the inventory statements",
+      "source": "experiments/alignment/support.py",
+      "finish": "Challenge each receipt and both together, then isolate the shared inventory premise.",
+      "evidence": "docs/iterations/03-local-loop.md#what-changed-the-decision"
+    },
+    {
+      "id": "archive",
+      "title": "Repair the pending-work probe on CRLF checkouts",
+      "source": "https://github.com/lossyrob/simplex/issues/2#issuecomment-7681494601",
+      "evidence": "docs/iterations/03-local-loop.md#archive-repair",
+      "finish": "Reproduce patch line 5, fix the archive boundary and verify all seven projections with core.autocrlf on and off. Check the other archive consumers. Leave the pinned inputs intact."
+    },
+    {
+      "id": "passages",
+      "title": "Compare separate checks for historical and live claims",
+      "source": "docs/iterations/03-local-loop.md#design-review",
+      "evidence": "experiments/alignment/passages.md",
+      "after": ["support"],
+      "finish": "In disposable copies compare the shared check with two tests. Recover the citation and reproduce the historical result. For the live claim require a current inventory conflict with A and B still entailed in the same run. Try a missing citation, stale audit, both, a misleading source and an unrelated edit. Compare false clearances, needless holds and effort. Stop before adopting a rule or editing the README."
+    },
+    {
+      "id": "handoff",
+      "title": "In a simulation, a reply hid a lost assignment",
+      "source": "feedback/discussion-1.md#w009",
+      "evidence": "experiments/alignment/handoff.md",
+      "finish": "Test a kickoff queued before an operator releases the startup gate, followed by a message sent after release. Compare lost delivery, no uptake, reassignment and a complete control. Separate a reported loss from an inferred loss and unobserved detection. Identify the smallest distinguishing evidence, leave ambiguous cases open and return the result on #1."
+    },
+    {
+      "id": "coverage",
+      "title": "One failure was left out of a report. Another program went untested.",
+      "source": "feedback/discussion-1.md#recurrence",
+      "evidence": "experiments/alignment/coverage.md",
+      "finish": "Compare the current handoff with two questions about omitted results and untested consumers. Include an unaffected control, count misses and overhead, then pause before adopting a rule."
+    },
+    {
+      "id": "cadence",
+      "title": "Keep the two-task pause for now. Later plans changed as evidence arrived",
+      "source": "docs/iterations/03-local-loop.md#turn-3",
+      "evidence": "docs/iterations/04-cadence.md",
+      "after": ["archive", "passages"],
+      "finish": "Compare planned work with what ran, what surprised us and when Rob had to intervene. Recommend keeping, shrinking or expanding the limit. Leave it unchanged for review."
+    },
+    {
+      "id": "receipt",
+      "title": "The checker missed three reversed findings when only the new wording was visible",
+      "source": "experiments/alignment/mechanisms/README.md#challenge-the-stronger-check",
+      "evidence": "experiments/alignment/receipts.md",
+      "finish": "Compare an identical retry, a wording change, a reversed finding and an explicit correction. Identify which decisions need another look in each case."
+    },
+    {
+      "id": "recovery",
+      "title": "In simulation, a completed review hid the need to check a new build",
+      "source": "feedback/discussion-1.md#w009",
+      "evidence": "experiments/alignment/recovery.md",
+      "after": ["handoff"],
+      "finish": "Simulate both messages queued before startup, with the follow-up delivered first. Compare recovery from history with working from the follow-up alone. Test a delayed original, an identical resend and revised instructions. Check for duplicate work and missed changes. Return the findings on #1."
+    },
+    {
+      "id": "scope",
+      "title": "Removing the build numbers made a required retest disappear",
+      "source": "experiments/alignment/paired/README.md#what-happened",
+      "evidence": "experiments/alignment/build_scope.md",
+      "finish": "Compare an omitted build, an explicitly unknown build and a check that applies to every build. Identify when the evidence is enough and when the decision should stay open."
+    },
+    {
+      "id": "intent",
+      "title": "The README draft covers maintenance but leaves out how the team improves its reviews",
+      "source": "docs/intent/design-review.md#learning-how-to-reason",
+      "evidence": "docs/iterations/05-readme-intent.md",
+      "finish": "Compare the proposed opening with Rob’s stated goals. Recommend wording or explain why the existing proposal is sufficient. Leave the README and trial inputs unchanged."
+    },
+    {
+      "id": "omissions",
+      "title": "Designed a blind comparison of two ways to find an unstated requirement",
+      "source": "docs/design/overview.md#candidate-design",
+      "evidence": "docs/design/omissions.md",
+      "finish": "Design a comparison with ordinary review. Specify how an independent reviewer would score discovery without giving away the missing requirement. Stop at the design and keep the work-side evaluation separate."
+    },
+    {
+      "id": "reuse",
+      "title": "Checking which results still applied avoided four of nine reruns in the simulation",
+      "source": "experiments/alignment/recovery.md#where-the-best-result-fails",
+      "evidence": "experiments/alignment/reuse.md",
+      "after": ["recovery", "scope"],
+      "finish": "Compare repeating all checks with reusing results that still apply. Include one valid result, one needing a new run and one whose relevance is unknown. Challenge reuse with a restriction arriving partway through work and a later correction. Count misses and unnecessary repeats. Leave the checker unchanged."
+    },
+    {
+      "id": "reconsider",
+      "title": "The same README draft hid a misdirected finding and a change in its meaning",
+      "source": "docs/design/agent-protocol.md#pick-up-the-work",
+      "evidence": "experiments/alignment/reconsider.md",
+      "after": ["receipt", "handoff"],
+      "finish": "Construct two cases with the same visible outcome. Test which records tell us whether to restore a missing connection or reassess an old conclusion. Return the smallest useful distinction and what would still be uncertain."
+    },
+    {
+      "id": "adopt",
+      "title": "How Simplex checks two proposed README edits",
+      "question": "Is a working demo enough to recommend both README edits?",
+      "brief": {
+        "kind": "later",
+        "summary": "I recommend checking the two catalog sentences separately. Both still depend on the same demo.",
+        "context": "We’re testing whether an agent can keep project documentation accurate. One proposed README sentence describes an old experiment. The other says what a reader can run today. Simplex uses today’s demo to decide whether to suggest both edits.",
+        "example": "If the old write-up disappears, the demo can still pass and Simplex can suggest a broken link. If the demo breaks, Simplex can withhold an accurate account of the past.",
+        "recommendation": "Check the old write-up for the first sentence. For the second, run the demo. It promises to show how discovering a possible third server leaves delivery to the first two intact. A reader should see both results in one run.",
+        "alternative": "Keeping one check is simpler. In nine examples it let three unsupported edits through. Checking the whole source caught all three but also flagged two harmless changes.",
+        "judgment": "The tradeoff is how much extra agent review to spend avoiding misleading suggestions. We have counts of mistakes, but no measure of the review time yet."
+      },
+      "source": "experiments/alignment/passages.md#what-a-reader-is-being-promised",
+      "after": ["passages"],
+      "wait": "The two catalog edits and their shared check remain pending. Other work can proceed.",
+      "finish": "If a change is authorized, verify both misleading and harmless edits before proposing release."
+    },
+    {
+      "id": "windows",
+      "title": "Verify the archive repair on native Windows",
+      "source": "https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20376419",
+      "after": ["archive"],
+      "evidence": "docs/iterations/03-local-loop.md#native-verification",
+      "finish": "Record the revision, checkout settings and projection outcomes."
+    },
+    {
+      "id": "evaluation",
+      "title": "Neither pilot showed more blockers caught by listing requirements first",
+      "source": "feedback/discussion-1.md#provisional-evaluation",
+      "evidence": "docs/iterations/06-release-reviews.md",
+      "finish": "Compare both pilots and the follow-up separately. Distinguish what reviewers retrieved, retained and connected to a release decision. Check whether counting side notes or defining a hold differently changes the recommendation. Leave work-side validity rulings open."
+    },
+    {
+      "id": "versions",
+      "title": "Checking the sources resolved 12 decisions that the notes left open",
+      "source": "experiments/alignment/receipts.md#which-decisions-should-reopen",
+      "evidence": "experiments/alignment/versions.md",
+      "after": ["receipt", "reconsider"],
+      "finish": "Compare an agent reviewing the change with one rereading the original sources. Include a previously dismissed note and a changed source behind unchanged wording. Count missed decisions and extra review before proposing any rule."
+    },
+    {
+      "id": "qualifiers",
+      "title": "Six words about an earlier audit changed what a review could claim",
+      "source": "feedback/discussion-1.md#what-we-returned",
+      "evidence": "experiments/alignment/qualifiers.md",
+      "after": ["reconsider"],
+      "finish": "Compare short summaries with the corrected accounts of w023, w027, w029 and w030. Include a harmless omission. Check which decisions would change and how much extra reading would prevent the error. Leave contributing sessions free of new reporting requirements."
+    },
+    {
+      "id": "connections",
+      "title": "Designed a test of how reviewers use the same evidence to decide whether to release",
+      "source": "docs/iterations/06-release-reviews.md#where-to-look-next",
+      "evidence": "docs/design/connections.md",
+      "after": ["evaluation"],
+      "finish": "Design a comparison where both reviewers have the same passages and requirement. Distinguish a real contradiction, a resolved mismatch and missing evidence. Explain what would justify a hold or a specific question. Stop at the design, with no pilot preparation or runs."
+    },
+    {
+      "id": "resume",
+      "title": "A fresh reviewer resolved seven requests and kept two judgments open for one missing source",
+      "source": "experiments/alignment/versions.md#if-a-system-forced-an-answer",
+      "evidence": "experiments/alignment/resume.md",
+      "after": ["versions"],
+      "finish": "Use the outstanding requests from the change-only review. Check which judgments can be recovered from the requested passages, include one unavailable source, and compare unresolved decisions and reading effort with the full review. Leave the checker unchanged."
+    },
+    {
+      "id": "implementation",
+      "title": "All four implementers found the controlling decision, with or without topic links",
+      "source": "docs/iterations/03-local-loop.md#the-working-agent-question",
+      "evidence": "experiments/alignment/implementation.md",
+      "finish": "Assess how to compare ordinary and Simplex-assisted work with dispersed records and no hints. Define evidence of timely discovery, warranted questions, false interruptions and upkeep. After design, the Crank 13 authorization also allowed reversible synthetic checks within the seven-iteration block."
+    },
+    {
+      "id": "withdrawal",
+      "title": "The same withdrawn change left three different obligations depending on the owner's decision",
+      "source": "experiments/alignment/pending.md#observations",
+      "evidence": "experiments/alignment/withdrawal.md",
+      "finish": "Hold the withdrawn trial's code fixed. Compare a standing commitment, an agreed deferral and a changed target in hypothetical histories. Identify what work and proof remain in each. Leave real scope and the README unchanged."
+    },
+    {
+      "id": "reading",
+      "title": "Shortening the handoff saved reading at restart but two rounds still cost more overall",
+      "source": "experiments/alignment/resume.md#did-the-handoff-save-reading",
+      "evidence": "experiments/alignment/reading.md",
+      "after": ["resume"],
+      "finish": "Compare both rounds with a single review under equal source availability. Try removing repeated context in a disposable copy, verify exact recovery of the distinct requests and evidence, and count the full input cost. No new reviewers or protocol changes."
+    },
+    {
+      "id": "history",
+      "title": "Skip the Git status case because the original report already explains the failure",
+      "source": "experiments/alignment/implementation.md#how-far-this-travels",
+      "after": ["implementation"],
+      "evidence": "docs/iterations/07-history.md",
+      "finish": "Assess one past change using only personal Simplex records available before the fix. Check for hindsight, hints and whether a reviewer could trivially read everything. Recommend proceeding or dropping the case. Stop before preparing materials or running another comparison."
+    },
+    {
+      "id": "commitment",
+      "title": "Restoring a missing file resolved one request. Restoring withdrawn text still needed an explanation.",
+      "source": "docs/iterations/08-design-review.md#proposed-next-step",
+      "after": ["history", "passages", "withdrawal"],
+      "evidence": "docs/iterations/09-commitment.md",
+      "finish": "Follow one README commitment from intent through evidence to a current recommendation and a revised plan. Exercise lost support, recovery, unrelated edits and repeat notices. Compare a fresh handoff with ordinary search and a short note where available. Report misses, redundant work, setup, reading and operator requests. Keep the trial plan separate from the queue. Leave the README, checker, publication and work-side mandate unchanged."
+    },
+    {
+      "id": "readers",
+      "title": "Both readers handled all ten changes and found another link outside the plan",
+      "source": "docs/iterations/09-commitment.md#cost-and-limits",
+      "after": ["commitment"],
+      "evidence": "docs/iterations/10-readers.md",
+      "finish": "Use the same starting revision and ten notices for both readers. Compare justified actions, misses, unnecessary holds, reading and requests to Rob. Stop before adopting a practice or contacting the work side."
+    },
+    {
+      "id": "consumers",
+      "title": "One repair fixed 13 links. A separate withdrawal called four passages into question.",
+      "source": "docs/iterations/10-readers.md#proposed-next-crank",
+      "after": ["readers"],
+      "evidence": "docs/iterations/11-consumers.md",
+      "finish": "In disposable personal copies, find other uses of the cited account. Separate navigation repair, evidence review and harmless changes. Count misses, needless holds, duplicates and effort against ordinary search. Leave the README, checker and work-side process unchanged."
+    },
+    {
+      "id": "unlinked",
+      "title": "Search and records found all eight uses. The same withdrawal produced three different recommendations.",
+      "source": "docs/iterations/11-consumers.md#proposed-next-crank",
+      "after": ["consumers"],
+      "evidence": "docs/iterations/12-unlinked.md",
+      "finish": "In a disposable copy, compare existing claim records with ordinary search in context after the same withdrawal. Trace current and proposed README wording, check independent support and count missed actions, duplicate requests, needless holds and reading. Recommend whether to keep using the records. Leave the README, checker, saved examples and work-side process unchanged."
+    },
+    {
+      "id": "preview",
+      "title": "The summary makes clear that B passing is assumed. Withdrawal changes one sentence.",
+      "source": "docs/iterations/12-unlinked.md#proposed-next-crank",
+      "after": ["unlinked"],
+      "evidence": "docs/iterations/13-preview.md",
+      "finish": "Compare a current preview of the two README passages with the existing patch in a disposable copy. Read back the draft in context and the summary alone. Does the assumption about B survive? What would a withdrawal change, including in adjacent prose? Recommend how to make the answer available during ordinary work. Stop before changing defaults, editing the README or checker, or publishing anything."
+    },
+    {
+      "id": "meaning",
+      "title": "Turning an assumption into a claim that B passed triggered no new warning.",
+      "source": "docs/iterations/13-preview.md#proposed-next-crank",
+      "after": ["preview"],
+      "evidence": "docs/iterations/14-meaning.md",
+      "finish": "Use ordinary files and the short note to compare a rephrased assumption with a claim that B actually passed. Show what evidence carries over, what new work is owed and what would close it. Compare with the current tools. Stop before adding a schema, changing defaults or involving another environment."
+    },
+    {
+      "id": "rollback",
+      "title": "Rollback still lacked proof, but a comment changed the next step from scheduling a test to checking the claimed result.",
+      "source": "docs/iterations/14-meaning.md#proposed-next-crank",
+      "after": ["meaning"],
+      "evidence": "docs/iterations/15-rollback.md",
+      "finish": "Use a fictional release note, ticket and test report. Add a claim that rollback passed, then the matching result, then an unrelated edit. Check whether the next action changes while proof is still missing. Compare repeated work with and without the read-only view, including setup. Stop before adding a schema, reporting duty, external pilot or new default."
+    },
+    {
+      "id": "reopen",
+      "title": "The fictional rollback test used Bay.note. Arrange the missing Harbor.note test even though the refreshed view shows zero open.",
+      "source": "docs/iterations/15-rollback.md#proposed-next-crank",
+      "after": ["rollback"],
+      "evidence": "docs/iterations/16-reopen.md",
+      "finish": "In disposable copies, append a correction that the rollback test used a different file. Compare direct reading, a short linked note and the current view. Check which answers and actions change, what history survives and what upkeep each needs. Include a harmless correction. Stop before changing the demo, adopting a process or involving another environment."
+    },
+    {
+      "id": "trace",
+      "title": "A lead on a second run reached the source. The handoff still said to arrange a test.",
+      "source": "docs/iterations/16-reopen.md#proposed-next-crank",
+      "after": ["reopen"],
+      "evidence": "docs/iterations/17-trace.md",
+      "finish": "In disposable copies, add a lead about a second rollback run and compare a harmless edit. Trace what reaches the reader through the note, pause report and operator view. Verify both actions and preserve the history. Continue to Crank 24 only with approval for the pair and a demonstrated gap that still warrants the planned comparison."
+    },
+    {
+      "id": "reread",
+      "title": "Checking the linked passage missed a new lead elsewhere in the same file. Reading the whole document caught it.",
+      "source": "docs/iterations/16-reopen.md#conditional-second-crank",
+      "after": ["trace"],
+      "evidence": "docs/iterations/18-reread.md",
+      "finish": "At the point identified in Crank 23, compare reviewing the changed document with checking the linked passage. Put a clarification inside and outside that passage and include a harmless edit. Count wrong actions, unnecessary reviews, repeated reading and upkeep. Recommend an option or explain why neither suffices. Use disposable personal copies and stop before implementation or adoption."
+    },
+    {
+      "id": "changes",
+      "title": "The change gave the new action. Nearby lines and one link recovered the earlier tests and why repeating them would add little.",
+      "source": "docs/iterations/18-reread.md#proposed-next-crank",
+      "after": ["reread"],
+      "evidence": "docs/iterations/19-changes.md",
+      "finish": "Use the actual post-pause clarification from Crank 20 in personal history. Compare the change and nearby context with full documents at the time. Count reading and missing context, then check against the later record. Continue to 26 only with approval for the pair and a specific, source-backed change to the planned work. Keep existing defaults and materials local."
+    },
+    {
+      "id": "delivery",
+      "title": "One title change delivered the next action to both readers. The finish condition needed a separate edit.",
+      "source": "docs/iterations/18-reread.md#conditional-second-crank",
+      "after": ["changes"],
+      "evidence": "docs/iterations/20-delivery.md",
+      "finish": "In disposable copies use the existing correction and proposal records. Find the fewest edits that deliver the revised action to the pause report and operator overview while preserving the earlier decision. Check a repeated notice for duplicate work. Stop before changing live behavior, adopting a rule or reaching out."
+    },
+    {
+      "id": "purpose",
+      "title": "The opening leaves teams guessing whether they can keep their own tools and what they can try locally.",
+      "source": "docs/iterations/20-delivery.md#proposed-next-crank",
+      "after": ["delivery"],
+      "evidence": "docs/iterations/21-purpose.md",
+      "finish": "Compare the opening and earlier draft with the intended shared interface, participation by different factories and demonstrated capabilities. Identify any material gap with sources. Set reader questions and criteria before drafting. Stop for a new decision about project direction."
+    },
+    {
+      "id": "openingdraft",
+      "title": "The draft separates collaboration goals from a local example. Adopting it would also require revisiting the historical replay.",
+      "source": "docs/iterations/20-delivery.md#conditional-preview",
+      "after": ["purpose"],
+      "evidence": "docs/iterations/22-opening.md",
+      "finish": "Only for a specific gap from 27, read back the smallest defensible draft in disposable copies against the current opening and surrounding text. Verify claims and preserve earlier examples and decisions. Stop if a new commitment is needed or there is no credible comparison."
+    },
+    {
+      "id": "openingreaders",
+      "title": "Only the draft reader identified workflow choice on the first pass. Both readers had some prior project context.",
+      "source": "docs/iterations/20-delivery.md#conditional-reader-check",
+      "after": ["openingdraft"],
+      "evidence": "docs/iterations/23-readers.md",
+      "finish": "Give each independent reader one version and the same ordinary sources and questions. Withhold scoring criteria and the other response. Compare interpretations, sources, confusion and cost. Stop before publication, real README edits, adoption or external requests."
+    },
+    {
+      "id": "protections",
+      "title": "A harmless heading broke the historical patch comparison. Reversing who accepts risk left it intact.",
+      "evidence": "docs/iterations/24-protections.md",
+      "source": "docs/iterations/23-readers.md#proposed-next-crank",
+      "after": ["openingreaders"],
+      "finish": "Trace the historical patch and current passage check through their consumers. Distinguish the source revisions, what must remain reproducible and which unreviewed changes must still be caught. Compare a pinned input with updating the baseline. Stop if the choice requires losing evidence."
+    },
+    {
+      "id": "rehearsal",
+      "title": "The original three edits were reproducible. Simulating approval of the opening left exactly two edits pending.",
+      "evidence": "docs/iterations/25-rehearsal.md",
+      "source": "docs/iterations/23-readers.md#conditional-rehearsal",
+      "after": ["protections"],
+      "finish": "Only if the protections are clear, rehearse the smallest separation in a disposable copy. Simulate accepting only the opening. Preserve the original patch, prior evidence and two pending edits. Stop for a policy choice."
+    },
+    {
+      "id": "regression",
+      "title": "The rehearsal caught all five challenges to the opening. Two consequential changes elsewhere lost their only warning.",
+      "evidence": "docs/iterations/26-regression.md",
+      "source": "docs/iterations/23-readers.md#conditional-challenge",
+      "after": ["rehearsal"],
+      "finish": "Only if both versions work, test an unreviewed opening, a lost qualification and a harmless adjacent edit in disposable copies. Compare the historical and live checks, remaining work and upkeep. Stop before adoption, publication, new agents or outreach."
+    },
+    {
+      "id": "uncovered",
+      "title": "The comparison exposed every planted change. Two edits on one line needed different decisions.",
+      "evidence": "docs/iterations/27-uncovered.md",
+      "source": "docs/iterations/26-regression.md#proposed-next-crank",
+      "after": ["regression"],
+      "brief": {
+        "kind": "info",
+        "summary": "In the rehearsal, Simplex missed an unsupported promise of automatic sharing across tools. The live checker is unchanged.",
+        "context": "The old test noticed changes near its suggested edits by accident. Separating the original example from the current README removed that warning.",
+        "example": "Deleting the word “synthetic” and changing “small” to “compact” both passed. Only the first changes what readers can infer about the evidence.",
+        "judgment": "An agent can investigate which changes matter. Your judgment would matter if a new capability or delegation were actually proposed.",
+        "revisit": "Before adopting a new checker or changing what the project promises."
+      },
+      "finish": "In disposable copies, compare existing checks, the remaining changes with context and the whole README. Show what the reviewer receives, missed changes, repeat work and cost. Stop for any new authority rule."
+    },
+    {
+      "id": "rereview",
+      "title": "Matching seven lines would have cleared a contradiction elsewhere. Checking the README version held both risky edits and one harmless heading for review.",
+      "evidence": "docs/iterations/28-rereview.md",
+      "source": "docs/iterations/26-regression.md#conditional-follow-up",
+      "after": ["uncovered"],
+      "finish": "Only if the consequential edits surfaced, simulate a partial review, a retry and a newer edit before an earlier answer returns. Check for silent clearance or duplicate work. Compare upkeep with rereading. No adoption, real edits to the README or checker, new agents or outreach."
+    },
+    {
+      "id": "openingbasis",
+      "title": "The draft held across ten reports. Rereading the short report cost slightly less text than the changes plus a reminder.",
+      "evidence": "docs/iterations/29-basis.md",
+      "source": "docs/iterations/28-rereview.md#proposed-next-crank",
+      "after": ["rereview"],
+      "brief": {
+        "kind": "info",
+        "summary": "The proposed opening links to a report that changes every turn. Check what that report still supports before asking Rob about adoption.",
+        "context": "Two sentences can contradict each other even when the passage a reviewer checked is intact. A source behind the passage can change independently too.",
+        "example": "A report can still show what an agent checked even as the proposed work changes.",
+        "judgment": "Rob would need to assess an altered promise about what Simplex does or who gets to decide. Agents can review routine updates.",
+        "revisit": "When there is a concrete change to adopt or a commitment the sources no longer support."
+      },
+      "finish": "Use actual personal history from the preview through Crank 34. Keep the wording fixed. Compare reviewing changes and a short note with rereading the cited sources. Count routine updates and identify any unsupported claim or decision."
+    },
+    {
+      "id": "openingcandidate",
+      "title": "The candidate keeps both catalog edits pending and reproduces the original trial. Every later README edit would prompt a review.",
+      "evidence": "docs/iterations/30-candidate.md",
+      "source": "docs/iterations/28-rereview.md#conditional-follow-up",
+      "after": ["openingbasis"],
+      "finish": "Only if supported, prepare one reviewable candidate in a disposable copy. Compare ordinary checks, earlier evidence, pending work and upkeep with leaving things alone. Stop for adoption, new commitments or authority changes. No live changes, extra agents or outreach."
+    },
+    {
+      "id": "applyopening",
+      "title": "Adopted the opening and its checks locally. The original trial still reproduces and the two catalog edits remain pending.",
+      "source": "docs/iterations/30-candidate.md",
+      "after": ["openingcandidate"],
+      "evidence": "docs/iterations/03-local-loop.md#turn-37",
+      "question": "Adopt the new README opening and its checks locally?",
+      "brief": {
+        "kind": "now",
+        "summary": "I recommend adoption. The opening explains how teams could keep their own tools and what works today. Every later README edit would prompt an agent review.",
+        "context": "Today's checkpoint depends on old wording to reproduce the first experiment. The candidate keeps that experiment reproducible and compares later edits with the reviewed README.",
+        "example": "It caught the loss of “synthetic” from the example and a false promise of automatic sharing. It also flagged a harmless heading change.",
+        "judgment": "Does the new opening express your intent accurately enough to justify a review of each future README change? Routine comparisons can stay with agents.",
+        "recommendation": "Adopt the two paragraphs and the accompanying checks locally. Keep both catalog edits pending and leave publication separate.",
+        "alternative": "Keep the current paragraph and checks. That avoids extra upkeep and leaves readers to find the collaboration goal in the design notes."
+      },
+      "finish": "If authorized, recheck current sources and the exact reviewed patch. Apply it locally, verify current and historical results, correction handling, pending work and the operator view. Stop for changed scope or meaning. No publication."
+    },
+    {
+      "id": "placement",
+      "title": "Would the checkpoint catch a verification note attached to the wrong turn?",
+      "source": "docs/iterations/03-local-loop.md#proposed-check-of-the-turn-record",
+      "after": ["applyopening"],
+      "finish": "Replay the misplaced records and their correction using personal Git history. Compare checking turn order with checking where the evidence appears. Include a harmless update. Show the smallest useful safeguard and its cost. Stop before changing the live checks.",
+      "brief": {
+        "kind": "info",
+        "summary": "I restored two verification notes to the right turns and put Crank 36 back in order. The old checkpoint passed with the notes misplaced.",
+        "context": "Several reports ended with the same sentence. An edit landed at an earlier occurrence, so a reader could attribute a check to the wrong work.",
+        "judgment": "An agent can test how to catch this. A permanent change to how reports are checked would come back for review.",
+        "revisit": "If a safeguard needs additional work at every checkpoint."
+      }
+    },
+    {
+      "id": "pilot",
+      "title": "Prepare a blind comparison of release reviews",
+      "source": "docs/design/omissions.md#what-to-compare",
+      "after": ["omissions"],
+      "question": "Is the proposed discovery study worth preparing?",
+      "brief": {
+        "kind": "later",
+        "summary": "The design is ready. No cases have been prepared and no reviewers have started.",
+        "context": "A release can pass every listed check and still break a promise nobody translated into a requirement. We want to know if deliberately looking for a counterexample helps.",
+        "example": "A contest accepts entries until 5 pm, but judges get a list at 4:30. A reviewer should look for a later import before declaring that entries were lost.",
+        "judgment": "The proposed comparison costs up to 120 reviewer-minutes plus setup and scoring. It would tell us whether a larger trial is worth considering. Two projects cannot establish general effectiveness.",
+        "recommendation": "Start by checking whether one fresh fictional case can be scored fairly before investing in the full comparison.",
+        "alternative": "Defer the pilot and rely on ordinary review while we gather more examples from everyday work."
+      },
+      "wait": "Preparation can wait for review of the design and cost. Other experiments can proceed.",
+      "finish": "If selected, prepare a new fictional case and independently challenge whether a fair answer can be derived from its records. Keep the answer separate. Stop before running any reviewer sessions."
+    },
+    {
+      "id": "field",
+      "title": "Do the two review questions change what an investigator does?",
+      "source": "experiments/alignment/coverage.md#where-both-checks-go-quiet",
+      "after": ["coverage"],
+      "wait": "Await an independent case from ordinary work. No action needed from Rob or delivery sessions.",
+      "finish": "Compare the original handoff with the action after each question. Record missed failures, extra tests and effort. Recommend retaining, narrowing or dropping the questions before any adoption."
+    }
+  ]
+}

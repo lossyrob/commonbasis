@@ -71,9 +71,13 @@ python3 -B check.py
 python3 -B -m unittest -v
 ```
 
+On Windows, use `python` or `py -3` in place of `python3`. To compare the saved output without a shell pipeline, run the [local checkpoint](../../AGENTS.md#check-the-work) from the repository root.
+
 The [checker](check.py) enumerates truth assignments to at most 14 relevant propositions per check. Evidence must match the entire declared scope. Every check stands alone, including the hypothetical additions. The [tests](test_check.py) include rejected crossovers between design and evidence, conflicting premises, scope changes and useful versus redundant questions.
 
-This is a finite, hand-authored model of one instant. It cannot discover new concepts, verify sources, establish causality, model rollout order, or infer a statistical conclusion. It compares possible answers to supplied questions. It does not generate or optimize a work plan. Real observations may be noisy or dependent. Exact scope matching is a conservative simplification.
+This is a finite, hand-authored model of one instant. It cannot discover new concepts, verify sources, establish causality, model rollout order, or infer a statistical conclusion. It compares possible answers to supplied questions. It does not generate or optimize a work plan. Real observations may be noisy or dependent.
+
+Exact scope matching only compares the fields supplied. In the [missing build trial](../alignment/build_scope.md), dropping the same required field on both sides let a result from an older build settle the question. Two matching unknown labels had the same effect. Check that the declared fields capture what matters before relying on the answer.
 
 ## Ideas to borrow
 

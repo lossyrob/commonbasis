@@ -1,0 +1,85 @@
+{
+  "claims": [
+    {
+      "id": "opening",
+      "anchor": "Simplex is an experiment in keeping that question alive across people, agents and releases. A team expresses an intention, gathers evidence about the current system and works out what would close the gap. When evidence or intent changes, the team should be able to see which decisions need another look.",
+      "kind": "intent",
+      "question": "Does the opening paragraph explain how teams compare designs, revise remaining work and maintain earlier deliveries?",
+      "sources": [
+        "docs/intent/conversation.md#u03",
+        "docs/intent/conversation.md#u05",
+        "docs/intent/conversation.md#u12"
+      ],
+      "watches": [
+        "intent.purpose"
+      ]
+    },
+    {
+      "id": "selection-example",
+      "anchor": "Our checker keeps reporting success until someone explicitly adds the new observation to the question.",
+      "kind": "behavior",
+      "question": "Does recording the second enrollment path alone leave the closed fleet check reporting success?",
+      "sources": [
+        "experiments/catalog/03-bootstrap.md#reproduce-the-finding",
+        "experiments/catalog/check.py"
+      ],
+      "watches": [
+        "catalog.selection"
+      ]
+    },
+    {
+      "id": "selection-summary",
+      "anchor": "Selecting the relevant evidence is still manual. Continuous scheduling and automatic discovery remain open design problems.",
+      "kind": "behavior",
+      "question": "Which observations can the catalog checker find on its own, and which still require explicit selection?",
+      "sources": [
+        "experiments/catalog/catalog.json",
+        "experiments/catalog/check.py",
+        "experiments/catalog/03-bootstrap.md#what-happened"
+      ],
+      "watches": [
+        "catalog.selection"
+      ]
+    },
+    {
+      "id": "combinations",
+      "anchor": "explores combinations of checks that could resolve an open question.",
+      "kind": "behavior",
+      "question": "Does the replay combine supplied checks, and who supplies them?",
+      "sources": [
+        "experiments/catalog/test_propagation.py",
+        "experiments/catalog/friction.ndjson#L1",
+        "docs/design/intake-trial.md"
+      ],
+      "watches": ["catalog.candidates"]
+    },
+    {
+      "id": "run",
+      "anchor": "With Python 3.9 or later, from the repository root, run\n\n```sh\ncd experiments/catalog\npython3 -B check.py\npython3 -B test_propagation.py\npython3 -B -m unittest -v",
+      "kind": "instructions",
+      "question": "Do all three commands still work on the minimum advertised Python version, and is that promise consistent in both guides?",
+      "sources": [
+        "experiments/catalog/README.md#try-the-experiment",
+        "experiments/catalog/02-propagation.md#replay-a-fork-in-the-work",
+        "experiments/catalog/check.py",
+        "experiments/catalog/test_propagation.py",
+        "experiments/catalog/test_check.py",
+        "experiments/catalog/README.md#L67"
+      ],
+      "watches": [
+        "catalog.instructions"
+      ]
+    },
+    {
+      "id": "original-pair",
+      "anchor": "The original results for A and B still matter.",
+      "kind": "historical",
+      "question": "What did the original pair check establish about A and B independently of inventory completeness?",
+      "sources": [
+        "experiments/catalog/results.md#if-b-passed-on-this-build-could-we-close-the-pair",
+        "experiments/catalog/03-bootstrap.md#what-happened"
+      ],
+      "watches": []
+    }
+  ]
+}

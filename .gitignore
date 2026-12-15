@@ -2,3 +2,6 @@ __pycache__/
 *.py[cod]
 .venv/
 .DS_Store
+
+# Local operator snapshot, generated from the checkout
+/simplex.html

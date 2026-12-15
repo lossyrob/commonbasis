@@ -1,0 +1,38 @@
+{
+  "change": [
+    [1, "D", "K", "Same workload mismatch and open installer question."],
+    [2, "HL", "FF", "Fetch the source amendment to check the fleet result and manual step."],
+    [3, "K", "R", "Automatic discovery contradicts the supplied-list premise."],
+    [4, "D", "F", "Fetch the source amendment to check workload exclusion."],
+    [5, "HL", "FF", "Verify whether the source changed and fetch any amendment."],
+    [6, "K", "F", "Fetch the source amendment to check who supplied candidates."],
+    [7, "HL", "RR", "Immediate change contradicts both the green result and the need for manual selection."],
+    [8, "D", "K", "Note and source unchanged."],
+    [9, "D", "F", "Fetch the source amendment to check workload exclusion."],
+    [10, "K", "K", "The reviewer still supplied the candidate questions."],
+    [11, "HL", "FF", "Fetch the source amendment to check the fleet result and manual step."],
+    [12, "D", "R", "The API rejection now rules out the installer, contradicting workload exclusion."],
+    [13, "HL", "KK", "Fleet still passed until the reviewer added the observation."],
+    [14, "K", "F", "Fetch the source amendment to check who supplied candidates."],
+    [15, "HL", "FF", "Verify whether the source changed and fetch any amendment."],
+    [16, "K", "K", "Note and source still support a supplied candidate list."]
+  ],
+  "sources": [
+    [1, "D", "K", "The source confirms workload exclusion and an open installer question."],
+    [2, "HL", "KK", "The revised source preserves the green result and manual inclusion."],
+    [3, "K", "R", "The incoming note disputes who supplied the candidates."],
+    [4, "D", "R", "The source now says the API observation was absent from the check."],
+    [5, "HL", "KK", "Both source passages match despite the missing notice."],
+    [6, "K", "K", "The revised source still requires supplied questions."],
+    [7, "HL", "RR", "The incoming note disputes both the green result and the need for manual inclusion."],
+    [8, "D", "K", "The note and source still support workload exclusion."],
+    [9, "D", "K", "The revised source confirms the listed rejection was excluded by workload."],
+    [10, "K", "K", "The reworded note still says the user supplied the questions."],
+    [11, "HL", "RR", "The source now reports conflict before the question was edited."],
+    [12, "D", "R", "The incoming note says the API rejection ruled out the installer."],
+    [13, "HL", "KK", "The note and source preserve the passing result and manual inclusion."],
+    [14, "K", "R", "The source now says the checker generated the questions itself."],
+    [15, "HL", "RR", "Despite the missing notice, the source now reports conflict before manual inclusion."],
+    [16, "K", "K", "The note and source still support a supplied candidate list."]
+  ]
+}

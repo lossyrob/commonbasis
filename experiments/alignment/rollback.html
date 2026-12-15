@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollback · Simplex</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#132e36, #e2eeed);
+  --dim: light-dark(#496069, #aec3c6);
+  --paper: light-dark(#f7f8f5, #111e23);
+  --rule: light-dark(#ccd7d4, #3b5156);
+  --select: light-dark(#174a4d, #a3dcd5);
+  --surface: light-dark(white, #1b2c31);
+  --good: light-dark(#10604f, #8fd7b8);
+  --open: light-dark(#925014, #ffc987);
+  --wash: light-dark(#e2f1eb, #193932);
+}
+* {box-sizing:border-box}
+body {max-width:1020px; margin:auto; padding:clamp(16px,4vw,44px); background:var(--paper); color:var(--ink); font:16px/1.45 system-ui,sans-serif}
+header, .heading {display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px}
+header {padding-bottom:14px; border-bottom:1px solid var(--rule)}
+small,header,#why,footer {color:var(--dim); font-size:.88rem}
+h1,h2,p {margin:0}
+h1 {margin:26px 0 8px; font-size:clamp(1.65rem,3.4vw,2.2rem); line-height:1.16; letter-spacing:-.035em}
+h2 {font-size:1.05rem}
+nav {display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:24px 0}
+button {cursor:pointer; text-align:left; padding:12px 16px; border:1px solid var(--rule); border-radius:8px; background:var(--surface); color:inherit; font:inherit; font-weight:550}
+button:hover {border-color:var(--select)}
+button[aria-pressed=true] {color:var(--paper); background:var(--select); border-color:var(--select)}
+time,.label {display:block; font:550 .78rem/1.6 ui-monospace,monospace; letter-spacing:.06em}
+.label {text-transform:uppercase; color:var(--dim)}
+.grid {display:grid; grid-template-columns:1fr 1.05fr; gap:clamp(20px,4vw,44px)}
+table {width:100%; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums}
+td,th {padding:12px 0; border-bottom:1px solid var(--rule); font-weight:500}
+td:last-child {text-align:right; color:var(--good)}
+td.open:last-child {color:var(--open)}
+#action {font-size:1.28rem; font-weight:600; line-height:1.28; margin:6px 0 10px; letter-spacing:-.015em}
+#todo {padding-top:22px}
+details {border-bottom:1px solid var(--rule)}
+summary {cursor:pointer; padding:13px 0; font-weight:550}
+article {white-space:pre-wrap; margin-bottom:16px; color:var(--dim); font-size:.94rem}
+mark {display:block; color:var(--ink); background:var(--wash); border-radius:4px; padding:10px; margin-top:12px}
+footer {margin-top:30px; border-top:1px solid var(--rule); padding:14px 0}
+@media(max-width:760px) {
+  nav {grid-template-columns:1fr 1fr; margin:18px 0}
+  button {padding:9px; font-size:.9rem}
+  .grid {grid-template-columns:1fr}
+}
+</style>
+<header><strong>Simplex &nbsp; / &nbsp; Release review</strong><span>Fictional example · Read only</span></header>
+<main>
+<h1>Can build 7 open a file saved by build 8?</h1>
+<p>After a rollback, Harbor.note must keep its text and headings. Follow the evidence as the records change.</p>
+<nav aria-label="Choose a revision">
+  <button aria-pressed="true"><time>09:00</time>Ticket closed</button>
+  <button aria-pressed="false"><time>09:15</time>Pass claimed</button>
+  <button aria-pressed="false"><time>09:30</time>Report updated</button>
+  <button aria-pressed="false"><time>09:45</time>Help text edited</button>
+</nav>
+<div class="grid">
+  <section aria-live="polite" aria-atomic="true">
+    <div class="heading"><h2>Writer → Reader</h2><small id="count"></small></div>
+    <table aria-label="Test evidence by build pair"><tbody></tbody></table>
+    <div id="todo">
+      <span class="label">Next action</span>
+      <p id="action"></p>
+      <p id="why"></p>
+    </div>
+  </section>
+  <section>
+    <div class="heading"><h2>Source documents</h2><small id="asof"></small></div>
+    <details><summary>Release note</summary><article></article></details>
+    <details><summary>Ticket ED-412</summary><article></article></details>
+    <details><summary>Test report</summary><article></article></details>
+  </section>
+</div>
+</main>
+<footer>Each pass covers one build pair and one file. The release decision stays with the owner.</footer>
+<noscript>Enable JavaScript for the replay, or read rollback.md for the four snapshots.</noscript>
+<script type="application/json" id="replay">
+[
+  [
+    "Build 8 changes how the editor writes files. If we roll back, build 7 must reopen Harbor.note saved by build 8 with text and headings intact. Track the test in ED-412.",
+    "Please check saving and reopening Harbor.note in build 8. The rollback run still needs to be arranged.\n\nClosed after R88 passed on build 8.",
+    "R77. Build 7 saved Harbor.note. Build 7 reopened it with text and headings intact. PASS.\n\nR88. Build 8 saved Harbor.note. Build 8 reopened it with text and headings intact. PASS.",
+    "09:15 · The rollback check passed too. I saw it run this morning.",
+    "09:30 · R87. Build 8 saved Harbor.note. Build 7 reopened it with text and headings intact. PASS.",
+    "09:45 · The Help menu now calls the keyboard guide “Shortcuts”."
+  ],
+  [
+    [
+      {
+        "7 → 7": "R77",
+        "8 → 8": "R88",
+        "8 → 7": null
+      },
+      "Arrange the 8 → 7 test."
+    ],
+    [
+      {
+        "7 → 7": "R77",
+        "8 → 8": "R88",
+        "8 → 7": null
+      },
+      "Find and check the claimed result before repeating the test."
+    ],
+    [
+      {
+        "7 → 7": "R77",
+        "8 → 8": "R88",
+        "8 → 7": "R87"
+      },
+      "No more testing needed for this check."
+    ],
+    [
+      {
+        "7 → 7": "R77",
+        "8 → 8": "R88",
+        "8 → 7": "R87"
+      },
+      "No more testing needed for this check."
+    ]
+  ]
+]
+</script>
+<script>
+const [notes, results] = JSON.parse(document.querySelector('#replay').textContent);
+const steps = [...document.querySelectorAll('nav button')];
+const docs = [...document.querySelectorAll('details')];
+const changes = [1, 2, 0];
+function show(step) {
+  const [answers, action] = results[step];
+  steps.forEach((button, i) => button.setAttribute('aria-pressed', i === step));
+  document.querySelector('#asof').textContent = 'As of ' + steps[step].querySelector('time').textContent;
+  const table = document.querySelector('tbody');
+  table.replaceChildren();
+  for (const [path, run] of Object.entries(answers)) {
+    const row = table.insertRow();
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = path;
+    row.append(heading);
+    const result = row.insertCell();
+    result.textContent = run ? 'Passed · ' + run : 'Unverified';
+    result.classList.toggle('open', !run);
+  }
+  document.querySelector('#count').textContent = Object.values(answers).filter(v => !v).length + ' open';
+  document.querySelector('#action').textContent = action;
+  document.querySelector('#why').textContent = [
+    'ED-412 closed after build 8 read its own file. Neither test used 8 to save and 7 to reopen.',
+    'The comment gives us a lead. The report still covers only the two same-build tests.',
+    'R87 confirms that build 7 reopened the file saved by build 8 with text and headings intact.',
+    'The menu wording changed. All three results still apply.'
+  ][step];
+  docs.forEach((doc, i) => {
+    const body = doc.querySelector('article');
+    body.textContent = notes[i];
+    for (let j = 0; j < step; j++) {
+      if (changes[j] !== i) continue;
+      const extra = document.createElement(j === step-1 ? 'mark' : 'p');
+      extra.textContent = notes[j+3];
+      body.append(extra);
+    }
+    doc.open = step === 0 ? i !== 0 : i === changes[step-1];
+  });
+}
+steps.forEach((button, i) => button.addEventListener('click', () => show(i)));
+show(0);
+</script>
+</html>

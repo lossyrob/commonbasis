@@ -1,0 +1,315 @@
+"""Verify a bounded turn and forecast further work. Never dispatch tasks."""
+import argparse
+from graphlib import TopologicalSorter
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parent
+REPLAY = "experiments/alignment/replay.py"
+DISCUSSION = """query {
+  repository(owner:"lossyrob", name:"simplex") {
+    discussion(number:1) {
+      url createdAt lastEditedAt
+      comments(first:100) {
+        totalCount
+        nodes {
+          url updatedAt
+          replies(first:100) { totalCount nodes { url updatedAt } }
+        }
+      }
+    }
+  }
+}"""
+
+
+def check_discussion(seen, thread):
+    """Compare post versions, including replies to older comments. Never acknowledge on read."""
+    def complete(page):
+        if len(page["nodes"]) != page["totalCount"]:
+            raise ValueError("Incomplete discussion. Inspect all pages before recording intake.")
+        return page["nodes"]
+
+    current = {thread["url"]: thread["lastEditedAt"] or thread["createdAt"]}
+    for comment in complete(thread["comments"]):
+        for post in [comment, *complete(comment["replies"])]:
+            current[post["url"]] = post["updatedAt"]
+    changes = []
+    for url, timestamp in current.items():
+        if seen.get(url) != timestamp:
+            kind = "Updated" if url in seen else "New"
+            changes.append(f"{kind} {url} {timestamp}")
+    for url in sorted(seen.keys() - current.keys()):
+        changes.append(f"No longer visible {url}")
+    if changes:
+        raise ValueError("\n".join(["Review Discussion #1 and record the disposition.", *changes]))
+    print(f"Discussion #1 matches the reviewed record ({len(current)} entries).")
+
+
+def capture(*args):
+    # Let Python receive the writer's actual bytes, even in a text-mode shell.
+    return subprocess.check_output([sys.executable, "-B", *args], cwd=ROOT)
+
+
+def compare(output, reference):
+    output.decode("utf-8")  # Require valid UTF-8 and LF from the writer.
+    expected = reference.read_bytes().replace(b"\r\n", b"\n")
+    if output != expected:
+        raise ValueError(f"Output differs from {reference.name}. Inspect before updating it.")
+
+
+def checkpoint(notes=None):
+    for suite in [("discover", "-s", "experiments/catalog"),
+                  ("discover", "-s", "experiments/alignment"), ("test_loop", "test_observe")]:
+        subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
+                       cwd=ROOT, check=True)
+    compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")
+    compare(capture(REPLAY, "--historical", "--diff"), ROOT / "experiments/alignment/proposed.patch")
+    print("Catalog report and historical README patch match the saved outputs.")
+    extra = ["--notes", notes.resolve()] if notes else []
+    return json.loads(capture(REPLAY, *extra).decode("utf-8"))
+
+
+def intake(report):
+    """Surface the rehearsal as one review, ahead of the standing queue."""
+    reviews = []
+    if "readme_review" in report:
+        reviews.append("- " + report["readme_review"])
+    for row in report["passages"]:
+        if row["state"] in ("review", "locate"):
+            reason = row["reason"]
+            if row.get("challenges"):
+                reason = ", ".join(f"{new} challenges {old}"
+                                   for new, old in sorted(row["challenges"].items()))
+            reviews.append(f'- {row["claim"]} ({reason})')
+    if report["untriaged"]:
+        reviews.append("- Investigate pending receipts " + ", ".join(report["untriaged"]))
+    return reviews
+
+
+def check_brief(row):
+    """Scheduling alone cannot decide whether the operator owes a judgment."""
+    if "brief" not in row:
+        return  # Older queues had only an unclassified question.
+    brief = row["brief"]
+    name = row["id"]
+    if not isinstance(brief, dict) or brief.get("kind") not in ("now", "later", "info"):
+        raise ValueError(f"{name} needs an attention category")
+    fields = ["summary", "context", "judgment"]
+    if brief["kind"] == "info":
+        if "question" in row:
+            raise ValueError(f"{name} cannot ask for approval in an informational note")
+        fields.append("revisit")
+    else:
+        if not row.get("question") or not (row.get("wait") or row.get("evidence")):
+            raise ValueError(f"{name} needs a question and what waits for an answer")
+        fields.extend(["recommendation", "alternative"])
+    if "example" in brief:
+        fields.append("example")
+    for field in fields:
+        if not isinstance(brief.get(field), str) or not brief[field].strip():
+            raise ValueError(f"{name} needs a nonempty {field} in its brief")
+
+
+def schedule(work):
+    """Simulate successive waves at the proposed bound, keeping outcomes intact."""
+    for key in ("turn", "limit", "next_limit"):
+        if type(work[key]) is not int or work[key] < 1:
+            raise ValueError(f"{key} must be a positive integer")
+    items = {}
+    for row in work["items"]:
+        key = row["id"]
+        if not isinstance(key, str) or not key.strip() or key in items:
+            raise ValueError(f"Invalid or repeated task ID {key!r}")
+        unknown = row.keys() - {"id", "title", "source", "finish", "after", "evidence", "wait", "question", "brief"}
+        if unknown:
+            raise ValueError(f"Unknown task fields for {key}: {sorted(unknown)}")
+        for field in ("title", "source", "finish", "evidence", "wait", "question"):
+            if field in ("evidence", "wait", "question") and field not in row:
+                continue
+            if not isinstance(row.get(field), str) or not row[field].strip():
+                raise ValueError(f"{key} needs a nonempty {field}")
+        if "wait" in row and "evidence" in row:
+            raise ValueError(f"{key} is both waiting and complete")
+        check_brief(row)
+        items[key] = row
+
+    scope = work["scope"]
+    if not isinstance(scope, list) or not scope or len(set(scope)) != len(scope):
+        raise ValueError("A turn needs a nonempty list of distinct task IDs")
+    if len(scope) > work["limit"] or set(scope) - items.keys():
+        raise ValueError("Turn scope exceeds the limit or contains unknown tasks")
+
+    done = {k for k, r in items.items() if "evidence" in r}
+    dependencies = {}
+    for key, row in items.items():
+        needs = row.get("after", [])
+        if (not isinstance(needs, list) or set(needs) - items.keys()
+                or len(set(needs)) != len(needs)):
+            raise ValueError(f"Invalid or missing prerequisite for {key}")
+        dependencies[key] = set(needs)
+        if key in done and dependencies[key] - done:
+            raise ValueError(f"{key} has evidence but an unresolved prerequisite")
+        if key in scope and dependencies[key].intersection(scope):
+            raise ValueError("Dependent tasks cannot start in the same wave")
+    TopologicalSorter(dependencies).prepare()  # Reject cycles even behind a wait.
+    for key in scope:
+        if key not in done and "wait" not in items[key]:
+            raise ValueError(f"Account for {key} before proposing another turn")
+
+    # A projection may assume success of eligible tasks, never permission or
+    # external evidence. Keep the actual completed set intact.
+    assumed = done.copy()
+    waves = []
+    while True:
+        ready = [k for k, row in items.items() if k not in assumed
+                 and "wait" not in row and dependencies[k] <= assumed]
+        if not ready:
+            break
+        wave = ready[:work["next_limit"]]
+        waves.append(wave)
+        assumed.update(wave)
+    return items, waves, [k for k in items if k not in assumed]
+
+
+def render(work, report):
+    items, waves, waiting = schedule(work)
+    reviews = intake(report)
+    proposed = waves[0] if waves and not reviews else []
+    limit = work["next_limit"]
+    lines = [f'# Local turn {work["turn"]} - paused', "",
+             f'Stopped after one wave with {len(work["scope"])} of {work["limit"]} '
+             'slots used. No follow-on work started.', ""]
+    for key in work["scope"]:
+        row = items[key]
+        outcome = f'[evidence]({row["evidence"]})' if "evidence" in row else row["wait"]
+        lines.append(f'- **{key}** - {row["title"]} - {outcome}')
+
+    def unmet(key):
+        return [d for d in items[key].get("after", []) if "evidence" not in items[d]]
+
+    def add(key, detail=False):
+        row = items[key]
+        line = f'- **{key}** - [{row["title"]}]({row["source"]})'
+        if detail:
+            line += (" " if row["title"].endswith("?") else ". ") + row["finish"]
+        needs = unmet(key)
+        if needs:
+            line += " (after " + ", ".join(needs) + ")"
+        elif not detail and "wait" not in row:
+            line += " (ready now)"
+        if "wait" in row:
+            line += " - " + row["wait"]
+        lines.append(line)
+
+    labels = {"now": "Decision needed", "later": "Can wait", "info": "For information"}
+    for row in items.values():
+        if "question" in row and "brief" not in row and "evidence" not in row:
+            raise ValueError(f'Explain who needs to decide and why in a brief for {row["id"]}')
+    briefs = [r for r in items.values() if "brief" in r and "evidence" not in r]
+    if briefs:
+        lines.extend(["", "## What needs attention", ""])
+        for row in sorted(briefs, key=lambda r: list(labels).index(r["brief"]["kind"])):
+            brief = row["brief"]
+            lines.append(f'- **{labels[brief["kind"]]}** · [{row.get("question", row["title"])}]'
+                         f'({row["source"]}) {brief["summary"]}')
+    lines.extend(["", "## Proposed next turn", ""])
+    if reviews:
+        lines.extend(["Review this intake before scheduling other work.", "", *reviews])
+    elif proposed:
+        lines.extend([f"One wave with a limit of {limit}. Only the following work is proposed.", ""])
+        for key in proposed:
+            add(key, detail=True)
+    else:
+        lines.append("No recorded task is ready. Recheck when evidence or authority changes.")
+    if reviews or proposed:
+        lines.extend(["", "Stop when each item has evidence or a recorded blocker. "
+                      "Leave unused slots empty. Verify, refresh this report and ask before continuing."])
+    lines.extend(["", "## If the pause were lifted", ""])
+    if reviews:
+        lines.append("Intake takes priority. The projection below assumes review changes nothing.")
+        lines.append("")
+    if waves:
+        ready = sum(not unmet(k) for wave in waves for k in wave)
+        lines.append(f"**{ready} ready now**. The forecast takes up to {limit} at a time "
+                     "in queue order, assuming success, unchanged authority and no new findings.")
+        if proposed:
+            lines.append("Wave 1 is the proposed turn above.")
+    else:
+        lines.append("No further wave can start from the recorded queue.")
+    start = 1 if proposed else 0
+    for number, wave in enumerate(waves[start:], start=start + 1):
+        lines.extend(["", f"### Wave {number}", ""])
+        for key in wave:
+            add(key)
+    if waiting:
+        lines.extend(["", "### Still waiting even if all eligible work succeeds", ""])
+        for key in waiting:
+            add(key)
+    lines.extend(["", "Forecast based on [recorded work](work.json). "
+                  "See the [operator checkpoint](docs/iterations/03-local-loop.md#operator-checkpoint)."])
+    return "\n".join(lines) + "\n", bool(reviews or proposed)
+
+
+def save_report(path, action):
+    old = path.read_bytes() if path.exists() else b""
+    if old.replace(b"\r\n", b"\n") == action.encode("utf-8"):
+        return
+    newline = "\r\n" if b"\r\n" in old else "\n"
+    path.write_bytes(action.replace("\n", newline).encode("utf-8"))
+
+
+def main(observe_only=False):
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--notes", type=Path, help="try additional README receipts for this run")
+    mode.add_argument("--refresh", action="store_true", help="refresh NEXT.md and simplex.html after checks pass")
+    mode.add_argument("--discussion", action="store_true",
+                      help="only check Discussion #1 for changes via the GitHub CLI")
+    args = parser.parse_args()
+    if observe_only and (args.notes or args.refresh or args.discussion):
+        parser.error("Use observe.py without arguments to rebuild the view from a verified pause.")
+    try:
+        work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
+        if args.discussion:
+            data = json.loads(subprocess.check_output(
+                ["gh", "api", "graphql", "-f", "query=" + DISCUSSION], cwd=ROOT))
+            if data.get("errors"):
+                raise ValueError("GitHub returned an incomplete discussion.")
+            check_discussion(work["discussion_1"], data["data"]["repository"]["discussion"])
+            return 0
+        report = checkpoint(args.notes)
+        action, has_proposal = render(work, report)
+        for row in work["items"]:
+            link = row.get("evidence")
+            if link and not link.startswith("https://") and not (ROOT / link.split("#")[0]).is_file():
+                raise ValueError(f'Missing evidence file for {row["id"]}: {link}')
+        saved = ROOT / "NEXT.md"
+        if not args.refresh and not args.notes and saved.read_text(encoding="utf-8") != action:
+            raise ValueError("\n".join(["NEXT.md is stale. Review the changes before refreshing.",
+                                        *intake(report)]))
+        if args.refresh or observe_only:
+            import observe
+            markup = observe.build(ROOT, work, report, action)
+            if args.refresh:
+                save_report(saved, action)
+            observe.write(ROOT, markup)
+            if observe_only:
+                return 0
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+        print(f"Paused. Check the failure before continuing.\n{exc}", file=sys.stderr)
+        return 1
+    print("\n" + action)
+    if has_proposal:
+        print("Paused. Go ahead with just the proposed turn?")
+    else:
+        print("Paused. No work to authorize.")
+    return 0
+
+
+if __name__ == "__main__":
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    sys.exit(main())
