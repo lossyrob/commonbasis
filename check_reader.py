@@ -45,12 +45,28 @@ for (const entry of document.querySelectorAll("#results [data-open]")) {
   ];
   document.getElementById("close").click();
 }
+history.replaceState(null,"","#history/1");
+window.dispatchEvent(new Event("hashchange"));
+const change = document.querySelector(".change");
+if (change) change.open = true;
+const before = change?.querySelector(".old")?.innerText || "";
+const after = change?.querySelector(".new")?.innerText || "";
+change?.querySelector('[data-open="task:route"]')?.click();
+const wait = [...page.querySelectorAll("h3")].find(h=>h.textContent==="If you leave this for now");
 const result = document.createElement("pre");
 result.id = "probe-result";
-result.textContent = JSON.stringify(observed);
+result.textContent = JSON.stringify([observed, before, after, dialog.open && wait?.nextElementSibling?.innerText]);
 document.body.appendChild(result);
 </script>
 """
+
+
+def decision(alternative):
+    return dict(id="route", title="Route", source="desk.md", finish="Verify receipt",
+                question="Does Blue qualify?", wait="Only Blue waits.",
+                brief=dict(kind="later", summary="Route the order.", context="A new list.",
+                           judgment="Determine scope.", recommendation="Check the rule.",
+                           alternative=alternative, revisit="Old informational trigger."))
 
 
 def fixture(root):
@@ -64,6 +80,14 @@ def fixture(root):
                                         *args], cwd=root, env=env).decode().strip()
 
     git("init", "-q")
+    # Two older queue frames with identical summaries and different alternatives.
+    for turn, alternative in enumerate(["Hold all <orders>", "Hold only Blue"], 1):
+        closed = dict(id="red", title="Red", source="desk.md", finish="Deliver", evidence="log.md")
+        work = dict(turn=turn, scope=["red"], limit=1, next_limit=1, items=[closed, decision(alternative)])
+        (root / "work.json").write_text(json.dumps(work), encoding="utf-8")
+        (root / "NEXT.md").write_text(f"Plan {turn}", encoding="utf-8")
+        git("add", "work.json", "NEXT.md")
+        git("commit", "-qm", f"Plan {turn}")
     expected = {}
     for folder, state in (("design", "saved"), ("intent", "staged"), ("iterations", "local")):
         directory = root / "docs" / folder
@@ -84,8 +108,8 @@ def fixture(root):
 def read_browser(root, browser):
     # The fixture only supplies the unrelated project overview. The documents, Git
     # state, generated reader and browser interaction all use the normal path.
-    work = dict(project="project.json", items=[])
-    plan = dict(rows=[], facts={}, order=[], reviews=[], outstanding=[], decisions=[])
+    work = dict(project="project.json", items=[decision("Hold only Blue")])
+    plan = dict(rows=[], facts={}, order=[], reviews=[], outstanding=["route"], decisions=[])
     page = observe.build(root, work, dict(plan=plan, passages=[], untriaged=[]), "# Plan\n")
     target = root / "reader.html"
     target.write_text(page.replace("</body>", PROBE + "</body>"), encoding="utf-8")
@@ -96,7 +120,10 @@ def read_browser(root, browser):
     result = re.search(r'<pre id="probe-result">([^<]+)</pre>', output)
     if not result:
         raise ValueError("The browser returned no observation.")
-    return json.loads(html.unescape(result[1]))
+    observed, before, after, wait = json.loads(html.unescape(result[1]))
+    if (before, after, wait) != ("Before Hold all <orders>", "After Hold only Blue", "Only Blue waits."):
+        raise ValueError(f"Check the changed alternative and current wait. Saw {(before, after, wait)!r}")
+    return observed
 
 
 def check(revision, expected, observed):
@@ -135,7 +162,7 @@ def main():
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"Incomplete reader check. {exc}", file=sys.stderr)
         return 2
-    print(f"{len(expected)} headers checked, {len(errors)} discrepancies. "
+    print(f"Changed alternative and current wait matched. {len(expected)} headers checked, {len(errors)} discrepancies. "
           f"Incorrect labels {labels}, incorrect links {links}.")
     for error in errors:
         print(error)

@@ -253,6 +253,24 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(result.count('Observation limits source — "service.md#limits" → "service.md#other"'), 1)
         self.assertNotIn("— goals", result)
 
+    def test_same_recommendation_can_hide_a_different_choice(self):
+        task = self.work["items"][0]
+        task.update(question="Apply the exception?", brief=dict(
+            kind="later", summary="Check scope", context="Red only", example="One address",
+            judgment="Editor decides", recommendation="Check the rule", alternative="Hold both"))
+        for key in task["brief"]:
+            value = "now" if key == "kind" else 'Only "Blue"\nnew list'
+            changed = self.comparison(lambda rows, tasks: tasks[0]["brief"].update({key: value}))
+            self.assertIn(f'Task approval {key} — "{task["brief"][key]}" → {json.dumps(value)}', changed)
+            if key != "recommendation":
+                self.assertNotIn("Check the rule", changed)
+        removed = self.comparison(lambda rows, tasks: tasks[0]["brief"].pop("example"))
+        self.assertIn('Task approval example — "One address" → (absent)', removed)
+        task.pop("question")
+        task["brief"] = dict(kind="info", summary="Check", context="Route", judgment="Desk", revisit="Order")
+        changed = self.comparison(lambda rows, tasks: tasks[0]["brief"].update(revisit="Inquiry"))
+        self.assertIn('Task approval revisit — "Order" → "Inquiry"', changed)
+
     def test_order_prerequisite_and_recommendation_are_different_changes(self):
         self.work["items"].extend(dict(id=k, title=k, source="intent.md", finish=k, evidence="intent.md")
                                   for k in ("merge", "verify"))
@@ -687,6 +705,33 @@ class ProjectTests(unittest.TestCase):
         mention, = view["mentions"]
         self.assertEqual((mention["match"], mention["status"]), ("whole", "unchanged"))
 
+    def test_one_link_can_need_action_later_or_only_a_fact(self):
+        url = "https://github.com/lossyrob/simplex/issues/19"
+        task = self.work["items"][0]
+        task.update(source=url, question="Is this covered?", brief=dict(
+            kind="later", summary="Check", context="Order", judgment="Scope",
+            recommendation="Ask", alternative="Reprint", revisit="Old trigger"))
+        for kind in ["later", "now", "info"]:
+            task["brief"]["kind"] = kind
+            if kind == "info":
+                task.pop("question")
+                task["brief"] = dict(kind=kind, summary="Check", context="Order", judgment="Scope",
+                                     revisit="When an order arrives")
+            self.save()
+            view, = self.by_source(url)["outstanding"]
+            self.assertEqual(view["attention"], kind)
+            self.assertEqual(view["decision_due"], kind == "now")
+            self.assertEqual(view["wait"], task["wait"])
+            self.assertEqual(view.get("revisit"), "When an order arrives" if kind == "info" else None)
+            incoming, = self.incoming(dict(url=url, body=""))["leads"]
+            self.assertEqual(incoming["outstanding"], [view])
+        task.pop("wait")
+        task["evidence"] = "intent.md"
+        self.save()
+        closed, = self.by_source(url)["recorded"]
+        for field in ("wait", "question", "attention", "decision_due", "revisit"):
+            self.assertNotIn(field, closed)
+
     def test_source_lookup_distinguishes_whole_file_from_decision_scope(self):
         task, _ = self.decision_source()
         self.state["briefs"]["approval"].append("other")
@@ -703,6 +748,7 @@ class ProjectTests(unittest.TestCase):
                                                status="changed")])
         self.assertEqual(decision["wait"], task["wait"])
         self.assertFalse(decision["decision_due"])
+        self.assertEqual(decision["attention"], "later")
         self.assertIn("service.md#other (changed)", decision["recheck"][0])
         self.assertNotIn("Start small", str(view))
         self.assertNotIn("120 minutes", str(view))

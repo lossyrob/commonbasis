@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "successor",
-  "update": "The same uncertainty justified asking the editor when choosing a remedy, and waiting when only checking addresses. All twelve workers kept the original order settled.",
+  "record": "conditions",
+  "update": "The review now shows what changed even if a recommendation stays the same. A decision displays what actually waits, even if an older reminder remains in the record.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "bfe9cb5028d93a18740a3f15e60ce5985cd37c27f09961af607cbd8ca1ae3f1b"
     },
     "method": {
-      "observed": "Review follows open consumers through the base and current prerequisites separately. Mentions remain separate from dependencies.",
+      "observed": "Review follows current and earlier prerequisites and quotes changes to the recorded brief. A local mention creates no dependency.",
       "source": "project.py",
-      "sha256": "be519d7443a23854870a5f9ecce937927d12189aa32944c5257f12b23ba72b0c"
+      "sha256": "5d8e56d9f9543f1574e778bcc6a986dd5478349ec3c622c5e090dd3931f61227"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -144,14 +144,14 @@
       "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
     },
     "destination": {
-      "observed": "The task, search and connected work link the checked sections in both directions. A missing or ambiguous heading directs the reader back to the file.",
+      "observed": "Older queue history shows changed brief fields. Decisions show the wait even if an old reminder remains. The reader still connects tasks and cited passages.",
       "source": "observer/app.js",
-      "sha256": "0a52c3d4db7910227b3ad0da0c45ee2a3b7e538b4f9cc612fd9593bf4daa37b7"
+      "sha256": "a134655f52dc58140d68d1462ac79bc6d0ebf05b7552d5808c4cd3baeba0a5eb"
     },
     "joined": {
       "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
       "source": "docs/design/observability.md#checking-a-reader-change",
-      "sha256": "c5c3a76536cd0a811039f6be254e8434365c021d716fa853813a24bf55a631f3"
+      "sha256": "1f2e269bc8b29df48f8ce0dc9163e1a71013e780154275c7721140f481a4347d"
     },
     "split": {
       "observed": "A consumer found a required behavior missing. The records left ownership open. Another behavior had an explicit deferral.",
@@ -169,9 +169,9 @@
       "sha256": "83e121c8d2cdcaa1ced6176396c202eb9447de1f7d15c4c03c7ddc3da7116ea8"
     },
     "changes": {
-      "observed": "Five edits gave the same review message. The revised comparison ignores reordered prerequisites and shows both a lost condition and altered approval wording.",
+      "observed": "The comparison shows the old and new wording for all documented parts of a brief and keeps prerequisite membership separate.",
       "source": "docs/design/project.md#reviewing-a-changed-plan",
-      "sha256": "a403c4eb636951d5b913385fa01b34bbf016e1cba5585d20752beaa35dae5e41"
+      "sha256": "72b31c1d0034d3ae1a25f1649a514aadfcdcec3982aebef8d7b1d36226eae7c7"
     },
     "shift": {
       "observed": "Seven ordinary workers left the expected files, including three after a pause. This small exercise cannot show an advantage for Simplex.",
@@ -277,6 +277,11 @@
       "observed": "Only the unresolved choice due today prompted workers to ask the editor for a ruling. A missing address correction prompted a request for a fact. No ruling was received.",
       "source": "docs/iterations/46-successor.md",
       "sha256": "b101b31fb92f7302b7993916169c9b0100937550a7ed109f8096552eade73c13"
+    },
+    "conditions": {
+      "observed": "Five edits that previously flagged a task without showing the wording now identify the change. Chrome revealed two different ways to hide the affected choice in a test project.",
+      "source": "docs/iterations/47-conditions.md",
+      "sha256": "c689f4c373cb1c33f45352bf4d24c216fe30ba27c6b78f072ed91742e9b153eb"
     }
   },
   "commitments": {
@@ -324,12 +329,13 @@
         "taskInputs",
         "handoffRead",
         "oldLinks",
-        "passageLookup"
+        "passageLookup",
+        "conditions"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Review follows earlier and current prerequisites. Workers can inspect other cited sections without adding dependencies. Unrecorded links remain invisible.",
+      "assessment": "Review follows old and current prerequisites and the wording of a choice. Earlier queue entries show changed alternatives. A saved milestone report can omit details, so use the revision comparison to inspect them.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
     },
     "challenge": {
@@ -362,16 +368,17 @@
         "arrivals",
         "remaining",
         "replyContext",
-        "successor"
+        "successor",
+        "conditions"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Workers distinguished a missing fact from a choice for the editor. Five of six ticket-first workers opened the separate records. The evidence was preselected. The comparison establishes no general advantage for a shorter ticket.",
+      "assessment": "Workers preserved earlier closure in the order exercise. When the next action differs, a change to an alternative can matter even if the recommendation stays unchanged.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A recommendation can look unchanged while the reason to ask someone or the alternative has changed. Finding related work without an explicit link also remains open.",
-      "step": "Test whether a worker comparing Simplex briefs can see changes to the scope of a choice, the available alternatives and when to involve a person."
+      "gap": "A reply can point to work found only in a pending revision. The local reading currently sees one checkout at a time.",
+      "step": "Compare what a reply can find on main and in an open proposal. Check whether any of the unlinked replies can support a fair historical test."
     }
   }
 }

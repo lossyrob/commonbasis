@@ -2,9 +2,9 @@
 
 ## What changed
 
-The same uncertainty justified asking the editor when choosing a remedy, and waiting when only checking addresses. All twelve workers kept the original order settled.
+The review now shows what changed even if a recommendation stays the same. A decision displays what actually waits, even if an older reminder remains in the record.
 
-[Evidence and limits](docs/iterations/46-successor.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/47-conditions.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Test whether a worker comparing Simplex briefs can see changes to the scope of a choice, the available alternatives and when to involve a person.
-  A recommendation can look unchanged while the reason to ask someone or the alternative has changed. Finding related work without an explicit link also remains open.
+- **Let another workflow challenge the plan** Compare what a reply can find on main and in an open proposal. Check whether any of the unlinked replies can support a fair historical test.
+  A reply can point to work found only in a pending revision. The local reading currently sees one checkout at a time.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,13 +29,13 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Review follows earlier and current prerequisites. Workers can inspect other cited sections without adding dependencies. Unrecorded links remain invisible.
+Review follows old and current prerequisites and the wording of a choice. Earlier queue entries show changed alternatives. A saved milestone report can omit details, so use the revision comparison to inspect them.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-Workers distinguished a missing fact from a choice for the editor. Five of six ticket-first workers opened the separate records. The evidence was preselected. The comparison establishes no general advantage for a shorter ticket.
+Workers preserved earlier closure in the order exercise. When the next action differs, a change to an alternative can matter even if the recommendation stays unchanged.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

@@ -163,7 +163,7 @@ function orientation(t){
     ${copy(b.kind==="info"?"Where your experience could matter":"Where your judgment matters",b.judgment)}
     ${copy("Recommendation",b.recommendation)}
     ${copy("Alternative",b.alternative)}`}
-    ${copy(b.kind==="info"?"When to revisit":"If you leave this for now",b.revisit||t.wait)}`;
+    ${b.kind==="info"?copy("When to revisit",b.revisit):copy("If you leave this for now",t.wait)}`;
 }
 const P = D.plan;
 const commitment = key => P.rows.find(r=>r.id===key);
@@ -337,13 +337,16 @@ function summaryList(keys,frame) {
 }
 function compareTask(k,caption,prev,f){
   const a=prev.items[k], b=f.items[k];
-  const fields={brief:"Operator context",title:"Title",finish:"Finish condition",question:"Operator question",source:"Source",evidence:"Evidence",wait:"Wait",after:"Prerequisites"};
-  const changes=Object.entries(fields).filter(([key])=>JSON.stringify(a?.[key])!==JSON.stringify(b?.[key]));
+  const fields={title:"Title",finish:"Finish condition",question:"Operator question",source:"Source",evidence:"Evidence",wait:"Wait",after:"Prerequisites"};
+  const brief={kind:"When to ask",summary:"Summary",context:"Context",example:"Example",judgment:"Judgment",recommendation:"Recommendation",alternative:"Alternative",revisit:"When to revisit"};
   const label=esc(b?.title||a?.title);
-  const values=changes.map(([key,title])=>{
-    const value=v=>esc(key==="brief"?attention[v.kind][0]+" · "+v.summary:Array.isArray(v)?v.join(", "):v);
-    return `<h4>${title}</h4>${a?.[key]?`<div class="old"><b>Before</b> ${value(a[key])}</div>`:""}${b?.[key]?`<div class="new"><b>After</b> ${value(b[key])}</div>`:""}`;
+  const changes=(labels,left,right)=>Object.entries(labels).map(([key,title])=>{
+    const old=left?.[key], now=right?.[key];
+    if(JSON.stringify(old)===JSON.stringify(now))return "";
+    const value=v=>esc(key==="kind"?attention[v][0]:Array.isArray(v)?v.join(", "):v);
+    return `<h4>${title}</h4>${old?`<div class="old"><b>Before</b> ${value(old)}</div>`:""}${now?`<div class="new"><b>After</b> ${value(now)}</div>`:""}`;
   }).join("");
+  const values=changes(brief,a?.brief,b?.brief)+changes(fields,a,b);
   const current=items[k]?rel(task(k),"Current"):"";
   return `<details class="change"><summary>${tag(caption,"blue")}<span>${label}</span></summary>${values}${current}</details>`;
 }
