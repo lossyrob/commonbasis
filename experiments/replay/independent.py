@@ -13,8 +13,13 @@ def _time(value):
     return value
 
 
-def ids(rows, mode, at, omit=()):
+def ids(rows, mode, at, omit=(), *, annotations_at=None):
     _time(at)
+    if mode not in ("historical", "reconstruct", "annotated"):
+        raise ValueError("Unknown replay mode")
+    if (mode == "annotated") != (annotations_at is not None):
+        raise ValueError("Annotated reads need two cutoffs")
+    annotations = _time(annotations_at) if annotations_at is not None else at
     with closing(sqlite3.connect(":memory:")) as db:
         db.executescript("""
             CREATE TABLE records(id TEXT PRIMARY KEY, kind, ref, available, recorded, gap);
@@ -32,9 +37,11 @@ def ids(rows, mode, at, omit=()):
         # A gap is returned itself, but blocks interpretation just like a lost version.
         return [key for key, in db.execute("""
             WITH RECURSIVE eligible AS (
-                SELECT * FROM records WHERE available <= :at AND
-                    ((:mode = 'historical' AND recorded <= :at)
-                     OR (:mode = 'reconstruct' AND kind = 'source'))
+                SELECT * FROM records
+                WHERE (kind = 'source' AND available <= :at
+                       AND (:mode != 'historical' OR recorded <= :at))
+                   OR (kind = 'assertion' AND :mode != 'reconstruct'
+                       AND available <= :annotations AND recorded <= :annotations)
             ), chosen AS (
                 SELECT id FROM eligible AS e
                 WHERE id NOT IN omitted AND NOT EXISTS (
@@ -49,4 +56,4 @@ def ids(rows, mode, at, omit=()):
             SELECT id FROM chosen
             EXCEPT SELECT child FROM needs JOIN blocked ON parent = blocked.id
             ORDER BY id
-        """, {"at": at, "mode": mode})]
+        """, {"at": at, "mode": mode, "annotations": annotations})]

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "budget",
-  "update": "When readers could open only two records, showing the old test first could crowd out the replacement. A more specific heading helped readers who could choose both records. We added that heading after seeing the first results.",
+  "record": "annotations",
+  "update": "A later reading of an old decision identified who was responsible. The earlier evidence still lacked confirmation of delivery. Correcting the team name exposed a separate problem. The version check also withdrew an interpretation that still held.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -242,6 +242,11 @@
       "observed": "Preloading a prior result saved one lookup but blocked access to a replacement under a two-record limit. A later heading influenced what was opened.",
       "source": "docs/iterations/40-reading-budget.md",
       "sha256": "2514d5428810631682a84200ab114557f2667e38502625e3951e3805a58d6a98"
+    },
+    "annotations": {
+      "observed": "Holding evidence fixed and varying the annotation time recovered an assignment without implying delivery. A corrected source still withdrew independent readings together.",
+      "source": "docs/iterations/41-annotations.md",
+      "sha256": "d0e853993e6e89de6a146826190f59b1e813d45e68c1e0f591f12b4f8c22c8fc"
     }
   },
   "commitments": {
@@ -319,16 +324,17 @@
         "oldLinks",
         "replaySpec",
         "handoffReplay",
-        "budget"
+        "budget",
+        "annotations"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Earlier workers spotted pending changes with later instructions available. In a fictional dispatch, an edited heading and the reading limit changed what readers could settle.",
+      "assessment": "The dispatch exercise favored choosing passages under a tight limit. The replay separates newer interpretations from old evidence and preserves the earlier view.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A later heading or interpretation can give an earlier reader information that was unavailable at the time.",
-      "step": "Hold the source date fixed and vary when annotations were available. Rebuild the complete earlier view after adding a qualification, then test whether another citation can remain a reading lead."
+      "gap": "Widening a lookup to a whole file can surface unrelated work. Checking only the cited section can miss a relevant qualification elsewhere in that file.",
+      "step": "Let a worker inspect other citations separately, choose a passage and check what a correction affects. Keep task dependencies and actual decisions separate from these reading leads."
     }
   }
 }

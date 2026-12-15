@@ -2,9 +2,9 @@
 
 ## What changed
 
-When readers could open only two records, showing the old test first could crowd out the replacement. A more specific heading helped readers who could choose both records. We added that heading after seeing the first results.
+A later reading of an old decision identified who was responsible. The earlier evidence still lacked confirmation of delivery. Correcting the team name exposed a separate problem. The version check also withdrew an interpretation that still held.
 
-[Evidence and limits](docs/iterations/40-reading-budget.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/41-annotations.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Hold the source date fixed and vary when annotations were available. Rebuild the complete earlier view after adding a qualification, then test whether another citation can remain a reading lead.
-  A later heading or interpretation can give an earlier reader information that was unavailable at the time.
+- **Let another workflow challenge the plan** Let a worker inspect other citations separately, choose a passage and check what a correction affects. Keep task dependencies and actual decisions separate from these reading leads.
+  Widening a lookup to a whole file can surface unrelated work. Checking only the cited section can miss a relevant qualification elsewhere in that file.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Earlier workers spotted pending changes with later instructions available. In a fictional dispatch, an edited heading and the reading limit changed what readers could settle.
+The dispatch exercise favored choosing passages under a tight limit. The replay separates newer interpretations from old evidence and preserves the earlier view.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
