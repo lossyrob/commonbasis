@@ -2,9 +2,9 @@
 
 ## What changed
 
-We can now compare a reply against main and pending work. In our own review, the evidence stayed the same while we corrected a summary that implied someone had answered.
+Workers caught a false approval but still proposed repeating the question. When the editor specified when to follow up, four later workers followed that timing.
 
-[Evidence and limits](docs/iterations/48-pending.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/49-rulings.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Test a request that has already been sent. Vary the editor’s answer and the summary independently. Check which passage reached the worker, what they understood and whether they act too early or ask twice.
-  An extract can omit the same qualification for every worker. The fifteen unlinked replies predate the project record, leaving discovery from prose alone untested.
+- **Let another workflow challenge the plan** Try reading the underlying passage at a chosen revision before seeing the stored interpretation. Check that a later correction cannot enter the earlier reading.
+  A correction after review cannot tell us what an independent reader would have seen at the time. Discovery without links remains untested.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The comparison surfaced an interpretation change after review. Two proposals had useful citations before merge. Neither result establishes that a worker would notice the original mistake.
+Workers can recover a missing decision by reading the original. In this small case all six with an optional register opened it. The wording of the summary could still matter to the next action.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
