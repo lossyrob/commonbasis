@@ -98,6 +98,45 @@ def derive(state, facts, items, reviews):
                 reviews=reviews, outstanding=outstanding)
 
 
+def compare(root, prior, current, old_items, items):
+    """Check the working files against both accounts, even if the new one drops a source."""
+    old = derive(prior, observations(root, prior), old_items, [])
+    new = derive(current, observations(root, current), items, [])
+    lines = []
+    if prior["milestone"] != current["milestone"]:
+        lines.append("The milestone changed. Check the delegated outcome.")
+    before, after = prior["commitments"], current["commitments"]
+    for row in old["rows"]:
+        key = row["id"]
+        changes = []
+        if key not in after:
+            changes.append("commitment removed")
+        elif before[key] != after[key]:
+            changes.append("commitment edited")
+        for ref in row["refs"]:
+            fact = old["facts"][ref]
+            reasons = []
+            if ref in row["stale"]:
+                reasons.append(fact["status"] + " since reviewed")
+            if ref not in current["facts"]:
+                reasons.append("record removed")
+            elif prior["facts"][ref] != current["facts"][ref]:
+                reasons.append("record edited")
+            if reasons:
+                changes.append(f'{fact["source"]} ({", ".join(reasons)})')
+        for task in row.get("work", []):
+            if old_items[task] != items.get(task):
+                changes.append(f"task {task} changed or removed")
+        reason = " · ".join(changes) if changes else "no direct change found"
+        lines.append(f'- {row["goal"]} — {reason}')
+    for row in new["rows"]:
+        if row["id"] not in before:
+            lines.append(f'- {row["goal"]} — new commitment')
+        if row["kind"] in ("Review source", "Missing evidence"):
+            lines.append(f'- Current check for {row["goal"]} — {row["action"]}')
+    return lines
+
+
 def render(plan, items, *, brief=False):
     """The tracked handoff keeps the decisions. Expand source lists on demand."""
     facts = plan["facts"]
@@ -117,7 +156,7 @@ def render(plan, items, *, brief=False):
             lines.append("  " + row["gap"])
     if not plan["order"]:
         lines.append("No additional action follows from the tracked commitments.")
-    lines.extend(["", "Recommendations grant no authority. Rob reviews and merges PRs.", "",
+    lines.extend(["", "Recommendations grant no authority. By default Rob reviews and merges PRs.", "",
                   "## What supports the plan", ""])
     if brief:
         lines.extend(["See the [project record](project.json) or run `python3 -B loop.py --plan` "

@@ -1,5 +1,7 @@
 """Exercise a different project and its checkpoints without touching the working tree."""
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -121,6 +123,49 @@ class ProjectTests(unittest.TestCase):
         status, output, _ = self.run_cli("--references")
         self.assertEqual(status, 0)
         self.assertEqual(output.splitlines(), ["intent.md", "service.md#limits", "service.md#other"])
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_against_keeps_old_dependencies_visible_after_local_review(self):
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "user.name=Example", "-c", "user.email=a@example.org",
+                                            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=disabled",
+                                            *args], cwd=self.root, stderr=subprocess.PIPE).decode().strip()
+
+        git("init")
+        git("add", ".")
+        git("commit", "-m", "Initial review")
+        self.file.write_text("## Limits\nTwelve slots\n## Other\nX\n", encoding="utf8")
+        self.state["facts"]["limits"]["sha256"] = project.fingerprint(self.root, "service.md#limits")
+        self.rows["rollback"]["basis"] = ["other"]
+        self.work["items"][0]["wait"] = "Ask a different owner"
+        self.save()
+        self.assertFalse(any(row["stale"] for row in self.plan()["rows"]))
+        before = git("diff")
+        status, output, _ = self.run_cli("--against", "HEAD")
+        self.assertEqual(status, 0)
+        self.assertIn(git("rev-parse", "HEAD"), output)
+        self.assertEqual(output.count("service.md#limits (changed since reviewed, record edited)"), 2)
+        self.assertIn("task approval changed", output)
+        self.assertIn("rollback — commitment edited", output)
+        self.assertIn("logging — no direct change found", output)
+        self.assertEqual(git("diff"), before)
+        self.assertFalse((self.root / "NEXT.md").exists())
+
+    def test_against_reports_removed_sources_and_commitments_and_new_gaps(self):
+        prior = deepcopy(self.state)
+        self.file.unlink()
+        del self.rows["rollback"], self.state["facts"]["limits"]
+        self.rows["deploy"]["basis"] = []
+        self.rows["new"] = dict(self.rows["logging"], goal="new goal")
+        self.state["record"] = "other"
+        items = loop.schedule(self.work)[0]
+        result = "\n".join(project.compare(self.root, prior, self.state, items, items))
+        self.assertIn("rollback — commitment removed", result)
+        self.assertIn("service.md#limits (missing or ambiguous since reviewed, record removed)", result)
+        self.assertIn("new goal — new commitment", result)
+        self.assertIn("Current check for deploy — Find evidence", result)
+        self.assertIn("Current check for new goal — Recheck", result)
+        self.assertNotIn("Try a rollback", result)
 
     def test_uncovered_commitment_and_unconnected_task(self):
         self.rows["deploy"]["basis"] = []
