@@ -22,7 +22,15 @@ Start with the problem, a familiar example and the consequence of doing nothing.
 
 The view distinguishes **Decision needed**, **Can wait** and **For information**. Waiting describes a task. Urgency describes a choice. The README change can wait without blocking other research. Provisional scores describe the state of evidence. Displaying them leaves the validity judgment open. Neither case is permission to act.
 
-Test the next iteration by seeing if a returning reader can explain what could go wrong, what would change with their answer and what they can safely skip, before opening the technical source.
+### What reaches the operator
+
+During review of [#10](https://github.com/lossyrob/simplex/pull/10), a local copy of the release study question changed from `later` to `now`. The saved handoff stayed identical. The private overview displayed deferred questions alongside current work and repeated urgent items in a second panel. The real study remained deferred.
+
+Now both views use the same list of unresolved requests explicitly marked `now`. A decision appears once with what waits for it. Affected options are withheld during incoming README review or while the linked commitment needs evidence checked. A decision returning to `later` keeps its wait and leaves the urgent list. A recorded result retires the request. Other suggested work remains visible, subject to its own checks. A quiet list says only what the recorded briefs request.
+
+Reserve a suggested step for work a participant can investigate now. Use the existing reconsideration condition for a future event. Test a handoff by asking what can proceed, what would change with an answer and what can safely wait.
+
+The [discussion retrospective](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411962) separated a constraint on a revision from a decision due from a person. In our [trial](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412009), the reviewer checked a fixed proposal while the coordinator tested the question above. The [verified merge](https://github.com/lossyrob/simplex/commit/01f1143231cace2eaa5a7bab094388a8aad0b103) establishes follow-through. A review verdict alone would leave it open. In the separate reader comparison, one missing check weakened support for a claim without changing the next action. Preserve the check for decisions that need it.
 
 ## Derivation and limits
 
