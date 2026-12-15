@@ -466,6 +466,66 @@ class ProjectTests(unittest.TestCase):
         read.assert_called_once_with(loop.REPLAY)
         return json.loads(out)
 
+    def incoming(self, post, success=True):
+        with patch("loop.capture", return_value=b'{"passages":[],"untriaged":[]}'), \
+                patch("sys.stdin", StringIO(json.dumps(post))):
+            status, out, err = self.run_cli("--incoming")
+        self.assertEqual(status, 0 if success else 1, err)
+        if success:
+            return json.loads(out)
+        self.assertEqual(out, "")
+        self.assertTrue(err)
+
+    def test_incoming_separates_parent_link_and_thread_without_accepting_any(self):
+        repo = "https://github.com/lossyrob/simplex/"
+        thread = repo + "discussions/1"
+        parent = thread + "#discussioncomment-31"
+        linked = repo + "issues/6#issuecomment-82"
+        url = thread + "#discussioncomment-39"
+        self.file.write_text(f"## Limits\n[original]({parent}) [general]({thread})\n"
+                             f"## Other\n[answer]({linked})", encoding="utf8")
+        self.work["items"][0]["source"] = linked
+        self.save()
+        before = {f: f.read_bytes() for f in self.root.iterdir()}
+        with patch("project.url_mentions", wraps=project.url_mentions) as scan:
+            view = self.incoming(dict(url=url, replyTo=dict(url=parent),
+                                      body=f"[answer]({linked}) {parent} {linked}."))
+        scan.assert_called_once()
+        self.assertTrue(view["parent_supplied"])
+        first, second, third = view["leads"]
+        self.assertEqual([x["roles"] for x in view["leads"]], [["post"], ["parent", "link"], ["link"]])
+        self.assertEqual((first["exact_mentions"], first["other_mentions"]), ([], 1))
+        self.assertEqual(second["exact_mentions"][0]["status"], "changed")
+        self.assertEqual([x["outstanding"] for x in (first, second)], [[], []])
+        self.assertEqual(third["outstanding"][0]["wait"], "Ask owner")
+        self.assertEqual(third["exact_mentions"][0]["label"], "answer")
+        for lead in view["leads"]:
+            original = self.by_source(lead["url"])
+            for key in ("outstanding", "recorded", "goals"):
+                self.assertEqual(lead[key], original[key])
+            self.assertEqual(lead["other_mentions"] + len(lead["exact_mentions"]), len(original["mentions"]))
+        self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
+
+    def test_incoming_does_not_guess_or_follow_non_tracker_links(self):
+        repo = "https://github.com/lossyrob/simplex/"
+        url = repo + "issues/2"
+        self.file.unlink()
+        body = (f"#2 {url}0 {url}/edit {url}?q=hi {url}#other {url}extra https://example.org/?x={url} "
+                f"other-project https://github.com/elsewhere/simplex/issues/2 <{repo}pull/9> ../secret")
+        view = self.incoming(dict(url=url, body=body))
+        self.assertFalse(view["parent_supplied"])
+        self.assertEqual([x["url"] for x in view["leads"]], [url, url + "0", repo + "pull/9"])
+        self.assertEqual(view["leads"][0]["roles"], ["post"])
+        self.assertNotIn("secret", json.dumps(view))
+        self.assertIn("service.md#limits", view["unread_passages"])
+        self.assertIn("no permission", view["scope"])
+
+    def test_incoming_rejects_partial_or_unrecognized_posts(self):
+        url = "https://github.com/lossyrob/simplex/issues/2"
+        for post in [[], {}, dict(url=url), dict(url=url, body="", replyTo={}),
+                     dict(url="intent.md", body=""), dict(url=url, body=None)]:
+            self.incoming(post, success=False)
+
     def test_choose_a_passage_without_widening_affected_work(self):
         self.work["items"].append(dict(id="memo", title="Past check", source="service.md#other",
                                        evidence="service.md#limits", finish="Checked"))

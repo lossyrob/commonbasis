@@ -246,7 +246,39 @@ def citations(root, state, items, source, *, passage=False):
                       "establish a dependency or authorize work. Check --source for affected work.")
 
 
-def source_work(root, plan, items, source):
+def url_mentions(root, plan, items):
+    """Read each recorded passage once for a local group of URL lookups."""
+    links, unread = [], []
+    passages = {}
+    for fact in plan["facts"].values():
+        # A second, more recent reading of the same passage cannot
+        # settle a separate conclusion based on an older version.
+        ref = fact["source"]
+        if ref not in passages or fact["status"] == "changed":
+            passages[ref] = fact["status"]
+    for task in items.values():
+        for role in ("source", "evidence"):
+            if role in task:
+                passages.setdefault(task[role], "unversioned")
+    for passage, status in passages.items():
+        if passage.startswith("https://") or not passage.partition("#")[0].endswith(".md"):
+            continue
+        text = source_text(root, passage)
+        if text is None:
+            unread.append(passage)
+            continue
+        for label, url in re.findall(r"(?<!!)\[([^\]\n]*)\]\((https://[^\s()]+)\)", text):
+            links.append((url, passage, label, status))
+    return links, unread
+
+
+SOURCE_SCOPE = ("Local records only. Mentions are reading leads and imply no dependency or "
+                "decision. A match suggests where to inspect, and an empty "
+                "result cannot rule out other dependencies. Follow --task ID and check the cited "
+                "evidence and current authority. This lookup grants no permission.")
+
+
+def source_work(root, plan, items, source, *, scan=None):
     """Trace locally recorded references without fetching any external sources."""
     name, _, anchor = source.partition("#")
     if not name.strip():
@@ -316,34 +348,13 @@ def source_work(root, plan, items, source):
     # Prose can suggest where to read. Keep it out of the dependency traversal above.
     mentions, unread = {}, []
     if name.startswith("https://"):
-        passages = {}
-        for fact in plan["facts"].values():
-            # A second, more recent reading of the same passage cannot
-            # settle a separate conclusion based on an older version.
-            ref = fact["source"]
-            if ref not in passages or fact["status"] == "changed":
-                passages[ref] = fact["status"]
-        for task in items.values():
-            for role in ("source", "evidence"):
-                if role in task:
-                    passages.setdefault(task[role], "unversioned")
-        for passage, status in passages.items():
-            if passage.startswith("https://") or not passage.partition("#")[0].endswith(".md"):
-                continue
-            text = local_text(passage)
-            if text is None:
-                unread.append(passage)
-                continue
-            for label, url in re.findall(r"(?<!!)\[([^\]\n]*)\]\((https://[^\s()]+)\)", text):
-                if link := citation("mention", url, passage=passage, label=label, status=status):
-                    mentions.setdefault((passage, url), link)
+        links, unread = url_mentions(root, plan, items) if scan is None else scan
+        for url, passage, label, status in links:
+            if link := citation("mention", url, passage=passage, label=label, status=status):
+                mentions.setdefault((passage, url), link)
     return dict(source=source, outstanding=outstanding, recorded=recorded, goals=goals,
                 mentions=sorted(mentions.values(), key=lambda m: "#" not in m["source"]),
-                unread_passages=unread,
-                scope="Local records only. Mentions are reading leads and imply no dependency or "
-                      "decision. A match suggests where to inspect, and an empty "
-                      "result cannot rule out other dependencies. Follow --task ID and check the cited "
-                      "evidence and current authority. This lookup grants no permission.")
+                unread_passages=unread, scope=SOURCE_SCOPE)
 
 
 def _unordered(record, *fields):

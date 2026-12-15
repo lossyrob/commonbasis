@@ -4,6 +4,7 @@ from graphlib import TopologicalSorter
 from functools import lru_cache
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -31,24 +32,79 @@ DISCUSSION = """query {
 def check_discussion(seen, thread):
     """Compare post versions, including replies to older comments. Never acknowledge on read."""
     def complete(page):
-        if len(page["nodes"]) != page["totalCount"]:
+        if (not isinstance(page, dict) or not isinstance(page.get("nodes"), list)
+                or len(page["nodes"]) != page.get("totalCount")
+                or any(not isinstance(node, dict) for node in page["nodes"])):
             raise ValueError("Incomplete discussion. Inspect all pages before recording intake.")
         return page["nodes"]
 
-    current = {thread["url"]: thread["lastEditedAt"] or thread["createdAt"]}
+    current, parents = {}, {}
+
+    def add(post, version):
+        url = post.get("url")
+        if (not isinstance(url, str) or not url.strip() or url in current
+                or not isinstance(version, str) or not version.strip()):
+            raise ValueError("Incomplete discussion. Check for missing or duplicate entries.")
+        current[url] = version
+
+    add(thread, thread["lastEditedAt"] or thread["createdAt"])
     for comment in complete(thread["comments"]):
-        for post in [comment, *complete(comment["replies"])]:
-            current[post["url"]] = post["updatedAt"]
-    changes = []
+        add(comment, comment.get("updatedAt"))
+        for reply in complete(comment["replies"]):
+            add(reply, reply.get("updatedAt"))
+            parents[reply["url"]] = comment["url"]
+    changes, context = [], []
     for url, timestamp in current.items():
         if seen.get(url) != timestamp:
             kind = "Updated" if url in seen else "New"
             changes.append(f"{kind} {url} {timestamp}")
+            if url in parents:
+                context.append(f"Parent of {url} is {parents[url]}")
     for url in sorted(seen.keys() - current.keys()):
         changes.append(f"No longer visible {url}")
     if changes:
-        raise ValueError("\n".join(["Review Discussion #1 and record the disposition.", *changes]))
+        raise ValueError("\n".join(["Review Discussion #1 and record the disposition.", *changes, *context]))
     print(f"Discussion #1 matches the reviewed record ({len(current)} entries).")
+
+
+TRACKER = (r"https://github\.com/lossyrob/simplex/"
+           r"(?:discussions/[1-9][0-9]*(?:#discussioncomment-[0-9]+)?|"
+           r"(?:issues|pull)/[1-9][0-9]*(?:#issuecomment-[0-9]+)?)")
+
+
+def incoming(post, plan, items):
+    """Find earlier readings of a supplied post, its parent and its explicit tracker links."""
+    if not isinstance(post, dict) or not isinstance(post.get("body"), str):
+        raise ValueError("Supply a GitHub post with url and body as JSON.")
+    roles = {}
+
+    def include(url, role):
+        if not isinstance(url, str) or not re.fullmatch(TRACKER, url):
+            raise ValueError("Expected a Simplex issue, PR or discussion URL.")
+        labels = roles.setdefault(url, [])
+        if role not in labels:
+            labels.append(role)
+
+    include(post.get("url"), "post")
+    parent = post.get("replyTo")
+    if parent is not None:
+        include(parent.get("url") if isinstance(parent, dict) else None, "parent")
+    # Only literal links. Never guess which tracker a bare number names.
+    pattern = r"(?:^|[\s(<])(" + TRACKER + r")(?=$|[\s)>]|[.,;:!?](?:\s|$))"
+    for match in re.finditer(pattern, post["body"]):
+        include(match[1], "link")
+
+    scan = project.url_mentions(ROOT, plan, items)
+    leads = []
+    for url, labels in roles.items():
+        result = project.source_work(ROOT, plan, items, url, scan=scan)
+        exact = [m for m in result["mentions"] if m["match"] == "exact"]
+        leads.append(dict(url=url, roles=labels, exact_mentions=exact,
+                          other_mentions=len(result["mentions"]) - len(exact),
+                          outstanding=result["outstanding"], recorded=result["recorded"], goals=result["goals"]))
+    return dict(leads=leads, parent_supplied=parent is not None, unread_passages=scan[1],
+                scope="Read the original post in context. Only explicit Simplex tracker URLs are followed "
+                      "locally. Use --source for broader mentions. " + project.SOURCE_SCOPE)
 
 
 def capture(*args):
@@ -311,6 +367,7 @@ def main(observe_only=False):
     mode.add_argument("--plan", action="store_true", help="preview the full plan and evidence without saving")
     mode.add_argument("--task", metavar="ID", help="read one current task and its evidence as JSON")
     mode.add_argument("--source", metavar="REF", help="find work linked to a file, section or URL as JSON")
+    mode.add_argument("--incoming", action="store_true", help="look up a supplied GitHub post from JSON on stdin")
     mode.add_argument("--citations", metavar="REF", help="list direct citations in a recorded Markdown file")
     mode.add_argument("--passage", metavar="REF", help="read one exact recorded Markdown passage")
     mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
@@ -321,7 +378,7 @@ def main(observe_only=False):
                       help="only check Discussion #1 for changes via the GitHub CLI")
     args = parser.parse_args()
     reference = args.citations if args.citations is not None else args.passage
-    lookup = args.task is not None or args.source is not None or reference is not None
+    lookup = args.task is not None or args.source is not None or reference is not None or args.incoming
     if observe_only and (lookup or any(vars(args).values())):
         parser.error("Use observe.py without arguments to rebuild the view from a verified pause.")
     try:
@@ -343,8 +400,12 @@ def main(observe_only=False):
             # Recompute local intake and observations without reading saved advice
             # or running the full checkpoint on each lookup.
             plan = current_plan(ROOT, items, json.loads(capture(REPLAY)))
-            result = (project.handoff(plan, items, args.task) if args.task is not None
-                      else project.source_work(ROOT, plan, items, args.source))
+            if args.incoming:
+                result = incoming(json.load(sys.stdin), plan, items)
+            elif args.task is not None:
+                result = project.handoff(plan, items, args.task)
+            else:
+                result = project.source_work(ROOT, plan, items, args.source)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0
         if args.against is not None:
