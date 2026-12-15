@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "record",
-  "update": "After the merge, only one of 37 checkpoints appeared in History. The reader now recovers all 37. The overview and review guide agree on which README changes landed and which two are still pending.",
+  "record": "handoff",
+  "update": "[GitHub issue #6](https://github.com/lossyrob/simplex/issues/6) tracks a proposed milestone. Can a contributor pick up work from an ordinary issue and still know what to do when the plan changes?",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -54,9 +54,9 @@
       "sha256": "160483f77d52e7f1b9567f0ff2d14b911bc49e76e6b54dfd43bf667a9f5eae20"
     },
     "process": {
-      "observed": "The operating instructions now specify intake, bounded delegation and PR review by Rob.",
+      "observed": "Intake now includes related issues, their comments and the GitHub handoff target. Rob retains PR approval and merge.",
       "source": "AGENTS.md#one-local-turn",
-      "sha256": "4ea142af67bffb591efbbc57566e4db7b0f34a52b507df184e3b10ccb2d23768"
+      "sha256": "93bf270f8b8d71c321927b17f72b38816f2374d5e579ab4994921dc3193620c2"
     },
     "history": {
       "observed": "The reader follows the history of NEXT.md through merges.",
@@ -72,6 +72,21 @@
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
       "source": "docs/iterations/31-project.md#what-changed-the-work",
       "sha256": "ce63941b4d14633ce97a231d19dffab923b510d425f1348fbc25506d28dcbccf"
+    },
+    "trackers": {
+      "observed": "Rob wants people and agents to use their existing tracker even when they do not run Simplex.",
+      "source": "docs/intent/design-review.md#work-in-existing-trackers",
+      "sha256": "f0a32eadf6d1cb066219f1734c02df1594fb2253d242e0b76374395490c76656"
+    },
+    "handoff": {
+      "observed": "Issue #6 tracks the proposed handoff. The review of #2 found an open issue and revision-specific verification.",
+      "source": "docs/design/project.md#working-through-an-issue",
+      "sha256": "5cb85358dd5051ac43d0e064df25f4ac00bea576668ada891b97017279b36e8f"
+    },
+    "sweeps": {
+      "observed": "One investigator reported findings even with unchanged monitored revisions. Their validity and cause remain open.",
+      "source": "feedback/discussion-1.md#when-the-ticket-stays-still",
+      "sha256": "f95e6dd56cfadd1129b2a81be7908f1493db8ed059f038594f7886a6782362ef"
     }
   },
   "commitments": {
@@ -115,16 +130,19 @@
       "intent": "participation",
       "basis": [
         "challenge",
-        "method"
+        "method",
+        "trackers",
+        "handoff",
+        "sweeps"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "A reader can start with source locations alone or with scoped observations. We have yet to observe a fresh participant using them.",
-      "gap": "A reader may receive a file without the passage that changes the decision. Repeating a previous action can also be correct.",
-      "step": "On the next handoff, check which evidence reached the reader and whether their proposed action fits it.",
-      "reopen": "a new reader misses a qualification, discovers an omitted source or reports unnecessary upkeep."
+      "assessment": "A contributor can read an issue without running Simplex. We have yet to see whether a changed decision reaches the issue and the next reader.",
+      "gap": "An open ticket can describe a failure that was already fixed. A closed ticket can leave a related promise unverified.",
+      "step": "Try the next suitable handoff through an existing GitHub issue. Check what evidence reached the reader and whether their first action still makes sense when a dependency changes.",
+      "reopen": "a ticket, comment, related decision or pending PR changes what someone should do."
     }
   }
 }

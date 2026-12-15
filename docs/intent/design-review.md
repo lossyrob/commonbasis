@@ -1,5 +1,15 @@
 # What changed in the first design review
 
+## Work in existing trackers
+
+14 December 2026 · After Rob merged [PR #5](https://github.com/lossyrob/simplex/pull/5)
+
+> It's still a view of the reality of the project and we just effectively update the issues and make sure that they represent reality (because we have the sort of Simplex system to let us connect the dots and know when things need to be aligned, if that makes sense).
+
+**Target.** Keep planning and obligations in the places a project already uses. A person or software factory that never runs Simplex should be able to pick up the work there, contribute evidence and see an accurate account of what remains. Start with GitHub Issues in this repository. Other repositories may use different trackers.
+
+The [manual handoff](../design/project.md#working-through-an-issue) is a proposal for testing that direction. The target sets no delivery date or requirement to migrate existing records.
+
 ## Directing development
 
 14 December 2026 · After the first 37 checkpoints, in the founding session
