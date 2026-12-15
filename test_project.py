@@ -306,8 +306,52 @@ class ProjectTests(unittest.TestCase):
             with self.subTest(field=field):
                 changed = self.comparison(lambda rows, tasks: tasks[1].update({field: "service.md#other"}))
                 self.assertIn(f'Task verify {field} — "{original}" → "service.md#other"', changed)
+                self.assertIn('Downstream of verify · open work ["approval"]', changed)
                 self.assertNotIn("task approval changed", changed)
                 self.assertNotIn("prerequisites —", changed)
+
+    def test_prerequisite_only_edit_reaches_open_work_and_ignores_reordering(self):
+        self.work["items"][0]["after"] = ["prepare"]
+        for key in ("first", "second", "prepare"):
+            self.work["items"].append(dict(id=key, title=key, source="intent.md", finish="Run",
+                evidence="intent.md", after=["first", "second"] if key == "prepare" else []))
+        reorder = self.comparison(lambda rows, tasks: tasks[-1]["after"].reverse())
+        self.assertNotIn("Downstream", reorder)
+        drop = self.comparison(lambda rows, tasks: tasks[-1]["after"].pop())
+        self.assertIn('Downstream of prepare · open work ["approval"]', drop)
+
+    def test_changed_input_and_removed_route_retain_only_real_paths(self):
+        old = self.file.read_text()
+        self.file.write_text(old.replace("Six", "Seven"))
+        before = {
+            "test": dict(source="service.md#limits", evidence="intent.md"),
+            "check": dict(source="intent.md", evidence="intent.md", after=["test"]),
+            "prior": dict(source="intent.md", after=["check"]),
+            "current": dict(source="intent.md"),
+            "both": dict(source="intent.md", after=["test"]),
+            "finished": dict(source="intent.md", after=["test"]),
+            "unrelated": dict(source="intent.md")}
+        after = deepcopy(before)
+        after["check"].pop("after")
+        after["current"]["after"] = ["test"]
+        after["finished"]["evidence"] = "intent.md"
+        # Joining edges from the two revisions would invent a path through check.
+        after["unrelated"]["after"] = ["check"]
+        line, = project.task_inputs(self.root, before, after, lambda name: old if name == "service.md" else "Allow rollback")
+        self.assertIn('open work via current links ["both", "current"] · via base only ["prior"]', line)
+        self.assertNotIn("finished", line)
+        self.assertNotIn("unrelated", line)
+
+    def test_removed_task_still_points_to_outstanding_consumers(self):
+        self.work["items"][0]["after"] = ["check"]
+        self.work["items"].append(dict(id="check", title="Check", source="intent.md",
+                                       finish="Run", evidence="intent.md"))
+        def remove(rows, tasks):
+            tasks.pop()
+            tasks[0].pop("after")
+
+        text = self.comparison(remove)
+        self.assertIn('Downstream of check · open work via current links [] · via base only ["approval"]', text)
 
     def test_task_references_compare_only_the_cited_section_and_name_open_consumers(self):
         rows = {

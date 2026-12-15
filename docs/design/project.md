@@ -85,7 +85,9 @@ The [changed budget](../iterations/34-before-action.md#a-stale-brief-in-simplex)
 
 **During review**, run `python3 -B loop.py --against origin/main` after fetching main. When a task still cites the same local source or result, compare the file or section with the base in Git. Missing and ambiguous headings are unresolved. A changed address appears in the record comparison. The command reads no remote URL and executes no code from the base. It expects the same local UTF-8 text and simple headings as the project record.
 
-Follow the task's recorded dependencies forward, including through tasks with results. The report names direct uses and lists the open tasks reachable from each changed input. This is a route for inspection. A dependency might describe the order of past work. It does not prove every later conclusion relies on this change.
+Follow the task's recorded dependencies forward, including through tasks with results. The report names direct uses and lists the open tasks reachable from each changed input. Review also follows changed addresses and prerequisites to their open consumers.
+
+Read `via base only` as work still open today that was reachable before the change and lost that route. [The comparison](../iterations/37-former-links.md) traces each revision separately. A route can describe the order of past work. Check which results still matter before holding anything. An open task removed from the queue entirely will appear through the record edits. Check its disposition separately.
 
 **When using a decision brief**, a comparison to current main may show nothing. For selected questions, `briefs` in [project.json](../../project.json) maps the task ID to the observations behind its options. Include the task's own source. If a reviewed source changes, goes missing or no longer matches the task, withhold those options and keep the question's timing and wait. Check the evidence and the actual wording together before updating a reviewed digest. A refresh cannot accept new evidence.
 

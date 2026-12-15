@@ -289,7 +289,7 @@ def against(root, revision, work):
     print(f"Reviewed records at {sha} compared with this checkout including local edits.")
     print("\n".join(changes))
     if inputs:
-        print("Task inputs to inspect. Open work follows recorded prerequisites only.")
+        print("Task inputs to inspect. Follow prerequisites in the checkout and base separately.")
         print("\n".join(inputs))
     print("Check other dependencies, external sources, waits and live PR status separately.")
 
