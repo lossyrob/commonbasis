@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "pendingRead",
-  "update": "We can now compare a reply against main and pending work. In our own review, the evidence stayed the same while we corrected a summary that implied someone had answered.",
+  "record": "rulingReads",
+  "update": "Two workers who spotted an invented approval still proposed asking again. A promised ruling time led two others to wait. A requested reminder was overdue, so another two proposed sending it.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -287,6 +287,11 @@
       "observed": "Two proposals contained useful mentions before merge. In a third, the source passage stayed unchanged while the reading changed from implying a ruling to recording a request.",
       "source": "docs/iterations/48-pending.md",
       "sha256": "dbd6f83abaeccbf22bffe1c1ac4a841c60e5cf189e81aa66aab8a0bcf13db20f"
+    },
+    "rulingReads": {
+      "observed": "All four workers with a complete request-only register would hold Blue. Both shown an invented approval proposed asking again. The follow-up distinguished a promised ruling from an explicitly requested reminder.",
+      "source": "docs/iterations/49-rulings.md",
+      "sha256": "ca0f37a18fda9daaa9443b0f237a4a4e4664a500c10d9ae31e80c9b1294bbf27"
     }
   },
   "commitments": {
@@ -376,16 +381,17 @@
         "replyContext",
         "successor",
         "conditions",
-        "pendingRead"
+        "pendingRead",
+        "rulingReads"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The comparison surfaced an interpretation change after review. Two proposals had useful citations before merge. Neither result establishes that a worker would notice the original mistake.",
+      "assessment": "In the exercise, workers proposed acting on the ruling even when the summary omitted it. All six with an optional register reported opening it. A faulty summary could still affect whether someone asks again.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "An extract can omit the same qualification for every worker. The fifteen unlinked replies predate the project record, leaving discovery from prose alone untested.",
-      "step": "Test a request that has already been sent. Vary the editor’s answer and the summary independently. Check which passage reached the worker, what they understood and whether they act too early or ask twice."
+      "gap": "A correction after review cannot tell us what an independent reader would have seen at the time. Discovery without links remains untested.",
+      "step": "Try reading the underlying passage at a chosen revision before seeing the stored interpretation. Check that a later correction cannot enter the earlier reading."
     }
   }
 }

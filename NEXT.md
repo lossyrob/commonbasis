@@ -2,9 +2,9 @@
 
 ## What changed
 
-We can now compare a reply against main and pending work. In our own review, the evidence stayed the same while we corrected a summary that implied someone had answered.
+Two workers who spotted an invented approval still proposed asking again. A promised ruling time led two others to wait. A requested reminder was overdue, so another two proposed sending it.
 
-[Evidence and limits](docs/iterations/48-pending.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/49-rulings.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Test a request that has already been sent. Vary the editor’s answer and the summary independently. Check which passage reached the worker, what they understood and whether they act too early or ask twice.
-  An extract can omit the same qualification for every worker. The fifteen unlinked replies predate the project record, leaving discovery from prose alone untested.
+- **Let another workflow challenge the plan** Try reading the underlying passage at a chosen revision before seeing the stored interpretation. Check that a later correction cannot enter the earlier reading.
+  A correction after review cannot tell us what an independent reader would have seen at the time. Discovery without links remains untested.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The comparison surfaced an interpretation change after review. Two proposals had useful citations before merge. Neither result establishes that a worker would notice the original mistake.
+In the exercise, workers proposed acting on the ruling even when the summary omitted it. All six with an optional register reported opening it. A faulty summary could still affect whether someone asks again.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

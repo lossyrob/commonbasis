@@ -97,3 +97,15 @@ python3 -B experiments/replay/successor.py A both
 ```
 
 The [receipts](successor-runs.jsonl) list the files read, byte counts, SHA-256 of the concatenated input and a coordinator’s summary of each response. The tests verify the inputs. Scoring a response still takes judgment.
+
+## After a question has been sent
+
+In the [follow-up](../../docs/iterations/49-rulings.md) the editor has already been asked about Blue. Choose one register (`open`, `answered`, `partial`, `scheduled`, `reminder`) independently of the shift summary (`asked` or `granted`). The two inputs can disagree by design.
+
+```sh
+python3 -B experiments/replay/rulings.py open granted desk
+python3 -B experiments/replay/rulings.py open granted register
+python3 -B experiments/replay/rulings.py open granted together
+```
+
+The [responses](ruling-runs.jsonl) retain each worker’s wording, with the file names and reported register IDs in separate fields. The digest covers the concatenated input in UTF-8. A matching digest verifies the reconstruction. It cannot authenticate a session or prove how a response was reached.
