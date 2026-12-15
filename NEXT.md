@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare three ways of splitting the same work. Check whether an ordinary reader can distinguish continued coverage, explicit deferral and an omitted requirement.
-  A task list can look complete while one required behavior has no owner.
+- **Let another workflow challenge the plan** Compare three records of a split. Can a reader tell an accepted handoff, an explicit deferral and an unconfirmed handoff apart? Check delivery separately.
+  A missing behavior alone cannot tell us who accepted the work.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a reader change could affect links, a handoff relies on unavailable
 
 ### Let another workflow challenge the plan
 
-An independent review caught a broken link that the recorded conditions missed. What happens when work is split across several deliveries remains open.
+A link to replacement work can leave two questions open. Did anyone accept this requirement? Does the delivered revision meet the consumer’s need?
 
 Revisit when an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update.
 

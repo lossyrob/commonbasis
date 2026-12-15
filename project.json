@@ -141,7 +141,12 @@
     "joined": {
       "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
       "source": "docs/design/observability.md#checking-a-reader-change",
-      "sha256": "c07323b7c8369cb1f63450140512e0e32661004e20ad42daea96989df0c76b9e"
+      "sha256": "c5c3a76536cd0a811039f6be254e8434365c021d716fa853813a24bf55a631f3"
+    },
+    "split": {
+      "observed": "A consumer found a required behavior missing. The records left ownership open. Another behavior had an explicit deferral.",
+      "source": "docs/design/project.md#when-work-splits",
+      "sha256": "4af7161ad7c41cf51ec289c535bef03785e82954ee109852edcdbc5e4919e844"
     }
   },
   "commitments": {
@@ -202,16 +207,16 @@
         "issueRead",
         "outputs",
         "flow",
-        "joined"
+        "split"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "An independent review caught a broken link that the recorded conditions missed. What happens when work is split across several deliveries remains open.",
+      "assessment": "A link to replacement work can leave two questions open. Did anyone accept this requirement? Does the delivered revision meet the consumer’s need?",
       "reopen": "an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update.",
-      "gap": "A task list can look complete while one required behavior has no owner.",
-      "step": "Compare three ways of splitting the same work. Check whether an ordinary reader can distinguish continued coverage, explicit deferral and an omitted requirement."
+      "gap": "A missing behavior alone cannot tell us who accepted the work.",
+      "step": "Compare three records of a split. Can a reader tell an accepted handoff, an explicit deferral and an unconfirmed handoff apart? Check delivery separately."
     }
   }
 }

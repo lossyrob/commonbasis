@@ -28,6 +28,14 @@ The issue carries the actionable work. The plan explains how it relates to other
 
 **After the merge.** A [reader on Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410975) found that the timeline showed [#8 merged](https://github.com/lossyrob/simplex/pull/8) while the comments still requested review. The coordinator corrected the [existing comment](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756). Rechecking both views showed the merge, still five comments and no new native Windows result. When a pending change affects the next action, link the PR as soon as it exists. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20411099) asks whether the link reaches a working reader. A clipped comment may still mislead.
 
+## When work splits
+
+The [first question](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412658) assumed a missing behavior had lost its owner. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412788) established a gap for a consumer. It left ownership unknown. A different behavior had been explicitly deferred. Links to replacement work alone could not settle either question.
+
+**Proposed comparison for [#6](https://github.com/lossyrob/simplex/issues/6).** Start with ordinary issue history. Compare an accepted handoff of a required behavior, a dated decision deferring it within a stated scope and a link to replacement work with no evidence of acceptance. In the third case ask who accepted it if the answer matters. Leave ownership open and let independent work continue.
+
+As a control, keep the accepted handoff fixed and change only what the consumer could do at the delivered revision. A reader should be able to change the delivery judgment without changing who accepted the work. The [correction on #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412808) keeps a checklist optional. Test its upkeep and value if ordinary records prove insufficient. No new reporting duty or automatic hold follows from this proposal.
+
 ## What changes a recommendation
 
 Each commitment has a goal, an intent reference, supporting observations, the current assessment and reasons to reconsider. A gap and a suggested step travel together. A maintainer supplies that reasoning. The [projection](../../project.py) applies the following rules.

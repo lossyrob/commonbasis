@@ -70,7 +70,7 @@ The [browser check](../../check_reader.py) creates a temporary Git repository, b
 
 **Consequence.** Substituting only the earlier browser script in a copy of the merge produced the six failures while the offline checkpoint passed and the plan reported no changes. The project now tracks [the script](../../observer/app.js) alongside the generator. Repeating the substitution reopened just the continuity assessment. A harmless comment in the same file also triggered review, with zero browser discrepancies. Inspect what the change affects before repeating the browser check. The result covers these paths and headers, with no claim about all combinations.
 
-The [result returned to Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412658) leaves a separate question open. When a delivery is split, can the next reader tell which remaining behavior still has an owner, which was explicitly deferred and which may have been lost?
+The [result returned to Discussion #1](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20412658) led to a [correction about split work](project.md#when-work-splits). Evidence of a missing behavior left ownership open.
 
 ## What to learn before widening autonomy
 
