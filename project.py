@@ -125,8 +125,44 @@ def derive(state, facts, items, reviews):
     return dict(milestone=state["milestone"], update=state["update"], record=state["record"],
                 facts=facts, rows=rows, order=[row["id"] for row in actions],
                 reviews=reviews, outstanding=outstanding, decisions=decisions,
-                brief_reviews=brief_reviews,
+                briefs=state.get("briefs", {}), brief_reviews=brief_reviews,
                 recheck_options=[k for k in outstanding if reviews or k in recheck or k in brief_reviews])
+
+
+def task_view(plan, task):
+    """Share the current reading between search, the reader and a worker."""
+    key = task["id"]
+    view = dict(task)
+    if task.get("evidence"):
+        for field in ("brief", "question", "wait"):
+            view.pop(field, None)
+        return view
+    checks = []
+    for ref in plan.get("briefs", {}).get(key, []):
+        fact = plan["facts"][ref]
+        checks.append(dict(source=fact["source"], status=fact["status"]))
+    if checks:
+        view["checked_sources"] = checks
+    if key in plan.get("recheck_options", []):
+        reasons = [plan["brief_reviews"][key]] if key in plan.get("brief_reviews", {}) else []
+        reasons.extend(row["action"] for row in plan["rows"]
+                       if key in row.get("work", []) and row["kind"] in ("Review source", "Missing evidence"))
+        view["recheck"] = reasons + plan["reviews"]
+        kind = task.get("brief", {}).get("kind")
+        if kind in ("now", "later"):
+            view["brief"] = dict(kind=kind)
+    return view
+
+
+def handoff(plan, items, key):
+    """A local reading of one task, with the immediate paths to check."""
+    task = task_view(plan, items[key])
+    return dict(task=task, decision_due=key in plan["decisions"],
+                goals=[row["goal"] for row in plan["rows"] if key in row.get("work", [])],
+                prerequisites=[{field: items[k][field] for field in ("id", "title", "evidence", "wait")
+                                if field in items[k]} for k in task.get("after", [])],
+                scope="Local records only. Check the cited sources and current authority before acting. "
+                      "This reading grants no permission.")
 
 
 def _unordered(record, *fields):
@@ -292,7 +328,7 @@ def render(plan, items, *, brief=False):
     for key in plan["decisions"]:
         task = items[key]
         note = task["brief"]
-        lines.extend([f'### {task["question"]}', "", f'[{task["title"]}]({task["source"]})', ""])
+        lines.extend([f'### {task["question"]}', "", f'[{task["title"]}]({task["source"]}) · `{key}`', ""])
         if key in plan["recheck_options"]:
             lines.append("Recheck the evidence before relying on the recorded options.")
             if key in plan["brief_reviews"]:
@@ -345,7 +381,9 @@ def render(plan, items, *, brief=False):
         state = t.get("wait") or ("Depends on " + ", ".join(needs) if needs else "Available within authority.")
         kind = t.get("brief", {}).get("kind")
         label = {"later": "**Can wait** ", "info": "**For information** "}.get(kind, "")
-        lines.append(f'- {label}[{t["title"]}]({t["source"]}) · {state}')
+        lines.append(f'- {label}[{t["title"]}]({t["source"]}) · `{key}` · {state}')
         if key in plan["brief_reviews"]:
             lines.append("  " + plan["brief_reviews"][key])
+    if plan["outstanding"]:
+        lines.extend(["", "Use the task ID with `python3 -B loop.py --task ID` to check one local handoff."])
     return "\n".join(lines).rstrip() + "\n"

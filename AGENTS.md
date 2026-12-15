@@ -33,6 +33,7 @@ Read each changed post in context. Follow the [feedback handoff](feedback/README
 
 ## Starting or handing off work
 
+- For one task, use the ID beside its title in [NEXT.md](NEXT.md). Run `python3 -B loop.py --task ID` to [read its current local evidence](docs/design/observability.md#reading-one-task). Follow the sources before acting. A saved brief or quiet lookup cannot authorize work.
 - For the [two-environment experiment](docs/iterations/02-relevance.md), check whether Rob authorized the material, destination and use. A clear standing authorization from Rob suffices. If there is potential risk or interpretation is needed, keep the material at its source and bring the question to Rob. Pause for design review before implementing a proposed practice.
 - Check the branch and working tree. Other sessions may be using this checkout. Agree on file ownership before overlapping edits. Use separate worktrees when sessions need their own branches.
 - Work from the question and its sources. Say what changed, what still holds and what would reopen it. Keep interpretation, observed behavior and operator decisions distinct.

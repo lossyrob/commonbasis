@@ -143,6 +143,8 @@ details{margin-top:20px}
 .change .tag{white-space:normal}
 .review.quiet{border-top:1px solid var(--line);padding-top:var(--pad)}
 .brief-link .tag{margin-bottom:7px;font-size:11.5px}
+.brief-link .tag+.tag{margin-left:5px}
+article p{overflow-wrap:anywhere}
 .brief-link .sub{line-height:1.4}
 .brief-link .chev{margin-left:auto}
 .review .sectionhead,.next .sectionhead{margin-bottom:6px}

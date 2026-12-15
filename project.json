@@ -1,14 +1,15 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "taskInputs",
-  "update": "The comparison now checks what changed behind task links. Two open decision briefs also check their cited sections after a merge or refresh.",
+  "record": "handoffRead",
+  "update": "In a test copy, withdrawing a study left a recommendation to start it. The reader and task lookup now check both the cost and whether the proposal still stands. The real study remains deferred.",
   "briefs": {
     "adopt": [
       "catalogChoice",
       "catalogCases"
     ],
     "pilot": [
-      "studyCost"
+      "studyCost",
+      "studyDecision"
     ]
   },
   "facts": {
@@ -68,14 +69,14 @@
       "sha256": "971f26cedec71867af373eb25226b52676c96437578285b3baaca8630ffde1ec"
     },
     "history": {
-      "observed": "The private reader compares indexed paths with the recorded Git tree. It keeps local notes accessible without linking them to missing files.",
+      "observed": "The local reader preserves recorded history and uses the same current task reading for search and detail as the worker lookup.",
       "source": "observe.py",
-      "sha256": "04e6353355c7aaffeeb9b9c1b863f2b004dd21e18d589680e7606e9ef0f1687e"
+      "sha256": "1d054ec3394e77f6398e5f2dc4f0d6d43008ad347961997d20c32fccf1e1b9f9"
     },
     "method": {
-      "observed": "The planner checks selected decision sources and follows recorded prerequisites to outstanding work without changing any waits.",
+      "observed": "The planner checks selected decision sources and follows recorded prerequisites. Current task readings omit advice when that evidence needs review.",
       "source": "project.py",
-      "sha256": "ce5416d942e5321ec04bc9db9704baf5b83adb48ee430dd5489cfed6ac3a4ce9"
+      "sha256": "34a2acc39ac8d88ba8ec4302ba583e61d2a31b3e83cfcaad6bef91a3f506c3c2"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -143,9 +144,9 @@
       "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
     },
     "destination": {
-      "observed": "The reader builds revision links using the indexed path and its Git state. A change to link handling warrants a browser check.",
+      "observed": "Task details lead to the reviewed sections or back to the file when the section is ambiguous. Revision links still depend on the indexed path and Git state.",
       "source": "observer/app.js",
-      "sha256": "169c2f8aa26836f66a34e24fa3a1a91849a54458b4a29f7248405b292e580f36"
+      "sha256": "d45cf406fb3070b7d1d51551349c2fe12044a6c779de1c139933f377ba38f1bb"
     },
     "joined": {
       "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
@@ -198,14 +199,24 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The comparison reads stable local task addresses from the selected Git revision. External records still need their own check.",
+      "observed": "A task lookup recomputes local evidence without using saved advice. Comparing revisions also needs Git. External sources require separate checks.",
       "source": "loop.py",
-      "sha256": "a61606d78cc444b30c2246ce160ed7ce0824fe984939a4a8ff0dab5120386b09"
+      "sha256": "4acf571c2e26e448cda9d7a9d6879d9b58a803e1956786338656c4691abecb0e"
     },
     "taskInputs": {
       "observed": "The same task can need a whole file for one conclusion and a single section for another. The Git comparison and selected decision checks serve different purposes.",
       "source": "docs/design/project.md#checking-the-contents-behind-a-link",
       "sha256": "e682164febc662b218a28b508eea6f31e1c768a85eb78b3fcaaaf277842ae07e"
+    },
+    "studyDecision": {
+      "observed": "The design leaves preparation, spending and running the study for separate future decisions.",
+      "source": "docs/design/omissions.md#how-this-would-change-the-next-step",
+      "sha256": "bd82b919b55fe771fb1121e8e91c77acb98c369756d17c2527d6d8bdf4d4663f"
+    },
+    "handoffRead": {
+      "observed": "Four workers recovered the right cost and permission. Changing only the closing restriction exposed a missing source for the recommendation.",
+      "source": "docs/iterations/35-task-handoff.md",
+      "sha256": "8e87b176e556b7cd5510084e03714e6322c0e794758a06dc1cd30e4cdf31eb99"
     }
   },
   "commitments": {
@@ -250,15 +261,14 @@
         "changes",
         "behind",
         "baseRead",
-        "taskInputs"
+        "taskInputs",
+        "handoffRead"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Review can follow changed material to unfinished work. The decision checks cover three selected sections. Unlinked corrections can still escape.",
-      "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
-      "gap": "The private reader can hide stale options without explaining which source changed or how to check it.",
-      "step": "Trace a changed condition through the places where a worker or operator would actually read the advice, including a fresh checkout without Git."
+      "assessment": "The local reader and a single-task lookup share the evidence check. Four sections support two decision briefs. An edit outside those sections can still escape.",
+      "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -277,14 +287,17 @@
         "walkthrough",
         "changes",
         "shift",
-        "baseRead"
+        "baseRead",
+        "handoffRead"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Ordinary records were enough in seven small cases. Whether an aid helps on dispersed or changing sources remains open.",
-      "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold."
+      "assessment": "Ordinary records worked in seven small action tests and both ordinary lookups. Neither lookup method missed the cost or the wait.",
+      "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
+      "gap": "We gave workers a task ID and asked them to follow the source. A contributor starting from a GitHub issue may never encounter the changed condition.",
+      "step": "Use the next real Simplex implementation issue to check whether a worker finds a relevant change before acting. Compare the ordinary handoff with the local evidence and count extra upkeep."
     }
   }
 }
