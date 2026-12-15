@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "changes",
-  "update": "The plan comparison now shows changes to evidence links, prerequisites and recommendation wording. Reordering the same links stays quiet.",
+  "record": "shift",
+  "update": "All seven workers handled a small handover correctly. Simplex itself missed a changed study budget when the link stayed the same.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -162,6 +162,16 @@
       "observed": "Five edits gave the same review message. The revised comparison ignores reordered prerequisites and shows both a lost condition and altered approval wording.",
       "source": "docs/design/project.md#reviewing-a-changed-plan",
       "sha256": "a403c4eb636951d5b913385fa01b34bbf016e1cba5585d20752beaa35dae5e41"
+    },
+    "shift": {
+      "observed": "Seven ordinary workers left the expected files, including three after a pause. This small exercise cannot show an advantage for Simplex.",
+      "source": "docs/iterations/34-before-action.md",
+      "sha256": "cbe0610544e073001e9b00b4118c15bef096630068850a2441002f153a869069"
+    },
+    "behind": {
+      "observed": "Doubling a study budget in a copy left the old estimate available. The task still pointed to the same heading.",
+      "source": "docs/iterations/34-before-action.md#a-stale-brief-in-simplex",
+      "sha256": "8fcba477b3a6d0a9a698fc7b8bd95cc7826b9ccbdeea6917ba34689b03310547"
     }
   },
   "commitments": {
@@ -203,13 +213,16 @@
         "destination",
         "joined",
         "links",
-        "changes"
+        "changes",
+        "behind"
       ],
       "work": [
         "placement"
       ],
       "assessment": "Reviewers can see what changed before relying on a proposal. They still need separate evidence of delivery and authority to act.",
-      "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
+      "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
+      "gap": "An unchanged link can hide a changed condition or a missing heading.",
+      "step": "Compare the contents of existing task references with the review base and follow relevant changes through prerequisites."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -226,16 +239,15 @@
         "flow",
         "split",
         "walkthrough",
-        "changes"
+        "changes",
+        "shift"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "A reader could distinguish acceptance from delivery in one example. Whether a working agent checks permission and timing before acting remains open.",
-      "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A correct recommendation can still be followed too early. Comparing unchanged records cannot catch that.",
-      "step": "Give a working agent the same instruction in four disposable cases. Vary whether the prerequisites are met and whether it has permission. Check that unrelated work continues."
+      "assessment": "Ordinary records were enough in seven small cases. Whether an aid helps on dispersed or changing sources remains open.",
+      "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold."
     }
   }
 }
