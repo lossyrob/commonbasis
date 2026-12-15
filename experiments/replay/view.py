@@ -78,7 +78,7 @@ def _validate(rows):
     return list(TopologicalSorter(needs).static_order())
 
 
-def select(rows, mode, at, omit=(), *, annotations_at=None):
+def select(rows, mode, at, omit=(), *, annotations_at=None, withhold=()):
     """Project a validated, single-audience history independent of line order."""
     order = _validate(rows)
     cutoff = stamp(at)
@@ -111,13 +111,19 @@ def select(rows, mode, at, omit=(), *, annotations_at=None):
         for row in result.values():
             del row["recorded_at"]
     usable = {key for key, row in result.items() if "gap" not in row}
+    hidden = set(withhold)
+    if not hidden <= usable:
+        raise ValueError("Withhold only a visible source with text")
     for key in order:
         if key in eligible and set(eligible[key]["basis"]) <= usable:
             result[key] = eligible[key]
             usable.add(key)
     if not omitted <= eligible.keys() & result.keys():
         raise ValueError("Omit only a visible assertion")
-    # Remove downstream interpretations too, even with all source text retained.
+    # Intervention happens after version selection. Do not revive an older body.
+    for key in hidden:
+        del result[key]
+    omitted.update(hidden)
     for key in order:
         if key in eligible and key in result and (key in omitted or omitted.intersection(eligible[key]["basis"])):
             del result[key]
@@ -125,9 +131,9 @@ def select(rows, mode, at, omit=(), *, annotations_at=None):
     return sorted(result.values(), key=lambda r: (stamp(r["available_at"]), r["id"]))
 
 
-def render(rows, mode, at, omit=(), *, annotations_at=None):
+def render(rows, mode, at, omit=(), *, annotations_at=None, withhold=()):
     """Build only the supplied view. No counts or digests of excluded inputs."""
-    records = select(rows, mode, at, omit, annotations_at=annotations_at)
+    records = select(rows, mode, at, omit, annotations_at=annotations_at, withhold=withhold)
     if mode == "annotated":
         records.insert(0, dict(kind="view", mode=mode, source_at=at, annotations_at=annotations_at))
     return "".join(json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n" for row in records)
@@ -140,6 +146,7 @@ def main():
     cli.add_argument("at", help="UTC timestamp, or HH:MM for the guide")
     cli.add_argument("--history", type=Path, default=GUIDE)
     cli.add_argument("--omit", action="append", default=[], metavar="ASSERTION")
+    cli.add_argument("--withhold", action="append", default=[], metavar="SOURCE")
     args = cli.parse_args()
 
     def timestamp(value):
@@ -150,7 +157,7 @@ def main():
     try:
         rows = load(args.history)
         result = render(rows, args.mode, timestamp(args.at), args.omit,
-                        annotations_at=timestamp(args.annotations_at))
+                        annotations_at=timestamp(args.annotations_at), withhold=args.withhold)
     except (ValueError, OSError) as exc:
         cli.error(str(exc))
     sys.stdout.write(result)

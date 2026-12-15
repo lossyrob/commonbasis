@@ -6,7 +6,7 @@ from pathlib import Path
 from view import GUIDE, load, select, stamp
 
 
-def changes(rows, mode, start, end, *, notes_start=None, notes_end=None):
+def changes(rows, mode, start, end, *, notes_start=None, notes_end=None, include_basis=False):
     """One audience, one archive. Keep the two source and inference walks separate."""
     if stamp(start) > stamp(end):
         raise ValueError("The evidence cutoff moved backwards")
@@ -31,6 +31,14 @@ def changes(rows, mode, start, end, *, notes_start=None, notes_end=None):
             lost.append(row["id"])
     result = dict(mode=mode, start=start, end=end, added=added,
                   replaced=replaced, absent_assertions=lost)
+    if include_basis:
+        # Keep the original edges. A replacement has a new ID and needs its own review.
+        prior = {r["id"]: r for r in old}
+        result["prior_basis"] = {
+            key: dict(absent=[b for b in prior[key]["basis"] if b not in after],
+                      retained=[b for b in prior[key]["basis"] if b in after])
+            for key in lost
+        }
     if mode == "annotated":
         result.update(notes_start=notes_start, notes_end=notes_end)
     return result
@@ -44,10 +52,11 @@ def main():
     cli.add_argument("--history", type=Path, default=GUIDE)
     cli.add_argument("--notes-start")
     cli.add_argument("--notes-end")
+    cli.add_argument("--basis", action="store_true", help="partition former direct premises by visibility")
     args = cli.parse_args()
     try:
         result = changes(load(args.history), args.mode, args.start, args.end,
-                         notes_start=args.notes_start, notes_end=args.notes_end)
+                         notes_start=args.notes_start, notes_end=args.notes_end, include_basis=args.basis)
     except (ValueError, OSError) as exc:
         cli.error(str(exc))
     print(json.dumps(result, sort_keys=True, ensure_ascii=True))

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "arrivals",
-  "update": "A new PR changed what a worker should do even though the issue text stayed fixed. All three returning readers caught it. Sending changes saved text, while fresh workers still reopened the original request.",
+  "record": "remaining",
+  "update": "An editor’s later confirmation could still support closing the erratum even when the original approval was missing. Removing the confirmation instead left delivery open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -262,6 +262,11 @@
       "observed": "Three continuing readers responded to new proposals without closing work early. Dated changes saved text. Four fresh readers given changes reopened the full view.",
       "source": "docs/iterations/43-arrivals.md",
       "sha256": "1eff9a23359d1a941a652c3832c79eabea57fb9b2256e82ef00b4251e2b49b5c"
+    },
+    "remaining": {
+      "observed": "Withholding the decision lost the time of approval while another source still confirmed the remedy. Withholding confirmation left delivery open.",
+      "source": "docs/iterations/44-support.md",
+      "sha256": "52d0b9fdbc0d20d2e1a6712614a7d1d62b60173c887a5a86bfdcacfe6876b45f"
     }
   },
   "commitments": {
@@ -344,16 +349,17 @@
         "annotations",
         "passageLookup",
         "citations",
-        "arrivals"
+        "arrivals",
+        "remaining"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "On a familiar handoff, sending only changes cut text for continuing workers. Repeating the question did not change their main decisions. Later instructions were visible.",
+      "assessment": "Returning workers caught new proposals. Removing one cited source could erase the original justification without changing the warranted action. The small examples cannot establish a general advantage.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A correction can remove a recorded reason while another passage still supports the same action. Reporting only what disappeared could restart settled work.",
-      "step": "Remove a stored interpretation and then its source separately. Check whether a reader can still support the decision, recover the original reason and choose the next action."
+      "gap": "Intake flags a new discussion reply, but the earlier context it speaks to may be absent from the local reading.",
+      "step": "Try recovering the earlier context from a new reply. Check what a parent reference adds, what it misses and whether a short handoff can preserve the remaining uncertainty."
     }
   }
 }
