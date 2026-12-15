@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "fromIssue",
-  "update": "A contributor picked up work while a PR was in review. The source lookup now finds links inside the records we already use and keeps those reading leads separate from dependencies.",
+  "record": "oldLinks",
+  "update": "Removing a prerequisite while changing its evidence hid two open tasks from review. The comparison now shows the earlier connections too. One task warranted a closer look and the other could wait.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "1d054ec3394e77f6398e5f2dc4f0d6d43008ad347961997d20c32fccf1e1b9f9"
     },
     "method": {
-      "observed": "The planner traces recorded sources and tasks. HTTPS lookups also show mentions in selected local passages, outside the dependency traversal.",
+      "observed": "Review follows open consumers through the base and current prerequisites separately. Mentions remain separate from dependencies.",
       "source": "project.py",
-      "sha256": "d31bd6edf8ce25dce22d24a01f021368020f841ba75224a0433640477fe166a2"
+      "sha256": "4bbb1562523cb86d650dcd440a2a4f10a9f1e25ea7e04d4d1bff7dcb61862f54"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -199,14 +199,14 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "Task and source lookups recompute local observations and intake without requiring Git or a saved handoff. Comparing revisions requires Git.",
+      "observed": "Review checks changed task inputs against the base. Task and source lookups use the checkout only.",
       "source": "loop.py",
-      "sha256": "722f125305620447d7d1c4ec837d43cc5ef85b0de7f6782436fde20469bcae40"
+      "sha256": "a0d0f2764ca6771f05685d6f008f5dbabe6f9cd37f63b1a472706372f202d1f9"
     },
     "taskInputs": {
-      "observed": "The same task can need a whole file for one conclusion and a single section for another. The Git comparison and selected decision checks serve different purposes.",
+      "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
       "source": "docs/design/project.md#checking-the-contents-behind-a-link",
-      "sha256": "25999153469faee0ca377a431bce253b59d3456d87a51353b33bd29e4328cc07"
+      "sha256": "3198c09dff6a69a70e6dca7a0c08b9b4cb0e5deaff9c51fb071aabdea92e682d"
     },
     "studyDecision": {
       "observed": "The design leaves preparation, spending and running the study for separate future decisions.",
@@ -222,6 +222,11 @@
       "observed": "One worker used the pending PR. Another avoided a duplicate after the merge. Only including task evidence found the specific native verification.",
       "source": "docs/iterations/36-source-lookup.md",
       "sha256": "1401780a5454d9650cbc9f94d2d0832ba866f596b5a4466082833b1e962ec93f"
+    },
+    "oldLinks": {
+      "observed": "A changed check and a removed prerequisite hid two open consumers. Both reviewers requested repair. Only the revised comparison surfaced both consumers up front.",
+      "source": "docs/iterations/37-former-links.md",
+      "sha256": "50e0f31a1878fd3cef8472055633b3fd90d9f197872ec5c1cef32da655926b79"
     }
   },
   "commitments": {
@@ -267,12 +272,13 @@
         "behind",
         "baseRead",
         "taskInputs",
-        "handoffRead"
+        "handoffRead",
+        "oldLinks"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "The local reader and a single-task lookup share the evidence check. Four sections support two decision briefs. An edit outside those sections can still escape.",
+      "assessment": "Review can find work through earlier and current prerequisites. A historical sequence may be irrelevant to the current decision. Unrecorded connections remain invisible.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
     },
     "challenge": {
@@ -294,16 +300,17 @@
         "shift",
         "baseRead",
         "handoffRead",
-        "fromIssue"
+        "fromIssue",
+        "oldLinks"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "One worker used the linked PR before merge. Another found what remained afterwards. A pending change with no visible link could still be missed.",
+      "assessment": "A worker reused the linked pending PR. Both comparison readers requested the same repair. We have no evidence of a general advantage.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "Looking up a thread can return many leads. Starting from current records alone can miss a connection that was removed.",
-      "step": "Check how readers find the relevant evidence in a long thread and whether review still reaches affected work after an input disappears."
+      "gap": "The handoff worked with an explicit PR link. A separate change to a shared input can matter before anyone links it to the issue.",
+      "step": "Replay a real change from the issue and the open PRs available at the time. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR."
     }
   }
 }

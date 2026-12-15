@@ -2,9 +2,9 @@
 
 ## What changed
 
-A contributor picked up work while a PR was in review. The source lookup now finds links inside the records we already use and keeps those reading leads separate from dependencies.
+Removing a prerequisite while changing its evidence hid two open tasks from review. The comparison now shows the earlier connections too. One task warranted a closer look and the other could wait.
 
-[Evidence and limits](docs/iterations/36-source-lookup.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/37-former-links.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Check how readers find the relevant evidence in a long thread and whether review still reaches affected work after an input disappears.
-  Looking up a thread can return many leads. Starting from current records alone can miss a connection that was removed.
+- **Let another workflow challenge the plan** Replay a real change from the issue and the open PRs available at the time. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR.
+  The handoff worked with an explicit PR link. A separate change to a shared input can matter before anyone links it to the issue.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,13 +29,13 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-The local reader and a single-task lookup share the evidence check. Four sections support two decision briefs. An edit outside those sections can still escape.
+Review can find work through earlier and current prerequisites. A historical sequence may be irrelevant to the current decision. Unrecorded connections remain invisible.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-One worker used the linked PR before merge. Another found what remained afterwards. A pending change with no visible link could still be missed.
+A worker reused the linked pending PR. Both comparison readers requested the same repair. We have no evidence of a general advantage.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

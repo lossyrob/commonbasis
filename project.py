@@ -317,9 +317,28 @@ def _members(ids):
     return json.dumps(sorted(ids), ensure_ascii=False)
 
 
+def _open_routes(before, current):
+    """Find today's open work through either snapshot, without mixing their edges."""
+    prior, latest = _dependents(before), _dependents(current)
+    outstanding = {key for key, task in current.items() if not task.get("evidence")}
+
+    def routes(keys):
+        was = _affected(prior, keys & before.keys())
+        now = _affected(latest, keys & current.keys())
+        return now & outstanding, (was - now) & outstanding
+
+    return routes
+
+
+def _route_summary(now, former):
+    if former:
+        return f"open work via current links {_members(now)} · via base only {_members(former)}"
+    return f"open work {_members(now)}"
+
+
 def task_inputs(root, before, current, read_base):
     """Compare the contents of stable local task links, separately from edits to the links."""
-    uses, next_tasks = {}, _dependents(current)
+    uses, routes = {}, _open_routes(before, current)
     for key, task in current.items():
         for role in ("source", "evidence"):
             ref = task.get(role)
@@ -336,10 +355,9 @@ def task_inputs(root, before, current, read_base):
             reason = "unavailable in both" if now is None else "unavailable at base"
         else:
             reason = "unavailable in checkout" if now is None else "changed"
-        affected = _affected(next_tasks, (key for key, role in readers))
-        outstanding = [k for k in affected if not current[k].get("evidence")]
+        impact = _route_summary(*routes({key for key, role in readers}))
         direct = ", ".join(f"{k} {role}" for k, role in sorted(readers))
-        lines.append(f"- {ref} ({reason}) — {direct} · open work {_members(outstanding)}")
+        lines.append(f"- {ref} ({reason}) — {direct} · {impact}")
     return lines
 
 
@@ -382,6 +400,7 @@ def _review_changes(prior, current, old_items, items):
     for key in sorted(before.keys() | after.keys()):
         yield from _wording(f"Goal {key}", before.get(key, {}), after.get(key, {}), ("step",))
 
+    routes = _open_routes(old_items, items)
     for key in sorted(old_items.keys() | items.keys()):
         a, b = old_items.get(key, {}), items.get(key, {})
         left, right = set(a.get("after", [])), set(b.get("after", []))
@@ -390,6 +409,12 @@ def _review_changes(prior, current, old_items, items):
         yield from _wording(f"Task {key}", a, b, ("source", "evidence", "wait", "finish", "question"))
         yield from _wording(f"Task {key}", a.get("brief", {}), b.get("brief", {}),
                             ("kind", "summary", "recommendation"))
+        # A changed address or prerequisite can break the only route to a
+        # consumer without changing any text behind a stable reference.
+        if left != right or any(a.get(field) != b.get(field) for field in ("source", "evidence")):
+            now, former = routes({key})
+            if (now - {key}) or former:
+                yield f"- Downstream of {key} · {_route_summary(now - {key}, former)}"
 
 
 def compare(root, prior, current, old_items, items):
