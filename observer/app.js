@@ -191,11 +191,17 @@ function overview(){
     </section></div></div>`;
 }
 
+function taskNote(t){
+  if(t.evidence)return t.evidence;
+  if(!t.brief)return t.wait||t.finish;
+  const check=t.brief.kind!=="info"&&P.recheck_options.includes(t.id);
+  return attention[t.brief.kind][0]+" · "+(check?"Recheck the evidence.":t.brief.summary);
+}
 const library = [
   ...P.rows.map(r=>({id:"goal:"+r.id,title:r.goal,group:"Commitments",depth:1,
     body:[reading(r),r.action,r.reopen].join(" "),note:reading(r)})),
   ...Object.entries(items).map(([key,t])=>({id:task(key),title:t.title,group:"Work",state:status(key),
-    body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,t.source,t.evidence].join(" "),note:t.brief?attention[t.brief.kind][0]+" · "+t.brief.summary:t.wait||t.finish})),
+    body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,t.source,t.evidence].join(" "),note:taskNote(t)})),
   ...[...sources.values()].map(s=>({...s,note:s.path}))
 ];
 let category="All", query="";

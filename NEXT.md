@@ -29,7 +29,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-The previous proposal landed after independent review. All four waits remain. Neither of the two deferred decisions needs an answer now.
+The coordinator tested the handoff while the reviewer checked a fixed revision. The proposal landed after independent review. The task records determine which questions are due.
 
 Revisit when the objective, operating instructions or supporting evidence changes.
 
