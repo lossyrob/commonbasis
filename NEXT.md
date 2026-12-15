@@ -2,7 +2,7 @@
 
 ## What changed
 
-In a hypothetical split of the Windows issue, a reader asked who would fix a failing command. Once a run verified the fix, the reader could proceed without that answer.
+In a hypothetical split of the Windows issue, a reader asked who would take on a failing demonstration. Once a run verified the fix, the reader could proceed without that answer.
 
 [Evidence and limits](docs/iterations/33-split-work.md#which-question-changes-the-action) · [How to resume](AGENTS.md#one-local-turn)
 

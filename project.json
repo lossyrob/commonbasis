@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "walkthrough",
-  "update": "In a hypothetical split of the Windows issue, a reader asked who would fix a failing command. Once a run verified the fix, the reader could proceed without that answer.",
+  "update": "In a hypothetical split of the Windows issue, a reader asked who would take on a failing demonstration. Once a run verified the fix, the reader could proceed without that answer.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -149,9 +149,9 @@
       "sha256": "4af7161ad7c41cf51ec289c535bef03785e82954ee109852edcdbc5e4919e844"
     },
     "walkthrough": {
-      "observed": "One reader kept an accepted repair, a dated deferral and missing acceptance distinct. The matching run settled delivery even without acceptance evidence.",
+      "observed": "One reader distinguished a commitment to run the probe, a dated deferral and unconfirmed acceptance. The matching run settled delivery for the stated setup.",
       "source": "docs/iterations/33-split-work.md#which-question-changes-the-action",
-      "sha256": "45d0ce392a6bb272c743079f752af29078b5b295cc76fa98a908444ac436a41f"
+      "sha256": "21f9b0166ec86a1f8d804343d876f52a87269abfbce0f214f9dc56ba67d19ac6"
     },
     "links": {
       "observed": "At 78f8216, removing a shared evidence link and reordering two tasks produced identical comparisons. Both passed the checkpoint.",
