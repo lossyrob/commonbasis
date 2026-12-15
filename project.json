@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "annotations",
-  "update": "A later reading of an old decision identified who was responsible. The earlier evidence still lacked confirmation of delivery. Correcting the team name exposed a separate problem. The version check also withdrew an interpretation that still held.",
+  "record": "citations",
+  "update": "Workers can choose another cited passage without expanding the task review. On a repeated question both readers understood which version was verified. Only one would check for newer evidence before arranging another test.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -76,7 +76,7 @@
     "method": {
       "observed": "Review follows open consumers through the base and current prerequisites separately. Mentions remain separate from dependencies.",
       "source": "project.py",
-      "sha256": "4bbb1562523cb86d650dcd440a2a4f10a9f1e25ea7e04d4d1bff7dcb61862f54"
+      "sha256": "6e8abbec1e83adfdef43ac3c224826663d83eb7a6a73841f0aef730c55e57d14"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -201,7 +201,7 @@
     "baseRead": {
       "observed": "Review checks changed task inputs against the base. Task and source lookups use the checkout only.",
       "source": "loop.py",
-      "sha256": "a36d9ccb730a74d0967b80e6d93132b56fdac228c5f5e6f4a31fce0a0b16b7a2"
+      "sha256": "02b1f6347816e66ab01be55dbbbe86ae9c887860e19977b113f5a74520ef7ffd"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -247,6 +247,16 @@
       "observed": "Holding evidence fixed and varying the annotation time recovered an assignment without implying delivery. A corrected source still withdrew independent readings together.",
       "source": "docs/iterations/41-annotations.md",
       "sha256": "d0e853993e6e89de6a146826190f59b1e813d45e68c1e0f591f12b4f8c22c8fc"
+    },
+    "passageLookup": {
+      "observed": "Local Markdown citations can be listed and read one passage at a time. Neither operation revises work or extends dependencies.",
+      "source": "docs/design/observability.md#reading-another-passage",
+      "sha256": "6835ce5d658391b317d14204a5fdd3a695bef31ee4bb9f4b592eb1a5e6c58b9d"
+    },
+    "citations": {
+      "observed": "Three pairs agreed on the revision limits. On the repeated handoff one reader would verify immediately and the other would check for newer results first. The cause is uncertain.",
+      "source": "docs/iterations/42-citations.md",
+      "sha256": "2d9f1a0eca2919bc81b9e677fbae2015950e23f478eaf73899a3946584c323b0"
     }
   },
   "commitments": {
@@ -293,12 +303,13 @@
         "baseRead",
         "taskInputs",
         "handoffRead",
-        "oldLinks"
+        "oldLinks",
+        "passageLookup"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Review can find work through earlier and current prerequisites. A historical sequence may be irrelevant to the current decision. Unrecorded connections remain invisible.",
+      "assessment": "Review follows earlier and current prerequisites. Workers can inspect other cited sections without adding dependencies. Unrecorded links remain invisible.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
     },
     "challenge": {
@@ -325,16 +336,18 @@
         "replaySpec",
         "handoffReplay",
         "budget",
-        "annotations"
+        "annotations",
+        "passageLookup",
+        "citations"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The dispatch exercise favored choosing passages under a tight limit. The replay separates newer interpretations from old evidence and preserves the earlier view.",
+      "assessment": "Readers distinguished historical from current coverage. On a repeat they chose different first actions after reading the same evidence. Neither lookup demonstrated a general advantage.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "Widening a lookup to a whole file can surface unrelated work. Checking only the cited section can miss a relevant qualification elsewhere in that file.",
-      "step": "Let a worker inspect other citations separately, choose a passage and check what a correction affects. Keep task dependencies and actual decisions separate from these reading leads."
+      "gap": "A changed passage can support several conclusions. The digest tells us that the text changed but cannot tell us which conclusions still hold.",
+      "step": "Follow a real correction through a prior decision. Show which actions need reconsideration, which still have support and why. Check the result against what a worker would do with the existing warning."
     }
   }
 }

@@ -2,9 +2,9 @@
 
 ## What changed
 
-A later reading of an old decision identified who was responsible. The earlier evidence still lacked confirmation of delivery. Correcting the team name exposed a separate problem. The version check also withdrew an interpretation that still held.
+Workers can choose another cited passage without expanding the task review. On a repeated question both readers understood which version was verified. Only one would check for newer evidence before arranging another test.
 
-[Evidence and limits](docs/iterations/41-annotations.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/42-citations.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Let a worker inspect other citations separately, choose a passage and check what a correction affects. Keep task dependencies and actual decisions separate from these reading leads.
-  Widening a lookup to a whole file can surface unrelated work. Checking only the cited section can miss a relevant qualification elsewhere in that file.
+- **Let another workflow challenge the plan** Follow a real correction through a prior decision. Show which actions need reconsideration, which still have support and why. Check the result against what a worker would do with the existing warning.
+  A changed passage can support several conclusions. The digest tells us that the text changed but cannot tell us which conclusions still hold.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,13 +29,13 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Review can find work through earlier and current prerequisites. A historical sequence may be irrelevant to the current decision. Unrecorded connections remain invisible.
+Review follows earlier and current prerequisites. Workers can inspect other cited sections without adding dependencies. Unrecorded links remain invisible.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-The dispatch exercise favored choosing passages under a tight limit. The replay separates newer interpretations from old evidence and preserves the earlier view.
+Readers distinguished historical from current coverage. On a repeat they chose different first actions after reading the same evidence. Neither lookup demonstrated a general advantage.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

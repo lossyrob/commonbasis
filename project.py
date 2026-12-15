@@ -198,6 +198,54 @@ def _affected(children, readers):
     return affected
 
 
+def citations(root, state, items, source, *, passage=False):
+    """Direct local citations only. Never widen the work or dependency graph."""
+    name = source.partition("#")[0]
+    if (not name.endswith(".md") or "://" in name or Path(name).is_absolute()
+            or ".." in Path(name).parts or ".git" in Path(name).parts):
+        raise ValueError("Choose a recorded local Markdown source")
+    groups = {}
+
+    def add(ref, entry):
+        if ref.partition("#")[0] == name and (not passage or ref == source):
+            groups.setdefault(ref, []).append(entry)
+
+    for key, fact in state["facts"].items():
+        add(fact["source"], dict(role="observation", id=key, reviewed=fact["sha256"]))
+    for key, item in items.items():
+        for role in ("source", "evidence"):
+            if role in item:
+                add(item[role], dict(role=role, id=key))
+
+    if not groups:
+        raise ValueError("No recorded citation for this " + ("exact passage" if passage else "file"))
+    if any((root / part).is_symlink() for part in [Path(name), *Path(name).parents] if part.parts):
+        raise ValueError("Use a recorded local file without symbolic links")
+    body = source_text(root, name)
+    digest = sha256(body.encode()).hexdigest() if body is not None else None
+    rows = []
+    for ref, links in groups.items():
+        text = source_text(root, ref, read=lambda _: body)
+        actual = sha256(text.encode()).hexdigest() if text is not None else None
+        for link in links:
+            prior = link.pop("reviewed", None)
+            if passage and prior is not None:
+                link["reviewed"] = prior
+            if actual is None:
+                link["status"] = "missing or ambiguous"
+            elif prior is None:
+                link["status"] = "unversioned"
+            else:
+                link["status"] = "unchanged" if prior == actual else "changed"
+        row = dict(source=ref, citations=links, bytes=len(text.encode()) if text is not None else None)
+        if passage:
+            row.update(text=text, sha256=actual)
+        rows.append(row)
+    return dict(file=name, file_sha256=digest, passages=rows,
+                scope="Current local Markdown. Direct citations only. A shared file does not "
+                      "establish a dependency or authorize work. Check --source for affected work.")
+
+
 def source_work(root, plan, items, source):
     """Trace locally recorded references without fetching any external sources."""
     name, _, anchor = source.partition("#")

@@ -311,6 +311,8 @@ def main(observe_only=False):
     mode.add_argument("--plan", action="store_true", help="preview the full plan and evidence without saving")
     mode.add_argument("--task", metavar="ID", help="read one current task and its evidence as JSON")
     mode.add_argument("--source", metavar="REF", help="find work linked to a file, section or URL as JSON")
+    mode.add_argument("--citations", metavar="REF", help="list direct citations in a recorded Markdown file")
+    mode.add_argument("--passage", metavar="REF", help="read one exact recorded Markdown passage")
     mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
     mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
     mode.add_argument("--references", action="store_true", help="list only the selected source locations")
@@ -318,7 +320,8 @@ def main(observe_only=False):
     mode.add_argument("--discussion", action="store_true",
                       help="only check Discussion #1 for changes via the GitHub CLI")
     args = parser.parse_args()
-    lookup = args.task is not None or args.source is not None
+    reference = args.citations if args.citations is not None else args.passage
+    lookup = args.task is not None or args.source is not None or reference is not None
     if observe_only and (lookup or any(vars(args).values())):
         parser.error("Use observe.py without arguments to rebuild the view from a verified pause.")
     try:
@@ -330,6 +333,11 @@ def main(observe_only=False):
             items = schedule(work)[0]
             if "project" not in work:
                 raise ValueError("This lookup needs a current project record.")
+            if reference is not None:
+                result = project.citations(ROOT, project.load(ROOT), items, reference,
+                                           passage=args.passage is not None)
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+                return 0
             if args.task is not None and args.task not in items:
                 raise ValueError(f"Unknown project task {args.task!r}. Check the IDs in work.json.")
             # Recompute local intake and observations without reading saved advice

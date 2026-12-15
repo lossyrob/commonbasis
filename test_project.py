@@ -466,6 +466,79 @@ class ProjectTests(unittest.TestCase):
         read.assert_called_once_with(loop.REPLAY)
         return json.loads(out)
 
+    def test_choose_a_passage_without_widening_affected_work(self):
+        self.work["items"].append(dict(id="memo", title="Past check", source="service.md#other",
+                                       evidence="service.md#limits", finish="Checked"))
+        self.save()
+        before = self.by_source("service.md#other")
+        with patch("loop.capture", side_effect=AssertionError("Reading citations triggered intake")):
+            status, out, err = self.run_cli("--citations", "service.md#other")
+            self.assertEqual(status, 0, err)
+            listing = json.loads(out)
+            self.assertNotIn("Six slots", out)
+            self.assertNotIn("approval", out)
+            limits, other = listing["passages"]
+            self.assertEqual(other["source"], "service.md#other")
+            self.assertEqual([r["role"] for r in other["citations"]], ["observation", "source"])
+            self.assertEqual([r["role"] for r in limits["citations"]], ["observation", "evidence"])
+            self.assertEqual([r["status"] for r in limits["citations"]], ["unchanged", "unversioned"])
+            status, out, err = self.run_cli("--passage", limits["source"])
+            self.assertEqual(status, 0, err)
+            chosen = json.loads(out)
+            self.assertEqual(chosen["file_sha256"], listing["file_sha256"])
+            row, = chosen["passages"]
+            self.assertEqual(row["text"], "## Limits\nSix slots")
+            self.assertEqual(len(row["text"].encode()), limits["bytes"])
+            self.assertEqual(row["sha256"], row["citations"][0]["reviewed"])
+            self.assertNotIn("reviewed", limits["citations"][0])
+        self.assertEqual(self.by_source("service.md#other"), before)
+
+    def test_edit_changes_file_and_only_the_affected_passage(self):
+        def read(ref):
+            status, out, err = self.run_cli("--passage", ref)
+            self.assertEqual(status, 0, err)
+            return json.loads(out)
+        previous = read("service.md#limits")
+        self.state["facts"]["second"] = dict(self.state["facts"]["other"])
+        self.file.write_text("## Limits\nSix slots\n## Other\nY\n", encoding="utf8")
+        self.state["facts"]["second"]["sha256"] = project.fingerprint(self.root, "service.md#other")
+        self.rows["logging"]["basis"].append("second")
+        self.save()
+        current = read("service.md#limits")
+        self.assertNotEqual(previous["file_sha256"], current["file_sha256"])
+        self.assertEqual(previous["passages"], current["passages"])
+        other = read("service.md#other")["passages"][0]
+        self.assertEqual([c["status"] for c in other["citations"]], ["changed", "unchanged"])
+        self.assertEqual(other["text"], "## Other\nY")
+        self.file.write_text("## Limits\nOne\n## Limits\nTwo", encoding="utf8")
+        for ref in ("service.md#limits", "service.md#other"):
+            row = read(ref)["passages"][0]
+            self.assertIsNone(row["text"])
+            self.assertIsNone(row["sha256"])
+            self.assertEqual(row["citations"][0]["status"], "missing or ambiguous")
+        self.file.unlink()
+        self.assertIsNone(read("service.md#other")["file_sha256"])
+
+    def test_only_recorded_markdown_can_be_opened(self):
+        (self.root / "uncited.md").write_text("Private", encoding="utf8")
+        for name in ["uncited.md", "service.md", "service.md#service", "work.json",
+                     "../service.md", "https://example.org/service.md", ".git/info.md"]:
+            status, out, err = self.run_cli("--passage", name)
+            self.assertEqual((status, out), (1, ""), err)
+        self.work["items"][0]["source"] = "../service.md"
+        self.save()
+        self.assertEqual(self.run_cli("--passage", "../service.md")[:2], (1, ""))
+
+    def test_citation_cannot_follow_a_link_to_an_unlisted_file(self):
+        (self.root / "uncited.md").write_text("Private", encoding="utf8")
+        self.file.unlink()
+        try:
+            self.file.symlink_to("uncited.md")
+        except OSError as exc:
+            self.skipTest(str(exc))
+        for option in ("--passage", "--citations"):
+            self.assertEqual(self.run_cli(option, "service.md#limits")[:2], (1, ""))
+
     def test_issue_lookup_follows_recorded_prerequisites_through_a_result(self):
         issue = "https://github.com/lossyrob/simplex/issues/2"
         comment = issue + "#issuecomment-7681494601"

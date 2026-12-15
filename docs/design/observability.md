@@ -60,6 +60,21 @@ For HTTPS links the lookup also scans the current local Markdown passages select
 
 The command recomputes local observations and README intake like [the task lookup](#reading-one-task). It never fetches the supplied link or updates records. Missing links can hide work, and a result cannot establish that evidence still applies. Use `python3 -B loop.py --task ID` for the full question and prerequisites. Check current authority separately.
 
+## Reading another passage
+
+When the cited section leaves a question open, list other direct citations in the same local Markdown file. Open just the section you need. For instance, a repair note asked for Windows testing. A later section contains the result.
+
+```sh
+python3 -B loop.py --citations "docs/iterations/03-local-loop.md#archive-repair"
+python3 -B loop.py --passage "docs/iterations/03-local-loop.md#native-verification"
+```
+
+`--citations` uses the file part of the reference. It lists the passages cited by observations, task sources or task evidence, including the starting passage if recorded. The size is the normalized passage length in UTF-8 bytes, excluding JSON formatting. `--passage` requires an exact listed reference. The whole file is available only if cited as a whole. A missing or ambiguous passage has null text, digest and size. An unlisted reference fails. Neither command follows symbolic links, retrieves external pages, runs the checkpoint or changes project records.
+
+Compare `file_sha256` across calls before combining results. A difference means recheck the list. A passage has its own `sha256` in the reading, using the same normalized line endings and heading boundaries as the project check. Each observation compares its saved digest separately. Task citations are unversioned even if another observation cites the same passage. The current file digest cannot establish which revision a writer read earlier.
+
+Use `--source` to find affected work and `--task` to inspect a decision. These extra citations are reading options. They omit uncited sections and cannot establish whether work should resume. See the [two comparisons](../iterations/42-citations.md).
+
 ## Reading one task
 
 Look up an ID beside a task in [the plan](../../NEXT.md). For example, `python3 -B loop.py --task pilot` reads the proposed study. It prints JSON, recomputes the local observations and README intake, and works without Git or a current saved plan. It skips the test suites, remote checks and comparison with a previous revision. Run the checkpoint separately when checking the project.
