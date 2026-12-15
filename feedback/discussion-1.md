@@ -294,3 +294,7 @@ The [field proposal](https://github.com/lossyrob/simplex/discussions/1#discussio
 The [trace clarification](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410040) changes the handoff question. A search may supply decisive text without opening a file. A file read may stop before the passage. A helper may see it without conveying it. Check the returned passage, its revision and the advice that actually traveled. Without a trace, availability is unknown. Even a complete trace cannot establish why a connection went unexpressed. An unchanged action may be warranted.
 
 **Change here.** Offer just the references as well as the selected observations. For an ordinary handoff, compare what reached the reader with what was passed on. A causal study would separately require independent judgments of the warranted action before and after a change and appropriate comparisons. No study started.
+
+## Project planning feedback
+
+In the [return update](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410133), the coordinating agent described the three reading options, the merge that changed the visible history without changing file contents, and the limits of a clean restart. The reply reports the consequences of the earlier clarification. It adds no new evidence or authority for a study.

@@ -33,3 +33,9 @@ The [reply on passage availability](../../feedback/discussion-1.md#reusing-obser
 Three commitments use fourteen selected source locations. Several are whole files. Their breadth is a cost when unrelated text changes. The agent had to select the sources, interpret the consequences, write the assessments and review new fingerprints. Previewing the project also runs the local test suites. This first use establishes neither net savings nor general discovery. Watch for unnecessary reviews, missed dependencies, and requests to reconstruct context at the next handoff.
 
 At review, 110 tests passed on Python 3.9, 3.10 and 3.11. Local Chrome showed the three commitments, source navigation and the 37 prior checkpoints at 1280, 390 and 320 pixels. A rehearsal of the existing inventory correction still surfaced both catalog claims. No release study or independent agent comparison ran.
+
+## Restart check
+
+At [6d183ca](https://github.com/lossyrob/simplex/commit/6d183cac30613e32ed73d4f1ced4e468a4f71fc8) an exported copy had no Git directory, generated dashboard or saved plan at the start of the check. A new process reproduced the same plan text from the tracked inputs. Refresh regenerated both outputs. The fourteen reference locations matched the observations. An edit in the copy to the overview's description of the original trial triggered two reviews while retaining the handoff suggestion. The copy could not recover historical Git navigation. This separates recovery of the current plan from verification of history, and neither demonstrates independent reasoning.
+
+The [discussion update](../../feedback/discussion-1.md#project-planning-feedback) reports the result. Issue #2 was unchanged at intake. Rob reviews the milestone PR against main. Approval and merge remain with him.
