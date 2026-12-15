@@ -27,3 +27,9 @@ For each independent source `ref`, take the latest eligible version by availabil
 An assertion has its own author, origin, scope and exact `basis` IDs. Include it only while all those versions or assertions survive and have content. Removing a visible assertion with `--omit` also removes its dependent interpretations. That conservative rule can lose a still-valid conclusion when a source changes. Reassess it separately.
 
 A producer must first restrict records to one authorized audience, verify dates, recover versions, and check for hindsight in the text and metadata. The selector validates the whole input and cannot detect absent records, untruthful timestamps, omitted dependencies, access changes or revealing prose. Keep the originals at their source. This example uses small, shareable text inline. It does not implement collection, access control or a replacement project store.
+
+## Compare a run
+
+[Guide runs](guide-runs.jsonl) is an output log. Each row gives the selector commit, UTC cutoff, mode, omissions, ordered input IDs, byte count and SHA-256 of the actual file supplied. The remaining fields summarize each reader's first answer by edition. They are human-readable assessments, outside the selector. The [reading notes](../../docs/iterations/38-replay.md#eight-readings) give the prompt and limits.
+
+Compare the selected IDs first. The file digest is a check on this exact rendering only. The Python renderer uses one sorted-key JSON object per line, ASCII escaping, default spaces and LF after each object. A different tool can select the same evidence without producing matching bytes. Don't overwrite the old receipts if a future tool changes its rendering.
