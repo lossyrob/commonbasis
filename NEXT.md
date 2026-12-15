@@ -2,9 +2,9 @@
 
 ## What changed
 
-In a test copy, withdrawing a study left a recommendation to start it. The reader and task lookup now check both the cost and whether the proposal still stands. The real study remains deferred.
+Start with a file, section or issue URL to find work to inspect. The Windows thread leads to one repair and two follow-ups. All three have recorded results.
 
-[Evidence and limits](docs/iterations/35-task-handoff.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/36-source-lookup.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Use the next real Simplex implementation issue to check whether a worker finds a relevant change before acting. Compare the ordinary handoff with the local evidence and count extra upkeep.
-  We gave workers a task ID and asked them to follow the source. A contributor starting from a GitHub issue may never encounter the changed condition.
+- **Let another workflow challenge the plan** Check whether another worker can use these references without mistaking a mention for a dependency or repeating work in a pending PR.
+  The handoff issue has no direct task link. Reviewed passages refer to it for different reasons.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Ordinary records worked in seven small action tests and both ordinary lookups. Neither lookup method missed the cost or the wait.
+A worker starting at the issue found the recent change in decision evidence. They read the project plan as well. The contribution of each source remains unknown.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

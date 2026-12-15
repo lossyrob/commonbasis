@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "handoffRead",
-  "update": "In a test copy, withdrawing a study left a recommendation to start it. The reader and task lookup now check both the cost and whether the proposal still stands. The real study remains deferred.",
+  "record": "fromIssue",
+  "update": "Start with a file, section or issue URL to find work to inspect. The Windows thread leads to one repair and two follow-ups. All three have recorded results.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "1d054ec3394e77f6398e5f2dc4f0d6d43008ad347961997d20c32fccf1e1b9f9"
     },
     "method": {
-      "observed": "The planner checks selected decision sources and follows recorded prerequisites. Current task readings omit advice when that evidence needs review.",
+      "observed": "The planner follows recorded task and goal connections. A source lookup includes overlapping sections using the same text boundaries as the evidence check.",
       "source": "project.py",
-      "sha256": "34a2acc39ac8d88ba8ec4302ba583e61d2a31b3e83cfcaad6bef91a3f506c3c2"
+      "sha256": "e55d98b581f80071914a7cdace6f0c5f12b2705979c183a157cd5278a70863ea"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -199,9 +199,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "A task lookup recomputes local evidence without using saved advice. Comparing revisions also needs Git. External sources require separate checks.",
+      "observed": "Task and source lookups recompute local observations and intake without requiring Git or a saved handoff. Comparing revisions requires Git.",
       "source": "loop.py",
-      "sha256": "4acf571c2e26e448cda9d7a9d6879d9b58a803e1956786338656c4691abecb0e"
+      "sha256": "722f125305620447d7d1c4ec837d43cc5ef85b0de7f6782436fde20469bcae40"
     },
     "taskInputs": {
       "observed": "The same task can need a whole file for one conclusion and a single section for another. The Git comparison and selected decision checks serve different purposes.",
@@ -217,6 +217,11 @@
       "observed": "Four workers recovered the right cost and permission. Changing only the closing restriction exposed a missing source for the recommendation.",
       "source": "docs/iterations/35-task-handoff.md",
       "sha256": "8e87b176e556b7cd5510084e03714e6322c0e794758a06dc1cd30e4cdf31eb99"
+    },
+    "fromIssue": {
+      "observed": "A worker starting from a GitHub issue found the separate study restriction. Six nested sections also needed their parent references.",
+      "source": "docs/iterations/36-source-lookup.md",
+      "sha256": "ae43d9af74b0513310173a987ed2078df08765a6c7e0dcf3b9fc82458db7fdc5"
     }
   },
   "commitments": {
@@ -288,16 +293,17 @@
         "changes",
         "shift",
         "baseRead",
-        "handoffRead"
+        "handoffRead",
+        "fromIssue"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Ordinary records worked in seven small action tests and both ordinary lookups. Neither lookup method missed the cost or the wait.",
+      "assessment": "A worker starting at the issue found the recent change in decision evidence. They read the project plan as well. The contribution of each source remains unknown.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "We gave workers a task ID and asked them to follow the source. A contributor starting from a GitHub issue may never encounter the changed condition.",
-      "step": "Use the next real Simplex implementation issue to check whether a worker finds a relevant change before acting. Compare the ordinary handoff with the local evidence and count extra upkeep."
+      "gap": "The handoff issue has no direct task link. Reviewed passages refer to it for different reasons.",
+      "step": "Check whether another worker can use these references without mistaking a mention for a dependency or repeating work in a pending PR."
     }
   }
 }
