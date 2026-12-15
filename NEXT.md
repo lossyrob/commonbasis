@@ -2,9 +2,9 @@
 
 ## What changed
 
-A new PR changed what a worker should do even though the issue text stayed fixed. All three returning readers caught it. Sending changes saved text, while fresh workers still reopened the original request.
+An editor’s later confirmation could still support closing the erratum even when the original approval was missing. Removing the confirmation instead left delivery open.
 
-[Evidence and limits](docs/iterations/43-arrivals.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/44-support.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Remove a stored interpretation and then its source separately. Check whether a reader can still support the decision, recover the original reason and choose the next action.
-  A correction can remove a recorded reason while another passage still supports the same action. Reporting only what disappeared could restart settled work.
+- **Let another workflow challenge the plan** Try recovering the earlier context from a new reply. Check what a parent reference adds, what it misses and whether a short handoff can preserve the remaining uncertainty.
+  Intake flags a new discussion reply, but the earlier context it speaks to may be absent from the local reading.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-On a familiar handoff, sending only changes cut text for continuing workers. Repeating the question did not change their main decisions. Later instructions were visible.
+Returning workers caught new proposals. Removing one cited source could erase the original justification without changing the warranted action. The small examples cannot establish a general advantage.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

@@ -47,6 +47,21 @@ Annotated output starts with a `view` line stating both cutoffs. Keep that line 
 
 Compare the selected IDs first. The file digest is a check on this exact rendering only. The recorded files use one sorted-key JSON object per line, ASCII escaping, default spaces and LF after each object. The CLI can produce platform-specific newlines. A different tool can select the same evidence without producing matching bytes. Don't overwrite the old receipts if a future tool changes its rendering.
 
+## What still supports a conclusion?
+
+Try the following on the guide. Give readers just one selected input each. Keep the intervention and assessment separate from their evidence.
+
+```sh
+python3 -B experiments/replay/view.py historical 09:40 --omit a2
+python3 -B experiments/replay/view.py historical 09:40 --withhold s4
+python3 -B experiments/replay/view.py historical 09:40 --withhold s4 --withhold s5
+python3 -B experiments/replay/changes.py historical 2026-01-12T09:45:00Z 2026-01-12T09:51:00Z --basis
+```
+
+`--omit` removes an interpretation. `--withhold` removes a visible source version with text. Neither revives an earlier version. In both cases the selector also removes interpretations that require a removed input, including dependencies through other interpretations. The remaining sources can contain independent or repeated statements. These controls simulate unavailable evidence and do not provide access control or redact other text.
+
+For a dated comparison, `--basis` lists each lost interpretation’s earlier direct inputs. Follow an absent interpretation by ID to see its own inputs. Retained means the exact input survived. It makes no claim about the sufficiency of that evidence. A newly available version needs separate inspection. See the [six readings](../../docs/iterations/44-support.md).
+
 ## A pending change in Simplex
 
 The [handoff](handoff.jsonl) has 13 source versions and events from this repository. Try the same selector on a real exchange. At 14:24 the issue comment and the merge event disagree. By 14:24:12 the comment catches up.
