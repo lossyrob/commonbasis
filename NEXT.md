@@ -2,7 +2,7 @@
 
 ## What changed
 
-Start with a file, section or issue URL to find work to inspect. The Windows thread leads to one repair and two follow-ups. All three have recorded results.
+A contributor picked up work while a PR was in review. The source lookup now finds links inside the records we already use and keeps those reading leads separate from dependencies.
 
 [Evidence and limits](docs/iterations/36-source-lookup.md) · [How to resume](AGENTS.md#one-local-turn)
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Check whether another worker can use these references without mistaking a mention for a dependency or repeating work in a pending PR.
-  The handoff issue has no direct task link. Reviewed passages refer to it for different reasons.
+- **Let another workflow challenge the plan** Check how readers find the relevant evidence in a long thread and whether review still reaches affected work after an input disappears.
+  Looking up a thread can return many leads. Starting from current records alone can miss a connection that was removed.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-A worker starting at the issue found the recent change in decision evidence. They read the project plan as well. The contribution of each source remains unknown.
+One worker used the linked PR before merge. Another found what remained afterwards. A pending change with no visible link could still be missed.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
