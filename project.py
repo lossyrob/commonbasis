@@ -5,16 +5,23 @@ from pathlib import Path
 import re
 
 
-def fingerprint(root, source):
+def fingerprint(root, source, read=None):
     """Hash a whole local text file or one uniquely named Markdown section."""
     name, _, anchor = source.partition("#")
     path = (root / name).resolve()
     if (not name or Path(name).is_absolute() or root.resolve() not in path.parents
+            or ".." in Path(name).parts or ".git" in Path(name).parts
             or name in ("NEXT.md", "simplex.html", "project.json", "work.json")):
         raise ValueError(f"Invalid project source {source}")
-    if not path.is_file():
+    if read is None:
+        if not path.is_file():
+            return None
+        text = path.read_text(encoding="utf-8")
+    else:
+        text = read(name)
+    if text is None:
         return None
-    text = path.read_text(encoding="utf-8")
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     if anchor:
         if not name.endswith(".md") or not re.fullmatch("[a-z0-9-]+", anchor):
             raise ValueError(f"Use a plain Markdown heading in {source}")
@@ -84,6 +91,24 @@ def derive(state, facts, items, reviews):
             kind, action = "Monitor", ""
         rows.append(dict(entry, id=key, refs=refs, stale=stale, kind=kind, action=action))
 
+    # A decision may depend on a narrower set of observations than its whole goal.
+    # Unreviewed tasks still work. Never refresh the reviewed versions here.
+    brief_reviews = {}
+    for key, refs in state.get("briefs", {}).items():
+        task = items.get(key, {})
+        if task.get("brief", {}).get("kind") not in ("now", "later"):
+            raise ValueError(f"Expected a decision brief for {key}")
+        if not isinstance(refs, list) or not refs or len(set(refs)) != len(refs) or set(refs) - facts.keys():
+            raise ValueError(f"Invalid observation list for brief {key}")
+        used.update(refs)
+        if task.get("evidence"):
+            continue
+        reasons = [f'{facts[k]["source"]} ({facts[k]["status"]})'
+                   for k in sorted(refs) if facts[k]["status"] != "unchanged"]
+        if task["source"] not in {facts[k]["source"] for k in refs}:
+            reasons.append("the task points outside the reviewed sources")
+        if reasons:
+            brief_reviews[key] = "Recheck the decision brief against " + ", ".join(reasons) + "."
     unused = set(facts) - used
     if unused:
         raise ValueError(f"Unconnected observations: {sorted(unused)}")
@@ -100,7 +125,8 @@ def derive(state, facts, items, reviews):
     return dict(milestone=state["milestone"], update=state["update"], record=state["record"],
                 facts=facts, rows=rows, order=[row["id"] for row in actions],
                 reviews=reviews, outstanding=outstanding, decisions=decisions,
-                recheck_options=[k for k in outstanding if reviews or k in recheck])
+                brief_reviews=brief_reviews,
+                recheck_options=[k for k in outstanding if reviews or k in recheck or k in brief_reviews])
 
 
 def _unordered(record, *fields):
@@ -120,6 +146,41 @@ def _goal_links(state):
 
 def _members(ids):
     return json.dumps(sorted(ids), ensure_ascii=False)
+
+
+def task_inputs(root, before, current, read_base):
+    """Compare the contents of stable local task links, separately from edits to the links."""
+    uses, next_tasks = {}, {}
+    for key, task in current.items():
+        for dependency in task.get("after", []):
+            next_tasks.setdefault(dependency, set()).add(key)
+        for role in ("source", "evidence"):
+            ref = task.get(role)
+            if ref and before.get(key, {}).get(role) == ref and not ref.startswith("https://"):
+                uses.setdefault(ref, []).append((key, role))
+
+    lines = []
+    for ref, readers in sorted(uses.items()):
+        old = fingerprint(root, ref, read_base)
+        now = fingerprint(root, ref)
+        if old is not None and old == now:
+            continue
+        if old is None:
+            reason = "unavailable in both" if now is None else "unavailable at base"
+        else:
+            reason = "unavailable in checkout" if now is None else "changed"
+        # Follow even completed intermediate tasks. Reachability only suggests where to look.
+        affected = set()
+        pending = [key for key, role in readers]
+        while pending:
+            key = pending.pop()
+            if key not in affected:
+                affected.add(key)
+                pending.extend(next_tasks.get(key, ()))
+        outstanding = [k for k in affected if not current[k].get("evidence")]
+        direct = ", ".join(f"{k} {role}" for k, role in sorted(readers))
+        lines.append(f"- {ref} ({reason}) — {direct} · open work {_members(outstanding)}")
+    return lines
 
 
 def _wording(label, before, after, fields):
@@ -146,6 +207,14 @@ def _review_changes(prior, current, old_items, items):
             label += " (" + " → ".join(dict.fromkeys(sources)) + ")"
         yield f"- {label} — goals {_members(a)} → {_members(b)}"
 
+    old_briefs, new_briefs = prior.get("briefs", {}), current.get("briefs", {})
+    for key in sorted(old_briefs.keys() | new_briefs.keys()):
+        a, b = set(old_briefs.get(key, [])), set(new_briefs.get(key, []))
+        if a != b:
+            yield f"- Brief {key} observations — {_members(a)} → {_members(b)}"
+        for ref in sorted(a & b):
+            if prior["facts"][ref] != current["facts"][ref]:
+                yield f"- Brief {key} observation {ref} edited"
     for key in sorted(prior["facts"].keys() & current["facts"].keys()):
         yield from _wording(f"Observation {key}", prior["facts"][key], current["facts"][key], ("source",))
 
@@ -201,6 +270,8 @@ def compare(root, prior, current, old_items, items):
             lines.append(f'- {row["goal"]} — new commitment')
         if row["kind"] in ("Review source", "Missing evidence"):
             lines.append(f'- Current check for {row["goal"]} — {row["action"]}')
+    for key, reason in new["brief_reviews"].items():
+        lines.append(f"- Brief {key} — {reason}")
     details = list(_review_changes(prior, current, old_items, items))
     if details:
         lines.append("Recorded changes for review. These edits grant no authority.")
@@ -224,6 +295,8 @@ def render(plan, items, *, brief=False):
         lines.extend([f'### {task["question"]}', "", f'[{task["title"]}]({task["source"]})', ""])
         if key in plan["recheck_options"]:
             lines.append("Recheck the evidence before relying on the recorded options.")
+            if key in plan["brief_reviews"]:
+                lines.append(plan["brief_reviews"][key])
         else:
             lines.extend([note["summary"], "", note["context"], "", note["judgment"], "",
                           "**Recommendation** " + note["recommendation"], "",
@@ -273,4 +346,6 @@ def render(plan, items, *, brief=False):
         kind = t.get("brief", {}).get("kind")
         label = {"later": "**Can wait** ", "info": "**For information** "}.get(kind, "")
         lines.append(f'- {label}[{t["title"]}]({t["source"]}) · {state}')
+        if key in plan["brief_reviews"]:
+            lines.append("  " + plan["brief_reviews"][key])
     return "\n".join(lines).rstrip() + "\n"

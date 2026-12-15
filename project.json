@@ -1,7 +1,16 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "shift",
-  "update": "All seven workers handled a small handover correctly. Simplex itself missed a changed study budget when the link stayed the same.",
+  "record": "taskInputs",
+  "update": "The comparison now checks what changed behind task links. Two open decision briefs also check their cited sections after a merge or refresh.",
+  "briefs": {
+    "adopt": [
+      "catalogChoice",
+      "catalogCases"
+    ],
+    "pilot": [
+      "studyCost"
+    ]
+  },
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -64,9 +73,9 @@
       "sha256": "04e6353355c7aaffeeb9b9c1b863f2b004dd21e18d589680e7606e9ef0f1687e"
     },
     "method": {
-      "observed": "The planner compares links, including sources and evidence on prerequisite tasks, and selected wording. Only explicit requests enter the operator decision list.",
+      "observed": "The planner checks selected decision sources and follows recorded prerequisites to outstanding work without changing any waits.",
       "source": "project.py",
-      "sha256": "4d94e9e0193cde55b4a62c3711055ba0da5c0d7b0adddabb99358641566c1bc0"
+      "sha256": "ce5416d942e5321ec04bc9db9704baf5b83adb48ee430dd5489cfed6ac3a4ce9"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -172,6 +181,31 @@
       "observed": "Doubling a study budget in a copy left the old estimate available. The task still pointed to the same heading.",
       "source": "docs/iterations/34-before-action.md#a-stale-brief-in-simplex",
       "sha256": "8fcba477b3a6d0a9a698fc7b8bd95cc7826b9ccbdeea6917ba34689b03310547"
+    },
+    "catalogChoice": {
+      "observed": "The two README passages describe a historical claim and a current demonstration with different checks.",
+      "source": "experiments/alignment/passages.md#what-a-reader-is-being-promised",
+      "sha256": "49c1ecb835764f866e8771178120da268c68252f1154f9fee16ed7beafcd2662"
+    },
+    "catalogCases": {
+      "observed": "Nine constructed cases compared alternative checks. The counts depend on the mix.",
+      "source": "experiments/alignment/passages.md#method",
+      "sha256": "243e01fd236554a606aef7f7b84ab58d40212f6e72b83b2ac74f9fbb2cd71648"
+    },
+    "studyCost": {
+      "observed": "The design allows ten minutes for each of twelve reviews plus preparation and scoring. No pilot has been authorized here.",
+      "source": "docs/design/omissions.md#what-to-compare",
+      "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
+    },
+    "baseRead": {
+      "observed": "The comparison reads stable local task addresses from the selected Git revision. External records still need their own check.",
+      "source": "loop.py",
+      "sha256": "a61606d78cc444b30c2246ce160ed7ce0824fe984939a4a8ff0dab5120386b09"
+    },
+    "taskInputs": {
+      "observed": "The same task can need a whole file for one conclusion and a single section for another. The Git comparison and selected decision checks serve different purposes.",
+      "source": "docs/design/project.md#checking-the-contents-behind-a-link",
+      "sha256": "e682164febc662b218a28b508eea6f31e1c768a85eb78b3fcaaaf277842ae07e"
     }
   },
   "commitments": {
@@ -214,15 +248,17 @@
         "joined",
         "links",
         "changes",
-        "behind"
+        "behind",
+        "baseRead",
+        "taskInputs"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Reviewers can see what changed before relying on a proposal. They still need separate evidence of delivery and authority to act.",
+      "assessment": "Review can follow changed material to unfinished work. The decision checks cover three selected sections. Unlinked corrections can still escape.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
-      "gap": "An unchanged link can hide a changed condition or a missing heading.",
-      "step": "Compare the contents of existing task references with the review base and follow relevant changes through prerequisites."
+      "gap": "The private reader can hide stale options without explaining which source changed or how to check it.",
+      "step": "Trace a changed condition through the places where a worker or operator would actually read the advice, including a fresh checkout without Git."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -240,7 +276,8 @@
         "split",
         "walkthrough",
         "changes",
-        "shift"
+        "shift",
+        "baseRead"
       ],
       "work": [
         "field",

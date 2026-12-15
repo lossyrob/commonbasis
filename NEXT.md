@@ -2,9 +2,9 @@
 
 ## What changed
 
-All seven workers handled a small handover correctly. Simplex itself missed a changed study budget when the link stayed the same.
+The comparison now checks what changed behind task links. Two open decision briefs also check their cited sections after a merge or refresh.
 
-[Evidence and limits](docs/iterations/34-before-action.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/design/project.md#checking-the-contents-behind-a-link) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Resume work from the evidence** Compare the contents of existing task references with the review base and follow relevant changes through prerequisites.
-  An unchanged link can hide a changed condition or a missing heading.
+- **Resume work from the evidence** Trace a changed condition through the places where a worker or operator would actually read the advice, including a fresh checkout without Git.
+  The private reader can hide stale options without explaining which source changed or how to check it.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,7 +29,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Reviewers can see what changed before relying on a proposal. They still need separate evidence of delivery and authority to act.
+Review can follow changed material to unfinished work. The decision checks cover three selected sections. Unlinked corrections can still escape.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 

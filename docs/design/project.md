@@ -79,6 +79,18 @@ The report also shows changes to observation sources, suggested steps and task p
 
 **Limit.** The [discussion report](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20415168) describes acting too early even though the recommendation still contained the conditions. It establishes neither a summary as the cause nor lost work. A later restriction cannot settle what was stated earlier. A comparison could be quiet in that case. The [reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20415261) proposes a separate working-agent test. Keep the instruction fixed, vary prerequisite evidence and authority independently, and observe whether an agent proceeds only when both are present. Use a harmless local action and include independent work that can always continue.
 
+## Checking the contents behind a link
+
+The [changed budget](../iterations/34-before-action.md#a-stale-brief-in-simplex) calls for two checks at different times.
+
+**During review**, run `python3 -B loop.py --against origin/main` after fetching main. When a task still cites the same local source or result, compare the file or section with the base in Git. Missing and ambiguous headings are unresolved. A changed address appears in the record comparison. The command reads no remote URL and executes no code from the base. It expects the same local UTF-8 text and simple headings as the project record.
+
+Follow the task's recorded dependencies forward, including through tasks with results. The report names direct uses and lists the open tasks reachable from each changed input. This is a route for inspection. A dependency might describe the order of past work. It does not prove every later conclusion relies on this change.
+
+**When using a decision brief**, a comparison to current main may show nothing. For selected questions, `briefs` in [project.json](../../project.json) maps the task ID to the observations behind its options. Include the task's own source. If a reviewed source changes, goes missing or no longer matches the task, withhold those options and keep the question's timing and wait. Check the evidence and the actual wording together before updating a reviewed digest. A refresh cannot accept new evidence.
+
+**Scope and cost.** The Git comparison requires no saved copy per task. At the first trial, 96 local references led to 92 distinct addresses in 52 files. Two external references still required separate inspection. A change to the early `support` evidence reached 27 descendants but only two open tasks, `adopt` and `placement`. The later decision check stores three scoped observations for two questions. One covers the study cost. Two cover the README recommendation and its nine examples. An edit to another part of the study can still deserve review for the earlier whole-file result without invalidating the cost excerpt. A correction elsewhere may escape both checks. These are selected dependencies, with no guarantee that every qualification is present.
+
 ## Delegated review
 
 Start from [Rob’s current delegation](../intent/design-review.md#directing-development). Name the outcome, time or resource budget, other limits and stopping condition before working. The coordinator can keep independent work moving while the reviewer checks a fixed proposal. State what the next action consumes. A gate can be necessary to merge a specific revision while unrelated investigation can proceed immediately.
