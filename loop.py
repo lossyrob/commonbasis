@@ -267,6 +267,20 @@ def current_plan(root, items, report):
     return project.derive(state, project.observations(root, state), items, intake(report))
 
 
+def against(root, revision, work):
+    """Read prior records as data. Never check out or execute the other revision."""
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root)
+
+    sha = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
+    prior = json.loads(git("show", sha + ":project.json"))
+    prior_work = json.loads(git("show", sha + ":work.json"))
+    changes = project.compare(root, prior, project.load(root), schedule(prior_work)[0], schedule(work)[0])
+    print(f"Reviewed records at {sha} compared with this checkout including local edits.")
+    print("\n".join(changes))
+    print("Direct links only. Check other dependencies, outstanding waits and live PR status separately.")
+
+
 def save_report(path, action):
     old = path.read_bytes() if path.exists() else b""
     if old.replace(b"\r\n", b"\n") == action.encode("utf-8"):
@@ -280,6 +294,7 @@ def main(observe_only=False):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--notes", type=Path, help="try additional README receipts for this run")
     mode.add_argument("--plan", action="store_true", help="preview the full plan and evidence without saving")
+    mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
     mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
     mode.add_argument("--references", action="store_true", help="list only the selected source locations")
     mode.add_argument("--refresh", action="store_true", help="refresh NEXT.md and simplex.html after checks pass")
@@ -293,6 +308,9 @@ def main(observe_only=False):
             print("\n".join(sorted({f["source"] for f in project.load(ROOT)["facts"].values()})))
             return 0
         work = json.loads((ROOT / "work.json").read_text(encoding="utf-8"))
+        if args.against is not None:
+            against(ROOT, args.against, work)
+            return 0
         if args.facts:
             print(json.dumps(project.observations(ROOT, project.load(ROOT)), indent=2))
             return 0

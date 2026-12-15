@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "upkeep",
-  "update": "The shorter handoff would have saved 12 changed lines across two merges. History now shows how many commits touched only project records. The [issue #2 update](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756) also reflects the merge of PR #8.",
+  "record": "flow",
+  "update": "A new finding arrived during review of PR #9. We could use it before the merge. The coordinator can now compare a proposed change with the commitments on main to see where to investigate dependencies.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -54,9 +54,9 @@
       "sha256": "160483f77d52e7f1b9567f0ff2d14b911bc49e76e6b54dfd43bf667a9f5eae20"
     },
     "process": {
-      "observed": "Intake now includes related issues, their comments and the GitHub handoff target. Rob retains PR approval and merge.",
+      "observed": "The coordinator should keep independent work moving through PR review and retain the checks on pending changes and authority.",
       "source": "AGENTS.md#one-local-turn",
-      "sha256": "93bf270f8b8d71c321927b17f72b38816f2374d5e579ab4994921dc3193620c2"
+      "sha256": "bbc5c3f6dffbf0df0b84fda78466fefcd657bdf10fd93dcd5fbc1bc1d079b5b2"
     },
     "history": {
       "observed": "The reader follows NEXT.md through merges and computes commit and line counts from Git on demand.",
@@ -64,9 +64,9 @@
       "sha256": "08084ea52f4934569ccf6760cbf53e597f722c19d0fcd7242b90920de0ef8540"
     },
     "method": {
-      "observed": "The short and expanded plans use the same decisions. Both withhold affected advice when a linked source changes.",
+      "observed": "The comparison checks earlier dependencies against the working files, including dependencies removed from the proposal.",
       "source": "project.py",
-      "sha256": "bf249d5bc0cfdd4413aafe67821cdf5d98a9f7c758340f232a08025cd3770ee9"
+      "sha256": "bc1f1b298a11f1b1fc7b4f5477e90b703ac96750cd6172b590b6efb67c2715a0"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -112,6 +112,11 @@
       "observed": "Rob wants fewer bookkeeping commits. Replaying #7 and #8 removed 12 repeated lines. Neither merge had a commit confined to the measured records.",
       "source": "docs/design/project.md#repository-upkeep",
       "sha256": "91345a34595046a70d09edee8ede5f6f33852e7d48b5832794970172d170d61e"
+    },
+    "flow": {
+      "observed": "The short handoff preserved waits but suggested only future checks. The reader comparison could be used while PR #9 was open.",
+      "source": "docs/design/project.md#working-during-review",
+      "sha256": "0552dabb63b85db84d88c0363c01151a3e2d8ccdde99edc8132309a05fe0ecfb"
     }
   },
   "commitments": {
@@ -145,15 +150,16 @@
         "history",
         "method",
         "record",
-        "upkeep"
+        "upkeep",
+        "flow"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Observations stay in the shared project record. The full plan expands them locally. The handoff keeps decisions, waits and warnings. We still check pending work on GitHub.",
+      "assessment": "The handoff kept all four waits. Comparing the prior records with the proposed checkout catches changes the proposal’s own checks can miss.",
       "reopen": "the objective, operating instructions or supporting evidence changes.",
-      "gap": "Smaller diffs alone tell us little about the cost of keeping state current.",
-      "step": "At the next merge, resume from the short handoff. Check for missing context and any commits needed only to keep records in sync."
+      "gap": "The two suggestions in the previous handoff both depended on future events. A reader could mistake them for the only work available.",
+      "step": "Check how the plan and the private overview distinguish work an agent can start from a question that needs new evidence."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -166,16 +172,15 @@
         "sweeps",
         "statusScope",
         "issueRead",
-        "outputs"
+        "outputs",
+        "flow"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The issue comments and timeline now agree that the launcher note merged. Current native Windows behavior remains unverified. Earlier readers had some prior context.",
-      "gap": "The first handoff tested triage. We have yet to see a changed prerequisite affect an implementation in progress.",
-      "step": "When a real prerequisite changes, check what the implementer can recover from the issue and linked PR before adding another status update.",
-      "reopen": "a ticket, comment, related decision or pending PR changes what someone should do."
+      "assessment": "In one comparison, readers given different starting information chose equally sound actions. We still need an ordinary implementation where a prerequisite changes.",
+      "reopen": "an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update."
     }
   }
 }

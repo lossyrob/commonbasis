@@ -2,18 +2,16 @@
 
 ## What changed
 
-The shorter handoff would have saved 12 changed lines across two merges. History now shows how many commits touched only project records. The [issue #2 update](https://github.com/lossyrob/simplex/issues/2#issuecomment-7723199756) also reflects the merge of PR #8.
+A new finding arrived during review of PR #9. We could use it before the merge. The coordinator can now compare a proposed change with the commitments on main to see where to investigate dependencies.
 
-[Evidence and limits](docs/design/project.md#repository-upkeep) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/design/project.md#working-during-review) · [How to resume](AGENTS.md#one-local-turn)
 
 ## What deserves attention
 
-- **Resume work from the evidence** At the next merge, resume from the short handoff. Check for missing context and any commits needed only to keep records in sync.
-  Smaller diffs alone tell us little about the cost of keeping state current.
-- **Let another workflow challenge the plan** When a real prerequisite changes, check what the implementer can recover from the issue and linked PR before adding another status update.
-  The first handoff tested triage. We have yet to see a changed prerequisite affect an implementation in progress.
+- **Resume work from the evidence** Check how the plan and the private overview distinguish work an agent can start from a question that needs new evidence.
+  The two suggestions in the previous handoff both depended on future events. A reader could mistake them for the only work available.
 
-Recommendations grant no authority. Rob reviews and merges PRs.
+Recommendations grant no authority. By default Rob reviews and merges PRs.
 
 ## What supports the plan
 
@@ -27,15 +25,15 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Observations stay in the shared project record. The full plan expands them locally. The handoff keeps decisions, waits and warnings. We still check pending work on GitHub.
+The handoff kept all four waits. Comparing the prior records with the proposed checkout catches changes the proposal’s own checks can miss.
 
 Revisit when the objective, operating instructions or supporting evidence changes.
 
 ### Let another workflow challenge the plan
 
-The issue comments and timeline now agree that the launcher note merged. Current native Windows behavior remains unverified. Earlier readers had some prior context.
+In one comparison, readers given different starting information chose equally sound actions. We still need an ordinary implementation where a prerequisite changes.
 
-Revisit when a ticket, comment, related decision or pending PR changes what someone should do.
+Revisit when an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update.
 
 ## Existing work
 
