@@ -274,7 +274,7 @@
       "sha256": "faa7c69172d8715cde560d24d52e729e5cabe0fb86d7528ca6f12ba202c205d4"
     },
     "successor": {
-      "observed": "Only the unresolved choice due today prompted an editor ruling. A missing address correction prompted a request for a fact. Five ticket-first workers also opened the supporting evidence.",
+      "observed": "Only the unresolved choice due today prompted workers to ask the editor for a ruling. A missing address correction prompted a request for a fact. No ruling was received.",
       "source": "docs/iterations/46-successor.md",
       "sha256": "b101b31fb92f7302b7993916169c9b0100937550a7ed109f8096552eade73c13"
     }
@@ -368,7 +368,7 @@
         "field",
         "pilot"
       ],
-      "assessment": "Workers distinguished a missing fact from a choice for the editor. The evidence was preselected and they usually reopened it. The comparison establishes no general advantage for a shorter ticket.",
+      "assessment": "Workers distinguished a missing fact from a choice for the editor. Five of six ticket-first workers opened the separate records. The evidence was preselected. The comparison establishes no general advantage for a shorter ticket.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
       "gap": "A recommendation can look unchanged while the reason to ask someone or the alternative has changed. Finding related work without an explicit link also remains open.",
       "step": "Test whether a worker comparing Simplex briefs can see changes to the scope of a choice, the available alternatives and when to involve a person."
