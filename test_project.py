@@ -168,6 +168,11 @@ class ProjectTests(unittest.TestCase):
         git("init")
         git("add", ".")
         git("commit", "-m", "Initial review")
+        (self.root / "intent.md").write_bytes(b"Allow rollback\r\n")
+        status, changed, _ = self.run_cli("--against", "HEAD")
+        self.assertEqual(status, 0)
+        self.assertIn('intent.md (changed) — approval source · open work ["approval"]', changed)
+        (self.root / "intent.md").write_text("Allow rollback", encoding="utf8")
         self.file.write_text("## Limits\nTwelve slots\n## Other\nX\n", encoding="utf8")
         self.state["facts"]["limits"]["sha256"] = project.fingerprint(self.root, "service.md#limits")
         self.rows["rollback"]["basis"] = ["other"]
@@ -184,6 +189,7 @@ class ProjectTests(unittest.TestCase):
         self.assertIn('Evidence limits (service.md#limits) — goals ["deploy", "rollback"] → ["deploy"]', output)
         self.assertIn('Task approval wait — "Ask owner" → "Ask a different owner"', output)
         self.assertIn("logging — no direct change found", output)
+        self.assertNotIn("Task inputs to inspect", output)
         self.assertEqual(git("diff"), before)
         self.assertFalse((self.root / "NEXT.md").exists())
 
@@ -302,6 +308,103 @@ class ProjectTests(unittest.TestCase):
                 self.assertIn(f'Task verify {field} — "{original}" → "service.md#other"', changed)
                 self.assertNotIn("task approval changed", changed)
                 self.assertNotIn("prerequisites —", changed)
+
+    def test_task_references_compare_only_the_cited_section_and_name_open_consumers(self):
+        rows = {
+            "run": dict(source="https://example.org/run", evidence="service.md#limits"),
+            "index": dict(source="intent.md", evidence="intent.md", after=["run"]),
+            "publish": dict(source="intent.md", after=["index"], wait="Ask first"),
+            "repeat": dict(source="service.md#limits", after=["run", "index"]),
+            "other": dict(source="service.md#other"),
+        }
+        files = {"service.md": self.file.read_text(), "intent.md": "Allow rollback"}
+
+        def check():
+            return project.task_inputs(self.root, rows, rows, files.__getitem__)
+
+        self.assertEqual(check(), [])
+        self.file.write_bytes(b"# Service\r\n## Limits\r\nSix slots\r\n## Other\r\nX\r\n")
+        self.assertEqual(check(), [])
+        self.file.write_text(files["service.md"].replace("Six", "Five"))
+        line, = check()
+        for part in ["service.md#limits", "run evidence", "repeat source", "publish", "changed"]:
+            self.assertIn(part, line)
+        self.assertNotIn("other", line)
+        self.assertIn("open work [\"publish\", \"repeat\"]", line)
+        self.assertEqual(rows["publish"]["wait"], "Ask first")
+        self.file.write_text(files["service.md"] + "\n## Limits\nAnother\n")
+        self.assertIn("unavailable", check()[0])
+
+    def test_task_comparison_distinguishes_missing_inputs_and_retargeting(self):
+        rows = {"one": dict(source="service.md#limits")}
+        def compare(previous, current=rows):
+            return project.task_inputs(self.root, rows, current, lambda name: previous)
+        self.assertIn("unavailable at base", compare(None)[0])
+        self.assertEqual(compare(None, {"one": dict(source="intent.md")}), [])
+        old = self.file.read_text()
+        self.file.unlink()
+        self.assertIn("unavailable in checkout", compare(old)[0])
+        self.assertIn("unavailable in both", compare(None)[0])
+
+    def test_task_comparison_rejects_a_reference_outside_the_checkout(self):
+        items = {"bad": dict(source="../private.md")}
+        with self.assertRaisesRegex(ValueError, "Invalid project source"):
+            project.task_inputs(self.root, items, items, lambda name: self.fail("read outside root"))
+
+    def decision_source(self):
+        task = self.work["items"][0]
+        task.update(source="cost.md#plan", question="Run study?", brief=dict(
+            kind="later", summary="At most 120 minutes", context="Testing", judgment="Check budget",
+            recommendation="Start small", alternative="Wait"))
+        source = self.root / "cost.md"
+        source.write_text("## Plan\n120 minutes\n## Notes\nLater\n", encoding="utf8")
+        self.state["facts"]["budget"] = dict(source=task["source"], observed="Review budget",
+            sha256=project.fingerprint(self.root, task["source"]))
+        self.state["briefs"] = {"approval": ["budget"]}
+        self.save()
+        return task, source
+
+    def test_deferred_brief_survives_refresh_but_stale_options_stay_withheld(self):
+        task, path = self.decision_source()
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        path.write_text("## Plan\n120 minutes\n## Notes\nChanged\n", encoding="utf8")
+        self.assertEqual(self.plan()["brief_reviews"], {})
+        path.write_text("## Plan\n240 minutes\n", encoding="utf8")
+        self.assertIn("stale", self.run_cli()[2])
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        self.assertIn("cost.md#plan (changed)", (self.root / "NEXT.md").read_text(encoding="utf8"))
+        self.assertEqual(self.plan()["decisions"], [])
+        self.assertEqual(self.plan()["recheck_options"], ["approval"])
+        self.assertFalse(any(r["stale"] for r in self.plan()["rows"]))
+        task["brief"]["kind"] = "now"
+        self.save()
+        report = self.run_cli("--plan")[1]
+        for detail in ("Run study?", "Ask owner", "cost.md#plan (changed)"):
+            self.assertIn(detail, report)
+        for detail in ("120 minutes", "Start small"):
+            self.assertNotIn(detail, report)
+        self.assertEqual(self.plan()["decisions"], ["approval"])
+        path.unlink()
+        self.assertIn("missing or ambiguous", self.plan()["brief_reviews"]["approval"])
+
+    def test_compare_brief_coverage_and_reviewed_version(self):
+        task, path = self.decision_source()
+        prior = deepcopy(self.state)
+        path.write_text("## Plan\nNew terms\n", encoding="utf8")
+        self.state["facts"]["budget"]["sha256"] = project.fingerprint(self.root, task["source"])
+        self.save()
+        self.assertEqual(self.plan()["brief_reviews"], {})
+        items = loop.schedule(self.work)[0]
+        lines = project.compare(self.root, prior, self.state, items, items)
+        self.assertIn("- Brief approval observation budget edited", lines)
+        task["source"] = "other.md"
+        self.save()
+        self.assertIn("outside", self.plan()["brief_reviews"]["approval"])
+        for refs in [[], ["unknown"], ["budget", "budget"]]:
+            self.state["briefs"]["approval"] = refs
+            self.save()
+            with self.assertRaisesRegex(ValueError, "Invalid observation list"):
+                self.plan()
 
     def test_uncovered_commitment_and_unconnected_task(self):
         self.rows["deploy"]["basis"] = []

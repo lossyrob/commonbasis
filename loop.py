@@ -1,6 +1,7 @@
 """Verify the checkout and derive a project recommendation. Never dispatch tasks."""
 import argparse
 from graphlib import TopologicalSorter
+from functools import lru_cache
 import json
 from pathlib import Path
 import subprocess
@@ -275,10 +276,22 @@ def against(root, revision, work):
     sha = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
     prior = json.loads(git("show", sha + ":project.json"))
     prior_work = json.loads(git("show", sha + ":work.json"))
-    changes = project.compare(root, prior, project.load(root), schedule(prior_work)[0], schedule(work)[0])
+
+    @lru_cache(maxsize=None)
+    def read_base(name):
+        data = subprocess.run(["git", "cat-file", "blob", sha + ":" + name], cwd=root,
+                              capture_output=True)
+        return data.stdout.decode("utf-8") if not data.returncode else None
+
+    before, current = schedule(prior_work)[0], schedule(work)[0]
+    changes = project.compare(root, prior, project.load(root), before, current)
+    inputs = project.task_inputs(root, before, current, read_base)
     print(f"Reviewed records at {sha} compared with this checkout including local edits.")
     print("\n".join(changes))
-    print("Direct links only. Check other dependencies, outstanding waits and live PR status separately.")
+    if inputs:
+        print("Task inputs to inspect. Open work follows recorded prerequisites only.")
+        print("\n".join(inputs))
+    print("Check other dependencies, external sources, waits and live PR status separately.")
 
 
 def save_report(path, action):
