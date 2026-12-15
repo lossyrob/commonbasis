@@ -42,6 +42,16 @@ The reader includes Markdown in the project design, intent, iteration and experi
 
 History follows changes to NEXT.md across merges, keeping the earliest saved proposal for each old turn and subsequent milestone reports. The first two turns have prose only. Later queue states use today's interpretation of the recorded fields. A shallow or squashed history limits comparisons. The discussion count describes reviewed versions. Live intake is a separate check. Agent execution traces, total cost, true time to discovery and the population of unknown obligations are not measured.
 
+## Which sources can another reader open?
+
+During [#11](https://github.com/lossyrob/simplex/pull/11) a clean export indexed 87 documents. The local view indexed 94. Seven extra paths had the same text as existing documents, yet the reader offered GitHub links to paths missing from the recorded revision. Checking an entire checkout for edits could not tell us which links worked.
+
+Explore keeps local notes searchable. **Local only** means the path is absent from the recorded commit, even if staged. **Local edits** means the path exists there but Git reports a difference. The link opens the base file. The expanded plan links to the shorter saved handoff. If Git cannot establish the revision or path inventory, the reader omits inferred file links and keeps explicit external references.
+
+These checks cover the indexed documents and work queue. They do not establish that a commit is published, an anchor resolves, or a recipient has access. Identical text at two paths supplies no independent corroboration. Before handing off work that depends on a local observation, check what another reader can actually recover.
+
+**A review caught a counterexample.** The first version showed a false link for a local file named `PR #12.md`. To repeat the browser check in a disposable copy, give that file a title and a second heading. Open each result in Explore. Neither should offer a revision link. After committing the file and rebuilding the view, the links should contain `PR%20%2312.md`. Only the second link should add a section fragment.
+
 ## What to learn before widening autonomy
 
 Try to recover three things from the view without a session briefing.

@@ -45,6 +45,7 @@ class OperatorTests(unittest.TestCase):
             self.assertNotIn(text, page)
             data = json.loads(page.split('id="data">')[1].split("</script>")[0])
             self.assertEqual(data["docs"]["REVIEW.md"], text)
+            self.assertIsNone(data["sourceStates"])
             self.assertEqual(data["history"], [data["now"]])
             self.assertEqual(data["upkeep"], [])
             self.assertNotIn("{{data}}", page)
@@ -58,6 +59,39 @@ class OperatorTests(unittest.TestCase):
             self.assertEqual(before, path.stat().st_mtime_ns)
             loop.save_report(path, "second\n")
             self.assertEqual(path.read_bytes(), b"second\r\n")
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_local_notes_stay_readable_without_claiming_a_file_at_head(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=Example", "-c", "user.email=a@example.org",
+                                "-c", "commit.gpgsign=false", "-c", "core.hooksPath=disabled",
+                                *args], cwd=root, check=True, capture_output=True)
+
+            git("init")
+            folder = root / "docs/design"
+            folder.mkdir(parents=True)
+            note = folder / "status.md"
+            note.write_bytes(b"# Status\n")
+            git("add", ".")
+            git("commit", "-m", "Save status")
+            twin = folder / "PR #12.md"
+            twin.write_bytes(note.read_bytes())
+            docs = observe.documents(root)
+            self.assertEqual(docs["docs/design/status.md"], docs["docs/design/PR #12.md"])
+            states = observe.source_states(root, "HEAD", docs)
+            self.assertEqual(states["docs/design/status.md"], "saved")
+            self.assertEqual(states["docs/design/PR #12.md"], "local")
+            git("add", "docs/design/PR #12.md")
+            note.write_bytes(b"# Changed locally\n")
+            states = observe.source_states(root, "HEAD", docs)
+            self.assertEqual(states["docs/design/status.md"], "edited")
+            self.assertEqual(states["docs/design/PR #12.md"], "local")
+            git("commit", "-m", "Save a second file")
+            self.assertEqual(observe.source_states(root, "HEAD", docs)["docs/design/PR #12.md"], "saved")
+            self.assertIsNone(observe.source_states(root, "missing-revision", docs))
 
     @unittest.skipUnless(shutil.which("git"), "requires Git")
     def test_merge_retains_checkpoints_from_the_incoming_branch(self):

@@ -26,7 +26,21 @@ const task = key => "task:" + key;
 const status = (key,w=W) => w.done.includes(key) ? "Evidence recorded" : w.waiting.includes(key) ? "Waiting" : w.ready.includes(key) ? "Ready" : "Conditional";
 const tones = {"Evidence recorded":"blue", Waiting:"amber", Ready:"green", Conditional:"purple", Intent:"green", Design:"blue", Experiments:"purple", Feedback:"amber"};
 const toDate = val => new Date(val).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
-const fileURL = id => `${repo}/blob/${D.revision || "bootstrap/readme-alignment"}/${id}`;
+function fileURL(id){
+  if(!D.sourceStates)return "";
+  // A document name may itself contain "#". Resolve the actual file before its section.
+  const path=sources.get(id)?.path||Object.keys(D.sourceStates).find(p=>id===p||id.startsWith(p+"#"));
+  if(!path)return `${repo}/blob/${D.revision}/${id}`;
+  if(D.sourceStates[path]==="local")return "";
+  const section=D.sourceStates[path]==="edited"||path==="NEXT.md"?"":id.slice(path.length);
+  return `${repo}/blob/${D.revision}/${path.split("/").map(encodeURIComponent).join("/")}${section}`;
+}
+function sourceLabel(path){
+  if(!D.sourceStates)return "Revision unavailable";
+  if(D.sourceStates[path]==="local")return "Local only";
+  if(path==="NEXT.md")return "Expanded plan";
+  return D.sourceStates[path]==="edited"?"Local edits":"";
+}
 const outside = (link,label) => `<a class="link" rel="noreferrer" target="_blank" href="${esc(link)}">${esc(label)} ${icon("out",14)}</a>`;
 const slug = text => text.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,"").replace(/ /g,"-");
 const sources = new Map();
@@ -50,6 +64,13 @@ function resolve(path,link) {
     }
   }
   let target = parts.join("/");
+  // Markdown references may encode a space or a literal hash in a filename.
+  if(!Object.hasOwn(D.docs,target)&&target.includes("%")){
+    try {
+      const decoded=decodeURIComponent(target);
+      if(Object.hasOwn(D.docs,decoded))target=decoded;
+    } catch { /* Leave non-URL percent signs alone. */ }
+  }
   if(D.docs[target+"/README.md"]) target+="/README.md";
   return target + (hash?"#"+hash:"");
 }
@@ -72,7 +93,8 @@ function mdLink(path,link,label) {
   const id=resolve(path,link);
   if(sources.has(id)) return `<a href="#read" ${detail(id)}>${esc(label)}</a>`;
   if(!id) return esc(label);
-  return outside(id.startsWith("https://")?id:fileURL(id),label);
+  const url=id.startsWith("https://")?id:fileURL(id);
+  return url?outside(url,label):esc(label);
 }
 // Render a small Markdown subset. Treat all source HTML as literal text.
 function inline(text,path) {
@@ -202,7 +224,7 @@ const library = [
     body:[reading(r),r.action,r.reopen].join(" "),note:reading(r)})),
   ...Object.entries(items).map(([key,t])=>({id:task(key),title:t.title,group:"Work",state:status(key),
     body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,t.source,t.evidence].join(" "),note:taskNote(t)})),
-  ...[...sources.values()].map(s=>({...s,note:s.path}))
+  ...[...sources.values()].map(s=>({...s,note:[sourceLabel(s.path),s.path].filter(Boolean).join(" · ")}))
 ];
 let category="All", query="";
 function explore(){
@@ -230,7 +252,9 @@ function rel(id,label,name=nameOf(id)) {
   const inside=sources.has(id)||id.startsWith("task:")&&items[id.slice(5)];
   const body=`<span class="smallcode">${esc(label)}</span>${esc(name||id)}<span class="chev">${icon(inside?"chevron":"out",15)}</span>`;
   if(inside)return `<button class="rel" ${detail(id)}>${body}</button>`;
-  return `<a class="rel" target="_blank" rel="noreferrer" href="${esc(id.startsWith("https://")?id:fileURL(id))}">${body}</a>`;
+  const url=id.startsWith("https://")?id:fileURL(id);
+  if(!url)return `<span class="rel">${esc(label)} · ${esc(name||id)}</span>`;
+  return `<a class="rel" target="_blank" rel="noreferrer" href="${esc(url)}">${body}</a>`;
 }
 const stack=[];
 function taskView(k){
@@ -247,17 +271,19 @@ function taskView(k){
   ${t.after?.length||dependents.length?`<h3>Work connections</h3>
   ${(t.after||[]).map(id=>rel(task(id),"Needs",items[id].title+" · "+status(id))).join("")}
   ${dependents.map(id=>rel(task(id),"Enables")).join("")}`:""}
-  <div class="footnote note">Source · ${outside(fileURL("work.json"),"Work queue")}<br>Recorded evidence represents a reviewer’s judgment. Open the result to check its scope.</div>`;
+  <div class="footnote note">Source · ${fileURL("work.json")?outside(fileURL("work.json"),"Work queue at revision"):"Local work queue"}<br>Recorded evidence represents a reviewer’s judgment. Open the result to check its scope.</div>`;
   if(!t.brief)return technical+links;
   if(W.done.includes(k))return `<h2 id="readerTitle">${esc(t.title)}</h2>`+technical+links;
   return orientation(t)+links+`<details><summary>Work status and finish condition</summary>${technical}</details>`;
 }
 function docView(o) {
+  const label=sourceLabel(o.path), url=fileURL(o.id);
+  const target=o.path==="NEXT.md"?"Saved handoff":label?"Base file":"GitHub";
   const linked=Object.entries(items).filter(([k,t])=>[t.source,t.evidence].some(s=>s===o.id||(o.id===o.path&&s?.startsWith(o.path+"#"))));
   const backlinks=[...sources.values()].filter(s=>s.path!==o.path&&s.links.has(o.id)&&s.depth===1);
   const sections=o.id===o.path?[...sources.values()].filter(s=>s.path===o.path&&s.depth===2):[];
   return `${tag(o.group,tones[o.group])}<h2 id="readerTitle">${esc(o.title)}</h2>
-  <div class="muteline">${esc(o.path)} ${outside(fileURL(o.id),D.dirty?"Base revision":"GitHub")}</div>
+  <div class="muteline">${esc(o.path)} ${label?tag(label,"gray"):""} ${url?outside(url,target):""}</div>
   ${o.id!==o.path?`<button class="link" ${detail(o.path)}>Read in context ${icon("arrow")}</button>`:""}
   ${linked.length?'<h3>Connected work</h3>'+linked.map(([k])=>rel(task(k),status(k))).join(""):""}
   ${sections.length?`<details><summary>Jump to a section (${sections.length})</summary>${sections.map(s=>rel(s.id,"Section")).join("")}</details>`:""}
