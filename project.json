@@ -124,9 +124,9 @@
       "sha256": "dd5b306b1f67b2affaea72a95cfba7058cc16573065469cb48516acb0d01dd58"
     },
     "locations": {
-      "observed": "Seven local copies appeared in Explore during PR #11. All seven paths were missing from the commit even though the texts matched saved documents.",
+      "observed": "Seven duplicate paths and a filename containing a hash exposed two ways a local document could get a false GitHub link.",
       "source": "docs/design/observability.md#which-sources-can-another-reader-open",
-      "sha256": "1dade17e2fcb1433c5a930c59f37917bb1620f14a07c36e35268715b26413996"
+      "sha256": "dea8e87072d3f5dd7ed137a6a9c8818c3c3dc27b235887423f08c713cfaa3606"
     }
   },
   "commitments": {

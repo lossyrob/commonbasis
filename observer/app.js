@@ -27,10 +27,13 @@ const status = (key,w=W) => w.done.includes(key) ? "Evidence recorded" : w.waiti
 const tones = {"Evidence recorded":"blue", Waiting:"amber", Ready:"green", Conditional:"purple", Intent:"green", Design:"blue", Experiments:"purple", Feedback:"amber"};
 const toDate = val => new Date(val).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
 function fileURL(id){
-  const path=id.split("#")[0];
-  if(!D.sourceStates||D.sourceStates[path]==="local")return "";
-  const base=D.sourceStates[path]==="edited"||path==="NEXT.md";
-  return `${repo}/blob/${D.revision}/${base?path:id}`;
+  if(!D.sourceStates)return "";
+  // A document name may itself contain "#". Resolve the actual file before its section.
+  const path=sources.get(id)?.path||Object.keys(D.sourceStates).find(p=>id===p||id.startsWith(p+"#"));
+  if(!path)return `${repo}/blob/${D.revision}/${id}`;
+  if(D.sourceStates[path]==="local")return "";
+  const section=D.sourceStates[path]==="edited"||path==="NEXT.md"?"":id.slice(path.length);
+  return `${repo}/blob/${D.revision}/${path.split("/").map(encodeURIComponent).join("/")}${section}`;
 }
 function sourceLabel(path){
   if(!D.sourceStates)return "Revision unavailable";
@@ -61,6 +64,13 @@ function resolve(path,link) {
     }
   }
   let target = parts.join("/");
+  // Markdown references may encode a space or a literal hash in a filename.
+  if(!Object.hasOwn(D.docs,target)&&target.includes("%")){
+    try {
+      const decoded=decodeURIComponent(target);
+      if(Object.hasOwn(D.docs,decoded))target=decoded;
+    } catch { /* Leave non-URL percent signs alone. */ }
+  }
   if(D.docs[target+"/README.md"]) target+="/README.md";
   return target + (hash?"#"+hash:"");
 }

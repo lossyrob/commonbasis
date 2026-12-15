@@ -50,6 +50,8 @@ Explore keeps local notes searchable. **Local only** means the path is absent fr
 
 These checks cover the indexed documents and work queue. They do not establish that a commit is published, an anchor resolves, or a recipient has access. Identical text at two paths supplies no independent corroboration. Before handing off work that depends on a local observation, check what another reader can actually recover.
 
+**A review caught a counterexample.** The first version showed a false link for a local file named `PR #12.md`. To repeat the browser check in a disposable copy, give that file a title and a second heading. Open each result in Explore. Neither should offer a revision link. After committing the file and rebuilding the view, the links should contain `PR%20%2312.md`. Only the second link should add a section fragment.
+
 ## What to learn before widening autonomy
 
 Try to recover three things from the view without a session briefing.
