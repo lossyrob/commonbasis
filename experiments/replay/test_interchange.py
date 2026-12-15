@@ -21,6 +21,18 @@ def cases():
 
 
 class Interchange(unittest.TestCase):
+    def test_reject_mixed_time_formats_before_comparing(self):
+        cutoff = "2026-01-12T09:22:00Z"
+        for reader in [ids, select]:
+            with self.assertRaises(ValueError):
+                reader(load(GUIDE), "historical", cutoff.lower())
+            for key in ("available_at", "recorded_at"):
+                rows = load(GUIDE)
+                row = next(r for r in rows if r["id"] == "s4")
+                row[key] = row[key].lower()
+                with self.assertRaises(ValueError):
+                    reader(rows, "historical", cutoff)
+
     def test_two_readers_select_the_same_inputs(self):
         for label, rows in cases():
             for minute in range(41):

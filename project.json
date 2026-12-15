@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "replaySpec",
-  "update": "The reader missing an editor’s decision would have ordered an extra reprint. Three readers missing only the stored explanation still recovered the exception. Two tools selected the same records in 495 comparisons.",
+  "update": "The reader missing an editor’s decision would have ordered an extra reprint. Three readers recovered the exception without its stored explanation. Two tools agreed on 495 selections. Review caught a timestamp outside that set that revealed a later answer.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -231,7 +231,7 @@
     "replaySpec": {
       "observed": "Eight readings of the guide distinguished a missing decision from a missing explanation. The Python and SQLite readers agreed on 495 input sets.",
       "source": "docs/iterations/38-replay.md",
-      "sha256": "9444592f3ff44cd9c91ae7d64b215793ebcee764ddf75b3d1799a12d6ec33b95"
+      "sha256": "2d4ab8bb48d26db1263c4ee3b72d32a65ddeff37c4f1426cf72f3c4e4df4170c"
     }
   },
   "commitments": {
@@ -313,7 +313,7 @@
         "field",
         "pilot"
       ],
-      "assessment": "The guide’s exception was recoverable from its source. A delayed source changed the remedy. Earlier readers reused a linked PR. None of these comparisons establishes a general advantage.",
+      "assessment": "The guide’s exception was recoverable from its source. A delayed source changed the remedy. An earlier worker reused a linked PR. None of these comparisons establishes a general advantage.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
       "gap": "The editor’s decision was explicit and the sources were supplied. In a repository a worker must also find relevant work in progress.",
       "step": "Rebuild the issue handoff before the status update. Check whether a worker notices overlapping work before editing and correctly ignores an unrelated PR."

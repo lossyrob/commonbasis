@@ -1,9 +1,20 @@
 """Select IDs from a valid history using an in-memory SQLite database."""
 from contextlib import closing
+from datetime import datetime
 import sqlite3
 
 
+def _time(value):
+    # Raw SQLite comparisons require a single fixed-width UTC representation.
+    if not isinstance(value, str) or len(value) != 20:
+        raise ValueError("Expected a canonical UTC timestamp")
+    if datetime.fromisoformat(value[:-1]).isoformat(timespec="seconds") + "Z" != value:
+        raise ValueError("Expected a canonical UTC timestamp")
+    return value
+
+
 def ids(rows, mode, at, omit=()):
+    _time(at)
     with closing(sqlite3.connect(":memory:")) as db:
         db.executescript("""
             CREATE TABLE records(id TEXT PRIMARY KEY, kind, ref, available, recorded, gap);
@@ -11,7 +22,8 @@ def ids(rows, mode, at, omit=()):
             CREATE TABLE omitted(id TEXT PRIMARY KEY);
         """)
         db.executemany("INSERT INTO records VALUES (?,?,?,?,?,?)", (
-            (r["id"], r["kind"], r.get("ref"), r["available_at"], r["recorded_at"],
+            (r["id"], r["kind"], r.get("ref"), _time(r["available_at"]),
+             None if r["recorded_at"] is None else _time(r["recorded_at"]),
              "gap" in r) for r in rows))
         db.executemany("INSERT INTO needs VALUES (?,?)", (
             (r["id"], dep) for r in rows for dep in r.get("basis", ())))

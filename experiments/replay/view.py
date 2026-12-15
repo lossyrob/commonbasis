@@ -16,7 +16,7 @@ def stamp(value):
     if not isinstance(value, str):
         raise ValueError("Expected a UTC timestamp")
     instant = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
-    if len(value) != 20:
+    if instant.isoformat(timespec="seconds") + "Z" != value:
         raise ValueError("Expected a full UTC timestamp")
     return instant
 

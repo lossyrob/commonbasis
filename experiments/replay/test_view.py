@@ -27,6 +27,7 @@ class Cutoff(unittest.TestCase):
             with self.subTest(run=run["id"]):
                 inputs = select(self.rows, run["mode"], run["at"], run["omit"])
                 self.assertEqual([r["id"] for r in inputs], run["inputs"])
+                self.assertTrue(set(run["cited"]) <= set(run["inputs"]))
                 data = "".join(json.dumps(r, sort_keys=True) + "\n" for r in inputs).encode("ascii")
                 self.assertEqual(len(data), run["bytes"])
                 self.assertEqual(hashlib.sha256(data).hexdigest(), run["sha256"])

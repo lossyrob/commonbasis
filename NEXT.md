@@ -2,7 +2,7 @@
 
 ## What changed
 
-The reader missing an editor’s decision would have ordered an extra reprint. Three readers missing only the stored explanation still recovered the exception. Two tools selected the same records in 495 comparisons.
+The reader missing an editor’s decision would have ordered an extra reprint. Three readers recovered the exception without its stored explanation. Two tools agreed on 495 selections. Review caught a timestamp outside that set that revealed a later answer.
 
 [Evidence and limits](docs/iterations/38-replay.md) · [How to resume](AGENTS.md#one-local-turn)
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The guide’s exception was recoverable from its source. A delayed source changed the remedy. Earlier readers reused a linked PR. None of these comparisons establishes a general advantage.
+The guide’s exception was recoverable from its source. A delayed source changed the remedy. An earlier worker reused a linked PR. None of these comparisons establishes a general advantage.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
