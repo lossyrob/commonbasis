@@ -2,14 +2,18 @@
 
 ## What changed
 
-A new finding arrived during review of PR #9. We could use it before the merge. The coordinator can now compare a proposed change with the commitments on main to see where to investigate dependencies.
+During review of PR #10 we found that a newly urgent question could disappear from the handoff. The handoff and private overview now separate decisions from work that can continue. The live requests are unchanged.
 
-[Evidence and limits](docs/design/project.md#working-during-review) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/design/observability.md#what-reaches-the-operator) · [How to resume](AGENTS.md#one-local-turn)
 
-## What deserves attention
+## Operator decisions
 
-- **Resume work from the evidence** Check how the plan and the private overview distinguish work an agent can start from a question that needs new evidence.
-  The two suggestions in the previous handoff both depended on future events. A reader could mistake them for the only work available.
+No recorded decision is due now.
+
+## Suggested work for agents
+
+- **Resume work from the evidence** Check how the reader distinguishes local copies from the sources another participant can recover at the recorded revision.
+  While testing the reader, seven local copies of project documents appeared in its index. A reader could mistake duplicate search results for separate evidence.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -25,7 +29,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-The handoff kept all four waits. Comparing the prior records with the proposed checkout catches changes the proposal’s own checks can miss.
+The previous proposal landed after independent review. All four waits remain. Neither of the two deferred decisions needs an answer now.
 
 Revisit when the objective, operating instructions or supporting evidence changes.
 
@@ -35,9 +39,9 @@ In one comparison, readers given different starting information chose equally so
 
 Revisit when an issue, decision or pending PR changes what an implementer should do. Check what reached them before posting a status update.
 
-## Existing work
+## Other work
 
-- [How Simplex checks two proposed README edits](experiments/alignment/passages.md#what-a-reader-is-being-promised) · The two catalog edits and their shared check remain pending. Other work can proceed.
-- [Would the checkpoint catch a verification note attached to the wrong turn?](docs/iterations/03-local-loop.md#proposed-check-of-the-turn-record) · Deferred while we test recovery of project state. Revisit if a decision depends on a disputed record or the error recurs.
-- [Prepare a blind comparison of release reviews](docs/design/omissions.md#what-to-compare) · Preparation can wait for review of the design and cost. Other experiments can proceed.
+- **Can wait** [How Simplex checks two proposed README edits](experiments/alignment/passages.md#what-a-reader-is-being-promised) · The two catalog edits and their shared check remain pending. Other work can proceed.
+- **For information** [Would the checkpoint catch a verification note attached to the wrong turn?](docs/iterations/03-local-loop.md#proposed-check-of-the-turn-record) · Deferred while we test recovery of project state. Revisit if a decision depends on a disputed record or the error recurs.
+- **Can wait** [Prepare a blind comparison of release reviews](docs/design/omissions.md#what-to-compare) · Preparation can wait for review of the design and cost. Other experiments can proceed.
 - [Do the two review questions change what an investigator does?](experiments/alignment/coverage.md#where-both-checks-go-quiet) · Await an independent case from ordinary work. No action needed from Rob or delivery sessions.

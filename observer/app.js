@@ -121,29 +121,26 @@ const attention = {
   info: ["For information", "blue"]
 };
 function attentionPanel(){
-  const active=Object.keys(items).filter(k=>items[k].brief&&!W.done.includes(k));
-  const urgent=active.filter(k=>items[k].brief.kind==="now");
-  function entry(k){
-    const t=items[k], brief=t.brief;
-    return `<button class="row brief-link" ${detail(task(k))}><span>${tag(...attention[brief.kind])}<b>${esc(t.question||t.title)}</b><span class="sub">${esc(brief.summary)}</span></span>${chevron}</button>`;
-  }
-  return `<section class="panel review ${urgent.length?"":"quiet"}">
-    <div class="sectionhead"><h2>Other decisions and findings</h2></div>
-    ${urgent.length?"":'<p class="note">No additional decisions needed now.</p>'}
-    ${Object.keys(attention).map(kind=>active.filter(k=>items[k].brief.kind===kind).map(entry).join("")).join("")}
+  if(!P.decisions.length)return "";
+  return `<section class="panel review">
+    <div class="sectionhead"><h2>Operator decisions</h2></div>
+    ${P.decisions.map(k=>`<button class="row brief-link" ${detail(task(k))}><span>
+      <b>${esc(items[k].question)}</b><span class="sub">${esc(items[k].wait)}</span>
+    </span>${chevron}</button>`).join("")}
   </section>`;
 }
 function orientation(t){
   const b=t.brief;
   const copy=(title,s)=>s?`<h3>${title}</h3><p>${esc(s)}</p>`:"";
+  const check=b.kind!=="info"&&P.recheck_options.includes(t.id);
   return `<div class="flex">${tag(...attention[b.kind])}</div>
     <h2 id="readerTitle">${esc(t.question||t.title)}</h2>
-    <aside>${esc(b.summary)}</aside>
+    ${check?"<aside>Recheck the evidence before relying on the recorded options.</aside>":`<aside>${esc(b.summary)}</aside>
     ${copy("Why we’re looking at this",b.context)}
     ${copy(b.kind==="info"?"What happened":"A concrete example",b.example)}
     ${copy(b.kind==="info"?"Where your experience could matter":"Where your judgment matters",b.judgment)}
     ${copy("Recommendation",b.recommendation)}
-    ${copy("Tradeoff",b.alternative)}
+    ${copy("Alternative",b.alternative)}`}
     ${copy(b.kind==="info"?"When to revisit":"If you leave this for now",b.revisit||t.wait)}`;
 }
 const P = D.plan;
@@ -165,12 +162,13 @@ function commitmentView(r){
 }
 function overview(){
   const record=P.facts[P.record];
-  const attention=P.reviews.length>0;
+  const incoming=P.reviews.length>0;
   const next=P.order.map(commitment);
-  const waiting=P.outstanding.filter(k=>items[k].wait);
-  const urgent=waiting.some(k=>items[k].brief?.kind==="now");
+  const other=P.outstanding.filter(k=>!P.decisions.includes(k));
+  const due=P.decisions.length;
   return intro(P.milestone,"Personal project · Milestone review")+`
     <section class="panel summary"><div class="sectionhead"><h2>What changed</h2>
+    ${tag(due?due+" decision"+(due===1?"":"s")+" due":"No recorded decision due",due?"amber":"gray")}
     <button class="link" ${detail(record.source)}>Evidence and limits ${icon("arrow")}</button></div>
     <p>${record.status==="unchanged"?inline(P.update,"NEXT.md"):"The progress record needs review."}</p></section>
     <div class="grid">
@@ -178,13 +176,19 @@ function overview(){
     ${P.rows.map(r=>`<button class="row brief-link" ${detail("goal:"+r.id)}><span>${outcomeTag(r)}<b>${esc(r.goal)}</b><span class="sub">${esc(reading(r))}</span></span>${chevron}</button>`).join("")}
     <div class="footnote note">Open a commitment for the sources and what would change the assessment.</div></section>
     <div class="stack">
-    <section class="panel next"><div class="sectionhead"><h2>${attention?"Check incoming evidence":"Suggested work"}</h2></div>
-    ${attention?P.reviews.map(v=>`<p>${esc(v)}</p>`).join(""):next.map(r=>`<button class="row" ${detail("goal:"+r.id)}><span><b>${esc(r.action)}</b><span class="sub">${esc(r.kind==="Open question"?r.gap:r.goal)}</span></span>${chevron}</button>`).join("")||"<p>No action from the tracked commitments.</p>"}
+    ${attentionPanel()}
+    <section class="panel next"><div class="sectionhead"><h2>${incoming?"Check incoming evidence":"Suggested work for agents"}</h2></div>
+    ${incoming?P.reviews.map(v=>`<p>${esc(v)}</p>`).join(""):next.map(r=>`<button class="row" ${detail("goal:"+r.id)}><span><b>${esc(r.action)}</b><span class="sub">${esc(r.kind==="Open question"?r.gap:r.goal)}</span></span>${chevron}</button>`).join("")||"<p>No action from the tracked commitments.</p>"}
     <div class="footnote flex spread"><button class="link" ${detail("NEXT.md")}>Full plan ${icon("arrow")}</button><a class="link" href="#history">History ${icon("arrow")}</a></div></section>
-    <section class="panel"><div class="sectionhead"><h2>Existing work</h2>${tag(urgent?"Decision needed":"No decision due",urgent?"amber":"gray")}</div>
-    ${P.outstanding.map(k=>`<button class="row" ${detail(task(k))}><span><b>${esc(items[k].question||items[k].title)}</b><span class="sub">${esc(items[k].wait||status(k))}</span></span>${chevron}</button>`).join("")||"<p>No outstanding tasks.</p>"}
-    </section></div></div>
-    <div class="forecast">${urgent?attentionPanel():""}</div>`;
+    <section class="panel"><div class="sectionhead"><h2>Other work</h2></div>
+    ${other.map(k=>{
+      const t=items[k];
+      return `<button class="row brief-link" ${detail(task(k))}><span>
+        ${t.brief?tag(...attention[t.brief.kind]):tag(status(k))}
+        <b>${esc(t.title)}</b><span class="sub">${esc(t.wait||status(k))}</span>
+      </span>${chevron}</button>`;
+    }).join("")||"<p>No other outstanding tasks.</p>"}
+    </section></div></div>`;
 }
 
 const library = [

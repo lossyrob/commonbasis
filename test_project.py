@@ -119,6 +119,40 @@ class ProjectTests(unittest.TestCase):
         self.assertNotIn("Try a rollback", changed)
         self.assertIn("Ask owner", changed)
 
+    def test_operator_request_changes_the_handoff_without_unblocking_work(self):
+        task = self.work["items"][0]
+        task.update(question="Allow overlap?", brief=dict(
+            kind="later", summary="We need six more slots.", context="The two releases overlap.",
+            judgment="Weigh delay against cost.", recommendation="Add capacity.", alternative="Delay release."))
+        self.save()
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        later = (self.root / "NEXT.md").read_text(encoding="utf8")
+        self.assertIn("Can wait", later)
+        self.assertIn("No recorded decision is due", later)
+        self.assertNotIn(task["question"], later)
+        task["brief"]["kind"] = "now"
+        self.save()
+        self.assertIn("stale", self.run_cli()[2])
+        status, expanded, _ = self.run_cli("--refresh")
+        self.assertEqual(status, 0)
+        for text in (expanded, (self.root / "NEXT.md").read_text(encoding="utf8")):
+            for term in (task["question"], "Ask owner", "Add capacity.", "Delay release.", "Try a rollback"):
+                self.assertEqual(text.count(term), 1)
+            self.assertLess(text.index(task["question"]), text.index("Try a rollback"))
+        self.assertEqual(self.plan()["decisions"], ["approval"])
+        self.assertEqual(loop.schedule(self.work)[2], ["approval"])
+        self.file.write_text("## Limits\nUnknown\n## Other\nX\n", encoding="utf8")
+        check = self.run_cli("--plan")[1]
+        self.assertIn(task["question"], check)
+        self.assertIn("Ask owner", check)
+        self.assertIn("Recheck the evidence", check)
+        self.assertNotIn("Add capacity.", check)
+        task.pop("wait")
+        task["evidence"] = "intent.md"
+        self.save()
+        self.assertEqual(self.plan()["decisions"], [])
+        self.assertNotIn(task["question"], self.run_cli("--plan")[1])
+
     def test_references_show_only_source_locations(self):
         status, output, _ = self.run_cli("--references")
         self.assertEqual(status, 0)

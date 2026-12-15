@@ -90,12 +90,17 @@ def derive(state, facts, items, reviews):
     outstanding = [k for k, t in items.items() if not t.get("evidence")]
     if set(outstanding) - covered:
         raise ValueError(f"Connect outstanding work to a commitment: {sorted(set(outstanding) - covered)}")
+    # A wait blocks its own task. Only an explicit, unresolved request needs the operator.
+    decisions = [k for k in outstanding if items[k].get("brief", {}).get("kind") == "now"]
+    recheck = {k for row in rows if row["kind"] in ("Review source", "Missing evidence")
+               for k in row.get("work", [])}
     # Reconsider existing advice before relying on it. Preserve unaffected alternatives.
     actions = [row for row in rows if row["action"]]
     actions.sort(key=lambda row: row["kind"] == "Open question")
     return dict(milestone=state["milestone"], update=state["update"], record=state["record"],
                 facts=facts, rows=rows, order=[row["id"] for row in actions],
-                reviews=reviews, outstanding=outstanding)
+                reviews=reviews, outstanding=outstanding, decisions=decisions,
+                recheck_options=[k for k in outstanding if reviews or k in recheck])
 
 
 def compare(root, prior, current, old_items, items):
@@ -144,7 +149,21 @@ def render(plan, items, *, brief=False):
     lines = ["# " + plan["milestone"], "", "## What changed", "",
              plan["update"] if record["status"] == "unchanged" else "Recheck the previous progress record.",
              "", f'[Evidence and limits]({record["source"]}) · [How to resume](AGENTS.md#one-local-turn)', "",
-             "## What deserves attention", ""]
+             "## Operator decisions", ""]
+    if not plan["decisions"]:
+        lines.extend(["No recorded decision is due now.", ""])
+    for key in plan["decisions"]:
+        task = items[key]
+        note = task["brief"]
+        lines.extend([f'### {task["question"]}', "", f'[{task["title"]}]({task["source"]})', ""])
+        if key in plan["recheck_options"]:
+            lines.append("Recheck the evidence before relying on the recorded options.")
+        else:
+            lines.extend([note["summary"], "", note["context"], "", note["judgment"], "",
+                          "**Recommendation** " + note["recommendation"], "",
+                          "**Alternative** " + note["alternative"]])
+        lines.extend(["", "**Without a decision** " + task["wait"], ""])
+    lines.extend(["## Suggested work for agents", ""])
     if plan["reviews"]:
         lines.extend(["Check incoming README evidence before relying on the plan.", "", *plan["reviews"], "",
                       "The suggestions below are conditional on that review.", ""])
@@ -178,11 +197,14 @@ def render(plan, items, *, brief=False):
             lines.append(f'- [{label}]({fact["source"]}) · {fact["observed"]}')
         if refs:
             lines.append("")
-    if plan["outstanding"]:
-        lines.extend(["## Existing work", ""])
-    for key in plan["outstanding"]:
+    other = [k for k in plan["outstanding"] if k not in plan["decisions"]]
+    if other:
+        lines.extend(["## Other work", ""])
+    for key in other:
         t = items[key]
         needs = [d for d in t.get("after", []) if not items[d].get("evidence")]
         state = t.get("wait") or ("Depends on " + ", ".join(needs) if needs else "Available within authority.")
-        lines.append(f'- [{t["title"]}]({t["source"]}) · {state}')
+        kind = t.get("brief", {}).get("kind")
+        label = {"later": "**Can wait** ", "info": "**For information** "}.get(kind, "")
+        lines.append(f'- {label}[{t["title"]}]({t["source"]}) · {state}')
     return "\n".join(lines).rstrip() + "\n"

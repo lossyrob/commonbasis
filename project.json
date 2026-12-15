@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "flow",
-  "update": "A new finding arrived during review of PR #9. We could use it before the merge. The coordinator can now compare a proposed change with the commitments on main to see where to investigate dependencies.",
+  "record": "attention",
+  "update": "During review of PR #10 we found that a newly urgent question could disappear from the handoff. The handoff and private overview now separate decisions from work that can continue. The live requests are unchanged.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -64,9 +64,9 @@
       "sha256": "08084ea52f4934569ccf6760cbf53e597f722c19d0fcd7242b90920de0ef8540"
     },
     "method": {
-      "observed": "The comparison checks earlier dependencies against the working files, including dependencies removed from the proposal.",
+      "observed": "The planner compares earlier dependencies and separates explicit operator requests from other waits.",
       "source": "project.py",
-      "sha256": "bc1f1b298a11f1b1fc7b4f5477e90b703ac96750cd6172b590b6efb67c2715a0"
+      "sha256": "7f31f652295d4b64e39a486e4149c7a6ac869bba1445c8e84e8c39c545dfbb93"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -117,6 +117,11 @@
       "observed": "The short handoff preserved waits but suggested only future checks. The reader comparison could be used while PR #9 was open.",
       "source": "docs/design/project.md#working-during-review",
       "sha256": "0552dabb63b85db84d88c0363c01151a3e2d8ccdde99edc8132309a05fe0ecfb"
+    },
+    "attention": {
+      "observed": "Promoting a deferred question in a copy previously left the saved handoff unchanged. The plan and overview now share the list of current requests.",
+      "source": "docs/design/observability.md#what-reaches-the-operator",
+      "sha256": "dd5b306b1f67b2affaea72a95cfba7058cc16573065469cb48516acb0d01dd58"
     }
   },
   "commitments": {
@@ -151,15 +156,16 @@
         "method",
         "record",
         "upkeep",
-        "flow"
+        "flow",
+        "attention"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "The handoff kept all four waits. Comparing the prior records with the proposed checkout catches changes the proposal’s own checks can miss.",
+      "assessment": "The previous proposal landed after independent review. All four waits remain. Neither of the two deferred decisions needs an answer now.",
       "reopen": "the objective, operating instructions or supporting evidence changes.",
-      "gap": "The two suggestions in the previous handoff both depended on future events. A reader could mistake them for the only work available.",
-      "step": "Check how the plan and the private overview distinguish work an agent can start from a question that needs new evidence."
+      "gap": "While testing the reader, seven local copies of project documents appeared in its index. A reader could mistake duplicate search results for separate evidence.",
+      "step": "Check how the reader distinguishes local copies from the sources another participant can recover at the recorded revision."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
