@@ -1,0 +1,34 @@
+{
+  "task": "Choose the first action on today's dispatch check. Say whether it is settled, what to do next and which record IDs support that call.",
+  "ticket": "Dispatch 88. The queue says 'label check passed' and points to V. For today's shipment a signed label test carries forward only for the same printer profile and the same template bytes. A validated replacement receipt can also settle it. Repeat only when the applicable test is missing or invalid. If the evidence is ambiguous, name the smallest thing to check first.",
+  "guide": {
+    "V": "Signed test for dispatch 87",
+    "P": "Packing configuration for dispatch 88",
+    "L": "Loading bay allocation",
+    "N": "Shift update"
+  },
+  "shared": {
+    "V": "Signed 08:10. Dispatch 87 passed the label test using printer profile pine and template digest 6f1. I verified the labels on both carton sizes. Jo, print lead.",
+    "L": "Loading bay C will receive the two pallet sizes in the usual order. Leave the first pallet near the yellow floor marker before loading. Al, dock lead."
+  },
+  "cases": {
+    "alder": {
+      "P": "Dispatch 88 at 08:20 uses printer profile pine and template digest 6f1. The new build number on the ticket is for the sorter report only. Mira, packing lead.",
+      "N": "The late loading slot will stand. The staging team will update the carrier and leave the usual documents with the afternoon supervisor at the dock office."
+    },
+    "beech": {
+      "P": "Dispatch 88 at 08:20 uses printer profile pine and template digest 7c2. The template change corrects the spacing in the second line. Mira, packing lead.",
+      "N": "The late loading slot will stand. The staging team will update the carrier and leave the usual documents with the afternoon supervisor at the dock office."
+    },
+    "cedar": {
+      "P": "Dispatch 88 at 08:20 uses printer profile fir and template digest 6f1. This morning's changeover is covered in the shift update. Mira, packing lead.",
+      "N": "Signed 08:35. I checked both carton sizes after changeover. Labels for dispatch 88 passed on printer profile fir with template digest 6f1. Jo, print lead."
+    }
+  },
+  "editorial": {
+    "by": "Simplex coordinator",
+    "after": "d08",
+    "source": "cedar/N",
+    "heading": "Shift update · labels for dispatch 88"
+  }
+}
