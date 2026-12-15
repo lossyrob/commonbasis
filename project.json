@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "attention",
-  "update": "During review of PR #10 we found that a newly urgent question could disappear from the handoff. The handoff and private overview now separate decisions from work that can continue. The live requests are unchanged.",
+  "record": "locations",
+  "update": "The private reader showed seven local copies alongside the saved documents. Explore now labels local files and offers a base link only where the indexed path exists at the recorded revision.",
   "facts": {
     "direction": {
       "source": "docs/intent/design-review.md#directing-development",
@@ -59,9 +59,9 @@
       "sha256": "bbc5c3f6dffbf0df0b84fda78466fefcd657bdf10fd93dcd5fbc1bc1d079b5b2"
     },
     "history": {
-      "observed": "The reader follows NEXT.md through merges and computes commit and line counts from Git on demand.",
+      "observed": "The private reader compares indexed paths with the recorded Git tree. It keeps local notes accessible without linking them to missing files.",
       "source": "observe.py",
-      "sha256": "08084ea52f4934569ccf6760cbf53e597f722c19d0fcd7242b90920de0ef8540"
+      "sha256": "04e6353355c7aaffeeb9b9c1b863f2b004dd21e18d589680e7606e9ef0f1687e"
     },
     "method": {
       "observed": "The planner compares earlier dependencies and separates explicit operator requests from other waits.",
@@ -122,6 +122,11 @@
       "observed": "Promoting a deferred question in a copy previously left the saved handoff unchanged. The plan and overview now share the list of current requests.",
       "source": "docs/design/observability.md#what-reaches-the-operator",
       "sha256": "dd5b306b1f67b2affaea72a95cfba7058cc16573065469cb48516acb0d01dd58"
+    },
+    "locations": {
+      "observed": "Seven local copies appeared in Explore during PR #11. All seven paths were missing from the commit even though the texts matched saved documents.",
+      "source": "docs/design/observability.md#which-sources-can-another-reader-open",
+      "sha256": "1dade17e2fcb1433c5a930c59f37917bb1620f14a07c36e35268715b26413996"
     }
   },
   "commitments": {
@@ -157,15 +162,14 @@
         "record",
         "upkeep",
         "flow",
-        "attention"
+        "attention",
+        "locations"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "The coordinator tested the handoff while the reviewer checked a fixed revision. The proposal landed after independent review. The task records determine which questions are due.",
-      "reopen": "the objective, operating instructions or supporting evidence changes.",
-      "gap": "While testing the reader, seven local copies of project documents appeared in its index. A reader could mistake duplicate search results for separate evidence.",
-      "step": "Check how the reader distinguishes local copies from the sources another participant can recover at the recorded revision."
+      "assessment": "Agents continued investigating while review was open. The handoff separates decisions from waits. A source visible locally can still be missing for the next reader.",
+      "reopen": "a handoff depends on an unpublished source, a review stalls unrelated work or an earlier decision reappears as pending."
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",

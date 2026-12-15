@@ -21,7 +21,7 @@ def git(root, *args, default=""):
     try:
         return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.DEVNULL,
                                        encoding="utf-8").strip()
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError):
         return default
 
 
@@ -131,6 +131,20 @@ def documents(root):
             if p.is_file() and not p.is_symlink()}
 
 
+def source_states(root, revision, docs):
+    """Check paths at the recorded commit. The index can already contain new files."""
+    if not revision:
+        return None
+    tree = git(root, "ls-tree", "-rz", "--name-only", revision, default=None)
+    edits = git(root, "diff", "--no-renames", "--name-only", "-z", revision, "--", default=None)
+    if tree is None or edits is None:
+        return None
+    saved = set(tree.split("\0"))
+    changed = set(edits.split("\0"))
+    return {path: "local" if path not in saved else "edited" if path in changed else "saved"
+            for path in sorted(set(docs) | {"work.json"})}
+
+
 def build(root, work, report, action, *, handoff=None):
     current = projection(work, report)
     current["text"] = handoff if handoff is not None else action
@@ -141,6 +155,7 @@ def build(root, work, report, action, *, handoff=None):
     sha = git(root, "rev-parse", "HEAD")
     dirty = bool(git(root, "status", "--porcelain", "--untracked-files=normal"))
     data = dict(now=current, history=records, upkeep=upkeep(root), docs=docs, record=RECORD,
+                sourceStates=source_states(root, sha, docs),
                 revision=sha, dirty=dirty, branch=git(root, "branch", "--show-current"),
                 built=datetime.now().astimezone().isoformat(timespec="seconds"),
                 discussion=work.get("discussion_1", {}))

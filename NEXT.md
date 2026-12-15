@@ -2,9 +2,9 @@
 
 ## What changed
 
-During review of PR #10 we found that a newly urgent question could disappear from the handoff. The handoff and private overview now separate decisions from work that can continue. The live requests are unchanged.
+The private reader showed seven local copies alongside the saved documents. Explore now labels local files and offers a base link only where the indexed path exists at the recorded revision.
 
-[Evidence and limits](docs/design/observability.md#what-reaches-the-operator) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/design/observability.md#which-sources-can-another-reader-open) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Resume work from the evidence** Check how the reader distinguishes local copies from the sources another participant can recover at the recorded revision.
-  While testing the reader, seven local copies of project documents appeared in its index. A reader could mistake duplicate search results for separate evidence.
+No additional action follows from the tracked commitments.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,9 +28,9 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-The coordinator tested the handoff while the reviewer checked a fixed revision. The proposal landed after independent review. The task records determine which questions are due.
+Agents continued investigating while review was open. The handoff separates decisions from waits. A source visible locally can still be missing for the next reader.
 
-Revisit when the objective, operating instructions or supporting evidence changes.
+Revisit when a handoff depends on an unpublished source, a review stalls unrelated work or an earlier decision reappears as pending.
 
 ### Let another workflow challenge the plan
 
