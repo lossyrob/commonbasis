@@ -2,7 +2,7 @@
 
 ## What changed
 
-Two workers found the same correction, one by search and one by following a supplied link. For 15 other replies the only exact lead was the general review guide.
+A reply arrived during review. Its link led to a passage only in the pending change. It also suggested a sharper test of when the next worker should ask a person.
 
 [Evidence and limits](docs/iterations/45-intake.md) · [How to resume](AGENTS.md#one-local-turn)
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Look for an unlinked update and a harmless comparison with recoverable history. Test whether workers find the affected commitment before acting or interrupt someone unnecessarily.
-  We have yet to show that a worker can find the right commitment when the update has no useful link.
+- **Let another workflow challenge the plan** Try an edition with a different distribution list. Check whether workers ask only when the old exception’s scope changes their next action. Include a clear policy and a harmless update as controls.
+  Can a successor keep a completed delivery settled while recognizing a new decision? Finding related work without a useful link remains open.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 

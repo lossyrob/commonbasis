@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "replyContext",
-  "update": "Two workers found the same correction, one by search and one by following a supplied link. For 15 other replies the only exact lead was the general review guide.",
+  "update": "A reply arrived during review. Its link led to a passage only in the pending change. It also suggested a sharper test of when the next worker should ask a person.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -269,9 +269,9 @@
       "sha256": "52d0b9fdbc0d20d2e1a6712614a7d1d62b60173c887a5a86bfdcacfe6876b45f"
     },
     "replyContext": {
-      "observed": "An explicit link found the correction. A worker also found it by ordinary search. In 15 replies the only exact lead came from the parent and led to the general review guide.",
+      "observed": "Both readers found the correction. During review a new reply pointed to a post cited only in the pending change. The suggested test separates a settled delivery from the scope of a new distribution.",
       "source": "docs/iterations/45-intake.md",
-      "sha256": "3ce51528c5776dceee61d947072a5b6d66fa03c852ba3c7b39744ef0f6840f30"
+      "sha256": "faa7c69172d8715cde560d24d52e729e5cabe0fb86d7528ca6f12ba202c205d4"
     }
   },
   "commitments": {
@@ -364,8 +364,8 @@
       ],
       "assessment": "A new reply can change what a worker should check even if the older evidence is unchanged. A parent link often gives only general context. Extra reading leads saved one search in a single pair.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "We have yet to show that a worker can find the right commitment when the update has no useful link.",
-      "step": "Look for an unlinked update and a harmless comparison with recoverable history. Test whether workers find the affected commitment before acting or interrupt someone unnecessarily."
+      "gap": "Can a successor keep a completed delivery settled while recognizing a new decision? Finding related work without a useful link remains open.",
+      "step": "Try an edition with a different distribution list. Check whether workers ask only when the old exception’s scope changes their next action. Include a clear policy and a harmless update as controls."
     }
   }
 }
