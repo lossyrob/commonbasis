@@ -158,7 +158,7 @@ def _review_changes(prior, current, old_items, items):
         left, right = set(a.get("after", [])), set(b.get("after", []))
         if left != right:
             yield f"- Task {key} prerequisites — {_members(left)} → {_members(right)}"
-        yield from _wording(f"Task {key}", a, b, ("wait", "finish", "question"))
+        yield from _wording(f"Task {key}", a, b, ("source", "evidence", "wait", "finish", "question"))
         yield from _wording(f"Task {key}", a.get("brief", {}), b.get("brief", {}),
                             ("kind", "summary", "recommendation"))
 

@@ -292,6 +292,17 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.plan()["outstanding"], ["approval"])
         self.assertEqual(self.plan()["decisions"], [])
 
+    def test_prerequisite_evidence_can_change_without_editing_a_directly_linked_task(self):
+        self.work["items"].append(dict(id="verify", title="Check capacity", source="intent.md",
+                                       finish="Checked", evidence="service.md#limits"))
+        self.work["items"][0]["after"] = ["verify"]
+        for field, original in (("source", "intent.md"), ("evidence", "service.md#limits")):
+            with self.subTest(field=field):
+                changed = self.comparison(lambda rows, tasks: tasks[1].update({field: "service.md#other"}))
+                self.assertIn(f'Task verify {field} — "{original}" → "service.md#other"', changed)
+                self.assertNotIn("task approval changed", changed)
+                self.assertNotIn("prerequisites —", changed)
+
     def test_uncovered_commitment_and_unconnected_task(self):
         self.rows["deploy"]["basis"] = []
         self.save()

@@ -64,9 +64,9 @@
       "sha256": "04e6353355c7aaffeeb9b9c1b863f2b004dd21e18d589680e7606e9ef0f1687e"
     },
     "method": {
-      "observed": "The planner compares links, prerequisites and selected wording across versions. Only explicit requests enter the operator decision list.",
+      "observed": "The planner compares links, including sources and evidence on prerequisite tasks, and selected wording. Only explicit requests enter the operator decision list.",
       "source": "project.py",
-      "sha256": "fae7c60f331833419b5a723d7eec390e14151858b5cb925239f77f9b53d83c04"
+      "sha256": "4d94e9e0193cde55b4a62c3711055ba0da5c0d7b0adddabb99358641566c1bc0"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -161,7 +161,7 @@
     "changes": {
       "observed": "Five edits gave the same review message. The revised comparison ignores reordered prerequisites and shows both a lost condition and altered approval wording.",
       "source": "docs/design/project.md#reviewing-a-changed-plan",
-      "sha256": "d072566b21114bc2886b9a46e2efb368f22884a3c149cd705524e8b311b2a48f"
+      "sha256": "a403c4eb636951d5b913385fa01b34bbf016e1cba5585d20752beaa35dae5e41"
     }
   },
   "commitments": {
