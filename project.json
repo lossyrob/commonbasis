@@ -144,9 +144,9 @@
       "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
     },
     "destination": {
-      "observed": "Task details lead to the reviewed sections or back to the file when the section is ambiguous. Revision links still depend on the indexed path and Git state.",
+      "observed": "The task, search and connected work link the checked sections in both directions. A missing or ambiguous heading directs the reader back to the file.",
       "source": "observer/app.js",
-      "sha256": "d45cf406fb3070b7d1d51551349c2fe12044a6c779de1c139933f377ba38f1bb"
+      "sha256": "0a52c3d4db7910227b3ad0da0c45ee2a3b7e538b4f9cc612fd9593bf4daa37b7"
     },
     "joined": {
       "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
@@ -206,7 +206,7 @@
     "taskInputs": {
       "observed": "The same task can need a whole file for one conclusion and a single section for another. The Git comparison and selected decision checks serve different purposes.",
       "source": "docs/design/project.md#checking-the-contents-behind-a-link",
-      "sha256": "e682164febc662b218a28b508eea6f31e1c768a85eb78b3fcaaaf277842ae07e"
+      "sha256": "25999153469faee0ca377a431bce253b59d3456d87a51353b33bd29e4328cc07"
     },
     "studyDecision": {
       "observed": "The design leaves preparation, spending and running the study for separate future decisions.",

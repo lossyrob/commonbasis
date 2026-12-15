@@ -219,11 +219,21 @@ function taskNote(t){
   if(!t.brief)return t.wait||t.finish;
   return attention[t.brief.kind][0]+" · "+t.brief.summary;
 }
+function taskLinks(t){
+  const links=new Set([t.source,t.evidence].filter(Boolean));
+  for(const f of t.checked_sources||[]){
+    if(f.status==="missing or ambiguous"){
+      links.delete(f.source);
+      links.add(f.source.split("#")[0]);
+    }else links.add(f.source);
+  }
+  return [...links];
+}
 const library = [
   ...P.rows.map(r=>({id:"goal:"+r.id,title:r.goal,group:"Commitments",depth:1,
     body:[reading(r),r.action,r.reopen].join(" "),note:reading(r)})),
   ...Object.entries(items).map(([key,t])=>({id:task(key),title:t.title,group:"Work",state:status(key),
-    body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,t.source,t.evidence,...(t.recheck||[])].join(" "),note:taskNote(t)})),
+    body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,...taskLinks(t),...(t.recheck||[])].join(" "),note:taskNote(t)})),
   ...[...sources.values()].map(s=>({...s,note:[sourceLabel(s.path),s.path].filter(Boolean).join(" · ")}))
 ];
 let category="All", query="";
@@ -290,7 +300,7 @@ function taskView(k){
 function docView(o) {
   const label=sourceLabel(o.path), url=fileURL(o.id);
   const target=o.path==="NEXT.md"?"Saved handoff":label?"Base file":"GitHub";
-  const linked=Object.entries(items).filter(([k,t])=>[t.source,t.evidence].some(s=>s===o.id||(o.id===o.path&&s?.startsWith(o.path+"#"))));
+  const linked=Object.entries(items).filter(([,t])=>taskLinks(t).some(s=>s===o.id||(o.id===o.path&&s.startsWith(o.path+"#"))));
   const backlinks=[...sources.values()].filter(s=>s.path!==o.path&&s.links.has(o.id)&&s.depth===1);
   const sections=o.id===o.path?[...sources.values()].filter(s=>s.path===o.path&&s.depth===2):[];
   return `${tag(o.group,tones[o.group])}<h2 id="readerTitle">${esc(o.title)}</h2>
