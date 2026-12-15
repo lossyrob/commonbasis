@@ -2,9 +2,9 @@
 
 ## What changed
 
-Three workers spotted overlapping work before editing. A fourth saw only an unrelated proposal and wrote a useful test. All four saw later instructions. A dated checkout alone cannot establish what a worker knew.
+When readers could open only two records, showing the old test first could crowd out the replacement. A more specific heading helped readers who could choose both records. We added that heading after seeing the first results.
 
-[Evidence and limits](docs/iterations/39-handoff-replay.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/40-reading-budget.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare ordinary navigation with a link and its supporting passage together. Check whether a worker repeats a settled check or trusts an old result on a changed version. Record inherited context and reading effort.
-  A link to an earlier result can appear without the passage explaining which version it covers. Favoring unique links can hide that explanation.
+- **Let another workflow challenge the plan** Hold the source date fixed and vary when annotations were available. Rebuild the complete earlier view after adding a qualification, then test whether another citation can remain a reading lead.
+  A later heading or interpretation can give an earlier reader information that was unavailable at the time.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The workers distinguished pending work from unrelated changes with some later context. The guide showed a cost of delayed capture. Showing more distinct references has yet to change a demonstrated decision.
+Earlier workers spotted pending changes with later instructions available. In a fictional dispatch, an edited heading and the reading limit changed what readers could settle.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "handoffReplay",
-  "update": "Three workers spotted overlapping work before editing. A fourth saw only an unrelated proposal and wrote a useful test. All four saw later instructions. A dated checkout alone cannot establish what a worker knew.",
+  "record": "budget",
+  "update": "When readers could open only two records, showing the old test first could crowd out the replacement. A more specific heading helped readers who could choose both records. We added that heading after seeing the first results.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -41,7 +41,7 @@
     "guide": {
       "source": "REVIEW.md",
       "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "af0eaeb1ccebd054b9b8f5c6366fe72309ef69fa2faa1c77c0ba1c9ade52bd33"
+      "sha256": "2ba3d2dfceb33ed8fe1dab57dee3cf71f7af3cab2f9317cdff0eb6baad89f652"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -237,6 +237,11 @@
       "observed": "Four workers distinguished pending implementation from unrelated work. Inherited guidance revealed the command. Grouping references by URL or passage hid different context.",
       "source": "docs/iterations/39-handoff-replay.md",
       "sha256": "d25d82237fb101829b8340488d80227a28b8e39c4c03f373ec1000bb12fad9b2"
+    },
+    "budget": {
+      "observed": "Preloading a prior result saved one lookup but blocked access to a replacement under a two-record limit. A later heading influenced what was opened.",
+      "source": "docs/iterations/40-reading-budget.md",
+      "sha256": "2514d5428810631682a84200ab114557f2667e38502625e3951e3805a58d6a98"
     }
   },
   "commitments": {
@@ -313,16 +318,17 @@
         "fromIssue",
         "oldLinks",
         "replaySpec",
-        "handoffReplay"
+        "handoffReplay",
+        "budget"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The workers distinguished pending work from unrelated changes with some later context. The guide showed a cost of delayed capture. Showing more distinct references has yet to change a demonstrated decision.",
+      "assessment": "Earlier workers spotted pending changes with later instructions available. In a fictional dispatch, an edited heading and the reading limit changed what readers could settle.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A link to an earlier result can appear without the passage explaining which version it covers. Favoring unique links can hide that explanation.",
-      "step": "Compare ordinary navigation with a link and its supporting passage together. Check whether a worker repeats a settled check or trusts an old result on a changed version. Record inherited context and reading effort."
+      "gap": "A later heading or interpretation can give an earlier reader information that was unavailable at the time.",
+      "step": "Hold the source date fixed and vary when annotations were available. Rebuild the complete earlier view after adding a qualification, then test whether another citation can remain a reading lead."
     }
   }
 }

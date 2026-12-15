@@ -10,6 +10,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 
 | Question | Where to look |
 |---|---|
+| Does showing a passage change the next action? | [Fourteen dispatch readings and the cost of widening a source lookup](docs/iterations/40-reading-budget.md) |
 | What could a reader have known at a particular time? | [Historical records and reconstruction](docs/iterations/38-replay.md), [pending changes and what fits on the first page](docs/iterations/39-handoff-replay.md), [run the example](experiments/replay/README.md) |
 | What does Simplex need to do across workflows? | [One project, many software factories](https://github.com/lossyrob/simplex/discussions/3), [founding purpose](docs/intent/conversation.md#u12), [three ways to participate](docs/design/overview.md#how-factories-could-participate) |
 | Can a team tell what is available today? | [Reader plan](docs/iterations/21-purpose.md), [preview and adoption limits](docs/iterations/22-opening.md), [two readings and limitations](docs/iterations/23-readers.md), [answers and access record](experiments/alignment/opening-readers.md) |
