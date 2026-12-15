@@ -131,7 +131,7 @@
     "review": {
       "observed": "Review applies to the exact head and base. A fix needs another review. Confirm the outcome on main separately.",
       "source": "docs/design/project.md#delegated-review",
-      "sha256": "b78e05d23432d85b490a249e1257bf51291dce4667f5b451c72c90d8fbf05235"
+      "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
     },
     "destination": {
       "observed": "The reader builds revision links using the indexed path and its Git state. A change to link handling warrants a browser check.",
@@ -141,7 +141,7 @@
     "joined": {
       "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
       "source": "docs/design/observability.md#checking-a-reader-change",
-      "sha256": "f024cc5cbf3c817fe459f5065d2db6a79287e4d192ecce9d743d645787bf2043"
+      "sha256": "c07323b7c8369cb1f63450140512e0e32661004e20ad42daea96989df0c76b9e"
     }
   },
   "commitments": {

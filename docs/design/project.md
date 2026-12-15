@@ -53,7 +53,7 @@ Rob pointed out that the coordinator kept stopping at each PR. The [short handof
 
 ## Delegated review
 
-Start from [Rob’s current delegation](../intent/design-review.md#directing-development). Name the outcome, limits and stopping condition before working. The coordinator can keep independent work moving while the reviewer checks a fixed proposal. State what the next action consumes. A gate can be necessary to merge a specific revision while unrelated investigation can proceed immediately.
+Start from [Rob’s current delegation](../intent/design-review.md#directing-development). Name the outcome, time or resource budget, other limits and stopping condition before working. The coordinator can keep independent work moving while the reviewer checks a fixed proposal. State what the next action consumes. A gate can be necessary to merge a specific revision while unrelated investigation can proceed immediately.
 
 1. Keep a coherent outcome in one PR where practical. An independent reviewer checks the complete change against the current base, including a consequence outside the tracked links. Identify both commits and which checks actually ran.
 2. A hold blocks integration. Resolve ordinary findings, push the correction and obtain independent clearance on the revised change. A changed base also needs a fresh review. Escalate unresolved disagreement, changes to intent, authority or accepted risk. Keep release behavior and external access within their existing limits.

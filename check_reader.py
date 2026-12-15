@@ -18,11 +18,28 @@ PROBE = """
 const field = document.getElementById("find");
 field.value = "Probe";
 field.dispatchEvent(new Event("input"));
-const observed = {};
+const dialog = document.getElementById("reader");
+const page = document.getElementById("page");
+const observed = Object.create(null);
 for (const entry of document.querySelectorAll("#results [data-open]")) {
+  const key = entry.dataset.open;
+  if (dialog.open || key in observed) {
+    observed[key] = null;
+    break;
+  }
+  const previous = page.querySelector("#readerTitle");
   entry.click();
-  const line = document.querySelector("#page .muteline");
-  observed[entry.dataset.open] = [
+  const title = page.querySelector("#readerTitle");
+  const line = page.querySelector(".muteline");
+  if (!dialog.open || !title || title === previous ||
+      line?.firstChild?.nodeType !== Node.TEXT_NODE ||
+      line.querySelectorAll(".tag").length > 1 || line.querySelectorAll("a[href]").length > 1) {
+    observed[key] = null;
+    break;
+  }
+  observed[key] = [
+    line.firstChild.textContent.trim(),
+    title.textContent.trim(),
     line.querySelector(".tag")?.textContent || "",
     line.querySelector("a[href]")?.href || ""
   ];
@@ -88,10 +105,12 @@ def check(revision, expected, observed):
     errors = []
     wrong_labels = wrong_links = 0
     for key, (state, path, suffix) in expected.items():
-        if (not isinstance(observed[key], list) or len(observed[key]) != 2
+        if (not isinstance(observed[key], list) or len(observed[key]) != 4
                 or not all(isinstance(value, str) for value in observed[key])):
             raise ValueError(f"Incomplete observation for {key}")
-        label, link = observed[key]
+        shown_path, title, label, link = observed[key]
+        if shown_path != path or title != ("Detail" if suffix else "Example"):
+            raise ValueError(f"Requested {key}, opened {shown_path} ({title})")
         wanted_label, wanted_link = "Local only", ""
         if state == "saved":
             wanted_label = ""
