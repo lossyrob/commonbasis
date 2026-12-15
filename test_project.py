@@ -414,6 +414,97 @@ class ProjectTests(unittest.TestCase):
         read.assert_called_once_with(loop.REPLAY)
         return json.loads(out)
 
+    def by_source(self, source, **extra):
+        report = dict(passages=[], untriaged=[], **extra)
+        with patch("loop.capture", return_value=json.dumps(report).encode()) as read:
+            status, out, err = self.run_cli("--source", source)
+        self.assertEqual(status, 0, err)
+        read.assert_called_once_with(loop.REPLAY)
+        return json.loads(out)
+
+    def test_issue_lookup_follows_recorded_prerequisites_through_a_result(self):
+        issue = "https://github.com/lossyrob/simplex/issues/2"
+        comment = issue + "#issuecomment-7681494601"
+        self.work["items"][0]["after"] = ["verify"]
+        self.work["items"].extend([
+            dict(id="archive", title="Repair", source=comment, finish="Check", evidence="service.md#limits"),
+            dict(id="verify", title="Verify", source="intent.md", finish="Test", evidence="service.md#other",
+                 after=["archive"]),
+            dict(id="other", title="Unrelated", source=issue + "0", finish="Check", evidence="intent.md")])
+        self.save()
+        before = {f: f.read_bytes() for f in self.root.iterdir()}
+        for link, match in ((issue, "fragment"), (comment, "exact")):
+            view = self.by_source(link)
+            repair, verify = view["recorded"]
+            self.assertEqual(repair["via"], [dict(role="source", source=comment, match=match)])
+            self.assertEqual(repair["evidence"], "service.md#limits")
+            self.assertEqual(verify["via"], [dict(role="after", id="archive")])
+            approval, = view["outstanding"]
+            self.assertEqual(approval["via"], [dict(role="after", id="verify")])
+            self.assertEqual(approval["wait"], "Ask owner")
+        for link in (issue + "#issuecomment-1", "unrelated.md"):
+            view = self.by_source(link)
+            self.assertEqual((view["recorded"], view["outstanding"], view["goals"]), ([], [], []))
+            self.assertIn("no permission", view["scope"])
+        self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
+
+    def test_source_lookup_distinguishes_whole_file_from_decision_scope(self):
+        task, _ = self.decision_source()
+        self.state["briefs"]["approval"].append("other")
+        self.work["items"].append(dict(id="prepare", title="Preparation", source="intent.md",
+                                       finish="Review", evidence="service.md"))
+        self.save()
+        self.file.write_text("## Limits\nSix slots\n## Other\nWithdrawn\n", encoding="utf8")
+        view = self.by_source("service.md#other")
+        self.assertEqual([goal["id"] for goal in view["goals"]], ["logging"])
+        previous, = view["recorded"]
+        self.assertEqual(previous["via"], [dict(role="evidence", source="service.md", match="whole")])
+        decision, = view["outstanding"]
+        self.assertEqual(decision["via"], [dict(role="decision", source="service.md#other", match="exact",
+                                               status="changed")])
+        self.assertEqual(decision["wait"], task["wait"])
+        self.assertFalse(decision["decision_due"])
+        self.assertIn("service.md#other (changed)", decision["recheck"][0])
+        self.assertNotIn("Start small", str(view))
+        self.assertNotIn("120 minutes", str(view))
+        self.file.unlink()
+        decision, = self.by_source("service.md#other")["outstanding"]
+        self.assertEqual(decision["via"][0]["status"], "missing or ambiguous")
+
+    def test_source_lookup_keeps_multiple_connections_without_duplicating_tasks(self):
+        view = self.by_source("service.md#limits")
+        self.assertEqual([goal["id"] for goal in view["goals"]], ["deploy", "rollback"])
+        self.assertEqual(view["goals"][0]["via"][0]["role"], "basis")
+        self.assertEqual(view["outstanding"][0]["via"], [dict(role="goal", id="deploy")])
+        self.assertEqual(self.by_source("service.md#other")["outstanding"], [])
+        view = self.by_source("intent.md", readme_review="Check new terms")
+        self.assertTrue(all(goal["via"][0]["role"] == "intent" for goal in view["goals"]))
+        task, = view["outstanding"]
+        self.assertEqual([link["role"] for link in task["via"]], ["source", "goal"])
+        self.assertEqual(task["recheck"], ["- Check new terms"])
+
+    def test_source_lookup_rejects_a_fragment_without_a_resource(self):
+        for ref in ("", "   ", "#limits"):
+            with patch("loop.capture", return_value=b'{"passages":[],"untriaged":[]}'):
+                status, out, err = self.run_cli("--source", ref)
+            self.assertEqual((status, out), (1, ""))
+            self.assertIn("Supply a file or URL", err)
+
+    def test_lookup_follows_cited_section_boundaries_in_both_directions(self):
+        self.file.write_text("# Service\n## Limits\n### Slots\nSix\n## Other\nX\n", encoding="utf8")
+        task = self.work["items"][0]
+        task["source"] = "service.md#slots"
+        self.save()
+        child = self.by_source("service.md#slots")
+        self.assertEqual([g["id"] for g in child["goals"]], ["deploy", "rollback"])
+        parent = self.by_source("service.md#limits")
+        self.assertIn(dict(role="source", source="service.md#slots", match="child"), parent["outstanding"][0]["via"])
+        self.assertFalse(self.by_source("service.md#other")["outstanding"])
+        # The exact recorded address can still be found, but do not guess a parent.
+        self.file.write_text("# Service\n## Limits\n### Slots\n## Other\n### Slots\n", encoding="utf8")
+        self.assertFalse(self.by_source("service.md#slots")["goals"])
+        self.assertFalse(self.by_source("service.md#other")["outstanding"])
+
     def test_read_only_lookup_recomputes_advice_and_matches_current_search_data(self):
         task, path = self.decision_source()
         task["after"] = ["prepare"]

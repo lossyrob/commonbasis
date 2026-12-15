@@ -1,12 +1,25 @@
 """Read scoped observations and derive advisory work. Never accept changed evidence."""
+from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
 
 
-def fingerprint(root, source, read=None):
-    """Hash a whole local text file or one uniquely named Markdown section."""
+def _section(text, anchor):
+    """Use the same boundaries for hashing and for finding overlapping sections."""
+    headings = list(re.finditer(r"^(#{1,6}) +(.+)$", text, re.M))
+    matches = [h for h in headings if re.sub(r"[^\w -]", "", h[2].lower()).strip().replace(" ", "-") == anchor]
+    if len(matches) != 1:
+        return None
+    start = matches[0]
+    stop = next((h.start() for h in headings if h.start() > start.start()
+                 and len(h[1]) <= len(start[1])), len(text))
+    return start.start(), stop
+
+
+def source_text(root, source, read=None):
+    """Read one recorded text file or uniquely named Markdown section."""
     name, _, anchor = source.partition("#")
     path = (root / name).resolve()
     if (not name or Path(name).is_absolute() or root.resolve() not in path.parents
@@ -25,15 +38,16 @@ def fingerprint(root, source, read=None):
     if anchor:
         if not name.endswith(".md") or not re.fullmatch("[a-z0-9-]+", anchor):
             raise ValueError(f"Use a plain Markdown heading in {source}")
-        headings = list(re.finditer(r"^(#{1,6}) +(.+)$", text, re.M))
-        matches = [h for h in headings if re.sub(r"[^\w -]", "", h[2].lower()).strip().replace(" ", "-") == anchor]
-        if len(matches) != 1:
+        span = _section(text, anchor)
+        if span is None:
             return None
-        start = matches[0]
-        stop = next((h.start() for h in headings if h.start() > start.start()
-                     and len(h[1]) <= len(start[1])), len(text))
-        text = text[start.start():stop].rstrip()
-    return sha256(text.encode()).hexdigest()
+        text = text[span[0]:span[1]].rstrip()
+    return text
+
+
+def fingerprint(root, source, read=None):
+    text = source_text(root, source, read)
+    return None if text is None else sha256(text.encode()).hexdigest()
 
 
 def require(entry, *keys):
@@ -165,6 +179,98 @@ def handoff(plan, items, key):
                       "This reading grants no permission.")
 
 
+def _dependents(items):
+    children = {}
+    for key, task in items.items():
+        for dependency in task.get("after", []):
+            children.setdefault(dependency, set()).add(key)
+    return children
+
+
+def _affected(children, readers):
+    """Follow even completed intermediate tasks. Reachability only suggests where to look."""
+    affected, pending = set(), list(readers)
+    while pending:
+        key = pending.pop()
+        if key not in affected:
+            affected.add(key)
+            pending.extend(children.get(key, ()))
+    return affected
+
+
+def source_work(root, plan, items, source):
+    """Trace locally recorded references without fetching any external sources."""
+    name, _, anchor = source.partition("#")
+    if not name.strip():
+        raise ValueError("Supply a file or URL, optionally followed by #fragment.")
+
+    @lru_cache(maxsize=None)
+    def local_text(path):
+        return source_text(root, path)
+
+    def citation(role, ref, **details):
+        path, _, fragment = ref.partition("#")
+        if name != path:
+            return None
+        match = "exact" if anchor == fragment else ("whole" if anchor else "fragment")
+        if anchor and fragment and anchor != fragment:
+            # Child edits change a cited parent. Only open a recorded local
+            # path and never infer containment from the spelling of an anchor.
+            if path.startswith("https://") or not path.endswith(".md"):
+                return None
+            text = local_text(path)
+            if text is None:
+                return None
+            a, b = _section(text, anchor), _section(text, fragment)
+            if not a or not b or b[0] >= a[1] or a[0] >= b[1]:
+                return None
+            match = "parent" if b[0] < a[0] else "child"
+        return dict(role=role, source=ref, match=match, **details)
+
+    via = {}
+    views = {key: task_view(plan, task) for key, task in items.items()}
+    for key, task in views.items():
+        for role in ("source", "evidence"):
+            if role in task and (link := citation(role, task[role])):
+                via.setdefault(key, []).append(link)
+        for check in task.get("checked_sources", []):
+            if link := citation("decision", check["source"], status=check["status"]):
+                via.setdefault(key, []).append(link)
+
+    goals = []
+    for row in plan["rows"]:
+        links = []
+        for ref in row["refs"]:
+            fact = plan["facts"][ref]
+            role = "intent" if ref == row["intent"] else "basis"
+            if link := citation(role, fact["source"], status=fact["status"]):
+                links.append(link)
+        if links:
+            goals.append(dict(id=row["id"], goal=row["goal"], via=links))
+            for key in row.get("work", []):
+                via.setdefault(key, []).append(dict(role="goal", id=row["id"]))
+
+    affected = _affected(_dependents(items), via)
+    recorded, outstanding = [], []
+    for key, view in views.items():
+        if key not in affected:
+            continue
+        # Keep the lookup compact. Follow --task for the full reading and any current options.
+        fields = ("id", "title", "source", "evidence", "question", "wait", "recheck")
+        result = {field: view[field] for field in fields if field in view}
+        result["via"] = via.get(key, []) + [dict(role="after", id=k)
+                                            for k in view.get("after", []) if k in affected]
+        if "evidence" in view:
+            recorded.append(result)
+        else:
+            result["decision_due"] = key in plan["decisions"]
+            outstanding.append(result)
+    return dict(source=source, outstanding=outstanding, recorded=recorded, goals=goals,
+                scope="Local recorded links only. A match suggests where to inspect, and an empty "
+                      "result cannot rule out other dependencies. Follow --task ID and check the cited "
+                      "evidence and current authority. This lookup grants no permission.")
+
+
 def _unordered(record, *fields):
     """Only membership matters in these lists. Leave other fields intact."""
     return dict(record, **{field: frozenset(record.get(field, ())) for field in fields})
@@ -186,10 +292,8 @@ def _members(ids):
 
 def task_inputs(root, before, current, read_base):
     """Compare the contents of stable local task links, separately from edits to the links."""
-    uses, next_tasks = {}, {}
+    uses, next_tasks = {}, _dependents(current)
     for key, task in current.items():
-        for dependency in task.get("after", []):
-            next_tasks.setdefault(dependency, set()).add(key)
         for role in ("source", "evidence"):
             ref = task.get(role)
             if ref and before.get(key, {}).get(role) == ref and not ref.startswith("https://"):
@@ -205,14 +309,7 @@ def task_inputs(root, before, current, read_base):
             reason = "unavailable in both" if now is None else "unavailable at base"
         else:
             reason = "unavailable in checkout" if now is None else "changed"
-        # Follow even completed intermediate tasks. Reachability only suggests where to look.
-        affected = set()
-        pending = [key for key, role in readers]
-        while pending:
-            key = pending.pop()
-            if key not in affected:
-                affected.add(key)
-                pending.extend(next_tasks.get(key, ()))
+        affected = _affected(next_tasks, (key for key, role in readers))
         outstanding = [k for k in affected if not current[k].get("evidence")]
         direct = ", ".join(f"{k} {role}" for k, role in sorted(readers))
         lines.append(f"- {ref} ({reason}) — {direct} · open work {_members(outstanding)}")
