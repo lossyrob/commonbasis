@@ -623,6 +623,15 @@ class ProjectTests(unittest.TestCase):
         compare(legacy, new, False)
         self.assertEqual(git("diff"), before)
 
+    def test_invalid_reading_cannot_look_like_a_removed_observation(self):
+        valid = self.state["facts"]
+        for value in (None, "", "  ", False, []):
+            broken = deepcopy(valid)
+            broken["limits"]["observed"] = value
+            for old, new in ((valid, broken), (broken, valid)):
+                with self.assertRaisesRegex(ValueError, "observed"):
+                    project.observation_edits(old, new, {"service.md#limits"})
+
     def test_reading_edits_keep_attribution_scoped_to_selected_passages(self):
         before = self.state["facts"]
         after = deepcopy(before)

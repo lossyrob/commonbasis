@@ -441,7 +441,13 @@ def _wording(label, before, after, fields):
 def observation_edits(before, after, passages):
     """Compare attribution and wording only at the selected addresses."""
     def stated(facts):
-        return {(f["source"], key): f["observed"] for key, f in facts.items() if f["source"] in passages}
+        readings = {}
+        for key, fact in facts.items():
+            # Reserve null in the comparison for an absent observation at this address.
+            require(fact, "source", "observed")
+            if fact["source"] in passages:
+                readings[(fact["source"], key)] = fact["observed"]
+        return readings
 
     old, new = stated(before), stated(after)
     return [dict(passage=path, id=key, before=old.get((path, key)), after=new.get((path, key)))

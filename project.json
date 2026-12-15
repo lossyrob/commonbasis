@@ -76,7 +76,7 @@
     "method": {
       "observed": "Workers can compare what two selected passages say and which observations changed. Cross-references and number candidates are reading leads only.",
       "source": "project.py",
-      "sha256": "eb340ab0db13ba2a45e8c51b9b73ece1e4f17df825abdca32679fd9c77e47028"
+      "sha256": "59bfd89a592c5860872396a85a1879b6ccfd37ee74ea5d409c193fdc74405894"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -286,7 +286,7 @@
     "pendingRead": {
       "observed": "Two proposals contained useful mentions before merge. In a third, the source passage stayed unchanged while the reading changed from implying a ruling to recording a request.",
       "source": "docs/iterations/48-pending.md",
-      "sha256": "924bd5bce08cb96076c8f9d61601f450a58c17c7547ff6377b45a4a1c501ea53"
+      "sha256": "7200c6798d1e73d08a76976ec92bc521e99bd2e75d9a07c7bfd56a083792b699"
     }
   },
   "commitments": {

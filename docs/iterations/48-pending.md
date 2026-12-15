@@ -12,7 +12,7 @@ The [comparison](../design/observability.md#comparing-a-proposal-with-main) read
 
 | Input | Base to first proposal | First proposal to revised head | Revised head to merge |
 |---|---|---|---|
-| [Reply during review](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20432431) | `7a171af → f9cca1c` The explicit link gained [the intake note](45-intake.md). The parent still led to REVIEW.md. | `f9cca1c → 2e4b529` That note changed and cited the new reply itself. | `2e4b529 → 03b0880` All three matching passages retained their text. |
+| [Reply during review](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20432431) | `7a171af → f9cca1c` The explicit link gained [the intake note](45-intake.md). The parent still led to REVIEW.md. | `f9cca1c → 2e4b529` That note changed and cited the new reply itself. | `2e4b529 → 03b0880` Three URL matches led to two distinct passages. Both kept their text. |
 | [Initial PR #20 description](../../experiments/replay/handoff.jsonl) under `pr-20-1` | `d970d02 → 4e68579` Both #19 and #6 led to possible issue links in [the same new note](36-source-lookup.md). Four other mentions of #6 stayed in view. | `4e68579 → d14c249` The new note changed under both links. | `d14c249 → 558fb3c` All matches retained their text. |
 
 For the reply use the original URL and parent plus the link to [the earlier post](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20432382). For the PR use its archived `ref` as `url` and `text` as `body`. The input stays fixed as the commits vary. We selected these pairs after seeing the changes. A match after merge does not show what a worker read before it.
