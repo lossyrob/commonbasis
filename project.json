@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "publicResearch",
-  "update": "We proposed exploring the same question on different projects. Work-side can judge the consequences of real omissions. Here we can test whether a method travels to a different public project and use Simplex for small checks.",
+  "record": "flinkHistory",
+  "update": "We rebuilt what a Flink contributor could have searched before a public patch. Removing later records preserved the same 7,236 files. The example can check our scoring. It cannot tell us yet whether Simplex helps a worker discover more.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -307,6 +307,11 @@
       "observed": "The work-side proposals ask how maintained sources and interpretations help discovery. The public examples give us controls and a reason to compare review methods separately. Transfer to an unseen case remains untested.",
       "source": "docs/iterations/52-public-research.md",
       "sha256": "918851f38b4c43a5d20dc59b1afacbc78c9b76442b264d1ac3b598c386591cb2"
+    },
+    "flinkHistory": {
+      "observed": "Two Apache downloads reordered four notices. Ordering by receipt and ID made both builds and an independent cut before review match. Earlier sources separate an affected path from an explicit choice. No worker comparison ran.",
+      "source": "docs/iterations/53-flink.md",
+      "sha256": "59c52e28040094acd10bf7428179667c684e5b27daf45b5470480e90fdb328f2"
     }
   },
   "commitments": {
@@ -401,16 +406,17 @@
         "rulingReads",
         "pinnedRead",
         "reviewReuse",
-        "publicResearch"
+        "publicResearch",
+        "flinkHistory"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Use the local correction to check link handling. The public example shows why a change can affect another project. We already know the outcome, so it can help check scoring only.",
+      "assessment": "The local correction still checks link handling. The two exposed public examples can calibrate scoring. For Flink we verified the dated inputs and a nearby unaffected case.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A historical record can include later edits. The benefit to a large team and the cost of maintaining the knowledge remain open.",
-      "step": "Check whether a different public project preserves enough dated evidence to test discovery before the outcome was known. Identify an unaffected comparison. Keep review instructions fixed when comparing search, an index and added interpretations."
+      "gap": "The case was selected with hindsight. Transfer, the value of maintained interpretations and the cost of keeping them current remain open.",
+      "step": "Before testing transfer, fix a selection rule that does not depend on the eventual patch. Reserve a different project and keep the same review instructions across search, an index and added interpretations."
     }
   }
 }
