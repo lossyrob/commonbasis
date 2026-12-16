@@ -19,6 +19,16 @@ def notice(text, sent="12:29:00 +0000", receipt="13:30:00 +0100"):
 
 
 class DatedMail(unittest.TestCase):
+    def test_sender_change_does_not_fold_future_reply_into_earlier_body(self):
+        later = notice("future", receipt="13:30:01 +0100").replace(
+            b"MAILER-DAEMON ", b"dev-return-1@example.org  "
+        ).replace(b"Received: by archive", b"Return-Path: <list@example.org>\nReceived: by archive")
+        with TemporaryDirectory() as folder:
+            archive, output = Path(folder) / "input", Path(folder) / "cut"
+            archive.write_bytes(notice("early") + later)
+            prefix(archive, PROPOSAL, output)
+            self.assertEqual(output.read_bytes(), notice("early"))
+
     def test_repeated_cut_preserves_original_bytes_on_both_hosts(self):
         for host in (b"\n", b"\r\n"):
             with self.subTest(host=host), patch("mailbox.linesep", host), TemporaryDirectory() as folder:

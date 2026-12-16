@@ -2,9 +2,9 @@
 
 ## What changed
 
-A Hadoop author reported a change before we could verify the patch. The patch addressed one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions when we recorded the reasons separately.
+Nine readers made similar recommendations with or without a prior interpretation. The detailed scores differed, but one scoring choice could erase the index advantage. When a proposed method was withdrawn, the replay needed to distinguish it from a separate decision that still held.
 
-[Evidence and limits](docs/iterations/54-transfer.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/55-first-readings.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Use the two cases for calibration. Before a fresh comparison, fix the selection rule, source access, review instructions and effort limits. Measure whether an attributed interpretation helps beyond ordinary search and a decoded index.
-  A correct-looking snapshot can conceal a missing dependency. No worker comparison has established a benefit or justified ongoing upkeep.
+- **Let another workflow challenge the plan** Test whether a fresh maintainer can withdraw only the outdated part of a prior reading when new evidence arrives. Include an unchanged commitment and a quotation of old wording. Count maintenance and correction effort as well as the next worker’s decision.
+  The three proposals were easy to locate. A hand-built replay can keep separate decisions current. We do not know whether a worker can discover which parts changed without guidance.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Flink and Hadoop could be reconstructed before the public outcomes. A dated source index recovered references. Recording separate dependencies let a change withdraw the affected assessment while preserving independent findings.
+Decoded search reached the same messages as the index for the three Kafka proposal numbers. Answers with prior notes covered more of the selected details. The study cannot establish better decisions or lower total cost.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
