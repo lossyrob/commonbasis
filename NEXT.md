@@ -2,9 +2,9 @@
 
 ## What changed
 
-We rebuilt what a Flink contributor could have searched before a public patch. Removing later records preserved the same 7,236 files. The example can check our scoring. It cannot tell us yet whether Simplex helps a worker discover more.
+We followed one Hadoop proposal back to a review on another list. The patch answered one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions once we recorded the reasons separately.
 
-[Evidence and limits](docs/iterations/53-flink.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/54-transfer.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Before testing transfer, fix a selection rule that does not depend on the eventual patch. Reserve a different project and keep the same review instructions across search, an index and added interpretations.
-  The case was selected with hindsight. Transfer, the value of maintained interpretations and the cost of keeping them current remain open.
+- **Let another workflow challenge the plan** Use the two cases for calibration. Before a fresh comparison, fix the selection rule, source access, review instructions and effort limits. Measure whether an attributed interpretation helps beyond ordinary search and a decoded index.
+  A correct-looking snapshot can conceal a missing dependency. No worker comparison has established a benefit or justified ongoing upkeep.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The local correction still checks link handling. The two exposed public examples can calibrate scoring. For Flink we verified the dated inputs and a nearby unaffected case.
+Flink and Hadoop could be reconstructed before the public outcomes. A dated source index recovered references. Recording separate dependencies let a change withdraw the affected assessment while preserving independent findings.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 

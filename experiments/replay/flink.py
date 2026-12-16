@@ -44,13 +44,13 @@ def notices(archive):
         yield message, raw
 
 
-def prefix(archive, cutoff, destination):
+def prefix(archive, cutoff, destination, *, sender_time=utc):
     """Remove entire future messages, regardless of file order. Keep original headers."""
     if cutoff.tzinfo is None:
         raise ValueError("Supply a timezone")
     records = []
     for message, raw in notices(archive):
-        sent = utc(message["Date"])
+        sent = sender_time(message["Date"])
         received = utc(message["Received"].rsplit(";", 1)[-1])
         if max(sent, received) <= cutoff:
             records.append((received, message["Message-ID"], raw))
@@ -74,18 +74,23 @@ def prepare(archive, source, destination):
     prefix(archive, PROPOSAL, mail)
     if digest(mail) != MAIL:
         raise ValueError("Earlier mail changed. Discard this incomplete view.")
+    extract_tree(source, "flink-" + REVISION, destination / "source")
+    (destination / "TASK.txt").write_bytes(TASK.encode())
+
+
+def extract_tree(source, root, destination):
+    """Copy regular files from an already verified source archive without running them."""
     with tarfile.open(source, "r:gz") as bundle:
         for item in bundle:
             if item.isdir():
                 continue
-            name = Path(item.name).relative_to("flink-" + REVISION)
+            name = Path(item.name).relative_to(root)
             if not item.isfile() or ".." in name.parts:
                 raise ValueError(item.name)
-            path = destination / "source" / name
+            path = destination / name
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as out:
                 out.write(bundle.extractfile(item).read())
-    (destination / "TASK.txt").write_bytes(TASK.encode())
 
 
 def main():
