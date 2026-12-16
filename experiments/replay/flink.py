@@ -33,7 +33,10 @@ def utc(value):
 def notices(archive):
     """Preserve the original Apache envelopes and bytes on every host."""
     data = archive.read_bytes()
-    starts = [m.start() for m in re.finditer(rb"(?m)^From MAILER-DAEMON ", data)]
+    # Some ASF lists switched envelope senders partway through a month.
+    # An unrecognized envelope must not silently append a later post to an earlier one.
+    starts = [m.start() for m in re.finditer(
+        rb"(?m)^From (?:MAILER-DAEMON |[^\s]+ +[^\n]+\n(?=Return-Path:))", data)]
     if data and (not starts or starts[0] != 0):
         raise ValueError("Expected an Apache list archive")
     for start, end in zip(starts, starts[1:] + [len(data)]):
