@@ -2,10 +2,11 @@
 
 import argparse
 from datetime import datetime, timezone
+from email.parser import BytesHeaderParser
 from email.utils import parsedate_to_datetime
 import hashlib
-import mailbox
 from pathlib import Path
+import re
 import tarfile
 
 
@@ -29,26 +30,35 @@ def utc(value):
     return instant.astimezone(timezone.utc)
 
 
+def notices(archive):
+    """Preserve the original Apache envelopes and bytes on every host."""
+    data = archive.read_bytes()
+    starts = [m.start() for m in re.finditer(rb"(?m)^From MAILER-DAEMON ", data)]
+    if data and (not starts or starts[0] != 0):
+        raise ValueError("Expected an Apache list archive")
+    for start, end in zip(starts, starts[1:] + [len(data)]):
+        raw = data[start:end]
+        message = BytesHeaderParser().parsebytes(raw)
+        if not all(message[name] for name in ("Date", "Received", "Message-ID")):
+            raise ValueError("Incomplete mailing list record")
+        yield message, raw
+
+
 def prefix(archive, cutoff, destination):
     """Remove entire future messages, regardless of file order. Keep original headers."""
     if cutoff.tzinfo is None:
         raise ValueError("Supply a timezone")
-    box = mailbox.mbox(str(archive), create=False)
-    try:
-        records = []
-        for key in box.iterkeys():
-            message = box[key]
-            sent = utc(message["Date"])
-            received = utc(message["Received"].rsplit(";", 1)[-1])
-            if max(sent, received) <= cutoff:
-                records.append((received, message["Message-ID"], box.get_bytes(key, from_=True)))
-        # Apache can return the same notices in different orders across downloads.
-        # The tie break stabilizes bytes. It says nothing about event order.
-        with destination.open("xb") as out:
-            for _, _, raw in sorted(records):
-                out.write(raw + b"\n")
-    finally:
-        box.close()
+    records = []
+    for message, raw in notices(archive):
+        sent = utc(message["Date"])
+        received = utc(message["Received"].rsplit(";", 1)[-1])
+        if max(sent, received) <= cutoff:
+            records.append((received, message["Message-ID"], raw))
+    # Apache can return the same notices in different orders across downloads.
+    # The tie break stabilizes bytes. It says nothing about event order.
+    with destination.open("xb") as out:
+        for _, _, raw in sorted(records):
+            out.write(raw)
 
 
 def digest(path):

@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from flink import prefix, PROPOSAL
 
@@ -18,6 +19,26 @@ def notice(text, sent="12:29:00 +0000", receipt="13:30:00 +0100"):
 
 
 class DatedMail(unittest.TestCase):
+    def test_repeated_cut_preserves_original_bytes_on_both_hosts(self):
+        for host in (b"\n", b"\r\n"):
+            with self.subTest(host=host), patch("mailbox.linesep", host), TemporaryDirectory() as folder:
+                archive, first, second = (Path(folder) / n for n in ("list", "first", "second"))
+                data = notice("one") + notice("two").replace(b"\n", b"\r\n")
+                archive.write_bytes(data)
+                prefix(archive, PROPOSAL, first)
+                prefix(first, PROPOSAL, second)
+                self.assertEqual(first.read_bytes(), data)
+                self.assertEqual(second.read_bytes(), data)
+
+    def test_incomplete_envelope_prevents_publication(self):
+        with TemporaryDirectory() as folder:
+            archive = Path(folder) / "list"
+            archive.write_bytes(notice("one") + b"From MAILER-DAEMON incomplete\n")
+            destination = Path(folder) / "early"
+            with self.assertRaises(ValueError):
+                prefix(archive, PROPOSAL, destination)
+            self.assertFalse(destination.exists())
+
     def test_same_second_reordering_preserves_both_notices(self):
         with TemporaryDirectory() as folder:
             archive = Path(folder) / "list"
