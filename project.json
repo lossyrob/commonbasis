@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "reviewReuse",
-  "update": "Reviewers reached the same verdicts on two corrections whether they saw the report first or together with the claim. A shorter account obscured who would contact the editor. Of four workers shown a false approval, three would repeat the question, including one at the editor’s request. The fourth would wait.",
+  "record": "hadoopTransfer",
+  "update": "A Hadoop author reported a change before we could verify the patch. The patch addressed one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions when we recorded the reasons separately.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -302,6 +302,21 @@
       "observed": "Both reading orders caught both earlier overclaims and accepted both revisions. One reader using the old opening alone gave a subgroup count for the entire exercise. Another using the revised opening distinguished the requested reminder.",
       "source": "docs/iterations/51-reuse.md",
       "sha256": "9ef6ef0fd7f892a20959e27e8abcc810419b0d532cf66be428907beb6907b0ba"
+    },
+    "publicResearch": {
+      "observed": "The work-side proposals ask how maintained sources and interpretations help discovery. The public examples give us controls and a reason to compare review methods separately. Transfer to an unseen case remains untested.",
+      "source": "docs/iterations/52-public-research.md",
+      "sha256": "918851f38b4c43a5d20dc59b1afacbc78c9b76442b264d1ac3b598c386591cb2"
+    },
+    "flinkHistory": {
+      "observed": "Two Apache downloads reordered four notices. Ordering by receipt and ID made both builds and an independent cut before review match. Earlier sources separate an affected path from an explicit choice. No worker comparison ran.",
+      "source": "docs/iterations/53-flink.md",
+      "sha256": "59c52e28040094acd10bf7428179667c684e5b27daf45b5470480e90fdb328f2"
+    },
+    "hadoopTransfer": {
+      "observed": "The author reported one change before the patch URL appeared in our evidence. The patch confirmed it but failed to apply to a later branch. A replay kept the requests while withdrawing only assessments whose recorded evidence changed. A missing dependency escaped the full view and failed the withholding check.",
+      "source": "docs/iterations/54-transfer.md",
+      "sha256": "c855d4bd683ed795b48c5ee369ccab0eec703dcf98215cd2624bdf69b3639616"
     }
   },
   "commitments": {
@@ -395,16 +410,19 @@
         "pendingRead",
         "rulingReads",
         "pinnedRead",
-        "reviewReuse"
+        "reviewReuse",
+        "publicResearch",
+        "flinkHistory",
+        "hadoopTransfer"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "On two known corrections, both groups reached the same verdicts. Reading the report first took four extra replies. Checking which other cases fit the claim exposed a limit on reusing it. The extra reading remains optional.",
+      "assessment": "Flink and Hadoop could be reconstructed before the public outcomes. A dated source index recovered references. Recording separate dependencies let a change withdraw the affected assessment while preserving independent findings.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A source lookup led to two deferred studies through a shared goal. Neither needed this correction. A worker may still miss a claim outside the known links.",
-      "step": "Trace a real correction in Simplex history to the statements that rely on it. Compare what the recorded links find with a search beyond them. Include an unaffected case and count misses, false warnings and review effort."
+      "gap": "A correct-looking snapshot can conceal a missing dependency. No worker comparison has established a benefit or justified ongoing upkeep.",
+      "step": "Use the two cases for calibration. Before a fresh comparison, fix the selection rule, source access, review instructions and effort limits. Measure whether an attributed interpretation helps beyond ordinary search and a decoded index."
     }
   }
 }

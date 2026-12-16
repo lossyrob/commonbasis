@@ -2,9 +2,9 @@
 
 ## What changed
 
-Reviewers reached the same verdicts on two corrections whether they saw the report first or together with the claim. A shorter account obscured who would contact the editor. Of four workers shown a false approval, three would repeat the question, including one at the editor’s request. The fourth would wait.
+A Hadoop author reported a change before we could verify the patch. The patch addressed one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions when we recorded the reasons separately.
 
-[Evidence and limits](docs/iterations/51-reuse.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/54-transfer.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Trace a real correction in Simplex history to the statements that rely on it. Compare what the recorded links find with a search beyond them. Include an unaffected case and count misses, false warnings and review effort.
-  A source lookup led to two deferred studies through a shared goal. Neither needed this correction. A worker may still miss a claim outside the known links.
+- **Let another workflow challenge the plan** Use the two cases for calibration. Before a fresh comparison, fix the selection rule, source access, review instructions and effort limits. Measure whether an attributed interpretation helps beyond ordinary search and a decoded index.
+  A correct-looking snapshot can conceal a missing dependency. No worker comparison has established a benefit or justified ongoing upkeep.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-On two known corrections, both groups reached the same verdicts. Reading the report first took four extra replies. Checking which other cases fit the claim exposed a limit on reusing it. The extra reading remains optional.
+Flink and Hadoop could be reconstructed before the public outcomes. A dated source index recovered references. Recording separate dependencies let a change withdraw the affected assessment while preserving independent findings.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
