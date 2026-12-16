@@ -2,7 +2,7 @@
 
 ## What changed
 
-We followed one Hadoop proposal back to a review on another list. The patch answered one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions once we recorded the reasons separately.
+A Hadoop author reported a change before we could verify the patch. The patch addressed one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions when we recorded the reasons separately.
 
 [Evidence and limits](docs/iterations/54-transfer.md) · [How to resume](AGENTS.md#one-local-turn)
 

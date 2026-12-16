@@ -84,7 +84,17 @@ class Maintenance(unittest.TestCase):
     def test_no_fallback_when_current_patch_is_missing(self):
         ids = self.visible(withhold=["p4"])
         self.assertTrue({"review", "askHelp", "askLog", "proposal", "widened", "job"} <= ids)
+        self.assertTrue({"reported", "earlierScope"} <= ids)
         self.assertFalse({"p3", "log3", "help3", "log4", "help4", "fits", "stale"} & ids)
+
+    def test_new_report_can_retire_old_patch_before_we_can_check_the_new_one(self):
+        self.assertIn("log3", self.visible("2017-10-20T14:21:06Z"))
+        between = self.visible("2017-10-20T14:21:07Z")
+        self.assertTrue({"askHelp", "askLog", "reported", "announced"} <= between)
+        self.assertFalse({"p3", "p4", "help3", "log3", "help4", "log4", "fits"} & between)
+        self.assertIn("log4", self.visible("2017-10-20T14:43:05Z"))
+        self.assertEqual(self.visible() - self.visible(withhold=["reply"]),
+                         {"reply", "reported", "earlierScope"})
 
     def test_loss_of_review_is_different_from_loss_of_applicability(self):
         no_review = self.visible(withhold=["review"])

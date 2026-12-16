@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "hadoopTransfer",
-  "update": "We followed one Hadoop proposal back to a review on another list. The patch answered one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions once we recorded the reasons separately.",
+  "update": "A Hadoop author reported a change before we could verify the patch. The patch addressed one of two requests. It fit the October branch and failed on the November branch. Simplex preserved those distinctions when we recorded the reasons separately.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -314,9 +314,9 @@
       "sha256": "59c52e28040094acd10bf7428179667c684e5b27daf45b5470480e90fdb328f2"
     },
     "hadoopTransfer": {
-      "observed": "A review requested two changes. The next patch addressed one, then failed to apply to a later branch. A replay kept the requests while withdrawing only assessments whose recorded evidence changed. A missing dependency escaped the full view and failed the withholding check.",
+      "observed": "The author reported one change before the patch URL appeared in our evidence. The patch confirmed it but failed to apply to a later branch. A replay kept the requests while withdrawing only assessments whose recorded evidence changed. A missing dependency escaped the full view and failed the withholding check.",
       "source": "docs/iterations/54-transfer.md",
-      "sha256": "20125838fd851f2222c712b0be6a8fabeef98556081b7c57ce56c75ff026ac27"
+      "sha256": "c855d4bd683ed795b48c5ee369ccab0eec703dcf98215cd2624bdf69b3639616"
     }
   },
   "commitments": {
