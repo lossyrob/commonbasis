@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "reviewReuse",
-  "update": "Reviewers reached the same verdicts on two corrections whether they saw the report first or together with the claim. A shorter account obscured who would contact the editor. Of four workers shown a false approval, three would repeat the question, including one at the editor’s request. The fourth would wait.",
+  "record": "publicResearch",
+  "update": "We proposed exploring the same question on different projects. Work-side can judge the consequences of real omissions. Here we can test whether a method travels to a different public project and use Simplex for small checks.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -302,6 +302,11 @@
       "observed": "Both reading orders caught both earlier overclaims and accepted both revisions. One reader using the old opening alone gave a subgroup count for the entire exercise. Another using the revised opening distinguished the requested reminder.",
       "source": "docs/iterations/51-reuse.md",
       "sha256": "9ef6ef0fd7f892a20959e27e8abcc810419b0d532cf66be428907beb6907b0ba"
+    },
+    "publicResearch": {
+      "observed": "The work-side proposals ask how maintained sources and interpretations help discovery. The public examples give us controls and a reason to compare review methods separately. Transfer to an unseen case remains untested.",
+      "source": "docs/iterations/52-public-research.md",
+      "sha256": "918851f38b4c43a5d20dc59b1afacbc78c9b76442b264d1ac3b598c386591cb2"
     }
   },
   "commitments": {
@@ -395,16 +400,17 @@
         "pendingRead",
         "rulingReads",
         "pinnedRead",
-        "reviewReuse"
+        "reviewReuse",
+        "publicResearch"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "On two known corrections, both groups reached the same verdicts. Reading the report first took four extra replies. Checking which other cases fit the claim exposed a limit on reusing it. The extra reading remains optional.",
+      "assessment": "Use the local correction to check link handling. The public example shows why a change can affect another project. We already know the outcome, so it can help check scoring only.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "A source lookup led to two deferred studies through a shared goal. Neither needed this correction. A worker may still miss a claim outside the known links.",
-      "step": "Trace a real correction in Simplex history to the statements that rely on it. Compare what the recorded links find with a search beyond them. Include an unaffected case and count misses, false warnings and review effort."
+      "gap": "A historical record can include later edits. The benefit to a large team and the cost of maintaining the knowledge remain open.",
+      "step": "Check whether a different public project preserves enough dated evidence to test discovery before the outcome was known. Identify an unaffected comparison. Keep review instructions fixed when comparing search, an index and added interpretations."
     }
   }
 }

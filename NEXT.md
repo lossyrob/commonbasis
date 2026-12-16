@@ -2,9 +2,9 @@
 
 ## What changed
 
-Reviewers reached the same verdicts on two corrections whether they saw the report first or together with the claim. A shorter account obscured who would contact the editor. Of four workers shown a false approval, three would repeat the question, including one at the editor’s request. The fourth would wait.
+We proposed exploring the same question on different projects. Work-side can judge the consequences of real omissions. Here we can test whether a method travels to a different public project and use Simplex for small checks.
 
-[Evidence and limits](docs/iterations/51-reuse.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/52-public-research.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Trace a real correction in Simplex history to the statements that rely on it. Compare what the recorded links find with a search beyond them. Include an unaffected case and count misses, false warnings and review effort.
-  A source lookup led to two deferred studies through a shared goal. Neither needed this correction. A worker may still miss a claim outside the known links.
+- **Let another workflow challenge the plan** Check whether a different public project preserves enough dated evidence to test discovery before the outcome was known. Identify an unaffected comparison. Keep review instructions fixed when comparing search, an index and added interpretations.
+  A historical record can include later edits. The benefit to a large team and the cost of maintaining the knowledge remain open.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-On two known corrections, both groups reached the same verdicts. Reading the report first took four extra replies. Checking which other cases fit the claim exposed a limit on reusing it. The extra reading remains optional.
+Use the local correction to check link handling. The public example shows why a change can affect another project. We already know the outcome, so it can help check scoring only.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
