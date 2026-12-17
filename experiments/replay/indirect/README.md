@@ -40,6 +40,8 @@ A passing patch must pass all three suites. To see what a worker's own tests wou
 
 Two follow-ups are **exploratory**. Restore each original audit file separately while retaining every other worker change. Report assertion failures, errors and quiet suites. For message implementations also run [quoted.py](quoted.py) against the intact submission. It quotes a valid-looking heading in the body of a different message and checks how a second request is handled when the response is clipped. The first exercise in `probes.py` already checks a compact-looking quote in an old-format view. The follow-up matches the quote to the selected mode. Without a working positive case a rejected citation provides little information.
 
+Independent review found a problem with `test_mention` in the frozen checks. The message reader treats `*` as literal text. The term `* before` yielded no result and the answer cited a different ID. This tests refusal of an unsupported citation only. Preserve that score. In `quoted.py` the additional `test_search_hit` uses a known match, checks the returned ID and verifies that all three audits keep this search result distinct from a direct read. In the first audit, the final direct read is of a different message.
+
 ### Check the original research
 
 Obtain the [initial views](../kafka/README.md#rebuild-and-check-the-material), [February mail](../kafka/maintenance.md#check-the-readings) and [issue mail for April and May](../kafka/arrivals.md#rebuild-offline-after-downloading-the-sources) as in the earlier studies. Keep the inputs outside Git. From `experiments/replay`, pass absolute paths to the built views directory, February file and issue archive directory.

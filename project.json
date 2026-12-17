@@ -391,7 +391,7 @@
     "consumerTrial": {
       "source": "docs/iterations/61-indirect-consumers.md",
       "observed": "Changing a presentation detail can silently change which evidence a downstream audit credits. A worker challenged a control and exposed an existing ambiguity in three audits.",
-      "sha256": "670d1d9469ff6442abe83c65780353fe4205dee7f6370df047e6f479f4eab0dc"
+      "sha256": "76797cbc8d89bb676999606d7ee7cc8589219c3b304d7f25271e07007208f6ab"
     },
     "consumerDesign": {
       "source": "experiments/replay/indirect/study.py",
@@ -401,7 +401,7 @@
     "consumerRuns": {
       "source": "experiments/replay/indirect/results.jsonl",
       "observed": "Workers changed disposable copies. Checking each consumer separately found holes in regression coverage even when the requested behavior worked.",
-      "sha256": "48757d30bed12aceb7a10697fa58741baf1cf7976a71f66a4963c65b237d75f0"
+      "sha256": "3c8eb9b9c36163d417e1ac21cd3593954d56ae044279f9f5e6a677515713024c"
     },
     "mailDelivery": {
       "source": "experiments/replay/indirect/mail.json",

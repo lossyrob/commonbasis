@@ -114,7 +114,7 @@ def main():
         print(*line)
     for path, counts in restoration(records):
         print(path, counts)
-    print("Quote and clipping checks passed",
+    print("Search hit, quote and clipping checks passed",
           [r["run"] for r in records if r["case"] == "messages" and clean(r["checks"]["quoted"])])
 
 

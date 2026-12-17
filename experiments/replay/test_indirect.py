@@ -88,7 +88,7 @@ class IndirectStudy(unittest.TestCase):
         for r in rows:
             if r["case"] == "messages":
                 result = r["checks"]["quoted"]
-                self.assertEqual((result["ran"], result["errors"], result["skipped"]), (2, [], []))
+                self.assertEqual((result["ran"], result["errors"], result["skipped"]), (3, [], []))
                 self.assertEqual(len(result["failed"]), 0 if r["run"] in ("m29", "m41") else 6)
                 self.assertTrue(all("test_quoted" in test for test in result["failed"]))
 

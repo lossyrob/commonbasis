@@ -7,6 +7,19 @@ OTHER = "0f1e2d3c4b"
 
 
 class Quoted(unittest.TestCase):
+    def test_search_hit(self):
+        # The frozen mention case searched for a literal "* before" and missed.
+        # Make the exact search used by verify() return an ID absent from the opening.
+        data = mail()
+        data["messages"][OTHER] = OTHER + " Subject\nno match in previous review"
+        query = ["find", "no match"]
+        self.assertIn(OTHER, reader.answer(data, query))
+        item = record(reader, data, [["start"], query], OTHER)
+        self.assertEqual(audit_arrivals.replay(data, item), ({}, [OTHER]))
+        with self.assertRaises(ValueError):
+            maintenance.replay(data, item)
+        self.assertEqual(verify(data, OTHER), [OTHER])
+
     def test_quoted(self):
         for compact in (False, True):
             data = mail()
