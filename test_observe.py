@@ -90,6 +90,27 @@ class OperatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check("rev", [row], [], saved=False)
 
+    def test_reader_requires_each_measured_width_and_its_own_result(self):
+        def response(width, layout, wait="Only Blue waits."):
+            data = [{}, "Before Hold all <orders>", "After Hold only Blue", wait, [], [], width, layout]
+            payload = json.dumps(data).replace("<", "&lt;").replace(">", "&gt;")
+            return f'<pre class="probe-result">{payload}</pre>'
+
+        first = response(1000, []) + response(390, [])
+        last = response(540, ["study: hidden path"])
+        views = check_reader.observations(first + last)
+        self.assertEqual(views[540][-1], ["study: hidden path"])
+        self.assertEqual(views[390][-1], [])
+        wider = check_reader.WIDTHS + (650,)
+        with self.assertRaisesRegex(ValueError, "650"):
+            check_reader.observations(first + last, wider)
+        extra = check_reader.observations(first + last + response(650, []), wider)
+        self.assertEqual(set(extra), set(wider))
+        for incomplete in ("", response(390, []), response(536, []), last + last,
+                           response(540, ""), response(540, None), response(540, [], "Old wait")):
+            with self.subTest(report=incomplete), self.assertRaises(ValueError):
+                check_reader.observations(first + incomplete)
+
     def test_previous_header_cannot_stand_in_for_a_requested_section(self):
         path = "docs/intent/Probe #12.md"
         key = path + "#detail"
