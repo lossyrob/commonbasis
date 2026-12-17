@@ -3,6 +3,7 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
+import posixpath
 import re
 
 
@@ -361,7 +362,25 @@ def citations(root, state, items, source, *, passage=False, read=None, with_obse
 
 def url_mentions(root, plan, items, *, read=None):
     """Read each recorded passage once for a local group of URL lookups."""
+    return _mentions(root, plan, items, read=read, local=False)
+
+
+def _local_target(passage, target):
+    """Resolve simple relative links as names, without visiting the destination."""
+    name, sep, anchor = target.partition("#")
+    if name.startswith("/") or any(c in name for c in ":\\?"):
+        return None
+    source = passage.partition("#")[0]
+    path = posixpath.normpath(posixpath.join(posixpath.dirname(source), name) if name else source)
+    if path in (".", "..") or path.startswith("../") or ".git" in path.split("/"):
+        return None
+    return path + sep + anchor
+
+
+def _mentions(root, plan, items, *, local, read=None):
     links, unread = [], []
+    prefix = "" if local else "https://"
+    inline = re.compile(r"(?<!!)\[([^\]\n]*)\]\((" + prefix + r"[^\s()]+)\)")
     passages = {}
     for fact in plan["facts"].values():
         if not isinstance(fact, dict):
@@ -380,12 +399,20 @@ def url_mentions(root, plan, items, *, read=None):
     for passage, status in passages.items():
         if passage.startswith("https://") or not passage.partition("#")[0].endswith(".md"):
             continue
-        text = source_text(root, passage, read)
+        try:
+            text = source_text(root, passage, read)
+        except (OSError, ValueError):
+            if not local:
+                raise
+            text = None
         if text is None:
             unread.append(passage)
             continue
-        for label, url in re.findall(r"(?<!!)\[([^\]\n]*)\]\((https://[^\s()]+)\)", text):
-            links.append((url, passage, label, status))
+        for label, target in inline.findall(text):
+            if local:
+                target = _local_target(passage, target)
+            if target:
+                links.append((target, passage, label, status))
     return links, unread
 
 
@@ -413,7 +440,7 @@ def source_work(root, plan, items, source, *, scan=None):
         if anchor and fragment and anchor != fragment:
             # Child edits change a cited parent. Only open a recorded local
             # path and never infer containment from the spelling of an anchor.
-            if path.startswith("https://") or not path.endswith(".md"):
+            if role == "mention" or path.startswith("https://") or not path.endswith(".md"):
                 return None
             text = local_text(path)
             if text is None:
@@ -472,12 +499,14 @@ def source_work(root, plan, items, source, *, scan=None):
                     result["revisit"] = view["brief"]["revisit"]
             outstanding.append(result)
     # Prose can suggest where to read. Keep it out of the dependency traversal above.
-    mentions, unread = {}, []
+    mentions = {}
     if name.startswith("https://"):
         links, unread = url_mentions(root, plan, items) if scan is None else scan
-        for url, passage, label, status in links:
-            if link := citation("mention", url, passage=passage, label=label, status=status):
-                mentions.setdefault((passage, url), link)
+    else:
+        links, unread = _mentions(root, plan, items, local=True)
+    for target, passage, label, status in links:
+        if link := citation("mention", target, passage=passage, label=label, status=status):
+            mentions.setdefault((passage, target), link)
     return dict(source=source, outstanding=outstanding, recorded=recorded, goals=goals,
                 mentions=sorted(mentions.values(), key=lambda m: "#" not in m["source"]),
                 unread_passages=unread, scope=SOURCE_SCOPE)

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "receipt",
-  "update": "A pending study linked to files absent from the displayed commit. The reader now shows where to look locally and which links open older code. A test that checked only the summary missed the same problem in the note.",
+  "record": "fileStart",
+  "update": "A worker found the browser procedure by searching from a file. Simplex can now point there directly. The worker already knew what to do. Checking for pending work still requires GitHub.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -76,7 +76,7 @@
     "method": {
       "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. Review covers the scoped inputs, verdict and chosen evidence.",
       "source": "project.py",
-      "sha256": "b592177a2cbbf959e8b1e11c2d8a8eea7731095041f5425afe6365e39e270f11"
+      "sha256": "ff8e687a1c933323f8aa8374890d90a86b98ad6c1c5cfeacce387572df5f6d53"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -482,6 +482,11 @@
       "source": "check_reader.py",
       "observed": "The separate Chrome check covers the evidence a reader gets through a commitment and inside a note. Removing the latter check could let a wrong link in prose escape.",
       "sha256": "f9608f21b2dfafb362bec3575c5a966585e5b32cc33a7a2e299d0acb1fe24ce9"
+    },
+    "fileStart": {
+      "source": "docs/iterations/69-files.md",
+      "observed": "Starting at check_reader.py now surfaces two earlier passages. The first worker found the procedure independently. Two previous protections survived the lookup change, which still reopened a heading review.",
+      "sha256": "a985a556b87e3c22834a68df2806f2cfdaf0665811e474188f6f73df8cf3fd22"
     }
   },
   "commitments": {
@@ -537,12 +542,13 @@
         "lostHeading",
         "sectionProof",
         "secondCheck",
-        "receipt"
+        "receipt",
+        "fileStart"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "A pending study can be inspected locally without offering a link to a file missing at the displayed commit. Direct evidence and notes distinguish local changes from the older version. Access and publication still need checking.",
+      "assessment": "The checker and its earlier examples are easier to locate. A copied example can still suggest a wrong path. Missing evidence headings still stop the checkpoint, and pending evidence still needs a publication check.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -559,7 +565,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "df1c0f09ca495143f1ec75828ad25b2d193d0a025c2b77e327756eeabc06d97b"
+            "reviewed": "c7d38a2db6b2a80bdf26408510c4676f8dffc0575253f48dc1e66f8edc6eb714"
           }
         }
       }
@@ -615,16 +621,17 @@
         "twoDecisions",
         "shutdownStudy",
         "shutdownRuns",
-        "receipt"
+        "receipt",
+        "fileStart"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "An ordinary issue and the code sufficed for diagnosis. Another look changed the acceptance criteria. The old question added no requirement. A related observation suggested a control and a returning reader found a missing path.",
+      "assessment": "A worker found the procedure from the file and ordinary sources. Identifying a monitored goal left the action unchanged. Local mentions now lead directly to the procedure.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "We supplied the prior references by hand. We do not know whether a worker starting with a change would find the most useful history unaided.",
-      "step": "Start the next handoff from the affected file and existing tracker, without naming the issue or the question. Check whether the worker finds related work before repeating it. Record what changed the action.",
+      "gap": "An open proposal may affect the file, cite it only as background or change a related commitment elsewhere. A local lookup cannot settle which.",
+      "step": "Compare the action from the file and live tracker with the action after reading the linked passages. Use the research thread for completed comparisons. Seek a case with competing explanations before adding more guidance.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -657,13 +664,14 @@
         "shutdownRuns",
         "shutdownAudit",
         "receipt",
-        "readerCheck"
+        "readerCheck",
+        "fileStart"
       ],
       "work": [],
-      "assessment": "The revised reader exposed the local paths. Restoring a guessed link inside a note escaped the first browser check. The extended check caught it independently of the direct rows.",
+      "assessment": "A lookup change reopened the question about missing headings. Both versions still caught a heading inside an example and a separate bad link inside a note.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "One extra file now triggers reassessment when it changes. Even harmless edits can impose this cost.",
-      "step": "On the next change to a check, try an earlier failure against both versions. Separate the last observed success from continuing protection and count any unnecessary reviews.",
+      "gap": "Watching a whole file reopened two assessments and one previous answer even though the heading check still worked.",
+      "step": "Compare the cost of reviewing the whole file with replaying the earlier failure. Try changing a shared helper as well as an unrelated lookup before proposing a narrower check.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it."
     }
   }

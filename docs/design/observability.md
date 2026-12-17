@@ -41,6 +41,7 @@ python3 -B loop.py --source https://github.com/lossyrob/simplex/issues/2
 python3 -B loop.py --source https://github.com/lossyrob/simplex/issues/6
 python3 -B loop.py --source "https://github.com/lossyrob/simplex/issues/6#issuecomment-7723222524"
 python3 -B loop.py --source "docs/design/omissions.md#how-this-would-change-the-next-step"
+python3 -B loop.py --source check_reader.py
 python3 -B loop.py --source https://example.org/unrelated
 ```
 
@@ -56,7 +57,9 @@ Read `outstanding` first. Check any `recheck` reasons, questions and waits. With
 
 Matching uses the recorded spelling, including case. A whole file or thread includes its fragments. Asking about a fragment finds the exact reference and citations of the whole resource. The `match` field distinguishes `exact`, `fragment` and `whole`. For unique local Markdown headings, it also identifies a cited `parent` or `child` using the same boundaries as the evidence check. A missing or duplicate heading can prevent that inference.
 
-For HTTPS links the lookup also scans the current local Markdown passages selected in project observations and task sources or results. It lists simple inline links once per passage and URL, with fragment links first. `unversioned` means the task references text without a separate reviewed digest at that address. Check `unread_passages` for missing or ambiguous sources. The scan can pick up example links and miss other Markdown forms, plain URLs, aliases and untracked passages.
+For files and HTTPS URLs the lookup also scans the current local Markdown passages selected in project observations and task sources or results. It lists simple inline links once per passage and destination, with fragment links first. `unversioned` means the task references text without a separate reviewed digest at that address. Check `unread_passages` for missing or ambiguous sources. The scan can pick up example links and miss other Markdown forms, plain URLs, aliases and untracked passages.
+
+For instance, `check_reader.py` leads back to [the browser procedure](#checking-a-reader-change). Relative links resolve from the citing file, including `../` and same-file fragments. Use the repository path in your query. The scan compares names without opening the destination or inferring parent and child headings from a mention. It skips absolute paths and relative paths with query strings and does no URL decoding. Check open PRs and issues separately before acting. A local result cannot tell you who else is working on the file.
 
 The command recomputes local observations and README intake like [the task lookup](#reading-one-task). It never fetches the supplied link or updates records. Missing links can hide work, and a result cannot establish that evidence still applies. Use `python3 -B loop.py --task ID` for the full question and prerequisites. Check current authority separately.
 
