@@ -2,9 +2,9 @@
 
 ## What changed
 
-Review found a way for an example to stand in for real evidence. We fixed it. In a separate shutdown exercise, workers caught a weakness in our scoring rule. Seeing one run succeed did not show that the test would catch the next failure.
+A pending study linked to files absent from the displayed commit. The reader now shows where to look locally and which links open older code. A test that checked only the summary missed the same problem in the note.
 
-[Evidence and limits](docs/iterations/64-shutdown.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/67-receipts.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** On the next real change to a handoff, compare the action suggested by the issue, diff and tests with the action after consulting the recorded question. Count extra work and any missed obligation.
-  We paid for repeated reviews of whole modules. We have yet to see whether keeping the question changes a later decision.
-- **Reason about how the system behaves** For that change, check both what the latest run showed and which future failure the replacement check would catch. Keep a successful observation even if continuing protection is uncertain.
-  Direct pointers accelerated this handoff. The saved question and challenge showed no separate advantage in this one example.
+- **Let another workflow challenge the plan** Start the next handoff from the affected file and existing tracker, without naming the issue or the question. Check whether the worker finds related work before repeating it. Record what changed the action.
+  We supplied the prior references by hand. We do not know whether a worker starting with a change would find the most useful history unaided.
+- **Reason about how the system behaves** On the next change to a check, try an earlier failure against both versions. Separate the last observed success from continuing protection and count any unnecessary reviews.
+  One extra file now triggers reassessment when it changes. Even harmless edits can impose this cost.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -33,7 +33,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Workers can reach a cited passage at either revision. The checkpoint and quick lookups distinguish a real heading from a code example. A working link can still lead to an obsolete conclusion.
+A pending study can be inspected locally without offering a link to a file missing at the displayed commit. Direct evidence and notes distinguish local changes from the older version. Access and publication still need checking.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Independent review found failures outside the original checks. A normal issue was enough to implement the first repair. The plan routed the finding once someone supplied it.
+An ordinary issue and the code sufficed for diagnosis. Another look changed the acceptance criteria. The old question added no requirement. A related observation suggested a control and a returning reader found a missing path.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-All eight workers distinguished a successful shutdown from a test that would catch future failures once they saw the traces. Our scoring rule confused the two.
+The revised reader exposed the local paths. Restoring a guessed link inside a note escaped the first browser check. The extended check caught it independently of the direct rows.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 

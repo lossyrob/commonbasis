@@ -26,13 +26,22 @@ const task = key => "task:" + key;
 const status = (key,w=W) => w.done.includes(key) ? "Evidence recorded" : w.waiting.includes(key) ? "Waiting" : w.ready.includes(key) ? "Ready" : "Conditional";
 const tones = {"Evidence recorded":"blue", Waiting:"amber", Ready:"green", Conditional:"purple", Intent:"green", Design:"blue", Experiments:"purple", Feedback:"amber"};
 const toDate = val => new Date(val).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
-function fileURL(id){
-  if(!D.sourceStates)return "";
-  // A document name may itself contain "#". Resolve the actual file before its section.
-  const path=sources.get(id)?.path||Object.keys(D.sourceStates).find(p=>id===p||id.startsWith(p+"#"));
-  if(!path)return `${repo}/blob/${D.revision}/${id}`;
-  if(D.sourceStates[path]==="local")return "";
-  const section=D.sourceStates[path]==="edited"||path==="NEXT.md"?"":id.slice(path.length);
+function sourcePath(id){
+  const indexed=sources.get(id)?.path;
+  if(indexed)return indexed;
+  // A file name can contain a literal hash. Try the longest path before dropping a fragment.
+  for(let path=id;path;){
+    if(Object.hasOwn(D.docs,path)||Object.hasOwn(D.sourceStates||{},path))return path;
+    const hash=path.lastIndexOf("#");
+    if(hash<0)break;
+    path=path.slice(0,hash);
+  }
+  return "";
+}
+function fileURL(id,path=sourcePath(id)){
+  const state=D.sourceStates?.[path];
+  if(state!=="saved"&&state!=="edited")return "";
+  const section=state==="edited"||path==="NEXT.md"?"":id.slice(path.length);
   return `${repo}/blob/${D.revision}/${path.split("/").map(encodeURIComponent).join("/")}${section}`;
 }
 function sourceLabel(path){
@@ -65,10 +74,10 @@ function resolve(path,link) {
   }
   let target = parts.join("/");
   // Markdown references may encode a space or a literal hash in a filename.
-  if(!Object.hasOwn(D.docs,target)&&target.includes("%")){
+  if(!sourcePath(target)&&target.includes("%")){
     try {
       const decoded=decodeURIComponent(target);
-      if(Object.hasOwn(D.docs,decoded))target=decoded;
+      if(sourcePath(decoded))target=decoded;
     } catch { /* Leave non-URL percent signs alone. */ }
   }
   if(D.docs[target+"/README.md"]) target+="/README.md";
@@ -107,8 +116,11 @@ function mdLink(path,link,label) {
   const id=resolve(path,link);
   if(sources.has(id)) return `<a href="#read" ${detail(id)}>${esc(label)}</a>`;
   if(!id) return esc(label);
-  const url=id.startsWith("https://")?id:fileURL(id);
-  return url?outside(url,label):esc(label);
+  if(id.startsWith("https://"))return outside(id,label);
+  const target=sourcePath(id), note=referenceLabel(target);
+  const url=fileURL(id,target);
+  const caption=note?[label,note,target||id].join(" · "):label;
+  return url?outside(url,caption):esc(caption);
 }
 // Render a small Markdown subset. Treat all source HTML as literal text.
 function inline(text,path) {
@@ -278,14 +290,27 @@ function filter(){
     return `<button class="entry" ${detail(r.id)}>${tag(label,tones[label])}<span><b>${esc(r.title)}</b><span class="sub">${esc(r.note)}</span></span>${chevron}</button>`;
   }).join("")||'<p class="empty">No matching items. Try another phrase or category.</p>';
 }
+function referenceLabel(path,inside=false){
+  if(!inside&&D.sourceStates?.[path]==="edited"&&path!=="NEXT.md")return "Local edits · Base file";
+  return path?sourceLabel(path):D.sourceStates?"No revision link":"Revision unavailable";
+}
 function rel(id,label,name=nameOf(id)) {
   if(!id)return "";
   const inside=sources.has(id)||id.startsWith("task:")&&items[id.slice(5)];
-  const body=`<span class="smallcode">${esc(label)}</span>${esc(name||id)}<span class="chev">${icon(inside?"chevron":"out",15)}</span>`;
-  if(inside)return `<button class="rel" ${detail(id)}>${body}</button>`;
-  const url=id.startsWith("https://")?id:fileURL(id);
-  if(!url)return `<span class="rel">${esc(label)} · ${esc(name||id)}</span>`;
-  return `<a class="rel" target="_blank" rel="noreferrer" href="${esc(url)}">${body}</a>`;
+  const external=id.startsWith("https://");
+  const repositoryRef=!external&&!id.startsWith("task:");
+  const local=repositoryRef?(sourcePath(id)?id:resolve("README.md",id)):"";
+  const path=sourcePath(local);
+  const note=local?referenceLabel(path,inside):"";
+  const url=external?id:fileURL(local,path);
+  // A description alone strands a reader when there is no link to inspect.
+  const showPath=repositoryRef&&!inside&&name&&name!==id;
+  const caption=`<span class="ref-name">${esc(name||id)}</span>`;
+  const address=showPath?`<code class="ref-path">${esc(path||id)}</code>`:"";
+  const body=`<span class="smallcode">${esc(label)}</span><span class="ref-copy">${caption}${address}</span>${note?tag(note):""}`;
+  if(inside)return `<button class="rel" ${detail(id)}>${body}<span class="chev">${icon("chevron",15)}</span></button>`;
+  if(!url)return `<span class="rel">${body}</span>`;
+  return `<a class="rel" target="_blank" rel="noreferrer" href="${esc(url)}">${body}<span class="chev">${icon("out",15)}</span></a>`;
 }
 const stack=[];
 function taskSources(t){

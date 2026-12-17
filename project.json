@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "twoDecisions",
-  "update": "Review found a way for an example to stand in for real evidence. We fixed it. In a separate shutdown exercise, workers caught a weakness in our scoring rule. Seeing one run succeed did not show that the test would catch the next failure.",
+  "record": "receipt",
+  "update": "A pending study linked to files absent from the displayed commit. The reader now shows where to look locally and which links open older code. A test that checked only the summary missed the same problem in the note.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -69,9 +69,9 @@
       "sha256": "971f26cedec71867af373eb25226b52676c96437578285b3baaca8630ffde1ec"
     },
     "history": {
-      "observed": "The local reader preserves recorded history and uses the same current task reading for search and detail as the worker lookup.",
+      "observed": "The private reader preserves saved handoffs and looks up the Git status of cited paths even outside its document index. It does not import those additional files.",
       "source": "observe.py",
-      "sha256": "bfe9cb5028d93a18740a3f15e60ce5985cd37c27f09961af607cbd8ca1ae3f1b"
+      "sha256": "a9b67864f0543a380c238357bbc18a708ee0a13b22801e3d1241d52b98edad1f"
     },
     "method": {
       "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. Review covers the scoped inputs, verdict and chosen evidence.",
@@ -134,9 +134,9 @@
       "sha256": "dd5b306b1f67b2affaea72a95cfba7058cc16573065469cb48516acb0d01dd58"
     },
     "locations": {
-      "observed": "Seven duplicate paths and a filename containing a hash exposed two ways a local document could get a false GitHub link.",
+      "observed": "A local note, a literal hash and staged study sources showed how a destination could be missing at the stated revision. A recipient still needs access to a published commit.",
       "source": "docs/design/observability.md#which-sources-can-another-reader-open",
-      "sha256": "dea8e87072d3f5dd7ed137a6a9c8818c3c3dc27b235887423f08c713cfaa3606"
+      "sha256": "876bd958646c45b8a544b31651204a6a4a153e0e829351f1f25549499c97bbe7"
     },
     "review": {
       "observed": "Review applies to the exact head and base. A fix needs another review. Confirm the outcome on main separately.",
@@ -144,14 +144,14 @@
       "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
     },
     "destination": {
-      "observed": "The private reader separates examples from links to real headings. It shows a question with its current status and points to evidence for a reviewed finding.",
+      "observed": "A direct description now identifies the local source. Local files have no revision link. An explicitly labeled base link for an edit opens the old file, without the local fragment. Indexed text still opens privately.",
       "source": "observer/app.js",
-      "sha256": "47b53f40979d5e9272f914b7d2a972859c8641fe2daa135cadd96d01deb020ae"
+      "sha256": "ccb884372ac8574302a68bec89706604008c2f7f26f56e2dfef1d06aedede921"
     },
     "joined": {
-      "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
+      "observed": "Each browser fixture pairs labels and destinations on twelve headers, five direct rows and five references in prose. The standard checkpoint alone does not exercise Chrome.",
       "source": "docs/design/observability.md#checking-a-reader-change",
-      "sha256": "1f2e269bc8b29df48f8ce0dc9163e1a71013e780154275c7721140f481a4347d"
+      "sha256": "2c5c1a7d36da2561f194358eb7ab54fff4a48bc992a7b11e085d0237162af130"
     },
     "split": {
       "observed": "A consumer found a required behavior missing. The records left ownership open. Another behavior had an explicit deferral.",
@@ -472,6 +472,16 @@
       "source": "experiments/replay/shutdown/audit.py",
       "observed": "Replay checks response sizes and direct reads. Both a cosmetic edit and a changed result could alter a response.",
       "sha256": "0a6f2d8a0342669ebbf35b96c3c455bdb1e728c5d94fd5f7448404079b4f4cf7"
+    },
+    "receipt": {
+      "source": "docs/iterations/67-receipts.md",
+      "observed": "The first repair removed false links but hid the local paths. A returning worker could locate all three files after the paths appeared. The saved heading question added no requirement in this case.",
+      "sha256": "c0611b25dc40277bcff3c994347e72b448f28bb9b0ed4ce6794b5a61f81ba544"
+    },
+    "readerCheck": {
+      "source": "check_reader.py",
+      "observed": "The separate Chrome check covers the evidence a reader gets through a commitment and inside a note. Removing the latter check could let a wrong link in prose escape.",
+      "sha256": "f9608f21b2dfafb362bec3575c5a966585e5b32cc33a7a2e299d0acb1fe24ce9"
     }
   },
   "commitments": {
@@ -526,12 +536,13 @@
         "pinnedRead",
         "lostHeading",
         "sectionProof",
-        "secondCheck"
+        "secondCheck",
+        "receipt"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Workers can reach a cited passage at either revision. The checkpoint and quick lookups distinguish a real heading from a code example. A working link can still lead to an obsolete conclusion.",
+      "assessment": "A pending study can be inspected locally without offering a link to a file missing at the displayed commit. Direct evidence and notes distinguish local changes from the older version. Access and publication still need checking.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -603,16 +614,17 @@
         "secondCheck",
         "twoDecisions",
         "shutdownStudy",
-        "shutdownRuns"
+        "shutdownRuns",
+        "receipt"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Independent review found failures outside the original checks. A normal issue was enough to implement the first repair. The plan routed the finding once someone supplied it.",
+      "assessment": "An ordinary issue and the code sufficed for diagnosis. Another look changed the acceptance criteria. The old question added no requirement. A related observation suggested a control and a returning reader found a missing path.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "We paid for repeated reviews of whole modules. We have yet to see whether keeping the question changes a later decision.",
-      "step": "On the next real change to a handoff, compare the action suggested by the issue, diff and tests with the action after consulting the recorded question. Count extra work and any missed obligation.",
+      "gap": "We supplied the prior references by hand. We do not know whether a worker starting with a change would find the most useful history unaided.",
+      "step": "Start the next handoff from the affected file and existing tracker, without naming the issue or the question. Check whether the worker finds related work before repeating it. Record what changed the action.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -643,13 +655,15 @@
         "twoDecisions",
         "shutdownStudy",
         "shutdownRuns",
-        "shutdownAudit"
+        "shutdownAudit",
+        "receipt",
+        "readerCheck"
       ],
       "work": [],
-      "assessment": "All eight workers distinguished a successful shutdown from a test that would catch future failures once they saw the traces. Our scoring rule confused the two.",
+      "assessment": "The revised reader exposed the local paths. Restoring a guessed link inside a note escaped the first browser check. The extended check caught it independently of the direct rows.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "Direct pointers accelerated this handoff. The saved question and challenge showed no separate advantage in this one example.",
-      "step": "For that change, check both what the latest run showed and which future failure the replacement check would catch. Keep a successful observation even if continuing protection is uncertain.",
+      "gap": "One extra file now triggers reassessment when it changes. Even harmless edits can impose this cost.",
+      "step": "On the next change to a check, try an earlier failure against both versions. Separate the last observed success from continuing protection and count any unnecessary reviews.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it."
     }
   }
