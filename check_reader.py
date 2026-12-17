@@ -12,15 +12,25 @@ from urllib.parse import quote
 
 import observe
 
-# Read what a user can open in Explore. Do not call the link builder or follow a link.
+EVIDENCE = {
+    "study": "research/study.py",
+    "readings": "research/response #1.jsonl",
+    "implementation": "./implementation.py",
+    "unchanged": "unchanged.py",
+    "external": "https://example.org/report",
+}
+
+# Inspect the rendered reader without calling the link builder or following external links.
 PROBE = """
 <script>
+(() => {
 const field = document.getElementById("find");
 field.value = "Probe";
 field.dispatchEvent(new Event("input"));
 const dialog = document.getElementById("reader");
 const page = document.getElementById("page");
 const observed = Object.create(null);
+let inline = null;
 for (const entry of document.querySelectorAll("#results [data-open]")) {
   const key = entry.dataset.open;
   if (dialog.open || key in observed) {
@@ -43,6 +53,10 @@ for (const entry of document.querySelectorAll("#results [data-open]")) {
     line.querySelector(".tag")?.textContent || "",
     line.querySelector("a[href]")?.href || ""
   ];
+  if(key==="docs/design/Probe #12.md#detail"){
+    inline=[...page.querySelectorAll(".prose p")].map(p=>
+      [p.innerText.trim(), ...[...p.querySelectorAll("a")].map(a=>a.href)]);
+  }
   document.getElementById("close").click();
 }
 history.replaceState(null,"","#history/1");
@@ -53,10 +67,26 @@ const before = change?.querySelector(".old")?.innerText || "";
 const after = change?.querySelector(".new")?.innerText || "";
 change?.querySelector('[data-open="task:route"]')?.click();
 const wait = [...page.querySelectorAll("h3")].find(h=>h.textContent==="If you leave this for now");
+const waiting = dialog.open && wait?.nextElementSibling?.innerText;
+if(dialog.open)document.getElementById("close").click();
+history.replaceState(null,"","#overview");
+window.dispatchEvent(new Event("hashchange"));
+const goal = document.querySelector('[data-open="goal:evidence"]');
+const previous = page.querySelector("#readerTitle");
+goal?.click();
+const heading = page.querySelector("#readerTitle");
+const evidence = dialog.open && heading !== previous && heading?.textContent === "Check evidence destinations"
+  ? [...page.querySelectorAll(".rel")].map(row => {
+    const marker = row.querySelector(".smallcode"), badge = row.querySelector(".tag");
+    return [marker?.textContent || "", row.querySelector(".ref-name")?.innerText || "",
+            badge?.innerText || "", row.href || "", row.querySelector(".ref-path")?.innerText || ""];
+  })
+  : null;
 const result = document.createElement("pre");
 result.id = "probe-result";
-result.textContent = JSON.stringify([observed, before, after, dialog.open && wait?.nextElementSibling?.innerText]);
+result.textContent = JSON.stringify([observed, before, after, waiting, evidence, inline]);
 document.body.appendChild(result);
+})();
 </script>
 """
 
@@ -69,7 +99,7 @@ def decision(alternative):
                            alternative=alternative, revisit="Old informational trigger."))
 
 
-def fixture(root):
+def fixture(root, *, evidence_saved=False):
     # Never inherit an enclosing repository's index or hooks.
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
@@ -88,6 +118,17 @@ def fixture(root):
         (root / "NEXT.md").write_text(f"Plan {turn}", encoding="utf-8")
         git("add", "work.json", "NEXT.md")
         git("commit", "-qm", f"Plan {turn}")
+    for path in ("implementation.py", "unchanged.py", "prose-only.py", "unrelated.py"):
+        (root / path).write_text("# Saved evidence\n", encoding="utf-8")
+    git("add", "implementation.py", "unchanged.py", "prose-only.py", "unrelated.py")
+    git("commit", "-qm", "Save existing evidence")
+    (root / "implementation.py").write_text("# Changed implementation\n", encoding="utf-8")
+    (root / "research").mkdir()
+    for key in ("study", "readings"):
+        (root / EVIDENCE[key]).write_text("Pending evidence\n", encoding="utf-8")
+    git("add", EVIDENCE["implementation"], EVIDENCE["study"], EVIDENCE["readings"])
+    if evidence_saved:
+        git("commit", "-qm", "Record evidence")
     expected = {}
     for folder, state in (("design", "saved"), ("intent", "staged"), ("iterations", "local")):
         directory = root / "docs" / folder
@@ -96,23 +137,32 @@ def fixture(root):
             note = directory / name
             # An example cannot claim the real heading's link or create another one.
             fence = "```" if name == "Probe 12.md" else "~~~~"
+            links = ("[study](../../research/study.py)\n\n"
+                     "[readings](../../research/response%20%231.jsonl)\n\n"
+                     "[implementation](../../implementation.py#L1)\n\n"
+                     "[unchanged](../../unchanged.py)\n\n"
+                     "[external](https://example.org/report)\n\n")
             note.write_text(f"# Example\n\n{fence}md\n## Detail\n{fence}\n\n"
-                            "## Detail\n\nOne observation.\n", encoding="utf-8")
+                            f"## Detail\n\n{links}", encoding="utf-8")
             path = note.relative_to(root).as_posix()
             if state != "local":
                 git("add", path)
             for suffix in ("", "#detail"):
                 expected[path + suffix] = (state, path, suffix)
         if state == "saved":
-            git("commit", "-qm", "Record two notes")
+            git("commit", "-qm", "Record two notes", "--only", str(directory))
     return git("rev-parse", "HEAD"), expected
 
 
 def read_browser(root, browser):
-    # The fixture only supplies the unrelated project overview. The documents, Git
-    # state, generated reader and browser interaction all use the normal path.
+    # Supply observations and the plan. The Git state, reader and clicks are real.
     work = dict(project="project.json", items=[decision("Hold only Blue")])
-    plan = dict(rows=[], facts={}, order=[], reviews=[], outstanding=["route"], decisions=[])
+    facts = {key: dict(source=path, status="unchanged", observed=key) for key, path in EVIDENCE.items()}
+    row = dict(id="evidence", goal="Check evidence destinations", kind="Monitor", stale=[],
+               assessment="Compare the labels and links.", action="", reopen="evidence changes.",
+               refs=list(facts), intent=None)
+    plan = dict(rows=[row], facts=facts, milestone="Reader fixture", record="study",
+                update="Check the evidence.", order=[], reviews=[], outstanding=["route"], decisions=[])
     page = observe.build(root, work, dict(plan=plan, passages=[], untriaged=[]), "# Plan\n")
     target = root / "reader.html"
     target.write_text(page.replace("</body>", PROBE + "</body>"), encoding="utf-8")
@@ -123,10 +173,10 @@ def read_browser(root, browser):
     result = re.search(r'<pre id="probe-result">([^<]+)</pre>', output)
     if not result:
         raise ValueError("The browser returned no observation.")
-    observed, before, after, wait = json.loads(html.unescape(result[1]))
+    observed, before, after, wait, evidence, inline = json.loads(html.unescape(result[1]))
     if (before, after, wait) != ("Before Hold all <orders>", "After Hold only Blue", "Only Blue waits."):
         raise ValueError(f"Check the changed alternative and current wait. Saw {(before, after, wait)!r}")
-    return observed
+    return observed, evidence, inline
 
 
 def check(revision, expected, observed):
@@ -152,21 +202,58 @@ def check(revision, expected, observed):
     return wrong_labels, wrong_links, errors
 
 
+def check_evidence(revision, observed, inline, *, saved):
+    if not isinstance(observed, list) or len(observed) != len(EVIDENCE):
+        raise ValueError("The browser did not open a commitment with all expected evidence.")
+    if not isinstance(inline, list) or len(inline) != len(EVIDENCE):
+        raise ValueError("The browser did not return the evidence cited in the note.")
+    errors = []
+    for (key, path), entry, paragraph in zip(EVIDENCE.items(), observed, inline):
+        if not isinstance(entry, list) or len(entry) != 5 or entry[1] != key:
+            raise ValueError(f"Incomplete commitment evidence for {key}: {entry!r}")
+        label = ""
+        url = path if key == "external" else (
+            f"https://github.com/lossyrob/simplex/blob/{revision}/{quote(path.removeprefix('./'))}")
+        if not saved:
+            if key in ("study", "readings"):
+                label, url = "Local only", ""
+            elif key == "implementation":
+                label = "Local edits · Base file"
+        wanted = ["Observed", key, label, url, "" if key == "external" else path.removeprefix("./")]
+        if entry != wanted:
+            errors.append(f"{key}: expected {wanted!r}, saw {entry!r}")
+        caption = " · ".join([key, label, wanted[-1]]) if label else key
+        if key == "implementation" and saved:
+            url += "#L1"
+        expected = [caption, url] if url else [caption]
+        if paragraph != expected:
+            errors.append(f"note {key}: expected {expected!r}, saw {paragraph!r}")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("browser", help="path to a local Chrome or Chromium executable")
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp).resolve()
-            revision, expected = fixture(root)
-            observed = read_browser(root, args.browser)
-            labels, links, errors = check(revision, expected, observed)
+            errors = []
+            for label, saved in (("pending", False), ("committed", True)):
+                root = Path(temp).resolve() / label
+                root.mkdir()
+                revision, expected = fixture(root, evidence_saved=saved)
+                observed, evidence, inline = read_browser(root, args.browser)
+                wrong_labels, wrong_links, header_errors = check(revision, expected, observed)
+                print(f"{label}: {len(expected)} headers checked, "
+                      f"{wrong_labels} incorrect labels and {wrong_links} incorrect links.")
+                errors.extend(header_errors)
+                errors.extend(f"{label} {error}" for error in check_evidence(revision, evidence, inline, saved=saved))
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"Incomplete reader check. {exc}", file=sys.stderr)
         return 2
-    print(f"Changed alternative and current wait matched. {len(expected)} headers checked, {len(errors)} discrepancies. "
-          f"Incorrect labels {labels}, incorrect links {links}.")
+    print(f"Changed alternative and current wait matched. {2 * len(EVIDENCE)} commitment sources "
+          f"and {2 * len(EVIDENCE)} inline references checked. "
+          f"{len(errors)} discrepancies.")
     for error in errors:
         print(error)
     return int(bool(errors))

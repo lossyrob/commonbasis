@@ -3,6 +3,7 @@ import json
 import subprocess
 import shutil
 from pathlib import Path
+from unittest.mock import patch
 import tempfile
 import unittest
 
@@ -75,6 +76,20 @@ class OperatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_reader.check("abc", expected, partial)
 
+    def test_local_result_needs_its_path_and_neither_route_may_offer_a_bogus_link(self):
+        row = ["Observed", "study", "Local only", "", "research/study.py"]
+        note = ["study · Local only · research/study.py"]
+        with patch.object(check_reader, "EVIDENCE", {"study": "research/study.py"}):
+            check = check_reader.check_evidence
+            self.assertFalse(check("rev", [row], [note], saved=False))
+            for field, wrong in [(2, ""), (3, "https://example.org/old"), (4, "")]:
+                altered = row.copy()
+                altered[field] = wrong
+                self.assertTrue(check("rev", [altered], [note], saved=False))
+            self.assertTrue(check("rev", [row], [note + ["https://example.org/old"]], saved=False))
+            with self.assertRaises(ValueError):
+                check("rev", [row], [], saved=False)
+
     def test_previous_header_cannot_stand_in_for_a_requested_section(self):
         path = "docs/intent/Probe #12.md"
         key = path + "#detail"
@@ -126,6 +141,35 @@ class OperatorTests(unittest.TestCase):
             git("commit", "-m", "Save a second file")
             self.assertEqual(observe.source_states(root, "HEAD", docs)["docs/design/PR #12.md"], "saved")
             self.assertIsNone(observe.source_states(root, "missing-revision", docs))
+
+    @unittest.skipUnless(shutil.which("git"), "requires Git")
+    def test_commitment_evidence_states_follow_the_snapshot_revision(self):
+        for committed in (False, True):
+            with self.subTest(committed=committed), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                revision, _ = check_reader.fixture(root, evidence_saved=committed)
+                sources = check_reader.EVIDENCE
+                (root / "README.md").write_text(
+                    "[Existing](prose-only.py) [Unknown](missing.py) [Outside](../outside.py) "
+                    "[Example](invalid%00file) [Long](" + "a" * 300 + ")",
+                    encoding="utf-8")
+                (root / "other-untracked.py").touch()
+                work = dict(project="project.json", items=[check_reader.decision("Hold only Blue")])
+                plan = dict(facts={key: dict(source=ref) for key, ref in sources.items()})
+                page = observe.build(root, work, dict(self.report, plan=plan), "# Plan")
+                data = json.loads(page.split('id="data">')[1].split("</script>")[0])
+                self.assertEqual(data["revision"], revision)
+                states = data["sourceStates"]
+                self.assertEqual(states[sources["study"]], "saved" if committed else "local")
+                self.assertEqual(states[sources["readings"]], "saved" if committed else "local")
+                self.assertEqual(states["implementation.py"], "saved" if committed else "edited")
+                self.assertEqual(states[sources["unchanged"]], "saved")
+                self.assertEqual(states["prose-only.py"], "saved")
+                for path in ("missing.py", "outside.py", "other-untracked.py", "unrelated.py", sources["external"]):
+                    self.assertNotIn(path, states)
+                self.assertNotIn(sources["study"], data["docs"])
+                self.assertNotIn("Pending evidence", page)
+                self.assertNotIn("other-untracked.py", page)
 
     @unittest.skipUnless(shutil.which("git"), "requires Git")
     def test_merge_retains_checkpoints_from_the_incoming_branch(self):
