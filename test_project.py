@@ -964,6 +964,63 @@ class ProjectTests(unittest.TestCase):
             self.assertIn("no permission", view["scope"])
         self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
 
+    def test_local_mentions_lead_to_reviewed_text_without_creating_dependencies(self):
+        folder = self.root / "guide"
+        folder.mkdir()
+        note = folder / "trial.md"
+        note.write_text("## Run\n[earlier](../reader.py) [again](.././reader.py)\n"
+                        "[case](../reader.py#L4) [another](other.md#limits)\n"
+                        "## Elsewhere\n[not selected](../outside.py)\n", encoding="utf8")
+        ref = "guide/trial.md#run"
+        self.state["facts"]["trial"] = dict(source=ref, observed="Earlier example",
+                                            sha256=project.fingerprint(self.root, ref))
+        self.rows["deploy"]["basis"].append("trial")
+        self.save()
+        before = self.plan()
+        result = self.by_source("reader.py")
+        self.assertEqual([result[k] for k in ("outstanding", "recorded", "goals")], [[], [], []])
+        self.assertEqual(result["mentions"], [
+            dict(role="mention", source="reader.py#L4", match="fragment", passage=ref,
+                 label="case", status="unchanged"),
+            dict(role="mention", source="reader.py", match="exact", passage=ref,
+                 label="earlier", status="unchanged")])
+        for other in ("Reader.py", "guide/reader.py", "outside.py", "other.md"):
+            self.assertEqual(self.by_source(other)["mentions"], [])
+        self.assertEqual(self.plan(), before)
+        note.write_text("## Run\n[changed](../reader.py)\n", encoding="utf8")
+        self.assertEqual(self.by_source("reader.py")["mentions"][0]["status"], "changed")
+        note.unlink()
+        result = self.by_source("reader.py")
+        self.assertEqual(result["mentions"], [])
+        self.assertIn(ref, result["unread_passages"])
+
+    def test_a_local_link_does_not_open_its_target_or_register_incoming_work(self):
+        task = dict(id="trial", title="Trial", source="intent.md", finish="Inspect", evidence="notes.md")
+        self.work["items"].append(task)
+        self.save()
+        path = self.root / "notes.md"
+        path.write_text("[here](#start) [direct](./next.md#child) [nested](a/../next.md#child)\n"
+                        "[escape](../next.md) [absolute](/next.md) ![image](next.md)\n"
+                        "[similar](next.md.bak) [web](https://github.com/lossyrob/simplex/issues/9)\n", encoding="utf8")
+        (self.root / "next.md").write_bytes(b"\xff")
+        self.assertEqual(self.by_source("next.md#parent")["mentions"], [])
+        lead, = self.by_source("next.md")["mentions"]
+        self.assertEqual((lead["label"], lead["status"]), ("direct", "unversioned"))
+        self.assertEqual(self.by_source("notes.md#start")["mentions"][0]["label"], "here")
+        incoming = self.incoming(dict(url="https://github.com/lossyrob/simplex/issues/9", body=""))
+        self.assertEqual(incoming["leads"][0]["exact_mentions"][0]["label"], "web")
+
+    def test_unreadable_markdown_does_not_hide_other_local_leads(self):
+        self.work["items"].append(dict(id="reference", title="Trial", source="notes.md",
+                                       finish="Inspect", evidence="unreadable.md"))
+        self.save()
+        (self.root / "unreadable.md").write_bytes(b"\xff")
+        (self.root / "notes.md").write_text(
+            "[try](next.md) [query](next.md?raw=true) [skip](file:next.md)", encoding="utf8")
+        result = self.by_source("next.md")
+        self.assertEqual([m["label"] for m in result["mentions"]], ["try"])
+        self.assertIn("unreadable.md", result["unread_passages"])
+
     def test_mentions_are_scoped_leads_even_when_a_decision_is_due(self):
         issue = "https://example.org/issues/6"
         comment = issue + "#issuecomment-42"
