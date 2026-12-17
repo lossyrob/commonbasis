@@ -27,7 +27,8 @@ def answer(view, args):
         return "\n".join([view["task"], "", "Available commands",
                          "find TEXT   literal case-insensitive search of subjects and bodies",
                          "read ID[:character_offset[:length]] ...   default 2600 characters per ID",
-                         *extra, "", "Vote opening", records[view["opening"]]])
+                         *extra, "", view.get("label", "Vote opening"),
+                         view["entry"] if "entry" in view else records[view["opening"]]])
     if op == "note" and "note" in view:
         return "Prior reader's interpretation. Check it against the original messages.\n" + view["note"]
     if op == "index" and "index" in view and len(params) == 1:

@@ -2,9 +2,9 @@
 
 ## What changed
 
-Nine readers made similar recommendations with or without a prior interpretation. The detailed scores differed, but one scoring choice could erase the index advantage. When a proposed method was withdrawn, the replay needed to distinguish it from a separate decision that still held.
+Maintainers corrected both changes of scope and preserved the unchanged goal. Workers with older notes also found the updates. Rewriting the notes added work without improving the nine decisions we checked. A useful compatibility question came from a different proposal.
 
-[Evidence and limits](docs/iterations/55-first-readings.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/56-maintenance.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Test whether a fresh maintainer can withdraw only the outdated part of a prior reading when new evidence arrives. Include an unchanged commitment and a quotation of old wording. Count maintenance and correction effort as well as the next worker’s decision.
-  The three proposals were easy to locate. A hand-built replay can keep separate decisions current. We do not know whether a worker can discover which parts changed without guidance.
+- **Let another workflow challenge the plan** Compare ordinary search with a dated note and a short list of new sources on an unseen change. Include a dependency under another identifier and a harmless match. Count useful changes to the handoff and extra work.
+  We do not know whether showing related arrivals helps when the source has a different identifier, or how much unnecessary reading that would create.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -35,7 +35,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Decoded search reached the same messages as the index for the three Kafka proposal numbers. Answers with prior notes covered more of the selected details. The study cannot establish better decisions or lower total cost.
+The dates and proposal numbers made the updates easy to find. All nine workers consulted the new messages directly. A separate thread raised a compatibility question that both notes omitted.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
