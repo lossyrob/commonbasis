@@ -43,7 +43,7 @@ One earlier author wrote three cumulative paragraphs. Eight independent readers 
 | Also explain the dependency | 17 | 92,615 | 126,679 |
 | Also propose a failure sequence and test | 20 | 92,956 | 127,020 |
 
-The same 34,064-byte draft was actually produced once. The last column charges its whole cost to each hypothetical use across two handoffs. A shorter record might cost less to write. We measured returned bytes and calls, leaving thinking, upkeep over time and human effort unpriced.
+The author received 34,064 bytes over ten calls to produce one 1,523-byte draft. The last column charges that full reading cost once to each alternative that uses the draft across two handoffs. A shorter record might cost less to write. We measured returned bytes and calls, leaving thinking, upkeep over time and human effort unpriced.
 
 **What the scores missed.** Following the new question, I checked the original answers and exact returned lines. These are retrospective observations.
 

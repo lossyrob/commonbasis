@@ -341,7 +341,7 @@
     "behaviorTrial": {
       "source": "docs/iterations/58-behavioral-reasoning.md",
       "observed": "At two Kafka revisions, both scorers credited all 16 answers across eight readers with appropriate action and verification. Two challenges added an explanation of how shutdown can bypass the wait. A separate schedule check distinguished calling close from delivering the signal.",
-      "sha256": "ad5bb6c63d3c27d810d6d04f8a8d1943c3c5cb98f0b4a792cb03fe9609f49d8a"
+      "sha256": "599a3835979fe70cf057b2d09b20279ef825fc8dbee6365eb2752a7ca4dc080e"
     },
     "behaviorReadings": {
       "source": "experiments/replay/kafka/behavior.jsonl",
