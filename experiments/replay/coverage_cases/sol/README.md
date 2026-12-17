@@ -34,6 +34,8 @@ Use the [same research tasks, bounds and isolation](../README.md#reader-isolatio
 
 ## Implementers
 
+The runner converts CRLF from Git checkouts to LF before checking the [registered digest](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20478473). It stages exactly those verified bytes for execution.
+
 Use [exercise.build](exercise.py) with a fresh folder, one of `attached` or `migrated` and one of `locations` or `reason`. Each cell has two separate Sol sessions. Supply only that folder and ask the worker to read `task.txt` and the three Python files, implement the request, write `decision.txt`, keep tests in `test_report.py` and run `python3 -B -m unittest test_report`. No other sources, Git or network. No follow-up challenge or access to the hidden tests. Folder isolation relied on instructions. Two workers resumed in place before editing. This task has no source reader or comparable token log.
 
 [work.jsonl](work.jsonl) saves changed files in full, the decision, input and edit digests and five execution results per worker. The original test runs separately. Worker tests include that original test. Four hidden checks exercise basic routing, redirect during capture, writer ownership after stopping and repeated redirection. The registration fixes the SHA-256 of the hidden file. The final two runs put the worker tests on an identical minimal setter with each of the original listeners. A test discriminates if its assertion fails with the old attachment and passes with the migrated one. Count errors and skips separately. These checks cover the stated interactions with sequential, successful writes.

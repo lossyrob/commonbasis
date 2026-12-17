@@ -1,5 +1,4 @@
 """Offline regression checks. Worker submissions remain data during discovery."""
-from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -63,10 +62,15 @@ class SolComparison(unittest.TestCase):
         with self.assertRaises(ValueError):
             exercise.inputs("other", "locations")
 
+    def test_registered_checks_tolerate_checkout_line_endings_only(self):
+        lf = (exercise.HERE / "held_out.py").read_bytes().replace(b"\r\n", b"\n")
+        crlf = lf.replace(b"\n", b"\r\n")
+        self.assertEqual(check_work.verified_checks(lf), lf)
+        self.assertEqual(check_work.verified_checks(crlf), lf)
+        with self.assertRaisesRegex(ValueError, "Changed withheld"):
+            check_work.verified_checks(crlf.replace(b"test_basic", b"disabled_basic"))
+
     def test_predeclared_interaction_checks(self):
-        frozen = (exercise.HERE / "held_out.py").read_bytes()
-        self.assertEqual(sha256(frozen).hexdigest(),
-                         "d73c5a6248226c638b856a8027a1677acd6c8ce96ce72996514e3f6074fe65a4")
         for stage in ("attached", "migrated"):
             data = check_work.variant(stage, exercise.TEST)
             result = check_work.run(data, "test_report", "held_out")

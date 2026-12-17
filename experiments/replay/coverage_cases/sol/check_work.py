@@ -1,5 +1,6 @@
 """Recheck reviewed local implementations. Requires explicit invocation to run saved code."""
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -15,6 +16,15 @@ SIMPLE = REPORT + """
         return old
 """
 FILES = {"listeners.py", "report.py", "test_report.py"}
+REGISTERED = "d73c5a6248226c638b856a8027a1677acd6c8ce96ce72996514e3f6074fe65a4"
+
+
+def verified_checks(raw):
+    """Check and stage the registered LF bytes regardless of checkout line endings."""
+    data = raw.replace(b"\r\n", b"\n")
+    if sha256(data).hexdigest() != REGISTERED:
+        raise ValueError("Changed withheld checks")
+    return data
 
 
 def patches():
@@ -49,7 +59,7 @@ def run(data, *suites):
         root = Path(tmp)
         for name in FILES:
             (root / name).write_bytes(data[name].encode())
-        (root / "held_out.py").write_bytes((HERE / "held_out.py").read_bytes())
+        (root / "held_out.py").write_bytes(verified_checks((HERE / "held_out.py").read_bytes()))
         proc = subprocess.run([sys.executable, "-I", "-B", "-c", RUNNER, *suites],
                               cwd=root, capture_output=True, check=True, timeout=10)
         return json.loads(proc.stdout)
