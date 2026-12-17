@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "testContrasts",
-  "update": "All 12 readers of four uncorrected tests found the gap. After a second look, ordinary search matched the earlier notes on the scored decisions. Notes brought readers to the relevant lines sooner, but the benefit of carrying the explanation remains open.",
+  "record": "solTrial",
+  "update": "With an earlier note, Sol medium explained the test and chose the right action in all eight cases. After a second look, search alone reached six or seven. All eight implementers made the right change in a small exercise with exact locations, with or without a note.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -357,6 +357,36 @@
       "source": "experiments/replay/coverage_cases/readings.jsonl",
       "observed": "Twenty-four readers gave 48 answers using eight snapshots. With search and a challenge all eight scored well, as did all eight with an earlier note. Filenames alone reached seven of eight after the challenge. The four earlier authors had already found each gap.",
       "sha256": "e355f88015df81c3d7613156970fce715fbc77cfc996c3958f1422b4c5ab08b5"
+    },
+    "workerDirection": {
+      "source": "docs/intent/design-review.md#models-in-maintenance-studies",
+      "observed": "Rob chose Sol at medium effort for evaluated workers and asked to track the model and effort by role. Check promising approaches on stronger workers for regressions.",
+      "sha256": "300e072d022cb67d280604dfda266cd392a2a9f18ab68c594ec557c319948ec3"
+    },
+    "solTrial": {
+      "source": "docs/iterations/60-sol-workers.md",
+      "observed": "A worker can retire an action correctly and still be wrong about why the earlier note was written. Check the earlier revision before declaring that a prior warning was mistaken.",
+      "sha256": "b8a516135f0c9a6931064ebed700023bf354706527067f69f4233951cbe48273"
+    },
+    "solSettings": {
+      "source": "experiments/replay/coverage_cases/sol/roles.json",
+      "observed": "The 32 evaluated workers had explicit Sol medium settings. Judge settings were inherited. Historical attribution rests on parent configuration.",
+      "sha256": "6929b10a58f491b2d1d35a2b09d9b6a2220574ae006f9b3a063c381d53d6cdf5"
+    },
+    "solReadings": {
+      "source": "experiments/replay/coverage_cases/sol/workers.jsonl",
+      "observed": "All 24 source views matched the earlier inputs. Sol received all selected lines eventually, over 189 requests and 501,916 returned bytes. Ten readings had operational exceptions.",
+      "sha256": "946af475c8f7b3a986b3bee39a30b933776579b272a29484344bcafae18d3f98"
+    },
+    "solScores": {
+      "source": "experiments/replay/coverage_cases/sol/scores.jsonl",
+      "observed": "Fresh judges scored 96 earlier and new answers. After challenge all 24 Sol workers earned action credit. Between 20 and 22 also explained what the checks distinguished.",
+      "sha256": "7425807a999a58e98552a4ce2f6ea76209e01bababa571170942aaf37a36b102"
+    },
+    "solWork": {
+      "source": "experiments/replay/coverage_cases/sol/work.jsonl",
+      "observed": "All eight Sol implementations passed the hidden checks. Each supplied a test that failed with the old recorder and a simple setter, and passed with the updated recorder.",
+      "sha256": "fc5dba45224e2b2af40a63619230266e2e07e46dc6c718cbc32c58ccaeb42871"
     }
   },
   "commitments": {
@@ -475,13 +505,19 @@
         "behaviorTrial",
         "behaviorReadings",
         "testContrasts",
-        "contrastReadings"
+        "contrastReadings",
+        "workerDirection",
+        "solTrial",
+        "solSettings",
+        "solReadings",
+        "solScores",
+        "solWork"
       ],
       "work": [],
-      "assessment": "A passing check can miss a failure even when the right operation runs. The corrected writer test checks that the new writer is stored. Where the next output goes is a separate question.",
+      "assessment": "Workers can act correctly without explaining what has changed. Sol handled a small recording interaction given precise locations. Readers with earlier notes more often explained corrected tests. All patches passed with or without the earlier reason.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The earlier notes included both reasoning and precise source locations. We cannot tell which helped. A reference can stop working when code moves.",
-      "step": "On new histories, compare verified locations alone with the same locations plus the reason for a warning. Include moved and removed checks. Score the work an engineer would actually change or leave alone."
+      "gap": "The explanation and exact locations traveled together in the historical notes. In the coding task we named every relevant file. We have yet to show when the reason helps a worker discover or fix a distant dependency.",
+      "step": "Give Sol medium an unfamiliar change with a dependency outside the named files. Compare search, verified locations and those locations plus a reason tied to its revision. Check the patch, tests, unnecessary changes and claims about the past."
     }
   }
 }

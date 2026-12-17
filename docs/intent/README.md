@@ -15,6 +15,8 @@ This is an agent’s reading of Rob’s [first eleven messages](conversation.md)
 
 **Research direction.** Rob made [behavioral reasoning](design-review.md#behavioral-reasoning) a first-class research objective. Can Simplex help a worker discover what a change or test leaves unproved?
 
+**Evaluation.** Rob wants [different models for coordination and implementation](design-review.md#models-in-maintenance-studies). The working agent still needs to identify consequential questions.
+
 ## What Simplex is trying to do
 
 Help people and agents work out what should change, decide how to change it and establish whether it worked. As intent, implementation and evidence evolve, reconsider the work that remains, including maintenance of previously delivered capabilities.

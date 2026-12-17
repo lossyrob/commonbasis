@@ -1,5 +1,15 @@
 # What changed in the first design review
 
+## Models in maintenance studies
+
+17 December 2026 · Rob's direction after [the historical corrections](../iterations/59-what-tests-distinguish.md)
+
+> I'd like to be able to orchestrate with the strongest models and do implementation work with weaker models that can still ask these kinds of questions.
+
+**Research direction.** Rob chose GPT-6.2 Sol at medium effort for the agents under evaluation and asked to track model and reasoning effort. Record the role, model, effort and how we know them alongside new experimental results. Separate worker settings from coordination and judgment. Check promising approaches with stronger workers for regressions. A source access budget measures only part of the cost.
+
+The [first comparison](../iterations/60-sol-workers.md) tests whether this division of work is useful. It leaves the choice of runtime and delegation policy open.
+
 ## Behavioral reasoning
 
 17 December 2026 · Rob's response to the assessment of [Discussion #52](https://github.com/lossyrob/simplex/discussions/52)

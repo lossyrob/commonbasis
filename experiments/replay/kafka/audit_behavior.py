@@ -42,7 +42,9 @@ def replay(data, item, *, first_calls=None):
     raw = encode(data)
     if sha256(raw).hexdigest() != item["view_sha256"]:
         raise ValueError("Changed source view")
-    if not item["trace"] or item["trace"][0]["args"] != ["start"]:
+    # Some readers included the trailing full stop from the launch instruction.
+    # The start command ignores it. Replay the exact arguments and verify the bytes.
+    if not item["trace"] or item["trace"][0]["args"] not in (["start"], ["start", "."]):
         raise ValueError("Missing initial request")
     seen = set()
     with TemporaryDirectory() as folder:
