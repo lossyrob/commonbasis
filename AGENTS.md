@@ -47,6 +47,10 @@ For a changed reply, the check also gives its parent. The [optional local lookup
 - If reviewing a change, check [what is tracked](docs/design/knowledge-model.md) and look for an affected statement outside that list. The test fixture covers only part of the README.
 - When uncertainty affects a real choice, state the consequences and who owns it. A recommendation or edited draft supplies no authority to publish or accept risk.
 
+## Comparing agents
+
+Follow [Rob's model direction](docs/intent/design-review.md#models-in-maintenance-studies). Record the model and reasoning effort for each evaluated agent, author, coordinator and judge. Link runs to their role and settings. Distinguish explicit launch settings, inherited settings, retrospective inferences and unknowns. Preserve stalled attempts and retries. Report source bytes, measured tokens and costs separately when available.
+
 ## Check the work
 
 Run `python3 -B loop.py` from the repository root with Python 3.9 or later. On Windows use `python -B loop.py` or `py -3 -B loop.py` with a working Python installation. The checkpoint runs the suites, compares both saved outputs and checks that NEXT.md matches the queue and replay. It uses the standard library and leaves the checkout unchanged. A failing check or unaccounted task stops the proposal. Inspect the failure before refreshing. Use `--notes` for a read-only intake rehearsal.

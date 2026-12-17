@@ -1,0 +1,41 @@
+{
+  "driver": {
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "basis": "driver settings"
+  },
+  "reader": {
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "basis": "explicit launch",
+    "passes": [
+      "first",
+      "challenge"
+    ]
+  },
+  "implementer": {
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "basis": "explicit launch"
+  },
+  "judge": {
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "basis": "inherited driver settings"
+  },
+  "reviewer": {
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "basis": "inherited driver settings"
+  },
+  "historical": {
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "basis": "retrospective inference from parent settings and inheritance, no run-level record",
+    "roles": [
+      "earlier author",
+      "earlier reader",
+      "earlier scorer"
+    ]
+  }
+}

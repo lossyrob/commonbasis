@@ -2,9 +2,9 @@
 
 ## What changed
 
-All 12 readers of four uncorrected tests found the gap. After a second look, ordinary search matched the earlier notes on the scored decisions. Notes brought readers to the relevant lines sooner, but the benefit of carrying the explanation remains open.
+With an earlier note, Sol medium explained the test and chose the right action in all eight cases. After a second look, search alone reached six or seven. All eight implementers made the right change in a small exercise with exact locations, with or without a note.
 
-[Evidence and limits](docs/iterations/59-what-tests-distinguish.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/60-sol-workers.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -14,8 +14,8 @@ No recorded decision is due now.
 
 - **Let another workflow challenge the plan** On unseen issues, compare ordinary search with showing both the reason for a connection and the latest status. Include a case where a newer update cancels the earlier reason. Check whether the first action changes and count unnecessary interruptions.
   The method match was tried after seeing a miss. We have yet to show that retaining the earlier reason helps a worker when the latest update omits or contradicts it.
-- **Reason about how the system behaves** On new histories, compare verified locations alone with the same locations plus the reason for a warning. Include moved and removed checks. Score the work an engineer would actually change or leave alone.
-  The earlier notes included both reasoning and precise source locations. We cannot tell which helped. A reference can stop working when code moves.
+- **Reason about how the system behaves** Give Sol medium an unfamiliar change with a dependency outside the named files. Compare search, verified locations and those locations plus a reason tied to its revision. Check the patch, tests, unnecessary changes and claims about the past.
+  The explanation and exact locations traveled together in the historical notes. In the coding task we named every relevant file. We have yet to show when the reason helps a worker discover or fix a distant dependency.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -43,7 +43,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-A passing check can miss a failure even when the right operation runs. The corrected writer test checks that the new writer is stored. Where the next output goes is a separate question.
+Workers can act correctly without explaining what has changed. Sol handled a small recording interaction given precise locations. Readers with earlier notes more often explained corrected tests. All patches passed with or without the earlier reason.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 

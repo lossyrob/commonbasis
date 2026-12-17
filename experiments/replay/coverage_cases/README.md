@@ -1,5 +1,7 @@
 # Replaying four historical test corrections
 
+The [Sol comparison](sol/README.md) reuses the pinned archives, prompts, notes and previous answers. It preserves both rounds of scores.
+
 [Findings](../../../docs/iterations/59-what-tests-distinguish.md) · [Plan](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20477139) · [Fixed key](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20477157) · [Later diagnostic](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20477384) · [Answers, scores and requests](readings.jsonl)
 
 ## Reproduction
