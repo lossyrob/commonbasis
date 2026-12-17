@@ -74,8 +74,22 @@ function resolve(path,link) {
   if(D.docs[target+"/README.md"]) target+="/README.md";
   return target + (hash?"#"+hash:"");
 }
+// Keep examples in the rendered passage, outside the heading index.
+function fenceStart(line){
+  const m=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+  return m && (m[1][0]==="~" || !m[2].includes("`")) ? m[1] : "";
+}
+function fenceEnd(line,marker){
+  const m=/^ {0,3}(`+|~+)[ \t]*$/.exec(line);
+  return m && m[1].startsWith(marker);
+}
 for(const [path,text] of Object.entries(D.docs)) {
-  const clean = text.replace(/^```[\s\S]*?^```/gm,m=>m.replace(/^#/gm," "));
+  let fence="";
+  const clean = text.split("\n").map(line=>{
+    if(!fence) fence=fenceStart(line);
+    else if(fenceEnd(line,fence)) fence="";
+    return fence ? line.replace(/^#/," ") : line;
+  }).join("\n");
   const heads = Array.from(clean.matchAll(/^(#{1,4}) (.+)$/gm));
   const seen = new Map();
   for(let i=0;i<heads.length;i++) {
@@ -112,9 +126,10 @@ function prose(body,path) {
   for(let i=0;i<lines.length;i++){
     let s=lines[i];
     if(!s.trim()) continue;
-    if(s.startsWith("```")){
+    const fence=fenceStart(s);
+    if(fence){
       const block=[];
-      while(++i<lines.length&&!lines[i].startsWith("```")) block.push(lines[i]);
+      while(++i<lines.length&&!fenceEnd(lines[i],fence)) block.push(lines[i]);
       html+=`<pre>${esc(block.join("\n"))}</pre>`;
     }else if(s.startsWith("|")){
       let rows=[];

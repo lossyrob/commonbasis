@@ -94,7 +94,10 @@ def fixture(root):
         directory.mkdir(parents=True)
         for name in ("Probe 12.md", "Probe #12.md"):
             note = directory / name
-            note.write_text("# Example\n\n## Detail\n\nOne observation.\n", encoding="utf-8")
+            # An example cannot claim the real heading's link or create another one.
+            fence = "```" if name == "Probe 12.md" else "~~~~"
+            note.write_text(f"# Example\n\n{fence}md\n## Detail\n{fence}\n\n"
+                            "## Detail\n\nOne observation.\n", encoding="utf-8")
             path = note.relative_to(root).as_posix()
             if state != "local":
                 git("add", path)

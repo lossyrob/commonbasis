@@ -60,6 +60,16 @@ class ProjectTests(unittest.TestCase):
         self.save()
         return probe
 
+    def review(self, probe, outcome="Answered"):
+        probe["finding"] = dict(outcome=outcome, evidence="limits")
+        self.save()
+        reading = self.plan()["rows"][0]["probes"]["overlap"]
+        self.assertEqual(reading["status"], "Recheck")
+        self.assertEqual(reading["proposed"], probe["finding"])
+        probe["finding"]["reviewed"] = reading["review_key"]
+        self.save()
+        return reading["review_key"]
+
     def test_question_displaces_advice_until_its_own_evidence_answers_it(self):
         probe = self.add_probe()
         plan = self.plan()
@@ -69,9 +79,8 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(plan["decisions"], [])
         self.assertEqual(row["probes"]["overlap"]["status"], "Open")
         self.assertNotIn("Try a rollback", project.render(plan, {"approval": self.work["items"][0]}))
-        key = row["probes"]["overlap"]["review_key"]
-        probe["finding"] = dict(outcome="Gap", evidence="limits", reviewed=key)
-        self.save()
+        self.assertIsNone(row["probes"]["overlap"]["review_key"])
+        self.review(probe, "Gap")
         self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Gap")
         self.work["items"][0].update(evidence="intent.md")
         self.work["items"][0].pop("wait")
@@ -79,6 +88,10 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.plan()["rows"][0]["action"], probe["check"])
         probe["finding"]["outcome"] = "Answered"
         self.save()
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Recheck")
+        self.assertIn(probe["check"], (self.root / "NEXT.md").read_text(encoding="utf8"))
+        self.review(probe)
         plan = self.plan()
         self.assertEqual(plan["rows"][0]["action"], "Try a rollback")
         self.assertEqual(plan["rows"][1]["kind"], "Monitor")
@@ -91,11 +104,14 @@ class ProjectTests(unittest.TestCase):
         entry["basis"].append("other")
         probe["basis"].append("other")
         self.save()
-        key = self.plan()["rows"][0]["probes"]["overlap"]["review_key"]
-        probe["finding"] = dict(outcome="Answered", evidence="limits", reviewed=key)
+        self.review(probe)
         probe["basis"].reverse()
         self.save()
         self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Answered")
+        probe["finding"]["evidence"] = "other"
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Recheck")
+        probe["finding"]["evidence"] = "limits"
         entry["intent"] = "other"
         entry["basis"] = ["limits", "intent"]
         probe["basis"] = ["limits", "intent"]
@@ -113,8 +129,7 @@ class ProjectTests(unittest.TestCase):
         probe = self.add_probe()
         def reading():
             return self.plan()["rows"][0]["probes"]["overlap"]
-        probe["finding"] = dict(outcome="Answered", evidence="limits", reviewed=reading()["review_key"])
-        self.save()
+        self.review(probe)
         self.assertEqual(reading()["status"], "Answered")
         self.rows["deploy"]["condition"] += " Even at peak."
         self.save()
@@ -136,7 +151,7 @@ class ProjectTests(unittest.TestCase):
     def test_probe_links_and_companion_questions(self):
         original = deepcopy(self.state)
         probe = self.add_probe()
-        key = self.plan()["rows"][0]["probes"]["overlap"]["review_key"]
+        key = self.review(probe)
         self.rows["deploy"]["probes"]["other"] = dict(probe, question="Will both fit tomorrow?",
             check="Inspect tomorrow.", finding=dict(outcome="Answered", evidence="limits", reviewed=key))
         self.save()
@@ -1095,6 +1110,24 @@ class ProjectTests(unittest.TestCase):
         self.file.write_text("# Service\n## Limits\n### Slots\n## Other\n### Slots\n", encoding="utf8")
         self.assertFalse(self.by_source("service.md#slots")["goals"])
         self.assertFalse(self.by_source("service.md#other")["outstanding"])
+
+    def test_fenced_examples_cannot_resolve_duplicate_or_truncate_a_citation(self):
+        ref = "service.md#limits"
+        task = dict(id="result", evidence=ref)
+        for marker, close in [("```", "```"), ("  ~~~", "~~~~  "), ("````", "````"), ("~~~", "")]:
+            with self.subTest(marker=marker, close=close):
+                example = marker + "md\n## Limits\n# Demonstration\n" + close
+                body = "## Limits\nActual.\n" + example + "\n"
+                if close:
+                    body += "Still here.\n"
+                text = body + ("## Other\nLater.\n" if close else "")
+                self.file.write_text(text, encoding="utf8")
+                self.assertIsNone(project.evidence_warning(self.root, task))
+                self.assertEqual(project.source_text(self.root, ref), body.rstrip())
+                missing = text.replace("## Limits", "## Revised", 1)
+                self.assertIsNone(project.source_text(self.root, ref, lambda _: missing))
+                self.file.write_text(missing, encoding="utf8")
+                self.assertIn("Missing or ambiguous", project.evidence_warning(self.root, task))
 
     def test_unavailable_evidence_section_blocks_publication_and_remains_a_record(self):
         evidence = "service.md#limits"
