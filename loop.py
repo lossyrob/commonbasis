@@ -507,7 +507,7 @@ def main(observe_only=False):
             if args.incoming:
                 result = incoming(json.load(sys.stdin), plan, items)
             elif args.task is not None:
-                result = project.handoff(plan, items, args.task)
+                result = project.handoff(ROOT, plan, items, args.task)
             else:
                 result = project.source_work(ROOT, plan, items, args.source)
             print(json.dumps(result, indent=2, ensure_ascii=False))
@@ -531,13 +531,12 @@ def main(observe_only=False):
             check_discussion(work["discussion_1"], data["data"]["repository"]["discussion"])
             return 0
         report = checkpoint(args.notes)
+        for row in work["items"]:
+            if warning := project.evidence_warning(ROOT, row):
+                raise ValueError(warning)
         if "project" in work:
             report["plan"] = current_plan(ROOT, schedule(work)[0], report)
         action, has_proposal = render(work, report)
-        for row in work["items"]:
-            link = row.get("evidence")
-            if link and not link.startswith("https://") and not (ROOT / link.split("#")[0]).is_file():
-                raise ValueError(f'Missing evidence file for {row["id"]}: {link}')
         saved = ROOT / "NEXT.md"
         handoff = (project.render(report["plan"], {t["id"]: t for t in work["items"]}, brief=True)
                    if "project" in work else action)

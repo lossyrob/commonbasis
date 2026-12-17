@@ -2,9 +2,9 @@
 
 ## What changed
 
-A fresh reader found that a checkpoint could pass after a cited heading disappeared. Issue #63 tracks the repair. The original task results still stand.
+A fresh worker fixed the missing-section case in #63. The checkpoint catches both a missing and a duplicate heading. The narrower question is answered in this checkout.
 
-[Evidence and limits](docs/iterations/63-probes.md#original-check) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/63-probes.md#repair-and-verification) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,7 +12,6 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Resume work from the evidence** Resolve local evidence sections at the checkpoint and flag broken references when resuming a task.
 - **Let another workflow challenge the plan** Compare a dated link, a status excerpt and ordinary issue history when a worker encounters an older dependency. Include a later unrelated comment and count avoidable requests for human help.
   The paired display supplied both a pointer and much of the answer. Its advantage over cheaper ways to find updates is unknown.
 - **Reason about how the system behaves** Test whether a worker can distinguish a decision reversal from a later edit with no effect. Compare which passages arrive before action, including when the newer ID alone is visible.
@@ -34,13 +33,12 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Previous assessment withheld until the evidence is reviewed.
+A returning worker can recover cited passages at either revision. Missing or ambiguous local evidence headings now stop publication and warn on lookup. A reachable claim can still be obsolete.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
-**Gap** Could a task still point to a missing or ambiguous section after the checkpoint passes?
-  [Finding](docs/iterations/63-probes.md#original-check) · A renamed heading left the old checkpoint green while the cited passage disappeared. The historical finding and unrelated waits still stand.
-  Resolve local evidence sections at the checkpoint and flag broken references when resuming a task.
+**Answered** Could a task still point to a missing or ambiguous section after the checkpoint passes?
+  [Finding](docs/iterations/63-probes.md#repair-and-verification) · The checkpoint and both lookups caught a missing or duplicate heading. A punctuation edit and a retargeted link passed. No historical finding or wait changed.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 

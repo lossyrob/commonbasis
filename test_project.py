@@ -1072,6 +1072,59 @@ class ProjectTests(unittest.TestCase):
         self.assertFalse(self.by_source("service.md#slots")["goals"])
         self.assertFalse(self.by_source("service.md#other")["outstanding"])
 
+    def test_unavailable_evidence_section_blocks_publication_and_remains_a_record(self):
+        evidence = "service.md#limits"
+        task = self.work["items"][0]
+        task["after"] = ["prepare"]
+        self.work["items"].extend([
+            dict(id="prepare", title="Preparation", source="intent.md", finish="Review", evidence=evidence),
+            dict(id="remote", title="External review", source="intent.md", finish="Review",
+                 evidence="https://example.org/record.md#limits"),
+        ])
+        self.save()
+
+        baseline = self.file.read_text(encoding="utf8")
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        handoffs = [self.root / name for name in ("NEXT.md", "simplex.html")]
+        saved = [path.read_bytes() for path in handoffs]
+        for body in (baseline.replace("## Limits", "## Capacity"), baseline + "\n## Limits\nDuplicate\n"):
+            with self.subTest(body=body):
+                self.file.write_text(body, encoding="utf8")
+                warning = f"Missing or ambiguous evidence section for prepare: {evidence}"
+                for args in ((), ("--refresh",)):
+                    status, output, err = self.run_cli(*args)
+                    self.assertEqual((status, output), (1, ""))
+                    self.assertIn(warning, err)
+                    self.assertEqual([path.read_bytes() for path in handoffs], saved)
+                result = self.lookup("prepare")["task"]
+                self.assertEqual(result["evidence"], evidence)
+                self.assertEqual(result["evidence_warning"], warning)
+                resumed = self.lookup()
+                self.assertEqual(resumed["task"]["wait"], "Ask owner")
+                prerequisite, = resumed["prerequisites"]
+                self.assertEqual(prerequisite["evidence"], evidence)
+                self.assertEqual(prerequisite["evidence_warning"], warning)
+                self.assertNotIn("evidence_warning", self.lookup("remote")["task"])
+
+                recorded, = self.by_source(evidence)["recorded"]
+                self.assertEqual(recorded["evidence_warning"], warning)
+                link, = recorded["via"]
+                self.assertEqual(link, dict(role="evidence", source=evidence, match="exact", status="unavailable"))
+                status, output, err = self.run_cli("--passage", evidence)
+                self.assertEqual(status, 0, err)
+                passage, = json.loads(output)["passages"]
+                self.assertIsNone(passage["text"])
+                self.assertEqual(passage["citations"][-1]["status"], "missing or ambiguous")
+
+        self.file.write_text(baseline.replace("## Limits", "## Limits!"), encoding="utf8")
+        status, _, err = self.run_cli("--refresh")
+        self.assertEqual(status, 0, err)
+        self.assertEqual(self.run_cli()[0], 0)
+        self.assertNotIn("evidence_warning", self.lookup("prepare")["task"])
+        self.assertNotIn("evidence_warning", self.lookup()["prerequisites"][0])
+        recorded, = self.by_source(evidence)["recorded"]
+        self.assertNotIn("evidence_warning", recorded)
+
     def test_read_only_lookup_recomputes_advice_and_matches_current_search_data(self):
         task, path = self.decision_source()
         task["after"] = ["prepare"]

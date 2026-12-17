@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "lostHeading",
-  "update": "A fresh reader found that a checkpoint could pass after a cited heading disappeared. Issue #63 tracks the repair. The original task results still stand.",
+  "record": "sectionProof",
+  "update": "A fresh worker fixed the missing-section case in #63. The checkpoint catches both a missing and a duplicate heading. The narrower question is answered in this checkout.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "bfe9cb5028d93a18740a3f15e60ce5985cd37c27f09961af607cbd8ca1ae3f1b"
     },
     "method": {
-      "observed": "Workers can compare what two selected passages say and which observations changed. Cross-references and number candidates are reading leads only.",
+      "observed": "Task and source lookups can now warn about unavailable evidence. Recorded answers to specific questions depend on the condition, question, intent and scoped observations. Cross-references remain leads.",
       "source": "project.py",
-      "sha256": "8f276c739c9938955840174e61e381a79c346ebfc6221f62a607b615abeb6448"
+      "sha256": "a11bc6c4889ee6e281554361da0c8fc3a2e186f9c50b2c266a8140b226850442"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -199,9 +199,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout.",
+      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication.",
       "source": "loop.py",
-      "sha256": "8ab3b5a8cdd396780f973ac1570573d008c2496e9ad0010f0c82b55794c8505b"
+      "sha256": "7216b6f5871b0175c4a449f23568e3b362ebbbd28df64e9d0babeb9b063f4a01"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -442,6 +442,11 @@
       "source": "docs/iterations/63-probes.md#original-check",
       "observed": "A renamed heading left the old checkpoint green while the cited passage disappeared. The historical finding and unrelated waits still stand.",
       "sha256": "1cf1651659f954adf92342b327f580bd84a29f510cdf8449033079c04ce84f87"
+    },
+    "sectionProof": {
+      "source": "docs/iterations/63-probes.md#repair-and-verification",
+      "observed": "The checkpoint and both lookups caught a missing or duplicate heading. A punctuation edit and a retargeted link passed. No historical finding or wait changed.",
+      "sha256": "5d5428488ef6438f815f58fec43ef438a26e75a86e565e4fd007e817b5cae54f"
     }
   },
   "commitments": {
@@ -494,12 +499,13 @@
         "conditions",
         "pendingRead",
         "pinnedRead",
-        "lostHeading"
+        "lostHeading",
+        "sectionProof"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Workers can now recover the actual cited text at either revision as well as compare incoming references. The wording of a claim can change independently. Live status and authority still need checking.",
+      "assessment": "A returning worker can recover cited passages at either revision. Missing or ambiguous local evidence headings now stop publication and warn on lookup. A reachable claim can still be obsolete.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -509,12 +515,13 @@
           "basis": [
             "method",
             "baseRead",
-            "lostHeading"
+            "lostHeading",
+            "sectionProof"
           ],
           "finding": {
-            "outcome": "Gap",
-            "evidence": "lostHeading",
-            "reviewed": "089ed17a6728361b72f315da9858792874d29dbe32615d56199a7b7fa8ff414a"
+            "outcome": "Answered",
+            "evidence": "sectionProof",
+            "reviewed": "be6c48fe74a473865fc712d9117853ddccd10820da286810a8bd36889cdcc3ca"
           }
         }
       }

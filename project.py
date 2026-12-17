@@ -48,6 +48,24 @@ def source_text(root, source, read=None):
     return text
 
 
+def evidence_warning(root, task):
+    """Describe an unavailable result citation without changing its recorded outcome."""
+    ref = task.get("evidence")
+    if not ref or ref.startswith("https://"):
+        return None
+    name, _, anchor = ref.partition("#")
+    destination = f'for {task["id"]}: {ref}'
+    if not (root / name).is_file():
+        return f"Missing evidence file {destination}"
+    if anchor and name.endswith(".md"):
+        try:
+            if source_text(root, ref) is None:
+                return f"Missing or ambiguous evidence section {destination}"
+        except (OSError, ValueError) as exc:
+            return f"Cannot read evidence section {destination} ({exc})"
+    return None
+
+
 def fingerprint(root, source, read=None):
     text = source_text(root, source, read)
     return None if text is None else sha256(text.encode()).hexdigest()
@@ -224,13 +242,21 @@ def task_view(plan, task):
     return view
 
 
-def handoff(plan, items, key):
+def handoff(root, plan, items, key):
     """A local reading of one task, with the immediate paths to check."""
     task = task_view(plan, items[key])
+    if warning := evidence_warning(root, task):
+        task["evidence_warning"] = warning
+    prerequisites = []
+    for k in task.get("after", []):
+        item = items[k]
+        entry = {field: item[field] for field in ("id", "title", "evidence", "wait") if field in item}
+        if warning := evidence_warning(root, item):
+            entry["evidence_warning"] = warning
+        prerequisites.append(entry)
     return dict(task=task, decision_due=key in plan["decisions"],
                 goals=[row["goal"] for row in plan["rows"] if key in row.get("work", [])],
-                prerequisites=[{field: items[k][field] for field in ("id", "title", "evidence", "wait")
-                                if field in items[k]} for k in task.get("after", [])],
+                prerequisites=prerequisites,
                 scope="Local records only. Check the cited sources and current authority before acting. "
                       "This reading grants no permission.")
 
@@ -413,6 +439,11 @@ def source_work(root, plan, items, source, *, scan=None):
         result["via"] = via.get(key, []) + [dict(role="after", id=k)
                                             for k in view.get("after", []) if k in affected]
         if "evidence" in view:
+            if warning := evidence_warning(root, view):
+                result["evidence_warning"] = warning
+                for link in result["via"]:
+                    if link["role"] == "evidence":
+                        link["status"] = "unavailable"
             recorded.append(result)
         else:
             result["decision_due"] = key in plan["decisions"]
