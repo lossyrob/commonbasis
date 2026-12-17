@@ -531,11 +531,12 @@ def main(observe_only=False):
             check_discussion(work["discussion_1"], data["data"]["repository"]["discussion"])
             return 0
         report = checkpoint(args.notes)
-        for row in work["items"]:
+        items = schedule(work)[0]
+        for row in items.values():
             if warning := project.evidence_warning(ROOT, row):
                 raise ValueError(warning)
         if "project" in work:
-            report["plan"] = current_plan(ROOT, schedule(work)[0], report)
+            report["plan"] = current_plan(ROOT, items, report)
         action, has_proposal = render(work, report)
         saved = ROOT / "NEXT.md"
         handoff = (project.render(report["plan"], {t["id"]: t for t in work["items"]}, brief=True)

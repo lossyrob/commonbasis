@@ -85,6 +85,30 @@ class ProjectTests(unittest.TestCase):
         self.assertIn("Answered", project.render(plan, {}, brief=True))
         self.assertNotIn(probe["check"], project.render(plan, {}))
 
+    def test_review_distinguishes_intent_from_observations_but_ignores_their_order(self):
+        probe = self.add_probe()
+        entry = self.rows["deploy"]
+        entry["basis"].append("other")
+        probe["basis"].append("other")
+        self.save()
+        key = self.plan()["rows"][0]["probes"]["overlap"]["review_key"]
+        probe["finding"] = dict(outcome="Answered", evidence="limits", reviewed=key)
+        probe["basis"].reverse()
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Answered")
+        entry["intent"] = "other"
+        entry["basis"] = ["limits", "intent"]
+        probe["basis"] = ["limits", "intent"]
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Recheck")
+
+    def test_validate_task_before_resolving_its_evidence(self):
+        self.work["items"][0]["evidence"] = 3
+        self.save()
+        status, _, err = self.run_cli("--refresh")
+        self.assertEqual(status, 1)
+        self.assertIn("approval needs a nonempty evidence", err)
+
     def test_review_belongs_to_one_question_and_version(self):
         probe = self.add_probe()
         def reading():

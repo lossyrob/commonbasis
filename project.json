@@ -76,7 +76,7 @@
     "method": {
       "observed": "Task and source lookups can now warn about unavailable evidence. Recorded answers to specific questions depend on the condition, question, intent and scoped observations. Cross-references remain leads.",
       "source": "project.py",
-      "sha256": "a11bc6c4889ee6e281554361da0c8fc3a2e186f9c50b2c266a8140b226850442"
+      "sha256": "c311404aa8cb7cae839da94913bd4d4c02a4ab128b18a9533cf223dfb3b54b19"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -201,7 +201,7 @@
     "baseRead": {
       "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication.",
       "source": "loop.py",
-      "sha256": "7216b6f5871b0175c4a449f23568e3b362ebbbd28df64e9d0babeb9b063f4a01"
+      "sha256": "e1c01783fa9477956531c8a8a35da30b5f5ac7827aecc75c4201b2771751f127"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -521,7 +521,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "sectionProof",
-            "reviewed": "be6c48fe74a473865fc712d9117853ddccd10820da286810a8bd36889cdcc3ca"
+            "reviewed": "71f805b278a6360f90497ac8efa5343ec89b0c8e99d2f26fea6b2530014d906f"
           }
         }
       }

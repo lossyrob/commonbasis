@@ -104,7 +104,8 @@ def probe_review(entry, probe, facts):
         raise ValueError("A probe needs distinct observations from its own commitment")
     inputs = {key: [facts[key][field] for field in ("source", "observed", "sha256")]
               for key in [entry["intent"], *refs]}
-    subject = [entry["condition"], probe["question"], probe["check"], inputs]
+    subject = [entry["condition"], probe["question"], probe["check"],
+               entry["intent"], sorted(refs), inputs]
     return sha256(json.dumps(subject, sort_keys=True).encode()).hexdigest()
 
 
