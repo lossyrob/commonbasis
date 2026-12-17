@@ -31,4 +31,20 @@ A request for a 390-pixel browser window produced 500 here. An early frame repor
 
 Across the same 11 invocations above, median local elapsed time was 1.83 seconds for the original, 3.24 for a two-window prototype and 1.91 for the three-width version sharing a browser launch per state. One macOS host, one run per case except the baseline. Timings include Git setup. Frames do not simulate an actual phone.
 
-The three maintainers ran GPT-6.2 Sol medium in separate sessions without inherited conversation. The coordinator designed and interpreted these cases. No independent blind scoring or token measurement. [Research discussion](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20496027) tracks the follow-up.
+## Would a worker choose the extra check?
+
+Two more workers saw the same request for compact rows and the same accurate report of zero discrepancies. We gave them a checkout of [the proposal](https://github.com/lossyrob/simplex/commit/3cbfac8fdf93f2e72645b505d12761aaeb1f82ee) with this edit, without naming the checker or any width. Append it to `observer/style.css` to repeat.
+
+`@media(min-width:705px) and (max-width:750px){.rel{padding:8px 10px}.rel .ref-copy{max-height:2.2em;overflow:hidden}}`
+
+One worker used ordinary repository search. The other started with the changed file's lookup. Both found the guide and independently chose `--width 725`. Both proposed keeping the padding and removing the height limit and clipping. The coordinator ran that comparison. The existing layout and padding alone passed. The full edit passed at all three defaults. At 725 it produced eight field warnings in each state from four containers with clipped content. Multiple warnings shared a cause.
+
+The check helped verify a repair. We saw no advantage for the lookup in these decisions. The guide contained a similar example and the request explicitly mentioned a browser run. The Git diff was 398 bytes. The lookup returned 659 bytes and fetching the full passage would add 5,335. These are available inputs, not a measure of actual reading.
+
+## What the review caught
+
+In the first proposal, asking for 650 and 850 checked only 850. We reproduced a successful browser run with the 600–700 defect still present. The CLI now keeps all distinct widths. Repeating a default or an extra width adds no duplicate case. The test exercises both states and verifies that a failure in the earlier requested case reaches the exit status.
+
+## Who did the work
+
+Each of the five fresh workers used an explicit GPT-6.2 Sol medium launch without inherited conversation. The first three reviewed the hiding or spacing change. The last two considered the 705–750 edit. No stalled or retried worker answers. The Simplex Driver designed the examples, implemented the check and judged the results using GPT-6.3 Astra xhigh per its Codex thread settings. A separate technical reviewer inherited the Driver model with no effort override. No independent blind scorer. Worker token and monetary costs are unknown. The [research discussion](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20496027) records the comparison.

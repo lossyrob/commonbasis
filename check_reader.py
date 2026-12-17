@@ -292,14 +292,12 @@ def check_evidence(revision, observed, inline, *, saved):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("browser", help="path to a local Chrome or Chromium executable")
-    parser.add_argument("--width", type=int, help="also check this viewport width in CSS pixels")
+    parser.add_argument("--width", type=int, action="append", default=[],
+                        help="also check this viewport width in CSS pixels (repeatable)")
     args = parser.parse_args()
-    widths = WIDTHS
-    if args.width is not None:
-        if args.width < 1:
-            parser.error("--width must be positive")
-        if args.width not in widths:
-            widths += (args.width,)
+    if any(width < 1 for width in args.width):
+        parser.error("--width must be positive")
+    widths = tuple(dict.fromkeys((*WIDTHS, *args.width)))
     try:
         with tempfile.TemporaryDirectory() as temp:
             errors = []

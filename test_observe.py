@@ -90,6 +90,22 @@ class OperatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check("rev", [row], [], saved=False)
 
+    def test_reader_keeps_each_requested_width_once_in_both_states(self):
+        args = ["check_reader.py", "browser", "--width", "650", "--width", "540",
+                "--width", "850", "--width", "850"]
+        widths = (1000, 540, 390, 650, 850)
+        reports = {w: ({}, [], [], []) for w in widths}
+        with patch("sys.argv", args), patch("builtins.print"), \
+                patch.object(check_reader, "fixture", return_value=("rev", {})), \
+                patch.object(check_reader, "read_browser", return_value=reports) as read, \
+                patch.object(check_reader, "check", return_value=(0, 0, [])), \
+                patch.object(check_reader, "check_evidence", return_value=[]):
+            self.assertEqual(check_reader.main(), 0)
+            self.assertEqual([(call.args[0].name, call.args[2]) for call in read.call_args_list],
+                             [("pending", widths), ("committed", widths)])
+            reports[650] = ({}, [], [], ["clipped path"])
+            self.assertEqual(check_reader.main(), 1)
+
     def test_reader_requires_each_measured_width_and_its_own_result(self):
         def response(width, layout, wait="Only Blue waits."):
             data = [{}, "Before Hold all <orders>", "After Hold only Blue", wait, [], [], width, layout]

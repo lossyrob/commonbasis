@@ -151,7 +151,7 @@
     "joined": {
       "observed": "The reader guide connects the stylesheet to the browser check. Actual widths, labels, paths and destinations matter. Offline tests alone leave layout open.",
       "source": "docs/design/observability.md#checking-a-reader-change",
-      "sha256": "a6bf032e3856899dfe8ec768cf970462a81532628a51747069b3125d8e34485a"
+      "sha256": "f194daa6ea3a0cc382f8cc1c9ee70f2282072602a9c23a72caee27571b5acdc3"
     },
     "split": {
       "observed": "A consumer found a required behavior missing. The records left ownership open. Another behavior had an explicit deferral.",
@@ -480,8 +480,8 @@
     },
     "readerCheck": {
       "source": "check_reader.py",
-      "observed": "The separate browser check measures the desktop and two narrower frames. A worker can add a width from the change. No check covers all viewports or proves readability.",
-      "sha256": "f5349b8e39da804213f5408f1ff2789baf10d91b14c5ba89f37083dd3522e716"
+      "observed": "The separate check measures a page and two narrower frames. It also keeps every distinct width supplied by a worker in both states. Other widths and readability remain open.",
+      "sha256": "d1734e740eb1d9576c271d02f5368d5d3b429fad2a676da703187acc64ee7c46"
     },
     "fileStart": {
       "source": "docs/iterations/69-files.md",
@@ -490,8 +490,8 @@
     },
     "layoutTrial": {
       "source": "docs/iterations/71-layout.md",
-      "observed": "A hidden path escaped the earlier check. Seven layout faults were detected in replay, but a rule outside the sampled widths needed a worker to request a relevant case.",
-      "sha256": "e9ea4e3d6284e42cfe17f25285ff17666933b85c20c9568f06a619755184ddaa"
+      "observed": "A hidden path escaped the earlier check. Seven layout faults were detected in replay. Two workers independently chose an extra width for a new case. Review caught a silently dropped request.",
+      "sha256": "621c48232f8fbb406fc9b32652d695ffe654c675ac7b5647d9b78c42827e51a8"
     }
   },
   "commitments": {
@@ -635,10 +635,10 @@
         "field",
         "pilot"
       ],
-      "assessment": "Both maintainers challenged a hidden path, including one working from ordinary sources alone. The spacing control drew a request to inspect wrapping. A local lookup from the stylesheet now leads to the browser procedure.",
+      "assessment": "Ordinary search and the lookup led two workers to the same targeted check. Their change request already mentioned a browser run. Neither needed a new dependency record.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "These workers were asked to look for effects on a specific checker. Ordinary implementation work may never reach that question.",
-      "step": "Start from a change request without naming a verifier. Compare ordinary work and a source lookup. Look for an action the worker would otherwise miss, including a reason to skip an irrelevant review.",
+      "gap": "The prompt named a kind of verification and the guide had a similar example. An implementer starting from an ordinary request might miss both.",
+      "step": "Try an implementation request outside the reader without suggesting a test. Compare ordinary work and a source lookup. Record any action that changes and where a review can be skipped.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -676,7 +676,7 @@
         "layoutTrial"
       ],
       "work": [],
-      "assessment": "The old browser check passed on hidden paths. Replaying seven layout changes distinguished them from ordinary spacing. A change confined to a different width still passed until the worker selected that case.",
+      "assessment": "The checker now catches hidden paths in the sampled layouts. A second change required a width outside the defaults. Review caught a dropped request that could make a clean run misleading.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
       "gap": "The critical condition came from reading the actual change. Repeating a fixed set of cases can miss it.",
       "step": "Test whether a worker can select the missing condition in a different part of the project. Include a nearby harmless change and record extra work before proposing a new rule.",

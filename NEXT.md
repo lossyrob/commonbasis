@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Start from a change request without naming a verifier. Compare ordinary work and a source lookup. Look for an action the worker would otherwise miss, including a reason to skip an irrelevant review.
-  These workers were asked to look for effects on a specific checker. Ordinary implementation work may never reach that question.
+- **Let another workflow challenge the plan** Try an implementation request outside the reader without suggesting a test. Compare ordinary work and a source lookup. Record any action that changes and where a review can be skipped.
+  The prompt named a kind of verification and the guide had a similar example. An implementer starting from an ordinary request might miss both.
 - **Reason about how the system behaves** Test whether a worker can select the missing condition in a different part of the project. Include a nearby harmless change and record extra work before proposing a new rule.
   The critical condition came from reading the actual change. Repeating a fixed set of cases can miss it.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Both maintainers challenged a hidden path, including one working from ordinary sources alone. The spacing control drew a request to inspect wrapping. A local lookup from the stylesheet now leads to the browser procedure.
+Ordinary search and the lookup led two workers to the same targeted check. Their change request already mentioned a browser run. Neither needed a new dependency record.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-The old browser check passed on hidden paths. Replaying seven layout changes distinguished them from ordinary spacing. A change confined to a different width still passed until the worker selected that case.
+The checker now catches hidden paths in the sampled layouts. A second change required a width outside the defaults. Review caught a dropped request that could make a clean run misleading.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
