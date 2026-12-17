@@ -2,9 +2,9 @@
 
 ## What changed
 
-A worker found the browser procedure by searching from a file. Simplex can now point there directly. The worker already knew what to do. Checking for pending work still requires GitHub.
+A trial layout hid the only way to locate some evidence. The browser still returned its text. The check now inspects layout at three widths. A rule between those widths still needed a targeted test.
 
-[Evidence and limits](docs/iterations/69-files.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/71-layout.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare the action from the file and live tracker with the action after reading the linked passages. Use the research thread for completed comparisons. Seek a case with competing explanations before adding more guidance.
-  An open proposal may affect the file, cite it only as background or change a related commitment elsewhere. A local lookup cannot settle which.
-- **Reason about how the system behaves** Compare the cost of reviewing the whole file with replaying the earlier failure. Try changing a shared helper as well as an unrelated lookup before proposing a narrower check.
-  Watching a whole file reopened two assessments and one previous answer even though the heading check still worked.
+- **Let another workflow challenge the plan** Try an implementation request outside the reader without suggesting a test. Compare ordinary work and a source lookup. Record any action that changes and where a review can be skipped.
+  The prompt named a kind of verification and the guide had a similar example. An implementer starting from an ordinary request might miss both.
+- **Reason about how the system behaves** Test whether a worker can select the missing condition in a different part of the project. Include a nearby harmless change and record extra work before proposing a new rule.
+  The critical condition came from reading the actual change. Repeating a fixed set of cases can miss it.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -33,7 +33,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-The checker and its earlier examples are easier to locate. A copied example can still suggest a wrong path. Missing evidence headings still stop the checkpoint, and pending evidence still needs a publication check.
+Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-A worker found the procedure from the file and ordinary sources. Identifying a monitored goal left the action unchanged. Local mentions now lead directly to the procedure.
+Ordinary search and the lookup led two workers to the same targeted check. Their change request already mentioned a browser run. Neither needed a new dependency record.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-A lookup change reopened the question about missing headings. Both versions still caught a heading inside an example and a separate bad link inside a note.
+The checker now catches hidden paths in the sampled layouts. A second change required a width outside the defaults. Review caught a dropped request that could make a clean run misleading.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 

@@ -12,6 +12,8 @@ from urllib.parse import quote
 
 import observe
 
+DESKTOP = 1000
+WIDTHS = (DESKTOP, 540, 390)
 EVIDENCE = {
     "study": "research/study.py",
     "readings": "research/response #1.jsonl",
@@ -24,11 +26,43 @@ EVIDENCE = {
 PROBE = """
 <script>
 (() => {
+function route(name) {
+  history.replaceState(null, "", location.href.split("#")[0] + "#" + name);
+  window.dispatchEvent(new Event("hashchange"));
+}
+if (window !== parent) route("explore");
 const field = document.getElementById("find");
 field.value = "Probe";
 field.dispatchEvent(new Event("input"));
 const dialog = document.getElementById("reader");
 const page = document.getElementById("page");
+const layout = [];
+// A hidden element can still return its entire text through innerText.
+// Allow vertical scrolling in the reader. Test layout before closing each dialog.
+function inspect(el, name) {
+  const box = el.getBoundingClientRect(), panel = dialog.getBoundingClientRect();
+  if (!box.width || !box.height || getComputedStyle(el).visibility !== "visible") {
+    layout.push(name + " has no visible box");
+    return;
+  }
+  if (box.left < panel.left - 1 || box.right > panel.right + 1) {
+    layout.push(name + " extends outside the reader");
+  }
+  for (let node = el; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.opacity === "0") {
+      layout.push(name + " is transparent");
+      break;
+    }
+    const clips = value => value === "hidden" || value === "clip";
+    if ((clips(style.overflowX) && node.scrollWidth > node.clientWidth + 1) ||
+        (clips(style.overflowY) && node.scrollHeight > node.clientHeight + 1)) {
+      layout.push(name + " is inside clipped content");
+      break;
+    }
+    if (node === dialog) break;
+  }
+}
 const observed = Object.create(null);
 let inline = null;
 for (const entry of document.querySelectorAll("#results [data-open]")) {
@@ -47,6 +81,9 @@ for (const entry of document.querySelectorAll("#results [data-open]")) {
     observed[key] = null;
     break;
   }
+  inspect(title, key + " title");
+  inspect(line, key + " source");
+  for (const el of line.querySelectorAll(".tag, a[href]")) inspect(el, key + " " + el.innerText);
   observed[key] = [
     line.firstChild.textContent.trim(),
     title.textContent.trim(),
@@ -54,13 +91,13 @@ for (const entry of document.querySelectorAll("#results [data-open]")) {
     line.querySelector("a[href]")?.href || ""
   ];
   if(key==="docs/design/Probe #12.md#detail"){
+    for (const el of page.querySelectorAll(".prose p, .prose p a")) inspect(el, "note " + el.innerText);
     inline=[...page.querySelectorAll(".prose p")].map(p=>
       [p.innerText.trim(), ...[...p.querySelectorAll("a")].map(a=>a.href)]);
   }
   document.getElementById("close").click();
 }
-history.replaceState(null,"","#history/1");
-window.dispatchEvent(new Event("hashchange"));
+route("history/1");
 const change = document.querySelector(".change");
 if (change) change.open = true;
 const before = change?.querySelector(".old")?.innerText || "";
@@ -69,8 +106,7 @@ change?.querySelector('[data-open="task:route"]')?.click();
 const wait = [...page.querySelectorAll("h3")].find(h=>h.textContent==="If you leave this for now");
 const waiting = dialog.open && wait?.nextElementSibling?.innerText;
 if(dialog.open)document.getElementById("close").click();
-history.replaceState(null,"","#overview");
-window.dispatchEvent(new Event("hashchange"));
+route("overview");
 const goal = document.querySelector('[data-open="goal:evidence"]');
 const previous = page.querySelector("#readerTitle");
 goal?.click();
@@ -78,14 +114,17 @@ const heading = page.querySelector("#readerTitle");
 const evidence = dialog.open && heading !== previous && heading?.textContent === "Check evidence destinations"
   ? [...page.querySelectorAll(".rel")].map(row => {
     const marker = row.querySelector(".smallcode"), badge = row.querySelector(".tag");
+    for (const el of row.querySelectorAll(".smallcode, .ref-name, .tag, .ref-path")) {
+      inspect(el, row.querySelector(".ref-name")?.innerText + " " + el.className);
+    }
     return [marker?.textContent || "", row.querySelector(".ref-name")?.innerText || "",
             badge?.innerText || "", row.href || "", row.querySelector(".ref-path")?.innerText || ""];
   })
   : null;
 const result = document.createElement("pre");
-result.id = "probe-result";
-result.textContent = JSON.stringify([observed, before, after, waiting, evidence, inline]);
-document.body.appendChild(result);
+result.className = "probe-result";
+result.textContent = JSON.stringify([observed, before, after, waiting, evidence, inline, innerWidth, layout]);
+parent.document.body.appendChild(result);
 })();
 </script>
 """
@@ -154,7 +193,7 @@ def fixture(root, *, evidence_saved=False):
     return git("rev-parse", "HEAD"), expected
 
 
-def read_browser(root, browser):
+def read_browser(root, browser, widths):
     # Supply observations and the plan. The Git state, reader and clicks are real.
     work = dict(project="project.json", items=[decision("Hold only Blue")])
     facts = {key: dict(source=path, status="unchanged", observed=key) for key, path in EVIDENCE.items()}
@@ -165,18 +204,37 @@ def read_browser(root, browser):
                 update="Check the evidence.", order=[], reviews=[], outstanding=["route"], decisions=[])
     page = observe.build(root, work, dict(plan=plan, passages=[], untriaged=[]), "# Plan\n")
     target = root / "reader.html"
-    target.write_text(page.replace("</body>", PROBE + "</body>"), encoding="utf-8")
+    # Chrome can clamp a small outer window. Give each narrower layout its own
+    # document in the same run, after observing the ordinary top-level view.
+    example = page.replace("</body>", PROBE + "</body>")
+    child = html.escape(example, quote=True)
+    frames = "".join(f'<iframe style="border:0" width="{w}" height="900" srcdoc="{child}"></iframe>'
+                     for w in widths[1:])
+    target.write_text(example.replace("</body>", frames + "</body>"), encoding="utf-8")
     output = subprocess.check_output(
-        [browser, "--headless", "--disable-background-networking", "--no-first-run",
+        [browser, "--headless", "--disable-background-networking", "--no-first-run", f"--window-size={DESKTOP},900",
          "--user-data-dir=" + str(root / "profile"), "--dump-dom", target.as_uri() + "#explore"],
         stderr=subprocess.PIPE, timeout=45).decode("utf-8")
-    result = re.search(r'<pre id="probe-result">([^<]+)</pre>', output)
-    if not result:
-        raise ValueError("The browser returned no observation.")
-    observed, before, after, wait, evidence, inline = json.loads(html.unescape(result[1]))
-    if (before, after, wait) != ("Before Hold all <orders>", "After Hold only Blue", "Only Blue waits."):
-        raise ValueError(f"Check the changed alternative and current wait. Saw {(before, after, wait)!r}")
-    return observed, evidence, inline
+    return observations(output, widths)
+
+
+def observations(output, widths=WIDTHS):
+    views = {}
+    for result in re.findall(r'<pre class="probe-result">([^<]+)</pre>', output):
+        data = json.loads(html.unescape(result))
+        if not isinstance(data, list) or len(data) != 8:
+            raise ValueError("Incomplete browser observation.")
+        observed, before, after, wait, evidence, inline, width, layout = data
+        if not isinstance(width, int) or width not in widths or width in views:
+            raise ValueError(f"Unexpected or repeated viewport of {width} CSS pixels.")
+        if not isinstance(layout, list) or not all(isinstance(error, str) for error in layout):
+            raise ValueError(f"Missing layout observations at {width}px.")
+        if (before, after, wait) != ("Before Hold all <orders>", "After Hold only Blue", "Only Blue waits."):
+            raise ValueError(f"Check the changed alternative and current wait at {width}px. Saw {(before, after, wait)!r}")
+        views[width] = observed, evidence, inline, layout
+    if set(views) != set(widths):
+        raise ValueError(f"Expected widths {widths}, observed {sorted(views)}.")
+    return views
 
 
 def check(revision, expected, observed):
@@ -234,7 +292,12 @@ def check_evidence(revision, observed, inline, *, saved):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("browser", help="path to a local Chrome or Chromium executable")
+    parser.add_argument("--width", type=int, action="append", default=[],
+                        help="also check this viewport width in CSS pixels (repeatable)")
     args = parser.parse_args()
+    if any(width < 1 for width in args.width):
+        parser.error("--width must be positive")
+    widths = tuple(dict.fromkeys((*WIDTHS, *args.width)))
     try:
         with tempfile.TemporaryDirectory() as temp:
             errors = []
@@ -242,17 +305,21 @@ def main():
                 root = Path(temp).resolve() / label
                 root.mkdir()
                 revision, expected = fixture(root, evidence_saved=saved)
-                observed, evidence, inline = read_browser(root, args.browser)
-                wrong_labels, wrong_links, header_errors = check(revision, expected, observed)
-                print(f"{label}: {len(expected)} headers checked, "
-                      f"{wrong_labels} incorrect labels and {wrong_links} incorrect links.")
-                errors.extend(header_errors)
-                errors.extend(f"{label} {error}" for error in check_evidence(revision, evidence, inline, saved=saved))
+                views = read_browser(root, args.browser, widths)
+                for width in widths:
+                    observed, evidence, inline, layout = views[width]
+                    wrong_labels, wrong_links, header_errors = check(revision, expected, observed)
+                    context = f"{label} at {width}px"
+                    print(f"{context}: {len(expected)} headers checked, {wrong_labels} incorrect labels, "
+                          f"{wrong_links} incorrect links and {len(layout)} layout discrepancies.")
+                    evidence_errors = check_evidence(revision, evidence, inline, saved=saved)
+                    errors.extend(f"{context} {error}" for error in header_errors + evidence_errors + layout)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"Incomplete reader check. {exc}", file=sys.stderr)
         return 2
-    print(f"Changed alternative and current wait matched. {2 * len(EVIDENCE)} commitment sources "
-          f"and {2 * len(EVIDENCE)} inline references checked. "
+    count = 2 * len(widths) * len(EVIDENCE)
+    print(f"Changed alternative and current wait matched. {count} commitment sources "
+          f"and {count} inline references checked. "
           f"{len(errors)} discrepancies.")
     for error in errors:
         print(error)

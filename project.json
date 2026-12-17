@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "fileStart",
-  "update": "A worker found the browser procedure by searching from a file. Simplex can now point there directly. The worker already knew what to do. Checking for pending work still requires GitHub.",
+  "record": "layoutTrial",
+  "update": "A trial layout hid the only way to locate some evidence. The browser still returned its text. The check now inspects layout at three widths. A rule between those widths still needed a targeted test.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -149,9 +149,9 @@
       "sha256": "ccb884372ac8574302a68bec89706604008c2f7f26f56e2dfef1d06aedede921"
     },
     "joined": {
-      "observed": "Each browser fixture pairs labels and destinations on twelve headers, five direct rows and five references in prose. The standard checkpoint alone does not exercise Chrome.",
+      "observed": "The reader guide connects the stylesheet to the browser check. Actual widths, labels, paths and destinations matter. Offline tests alone leave layout open.",
       "source": "docs/design/observability.md#checking-a-reader-change",
-      "sha256": "2c5c1a7d36da2561f194358eb7ab54fff4a48bc992a7b11e085d0237162af130"
+      "sha256": "f194daa6ea3a0cc382f8cc1c9ee70f2282072602a9c23a72caee27571b5acdc3"
     },
     "split": {
       "observed": "A consumer found a required behavior missing. The records left ownership open. Another behavior had an explicit deferral.",
@@ -480,13 +480,18 @@
     },
     "readerCheck": {
       "source": "check_reader.py",
-      "observed": "The separate Chrome check covers the evidence a reader gets through a commitment and inside a note. Removing the latter check could let a wrong link in prose escape.",
-      "sha256": "f9608f21b2dfafb362bec3575c5a966585e5b32cc33a7a2e299d0acb1fe24ce9"
+      "observed": "The separate check measures a page and two narrower frames. It also keeps every distinct width supplied by a worker in both states. Other widths and readability remain open.",
+      "sha256": "d1734e740eb1d9576c271d02f5368d5d3b429fad2a676da703187acc64ee7c46"
     },
     "fileStart": {
       "source": "docs/iterations/69-files.md",
       "observed": "Starting at check_reader.py now surfaces two earlier passages. The first worker found the procedure independently. Two previous protections survived the lookup change, which still reopened a heading review.",
       "sha256": "a985a556b87e3c22834a68df2806f2cfdaf0665811e474188f6f73df8cf3fd22"
+    },
+    "layoutTrial": {
+      "source": "docs/iterations/71-layout.md",
+      "observed": "A hidden path escaped the earlier check. Seven layout faults were detected in replay. Two workers independently chose an extra width for a new case. Review caught a silently dropped request.",
+      "sha256": "621c48232f8fbb406fc9b32652d695ffe654c675ac7b5647d9b78c42827e51a8"
     }
   },
   "commitments": {
@@ -543,12 +548,13 @@
         "sectionProof",
         "secondCheck",
         "receipt",
-        "fileStart"
+        "fileStart",
+        "layoutTrial"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "The checker and its earlier examples are easier to locate. A copied example can still suggest a wrong path. Missing evidence headings still stop the checkpoint, and pending evidence still needs a publication check.",
+      "assessment": "Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -622,16 +628,17 @@
         "shutdownStudy",
         "shutdownRuns",
         "receipt",
-        "fileStart"
+        "fileStart",
+        "layoutTrial"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "A worker found the procedure from the file and ordinary sources. Identifying a monitored goal left the action unchanged. Local mentions now lead directly to the procedure.",
+      "assessment": "Ordinary search and the lookup led two workers to the same targeted check. Their change request already mentioned a browser run. Neither needed a new dependency record.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "An open proposal may affect the file, cite it only as background or change a related commitment elsewhere. A local lookup cannot settle which.",
-      "step": "Compare the action from the file and live tracker with the action after reading the linked passages. Use the research thread for completed comparisons. Seek a case with competing explanations before adding more guidance.",
+      "gap": "The prompt named a kind of verification and the guide had a similar example. An implementer starting from an ordinary request might miss both.",
+      "step": "Try an implementation request outside the reader without suggesting a test. Compare ordinary work and a source lookup. Record any action that changes and where a review can be skipped.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -665,13 +672,14 @@
         "shutdownAudit",
         "receipt",
         "readerCheck",
-        "fileStart"
+        "fileStart",
+        "layoutTrial"
       ],
       "work": [],
-      "assessment": "A lookup change reopened the question about missing headings. Both versions still caught a heading inside an example and a separate bad link inside a note.",
+      "assessment": "The checker now catches hidden paths in the sampled layouts. A second change required a width outside the defaults. Review caught a dropped request that could make a clean run misleading.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "Watching a whole file reopened two assessments and one previous answer even though the heading check still worked.",
-      "step": "Compare the cost of reviewing the whole file with replaying the earlier failure. Try changing a shared helper as well as an unrelated lookup before proposing a narrower check.",
+      "gap": "The critical condition came from reading the actual change. Repeating a fixed set of cases can miss it.",
+      "step": "Test whether a worker can select the missing condition in a different part of the project. Include a nearby harmless change and record extra work before proposing a new rule.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it."
     }
   }
