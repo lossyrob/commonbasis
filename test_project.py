@@ -53,6 +53,83 @@ class ProjectTests(unittest.TestCase):
             status = loop.main()
         return status, out.getvalue(), err.getvalue()
 
+    def add_probe(self):
+        probe = dict(question="Can overlap exhaust capacity?", check="Check both versions together.",
+                     basis=["limits"])
+        self.rows["deploy"].update(condition="Both versions fit.", probes={"overlap": probe})
+        self.save()
+        return probe
+
+    def test_question_displaces_advice_until_its_own_evidence_answers_it(self):
+        probe = self.add_probe()
+        plan = self.plan()
+        row = plan["rows"][0]
+        self.assertEqual((row["kind"], row["action"]), ("Check condition", probe["check"]))
+        self.assertEqual(plan["recheck_options"], ["approval"])
+        self.assertEqual(plan["decisions"], [])
+        self.assertEqual(row["probes"]["overlap"]["status"], "Open")
+        self.assertNotIn("Try a rollback", project.render(plan, {"approval": self.work["items"][0]}))
+        key = row["probes"]["overlap"]["review_key"]
+        probe["finding"] = dict(outcome="Gap", evidence="limits", reviewed=key)
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Gap")
+        self.work["items"][0].update(evidence="intent.md")
+        self.work["items"][0].pop("wait")
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["action"], probe["check"])
+        probe["finding"]["outcome"] = "Answered"
+        self.save()
+        plan = self.plan()
+        self.assertEqual(plan["rows"][0]["action"], "Try a rollback")
+        self.assertEqual(plan["rows"][1]["kind"], "Monitor")
+        self.assertIn("Answered", project.render(plan, {}, brief=True))
+        self.assertNotIn(probe["check"], project.render(plan, {}))
+
+    def test_review_belongs_to_one_question_and_version(self):
+        probe = self.add_probe()
+        def reading():
+            return self.plan()["rows"][0]["probes"]["overlap"]
+        probe["finding"] = dict(outcome="Answered", evidence="limits", reviewed=reading()["review_key"])
+        self.save()
+        self.assertEqual(reading()["status"], "Answered")
+        self.rows["deploy"]["condition"] += " Even at peak."
+        self.save()
+        self.assertEqual(reading()["status"], "Recheck")
+        self.rows["deploy"]["condition"] = "Both versions fit."
+        self.file.write_text("## Limits\nNew limit\n## Other\nX\n", encoding="utf8")
+        self.save()
+        self.assertIsNone(reading()["review_key"])
+        self.assertNotIn("evidence", reading())
+        self.state["facts"]["limits"]["sha256"] = project.fingerprint(self.root, "service.md#limits")
+        self.save()
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        self.assertEqual(reading()["status"], "Recheck")
+        self.assertIn("Check both versions together.", (self.root / "NEXT.md").read_text(encoding="utf8"))
+        self.assertEqual(self.plan()["rows"][1]["kind"], "Monitor")
+        with patch("loop.capture", return_value='{"passages":[],"untriaged":[]}'):
+            self.assertEqual(json.loads(self.run_cli("--probes")[1])["deploy"]["probes"]["overlap"], reading())
+
+    def test_probe_links_and_companion_questions(self):
+        original = deepcopy(self.state)
+        probe = self.add_probe()
+        key = self.plan()["rows"][0]["probes"]["overlap"]["review_key"]
+        self.rows["deploy"]["probes"]["other"] = dict(probe, question="Will both fit tomorrow?",
+            check="Inspect tomorrow.", finding=dict(outcome="Answered", evidence="limits", reviewed=key))
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["other"]["status"], "Recheck")
+        items = loop.schedule(self.work)[0]
+        changes = project.compare(self.root, original, self.state, items, items)
+        self.assertIn("Probe deploy/other", "\n".join(changes))
+        for bad in ([], ["other"], ["limits", "limits"]):
+            probe["basis"] = bad
+            self.save()
+            with self.assertRaises(ValueError):
+                self.plan()
+        probe.update(basis=["limits"], finding=dict(outcome="Answered", evidence="other", reviewed=key))
+        self.save()
+        with self.assertRaises(ValueError):
+            self.plan()
+
     def test_change_reaches_both_consumers_and_replaces_old_advice(self):
         self.file.write_text("# Service\n## Limits\nTen slots\n## Other\nX\n", encoding="utf8")
         plan = self.plan()

@@ -171,6 +171,12 @@ const outcomeTag = r => tag(r.kind, r.stale.length?"amber":r.action?"blue":"gree
 const reading = r => r.kind==="Monitor" || r.kind==="Open question" ? r.assessment : r.action;
 function commitmentView(r){
   return `<div class="flex">${outcomeTag(r)}</div><h2 id="readerTitle">${esc(r.goal)}</h2>
+    ${r.condition?`<h3>What needs to hold</h3><p>${esc(r.condition)}</p>`:""}
+    ${Object.values(r.probes||{}).map(p=>{
+      const f=P.facts[p.evidence];
+      return `<h3>${esc(p.question)}</h3><p>${tag(p.status,p.status==="Answered"?"gray":"amber")}
+        ${p.status==="Answered"?"":esc(p.check)}</p>${f?rel(f.source,"Finding",f.observed):""}`;
+    }).join("")}
     <h3>Current assessment</h3><p>${esc(reading(r))}</p>
     ${r.kind==="Open question"?`<h3>Why this matters</h3><p>${esc(r.gap)}</p><h3>Suggested work</h3><p>${esc(r.action)}</p>`:""}
     <h3>When to revisit</h3><p>Revisit when ${esc(r.reopen)}</p>
@@ -231,7 +237,7 @@ function taskLinks(t){
 }
 const library = [
   ...P.rows.map(r=>({id:"goal:"+r.id,title:r.goal,group:"Commitments",depth:1,
-    body:[reading(r),r.action,r.reopen].join(" "),note:reading(r)})),
+    body:[reading(r),r.action,r.reopen,r.condition,...Object.values(r.probes||{}).map(p=>p.question)].join(" "),note:reading(r)})),
   ...Object.entries(items).map(([key,t])=>({id:task(key),title:t.title,group:"Work",state:status(key),
     body:[key,t.question,...Object.values(t.brief||{}),t.finish,t.wait,...taskLinks(t),...(t.recheck||[])].join(" "),note:taskNote(t)})),
   ...[...sources.values()].map(s=>({...s,note:[sourceLabel(s.path),s.path].filter(Boolean).join(" · ")}))

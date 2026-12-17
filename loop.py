@@ -460,6 +460,7 @@ def main(observe_only=False):
                         help="also show recorded interpretations of the requested --passage")
     mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
     mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
+    mode.add_argument("--probes", action="store_true", help="inspect conditions, probe findings and review keys")
     mode.add_argument("--references", action="store_true", help="list only the selected source locations")
     mode.add_argument("--refresh", action="store_true", help="refresh NEXT.md and simplex.html after checks pass")
     mode.add_argument("--discussion", action="store_true",
@@ -516,6 +517,11 @@ def main(observe_only=False):
             return 0
         if args.facts:
             print(json.dumps(project.observations(ROOT, project.load(ROOT)), indent=2))
+            return 0
+        if args.probes:
+            plan = current_plan(ROOT, schedule(work)[0], json.loads(capture(REPLAY)))
+            print(json.dumps({r["id"]: dict(condition=r["condition"], probes=r["probes"])
+                              for r in plan["rows"] if "condition" in r}, indent=2, ensure_ascii=False))
             return 0
         if args.discussion:
             data = json.loads(subprocess.check_output(
