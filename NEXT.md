@@ -2,9 +2,9 @@
 
 ## What changed
 
-Ordinary search found both related issues with eight requests. A list of similar titles missed one. Matching a method call helped in that case under a tighter limit. A replay showed why the older explanation and the latest status can both matter.
+Behavioral reasoning is now a research objective. All eight Kafka readers chose an appropriate next step. Even a successful shutdown test can miss the wait it was meant to exercise.
 
-[Evidence and limits](docs/iterations/57-related-arrivals.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/58-behavioral-reasoning.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -14,6 +14,8 @@ No recorded decision is due now.
 
 - **Let another workflow challenge the plan** On unseen issues, compare ordinary search with showing both the reason for a connection and the latest status. Include a case where a newer update cancels the earlier reason. Check whether the first action changes and count unnecessary interruptions.
   The method match was tried after seeing a miss. We have yet to show that retaining the earlier reason helps a worker when the latest update omits or contradicts it.
+- **Reason about how the system behaves** On fresh cases, compare search and a second look with reuse of an earlier explanation. Include passing tests that exercise the failure and others that bypass it. Count justified changes, false alarms and upkeep.
+  One known issue named the suspected wait. We have yet to show when carrying an explanation forward helps uncover an unstated consequence.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -38,6 +40,12 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 The project later linked a consumer timeout to a shutdown issue under a different title. The older report explained the shared mechanism and the latest notice reopened the issue. Both matter to an engineer deciding where to start.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
+
+### Reason about how the system behaves
+
+The caller migration removed one reason for a warning. Worker exit during broker loss remains unverified. Search alone matched richer records on the scored questions.
+
+Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 
 ## Other work
 

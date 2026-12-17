@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "relatedArrivals",
-  "update": "Ordinary search found both related issues with eight requests. A list of similar titles missed one. Matching a method call helped in that case under a tighter limit. A replay showed why the older explanation and the latest status can both matter.",
+  "record": "behaviorTrial",
+  "update": "Behavioral reasoning is now a research objective. All eight Kafka readers chose an appropriate next step. Even a successful shutdown test can miss the wait it was meant to exercise.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -332,6 +332,21 @@
       "observed": "In 17 Kafka handoffs both scorers credited all workers with preserving the original obligation. With eight requests, search connected both positive cases and a title list connected one. The later consumer test matched a method across issue IDs. When the newest notice lost its quotation, keeping an earlier reason recovered three of four links.",
       "source": "docs/iterations/57-related-arrivals.md",
       "sha256": "bb8c238c42e44dfe6674daa22d8bd815df79e0207464684667f234a5240629cf"
+    },
+    "behaviorObjective": {
+      "source": "docs/intent/design-review.md#behavioral-reasoning",
+      "observed": "Rob made behavioral reasoning a first-class research objective. The choice of what to maintain across handoffs remains open.",
+      "sha256": "e913cba8f901ddd0f91d148844ea2e4c198d48deb984946b0e4a37d1eb3e2e7c"
+    },
+    "behaviorTrial": {
+      "source": "docs/iterations/58-behavioral-reasoning.md",
+      "observed": "At two Kafka revisions, both scorers credited all 16 answers across eight readers with appropriate action and verification. Two challenges added an explanation of how shutdown can bypass the wait. A separate schedule check distinguished calling close from delivering the signal.",
+      "sha256": "ad5bb6c63d3c27d810d6d04f8a8d1943c3c5cb98f0b4a792cb03fe9609f49d8a"
+    },
+    "behaviorReadings": {
+      "source": "experiments/replay/kafka/behavior.jsonl",
+      "observed": "One author produced the earlier record. Eight later readers each answered twice with the same returned material. All 87 requests replayed with matching digests.",
+      "sha256": "576d7e40cbede153542da6be6cb330439f19bd55764a8c723a774b5eb43e40ec"
     }
   },
   "commitments": {
@@ -441,6 +456,20 @@
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
       "gap": "The method match was tried after seeing a miss. We have yet to show that retaining the earlier reason helps a worker when the latest update omits or contradicts it.",
       "step": "On unseen issues, compare ordinary search with showing both the reason for a connection and the latest status. Include a case where a newer update cancels the earlier reason. Check whether the first action changes and count unnecessary interruptions."
+    },
+    "behavior": {
+      "goal": "Reason about how the system behaves",
+      "intent": "behaviorObjective",
+      "basis": [
+        "relatedArrivals",
+        "behaviorTrial",
+        "behaviorReadings"
+      ],
+      "work": [],
+      "assessment": "The caller migration removed one reason for a warning. Worker exit during broker loss remains unverified. Search alone matched richer records on the scored questions.",
+      "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
+      "gap": "One known issue named the suspected wait. We have yet to show when carrying an explanation forward helps uncover an unstated consequence.",
+      "step": "On fresh cases, compare search and a second look with reuse of an earlier explanation. Include passing tests that exercise the failure and others that bypass it. Count justified changes, false alarms and upkeep."
     }
   }
 }

@@ -1,5 +1,15 @@
 # What changed in the first design review
 
+## Behavioral reasoning
+
+17 December 2026 · Rob's response to the assessment of [Discussion #52](https://github.com/lossyrob/simplex/discussions/52)
+
+> Let's make behavioral reasoning a first-class research objective for Simplex.
+
+**Research question.** Can a worker use project evidence to work out what must happen, find a sequence of events that breaks that expectation and identify what would settle the question, even when nobody supplied the missing question? As the implementation changes, the reason for a warning can expire while the outcome still matters.
+
+**Open choice.** The [first comparison](../iterations/58-behavioral-reasoning.md) asks how much of this reasoning should survive a handoff. Search and reasoning on demand remain candidates. Choosing a persistent representation, changing a release check and accepting a risk each need their own evidence and authority.
+
 ## Work in existing trackers
 
 14 December 2026 · After Rob merged [PR #5](https://github.com/lossyrob/simplex/pull/5)
