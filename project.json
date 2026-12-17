@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "solTrial",
-  "update": "With an earlier note, Sol medium explained the test and chose the right action in all eight cases. After a second look, search alone reached six or seven. All eight implementers made the right change in a small exercise with exact locations, with or without a note.",
+  "record": "consumerTrial",
+  "update": "Sol found all affected audits even with ordinary search. The tests were less consistent. A worker exposed a way to mistake quoted text for a direct read. Rechecking 294 earlier calls found no affected results.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -387,6 +387,26 @@
       "source": "experiments/replay/coverage_cases/sol/work.jsonl",
       "observed": "All eight Sol implementations passed the hidden checks. Each supplied a test that failed with the old recorder and a simple setter, and passed with the updated recorder.",
       "sha256": "fc5dba45224e2b2af40a63619230266e2e07e46dc6c718cbc32c58ccaeb42871"
+    },
+    "consumerTrial": {
+      "source": "docs/iterations/61-indirect-consumers.md",
+      "observed": "Changing a presentation detail can silently change which evidence a downstream audit credits. A worker challenged a control and exposed an existing ambiguity in three audits.",
+      "sha256": "76797cbc8d89bb676999606d7ee7cc8589219c3b304d7f25271e07007208f6ab"
+    },
+    "consumerDesign": {
+      "source": "experiments/replay/indirect/study.py",
+      "observed": "The study pins the earlier sources and tasks. Sol medium workers received search, paths or paths and a prior reason. Only the prepared branch already supported each hypothetical format.",
+      "sha256": "fd215001f6271f6e47ec58ecafb536e853ec9d211cf48cd3fe8bdcf89942bbbe"
+    },
+    "consumerRuns": {
+      "source": "experiments/replay/indirect/results.jsonl",
+      "observed": "Workers changed disposable copies. Checking each consumer separately found holes in regression coverage even when the requested behavior worked.",
+      "sha256": "3c8eb9b9c36163d417e1ac21cd3593954d56ae044279f9f5e6a677515713024c"
+    },
+    "mailDelivery": {
+      "source": "experiments/replay/indirect/mail.json",
+      "observed": "Across 44 historical sessions the three replay audits agreed with the positions of all 345 delivered headings. Four sessions requested 12 messages for which no complete direct-read heading arrived.",
+      "sha256": "33a5d0d35e0d967b42946df12fe1af89badeb63f59ec9cfd007f042b779feccc"
     }
   },
   "commitments": {
@@ -486,7 +506,8 @@
         "hadoopTransfer",
         "firstReadings",
         "liveMaintenance",
-        "relatedArrivals"
+        "relatedArrivals",
+        "mailDelivery"
       ],
       "work": [
         "field",
@@ -511,13 +532,17 @@
         "solSettings",
         "solReadings",
         "solScores",
-        "solWork"
+        "solWork",
+        "consumerTrial",
+        "consumerDesign",
+        "consumerRuns",
+        "mailDelivery"
       ],
       "work": [],
-      "assessment": "Workers can act correctly without explaining what has changed. Sol handled a small recording interaction given precise locations. Readers with earlier notes more often explained corrected tests. All patches passed with or without the earlier reason.",
+      "assessment": "A request, delivery of a heading, delivery of the relevant passage and its use in a decision are separate observations. Earlier replay conclusions still hold within their limits.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The explanation and exact locations traveled together in the historical notes. In the coding task we named every relevant file. We have yet to show when the reason helps a worker discover or fix a distant dependency.",
-      "step": "Give Sol medium an unfamiliar change with a dependency outside the named files. Compare search, verified locations and those locations plus a reason tied to its revision. Check the patch, tests, unnecessary changes and claims about the past."
+      "gap": "All three message audits can credit a quotation as a direct read. The historical checks found no miscounts. We have yet to test a correction against new material and old receipts.",
+      "step": "Follow issue #60 through all three audits. Compare detection of true read boundaries with the current checks on quotes, clipping and saved histories. Keep the historical interpretation recoverable."
     }
   }
 }
