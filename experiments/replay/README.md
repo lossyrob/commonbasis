@@ -1,5 +1,7 @@
 # Rebuild one reader's inputs
 
+The [test coverage study](coverage_cases/README.md) compares direct search with earlier notes and file references on both sides of a change.
+
 [Compare two readings](#what-arrived-between-readings) · [Read the same evidence with later annotations](#read-the-same-evidence-with-later-annotations)
 
 This is an experiment in exchanging small histories between tools. The [design and test](../../docs/iterations/38-replay.md) describe what it can establish. The README alignment experiment still runs separately.

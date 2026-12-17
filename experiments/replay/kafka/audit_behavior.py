@@ -37,7 +37,8 @@ def receipts():
     return saved
 
 
-def replay(data, item):
+def replay(data, item, *, first_calls=None):
+    """Optionally index the first request returning each numbered line."""
     raw = encode(data)
     if sha256(raw).hexdigest() != item["view_sha256"]:
         raise ValueError("Changed source view")
@@ -47,7 +48,7 @@ def replay(data, item):
     with TemporaryDirectory() as folder:
         root = Path(folder)
         (root / "view.json").write_bytes(raw)
-        for step in item["trace"]:
+        for call, step in enumerate(item["trace"], 1):
             result = run(root, step["args"])
             if (not result or len(result) != step["bytes"]
                     or sha256(result).hexdigest() != step["sha256"]):
@@ -60,7 +61,10 @@ def replay(data, item):
                     elif path:
                         number, _, content = line.partition(" ")
                         if number.isdecimal():
-                            seen.add((path, int(number), content.strip()))
+                            key = (path, int(number), content.strip())
+                            seen.add(key)
+                            if first_calls is not None:
+                                first_calls.setdefault(key, call)
     return seen
 
 

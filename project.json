@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "behaviorTrial",
-  "update": "Behavioral reasoning is now a research objective. All eight Kafka readers chose an appropriate next step. Even a successful shutdown test can miss the wait it was meant to exercise.",
+  "record": "testContrasts",
+  "update": "All 12 readers of four uncorrected tests found the gap. After a second look, ordinary search matched the earlier notes on the scored decisions. Notes brought readers to the relevant lines sooner, but the benefit of carrying the explanation remains open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -347,6 +347,16 @@
       "source": "experiments/replay/kafka/behavior.jsonl",
       "observed": "One author produced the earlier record. Eight later readers each answered twice with the same returned material. All 87 requests replayed with matching digests.",
       "sha256": "576d7e40cbede153542da6be6cb330439f19bd55764a8c723a774b5eb43e40ec"
+    },
+    "testContrasts": {
+      "source": "docs/iterations/59-what-tests-distinguish.md",
+      "observed": "Four public test corrections separated a missing check from remaining questions. A second pass also caught a proposed repair that would leave an earlier import failure untouched. Moving checks exposed the limits of reusing line numbers.",
+      "sha256": "2bf07cab9c64174dc4265bbb5810a9f8a36cea60c7e1418885cf796e2ac05b06"
+    },
+    "contrastReadings": {
+      "source": "experiments/replay/coverage_cases/readings.jsonl",
+      "observed": "Twenty-four readers gave 48 answers using eight snapshots. With search and a challenge all eight scored well, as did all eight with an earlier note. Filenames alone reached seven of eight after the challenge. The four earlier authors had already found each gap.",
+      "sha256": "e355f88015df81c3d7613156970fce715fbc77cfc996c3958f1422b4c5ab08b5"
     }
   },
   "commitments": {
@@ -463,13 +473,15 @@
       "basis": [
         "relatedArrivals",
         "behaviorTrial",
-        "behaviorReadings"
+        "behaviorReadings",
+        "testContrasts",
+        "contrastReadings"
       ],
       "work": [],
-      "assessment": "The caller migration removed one reason for a warning. Worker exit during broker loss remains unverified. Search alone matched richer records on the scored questions.",
+      "assessment": "A passing check can miss a failure even when the right operation runs. The corrected writer test checks that the new writer is stored. Where the next output goes is a separate question.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "One known issue named the suspected wait. We have yet to show when carrying an explanation forward helps uncover an unstated consequence.",
-      "step": "On fresh cases, compare search and a second look with reuse of an earlier explanation. Include passing tests that exercise the failure and others that bypass it. Count justified changes, false alarms and upkeep."
+      "gap": "The earlier notes included both reasoning and precise source locations. We cannot tell which helped. A reference can stop working when code moves.",
+      "step": "On new histories, compare verified locations alone with the same locations plus the reason for a warning. Include moved and removed checks. Score the work an engineer would actually change or leave alone."
     }
   }
 }
