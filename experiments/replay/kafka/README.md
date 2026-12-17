@@ -1,6 +1,7 @@
 # Kafka first readings
 
 The [follow-up study](maintenance.md) tests how three new readers update working notes and whether the next worker benefits.
+The [issue study](arrivals.md) tests whether a worker finds related changes under different IDs.
 
 [Results](../../../docs/iterations/55-first-readings.md) · [Selection and limits](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20467773) · [Key fingerprint before first answers](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20467840)
 
