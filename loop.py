@@ -460,6 +460,7 @@ def main(observe_only=False):
                         help="also show recorded interpretations of the requested --passage")
     mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
     mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
+    mode.add_argument("--probes", action="store_true", help="inspect conditions, probe findings and review keys")
     mode.add_argument("--references", action="store_true", help="list only the selected source locations")
     mode.add_argument("--refresh", action="store_true", help="refresh NEXT.md and simplex.html after checks pass")
     mode.add_argument("--discussion", action="store_true",
@@ -506,7 +507,7 @@ def main(observe_only=False):
             if args.incoming:
                 result = incoming(json.load(sys.stdin), plan, items)
             elif args.task is not None:
-                result = project.handoff(plan, items, args.task)
+                result = project.handoff(ROOT, plan, items, args.task)
             else:
                 result = project.source_work(ROOT, plan, items, args.source)
             print(json.dumps(result, indent=2, ensure_ascii=False))
@@ -517,6 +518,11 @@ def main(observe_only=False):
         if args.facts:
             print(json.dumps(project.observations(ROOT, project.load(ROOT)), indent=2))
             return 0
+        if args.probes:
+            plan = current_plan(ROOT, schedule(work)[0], json.loads(capture(REPLAY)))
+            print(json.dumps({r["id"]: dict(condition=r["condition"], probes=r["probes"])
+                              for r in plan["rows"] if "condition" in r}, indent=2, ensure_ascii=False))
+            return 0
         if args.discussion:
             data = json.loads(subprocess.check_output(
                 ["gh", "api", "graphql", "-f", "query=" + DISCUSSION], cwd=ROOT))
@@ -525,13 +531,13 @@ def main(observe_only=False):
             check_discussion(work["discussion_1"], data["data"]["repository"]["discussion"])
             return 0
         report = checkpoint(args.notes)
+        items = schedule(work)[0]
+        for row in items.values():
+            if warning := project.evidence_warning(ROOT, row):
+                raise ValueError(warning)
         if "project" in work:
-            report["plan"] = current_plan(ROOT, schedule(work)[0], report)
+            report["plan"] = current_plan(ROOT, items, report)
         action, has_proposal = render(work, report)
-        for row in work["items"]:
-            link = row.get("evidence")
-            if link and not link.startswith("https://") and not (ROOT / link.split("#")[0]).is_file():
-                raise ValueError(f'Missing evidence file for {row["id"]}: {link}')
         saved = ROOT / "NEXT.md"
         handoff = (project.render(report["plan"], {t["id"]: t for t in work["items"]}, brief=True)
                    if "project" in work else action)

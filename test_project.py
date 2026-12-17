@@ -53,6 +53,107 @@ class ProjectTests(unittest.TestCase):
             status = loop.main()
         return status, out.getvalue(), err.getvalue()
 
+    def add_probe(self):
+        probe = dict(question="Can overlap exhaust capacity?", check="Check both versions together.",
+                     basis=["limits"])
+        self.rows["deploy"].update(condition="Both versions fit.", probes={"overlap": probe})
+        self.save()
+        return probe
+
+    def test_question_displaces_advice_until_its_own_evidence_answers_it(self):
+        probe = self.add_probe()
+        plan = self.plan()
+        row = plan["rows"][0]
+        self.assertEqual((row["kind"], row["action"]), ("Check condition", probe["check"]))
+        self.assertEqual(plan["recheck_options"], ["approval"])
+        self.assertEqual(plan["decisions"], [])
+        self.assertEqual(row["probes"]["overlap"]["status"], "Open")
+        self.assertNotIn("Try a rollback", project.render(plan, {"approval": self.work["items"][0]}))
+        key = row["probes"]["overlap"]["review_key"]
+        probe["finding"] = dict(outcome="Gap", evidence="limits", reviewed=key)
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Gap")
+        self.work["items"][0].update(evidence="intent.md")
+        self.work["items"][0].pop("wait")
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["action"], probe["check"])
+        probe["finding"]["outcome"] = "Answered"
+        self.save()
+        plan = self.plan()
+        self.assertEqual(plan["rows"][0]["action"], "Try a rollback")
+        self.assertEqual(plan["rows"][1]["kind"], "Monitor")
+        self.assertIn("Answered", project.render(plan, {}, brief=True))
+        self.assertNotIn(probe["check"], project.render(plan, {}))
+
+    def test_review_distinguishes_intent_from_observations_but_ignores_their_order(self):
+        probe = self.add_probe()
+        entry = self.rows["deploy"]
+        entry["basis"].append("other")
+        probe["basis"].append("other")
+        self.save()
+        key = self.plan()["rows"][0]["probes"]["overlap"]["review_key"]
+        probe["finding"] = dict(outcome="Answered", evidence="limits", reviewed=key)
+        probe["basis"].reverse()
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Answered")
+        entry["intent"] = "other"
+        entry["basis"] = ["limits", "intent"]
+        probe["basis"] = ["limits", "intent"]
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["overlap"]["status"], "Recheck")
+
+    def test_validate_task_before_resolving_its_evidence(self):
+        self.work["items"][0]["evidence"] = 3
+        self.save()
+        status, _, err = self.run_cli("--refresh")
+        self.assertEqual(status, 1)
+        self.assertIn("approval needs a nonempty evidence", err)
+
+    def test_review_belongs_to_one_question_and_version(self):
+        probe = self.add_probe()
+        def reading():
+            return self.plan()["rows"][0]["probes"]["overlap"]
+        probe["finding"] = dict(outcome="Answered", evidence="limits", reviewed=reading()["review_key"])
+        self.save()
+        self.assertEqual(reading()["status"], "Answered")
+        self.rows["deploy"]["condition"] += " Even at peak."
+        self.save()
+        self.assertEqual(reading()["status"], "Recheck")
+        self.rows["deploy"]["condition"] = "Both versions fit."
+        self.file.write_text("## Limits\nNew limit\n## Other\nX\n", encoding="utf8")
+        self.save()
+        self.assertIsNone(reading()["review_key"])
+        self.assertNotIn("evidence", reading())
+        self.state["facts"]["limits"]["sha256"] = project.fingerprint(self.root, "service.md#limits")
+        self.save()
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        self.assertEqual(reading()["status"], "Recheck")
+        self.assertIn("Check both versions together.", (self.root / "NEXT.md").read_text(encoding="utf8"))
+        self.assertEqual(self.plan()["rows"][1]["kind"], "Monitor")
+        with patch("loop.capture", return_value='{"passages":[],"untriaged":[]}'):
+            self.assertEqual(json.loads(self.run_cli("--probes")[1])["deploy"]["probes"]["overlap"], reading())
+
+    def test_probe_links_and_companion_questions(self):
+        original = deepcopy(self.state)
+        probe = self.add_probe()
+        key = self.plan()["rows"][0]["probes"]["overlap"]["review_key"]
+        self.rows["deploy"]["probes"]["other"] = dict(probe, question="Will both fit tomorrow?",
+            check="Inspect tomorrow.", finding=dict(outcome="Answered", evidence="limits", reviewed=key))
+        self.save()
+        self.assertEqual(self.plan()["rows"][0]["probes"]["other"]["status"], "Recheck")
+        items = loop.schedule(self.work)[0]
+        changes = project.compare(self.root, original, self.state, items, items)
+        self.assertIn("Probe deploy/other", "\n".join(changes))
+        for bad in ([], ["other"], ["limits", "limits"]):
+            probe["basis"] = bad
+            self.save()
+            with self.assertRaises(ValueError):
+                self.plan()
+        probe.update(basis=["limits"], finding=dict(outcome="Answered", evidence="other", reviewed=key))
+        self.save()
+        with self.assertRaises(ValueError):
+            self.plan()
+
     def test_change_reaches_both_consumers_and_replaces_old_advice(self):
         self.file.write_text("# Service\n## Limits\nTen slots\n## Other\nX\n", encoding="utf8")
         plan = self.plan()
@@ -994,6 +1095,59 @@ class ProjectTests(unittest.TestCase):
         self.file.write_text("# Service\n## Limits\n### Slots\n## Other\n### Slots\n", encoding="utf8")
         self.assertFalse(self.by_source("service.md#slots")["goals"])
         self.assertFalse(self.by_source("service.md#other")["outstanding"])
+
+    def test_unavailable_evidence_section_blocks_publication_and_remains_a_record(self):
+        evidence = "service.md#limits"
+        task = self.work["items"][0]
+        task["after"] = ["prepare"]
+        self.work["items"].extend([
+            dict(id="prepare", title="Preparation", source="intent.md", finish="Review", evidence=evidence),
+            dict(id="remote", title="External review", source="intent.md", finish="Review",
+                 evidence="https://example.org/record.md#limits"),
+        ])
+        self.save()
+
+        baseline = self.file.read_text(encoding="utf8")
+        self.assertEqual(self.run_cli("--refresh")[0], 0)
+        handoffs = [self.root / name for name in ("NEXT.md", "simplex.html")]
+        saved = [path.read_bytes() for path in handoffs]
+        for body in (baseline.replace("## Limits", "## Capacity"), baseline + "\n## Limits\nDuplicate\n"):
+            with self.subTest(body=body):
+                self.file.write_text(body, encoding="utf8")
+                warning = f"Missing or ambiguous evidence section for prepare: {evidence}"
+                for args in ((), ("--refresh",)):
+                    status, output, err = self.run_cli(*args)
+                    self.assertEqual((status, output), (1, ""))
+                    self.assertIn(warning, err)
+                    self.assertEqual([path.read_bytes() for path in handoffs], saved)
+                result = self.lookup("prepare")["task"]
+                self.assertEqual(result["evidence"], evidence)
+                self.assertEqual(result["evidence_warning"], warning)
+                resumed = self.lookup()
+                self.assertEqual(resumed["task"]["wait"], "Ask owner")
+                prerequisite, = resumed["prerequisites"]
+                self.assertEqual(prerequisite["evidence"], evidence)
+                self.assertEqual(prerequisite["evidence_warning"], warning)
+                self.assertNotIn("evidence_warning", self.lookup("remote")["task"])
+
+                recorded, = self.by_source(evidence)["recorded"]
+                self.assertEqual(recorded["evidence_warning"], warning)
+                link, = recorded["via"]
+                self.assertEqual(link, dict(role="evidence", source=evidence, match="exact", status="unavailable"))
+                status, output, err = self.run_cli("--passage", evidence)
+                self.assertEqual(status, 0, err)
+                passage, = json.loads(output)["passages"]
+                self.assertIsNone(passage["text"])
+                self.assertEqual(passage["citations"][-1]["status"], "missing or ambiguous")
+
+        self.file.write_text(baseline.replace("## Limits", "## Limits!"), encoding="utf8")
+        status, _, err = self.run_cli("--refresh")
+        self.assertEqual(status, 0, err)
+        self.assertEqual(self.run_cli()[0], 0)
+        self.assertNotIn("evidence_warning", self.lookup("prepare")["task"])
+        self.assertNotIn("evidence_warning", self.lookup()["prerequisites"][0])
+        recorded, = self.by_source(evidence)["recorded"]
+        self.assertNotIn("evidence_warning", recorded)
 
     def test_read_only_lookup_recomputes_advice_and_matches_current_search_data(self):
         task, path = self.decision_source()

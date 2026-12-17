@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "currentEvidence",
-  "update": "Five readers would have seen identical replies if the decision had reversed. Three still chose correctly. Showing the earlier connection and latest status helped in two small fictional cases. The corrected audits preserved all earlier results.",
+  "record": "sectionProof",
+  "update": "A fresh worker fixed the missing-section case in #63. The checkpoint catches both a missing and a duplicate heading. The narrower question is answered in this checkout.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "bfe9cb5028d93a18740a3f15e60ce5985cd37c27f09961af607cbd8ca1ae3f1b"
     },
     "method": {
-      "observed": "Workers can compare what two selected passages say and which observations changed. Cross-references and number candidates are reading leads only.",
+      "observed": "Task and source lookups can now warn about unavailable evidence. Recorded answers to specific questions depend on the condition, question, intent and scoped observations. Cross-references remain leads.",
       "source": "project.py",
-      "sha256": "5a61330533bfa5cb79bf1d4df4c8fcfb5c951083b74539461f82fb9f840a4361"
+      "sha256": "c311404aa8cb7cae839da94913bd4d4c02a4ab128b18a9533cf223dfb3b54b19"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -146,7 +146,7 @@
     "destination": {
       "observed": "Older queue history shows changed brief fields. Decisions show the wait even if an old reminder remains. The reader still connects tasks and cited passages.",
       "source": "observer/app.js",
-      "sha256": "a134655f52dc58140d68d1462ac79bc6d0ebf05b7552d5808c4cd3baeba0a5eb"
+      "sha256": "17cb80a5699b7285a01857d294fc069454b8b54d61a7f6c638db9d472f7fdb2a"
     },
     "joined": {
       "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
@@ -199,9 +199,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout.",
+      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication.",
       "source": "loop.py",
-      "sha256": "cb0a0b7db48432e341ced2ff9d01b67407efd9bf1a9c42884586481b32cb89d1"
+      "sha256": "e1c01783fa9477956531c8a8a35da30b5f5ac7827aecc75c4201b2771751f127"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -437,6 +437,16 @@
       "source": "experiments/replay/status/audit.py",
       "observed": "Replaying the same requests until the first difference shows whether available replies distinguished the two decisions. A changed ID alone can make the bytes differ.",
       "sha256": "dd475ab6efbd37ceba26ca7e4869849c07825dae05c4e46abc6cb2e3e154a6df"
+    },
+    "lostHeading": {
+      "source": "docs/iterations/63-probes.md#original-check",
+      "observed": "A renamed heading left the old checkpoint green while the cited passage disappeared. The historical finding and unrelated waits still stand.",
+      "sha256": "1cf1651659f954adf92342b327f580bd84a29f510cdf8449033079c04ce84f87"
+    },
+    "sectionProof": {
+      "source": "docs/iterations/63-probes.md#repair-and-verification",
+      "observed": "The checkpoint and both lookups caught a missing or duplicate heading. A punctuation edit and a retargeted link passed. No historical finding or wait changed.",
+      "sha256": "5d5428488ef6438f815f58fec43ef438a26e75a86e565e4fd007e817b5cae54f"
     }
   },
   "commitments": {
@@ -457,7 +467,8 @@
         "adopt"
       ],
       "assessment": "The root and catalog guides in this checkout offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing covers earlier revisions.",
-      "reopen": "a command, supported environment or user report changes the guidance."
+      "reopen": "a command, supported environment or user report changes the guidance.",
+      "condition": "A reader can follow the documented launch instructions for this checkout."
     },
     "continuity": {
       "goal": "Resume work from the evidence",
@@ -487,13 +498,33 @@
         "passageLookup",
         "conditions",
         "pendingRead",
-        "pinnedRead"
+        "pinnedRead",
+        "lostHeading",
+        "sectionProof"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Workers can now recover the actual cited text at either revision as well as compare incoming references. The wording of a claim can change independently. Live status and authority still need checking.",
-      "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action."
+      "assessment": "A returning worker can recover cited passages at either revision. Missing or ambiguous local evidence headings now stop publication and warn on lookup. A reachable claim can still be obsolete.",
+      "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
+      "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
+      "probes": {
+        "section": {
+          "question": "Could a task still point to a missing or ambiguous section after the checkpoint passes?",
+          "check": "Resolve local evidence sections at the checkpoint and flag broken references when resuming a task.",
+          "basis": [
+            "method",
+            "baseRead",
+            "lostHeading",
+            "sectionProof"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "sectionProof",
+            "reviewed": "71f805b278a6360f90497ac8efa5343ec89b0c8e99d2f26fea6b2530014d906f"
+          }
+        }
+      }
     },
     "challenge": {
       "goal": "Let another workflow challenge the plan",
@@ -550,7 +581,8 @@
       "assessment": "A shared call helped workers find an earlier dependency. Showing the latest status too helped them drop a withdrawn requirement. The small histories also fit in three ordinary requests.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
       "gap": "The paired display supplied both a pointer and much of the answer. Its advantage over cheaper ways to find updates is unknown.",
-      "step": "Compare a dated link, a status excerpt and ordinary issue history when a worker encounters an older dependency. Include a later unrelated comment and count avoidable requests for human help."
+      "step": "Compare a dated link, a status excerpt and ordinary issue history when a worker encounters an older dependency. Include a later unrelated comment and count avoidable requests for human help.",
+      "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
       "goal": "Reason about how the system behaves",
@@ -582,7 +614,8 @@
       "assessment": "A quotation can look like an original source. The mail audits now check which ranges arrived. A correct decision can still rest on replies that would be identical if the target changed.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
       "gap": "We have only flipped an explicit decision in a small fixture. A changed reference alone can make replies differ without conveying the change in meaning.",
-      "step": "Test whether a worker can distinguish a decision reversal from a later edit with no effect. Compare which passages arrive before action, including when the newer ID alone is visible."
+      "step": "Test whether a worker can distinguish a decision reversal from a later edit with no effect. Compare which passages arrive before action, including when the newer ID alone is visible.",
+      "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it."
     }
   }
 }

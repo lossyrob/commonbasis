@@ -48,6 +48,24 @@ def source_text(root, source, read=None):
     return text
 
 
+def evidence_warning(root, task):
+    """Describe an unavailable result citation without changing its recorded outcome."""
+    ref = task.get("evidence")
+    if not ref or ref.startswith("https://"):
+        return None
+    name, _, anchor = ref.partition("#")
+    destination = f'for {task["id"]}: {ref}'
+    if not (root / name).is_file():
+        return f"Missing evidence file {destination}"
+    if anchor and name.endswith(".md"):
+        try:
+            if source_text(root, ref) is None:
+                return f"Missing or ambiguous evidence section {destination}"
+        except (OSError, ValueError) as exc:
+            return f"Cannot read evidence section {destination} ({exc})"
+    return None
+
+
 def fingerprint(root, source, read=None):
     text = source_text(root, source, read)
     return None if text is None else sha256(text.encode()).hexdigest()
@@ -76,6 +94,55 @@ def load(root):
     return json.loads((root / "project.json").read_text(encoding="utf-8"))
 
 
+def probe_review(entry, probe, facts):
+    """Bind a reading to the question, the scoped sources and their interpretations."""
+    require(entry, "condition")
+    require(probe, "question", "check")
+    refs = probe["basis"]
+    if (not isinstance(refs, list) or not refs or len(set(refs)) != len(refs)
+            or set(refs) - set(entry["basis"])):
+        raise ValueError("A probe needs distinct observations from its own commitment")
+    inputs = {key: [facts[key][field] for field in ("source", "observed", "sha256")]
+              for key in [entry["intent"], *refs]}
+    subject = [entry["condition"], probe["question"], probe["check"],
+               entry["intent"], sorted(refs), inputs]
+    return sha256(json.dumps(subject, sort_keys=True).encode()).hexdigest()
+
+
+def probe_readings(entry, facts):
+    """A check can be answered without establishing the full condition."""
+    if "condition" in entry:
+        require(entry, "condition")
+    result = {}
+    probes = entry.get("probes", {})
+    if not isinstance(probes, dict):
+        raise ValueError("Expected named probes")
+    for name, probe in probes.items():
+        if not name.strip() or not isinstance(probe, dict):
+            raise ValueError("Expected a named probe")
+        key = probe_review(entry, probe, facts)
+        stale = [r for r in [entry["intent"], *probe["basis"]] if facts[r]["status"] != "unchanged"]
+        status = "Recheck" if stale else "Open"
+        reading = dict(question=probe["question"], check=probe["check"], basis=probe["basis"],
+                       review_key=None if stale else key)
+        if "finding" in probe:
+            finding = probe["finding"]
+            if not isinstance(finding, dict):
+                raise ValueError("Expected a probe finding")
+            require(finding, "outcome", "evidence", "reviewed")
+            if (finding["outcome"] not in ("Gap", "Answered")
+                    or finding["evidence"] not in probe["basis"]
+                    or not re.fullmatch("[0-9a-f]{64}", finding["reviewed"])):
+                raise ValueError("Invalid probe finding for " + name)
+            if stale or finding["reviewed"] != key:
+                status = "Recheck"
+            else:
+                status = finding["outcome"]
+                reading["evidence"] = finding["evidence"]
+        result[name] = dict(reading, status=status)
+    return result
+
+
 def derive(state, facts, items, reviews):
     """Keep human readings separate from content checks and task outcomes."""
     require(state, "milestone", "update", "record")
@@ -96,17 +163,22 @@ def derive(state, facts, items, reviews):
         used.update(refs)
         covered.update(tasks)
         stale = [f for f in refs if facts[f]["status"] != "unchanged"]
+        probes = probe_readings(entry, facts)
+        pending = [p for p in probes.values() if p["status"] != "Answered"]
         if stale:
             reason = ", ".join(f'{facts[f]["source"]} ({facts[f]["status"]})' for f in stale)
             action = "Recheck the affected conclusion against " + reason + "."
             kind = "Review source"
         elif not entry["basis"]:
             kind, action = "Missing evidence", "Find evidence for this commitment before relying on it."
+        elif pending:
+            kind = "Check condition"
+            action = " ".join(p["check"] for p in pending)
         elif entry.get("gap"):
             kind, action = "Open question", entry["step"]
         else:
             kind, action = "Monitor", ""
-        rows.append(dict(entry, id=key, refs=refs, stale=stale, kind=kind, action=action))
+        rows.append(dict(entry, id=key, refs=refs, stale=stale, kind=kind, action=action, probes=probes))
 
     # A decision may depend on a narrower set of observations than its whole goal.
     # Unreviewed tasks still work. Never refresh the reviewed versions here.
@@ -134,7 +206,7 @@ def derive(state, facts, items, reviews):
         raise ValueError(f"Connect outstanding work to a commitment: {sorted(set(outstanding) - covered)}")
     # A wait blocks its own task. Only an explicit, unresolved request needs the operator.
     decisions = [k for k in outstanding if items[k].get("brief", {}).get("kind") == "now"]
-    recheck = {k for row in rows if row["kind"] in ("Review source", "Missing evidence")
+    recheck = {k for row in rows if row["kind"] in ("Review source", "Missing evidence", "Check condition")
                for k in row.get("work", [])}
     # Reconsider existing advice before relying on it. Preserve unaffected alternatives.
     actions = [row for row in rows if row["action"]]
@@ -163,7 +235,7 @@ def task_view(plan, task):
     if key in plan.get("recheck_options", []):
         reasons = [plan["brief_reviews"][key]] if key in plan.get("brief_reviews", {}) else []
         reasons.extend(row["action"] for row in plan["rows"]
-                       if key in row.get("work", []) and row["kind"] in ("Review source", "Missing evidence"))
+                       if key in row.get("work", []) and row["kind"] in ("Review source", "Missing evidence", "Check condition"))
         view["recheck"] = reasons + plan["reviews"]
         kind = task.get("brief", {}).get("kind")
         if kind in ("now", "later"):
@@ -171,13 +243,21 @@ def task_view(plan, task):
     return view
 
 
-def handoff(plan, items, key):
+def handoff(root, plan, items, key):
     """A local reading of one task, with the immediate paths to check."""
     task = task_view(plan, items[key])
+    if warning := evidence_warning(root, task):
+        task["evidence_warning"] = warning
+    prerequisites = []
+    for k in task.get("after", []):
+        item = items[k]
+        entry = {field: item[field] for field in ("id", "title", "evidence", "wait") if field in item}
+        if warning := evidence_warning(root, item):
+            entry["evidence_warning"] = warning
+        prerequisites.append(entry)
     return dict(task=task, decision_due=key in plan["decisions"],
                 goals=[row["goal"] for row in plan["rows"] if key in row.get("work", [])],
-                prerequisites=[{field: items[k][field] for field in ("id", "title", "evidence", "wait")
-                                if field in items[k]} for k in task.get("after", [])],
+                prerequisites=prerequisites,
                 scope="Local records only. Check the cited sources and current authority before acting. "
                       "This reading grants no permission.")
 
@@ -360,6 +440,11 @@ def source_work(root, plan, items, source, *, scan=None):
         result["via"] = via.get(key, []) + [dict(role="after", id=k)
                                             for k in view.get("after", []) if k in affected]
         if "evidence" in view:
+            if warning := evidence_warning(root, view):
+                result["evidence_warning"] = warning
+                for link in result["via"]:
+                    if link["role"] == "evidence":
+                        link["status"] = "unavailable"
             recorded.append(result)
         else:
             result["decision_due"] = key in plan["decisions"]
@@ -496,7 +581,12 @@ def _review_changes(prior, current, old_items, items):
 
     before, after = prior["commitments"], current["commitments"]
     for key in sorted(before.keys() | after.keys()):
-        yield from _wording(f"Goal {key}", before.get(key, {}), after.get(key, {}), ("step",))
+        yield from _wording(f"Goal {key}", before.get(key, {}), after.get(key, {}), ("step", "condition"))
+        a = before.get(key, {}).get("probes", {})
+        b = after.get(key, {}).get("probes", {})
+        for name in sorted(a.keys() | b.keys()):
+            yield from _wording(f"Probe {key}/{name}", a.get(name, {}), b.get(name, {}),
+                                ("question", "check", "basis", "finding"))
 
     routes = _open_routes(old_items, items)
     for key in sorted(old_items.keys() | items.keys()):
@@ -552,7 +642,7 @@ def compare(root, prior, current, old_items, items):
     for row in new["rows"]:
         if row["id"] not in before:
             lines.append(f'- {row["goal"]} — new commitment')
-        if row["kind"] in ("Review source", "Missing evidence"):
+        if row["kind"] in ("Review source", "Missing evidence", "Check condition"):
             lines.append(f'- Current check for {row["goal"]} — {row["action"]}')
     for key, reason in new["brief_reviews"].items():
         lines.append(f"- Brief {key} — {reason}")
@@ -606,10 +696,19 @@ def render(plan, items, *, brief=False):
     for row in plan["rows"]:
         lines.append(f'### {row["goal"]}')
         lines.append("")
-        if row["kind"] in ("Review source", "Missing evidence"):
+        if row["kind"] in ("Review source", "Missing evidence", "Check condition"):
             lines.append("Previous assessment withheld until the evidence is reviewed.")
         else:
             lines.append(row["assessment"])
+        if "condition" in row:
+            lines.extend(["", "**Condition** " + row["condition"]])
+        for p in row.get("probes", {}).values():
+            lines.extend(["", "**" + p["status"] + "** " + p["question"]])
+            if "evidence" in p:
+                f = facts[p["evidence"]]
+                lines.append(f'  [Finding]({f["source"]}) · {f["observed"]}')
+            if p["status"] != "Answered":
+                lines.append("  " + p["check"])
         lines.extend(["", "Revisit when " + row["reopen"], ""])
         refs = row["stale"] if brief else row["refs"]
         for ref in refs:

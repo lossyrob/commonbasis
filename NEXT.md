@@ -2,9 +2,9 @@
 
 ## What changed
 
-Five readers would have seen identical replies if the decision had reversed. Three still chose correctly. Showing the earlier connection and latest status helped in two small fictional cases. The corrected audits preserved all earlier results.
+A fresh worker fixed the missing-section case in #63. The checkpoint catches both a missing and a duplicate heading. The narrower question is answered in this checkout.
 
-[Evidence and limits](docs/iterations/62-current-evidence.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/63-probes.md#repair-and-verification) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -27,11 +27,18 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 The root and catalog guides in this checkout offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing covers earlier revisions.
 
+**Condition** A reader can follow the documented launch instructions for this checkout.
+
 Revisit when a command, supported environment or user report changes the guidance.
 
 ### Resume work from the evidence
 
-Workers can now recover the actual cited text at either revision as well as compare incoming references. The wording of a claim can change independently. Live status and authority still need checking.
+A returning worker can recover cited passages at either revision. Missing or ambiguous local evidence headings now stop publication and warn on lookup. A reachable claim can still be obsolete.
+
+**Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
+
+**Answered** Could a task still point to a missing or ambiguous section after the checkpoint passes?
+  [Finding](docs/iterations/63-probes.md#repair-and-verification) · The checkpoint and both lookups caught a missing or duplicate heading. A punctuation edit and a retargeted link passed. No historical finding or wait changed.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
@@ -39,11 +46,15 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 A shared call helped workers find an earlier dependency. Showing the latest status too helped them drop a withdrawn requirement. The small histories also fit in three ordinary requests.
 
+**Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
+
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
 ### Reason about how the system behaves
 
 A quotation can look like an original source. The mail audits now check which ranges arrived. A correct decision can still rest on replies that would be identical if the target changed.
+
+**Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 

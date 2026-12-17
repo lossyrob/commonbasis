@@ -35,6 +35,8 @@ For a changed reply, the check also gives its parent. The [optional local lookup
 
 ## Starting or handing off work
 
+Run `python3 -B loop.py --probes` to see which [specific questions](docs/design/probes.md) are open, answered or need another look. Check the sources before recording a finding. An answered question covers only its stated case.
+
 - When you know a path or link, run `python3 -B loop.py --source REF` to [find work to inspect](docs/design/observability.md#starting-from-a-source). Quote references containing a fragment.
 - To check a qualification elsewhere in the same local Markdown file, use `python3 -B loop.py --citations REF`, then `python3 -B loop.py --passage REF` with the exact [recorded reference](docs/design/observability.md#reading-another-passage). Shared citations alone give no reason to reopen work.
 - To reconstruct a reading, add `--at REV` to either command. Reuse the returned commit ID. Add `--with-observations` to the passage command when ready to compare the recorded interpretation.
