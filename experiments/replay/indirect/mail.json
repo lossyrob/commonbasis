@@ -1,0 +1,50 @@
+{
+  "audit": {
+    "calls": 72,
+    "read_calls": 29,
+    "requested": 106,
+    "delivered": 102,
+    "recognized": 102,
+    "extra": 0,
+    "missed": 0,
+    "absent_ids": 0,
+    "undelivered_on_clipped_calls": 4,
+    "readers": 9,
+    "requested_ids": 92,
+    "delivered_ids": 92,
+    "never_opened": 0,
+    "affected_readers": 0
+  },
+  "kafka.maintenance": {
+    "calls": 96,
+    "read_calls": 45,
+    "requested": 147,
+    "delivered": 139,
+    "recognized": 139,
+    "extra": 0,
+    "missed": 0,
+    "absent_ids": 0,
+    "undelivered_on_clipped_calls": 8,
+    "readers": 15,
+    "requested_ids": 125,
+    "delivered_ids": 125,
+    "never_opened": 0,
+    "affected_readers": 0
+  },
+  "kafka.audit_arrivals": {
+    "calls": 126,
+    "read_calls": 36,
+    "requested": 118,
+    "delivered": 104,
+    "recognized": 104,
+    "extra": 0,
+    "missed": 0,
+    "absent_ids": 0,
+    "undelivered_on_clipped_calls": 14,
+    "readers": 20,
+    "requested_ids": 115,
+    "delivered_ids": 103,
+    "never_opened": 12,
+    "affected_readers": 4
+  }
+}

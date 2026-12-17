@@ -2,9 +2,9 @@
 
 ## What changed
 
-With an earlier note, Sol medium explained the test and chose the right action in all eight cases. After a second look, search alone reached six or seven. All eight implementers made the right change in a small exercise with exact locations, with or without a note.
+Sol found all affected audits even with ordinary search. The tests were less consistent. A worker exposed a way to mistake quoted text for a direct read. Rechecking 294 earlier calls found no affected results.
 
-[Evidence and limits](docs/iterations/60-sol-workers.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/61-indirect-consumers.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -14,8 +14,8 @@ No recorded decision is due now.
 
 - **Let another workflow challenge the plan** On unseen issues, compare ordinary search with showing both the reason for a connection and the latest status. Include a case where a newer update cancels the earlier reason. Check whether the first action changes and count unnecessary interruptions.
   The method match was tried after seeing a miss. We have yet to show that retaining the earlier reason helps a worker when the latest update omits or contradicts it.
-- **Reason about how the system behaves** Give Sol medium an unfamiliar change with a dependency outside the named files. Compare search, verified locations and those locations plus a reason tied to its revision. Check the patch, tests, unnecessary changes and claims about the past.
-  The explanation and exact locations traveled together in the historical notes. In the coding task we named every relevant file. We have yet to show when the reason helps a worker discover or fix a distant dependency.
+- **Reason about how the system behaves** Follow issue #60 through all three audits. Compare detection of true read boundaries with the current checks on quotes, clipping and saved histories. Keep the historical interpretation recoverable.
+  All three message audits can credit a quotation as a direct read. The historical checks found no miscounts. We have yet to test a correction against new material and old receipts.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -43,7 +43,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-Workers can act correctly without explaining what has changed. Sol handled a small recording interaction given precise locations. Readers with earlier notes more often explained corrected tests. All patches passed with or without the earlier reason.
+A request, delivery of a heading, delivery of the relevant passage and its use in a decision are separate observations. Earlier replay conclusions still hold within their limits.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 
