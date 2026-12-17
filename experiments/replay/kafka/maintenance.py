@@ -115,25 +115,30 @@ def replay(view, item):
     with TemporaryDirectory() as folder:
         root = Path(folder)
         (root / "view.json").write_bytes(data)
-        results = []
+        deliveries = []
+        size = 0
         for step in steps:
-            chunk = run(root, step["args"])
+            received = []
+            chunk = run(root, step["args"], delivered=received)
             if not chunk or len(chunk) != step["bytes"]:
                 raise ValueError("Request output length changed")
-            results.append(chunk)
+            deliveries.append(received)
+            size += len(chunk)
     cited = set(re.findall(r"\b[a-f0-9]{10}\b", item["answer"]))
-    opened = set(re.findall(r"(?m)^([a-f0-9]{10}) \[\d+ of", b"\n".join(results).decode()))
+    opened = {d.key for group in deliveries for d in group}
     if not cited or not cited <= opened & view["messages"].keys():
         raise ValueError("Citation without direct read")
     first = None
     if item["stage"] != "draft":
         # These three specific replies start quoting the thread at the first "On " line.
         key = EVENTS[item["proposal"]][1]
-        lead = view["messages"][key].split("\nOn ", 1)[0].rstrip().encode()
-        first = next((i for i, chunk in enumerate(results, 1) if lead in chunk), None)
+        lead = view["messages"][key].split("\nOn ", 1)[0].rstrip()
+        first = next((i for i, group in enumerate(deliveries, 1)
+                      if any(d.key == key and d.start == 0 and d.stop >= len(lead)
+                             for d in group)), None)
         if first is None:
             raise ValueError("No complete update before quoted history")
-    return sum(map(len, results)), first
+    return size, first
 
 
 def words(text):

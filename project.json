@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "consumerTrial",
-  "update": "Sol found all affected audits even with ordinary search. The tests were less consistent. A worker exposed a way to mistake quoted text for a direct read. Rechecking 294 earlier calls found no affected results.",
+  "record": "currentEvidence",
+  "update": "Five readers would have seen identical replies if the decision had reversed. Three still chose correctly. Showing the earlier connection and latest status helped in two small fictional cases. The corrected audits preserved all earlier results.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -407,6 +407,36 @@
       "source": "experiments/replay/indirect/mail.json",
       "observed": "Across 44 historical sessions the three replay audits agreed with the positions of all 345 delivered headings. Four sessions requested 12 messages for which no complete direct-read heading arrived.",
       "sha256": "33a5d0d35e0d967b42946df12fe1af89badeb63f59ec9cfd007f042b779feccc"
+    },
+    "currentEvidence": {
+      "source": "docs/iterations/62-current-evidence.md",
+      "observed": "Four of four readers with both references chose the current rule with sources. Ordinary search also worked for one reader who opened the whole small history. Showing the status supplied much of the answer.",
+      "sha256": "74f3bbe9b268d088b6872fde2eb463ccceb5e24bc184221bada3c6edea26cbc6"
+    },
+    "deliveredRanges": {
+      "source": "experiments/replay/kafka/reader.py",
+      "observed": "A complete generated heading records an opening. Returned character ranges distinguish that from delivery of a specific passage.",
+      "sha256": "23825da0f24371c2704c5a1c8537ebb337d5f7969f75475b506b16b1f44454c9"
+    },
+    "deliveryComparison": {
+      "source": "experiments/replay/kafka/compare_delivery.py",
+      "observed": "The pinned and working audits agreed on the reconstructed responses and reports for 294 calls. The original traces recorded lengths, so this compares reconstructions.",
+      "sha256": "99c2fa152385f7c380987a12bee9e56a4618808e8c413e96612b0b31e84796aa"
+    },
+    "statusViews": {
+      "source": "experiments/replay/status/study.py",
+      "observed": "Only a later notice changes the controlling requirement in each fictional history. The same shared call also occurs in a simulator with independent scope.",
+      "sha256": "d1cf9f27dd3e898bc6e8072152db39d9eb465891a9b4569921c692167553c912"
+    },
+    "statusReadings": {
+      "source": "experiments/replay/status/runs.jsonl",
+      "observed": "Twelve fresh Sol medium sessions supplied decisions and 47 requests. Two would have asked for coordination on an obsolete requirement.",
+      "sha256": "4c84d603cf904b573b258f0f39d830bc78b969a4a69910c394f58122b9343556"
+    },
+    "statusReplay": {
+      "source": "experiments/replay/status/audit.py",
+      "observed": "Replaying the same requests until the first difference shows whether available replies distinguished the two decisions. A changed ID alone can make the bytes differ.",
+      "sha256": "dd475ab6efbd37ceba26ca7e4869849c07825dae05c4e46abc6cb2e3e154a6df"
     }
   },
   "commitments": {
@@ -507,16 +537,20 @@
         "firstReadings",
         "liveMaintenance",
         "relatedArrivals",
-        "mailDelivery"
+        "mailDelivery",
+        "currentEvidence",
+        "statusViews",
+        "statusReadings",
+        "statusReplay"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The project later linked a consumer timeout to a shutdown issue under a different title. The older report explained the shared mechanism and the latest notice reopened the issue. Both matter to an engineer deciding where to start.",
+      "assessment": "A shared call helped workers find an earlier dependency. Showing the latest status too helped them drop a withdrawn requirement. The small histories also fit in three ordinary requests.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The method match was tried after seeing a miss. We have yet to show that retaining the earlier reason helps a worker when the latest update omits or contradicts it.",
-      "step": "On unseen issues, compare ordinary search with showing both the reason for a connection and the latest status. Include a case where a newer update cancels the earlier reason. Check whether the first action changes and count unnecessary interruptions."
+      "gap": "The paired display supplied both a pointer and much of the answer. Its advantage over cheaper ways to find updates is unknown.",
+      "step": "Compare a dated link, a status excerpt and ordinary issue history when a worker encounters an older dependency. Include a later unrelated comment and count avoidable requests for human help."
     },
     "behavior": {
       "goal": "Reason about how the system behaves",
@@ -536,13 +570,19 @@
         "consumerTrial",
         "consumerDesign",
         "consumerRuns",
-        "mailDelivery"
+        "mailDelivery",
+        "currentEvidence",
+        "deliveredRanges",
+        "deliveryComparison",
+        "statusViews",
+        "statusReadings",
+        "statusReplay"
       ],
       "work": [],
-      "assessment": "A request, delivery of a heading, delivery of the relevant passage and its use in a decision are separate observations. Earlier replay conclusions still hold within their limits.",
+      "assessment": "A quotation can look like an original source. The mail audits now check which ranges arrived. A correct decision can still rest on replies that would be identical if the target changed.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "All three message audits can credit a quotation as a direct read. The historical checks found no miscounts. We have yet to test a correction against new material and old receipts.",
-      "step": "Follow issue #60 through all three audits. Compare detection of true read boundaries with the current checks on quotes, clipping and saved histories. Keep the historical interpretation recoverable."
+      "gap": "We have only flipped an explicit decision in a small fixture. A changed reference alone can make replies differ without conveying the change in meaning.",
+      "step": "Test whether a worker can distinguish a decision reversal from a later edit with no effect. Compare which passages arrive before action, including when the newer ID alone is visible."
     }
   }
 }

@@ -2,9 +2,9 @@
 
 ## What changed
 
-Sol found all affected audits even with ordinary search. The tests were less consistent. A worker exposed a way to mistake quoted text for a direct read. Rechecking 294 earlier calls found no affected results.
+Five readers would have seen identical replies if the decision had reversed. Three still chose correctly. Showing the earlier connection and latest status helped in two small fictional cases. The corrected audits preserved all earlier results.
 
-[Evidence and limits](docs/iterations/61-indirect-consumers.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/62-current-evidence.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** On unseen issues, compare ordinary search with showing both the reason for a connection and the latest status. Include a case where a newer update cancels the earlier reason. Check whether the first action changes and count unnecessary interruptions.
-  The method match was tried after seeing a miss. We have yet to show that retaining the earlier reason helps a worker when the latest update omits or contradicts it.
-- **Reason about how the system behaves** Follow issue #60 through all three audits. Compare detection of true read boundaries with the current checks on quotes, clipping and saved histories. Keep the historical interpretation recoverable.
-  All three message audits can credit a quotation as a direct read. The historical checks found no miscounts. We have yet to test a correction against new material and old receipts.
+- **Let another workflow challenge the plan** Compare a dated link, a status excerpt and ordinary issue history when a worker encounters an older dependency. Include a later unrelated comment and count avoidable requests for human help.
+  The paired display supplied both a pointer and much of the answer. Its advantage over cheaper ways to find updates is unknown.
+- **Reason about how the system behaves** Test whether a worker can distinguish a decision reversal from a later edit with no effect. Compare which passages arrive before action, including when the newer ID alone is visible.
+  We have only flipped an explicit decision in a small fixture. A changed reference alone can make replies differ without conveying the change in meaning.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -37,13 +37,13 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The project later linked a consumer timeout to a shutdown issue under a different title. The older report explained the shared mechanism and the latest notice reopened the issue. Both matter to an engineer deciding where to start.
+A shared call helped workers find an earlier dependency. Showing the latest status too helped them drop a withdrawn requirement. The small histories also fit in three ordinary requests.
 
 Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
 
 ### Reason about how the system behaves
 
-A request, delivery of a heading, delivery of the relevant passage and its use in a decision are separate observations. Earlier replay conclusions still hold within their limits.
+A quotation can look like an original source. The mail audits now check which ranges arrived. A correct decision can still rest on replies that would be identical if the target changed.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 

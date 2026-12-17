@@ -7,8 +7,12 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
-from prepare import HERE
-from reader import run
+if __package__:
+    from .reader import run
+else:
+    from reader import run
+
+HERE = Path(__file__).resolve().parent
 
 INPUTS = {
     "229": "f89121d2f109505606d37c5ec5addbb610818f33c9423d2b2513bcbe7368051d",
@@ -47,13 +51,14 @@ def verify(path, row):
         root = Path(tmp)
         (root / "view.json").write_bytes(raw)
         received = []
+        delivered = []
         for step in row["trace"]:
-            result = run(root, step["args"])
+            result = run(root, step["args"], delivered=delivered)
             check(result and len(result) == step["bytes"], "changed request output length")
             received.append(result)
     text = b"\n".join(received).decode()
     check(all(key in text for key in citations), "citation ID never returned")
-    opened = set(re.findall(r"(?m)^([0-9a-f]{10}) \[\d+ of", text))
+    opened = {d.key for d in delivered}
     return sum(map(len, received)), sorted(citations - opened - {view["opening"]})
 
 

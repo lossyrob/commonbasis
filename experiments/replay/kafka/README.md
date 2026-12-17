@@ -1,5 +1,7 @@
 # Kafka first readings
 
+The [delivery check](../status/README.md#checking-the-correction-to-the-mail-audits) compares this audit with the original. An opening citation is exempt. Other cited IDs can be returned indirectly. A direct read requires a complete heading generated for that message in a read response.
+
 The [follow-up study](maintenance.md) tests how three new readers update working notes and whether the next worker benefits.
 The [issue study](arrivals.md) tests whether a worker finds related changes under different IDs.
 The [shutdown study](behavior.md) compares earlier records with direct search as a consumer API and its caller change.
