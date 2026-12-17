@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "sectionProof",
-  "update": "A fresh worker fixed the missing-section case in #63. The checkpoint catches both a missing and a duplicate heading. The narrower question is answered in this checkout.",
+  "record": "twoDecisions",
+  "update": "Review found a way for an example to stand in for real evidence. We fixed it. In a separate shutdown exercise, workers caught a weakness in our scoring rule. Seeing one run succeed did not show that the test would catch the next failure.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "bfe9cb5028d93a18740a3f15e60ce5985cd37c27f09961af607cbd8ca1ae3f1b"
     },
     "method": {
-      "observed": "Task and source lookups can now warn about unavailable evidence. Recorded answers to specific questions depend on the condition, question, intent and scoped observations. Cross-references remain leads.",
+      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. Review covers the scoped inputs, verdict and chosen evidence.",
       "source": "project.py",
-      "sha256": "c311404aa8cb7cae839da94913bd4d4c02a4ab128b18a9533cf223dfb3b54b19"
+      "sha256": "b592177a2cbbf959e8b1e11c2d8a8eea7731095041f5425afe6365e39e270f11"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -144,9 +144,9 @@
       "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
     },
     "destination": {
-      "observed": "Older queue history shows changed brief fields. Decisions show the wait even if an old reminder remains. The reader still connects tasks and cited passages.",
+      "observed": "The private reader separates examples from links to real headings. It shows a question with its current status and points to evidence for a reviewed finding.",
       "source": "observer/app.js",
-      "sha256": "17cb80a5699b7285a01857d294fc069454b8b54d61a7f6c638db9d472f7fdb2a"
+      "sha256": "47b53f40979d5e9272f914b7d2a972859c8641fe2daa135cadd96d01deb020ae"
     },
     "joined": {
       "observed": "All twelve labels were right on the held revision, yet six destinations were wrong. The corrected head and merge passed the combined browser check.",
@@ -447,6 +447,31 @@
       "source": "docs/iterations/63-probes.md#repair-and-verification",
       "observed": "The checkpoint and both lookups caught a missing or duplicate heading. A punctuation edit and a retargeted link passed. No historical finding or wait changed.",
       "sha256": "5d5428488ef6438f815f58fec43ef438a26e75a86e565e4fd007e817b5cae54f"
+    },
+    "secondCheck": {
+      "source": "docs/iterations/63-probes.md#what-else-could-pass",
+      "observed": "With only a fenced example the checkpoint now stops. Keeping the real heading as well passes. Changing a finding can no longer carry the earlier review through refresh.",
+      "sha256": "e94f8a104b3d02f0a4306b242743864ad2d1063a0728fc1f8bc3685f01f4614a"
+    },
+    "twoDecisions": {
+      "source": "docs/iterations/64-shutdown.md",
+      "observed": "Twelve answers acknowledged a successful run while asking for a check that would fail on a late exit. These are two decisions. The original scoring rule confused them.",
+      "sha256": "f47662c2c397814aa8f04d3c2e4bc22aff240edf89f5203e823d10d45570c401"
+    },
+    "shutdownStudy": {
+      "source": "experiments/replay/shutdown/study.py",
+      "observed": "Eight sessions saw three adapter jobs together. We supplied pointers and a prior question independently before a second look or a general challenge.",
+      "sha256": "6a1f0e76bc7d95f66773ea36fbb913b068ce30bf5f506c62a34ca2091673e204"
+    },
+    "shutdownRuns": {
+      "source": "experiments/replay/shutdown/runs.jsonl",
+      "observed": "All four workers with direct pointers saw the traces on the first pass. All four without pointers sought them and caught up on the second pass.",
+      "sha256": "d1e13af38dbf98dd34b1926fad70d6831fd5ac8e2c31233283b9a241d9b412c2"
+    },
+    "shutdownAudit": {
+      "source": "experiments/replay/shutdown/audit.py",
+      "observed": "Replay checks response sizes and direct reads. Both a cosmetic edit and a changed result could alter a response.",
+      "sha256": "0a6f2d8a0342669ebbf35b96c3c455bdb1e728c5d94fd5f7448404079b4f4cf7"
     }
   },
   "commitments": {
@@ -500,12 +525,13 @@
         "pendingRead",
         "pinnedRead",
         "lostHeading",
-        "sectionProof"
+        "sectionProof",
+        "secondCheck"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "A returning worker can recover cited passages at either revision. Missing or ambiguous local evidence headings now stop publication and warn on lookup. A reachable claim can still be obsolete.",
+      "assessment": "Workers can reach a cited passage at either revision. The checkpoint and quick lookups distinguish a real heading from a code example. A working link can still lead to an obsolete conclusion.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -516,12 +542,13 @@
             "method",
             "baseRead",
             "lostHeading",
-            "sectionProof"
+            "sectionProof",
+            "secondCheck"
           ],
           "finding": {
             "outcome": "Answered",
-            "evidence": "sectionProof",
-            "reviewed": "71f805b278a6360f90497ac8efa5343ec89b0c8e99d2f26fea6b2530014d906f"
+            "evidence": "secondCheck",
+            "reviewed": "df1c0f09ca495143f1ec75828ad25b2d193d0a025c2b77e327756eeabc06d97b"
           }
         }
       }
@@ -572,16 +599,20 @@
         "currentEvidence",
         "statusViews",
         "statusReadings",
-        "statusReplay"
+        "statusReplay",
+        "secondCheck",
+        "twoDecisions",
+        "shutdownStudy",
+        "shutdownRuns"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "A shared call helped workers find an earlier dependency. Showing the latest status too helped them drop a withdrawn requirement. The small histories also fit in three ordinary requests.",
+      "assessment": "Independent review found failures outside the original checks. A normal issue was enough to implement the first repair. The plan routed the finding once someone supplied it.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The paired display supplied both a pointer and much of the answer. Its advantage over cheaper ways to find updates is unknown.",
-      "step": "Compare a dated link, a status excerpt and ordinary issue history when a worker encounters an older dependency. Include a later unrelated comment and count avoidable requests for human help.",
+      "gap": "We paid for repeated reviews of whole modules. We have yet to see whether keeping the question changes a later decision.",
+      "step": "On the next real change to a handoff, compare the action suggested by the issue, diff and tests with the action after consulting the recorded question. Count extra work and any missed obligation.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -608,13 +639,17 @@
         "deliveryComparison",
         "statusViews",
         "statusReadings",
-        "statusReplay"
+        "statusReplay",
+        "twoDecisions",
+        "shutdownStudy",
+        "shutdownRuns",
+        "shutdownAudit"
       ],
       "work": [],
-      "assessment": "A quotation can look like an original source. The mail audits now check which ranges arrived. A correct decision can still rest on replies that would be identical if the target changed.",
+      "assessment": "All eight workers distinguished a successful shutdown from a test that would catch future failures once they saw the traces. Our scoring rule confused the two.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "We have only flipped an explicit decision in a small fixture. A changed reference alone can make replies differ without conveying the change in meaning.",
-      "step": "Test whether a worker can distinguish a decision reversal from a later edit with no effect. Compare which passages arrive before action, including when the newer ID alone is visible.",
+      "gap": "Direct pointers accelerated this handoff. The saved question and challenge showed no separate advantage in this one example.",
+      "step": "For that change, check both what the latest run showed and which future failure the replacement check would catch. Keep a successful observation even if continuing protection is uncertain.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it."
     }
   }

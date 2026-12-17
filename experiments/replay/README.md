@@ -1,5 +1,7 @@
 # Rebuild one reader's inputs
 
+The [shutdown comparison](../../docs/iterations/64-shutdown.md) separates observing a successful run from deciding whether a replacement check protects future runs.
+
 The [test coverage study](coverage_cases/README.md) compares direct search with earlier notes and file references on both sides of a change.
 
 The [implementation study](indirect/README.md) follows a display change into the audits that depend on it. Its historical check asks when a requested message actually reached a reader.

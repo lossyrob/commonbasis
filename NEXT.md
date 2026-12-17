@@ -2,9 +2,9 @@
 
 ## What changed
 
-A fresh worker fixed the missing-section case in #63. The checkpoint catches both a missing and a duplicate heading. The narrower question is answered in this checkout.
+Review found a way for an example to stand in for real evidence. We fixed it. In a separate shutdown exercise, workers caught a weakness in our scoring rule. Seeing one run succeed did not show that the test would catch the next failure.
 
-[Evidence and limits](docs/iterations/63-probes.md#repair-and-verification) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/64-shutdown.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare a dated link, a status excerpt and ordinary issue history when a worker encounters an older dependency. Include a later unrelated comment and count avoidable requests for human help.
-  The paired display supplied both a pointer and much of the answer. Its advantage over cheaper ways to find updates is unknown.
-- **Reason about how the system behaves** Test whether a worker can distinguish a decision reversal from a later edit with no effect. Compare which passages arrive before action, including when the newer ID alone is visible.
-  We have only flipped an explicit decision in a small fixture. A changed reference alone can make replies differ without conveying the change in meaning.
+- **Let another workflow challenge the plan** On the next real change to a handoff, compare the action suggested by the issue, diff and tests with the action after consulting the recorded question. Count extra work and any missed obligation.
+  We paid for repeated reviews of whole modules. We have yet to see whether keeping the question changes a later decision.
+- **Reason about how the system behaves** For that change, check both what the latest run showed and which future failure the replacement check would catch. Keep a successful observation even if continuing protection is uncertain.
+  Direct pointers accelerated this handoff. The saved question and challenge showed no separate advantage in this one example.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -33,18 +33,18 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-A returning worker can recover cited passages at either revision. Missing or ambiguous local evidence headings now stop publication and warn on lookup. A reachable claim can still be obsolete.
+Workers can reach a cited passage at either revision. The checkpoint and quick lookups distinguish a real heading from a code example. A working link can still lead to an obsolete conclusion.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
 **Answered** Could a task still point to a missing or ambiguous section after the checkpoint passes?
-  [Finding](docs/iterations/63-probes.md#repair-and-verification) · The checkpoint and both lookups caught a missing or duplicate heading. A punctuation edit and a retargeted link passed. No historical finding or wait changed.
+  [Finding](docs/iterations/63-probes.md#what-else-could-pass) · With only a fenced example the checkpoint now stops. Keeping the real heading as well passes. Changing a finding can no longer carry the earlier review through refresh.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-A shared call helped workers find an earlier dependency. Showing the latest status too helped them drop a withdrawn requirement. The small histories also fit in three ordinary requests.
+Independent review found failures outside the original checks. A normal issue was enough to implement the first repair. The plan routed the finding once someone supplied it.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-A quotation can look like an original source. The mail audits now check which ranges arrived. A correct decision can still rest on replies that would be identical if the target changed.
+All eight workers distinguished a successful shutdown from a test that would catch future failures once they saw the traces. Our scoring rule confused the two.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 

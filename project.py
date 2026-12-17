@@ -6,9 +6,22 @@ from pathlib import Path
 import re
 
 
+def _headings(text):
+    """Skip top-level fenced examples without changing offsets into the source."""
+    fence = None
+    for token in re.finditer(r"^(?:(#{1,6}) +(.+)| {0,3}(`{3,}|~{3,})(.*))$", text, re.M):
+        if fence:
+            if token[3] and token[3].startswith(fence) and not token[4].strip(" \t"):
+                fence = None
+        elif token[1]:
+            yield token
+        elif token[3][0] == "~" or "`" not in token[4]:
+            fence = token[3]
+
+
 def _section(text, anchor):
     """Use the same boundaries for hashing and for finding overlapping sections."""
-    headings = list(re.finditer(r"^(#{1,6}) +(.+)$", text, re.M))
+    headings = list(_headings(text))
     matches = [h for h in headings if re.sub(r"[^\w -]", "", h[2].lower()).strip().replace(" ", "-") == anchor]
     if len(matches) != 1:
         return None
@@ -95,7 +108,7 @@ def load(root):
 
 
 def probe_review(entry, probe, facts):
-    """Bind a reading to the question, the scoped sources and their interpretations."""
+    """Bind a specific proposed finding to the question and its scoped sources."""
     require(entry, "condition")
     require(probe, "question", "check")
     refs = probe["basis"]
@@ -104,8 +117,19 @@ def probe_review(entry, probe, facts):
         raise ValueError("A probe needs distinct observations from its own commitment")
     inputs = {key: [facts[key][field] for field in ("source", "observed", "sha256")]
               for key in [entry["intent"], *refs]}
+    if "finding" not in probe:
+        return None
+    finding = probe["finding"]
+    if not isinstance(finding, dict):
+        raise ValueError("Expected a probe finding")
+    require(finding, "outcome", "evidence")
+    if "reviewed" in finding:
+        require(finding, "reviewed")
+    if (finding["outcome"] not in ("Gap", "Answered") or finding["evidence"] not in refs
+            or ("reviewed" in finding and not re.fullmatch("[0-9a-f]{64}", finding["reviewed"]))):
+        raise ValueError("Invalid probe finding")
     subject = [entry["condition"], probe["question"], probe["check"],
-               entry["intent"], sorted(refs), inputs]
+               entry["intent"], sorted(refs), inputs, finding["outcome"], finding["evidence"]]
     return sha256(json.dumps(subject, sort_keys=True).encode()).hexdigest()
 
 
@@ -127,15 +151,9 @@ def probe_readings(entry, facts):
                        review_key=None if stale else key)
         if "finding" in probe:
             finding = probe["finding"]
-            if not isinstance(finding, dict):
-                raise ValueError("Expected a probe finding")
-            require(finding, "outcome", "evidence", "reviewed")
-            if (finding["outcome"] not in ("Gap", "Answered")
-                    or finding["evidence"] not in probe["basis"]
-                    or not re.fullmatch("[0-9a-f]{64}", finding["reviewed"])):
-                raise ValueError("Invalid probe finding for " + name)
-            if stale or finding["reviewed"] != key:
+            if stale or finding.get("reviewed") != key:
                 status = "Recheck"
+                reading["proposed"] = dict(outcome=finding["outcome"], evidence=finding["evidence"])
             else:
                 status = finding["outcome"]
                 reading["evidence"] = finding["evidence"]
