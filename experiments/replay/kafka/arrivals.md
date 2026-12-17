@@ -1,5 +1,7 @@
 # Dated evidence across Kafka issues
 
+The [delivery check](../status/README.md#checking-the-correction-to-the-mail-audits) verifies that the heading was generated for that read. A quote in another message no longer counts. The [follow-up](../../../docs/iterations/62-current-evidence.md) asks what happens when a newer decision removes the original reason to act.
+
 [Findings and limitations](../../../docs/iterations/57-related-arrivals.md) · [Selection plan](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20472469) · [Frozen cases](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20472695) · [Anonymous readings](arrivals.jsonl)
 
 ## Rebuild offline after downloading the sources

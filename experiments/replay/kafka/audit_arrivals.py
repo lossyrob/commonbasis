@@ -38,23 +38,22 @@ def replay(view, item):
     if not item["trace"] or item["trace"][0]["args"] != ["start"]:
         raise ValueError("Unexpected first request")
     output = []
+    opened = {}
     with TemporaryDirectory() as folder:
         root = Path(folder)
         (root / "view.json").write_bytes(raw)
-        for step in item["trace"]:
-            result = run(root, step["args"])
+        for i, step in enumerate(item["trace"], 1):
+            delivered = []
+            result = run(root, step["args"], delivered=delivered)
             if not result or len(result) != step["bytes"]:
                 raise ValueError("Request failed or length changed")
             output.append(result.decode())
+            for d in delivered:
+                opened.setdefault(d.key, i)
     cited = set(re.findall(r"\b[0-9a-f]{10}\b", item["answer"]))
     if not cited or not cited <= view["messages"].keys() or any(
             not any(key in part for part in output) for key in cited):
         raise ValueError("Missing citation ID")
-    # Count a direct read only where the reader returned the message header.
-    opened = {}
-    for i, part in enumerate(output, 1):
-        for key in re.findall(r"(?m)^([0-9a-f]{10}) \[\d+ of \d+\]\n", part):
-            opened.setdefault(key, i)
     return opened, sorted(cited - opened.keys())
 
 

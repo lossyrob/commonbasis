@@ -1,5 +1,7 @@
 # Replay the dated working notes
 
+The [delivery check](../status/README.md#checking-the-correction-to-the-mail-audits) compares the original text match with requiring the update opening in a single returned range from the designated source. A copy elsewhere no longer counts. The first qualifying calls in the saved histories agree.
+
 [Decision and limits](../../../docs/iterations/56-maintenance.md) · [Selection](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20468129) · [Fixed questions](https://github.com/lossyrob/simplex/discussions/40#discussioncomment-20468175) · [Answers, scores and exact request logs](maintenance.jsonl)
 
 ## Check the readings

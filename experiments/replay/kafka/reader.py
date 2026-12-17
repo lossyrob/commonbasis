@@ -2,20 +2,29 @@
 import json
 from pathlib import Path
 import sys
+from typing import NamedTuple
 
 LIMIT = 48000
 CALLS = 8
 PAGE = 10500
 
 
-def clip(text, length):
+class Delivery(NamedTuple):
+    """One complete read heading and the half-open character range that followed it."""
+    key: str
+    start: int
+    stop: int
+
+
+def _clip(text, length):
     data = text.encode()
     if len(data) <= length:
-        return text
-    return data[:length-16].decode(errors="ignore") + "\n[truncated]"
+        return data, len(text)
+    prefix = data[:length-16].decode(errors="ignore")
+    return prefix.encode() + b"\n[truncated]", len(prefix)
 
 
-def answer(view, args):
+def answer(view, args, *, boundaries=None):
     records = view["messages"]
     op, *params = args or [""]
     if op == "start":
@@ -45,19 +54,30 @@ def answer(view, args):
         return "\n".join(hits) or "No match."
     if op == "read" and params:
         parts = []
+        spans = []
+        position = 0
         for param in params:
             key, *values = param.split(":")
-            if key not in records or len(values) > 2 or any(not v.isdigit() or len(v) > 7 for v in values):
+            if key not in records or len(values) > 2 or any(not v.isdecimal() or len(v) > 7 for v in values):
                 return "Use read ID[:character_offset[:length]] ..."
             offset = int(values[0]) if values else 0
             length = int(values[1]) if len(values) > 1 else 2600
             text = records[key]
-            parts.append(f"{key} [{offset} of {len(text)}]\n" + text[offset:offset+length])
+            header = f"{key} [{offset} of {len(text)}]\n"
+            body = text[offset:offset+length]
+            parts.append(header + body)
+            position += len(header)
+            spans.append((position, key, offset, len(body)))
+            position += len(body) + len("\n\n")
+        # A bad argument cancels the entire request.
+        if boundaries is not None:
+            boundaries.extend(spans)
         return "\n\n".join(parts)
     return "Unknown command. See start."
 
 
-def run(root, args):
+def run(root, args, *, delivered=None):
+    """Optionally append actual deliveries to a caller's list during local replay."""
     trace = root / "trace.jsonl"
     prior = [json.loads(x) for x in trace.read_text().splitlines()] if trace.exists() else []
     view = json.loads((root / "view.json").read_bytes())
@@ -66,7 +86,15 @@ def run(root, args):
     if len(prior) >= calls or remaining < 100:
         return b""
     label = f"Call {len(prior)+1}/{calls}, {remaining} bytes before this result.\n"
-    response = clip(label + answer(view, args) + "\n", min(PAGE, remaining)).encode()
+    boundaries = []
+    text = answer(view, args, boundaries=boundaries)
+    response, visible = _clip(label + text + "\n", min(PAGE, remaining))
+    if delivered is not None:
+        # Count only the original prefix. The truncation marker adds its own newline.
+        for position, key, offset, size in boundaries:
+            available = visible - len(label) - position
+            if available >= 0:
+                delivered.append(Delivery(key, offset, offset + min(size, available)))
     with trace.open("a", encoding="utf8") as out:
         out.write(json.dumps({"args": args, "bytes": len(response)}) + "\n")
     return response
