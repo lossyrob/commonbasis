@@ -456,7 +456,7 @@
     "twoDecisions": {
       "source": "docs/iterations/64-shutdown.md",
       "observed": "Twelve answers acknowledged a successful run while asking for a check that would fail on a late exit. These are two decisions. The original scoring rule confused them.",
-      "sha256": "3cedb784c2d5719fa64189cbdef57c1dd38e411e6faa047743e4f8ccce8909e7"
+      "sha256": "f47662c2c397814aa8f04d3c2e4bc22aff240edf89f5203e823d10d45570c401"
     },
     "shutdownStudy": {
       "source": "experiments/replay/shutdown/study.py",

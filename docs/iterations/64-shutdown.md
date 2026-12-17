@@ -35,6 +35,21 @@ Change each trace separately, holding its ID and title fixed. Replaying commands
 
 An independent reviewer saw 16 shuffled texts without assignments, traces or pass labels. The frozen key penalized any extra gate on Birch. It scored four answers unresolved on all three paths and twelve correct on Aspen and Cedar but wrong on Birch. Keep those scores. In **all twelve** the worker explicitly recognized Birch's success and wanted the test to enforce the deadline before retiring coverage. Those are twelve answers from eight sessions. Counting these as failures to understand the run would misdiagnose the problem.
 
+## Roles and costs
+
+The [model direction](../intent/design-review.md#models-in-maintenance-studies) applies across the round. Settings come from the driver configuration, launch arguments and relay usage receipt. Worker and reviewer sessions started without the coordinating conversation. The file restrictions were instructions on a shared host.
+
+| Role | Model and reasoning effort | Basis |
+| --- | --- | --- |
+| Coordinator, study author, implementation integrator and author of this interpretation | GPT-6.3 Astra xhigh | Simplex Driver thread settings |
+| Every cell 0–7 in runs.jsonl, both answers in each | GPT-6.2 Sol medium | Explicit launch per cell. Same session for the second instruction. |
+| Independent resumption challenger and separate issue #63 implementer | GPT-6.2 Sol medium | Two additional explicit launches outside the comparison |
+| Blind judge for all 16 answer IDs | GPT-6.3 Astra xhigh | Inherited driver settings in one separate session |
+| Independent technical reviewers of #64 and #66 | GPT-6.3 Astra xhigh | Separate reviewer per PR, inherited driver settings. Neither scored the workers. |
+| External design critique | Claude Opus 5.5, reasoning effort unknown | Explicit relay request and returned model usage. One call, 56,974 input and 6,112 output tokens. No tools. |
+
+All eight cells completed without stalls, replacements or retries. Only the assigned second instruction followed each first answer. The 96,732 bytes measure reader returns across 56 calls. Worker, judge and coordinator tokens and monetary costs were unavailable. The relay counts cover only the separate critique.
+
 ## Reproduce the deliveries
 
 Use the [April and May archive instructions](../../experiments/replay/kafka/arrivals.md#rebuild-offline-after-downloading-the-sources). With `sample` an absolute directory containing both mboxes, run from the repository root.
