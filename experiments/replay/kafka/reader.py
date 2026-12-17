@@ -60,11 +60,12 @@ def answer(view, args):
 def run(root, args):
     trace = root / "trace.jsonl"
     prior = [json.loads(x) for x in trace.read_text().splitlines()] if trace.exists() else []
-    remaining = LIMIT - sum(x["bytes"] for x in prior)
-    if len(prior) >= CALLS or remaining < 100:
-        return b""
     view = json.loads((root / "view.json").read_bytes())
-    label = f"Call {len(prior)+1}/{CALLS}, {remaining} bytes before this result.\n"
+    calls, limit = (CALLS // 2, LIMIT // 2) if view.get("short") else (CALLS, LIMIT)
+    remaining = limit - sum(x["bytes"] for x in prior)
+    if len(prior) >= calls or remaining < 100:
+        return b""
+    label = f"Call {len(prior)+1}/{calls}, {remaining} bytes before this result.\n"
     response = clip(label + answer(view, args) + "\n", min(PAGE, remaining)).encode()
     with trace.open("a", encoding="utf8") as out:
         out.write(json.dumps({"args": args, "bytes": len(response)}) + "\n")
