@@ -1,0 +1,30 @@
+{
+  "writer": {
+    "repo": "pytest-dev/pytest",
+    "after": "ff0a091165c4a9a907b0ebe1dd31953b5682423f",
+    "path": "testing/deprecated_test.py",
+    "before": "2d9dac95ecbc67c73fc9f834a9a551d93befe159",
+    "area": "pytest is preparing to refactor terminal reporting. Review compatibility for plugins using the deprecated writer attribute."
+  },
+  "dtype": {
+    "repo": "numpy/numpy",
+    "after": "9d11602007923310d996ebed636281afe940c783",
+    "path": "numpy/lib/tests/test_nanfunctions.py",
+    "before": "dfdd1884591928e07231ec772a05a9ce490060b8",
+    "area": "NumPy is preparing to reorganize the NaN-aware mean, variance and standard deviation functions. Review the existing guarantees around type handling on floating input."
+  },
+  "sequence": {
+    "repo": "python/cpython",
+    "after": "9fda73cdd13d1fcd6aace395481cef3d7c94e5c1",
+    "path": "Lib/test/test_descr.py",
+    "before": "cf31d5d5d01dfcddc99bd3888543d4c161914ac3",
+    "area": "CPython is preparing to refactor dictionary construction from iterables. Review the compatibility checks for constructing a dictionary from a sequence."
+  },
+  "alias": {
+    "repo": "python/cpython",
+    "after": "b2c0a43699bd9023a69e3fa554f5488a2e17e278",
+    "path": "Lib/test/test_genericalias.py",
+    "before": "eb38c6b7aa35d3003ec0958533421902d19ce408",
+    "area": "CPython is preparing to reorganize its generic alias tests. Review coverage of queue types that support subscription."
+  }
+}

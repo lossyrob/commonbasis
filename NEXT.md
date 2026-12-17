@@ -2,9 +2,9 @@
 
 ## What changed
 
-Behavioral reasoning is now a research objective. All eight Kafka readers chose an appropriate next step. Even a successful shutdown test can miss the wait it was meant to exercise.
+All 12 readers of four uncorrected tests found the gap. After a second look, ordinary search matched the earlier notes on the scored decisions. Notes brought readers to the relevant lines sooner, but the benefit of carrying the explanation remains open.
 
-[Evidence and limits](docs/iterations/58-behavioral-reasoning.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/59-what-tests-distinguish.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -14,8 +14,8 @@ No recorded decision is due now.
 
 - **Let another workflow challenge the plan** On unseen issues, compare ordinary search with showing both the reason for a connection and the latest status. Include a case where a newer update cancels the earlier reason. Check whether the first action changes and count unnecessary interruptions.
   The method match was tried after seeing a miss. We have yet to show that retaining the earlier reason helps a worker when the latest update omits or contradicts it.
-- **Reason about how the system behaves** On fresh cases, compare search and a second look with reuse of an earlier explanation. Include passing tests that exercise the failure and others that bypass it. Count justified changes, false alarms and upkeep.
-  One known issue named the suspected wait. We have yet to show when carrying an explanation forward helps uncover an unstated consequence.
+- **Reason about how the system behaves** On new histories, compare verified locations alone with the same locations plus the reason for a warning. Include moved and removed checks. Score the work an engineer would actually change or leave alone.
+  The earlier notes included both reasoning and precise source locations. We cannot tell which helped. A reference can stop working when code moves.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -43,7 +43,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-The caller migration removed one reason for a warning. Worker exit during broker loss remains unverified. Search alone matched richer records on the scored questions.
+A passing check can miss a failure even when the right operation runs. The corrected writer test checks that the new writer is stored. Where the next output goes is a separate question.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 
