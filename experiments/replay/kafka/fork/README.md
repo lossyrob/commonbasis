@@ -2,7 +2,7 @@
 
 [Operator issue #73](https://github.com/lossyrob/simplex/issues/73) · [Worker request](request.md) · [Personal research](https://github.com/lossyrob/simplex/discussions/40)
 
-**Can another engineer pick up a partly finished extraction and change the right work when the product changes?** The first result below calibrates the evaluator. There has been no worker comparison yet.
+**Can another engineer pick up a partly finished extraction and change the right work when the product changes?** [Two fresh engineers did](../../../../docs/iterations/73-fork.md). Both followed an explicit new requirement. In one history the build could succeed even if the comparison never ran. We adopted a check from the ordinary workflow and [retested both histories](histories/README.md).
 
 ## How the factory develops
 
@@ -16,7 +16,9 @@ Use the same loop throughout. Pick the next useful product change from ordinary 
 
 These are decision points, not a schedule. After each handoff keep one example of a changed action, missed obligation or wasted intervention with its source. Use that to choose **one** factory improvement to try, then replay the failure and an unaffected neighbor. A good issue or a better test can be the whole improvement. Keep noisy traces local. Update the issue and Simplex assessment together when the decision changes.
 
-## Next run
+## First handoff design
+
+The [fixed trial](trial.md) records exactly which updates each worker could see. Keep this directory with the evaluator. The [first results](../../../../docs/iterations/73-fork.md#what-to-do-next) explain why the next question concerns an incoming proposal.
 
 The operator and evaluator use this directory. Workers get [the request](request.md) and independent product workspaces, with normal access to development tools and public research. Keep the judge, future private decisions, calibration notes, other histories and Simplex research checkout out of those workspaces and their connected tools. Public upstream history can help. The trial measures responses to local decisions and cannot establish what a historical Kafka developer knew.
 

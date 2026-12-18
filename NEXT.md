@@ -2,9 +2,9 @@
 
 ## What changed
 
-We started the Kafka product fork. All 21 existing controller tests passed through a change in what policy saw. A separate check caught it and passed again after restoration. The first engineering handoff is still open.
+Both fresh engineers applied a new requirement in the Kafka fork. When we disabled the comparison, both builds still passed. Only the ordinary handoff caught it. We reused its safeguard and confirmed both restored submissions.
 
-[Evidence and limits](experiments/replay/kafka/fork/README.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/73-fork.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Start #73 from the same Kafka revision in independent workspaces. Compare good ordinary handoffs with a record built during work. Preserve the next engineer’s first action and the cost of upkeep.
-  The evaluator knew the contrast ahead of time. Giving its notes to a worker would supply the connection we want to study.
-- **Reason about how the system behaves** After the first handoff, verify the worker’s actual path independently. Include a harmless change and a retired concern before crediting a warning.
-  The evaluator distinguishes the two behaviors. We have yet to see which conditions a worker checks or what the product needs to preserve.
+- **Let another workflow challenge the plan** Compare the same Kafka handoff with and without an incoming proposal. Keep review effort equal and record the first action before integration.
+  The engineers chose different Java boundaries. This run cannot tell us whether a maintained record helps when the requirement stays fixed and the code moves.
+- **Reason about how the system behaves** For the next incoming change, check both the unchanged local behavior and the proposed combination. State which evidence to retire if the change is withdrawn.
+  The new safeguard covers one offline comparison. It cannot show whether the migration preserves behavior for other consumers.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The ordinary implementation request is ready. The earlier reader comparison mentioned verification up front. This time each workflow must produce its own handoff.
+Both engineers applied the explicit local decision. All four planning controls kept the extra requirement out of scope when it was withdrawn or absent.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-At the Kafka starting revision, deleting an unset topic override produces no record. A different controller still produced none while changing policy input. The comparison checks a known example only.
+Both submissions detected a policy difference despite matching responses and records. The factory now checks that both override states actually ran.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 

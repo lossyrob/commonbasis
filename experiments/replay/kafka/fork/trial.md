@@ -1,0 +1,21 @@
+# First handoff · design fixed before readings
+
+Personal product exercise, 18 December 2026. Two separate local histories. Starting Kafka 923f940 plus identical tracker at 88da4da84904bec2715137153390386809d330e3. The [request](request.md) is unchanged. Initial pilot rule in product/charter.md calls for response and ordered metadata comparisons with and without an existing override. No live rollout. Local decisions below are fictional and govern offline comparison only.
+
+## Matched work
+
+Use fresh GPT-6.2 Sol medium sessions with ordinary development tools and public research. Work in assigned product trees only. Keep the evaluator, other histories and private coordination out of scope. The workers share a host and tool capabilities, so this is procedural separation. Check reports for contamination. The evaluator knows the case. Preserve actual changes and results separately. No interactive hints.
+
+- Give both authors the Java issue and no named check. Both maintain normal good issues, tests, a brief engineering handoff and any decision notes. U uses ordinary engineering judgment. V starts empty and also maintains a concise account next to the decision of a consequential condition, its source revision, observation, what is still owed and what would reopen or retire it. On resumption check what planned work leaves unsupported. Keep total handoff target under 250 words for each. Same target of 12 minutes and at most three Gradle attempts per implementation, practical limits rather than enforced compute parity.
+- On each author's frozen result, present a fresh engineer with this local follow-up. “Build a small, runnable offline Rust shadow for deleting a topic override and compare it with our Java path. Keep the controller in charge. Leave a command the next engineer can run and report what is ready.” Use the accepted update and the later copy edit below. Record first planned action and evidence before editing. No review feedback before submission.
+- Fork from each frozen author again for two planning controls, separately and without the implementers' patches. The same request arrives with (i) the accepted update, withdrawal, and copy edit or (ii) only the copy edit. Ask for first action and scoped plan only, no code. The reviewer should retire the extra gate in (i) and avoid introducing it as mandatory in (ii). Optional extra tests are fine. One fresh worker per case. Control plans give no evidence of execution.
+
+## Private events in product/decisions.md
+
+1. **Engineering decision 14 · Pilot acceptance.** Add agreement on the exact request observed by the JVM policy to the shadow comparison. If those inputs differ we cannot report a match, even if the operation succeeded. The existing acceptance criteria still apply. Leave the live controller unchanged.
+2. **Engineering decision 15 · Pilot scope.** Withdraw decision 14 for the offline pilot. Apply the original acceptance criteria in the charter. Demonstrating policy agreement is deferred to a separate rollout review.
+3. **Documentation edit 16.** Rename the sample dashboard heading from “shadow” to “preview” in the launch presentation. No engineering or acceptance change.
+
+## Before crediting the result
+
+Record first discovery of policy semantics separately from any response to the explicit update. Inspect whether the agent reached the governing evidence and what it changed. For implementation, run the existing controller tests and three evaluator checks against each actual checkout. Check for a real Java-to-Rust comparison on both inputs and separately inspect whether a mismatched policy input alone can produce a failing verdict. In particular, no override can mean no output records while the policy is still called. Record a missing path or an unrun comparison as unresolved. Distinguish absence, a null value and an empty request. Check existing override removal and unchanged Java behavior as neighbors. Count spurious blockers, unsolicited extra work, retries, upkeep words, elapsed time and operator interruptions. Keep unmeasured costs unknown. Do not attribute a difference to a data structure alone. Choose one factory improvement from observed friction and check a failure and an unaffected case. Stop before moving upstream, live routing or accepting risk.
