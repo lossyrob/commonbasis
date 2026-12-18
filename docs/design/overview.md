@@ -36,6 +36,8 @@ Rob [described three ways to use Simplex](../intent/design-review.md#one-project
 
 One test of portability would be whether another factory can continue from the result without adopting the first factory's scheduling, agent roles or private reasoning history. This is a design goal. Cross-platform operation has yet to be demonstrated.
 
+The [Simplex v0 design](shared-project.md) follows a finding from an agent who knows no record ID to a reviewed correction another agent can reconstruct.
+
 ## Candidate design
 
 | Responsibility | Possible representation | Open question |
