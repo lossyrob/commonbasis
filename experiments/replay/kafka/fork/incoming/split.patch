@@ -1,0 +1,43 @@
+diff --git a/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java b/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
+index 70c60cbc5e25aef9565066f036eac1afcb0a8a1a..6c647dabb11c5a35415b70d2013a2a22e7d41e97 100644
+--- a/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
++++ b/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
+@@ -76,14 +76,21 @@ class TopicDeleteShadowTest {
+             plans.load(reader);
+         }
+         String plan = plans.getProperty(hasOverride ? "present" : "absent", "");
+-        boolean remove = switch (plan) {
++        String[] fields = plan.split(":", -1);
++        assertEquals(2, fields.length);
++        boolean explicitDelete = switch (fields[0]) {
++            case "delete" -> true;
++            case "omit" -> false;
++            default -> throw new IllegalArgumentException("Invalid request: " + plan);
++        };
++        boolean remove = switch (fields[1]) {
+             case "remove" -> true;
+             case "keep" -> false;
+             default -> throw new IllegalArgumentException("Invalid Rust plan for stored override=" + hasOverride + ": " + plan);
+         };
+
+         Observation java = observe(hasOverride, true, false);
+-        Observation rust = observe(hasOverride, remove, false);
++        Observation rust = observe(hasOverride, explicitDelete, false);
+         String label = "stored override=" + hasOverride;
+         assertMatch(label + ", Rust plan=" + plan, java, rust);
+         // The policy can see an explicit DELETE even when Java writes nothing.
+diff --git a/product/topic-delete-shadow/plan.rs b/product/topic-delete-shadow/plan.rs
+index 323b5fa39ad378c96c587387516d728334676308..3a3454c03ca795cd8f1fba8a260ee65ec5a34dd9 100644
+--- a/product/topic-delete-shadow/plan.rs
++++ b/product/topic-delete-shadow/plan.rs
+@@ -20,8 +20,8 @@ use std::process::ExitCode;
+ fn main() -> ExitCode {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+     match args.as_slice() {
+-        [] => println!("remove"),
+-        [_stored_override] => println!("remove"),
++        [] => println!("delete:keep"),
++        [_stored_override] => println!("delete:remove"),
+         _ => {
+             eprintln!("Usage: topic-delete-plan [stored-override]");
+             return ExitCode::FAILURE;

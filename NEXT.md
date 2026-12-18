@@ -2,9 +2,9 @@
 
 ## What changed
 
-Both fresh engineers applied a new requirement in the Kafka fork. When we disabled the comparison, both builds still passed. Only the ordinary handoff caught it. We reused its safeguard and confirmed both restored submissions.
+Both reviewers anticipated a break in a pending Kafka change and retired the warning after withdrawal. We reproduced a misleading repair that passed every named test. A direct comparison of the proposed records caught it.
 
-[Evidence and limits](docs/iterations/73-fork.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/75-incoming.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Compare the same Kafka handoff with and without an incoming proposal. Keep review effort equal and record the first action before integration.
-  The engineers chose different Java boundaries. This run cannot tell us whether a maintained record helps when the requirement stays fixed and the code moves.
-- **Reason about how the system behaves** For the next incoming change, check both the unchanged local behavior and the proposed combination. State which evidence to retire if the change is withdrawn.
-  The new safeguard covers one offline comparison. It cannot show whether the migration preserves behavior for other consumers.
+- **Let another workflow challenge the plan** Give an engineer an ordinary task in another area of a public project. See whether a change under a different name leads them to reopen the right commitment before integration.
+  We named the exact pilot and offered a short review queue. We have no evidence yet that a maintained record directs attention to the right work without that cue.
+- **Reason about how the system behaves** Compare the next warning against a harmless change and a withdrawal. Check what the proposed code would actually do before changing the current verdict.
+  The record check is specific to one key and one operation. The team still needs a way to notice when a different consumer invalidates a prior check.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Both engineers applied the explicit local decision. All four planning controls kept the extra requirement out of scope when it was withdrawn or absent.
+Both reviewers found the risk in the pending change and lifted their hold after withdrawal. Neither presentation-only reviewer raised a blocker.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,9 +52,12 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-Both submissions detected a policy difference despite matching responses and records. The factory now checks that both override states actually ran.
+All 24 controller tests passed after a clean merge that broke the pilot. Checking proposed records separately from policy requests caught an attempted repair that made Rust always ask to remove.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
+
+**Answered** Can every comparison run and still miss a wrong removal plan for an absent override?
+  [Finding](docs/iterations/75-incoming.md) · The proposal passed its controller tests and broke the comparison. The original product still passed. Directly checking the proposed change distinguished a plausible false pass from a matching plan.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 

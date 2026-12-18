@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "forkHandoff",
-  "update": "Both fresh engineers applied a new requirement in the Kafka fork. When we disabled the comparison, both builds still passed. Only the ordinary handoff caught it. We reused its safeguard and confirmed both restored submissions.",
+  "record": "incomingResult",
+  "update": "Both reviewers anticipated a break in a pending Kafka change and retired the warning after withdrawal. We reproduced a misleading repair that passed every named test. A direct comparison of the proposed records caught it.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -505,8 +505,8 @@
     },
     "forkTrial": {
       "source": "experiments/replay/kafka/fork/README.md",
-      "observed": "The same 21 Kafka tests passed across a controller substitution and restoration. The extra policy assertion alone distinguished the changed input. The handoff used a separate local product decision.",
-      "sha256": "486506daeadb152c6950a2418020b26993fd96810f8d3e27caf1071cfdaa7f40"
+      "observed": "The staged Kafka exercise now includes two handoffs, a pending backport and a direct check of the records the planner would produce.",
+      "sha256": "e3db1060a028161d86771378ded3a6f308554d52b39cfa39487ce5a90bf03712"
     },
     "forkProbe": {
       "source": "experiments/replay/kafka/fork/TopicPlanBoundaryTest.java",
@@ -537,6 +537,51 @@
       "source": "experiments/replay/kafka/fork/check_shadow.py",
       "observed": "Both disabled comparisons were rejected and both restored submissions confirmed. This check depends on the current test names and observations.",
       "sha256": "8cc74861f84835edeed5f9b0fd30650ca5e0723babd3e9cc3b99da820c29f294"
+    },
+    "incomingDesign": {
+      "source": "experiments/replay/kafka/fork/incoming/trial.md",
+      "observed": "Four first readings shared one archived pilot. Only the resumption instructions differed within each pair. Two reviewers also returned after withdrawal.",
+      "sha256": "148db52c961bb8679a82201aa2ad92ffce16e0a7686522bcdf7551fd696eb8d0"
+    },
+    "incomingAnswers": {
+      "source": "experiments/replay/kafka/fork/incoming/readings.jsonl",
+      "observed": "The two pending reviewers identified the absent override. Both withdrew the concern on local evidence. The other two carried on with the presentation change present.",
+      "sha256": "7ecabeda141781e0279ec1cf9310b0ad21ca7324c4563efb5cb14971b8b0a6f8"
+    },
+    "incomingResult": {
+      "source": "docs/iterations/75-incoming.md",
+      "observed": "The proposal passed its controller tests and broke the comparison. The original product still passed. Directly checking the proposed change distinguished a plausible false pass from a matching plan.",
+      "sha256": "05df1174ce3eabe772c7545b7248046803d4359c8d46f72d6c3a6c8a473d7e06"
+    },
+    "incomingSource": {
+      "source": "experiments/replay/kafka/fork/incoming/prepare.py",
+      "observed": "The evaluator pins the three upstream files and local starting point. An open review changes the tracker and leaves the product code intact.",
+      "sha256": "b3e3af2d84c2a84615570ec9191736a70ef62912f4a2ecebc7cfa47d57d62509"
+    },
+    "originalAdapter": {
+      "source": "experiments/replay/kafka/fork/histories/ua.patch",
+      "observed": "The ordinary adapter maps keep to an empty request and infers removal from the policy input.",
+      "sha256": "0938f4e49e11a088c93532089406d2a63ffd6a0264af4a5b42c8800489987dee"
+    },
+    "incomingWrong": {
+      "source": "experiments/replay/kafka/fork/incoming/counterexample.patch",
+      "observed": "A deliberately unconditional remove with the proposed policy expectation passed every named check despite no Java record for an absent override.",
+      "sha256": "8f4b829bbb98f316a7cc285a6066b1c9f8927a535836045d1ae25a775c0dfd5c"
+    },
+    "incomingEffect": {
+      "source": "experiments/replay/kafka/fork/incoming/effect.patch",
+      "observed": "Comparing the raw proposal to Java records catches the extra removal and still passes on the original pilot.",
+      "sha256": "c8a69df25d57d06e77953058b8af2d31972bbfa40b06e63a927199e58ae7b18f"
+    },
+    "incomingSplit": {
+      "source": "experiments/replay/kafka/fork/incoming/split.patch",
+      "observed": "A disposable adapter carries the request separately from the proposed effect. One field can be wrong while the other agrees.",
+      "sha256": "8fbc5223084ce561b706343bda8b4b58bac8e3edccb84403b76ab721ca566845"
+    },
+    "incomingReplay": {
+      "source": "experiments/replay/kafka/fork/incoming/replay.py",
+      "observed": "The five-case rerun requires the expected failure in the absent case and success of its neighbors. An unrun test cannot demonstrate the contrast.",
+      "sha256": "71b939ae377da9a8373d63a599533263a3daa8cd7797e7762b66a199899a03ba"
     }
   },
   "commitments": {
@@ -680,16 +725,19 @@
         "forkTrial",
         "forkEvents",
         "forkHandoff",
-        "forkCopies"
+        "forkCopies",
+        "incomingDesign",
+        "incomingAnswers",
+        "incomingResult"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Both engineers applied the explicit local decision. All four planning controls kept the extra requirement out of scope when it was withdrawn or absent.",
+      "assessment": "Both reviewers found the risk in the pending change and lifted their hold after withdrawal. Neither presentation-only reviewer raised a blocker.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The engineers chose different Java boundaries. This run cannot tell us whether a maintained record helps when the requirement stays fixed and the code moves.",
-      "step": "Compare the same Kafka handoff with and without an incoming proposal. Keep review effort equal and record the first action before integration.",
+      "gap": "We named the exact pilot and offered a short review queue. We have no evidence yet that a maintained record directs attention to the right work without that cue.",
+      "step": "Give an engineer an ordinary task in another area of a public project. See whether a change under a different name leads them to reopen the right commitment before integration.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -730,14 +778,45 @@
         "forkProbe",
         "forkCheck",
         "forkHandoff",
-        "forkGuard"
+        "forkGuard",
+        "forkEvents",
+        "originalAdapter",
+        "incomingSource",
+        "incomingWrong",
+        "incomingEffect",
+        "incomingSplit",
+        "incomingReplay",
+        "incomingResult"
       ],
       "work": [],
-      "assessment": "Both submissions detected a policy difference despite matching responses and records. The factory now checks that both override states actually ran.",
+      "assessment": "All 24 controller tests passed after a clean merge that broke the pilot. Checking proposed records separately from policy requests caught an attempted repair that made Rust always ask to remove.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The new safeguard covers one offline comparison. It cannot show whether the migration preserves behavior for other consumers.",
-      "step": "For the next incoming change, check both the unchanged local behavior and the proposed combination. State which evidence to retire if the change is withdrawn.",
-      "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it."
+      "gap": "The record check is specific to one key and one operation. The team still needs a way to notice when a different consumer invalidates a prior check.",
+      "step": "Compare the next warning against a harmless change and a withdrawal. Check what the proposed code would actually do before changing the current verdict.",
+      "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
+      "probes": {
+        "rawEffect": {
+          "question": "Can every comparison run and still miss a wrong removal plan for an absent override?",
+          "check": "Keep policy agreement visible, compare the proposed record directly with Java, and rerun the unchanged product.",
+          "basis": [
+            "forkDirection",
+            "forkEvents",
+            "forkGuard",
+            "originalAdapter",
+            "incomingSource",
+            "incomingWrong",
+            "incomingEffect",
+            "incomingSplit",
+            "incomingReplay",
+            "incomingResult"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "incomingResult",
+            "reviewed": "44b76d6ccc7e4f8a1ba8efbd70de453e22d5af9c07d59aa205b631416baa4faf"
+          }
+        }
+      }
     }
   }
 }

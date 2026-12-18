@@ -1,0 +1,22 @@
+diff --git a/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java b/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
+index 481911feee8818575ed4908b16a527a01445de51..70c60cbc5e25aef9565066f036eac1afcb0a8a1a 100644
+--- a/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
++++ b/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
+@@ -86,11 +86,12 @@ class TopicDeleteShadowTest {
+         Observation rust = observe(hasOverride, remove, false);
+         String label = "stored override=" + hasOverride;
+         assertMatch(label + ", Rust plan=" + plan, java, rust);
+-        // Java suppresses an extra DELETE of an absent override. Check that it did not mask an extra remove.
+-        boolean javaPlannedRemoval = java.policyCalls().stream()
+-            .anyMatch(call -> call.configs().containsKey(CLEANUP_POLICY_CONFIG));
+-        assertEquals(javaPlannedRemoval, remove,
+-            () -> "MISMATCH " + label + " Java=" + java + ", Rust plan=" + plan + ", Rust via Java=" + rust);
++        // The policy can see an explicit DELETE even when Java writes nothing.
++        List<ApiMessageAndVersion> rustRecords = remove
++            ? List.of(new ApiMessageAndVersion(configRecord(null), (short) 0))
++            : List.of();
++        assertEquals(java.result().records(), rustRecords,
++            () -> "RAW PLAN MISMATCH " + label + ", Rust plan=" + plan);
+
+         List<ApiMessageAndVersion> expectedRecords = hasOverride
+             ? List.of(new ApiMessageAndVersion(configRecord(null), (short) 0))
