@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "layoutTrial",
-  "update": "A trial layout hid the only way to locate some evidence. The browser still returned its text. The check now inspects layout at three widths. A rule between those widths still needed a targeted test.",
+  "record": "forkHandoff",
+  "update": "Both fresh engineers applied a new requirement in the Kafka fork. When we disabled the comparison, both builds still passed. Only the ordinary handoff caught it. We reused its safeguard and confirmed both restored submissions.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -492,6 +492,51 @@
       "source": "docs/iterations/71-layout.md",
       "observed": "A hidden path escaped the earlier check. Seven layout faults were detected in replay. Two workers independently chose an extra width for a new case. Review caught a silently dropped request.",
       "sha256": "621c48232f8fbb406fc9b32652d695ffe654c675ac7b5647d9b78c42827e51a8"
+    },
+    "forkDirection": {
+      "source": "docs/intent/design-review.md#building-the-factory-through-a-product-fork",
+      "observed": "Rob chose ordinary engineering tools and a staged local product fork. Public upstream work and local acceptance can diverge.",
+      "sha256": "23079c8f494802c6f2938601d4228d374ca9310c7d1a0de65e0975c2c6db9bb5"
+    },
+    "forkWork": {
+      "source": "experiments/replay/kafka/fork/request.md",
+      "observed": "The initial request asks for a reversible slice in Java on the way to Rust. It leaves the worker to choose the boundary and checks.",
+      "sha256": "a4235e2781386f314bca5031f37108e407d34c10b23e5caced32221ff7852cf7"
+    },
+    "forkTrial": {
+      "source": "experiments/replay/kafka/fork/README.md",
+      "observed": "The same 21 Kafka tests passed across a controller substitution and restoration. The extra policy assertion alone distinguished the changed input. The handoff used a separate local product decision.",
+      "sha256": "486506daeadb152c6950a2418020b26993fd96810f8d3e27caf1071cfdaa7f40"
+    },
+    "forkProbe": {
+      "source": "experiments/replay/kafka/fork/TopicPlanBoundaryTest.java",
+      "observed": "Observe records and policy calls separately, with an existing override as a control. These expectations describe the starting fork.",
+      "sha256": "2482e4c75835945f1012ec38b268190c8468e84bc21cfe91125f84b877a56db9"
+    },
+    "forkCheck": {
+      "source": "experiments/replay/kafka/fork/calibrate.py",
+      "observed": "The separate judge checks the three outcomes on a pinned starting tree. It cannot grade a migration patch.",
+      "sha256": "a6fed391f5d8701934e18fc0677f870a5046677a2675549a14726bb0c1a4150f"
+    },
+    "forkEvents": {
+      "source": "experiments/replay/kafka/fork/trial.md",
+      "observed": "The two histories had the same starting issue and a local decision requiring exact policy input. Withdrawal and presentation-only cases tested plans separately.",
+      "sha256": "8102605233a8d4949417849cdb554b77e0d410f9b6449b2ea233523bd7652f03"
+    },
+    "forkHandoff": {
+      "source": "docs/iterations/73-fork.md",
+      "observed": "Both engineers changed course and both delivered comparisons worked on independent rerun. The ordinary script alone rejected a skipped comparison. Neither worker was asked to discover the requirement from scratch.",
+      "sha256": "9b515ee4d4e0face0a7b9350a77b1a68ffd634b2e478d67a2f8808a54430709b"
+    },
+    "forkCopies": {
+      "source": "experiments/replay/kafka/fork/histories/README.md",
+      "observed": "All six histories were reconstructed to their recorded Git revisions. The authors extracted different parts of the controller.",
+      "sha256": "abf958065887a4653f6d9fd17e09d83f00b64b18668e8ab3d8fc32336ac7c612"
+    },
+    "forkGuard": {
+      "source": "experiments/replay/kafka/fork/check_shadow.py",
+      "observed": "Both disabled comparisons were rejected and both restored submissions confirmed. This check depends on the current test names and observations.",
+      "sha256": "8cc74861f84835edeed5f9b0fd30650ca5e0723babd3e9cc3b99da820c29f294"
     }
   },
   "commitments": {
@@ -629,16 +674,22 @@
         "shutdownRuns",
         "receipt",
         "fileStart",
-        "layoutTrial"
+        "layoutTrial",
+        "forkDirection",
+        "forkWork",
+        "forkTrial",
+        "forkEvents",
+        "forkHandoff",
+        "forkCopies"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Ordinary search and the lookup led two workers to the same targeted check. Their change request already mentioned a browser run. Neither needed a new dependency record.",
+      "assessment": "Both engineers applied the explicit local decision. All four planning controls kept the extra requirement out of scope when it was withdrawn or absent.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The prompt named a kind of verification and the guide had a similar example. An implementer starting from an ordinary request might miss both.",
-      "step": "Try an implementation request outside the reader without suggesting a test. Compare ordinary work and a source lookup. Record any action that changes and where a review can be skipped.",
+      "gap": "The engineers chose different Java boundaries. This run cannot tell us whether a maintained record helps when the requirement stays fixed and the code moves.",
+      "step": "Compare the same Kafka handoff with and without an incoming proposal. Keep review effort equal and record the first action before integration.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -673,13 +724,19 @@
         "receipt",
         "readerCheck",
         "fileStart",
-        "layoutTrial"
+        "layoutTrial",
+        "forkDirection",
+        "forkTrial",
+        "forkProbe",
+        "forkCheck",
+        "forkHandoff",
+        "forkGuard"
       ],
       "work": [],
-      "assessment": "The checker now catches hidden paths in the sampled layouts. A second change required a width outside the defaults. Review caught a dropped request that could make a clean run misleading.",
+      "assessment": "Both submissions detected a policy difference despite matching responses and records. The factory now checks that both override states actually ran.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The critical condition came from reading the actual change. Repeating a fixed set of cases can miss it.",
-      "step": "Test whether a worker can select the missing condition in a different part of the project. Include a nearby harmless change and record extra work before proposing a new rule.",
+      "gap": "The new safeguard covers one offline comparison. It cannot show whether the migration preserves behavior for other consumers.",
+      "step": "For the next incoming change, check both the unchanged local behavior and the proposed combination. State which evidence to retire if the change is withdrawn.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it."
     }
   }

@@ -1,5 +1,13 @@
 # What changed in the first design review
 
+## Building the factory through a product fork
+
+18 December 2026 · Rob's direction after discussing historical replay and reviewing the private fork proposal
+
+> If we restrict it too much, it’s not as capable and we’re evaluating weaker implementers
+
+**Direction.** Rob agreed to start with real engineering work on a local Kafka product fork, keep ordinary research available and grow the factory as the work exposes limitations. Start with handoffs, introduce upstream movement between sessions, then introduce overlap where timing matters. Keep internal product decisions separate from public Kafka. The [first exercise](../../experiments/replay/kafka/fork/README.md) proposes how to stage that work. The product contract, Rust boundary, trial sizes, long-running infrastructure and release decisions remain open.
+
 ## Models in maintenance studies
 
 17 December 2026 · Rob's direction after [the historical corrections](../iterations/59-what-tests-distinguish.md)

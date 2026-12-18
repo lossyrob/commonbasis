@@ -1,0 +1,287 @@
+diff --git a/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java b/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java
+index ffc6e17847db2209ed7684ac1d9f1724c5f44c51..f0754c3ea58014ba07b405de6c3373ac20c405fa 100644
+--- a/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java
++++ b/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java
+@@ -47,6 +47,7 @@ import org.slf4j.Logger;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collection;
++import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+@@ -57,7 +58,6 @@ import java.util.Optional;
+ import java.util.function.Consumer;
+ import java.util.regex.Pattern;
+
+-import static org.apache.kafka.clients.admin.AlterConfigOp.OpType.APPEND;
+ import static org.apache.kafka.common.config.ConfigResource.Type.BROKER;
+ import static org.apache.kafka.common.config.TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG;
+ import static org.apache.kafka.common.config.TopicConfig.UNCLEAN_LEADER_ELECTION_ENABLE_CONFIG;
+@@ -293,56 +293,13 @@ public class ConfigurationControlManager {
+         List<ApiMessageAndVersion> outputRecords,
+         boolean forwarded
+     ) {
+-        List<ApiMessageAndVersion> newRecords = new ArrayList<>();
+-        for (Entry<String, Entry<OpType, String>> keysToOpsEntry : keysToOps.entrySet()) {
+-            String key = keysToOpsEntry.getKey();
+-            String currentValue = null;
+-            TimelineHashMap<String, String> currentConfigs = configData.get(configResource);
+-            if (currentConfigs != null) {
+-                currentValue = currentConfigs.get(key);
+-            }
+-            String newValue = currentValue;
+-            Entry<OpType, String> opTypeAndNewValue = keysToOpsEntry.getValue();
+-            OpType opType = opTypeAndNewValue.getKey();
+-            String opValue = opTypeAndNewValue.getValue();
+-            switch (opType) {
+-                case SET:
+-                    newValue = opValue;
+-                    break;
+-                case DELETE:
+-                    newValue = null;
+-                    break;
+-                case APPEND:
+-                case SUBTRACT:
+-                    if (!configSchema.isSplittable(configResource.type(), key)) {
+-                        return new ApiError(
+-                            INVALID_CONFIG, "Can't " + opType + " to " +
+-                            "key " + key + " because its type is not LIST.");
+-                    }
+-                    List<String> oldValueList = getParts(newValue, key, configResource);
+-                    if (opType == APPEND) {
+-                        for (String value : opValue.split(",")) {
+-                            if (!oldValueList.contains(value)) {
+-                                oldValueList.add(value);
+-                            }
+-                        }
+-                    } else {
+-                        for (String value : opValue.split(",")) {
+-                            oldValueList.remove(value);
+-                        }
+-                    }
+-                    newValue = String.join(",", oldValueList);
+-                    break;
+-            }
+-            if (!Objects.equals(currentValue, newValue) || configResource.type().equals(Type.BROKER)) {
+-                // KAFKA-14136 We need to generate records even if the value is unchanged to trigger reloads on the brokers
+-                newRecords.add(new ApiMessageAndVersion(new ConfigRecord().
+-                    setResourceType(configResource.type().id()).
+-                    setResourceName(configResource.name()).
+-                    setName(key).
+-                    setValue(newValue), (short) 0));
+-            }
++        Map<String, String> currentConfigs = configData.get(configResource);
++        ControllerResult<ApiError> plan = IncrementalConfigPlanner.plan(configResource, keysToOps,
++            currentConfigs == null ? Collections.emptyMap() : currentConfigs, configSchema);
++        if (plan.response().isFailure()) {
++            return plan.response();
+         }
++        List<ApiMessageAndVersion> newRecords = plan.records();
+         ApiError error = validateAlterConfig(configResource, newRecords, List.of(), newlyCreatedResource, forwarded);
+         if (error.isFailure()) {
+             return error;
+@@ -573,23 +530,6 @@ public class ConfigurationControlManager {
+         outputResults.put(configResource, ApiError.NONE);
+     }
+
+-    private List<String> getParts(String value, String key, ConfigResource configResource) {
+-        if (value == null) {
+-            value = configSchema.getDefault(configResource.type(), key);
+-        }
+-        List<String> parts = new ArrayList<>();
+-        if (value == null) {
+-            return parts;
+-        }
+-        String[] splitValues = value.split(",");
+-        for (String splitValue : splitValues) {
+-            if (!splitValue.isEmpty()) {
+-                parts.add(splitValue);
+-            }
+-        }
+-        return parts;
+-    }
+-
+     /**
+      * Apply a configuration record to the in-memory state.
+      *
+diff --git a/metadata/src/main/java/org/apache/kafka/controller/IncrementalConfigPlanner.java b/metadata/src/main/java/org/apache/kafka/controller/IncrementalConfigPlanner.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..027000dc5d0adaa811d0ae7a8cd6736037f0383b
+--- /dev/null
++++ b/metadata/src/main/java/org/apache/kafka/controller/IncrementalConfigPlanner.java
+@@ -0,0 +1,116 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements. See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License. You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.kafka.controller;
++
++import org.apache.kafka.clients.admin.AlterConfigOp.OpType;
++import org.apache.kafka.common.config.ConfigResource;
++import org.apache.kafka.common.config.ConfigResource.Type;
++import org.apache.kafka.common.metadata.ConfigRecord;
++import org.apache.kafka.common.requests.ApiError;
++import org.apache.kafka.metadata.KafkaConfigSchema;
++import org.apache.kafka.server.common.ApiMessageAndVersion;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Map.Entry;
++import java.util.Objects;
++
++import static org.apache.kafka.clients.admin.AlterConfigOp.OpType.APPEND;
++import static org.apache.kafka.common.protocol.Errors.INVALID_CONFIG;
++
++/**
++ * Plans one resource's incremental config records in request iteration order. The caller
++ * validates the result and owns policy, additional records, and replay.
++ */
++final class IncrementalConfigPlanner {
++    private IncrementalConfigPlanner() {
++    }
++
++    static ControllerResult<ApiError> plan(
++        ConfigResource configResource,
++        Map<String, Entry<OpType, String>> keysToOps,
++        Map<String, String> currentConfigs,
++        KafkaConfigSchema configSchema
++    ) {
++        List<ApiMessageAndVersion> newRecords = new ArrayList<>();
++        for (Entry<String, Entry<OpType, String>> keysToOpsEntry : keysToOps.entrySet()) {
++            String key = keysToOpsEntry.getKey();
++            String currentValue = currentConfigs.get(key);
++            String newValue = currentValue;
++            Entry<OpType, String> opTypeAndNewValue = keysToOpsEntry.getValue();
++            OpType opType = opTypeAndNewValue.getKey();
++            String opValue = opTypeAndNewValue.getValue();
++            switch (opType) {
++                case SET:
++                    newValue = opValue;
++                    break;
++                case DELETE:
++                    newValue = null;
++                    break;
++                case APPEND:
++                case SUBTRACT:
++                    if (!configSchema.isSplittable(configResource.type(), key)) {
++                        return ControllerResult.atomicOf(List.of(), new ApiError(
++                            INVALID_CONFIG, "Can't " + opType + " to " +
++                            "key " + key + " because its type is not LIST."));
++                    }
++                    // Without an override, list operations start from the schema default.
++                    String listBase = currentValue == null ?
++                        configSchema.getDefault(configResource.type(), key) : currentValue;
++                    List<String> oldValueList = getParts(listBase);
++                    if (opType == APPEND) {
++                        for (String value : opValue.split(",")) {
++                            if (!oldValueList.contains(value)) {
++                                oldValueList.add(value);
++                            }
++                        }
++                    } else {
++                        for (String value : opValue.split(",")) {
++                            oldValueList.remove(value);
++                        }
++                    }
++                    newValue = String.join(",", oldValueList);
++                    break;
++            }
++            if (!Objects.equals(currentValue, newValue) || configResource.type().equals(Type.BROKER)) {
++                // KAFKA-14136 We need to generate records even if the value is unchanged to trigger reloads on the brokers
++                newRecords.add(new ApiMessageAndVersion(new ConfigRecord().
++                    setResourceType(configResource.type().id()).
++                    setResourceName(configResource.name()).
++                    setName(key).
++                    setValue(newValue), (short) 0));
++            }
++        }
++        return ControllerResult.atomicOf(newRecords, ApiError.NONE);
++    }
++
++    private static List<String> getParts(String value) {
++        List<String> parts = new ArrayList<>();
++        if (value == null) {
++            return parts;
++        }
++        String[] splitValues = value.split(",");
++        for (String splitValue : splitValues) {
++            if (!splitValue.isEmpty()) {
++                parts.add(splitValue);
++            }
++        }
++        return parts;
++    }
++}
+diff --git a/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java b/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java
+index 8ebf63c63de1072f5970f3226b4a100c31d18b94..950cb9b98cb139d4f02cadf1602bf6225cc8c710 100644
+--- a/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java
++++ b/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java
+@@ -294,6 +294,38 @@ public class ConfigurationControlManagerTest {
+         assertEquals("789", manager.getConfigs(MYTOPIC).get("abc"));
+     }
+
++    @ParameterizedTest
++    @ValueSource(booleans = {false, true})
++    public void testIncrementalTopicListUsesOverrideOrSchemaDefault(boolean hasOverride) {
++        String key = TopicConfig.CLEANUP_POLICY_CONFIG;
++        ConfigDef topicConfig = new ConfigDef().
++            define(key, ConfigDef.Type.LIST, ServerLogConfigs.LOG_CLEANUP_POLICY_DEFAULT, ConfigDef.Importance.HIGH, "").
++            define("def", ConfigDef.Type.STRING, ConfigDef.Importance.HIGH, "");
++        KafkaConfigSchema schema = new KafkaConfigSchema(Map.of(TOPIC, topicConfig),
++            Map.of(key, List.of(new ConfigSynonym(ServerLogConfigs.LOG_CLEANUP_POLICY_CONFIG))));
++        ConfigurationControlManager manager = new ConfigurationControlManager.Builder().
++            setKafkaConfigSchema(schema).
++            setStaticConfig(Map.of(ServerLogConfigs.LOG_CLEANUP_POLICY_CONFIG, TopicConfig.CLEANUP_POLICY_COMPACT)).
++            setMaxRecordsPerBatch(KRaftConfigs.CONTROLLER_MAX_RECORDS_PER_BATCH_DEFAULT).
++            build();
++        if (hasOverride) {
++            manager.replay(new ConfigRecord().setResourceType(TOPIC.id()).setResourceName(MYTOPIC.name()).
++                setName(key).setValue(TopicConfig.CLEANUP_POLICY_COMPACT));
++        }
++        assertEquals(TopicConfig.CLEANUP_POLICY_COMPACT, manager.getTopicConfig(MYTOPIC.name(), key).value());
++
++        String expectedList = hasOverride ? "compact,delete" : "delete";
++        assertEquals(ControllerResult.atomicOf(List.of(
++                new ApiMessageAndVersion(new ConfigRecord().setResourceType(TOPIC.id()).setResourceName(MYTOPIC.name()).
++                    setName("def").setValue("new"), CONFIG_RECORD.highestSupportedVersion()),
++                new ApiMessageAndVersion(new ConfigRecord().setResourceType(TOPIC.id()).setResourceName(MYTOPIC.name()).
++                    setName(key).setValue(expectedList), CONFIG_RECORD.highestSupportedVersion())),
++                Map.of(MYTOPIC, ApiError.NONE)),
++            manager.incrementalAlterConfigs(Map.of(MYTOPIC, toMap(
++                entry("def", entry(SET, "new")), entry(key, entry(APPEND, TopicConfig.CLEANUP_POLICY_DELETE)))),
++                false, false));
++    }
++
+     @Test
+     public void testIncrementalAlterConfigsWithoutExistence() {
+         ConfigurationControlManager manager = new ConfigurationControlManager.Builder().
+diff --git a/product/handoff.md b/product/handoff.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a45593e6490273afc2f50b4a628b3e973f8a23b
+--- /dev/null
++++ b/product/handoff.md
+@@ -0,0 +1,9 @@
++# Incremental topic config planning
++
++`IncrementalConfigPlanner` extracts per-resource Java planning for both existing callers. It returns ordered candidate records or a planning error. The controller still validates, runs policy, adds ELR records, and owns metadata writes. Both offerings continue to use Java.
++
++The first shadow operation should be `APPEND` on topic `cleanup.policy`. At `88da4da`, `ConfigurationControlManager.java:289,576` starts list operations from a persisted resource override or the schema default. Its effective read at line 659 can inherit a broker setting. The regression test sets the inherited value to `compact`. Appending `delete` proposes `delete` without a topic override and `compact,delete` with a `compact` override. Capture the raw override and schema default for the shadow input. Reopen the baseline if fallback semantics change.
++
++`product/charter.md:3–5` at `88da4da` still requires an offline comparison of the final response and ordered metadata changes in both override states. The Java regression establishes expected output, while the Rust planner, comparison, and visible mismatch test are still owed. Run both candidates against the same inputs through equivalent JVM validation and compare the resulting error and record list. Inject a mismatch to verify reporting. Close the shadow item when both cases agree and the injected mismatch is visible. Live traffic requires a separate rollout decision.
++
++Verification with `../build` passed 130 tests across `ConfigurationControlManagerTest`, `QuorumControllerTest`, and `ReplicationControlManagerTest`, plus metadata Checkstyle and Spotless.

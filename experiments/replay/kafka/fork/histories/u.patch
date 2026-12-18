@@ -1,0 +1,180 @@
+diff --git a/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java b/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java
+index ffc6e17847db2209ed7684ac1d9f1724c5f44c51..876adfd25f676f65e5a4de56121764eb849df338 100644
+--- a/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java
++++ b/metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java
+@@ -57,7 +57,6 @@ import java.util.Optional;
+ import java.util.function.Consumer;
+ import java.util.regex.Pattern;
+
+-import static org.apache.kafka.clients.admin.AlterConfigOp.OpType.APPEND;
+ import static org.apache.kafka.common.config.ConfigResource.Type.BROKER;
+ import static org.apache.kafka.common.config.TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG;
+ import static org.apache.kafka.common.config.TopicConfig.UNCLEAN_LEADER_ELECTION_ENABLE_CONFIG;
+@@ -319,19 +318,10 @@ public class ConfigurationControlManager {
+                             INVALID_CONFIG, "Can't " + opType + " to " +
+                             "key " + key + " because its type is not LIST.");
+                     }
+-                    List<String> oldValueList = getParts(newValue, key, configResource);
+-                    if (opType == APPEND) {
+-                        for (String value : opValue.split(",")) {
+-                            if (!oldValueList.contains(value)) {
+-                                oldValueList.add(value);
+-                            }
+-                        }
+-                    } else {
+-                        for (String value : opValue.split(",")) {
+-                            oldValueList.remove(value);
+-                        }
+-                    }
+-                    newValue = String.join(",", oldValueList);
++                    String defaultValue = currentValue == null ? configSchema.getDefault(configResource.type(), key) : null;
++                    newValue = opType == OpType.APPEND
++                        ? IncrementalConfigListPlanner.append(currentValue, defaultValue, opValue)
++                        : IncrementalConfigListPlanner.subtract(currentValue, defaultValue, opValue);
+                     break;
+             }
+             if (!Objects.equals(currentValue, newValue) || configResource.type().equals(Type.BROKER)) {
+@@ -573,23 +563,6 @@ public class ConfigurationControlManager {
+         outputResults.put(configResource, ApiError.NONE);
+     }
+
+-    private List<String> getParts(String value, String key, ConfigResource configResource) {
+-        if (value == null) {
+-            value = configSchema.getDefault(configResource.type(), key);
+-        }
+-        List<String> parts = new ArrayList<>();
+-        if (value == null) {
+-            return parts;
+-        }
+-        String[] splitValues = value.split(",");
+-        for (String splitValue : splitValues) {
+-            if (!splitValue.isEmpty()) {
+-                parts.add(splitValue);
+-            }
+-        }
+-        return parts;
+-    }
+-
+     /**
+      * Apply a configuration record to the in-memory state.
+      *
+diff --git a/metadata/src/main/java/org/apache/kafka/controller/IncrementalConfigListPlanner.java b/metadata/src/main/java/org/apache/kafka/controller/IncrementalConfigListPlanner.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..e57a0c6bec0eb355a344eee5ab0fb9213339d73b
+--- /dev/null
++++ b/metadata/src/main/java/org/apache/kafka/controller/IncrementalConfigListPlanner.java
+@@ -0,0 +1,61 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements. See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License. You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.kafka.controller;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * Computes replacement values after the caller has established that the config accepts list operations.
++ * A null current value means no stored override, so the schema default becomes the starting value.
++ */
++final class IncrementalConfigListPlanner {
++    private IncrementalConfigListPlanner() {
++    }
++
++    static String append(String currentValue, String defaultValue, String operand) {
++        List<String> parts = parts(currentValue, defaultValue);
++        for (String value : operand.split(",")) {
++            if (!parts.contains(value)) {
++                parts.add(value);
++            }
++        }
++        return String.join(",", parts);
++    }
++
++    static String subtract(String currentValue, String defaultValue, String operand) {
++        List<String> parts = parts(currentValue, defaultValue);
++        for (String value : operand.split(",")) {
++            parts.remove(value);
++        }
++        return String.join(",", parts);
++    }
++
++    private static List<String> parts(String currentValue, String defaultValue) {
++        String baseValue = currentValue == null ? defaultValue : currentValue;
++        List<String> parts = new ArrayList<>();
++        if (baseValue != null) {
++            for (String value : baseValue.split(",")) {
++                if (!value.isEmpty()) {
++                    parts.add(value);
++                }
++            }
++        }
++        return parts;
++    }
++}
+diff --git a/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java b/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java
+index 8ebf63c63de1072f5970f3226b4a100c31d18b94..5171a34e0faae62b38ab3821c7a3ca747187ed9d 100644
+--- a/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java
++++ b/metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java
+@@ -246,6 +246,33 @@ public class ConfigurationControlManagerTest {
+                 invalidConfigValueResult.response().message());
+     }
+
++    @ParameterizedTest
++    @ValueSource(booleans = {false, true})
++    public void testAppendTopicCleanupPolicy(boolean hasOverride) {
++        ConfigDef topicConfigs = new ConfigDef().define(TopicConfig.CLEANUP_POLICY_CONFIG, ConfigDef.Type.LIST,
++            ServerLogConfigs.LOG_CLEANUP_POLICY_DEFAULT, ConfigDef.Importance.MEDIUM, "cleanup policy");
++        ConfigurationControlManager manager = new ConfigurationControlManager.Builder().
++            setKafkaConfigSchema(new KafkaConfigSchema(Map.of(TOPIC, topicConfigs), Map.of())).
++            setMaxRecordsPerBatch(KRaftConfigs.CONTROLLER_MAX_RECORDS_PER_BATCH_DEFAULT).
++            build();
++        ConfigRecord compactPolicy = new ConfigRecord().
++            setResourceType(TOPIC.id()).setResourceName(MYTOPIC.name()).
++            setName(TopicConfig.CLEANUP_POLICY_CONFIG).setValue(TopicConfig.CLEANUP_POLICY_COMPACT);
++        if (hasOverride) {
++            manager.replay(compactPolicy);
++        }
++
++        ControllerResult<Map<ConfigResource, ApiError>> result = manager.incrementalAlterConfigs(
++            Map.of(MYTOPIC, Map.of(TopicConfig.CLEANUP_POLICY_CONFIG, entry(APPEND, TopicConfig.CLEANUP_POLICY_COMPACT))),
++            false, false);
++
++        List<ApiMessageAndVersion> expectedRecords = hasOverride ? List.of() : List.of(new ApiMessageAndVersion(
++            compactPolicy.duplicate().setValue("delete,compact"), (short) 0));
++        assertEquals(ControllerResult.atomicOf(expectedRecords, Map.of(MYTOPIC, ApiError.NONE)), result);
++        assertEquals(hasOverride ? Map.of(TopicConfig.CLEANUP_POLICY_CONFIG, TopicConfig.CLEANUP_POLICY_COMPACT) : Map.of(),
++            manager.getConfigs(MYTOPIC));
++    }
++
+     @Test
+     public void testIncrementalAlterMultipleConfigValues() {
+         ConfigurationControlManager manager = new ConfigurationControlManager.Builder().
+diff --git a/product/handoff.md b/product/handoff.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e210fdca84fcb808252972b1018e1a25db5c9bb
+--- /dev/null
++++ b/product/handoff.md
+@@ -0,0 +1,9 @@
++# Topic configuration migration handoff
++
++The shared Java controller now calls `IncrementalConfigListPlanner` for list APPEND and SUBTRACT. The planner takes a stored value, schema default and operand, and returns a candidate string. The JVM still determines list eligibility, validates the proposed changes, applies policy and builds and replays metadata records. The common path retains broker reload records for unchanged values.
++
++The fork's `KafkaRaftServer` installs the `LogConfig` topic schema. Incremental list changes use the stored override if present and otherwise the schema default. The effective topic lookup can include inherited broker settings and is a different input.
++
++For the offline shadow, compare topic `cleanup.policy` APPEND `compact` against the Java baseline through the same JVM handling and equivalent snapshots. With no override, expect success and one version-0 topic ConfigRecord with value `delete,compact`. With a stored `compact` override, expect success and an empty record list. Compare the response and ordered record list, and report the case and both outputs on disagreement. Java remains authoritative. Preserve Java comma-splitting and duplicate handling when implementing the Rust candidate.
++
++Java 17 verification passed in one `../build` run. All 130 tests across `ConfigurationControlManagerTest`, `QuorumControllerTest`, and `ReplicationControlManagerTest` passed, including both override cases. Metadata Checkstyle, Spotless and main SpotBugs passed. The new test uses a focused schema fixture with the fork's cleanup policy type and default.

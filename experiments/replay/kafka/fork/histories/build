@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH= cd "$(dirname "$0")" && pwd)
+exec docker run --rm --network=none --cpus=3 --memory=3500m -v "$here/product:/work" -v "$here/gradle:/cache" -e GRADLE_USER_HOME=/cache -w /work eclipse-temurin@sha256:1d0ac6d98a063ae0e3971141faa815077dbf7a76aff7759fd1123d7256307ca9 ./gradlew --offline --no-daemon --max-workers=2 --console=plain "-Dorg.gradle.jvmargs=-Xmx2100m -Xss4m -XX:+UseParallelGC" "$@"

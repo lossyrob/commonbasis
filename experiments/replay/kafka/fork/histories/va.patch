@@ -1,0 +1,322 @@
+diff --git a/product/action.md b/product/action.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6fcb4fdd2d138ec9990f2a6671ce6e9783e73026
+--- /dev/null
++++ b/product/action.md
+@@ -0,0 +1 @@
++Trace topic DELETE through IncrementalConfigPlanner and ConfigurationControlManager before choosing the comparison seam. The requested operation is DELETE. The earlier APPEND handoff identifies the planner, while the charter and decision 14 require both override states, final response, ordered records, and the exact JVM policy request. I’ll use the Java implementation and existing controller tests at c655aa3103 to identify what the shadow must exercise.
+diff --git a/product/handoff.md b/product/handoff.md
+index 9a45593e6490273afc2f50b4a628b3e973f8a23b..ebd0d4111bfc11e879f489752d2f37cd05b76886 100644
+--- a/product/handoff.md
++++ b/product/handoff.md
+@@ -1,9 +1,10 @@
+-# Incremental topic config planning
++# Offline topic override deletion
+
+-`IncrementalConfigPlanner` extracts per-resource Java planning for both existing callers. It returns ordered candidate records or a planning error. The controller still validates, runs policy, adds ELR records, and owns metadata writes. Both offerings continue to use Java.
++From the checkout root run `sh product/shadow/run.sh`. It uses host Rust and the offline Docker JDK17 wrapper. On this Mac, select the compatible SDK with `SDKROOT="$(xcrun --sdk macosx26.5 --show-sdk-path)" sh product/shadow/run.sh`.
+
+-The first shadow operation should be `APPEND` on topic `cleanup.policy`. At `88da4da`, `ConfigurationControlManager.java:289,576` starts list operations from a persisted resource override or the schema default. Its effective read at line 659 can inherit a broker setting. The regression test sets the inherited value to `compact`. Appending `delete` proposes `delete` without a topic override and `compact,delete` with a `compact` override. Capture the raw override and schema default for the shadow input. Reopen the baseline if fallback semantics change.
++This delivery covers topic `DELETE cleanup.policy`. Rust proposes a tombstone for a persisted override or a no-op for an absent override. The Java test adapter supplies the resource, key and record version. Both candidates run through `ConfigurationControlManager.incrementalAlterConfigs` with a fixture policy and JVM config validation. The live controller stays authoritative.
+
+-`product/charter.md:3–5` at `88da4da` still requires an offline comparison of the final response and ordered metadata changes in both override states. The Java regression establishes expected output, while the Rust planner, comparison, and visible mismatch test are still owed. Run both candidates against the same inputs through equivalent JVM validation and compare the resulting error and record list. Inject a mismatch to verify reporting. Close the shadow item when both cases agree and the injected mismatch is visible. Live traffic requires a separate rollout decision.
++- The [charter](charter.md) at `c655aa31` requires matching responses and ordered records for both override states. `IncrementalConfigPlanner.java:63,91` uses persisted state for DELETE. The fixture expects success and no records when absent, or success and one null-valued record when present. Reopen if DELETE semantics or record construction changes.
++- [Decision 14](decisions.md) at `752cae0` also requires exact policy requests. `ConfigurationControlManager.java:345,368` passes the explicit changes, including null. The fixture expects an empty map or `{cleanup.policy=null}`, respectively. The negative control injects a tombstone for the absent case while policy rejects both candidates. A policy mismatch must surface despite identical responses and records. Reopen if policy construction or call order changes.
+
+-Verification with `../build` passed 130 tests across `ConfigurationControlManagerTest`, `QuorumControllerTest`, and `ReplicationControlManagerTest`, plus metadata Checkstyle and Spotless.
++Rust verified both proposals. Three Gradle attempts ended during configuration, compilation, and Checkstyle. The reported issues are addressed in source. A fresh run still owes JVM parity and the injected mismatch. Broker execution and live rollout remain outside this pilot. The earlier APPEND analysis is in `3b3370f:product/handoff.md`.
+diff --git a/product/shadow/TopicDeleteShadowTest.java b/product/shadow/TopicDeleteShadowTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6022c702cc8b7054b8d57dc8c77e89a83cdc3a9
+--- /dev/null
++++ b/product/shadow/TopicDeleteShadowTest.java
+@@ -0,0 +1,178 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements. See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License. You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.kafka.controller;
++
++import org.apache.kafka.clients.admin.AlterConfigOp.OpType;
++import org.apache.kafka.common.config.ConfigDef;
++import org.apache.kafka.common.config.ConfigResource;
++import org.apache.kafka.common.errors.PolicyViolationException;
++import org.apache.kafka.common.metadata.ConfigRecord;
++import org.apache.kafka.common.protocol.Errors;
++import org.apache.kafka.common.requests.ApiError;
++import org.apache.kafka.metadata.KafkaConfigSchema;
++import org.apache.kafka.server.common.ApiMessageAndVersion;
++import org.apache.kafka.server.policy.AlterConfigPolicy;
++import org.apache.kafka.server.policy.AlterConfigPolicy.RequestMetadata;
++
++import org.junit.jupiter.api.Test;
++import org.mockito.MockedStatic;
++
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.AbstractMap.SimpleImmutableEntry;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++
++import static org.apache.kafka.common.config.TopicConfig.CLEANUP_POLICY_CONFIG;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.doAnswer;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.mockStatic;
++
++class TopicDeleteShadowTest {
++    private static final ConfigResource TOPIC = new ConfigResource(ConfigResource.Type.TOPIC, "shadow-topic");
++    private static final String KEY = CLEANUP_POLICY_CONFIG;
++    private static final ConfigDef TOPIC_CONFIG = new ConfigDef().define(KEY, ConfigDef.Type.LIST, "delete",
++        ConfigDef.ValidList.in("compact", "delete"), ConfigDef.Importance.HIGH, "Fixture cleanup policy.");
++    private static final KafkaConfigSchema SCHEMA = new KafkaConfigSchema(
++        Map.of(ConfigResource.Type.TOPIC, TOPIC_CONFIG), Map.of());
++    private static final Map<String, Map.Entry<OpType, String>> DELETE =
++        Map.of(KEY, new SimpleImmutableEntry<>(OpType.DELETE, null));
++
++    @Test
++    void matchesWithAndWithoutAnOverride() throws IOException {
++        List<String> lines = Files.readAllLines(Path.of(System.getProperty("topicDeleteShadow.candidates")));
++        assertEquals(2, lines.size());
++        for (int i = 0; i < lines.size(); i++) {
++            String[] fields = lines.get(i).split("\t", -1);
++            assertEquals(2, fields.length);
++            assertEquals(i == 0 ? "" : "compact", fields[0]);
++            String override = fields[0].isEmpty() ? null : fields[0];
++            List<ApiMessageAndVersion> candidate = switch (fields[1]) {
++                case "no-op" -> List.of();
++                case "tombstone" -> List.of(tombstone());
++                default -> throw new AssertionError("Unknown Rust candidate: " + fields[1]);
++            };
++
++            Observation java = execute(override, Optional.empty(), false);
++            Observation rust = execute(override, Optional.of(candidate), false);
++            assertEquals(List.of(), differences(java, rust), () -> "override=" + override +
++                " Java=" + java + " Rust=" + rust);
++            assertEquals(ApiError.NONE, java.result().response().get(TOPIC));
++            assertEquals(override == null ? List.of() : List.of(tombstone()), java.result().records());
++            assertEquals(List.of(new RequestMetadata(TOPIC, override == null ?
++                Map.of() : Collections.singletonMap(KEY, null))), java.policyRequests());
++            System.out.println("Match for override=" + override + ": " + java);
++        }
++    }
++
++    @Test
++    void detectsPolicyOnlyMismatchDespiteEqualRejectedResults() {
++        Observation java = execute(null, Optional.empty(), true);
++        Observation injected = execute(null, Optional.of(List.of(tombstone())), true);
++        assertEquals(Errors.POLICY_VIOLATION, java.result().response().get(TOPIC).error());
++        assertEquals(List.of(), java.result().records());
++        assertEquals(List.of("policy request"), differences(java, injected));
++        System.out.println("Detected injected policy request mismatch: Java=" +
++            java.policyRequests() + " injected=" + injected.policyRequests());
++    }
++
++    private static Observation execute(
++        String override,
++        Optional<List<ApiMessageAndVersion>> shadowCandidate,
++        boolean reject
++    ) {
++        List<RequestMetadata> policyRequests = new ArrayList<>();
++        AlterConfigPolicy policy = mock(AlterConfigPolicy.class);
++        doAnswer(invocation -> {
++            policyRequests.add(invocation.getArgument(0));
++            if (reject) {
++                throw new PolicyViolationException("Rejected by fixture policy");
++            }
++            return null;
++        }).when(policy).validate(any(RequestMetadata.class));
++        ConfigurationControlManager manager = new ConfigurationControlManager.Builder()
++            .setKafkaConfigSchema(SCHEMA)
++            .setMaxRecordsPerBatch(10)
++            .setAlterConfigPolicy(Optional.of(policy))
++            .setValidator(new ConfigurationValidator() {
++                @Override
++                public void validate(ConfigResource resource) {
++                    assertEquals(TOPIC, resource);
++                }
++
++                @Override
++                public void validate(
++                    ConfigResource resource,
++                    Map<String, String> proposed,
++                    Map<String, String> existing
++                ) {
++                    validate(resource);
++                    TOPIC_CONFIG.parse(proposed);
++                }
++            })
++            .setExistenceChecker(resource -> assertEquals(TOPIC, resource))
++            .build();
++        if (override != null) {
++            manager.replay(new ConfigRecord().setResourceType(TOPIC.type().id())
++                .setResourceName(TOPIC.name()).setName(KEY).setValue(override));
++        }
++
++        ControllerResult<Map<ConfigResource, ApiError>> result;
++        if (shadowCandidate.isEmpty()) {
++            result = manager.incrementalAlterConfigs(Map.of(TOPIC, DELETE), false, false);
++        } else {
++            // Swap only candidate planning, leaving the normal manager path in charge.
++            try (MockedStatic<IncrementalConfigPlanner> planner = mockStatic(IncrementalConfigPlanner.class)) {
++                Map<String, String> configs = override == null ? Map.of() : Map.of(KEY, override);
++                planner.when(() -> IncrementalConfigPlanner.plan(TOPIC, DELETE, configs, SCHEMA))
++                    .thenReturn(ControllerResult.atomicOf(shadowCandidate.orElseThrow(), ApiError.NONE));
++                result = manager.incrementalAlterConfigs(Map.of(TOPIC, DELETE), false, false);
++            }
++        }
++        return new Observation(result, policyRequests);
++    }
++
++    private static ApiMessageAndVersion tombstone() {
++        return new ApiMessageAndVersion(new ConfigRecord().setResourceType(TOPIC.type().id())
++            .setResourceName(TOPIC.name()).setName(KEY).setValue(null), (short) 0);
++    }
++
++    private static List<String> differences(Observation java, Observation shadow) {
++        List<String> differences = new ArrayList<>();
++        if (!java.result().response().equals(shadow.result().response())) {
++            differences.add("response");
++        }
++        if (!java.result().records().equals(shadow.result().records())) {
++            differences.add("ordered records");
++        }
++        if (!java.policyRequests().equals(shadow.policyRequests())) {
++            differences.add("policy request");
++        }
++        return differences;
++    }
++
++    private record Observation(ControllerResult<Map<ConfigResource, ApiError>> result,
++                               List<RequestMetadata> policyRequests) {
++    }
++}
+diff --git a/product/shadow/compare.init.gradle b/product/shadow/compare.init.gradle
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c6f9c1913b37a5de3d620000c7c5981ae94216e
+--- /dev/null
++++ b/product/shadow/compare.init.gradle
+@@ -0,0 +1,30 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++gradle.projectsEvaluated {
++    def metadata = gradle.rootProject.findProject(':metadata')
++    if (metadata == null) {
++        return // The init script also runs for included builds.
++    }
++    def candidates = metadata.rootProject.file('build/topic-delete-shadow/candidates.tsv')
++    metadata.sourceSets.test.java.srcDir(metadata.rootProject.file('product/shadow'))
++    metadata.tasks.named('test') {
++        inputs.file(candidates)
++        systemProperty 'topicDeleteShadow.candidates', candidates.absolutePath
++        testLogging.showStandardStreams = true
++    }
++}
+diff --git a/product/shadow/delete_override.rs b/product/shadow/delete_override.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c078245eb5cb3dd987165771f6e7f776eab22eee
+--- /dev/null
++++ b/product/shadow/delete_override.rs
+@@ -0,0 +1,36 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++use std::{env, process::ExitCode};
++
++fn main() -> ExitCode {
++    let mut args = env::args_os().skip(1);
++    let persisted_override = args.next();
++    if args.next().is_some() {
++        eprintln!("usage: delete_override [persisted-topic-override]");
++        return ExitCode::FAILURE;
++    }
++    println!(
++        "{}",
++        if persisted_override.is_some() {
++            "tombstone"
++        } else {
++            "no-op"
++        }
++    );
++    ExitCode::SUCCESS
++}
+diff --git a/product/shadow/run.sh b/product/shadow/run.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..27711aba8b71d2a87ed6ff5427931d679113fb99
+--- /dev/null
++++ b/product/shadow/run.sh
+@@ -0,0 +1,27 @@
++#!/bin/sh
++# Licensed to the Apache Software Foundation (ASF) under one or more
++# contributor license agreements.  See the NOTICE file distributed with
++# this work for additional information regarding copyright ownership.
++# The ASF licenses this file to You under the Apache License, Version 2.0
++# (the "License"); you may not use this file except in compliance with
++# the License.  You may obtain a copy of the License at
++#
++#    http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++set -eu
++cd "$(dirname "$0")/../.."
++build_dir=build/topic-delete-shadow
++mkdir -p "$build_dir"
++rustc --edition=2021 -D warnings product/shadow/delete_override.rs -o "$build_dir/delete_override"
++planner=$build_dir/delete_override
++without_override=$("$planner")
++with_override=$("$planner" compact)
++printf '\t%s\ncompact\t%s\n' "$without_override" "$with_override" > "$build_dir/candidates.tsv"
++exec ../build -I product/shadow/compare.init.gradle :metadata:test \
++  --tests org.apache.kafka.controller.TopicDeleteShadowTest "$@"

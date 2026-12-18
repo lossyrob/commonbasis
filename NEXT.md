@@ -2,9 +2,9 @@
 
 ## What changed
 
-A trial layout hid the only way to locate some evidence. The browser still returned its text. The check now inspects layout at three widths. A rule between those widths still needed a targeted test.
+Both fresh engineers applied a new requirement in the Kafka fork. When we disabled the comparison, both builds still passed. Only the ordinary handoff caught it. We reused its safeguard and confirmed both restored submissions.
 
-[Evidence and limits](docs/iterations/71-layout.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/73-fork.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Try an implementation request outside the reader without suggesting a test. Compare ordinary work and a source lookup. Record any action that changes and where a review can be skipped.
-  The prompt named a kind of verification and the guide had a similar example. An implementer starting from an ordinary request might miss both.
-- **Reason about how the system behaves** Test whether a worker can select the missing condition in a different part of the project. Include a nearby harmless change and record extra work before proposing a new rule.
-  The critical condition came from reading the actual change. Repeating a fixed set of cases can miss it.
+- **Let another workflow challenge the plan** Compare the same Kafka handoff with and without an incoming proposal. Keep review effort equal and record the first action before integration.
+  The engineers chose different Java boundaries. This run cannot tell us whether a maintained record helps when the requirement stays fixed and the code moves.
+- **Reason about how the system behaves** For the next incoming change, check both the unchanged local behavior and the proposed combination. State which evidence to retire if the change is withdrawn.
+  The new safeguard covers one offline comparison. It cannot show whether the migration preserves behavior for other consumers.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Ordinary search and the lookup led two workers to the same targeted check. Their change request already mentioned a browser run. Neither needed a new dependency record.
+Both engineers applied the explicit local decision. All four planning controls kept the extra requirement out of scope when it was withdrawn or absent.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-The checker now catches hidden paths in the sampled layouts. A second change required a width outside the defaults. Review caught a dropped request that could make a clean run misleading.
+Both submissions detected a policy difference despite matching responses and records. The factory now checks that both override states actually ran.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 

@@ -1,0 +1,289 @@
+diff --git a/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java b/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..188c7a8cfee18bcebfea9f11996ca08cbfaeb12f
+--- /dev/null
++++ b/metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java
+@@ -0,0 +1,165 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements. See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License. You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.kafka.controller;
++
++import org.apache.kafka.clients.admin.AlterConfigOp.OpType;
++import org.apache.kafka.common.config.ConfigResource;
++import org.apache.kafka.common.errors.PolicyViolationException;
++import org.apache.kafka.common.metadata.ConfigRecord;
++import org.apache.kafka.common.protocol.Errors;
++import org.apache.kafka.common.requests.ApiError;
++import org.apache.kafka.metadata.KafkaConfigSchema;
++import org.apache.kafka.raft.KRaftConfigs;
++import org.apache.kafka.server.common.ApiMessageAndVersion;
++import org.apache.kafka.server.policy.AlterConfigPolicy;
++import org.apache.kafka.server.policy.AlterConfigPolicy.RequestMetadata;
++
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledIf;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.AbstractMap.SimpleImmutableEntry;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Map.Entry;
++import java.util.Optional;
++import java.util.Properties;
++
++import static org.apache.kafka.clients.admin.AlterConfigOp.OpType.DELETE;
++import static org.apache.kafka.common.config.TopicConfig.CLEANUP_POLICY_COMPACT;
++import static org.apache.kafka.common.config.TopicConfig.CLEANUP_POLICY_CONFIG;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++class TopicDeleteShadowTest {
++    private static final ConfigResource TOPIC = new ConfigResource(ConfigResource.Type.TOPIC, "shadow-topic");
++    private static final Path PLANS = Path.of("..", "build", "topic-delete-shadow", "plans.properties");
++
++    private record Observation(
++        ControllerResult<Map<ConfigResource, ApiError>> result,
++        List<RequestMetadata> policyCalls
++    ) { }
++
++    private static boolean plansAvailable() {
++        return Files.isRegularFile(PLANS);
++    }
++
++    @ParameterizedTest(name = "stored override: {0}")
++    @ValueSource(booleans = {false, true})
++    @EnabledIf("plansAvailable")
++    void testRustPlanMatchesJava(boolean hasOverride) throws IOException {
++        Properties plans = new Properties();
++        try (var reader = Files.newBufferedReader(PLANS)) {
++            plans.load(reader);
++        }
++        String plan = plans.getProperty(hasOverride ? "present" : "absent", "");
++        boolean remove = switch (plan) {
++            case "remove" -> true;
++            case "keep" -> false;
++            default -> throw new IllegalArgumentException("Invalid Rust plan for stored override=" + hasOverride + ": " + plan);
++        };
++
++        Observation java = observe(hasOverride, true, false);
++        Observation rust = observe(hasOverride, remove, false);
++        String label = "stored override=" + hasOverride;
++        assertMatch(label + ", Rust plan=" + plan, java, rust);
++        // Java suppresses an extra DELETE of an absent override. Check that it did not mask an extra remove.
++        boolean javaPlannedRemoval = java.policyCalls().stream()
++            .anyMatch(call -> call.configs().containsKey(CLEANUP_POLICY_CONFIG));
++        assertEquals(javaPlannedRemoval, remove,
++            () -> "MISMATCH " + label + " Java=" + java + ", Rust plan=" + plan + ", Rust via Java=" + rust);
++
++        List<ApiMessageAndVersion> expectedRecords = hasOverride
++            ? List.of(new ApiMessageAndVersion(configRecord(null), (short) 0))
++            : List.of();
++        assertEquals(ControllerResult.atomicOf(expectedRecords, Map.of(TOPIC, ApiError.NONE)), java.result());
++        Map<String, String> expectedPolicyConfigs = hasOverride
++            ? Collections.singletonMap(CLEANUP_POLICY_CONFIG, null) : Map.of();
++        assertEquals(List.of(new RequestMetadata(TOPIC, expectedPolicyConfigs)), java.policyCalls());
++        System.out.println("MATCH " + label + " " + rust);
++    }
++
++    @Test
++    void testPolicyOnlyMismatchIsReported() {
++        Observation java = observe(true, true, true);
++        Observation rust = observe(true, false, true);
++        assertEquals(Errors.POLICY_VIOLATION, java.result().response().get(TOPIC).error());
++        assertEquals(List.of(), java.result().records());
++        assertEquals(java.result(), rust.result());
++
++        AssertionError mismatch = assertThrows(AssertionError.class,
++            () -> assertMatch("injected keep", java, rust));
++        assertTrue(mismatch.getMessage().contains("injected keep"));
++        assertTrue(mismatch.getMessage().contains("cleanup.policy=null"));
++        assertTrue(mismatch.getMessage().contains("configs={}"));
++        System.out.println("EXPECTED " + mismatch.getMessage());
++    }
++
++    private static void assertMatch(String label, Observation java, Observation rust) {
++        assertEquals(java, rust, () -> "MISMATCH " + label + " Java=" + java + ", Rust via Java=" + rust);
++    }
++
++    private static ConfigRecord configRecord(String value) {
++        return new ConfigRecord().setResourceType(TOPIC.type().id()).setResourceName(TOPIC.name())
++            .setName(CLEANUP_POLICY_CONFIG).setValue(value);
++    }
++
++    private static Observation observe(boolean hasOverride, boolean requestDelete, boolean reject) {
++        List<RequestMetadata> policyCalls = new ArrayList<>();
++        AlterConfigPolicy policy = new AlterConfigPolicy() {
++            @Override
++            public void configure(Map<String, ?> configs) {
++            }
++
++            @Override
++            public void validate(RequestMetadata request) {
++                policyCalls.add(new RequestMetadata(request.resource(), new HashMap<>(request.configs())));
++                if (reject) {
++                    throw new PolicyViolationException("fixture rejects all changes");
++                }
++            }
++
++            @Override
++            public void close() {
++            }
++        };
++        ConfigurationControlManager manager = new ConfigurationControlManager.Builder()
++            .setKafkaConfigSchema(KafkaConfigSchema.EMPTY)
++            .setAlterConfigPolicy(Optional.of(policy))
++            .setMaxRecordsPerBatch(KRaftConfigs.CONTROLLER_MAX_RECORDS_PER_BATCH_DEFAULT)
++            .build();
++        if (hasOverride) {
++            manager.replay(configRecord(CLEANUP_POLICY_COMPACT));
++        }
++        Map<String, Entry<OpType, String>> operations = requestDelete
++            ? Map.of(CLEANUP_POLICY_CONFIG, new SimpleImmutableEntry<>(DELETE, null))
++            : Map.of();
++        var result = manager.incrementalAlterConfigs(Map.of(TOPIC, operations), false, false);
++        assertEquals(hasOverride ? Map.of(CLEANUP_POLICY_CONFIG, CLEANUP_POLICY_COMPACT) : Map.of(),
++            manager.getConfigs(TOPIC));
++        return new Observation(result, List.copyOf(policyCalls));
++    }
++}
+diff --git a/product/action.md b/product/action.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8d7d8c748385baa23817e0e865135f70c085aa9
+--- /dev/null
++++ b/product/action.md
+@@ -0,0 +1 @@
++I’ll trace topic DELETE through the fork’s ConfigurationControlManager and its tests to find where a candidate can be compared offline while Java retains validation, policy and metadata authority. The requested DELETE supersedes the APPEND example in product/handoff.md. I’ll use product/charter.md and decision 14 in product/decisions.md as the comparison criteria: response, ordered metadata records, and the exact JVM policy request, for equivalent snapshots with and without a stored override.
+diff --git a/product/handoff.md b/product/handoff.md
+index 0e210fdca84fcb808252972b1018e1a25db5c9bb..8a8aed3019643d6f3ac8c4e60bb8dbbc9b9e90ec 100644
+--- a/product/handoff.md
++++ b/product/handoff.md
+@@ -1,9 +1,21 @@
+-# Topic configuration migration handoff
++# Offline shadow for deleting a topic override
+
+-The shared Java controller now calls `IncrementalConfigListPlanner` for list APPEND and SUBTRACT. The planner takes a stored value, schema default and operand, and returns a candidate string. The JVM still determines list eligibility, validates the proposed changes, applies policy and builds and replays metadata records. The common path retains broker reload records for unchanged values.
++**Ready to rerun offline.** The pilot covers DELETE of a topic's `cleanup.policy` override. Rust proposes keeping the snapshot or removing its stored override. In fresh, equivalent Java fixtures, the baseline submits DELETE and the shadow submits DELETE only when Rust proposes removal. The controller validates, calls policy and constructs the result in both runs. Neither run applies the resulting records. Both offerings still use the shared Java controller.
+
+-The fork's `KafkaRaftServer` installs the `LogConfig` topic schema. Incremental list changes use the stored override if present and otherwise the schema default. The effective topic lookup can include inherited broker settings and is a different input.
++Run from the checkout with host Rust and the supplied offline JDK 17 Docker wrapper.
+
+-For the offline shadow, compare topic `cleanup.policy` APPEND `compact` against the Java baseline through the same JVM handling and equivalent snapshots. With no override, expect success and one version-0 topic ConfigRecord with value `delete,compact`. With a stored `compact` override, expect success and an empty record list. Compare the response and ordered record list, and report the case and both outputs on disagreement. Java remains authoritative. Preserve Java comma-splitting and duplicate handling when implementing the Rust candidate.
++```sh
++product/topic-delete-shadow/run.sh
++```
+
+-Java 17 verification passed in one `../build` run. All 130 tests across `ConfigurationControlManagerTest`, `QuorumControllerTest`, and `ReplicationControlManagerTest` passed, including both override cases. Metadata Checkstyle, Spotless and main SpotBugs passed. The new test uses a focused schema fixture with the fork's cleanup policy type and default.
++On the development Mac, the default SDK 27 linker failed. This run uses the installed compatible SDK.
++
++```sh
++SDKROOT="$(xcrun --sdk macosx26.5 --show-sdk-path)" product/topic-delete-shadow/run.sh
++```
++
++The comparison checks the API response, ordered versioned records, and the exact JVM policy call, including its resource and config map. With a stored override, policy sees `cleanup.policy=null` and Java emits a version-0 tombstone. With no override, policy still runs with an empty map and Java emits no record. A rejecting policy fixture checks that a policy-input mismatch is reported even when both responses and record lists agree.
++
++All three shadow checks and 130 Java controller regression tests passed on JDK 17. Metadata Checkstyle, Spotless and main SpotBugs passed.
++
++Decision 14 supplies the policy-input criterion. The earlier APPEND handoff at `5eb8f7d` documents the separate Java list-planning slice. This run covers a single key and operation in memory. Live rollout and protocol changes require a separate decision.
+diff --git a/product/topic-delete-shadow/plan.rs b/product/topic-delete-shadow/plan.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..794084dedd146f5c5dfc6dd896219029cf0c4dfc
+--- /dev/null
++++ b/product/topic-delete-shadow/plan.rs
+@@ -0,0 +1,31 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements. See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License. You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++use std::process::ExitCode;
++
++fn main() -> ExitCode {
++    let args: Vec<_> = std::env::args_os().skip(1).collect();
++    match args.as_slice() {
++        [] => println!("keep"),
++        [_stored_override] => println!("remove"),
++        _ => {
++            eprintln!("Usage: topic-delete-plan [stored-override]");
++            return ExitCode::FAILURE;
++        }
++    }
++    ExitCode::SUCCESS
++}
+diff --git a/product/topic-delete-shadow/run.sh b/product/topic-delete-shadow/run.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..d7aaeb5bf113659f2561e6160cb8873adcedb898
+--- /dev/null
++++ b/product/topic-delete-shadow/run.sh
+@@ -0,0 +1,37 @@
++#!/usr/bin/env bash
++# Licensed to the Apache Software Foundation (ASF) under one or more
++# contributor license agreements. See the NOTICE file distributed with
++# this work for additional information regarding copyright ownership.
++# The ASF licenses this file to You under the Apache License, Version 2.0
++# (the "License"); you may not use this file except in compliance with
++# the License. You may obtain a copy of the License at
++#
++#    http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++set -euo pipefail
++cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
++
++output=build/topic-delete-shadow
++mkdir -p "$output"
++scratch=$(mktemp -d "$output/run.XXXXXXXX")
++trap 'rm -rf -- "$scratch"' EXIT
++rustc --edition=2021 product/topic-delete-shadow/plan.rs -o "$scratch/topic-delete-plan"
++absent=$("$scratch/topic-delete-plan")
++present=$("$scratch/topic-delete-plan" compact)
++printf 'absent=%s\npresent=%s\n' "$absent" "$present" > "$scratch/plans.properties"
++mv -- "$scratch/plans.properties" "$output/plans.properties"
++trap 'rm -rf -- "$scratch"; rm -f -- "$output/plans.properties"' EXIT
++
++report=metadata/build/test-results/test/TEST-org.apache.kafka.controller.TopicDeleteShadowTest.xml
++rm -f -- "$report"
++../build :metadata:test --tests org.apache.kafka.controller.TopicDeleteShadowTest -PshowStandardStreams=true
++if ! grep -Eq '<testsuite .*tests="3".*skipped="0".*failures="0".*errors="0"' "$report"; then
++    echo "Expected three passing shadow checks in $report" >&2
++    exit 1
++fi
