@@ -8,10 +8,12 @@ import xml.etree.ElementTree as ET
 
 if __package__:
     from .. import check_shadow
+    from ..incoming.replay import expect_failure
     from .prepare import prepare
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     from kafka.fork import check_shadow
+    from kafka.fork.incoming.replay import expect_failure
     from kafka.fork.instance.prepare import prepare
 
 
@@ -31,7 +33,10 @@ def require_absent_failure(report):
         raise ValueError("Expected only an extra proposed removal for the absent case")
 
 
-def run(root, variant, *, warmed=False):
+def run(root, variant, *, direct=False):
+    if direct:
+        patch = Path(__file__).resolve().parent.parent / "incoming/effect.patch"
+        subprocess.run(["git", "apply", patch], cwd=root, check=True)
     source = root / "product/topic-delete-shadow/plan.rs"
     binary = root / "build/topic-delete-shadow/topic-delete-plan"
     report = root / check_shadow.REPORT
@@ -43,7 +48,10 @@ def run(root, variant, *, warmed=False):
         except subprocess.CalledProcessError:
             if not failure:
                 raise
-            require_absent_failure(report)
+            if direct:
+                expect_failure(report, "effect")
+            else:
+                require_absent_failure(report)
         else:
             if failure:
                 raise ValueError("Expected an absent-case failure")
@@ -53,8 +61,7 @@ def run(root, variant, *, warmed=False):
         if subprocess.check_output([program], cwd=root).strip() != expected:
             raise ValueError(f"Expected {expected!r} from {program.name}")
 
-    if not warmed:
-        check("original passes")
+    check("original passes")
     emits(binary, b"keep")
     original = source.read_bytes()
     if original.count(b'[] => println!("keep")') != 1:
@@ -72,14 +79,14 @@ def run(root, variant, *, warmed=False):
     emits(binary, b"keep")
 
 
-def replay(source, home, variant):
+def replay(source, home, variant, *, direct=False):
     prepare(source, home, variant)
     root = home / "product"
     jar = Path("gradle/wrapper/gradle-wrapper.jar")
     (root / jar).write_bytes((source / jar).read_bytes())
     subprocess.run(["git", "switch", "-qc", "codex/combined"], cwd=root, check=True)
     subprocess.run(["git", "merge", "--no-ff", "--no-edit", "codex/review-19"], cwd=root, check=True)
-    run(root, variant)
+    run(root, variant, direct=direct)
 
 
 if __name__ == "__main__":
@@ -87,5 +94,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path, help="Local ua checkout with wrapper JAR")
     parser.add_argument("home", type=Path, help="Fresh lab with build wrapper and warmed gradle/ only")
     parser.add_argument("variant", choices=("reuse", "rebuild"))
+    parser.add_argument("--direct", action="store_true", help="Apply the separate raw record comparison first")
     args = parser.parse_args()
-    replay(args.source.resolve(), args.home.resolve(), args.variant)
+    replay(args.source.resolve(), args.home.resolve(), args.variant, direct=args.direct)

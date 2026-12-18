@@ -1,9 +1,7 @@
 """Verify the checkout and derive a project recommendation. Never dispatch tasks."""
 import argparse
 from graphlib import TopologicalSorter
-from functools import lru_cache
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -347,30 +345,7 @@ def current_plan(root, items, report):
 
 
 def revision_reader(root, revision):
-    """Read local Git objects as data. Never execute code from another revision."""
-    if not revision.strip():
-        raise ValueError("Choose a Git revision")
-    env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
-
-    sha = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
-                                  cwd=root, env=env).decode().strip()
-
-    @lru_cache(maxsize=None)
-    def read_base(name):
-        # Git prints canonical tree names even for a citation like ./README.md.
-        path = Path(name)
-        if path.anchor or not path.parts or ".." in path.parts or ".git" in path.parts:
-            raise ValueError("Invalid Git path " + name)
-        name = path.as_posix()
-        # A symlink is itself a blob. Never present its target path as the document.
-        entry = subprocess.check_output(["git", "--literal-pathspecs", "ls-tree", "--full-tree",
-                                         "-z", sha, "--", name], cwd=root, env=env)
-        header, _, path = entry.partition(b"\t")
-        if path != name.encode("utf-8") + b"\0" or not header.startswith((b"100644 ", b"100755 ")):
-            return None
-        oid = header.split()[2].decode("ascii")
-        return subprocess.check_output(["git", "cat-file", "blob", oid], cwd=root, env=env).decode("utf-8")
-
+    sha, read_base = project.git_reader(root, revision)
     prior, prior_work = read_base("project.json"), read_base("work.json")
     if prior is None or prior_work is None:
         raise ValueError(f"Cannot read project.json and work.json at {sha}. Check the revision and local history.")

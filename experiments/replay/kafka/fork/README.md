@@ -6,6 +6,8 @@
 
 **What if the requirement stays fixed and a proposed change breaks the comparison?** [Both reviewers anticipated the break](../../../../docs/iterations/75-incoming.md). The [incoming-change replay](incoming/README.md) also shows why running every named test can still miss a wrong plan. For new work on the ordinary DELETE pilot, [check the raw record effect](incoming/effect.patch) separately from what the policy sees. Leave the archived submissions intact.
 
+**Can a project record direct attention during implementation?** [Four engineers built APPEND](../../../../docs/iterations/77-instance.md). The two with the [running project](instance/README.md) recorded an adjacent review before coding. Everyone considered it by handoff. Keep a fresh comparison result separate from evidence that the intended source actually ran.
+
 ## How the factory develops
 
 Use the same loop throughout. Pick the next useful product change from ordinary issues and current evidence. Have an engineer implement it. Check the resulting behavior separately. Reconcile the plan, including work to retire. Let the next engineer resume from those artifacts. Keep the human responsible for changes in intended behavior, rollout risk and external authority.

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 import project
-from kafka.fork.instance import replay, status
+from kafka.fork.instance import replay, resume, status
 
 
 HERE = Path(status.__file__).resolve().parent
@@ -63,6 +63,40 @@ class ForkStatus(unittest.TestCase):
             self.queue.write_text(bad)
             with self.assertRaises(ValueError):
                 status.report(self.root, self.state)
+
+    def test_older_proposal_does_not_delete_later_work_but_actual_deletion_counts(self):
+        updated = resume.resume(self.state)
+        self.assertNotIn("append", self.state["facts"])
+        candidate = self.root / "product/append.rs"
+        candidate.write_bytes((HERE / "submissions/fir.rs").read_bytes())
+        self.git("add", "product/append.rs")
+        self.git("commit", "-qm", "Later standalone work")
+        self.git("switch", "-qc", "codex/review-20")
+        self.git("rm", "product/append.rs")
+        self.git("commit", "-qm", "Drop the candidate")
+        self.git("switch", "-q", "codex/product")
+        with self.queue.open("a") as f:
+            f.write("Open · codex/review-20 · Drop candidate\n")
+        current, older, removal = status.report(self.root, updated).split("Proposal only")
+        self.assertIn("Compare APPEND responses", current)
+        self.assertNotIn("missing or ambiguous", current)
+        self.assertIn("run.sh", older)
+        self.assertNotIn("append.rs", older)
+        self.assertIn("append.rs (missing or ambiguous", removal)
+        self.assertNotIn("run.sh", removal)
+        candidate.write_text("a different candidate")
+        self.assertIn("append.rs (changed)", status.report(self.root, updated).split("Proposal only")[0])
+
+    def test_change_within_one_condition_does_not_blame_another_source(self):
+        self.git("switch", "-q", "codex/review-19")
+        (self.root / self.state["facts"]["list"]["source"]).write_text("new planner")
+        self.git("commit", "-qam", "Also edit the Java planner")
+        self.git("switch", "-q", "codex/product")
+        updated = resume.resume(self.state)
+        current, proposal = status.report(self.root, updated).split("Proposal only")
+        self.assertIn("append.rs (missing or ambiguous", current)
+        self.assertIn("IncrementalConfigListPlanner", proposal)
+        self.assertNotIn("append.rs", proposal)
 
     def test_expected_failure_requires_the_specific_case_and_assertion(self):
         report = self.root / "result.xml"

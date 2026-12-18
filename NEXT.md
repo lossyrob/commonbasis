@@ -2,9 +2,9 @@
 
 ## What changed
 
-Both reviewers anticipated a break in a pending Kafka change and retired the warning after withdrawal. We reproduced a misleading repair that passed every named test. A direct comparison of the proposed records caught it.
+All four Kafka engineers delivered standalone APPEND. Both with Simplex mentioned a neighboring review before coding. The ordinary engineers reached it by handoff. Carrying the new work forward exposed a false warning about an older branch. The reader now checks what that branch actually changed.
 
-[Evidence and limits](docs/iterations/75-incoming.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/77-instance.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Give an engineer an ordinary task in another area of a public project. See whether a change under a different name leads them to reopen the right commitment before integration.
-  We named the exact pilot and offered a short review queue. We have no evidence yet that a maintained record directs attention to the right work without that cue.
-- **Reason about how the system behaves** Compare the next warning against a harmless change and a withdrawal. Check what the proposed code would actually do before changing the current verdict.
-  The record check is specific to one key and one operation. The team still needs a way to notice when a different consumer invalidates a prior check.
+- **Let another workflow challenge the plan** Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first.
+  The task mentioned a joint demo and a short queue. We have no evidence yet that noticing the risk earlier saves a build or changes what ships.
+- **Reason about how the system behaves** Compare the cost of a direct freshness check with maintaining the warning. Keep an unseen harmless change in the comparison.
+  The existing command checks the report but cannot connect an executable to its source. The demonstration exposed that limit in a simulated proposal.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Both reviewers found the risk in the pending change and lifted their hold after withdrawal. Neither presentation-only reviewer raised a blocker.
+The Kafka record directed both assisted workers to a neighboring command before editing. Ordinary workers reached the same decisions by handoff. Neither method blocked the harmless change.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,12 +52,15 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-All 24 controller tests passed after a clean merge that broke the pilot. Checking proposed records separately from policy requests caught an attempted repair that made Rust always ask to remove.
+All three JVM checks passed with an old Rust executable. Compiling the same changed source before the run caught exactly the extra removal.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
 **Answered** Can every comparison run and still miss a wrong removal plan for an absent override?
   [Finding](docs/iterations/75-incoming.md) · The proposal passed its controller tests and broke the comparison. The original product still passed. Directly checking the proposed change distinguished a plausible false pass from a matching plan.
+
+**Answered** Can fresh results from all three Kafka checks still describe an older Rust candidate?
+  [Finding](docs/iterations/77-instance.md) · All four delivered. An old binary passed three fresh checks. A later addition revealed a false deletion warning, repaired and challenged with an actual removal.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 

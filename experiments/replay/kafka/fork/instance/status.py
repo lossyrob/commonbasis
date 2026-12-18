@@ -1,4 +1,5 @@
 """Read a fork's checkout and each open review separately. No writes or builds."""
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -6,21 +7,14 @@ import subprocess
 import project
 
 
-def git(root, *args):
-    return subprocess.check_output(["git", *args], cwd=root).decode("utf-8")
-
-
 def snapshots(root, state):
     """Use this fork's small tracker. A branch alone never implies an open review."""
-    def plan(read=None):
-        return project.derive(state, project.observations(root, state, read=read), {}, [])
-
-    head = git(root, "rev-parse", "HEAD").strip()
-    yield f"Checkout (working files on {head})", plan()
+    head, _ = project.git_reader(root, "HEAD")
+    yield f"Checkout (working files on {head})", project.derive(state, project.observations(root, state), {}, [])
     lines = project.source_text(root, "product/reviews.md")
     if not lines or not lines.startswith("# Product reviews\n"):
         raise ValueError("Review queue missing or unreadable")
-    seen = set()
+    seen, bases = set(), {}
     for line in lines.splitlines()[1:]:
         if not line.strip():
             continue
@@ -32,25 +26,51 @@ def snapshots(root, state):
         if status == "Withdrawn":
             yield f"Withdrawn {branch} · {title}", None
             continue
-        sha = git(root, "rev-parse", "--verify", f"refs/heads/{branch}^{{commit}}").strip()
+        sha, read = project.git_reader(root, "refs/heads/" + branch)
+        common = subprocess.check_output(
+            ["git", "merge-base", "--all", head, sha], cwd=root,
+            env=dict(os.environ, GIT_NO_LAZY_FETCH="1")).decode().splitlines()
+        if len(common) != 1:
+            raise ValueError(f"Expected one common ancestor for {branch}")
+        base = common[0]
+        if base not in bases:
+            _, ancestor = project.git_reader(root, base)
+            bases[base] = project.observations(root, state, read=ancestor)
+        facts = project.observations(root, state, read=read)
+        proposal = project.derive(state, facts, {}, [])
+        # A file absent on both this branch and its base was never deleted here.
+        proposal["edits"] = {k for k, fact in facts.items() if fact["actual"] != bases[base][k]["actual"]}
+        yield f"Proposal only {branch} · {title} ({sha}, base {base})", proposal
 
-        def read(name):
-            if not git(root, "--literal-pathspecs", "ls-tree", sha, "--", name):
-                return None
-            return git(root, "cat-file", "blob", f"{sha}:{name}")
 
-        yield f"Proposal only {branch} · {title} ({sha})", plan(read)
+def proposal_lines(plan):
+    """Attribute only changes made on this branch, even within one commitment."""
+    edits = plan["edits"]
+    if not edits:
+        yield "No tracked source edited by this proposal."
+    for row in plan["rows"]:
+        touched = [k for k in row["refs"] if k in edits]
+        if not touched:
+            continue
+        yield f'Review source · {row["goal"]} — {row["condition"]}'
+        for key in touched:
+            fact = plan["facts"][key]
+            yield f'  {fact["source"]} ({fact["status"]} vs reviewed) · Prior reading: {fact["observed"]}'
+        for probe in row["probes"].values():
+            if row["intent"] in edits or edits.intersection(probe["basis"]):
+                yield f'Recheck · {probe["question"]} {probe["check"]}'
 
 
 def report(root, state):
     parts = ["Tracked evidence only. Review heads are separate snapshots, not merged results."]
-    for index, (label, plan) in enumerate(snapshots(root, state)):
+    for label, plan in snapshots(root, state):
         parts.append("\n" + label)
         if plan is None:
             continue
+        if "edits" in plan:
+            parts.extend(proposal_lines(plan))
+            continue
         for row in plan["rows"]:
-            if index and not row["stale"]:
-                continue
             parts.append(f'{row["kind"]} · {row["goal"]} — {row["condition"]}')
             if row["action"]:
                 parts.append(row["action"])

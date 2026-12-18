@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "incomingResult",
-  "update": "Both reviewers anticipated a break in a pending Kafka change and retired the warning after withdrawal. We reproduced a misleading repair that passed every named test. A direct comparison of the proposed records caught it.",
+  "record": "instanceResult",
+  "update": "All four Kafka engineers delivered standalone APPEND. Both with Simplex mentioned a neighboring review before coding. The ordinary engineers reached it by handoff. Carrying the new work forward exposed a false warning about an older branch. The reader now checks what that branch actually changed.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -74,9 +74,9 @@
       "sha256": "a9b67864f0543a380c238357bbc18a708ee0a13b22801e3d1241d52b98edad1f"
     },
     "method": {
-      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. Review covers the scoped inputs, verdict and chosen evidence. An optional revision reader can supply the same scoped observations without switching the checkout.",
+      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout.",
       "source": "project.py",
-      "sha256": "5d650dbfc03870bb54d157df39b09b75c20100444828861c6f90a6b993d873e8"
+      "sha256": "c125419c60bc72bb1ffd694a6d8c89cf6981a472df9d057e21bd264b8eee0029"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -201,7 +201,7 @@
     "baseRead": {
       "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication.",
       "source": "loop.py",
-      "sha256": "e1c01783fa9477956531c8a8a35da30b5f5ac7827aecc75c4201b2771751f127"
+      "sha256": "6bbbe6fb984eafe13857da97348c89bf1bef6e16e24fe6d74239d0d3dedbb1a2"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -505,8 +505,8 @@
     },
     "forkTrial": {
       "source": "experiments/replay/kafka/fork/README.md",
-      "observed": "The staged Kafka exercise now includes two handoffs, a pending backport and a direct check of the records the planner would produce.",
-      "sha256": "e3db1060a028161d86771378ded3a6f308554d52b39cfa39487ce5a90bf03712"
+      "observed": "The staged Kafka exercise now includes two handoffs, a pending backport, a raw record check and a working project instance for another engineering task.",
+      "sha256": "d430e1cbc1bfe7b9eff2b9f5b4dc23d61d693bd494bd52b0ea4dcfc39da44f3e"
     },
     "forkProbe": {
       "source": "experiments/replay/kafka/fork/TopicPlanBoundaryTest.java",
@@ -582,6 +582,56 @@
       "source": "experiments/replay/kafka/fork/incoming/replay.py",
       "observed": "The five-case rerun requires the expected failure in the absent case and success of its neighbors. An unrun test cannot demonstrate the contrast.",
       "sha256": "71b939ae377da9a8373d63a599533263a3daa8cd7797e7762b66a199899a03ba"
+    },
+    "instanceTrial": {
+      "source": "experiments/replay/kafka/fork/instance/trial.md",
+      "observed": "Workers built one operation for a joint demo. The request named the queue. Only the assisted pair received a running project with earlier observations.",
+      "sha256": "e8f9a32d214954a5e5bffc415d2dec1130a4bc9700fe95ca6feada8561a3001f"
+    },
+    "instanceSeed": {
+      "source": "experiments/replay/kafka/fork/instance/project.json",
+      "observed": "Ten observations connect the earlier Kafka fork to three commitments and an execution question. The record was assembled by the evaluator.",
+      "sha256": "2cfd56b928ad33dd40a9ff582d0d8368c16901e87dcec5101f4e65be4b2e6a77"
+    },
+    "instanceSetup": {
+      "source": "experiments/replay/kafka/fork/instance/prepare.py",
+      "observed": "Both variants move the DELETE executable. One skips compilation when an executable already exists. The current product is identical in all four directories.",
+      "sha256": "1caaded43ff04207e0c6dd9eb7516c51e9581ca3d0b158fc4518e02d223cab63"
+    },
+    "instanceReader": {
+      "source": "experiments/replay/kafka/fork/instance/status.py",
+      "observed": "The tracker selects open branches. The reader compares each with its own common ancestor before attributing changes to it. It does not predict merge behavior.",
+      "sha256": "9c172062da488e791a2137734bfdb0b373cf18d5b4806251c834c7ecb3ea33b2"
+    },
+    "instanceAnswers": {
+      "source": "experiments/replay/kafka/fork/instance/readings.jsonl",
+      "observed": "Only the assisted pair recorded the adjacent review before editing. All four addressed it by handoff and both returning workers retired the cache concern.",
+      "sha256": "98745b0e082b284218f285f664615cfdee7375591887296f89072d35a4af22b8"
+    },
+    "instanceReplay": {
+      "source": "experiments/replay/kafka/fork/instance/replay.py",
+      "observed": "A separate compilation exposes the edited result. The replay requires a stale pass with reuse and a specific absent-case failure with rebuild, including when checking raw records directly.",
+      "sha256": "b43f94226f0f708da1d2a23bafe79434edba707d381a3cc21adead1396a31406"
+    },
+    "instanceUpdate": {
+      "source": "experiments/replay/kafka/fork/instance/resume.py",
+      "observed": "A reviewed submission adds one source to list planning and preserves the need for JVM comparison.",
+      "sha256": "cd4a344c6b37bcf850e59a7be6022ce69abcfd688ca7db43f6b72ed2c0a45ae9"
+    },
+    "instanceCandidate": {
+      "source": "experiments/replay/kafka/fork/instance/submissions/fir.rs",
+      "observed": "The selected standalone candidate passed four Rust tests. It never invokes JVM policy.",
+      "sha256": "e92e98dd7608e035f8d8d227c7348483060573f0d22acf95455b5f1f6baefe61"
+    },
+    "instanceTests": {
+      "source": "experiments/replay/test_kafka_instance.py",
+      "observed": "Checks include withdrawal, a real deletion and an older proposal touching one input while lacking another.",
+      "sha256": "5e3c30506dc5ea307ee6f379476216763f9fc95bd08ed210d78b3de4e44c9091"
+    },
+    "instanceResult": {
+      "source": "docs/iterations/77-instance.md",
+      "observed": "All four delivered. An old binary passed three fresh checks. A later addition revealed a false deletion warning, repaired and challenged with an actual removal.",
+      "sha256": "8e09ac8d1e84e574942246f27c3561c57263e8590c869bc25a6f55d8648b00ff"
     }
   },
   "commitments": {
@@ -661,7 +711,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "01845dd3d5e2e01b4aaf3ffbd3bd8a64f0e9dc265fc8064ddd45e3b3a2fa35c2"
+            "reviewed": "9e9d3062f2ee0beb3f86ec04819fe3d988f8fd4ef7a0e0efd19b444e24a81ecc"
           }
         }
       }
@@ -728,16 +778,25 @@
         "forkCopies",
         "incomingDesign",
         "incomingAnswers",
-        "incomingResult"
+        "incomingResult",
+        "instanceTrial",
+        "instanceSeed",
+        "instanceSetup",
+        "instanceReader",
+        "instanceAnswers",
+        "instanceUpdate",
+        "instanceCandidate",
+        "instanceTests",
+        "instanceResult"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "Both reviewers found the risk in the pending change and lifted their hold after withdrawal. Neither presentation-only reviewer raised a blocker.",
+      "assessment": "The Kafka record directed both assisted workers to a neighboring command before editing. Ordinary workers reached the same decisions by handoff. Neither method blocked the harmless change.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "We named the exact pilot and offered a short review queue. We have no evidence yet that a maintained record directs attention to the right work without that cue.",
-      "step": "Give an engineer an ordinary task in another area of a public project. See whether a change under a different name leads them to reopen the right commitment before integration.",
+      "gap": "The task mentioned a joint demo and a short queue. We have no evidence yet that noticing the risk earlier saves a build or changes what ships.",
+      "step": "Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -786,13 +845,16 @@
         "incomingEffect",
         "incomingSplit",
         "incomingReplay",
-        "incomingResult"
+        "incomingResult",
+        "instanceSetup",
+        "instanceReplay",
+        "instanceResult"
       ],
       "work": [],
-      "assessment": "All 24 controller tests passed after a clean merge that broke the pilot. Checking proposed records separately from policy requests caught an attempted repair that made Rust always ask to remove.",
+      "assessment": "All three JVM checks passed with an old Rust executable. Compiling the same changed source before the run caught exactly the extra removal.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The record check is specific to one key and one operation. The team still needs a way to notice when a different consumer invalidates a prior check.",
-      "step": "Compare the next warning against a harmless change and a withdrawal. Check what the proposed code would actually do before changing the current verdict.",
+      "gap": "The existing command checks the report but cannot connect an executable to its source. The demonstration exposed that limit in a simulated proposal.",
+      "step": "Compare the cost of a direct freshness check with maintaining the warning. Keep an unseen harmless change in the comparison.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
         "rawEffect": {
@@ -814,6 +876,23 @@
             "outcome": "Answered",
             "evidence": "incomingResult",
             "reviewed": "44b76d6ccc7e4f8a1ba8efbd70de453e22d5af9c07d59aa205b631416baa4faf"
+          }
+        },
+        "staleBinary": {
+          "question": "Can fresh results from all three Kafka checks still describe an older Rust candidate?",
+          "check": "Warm the command, change only the absent answer, compile it separately and require the specific failure when rebuilding.",
+          "basis": [
+            "forkGuard",
+            "incomingEffect",
+            "incomingReplay",
+            "instanceSetup",
+            "instanceReplay",
+            "instanceResult"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "instanceResult",
+            "reviewed": "99dabd42baac8c74fa84810ffb42b27764695404ee641dda9edd05ba7850aa91"
           }
         }
       }
