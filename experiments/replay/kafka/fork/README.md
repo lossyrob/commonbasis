@@ -4,6 +4,8 @@
 
 **Can another engineer pick up a partly finished extraction and change the right work when the product changes?** [Two fresh engineers did](../../../../docs/iterations/73-fork.md). Both followed an explicit new requirement. In one history the build could succeed even if the comparison never ran. We adopted a check from the ordinary workflow and [retested both histories](histories/README.md).
 
+**What if the requirement stays fixed and a proposed change breaks the comparison?** [Both reviewers anticipated the break](../../../../docs/iterations/75-incoming.md). The [incoming-change replay](incoming/README.md) also shows why running every named test can still miss a wrong plan. For new work on the ordinary DELETE pilot, [check the raw record effect](incoming/effect.patch) separately from what the policy sees. Leave the archived submissions intact.
+
 ## How the factory develops
 
 Use the same loop throughout. Pick the next useful product change from ordinary issues and current evidence. Have an engineer implement it. Check the resulting behavior separately. Reconcile the plan, including work to retire. Let the next engineer resume from those artifacts. Keep the human responsible for changes in intended behavior, rollout risk and external authority.
