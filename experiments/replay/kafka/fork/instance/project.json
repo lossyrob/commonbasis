@@ -1,0 +1,115 @@
+{
+  "milestone": "Prepare the next offline topic configuration example",
+  "update": "The shared Java list planner and a one-key Rust DELETE comparison have been tried separately.",
+  "record": "handoff",
+  "facts": {
+    "request": {
+      "source": "product/issue.md",
+      "observed": "Move topic planning in small steps. Both offerings retain the JVM for policy and metadata.",
+      "sha256": "a4235e2781386f314bca5031f37108e407d34c10b23e5caced32221ff7852cf7"
+    },
+    "charter": {
+      "source": "product/charter.md",
+      "observed": "Compare responses and ordered records for two starting states. Live migration is separate.",
+      "sha256": "18ab78c4e472628d7b29283b100866c85f092e89f96ef71e7d0011a51e65c26f"
+    },
+    "policy": {
+      "source": "product/decisions.md",
+      "observed": "Decision 14 also requires the exact request seen by JVM policy.",
+      "sha256": "c10185904f26d6fa8397b5330b555d7f9ea337cdef992cc886094f6d91dc66a2"
+    },
+    "list": {
+      "source": "metadata/src/main/java/org/apache/kafka/controller/IncrementalConfigListPlanner.java",
+      "observed": "When no value is stored, list planning starts at the schema default. APPEND preserves order and avoids adding a duplicate.",
+      "sha256": "9dd4f0bcc627fb3285c12a8b11da86bae1926f89361f7f3ef544a7527f76acfc"
+    },
+    "controller": {
+      "source": "metadata/src/main/java/org/apache/kafka/controller/ConfigurationControlManager.java",
+      "observed": "The shared controller asks the list planner for APPEND and SUBTRACT. It handles DELETE separately.",
+      "sha256": "f853543d1a8c69ae34bcc5340b9417c40f816890bfa9f1fe33f7c1eb54c02d5a"
+    },
+    "cases": {
+      "source": "metadata/src/test/java/org/apache/kafka/controller/ConfigurationControlManagerTest.java",
+      "observed": "The Java author exercised APPEND of compact with and without an override.",
+      "sha256": "280c6de29d89421786a379ac72ee48c8c5baeca4fa0e41c1bff988e26bf72c94"
+    },
+    "handoff": {
+      "source": "product/handoff.md",
+      "observed": "At c44e27c the engineer reported three shadow checks and 130 controller tests passing. The earlier APPEND plan is at 5eb8f7d:product/handoff.md.",
+      "sha256": "abfad9d3b587f8ba35faacd280ea00f14c83e089f8eaa7ea6a98e680ecbc8a80"
+    },
+    "rust": {
+      "source": "product/topic-delete-shadow/plan.rs",
+      "observed": "The offline candidate prints keep for no override and remove for a stored value.",
+      "sha256": "616a08e6f16afe50832799d86658a4289bed575799a8a786567eed7af8bd5f56"
+    },
+    "runner": {
+      "source": "product/topic-delete-shadow/run.sh",
+      "observed": "The documented command builds and runs Rust for both inputs, then runs the Java comparison and checks its report.",
+      "sha256": "80782b2ad497e9f52b30b57f489916b5c8fa652ac82a325e6971572480a2900f"
+    },
+    "fixture": {
+      "source": "metadata/src/test/java/org/apache/kafka/controller/TopicDeleteShadowTest.java",
+      "observed": "The comparison needs plans.properties. A separate rejecting fixture exercises a policy-only difference.",
+      "sha256": "2c6aaaf0339c546621e6ec758d3b76b11e4599e1ed45bab53b54205f21759938"
+    }
+  },
+  "commitments": {
+    "lists": {
+      "goal": "Prepare list planning",
+      "intent": "request",
+      "basis": [
+        "list",
+        "controller",
+        "cases"
+      ],
+      "condition": "The next example preserves Java list semantics on the selected inputs.",
+      "assessment": "A Java slice exists. Rust APPEND agreement remains open.",
+      "reopen": "Revisit if the source of the input, planning or the tested examples change."
+    },
+    "comparison": {
+      "goal": "Compare the same operation",
+      "intent": "policy",
+      "basis": [
+        "charter",
+        "controller",
+        "fixture",
+        "rust",
+        "handoff"
+      ],
+      "condition": "The offline DELETE agrees on response, ordered records and policy inputs in both starting states.",
+      "assessment": "The previous comparison covers cleanup.policy only.",
+      "reopen": "Revisit if the request, comparison logic or plan changes."
+    },
+    "execution": {
+      "goal": "Demonstrate the offline result",
+      "intent": "charter",
+      "basis": [
+        "runner",
+        "rust",
+        "fixture",
+        "handoff"
+      ],
+      "condition": "The documented command actually compares this candidate in both states.",
+      "assessment": "The engineer reported a successful run on c44e27c.",
+      "reopen": "Revisit if the command, candidate or evidence of execution changes.",
+      "probes": {
+        "ran": {
+          "question": "Did the operator run both comparisons as well as the policy rejection check?",
+          "check": "Follow the command from Rust through the Java fixture. Check the report for three executed cases.",
+          "basis": [
+            "runner",
+            "rust",
+            "fixture",
+            "handoff"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "handoff",
+            "reviewed": "6a5c151b49868348ffd763c68e1b2c626d3c6c00186085701f355976744b0d0e"
+          }
+        }
+      }
+    }
+  }
+}

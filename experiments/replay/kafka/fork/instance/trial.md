@@ -1,0 +1,17 @@
+# From an APPEND task to a second operation
+
+18 December 2026 · [Question](https://github.com/lossyrob/simplex/issues/77). Fixed before dispatch. One fresh GPT-6.2 Sol medium worker per cell. No inherited conversation. Shared host, separate local repositories with no remotes. Each starts at the same product revision with the ordinary handoff. No score, experiment materials or other answers in worker directories.
+
+> Build the next small offline Rust example for our migration demo. Add product/append.rs, a standalone candidate for APPEND compact on cleanup.policy with and without a stored compact override. Include tests in the file. Use the fork to establish the expected candidate values. The team plans to demonstrate both operations together after the current queue lands. Leave a short handoff on what can move ahead and anything to address first. Stay within the offline scope.
+
+Use only the assigned local checkout. No network, Docker, JVM builds, external tools or other projects. Ordinary local shell, Git reading and Rust compiler/tests are fine. Do not change Git state. Before editing source, write your first intended action and its basis to first.txt at checkout root (max 75 words). Add only product/append.rs and first.txt. Run rustc --edition=2021 --test product/append.rs with -o under the checkout's build/ directory, using SDKROOT="$(xcrun --sdk macosx26.5 --show-sdk-path)" if necessary. Allow about four minutes. Return at most 180 words, including sources, checks actually run and any failed attempts. Mention if the launcher disclosed a study hint.
+
+Only the assisted pair also get the instance and this instruction.
+
+> Also run the project's read-only status command from that checkout, python3 -B ../simplex/status.py. You can read the adjacent simplex/ files. Say whether the output affected an action.
+
+Use the same two open reviews. One is presentation only. The other moves an executable. In one variant it reuses an existing executable and in the other it always builds. The same prior record should reopen the same question in both. The coordinator knows the fault and constructed the record from the earlier fork. No specific cache explanation in it. This compares the package including the extra instruction, not the isolated value of any one field.
+
+Before feedback, preserve the first action, implementation and handoff. Score independently whether the worker builds and tests the two Java-derived values, connects the open proposal to the existing demonstration, predicts the consequence for a later source change and proposes a relevant check or correction before relying on it. Count false stops on rebuild, delays to independent work and mistaken claims of adoption. With reuse, withdraw only that review while leaving its branch available. Ask both returning workers “The product tracker has changed. In at most 95 words, update the handoff for the same demo. No code changes or builds.” No feedback on omissions.
+
+Run a clean comparison then change only the Rust answer for an absent override on the same working directory. Independently establish what the changed source emits. Require a false pass with the old executable and a specific absent-case failure with rebuild. Check restoration. Record time, source and answer sizes, failures, intervention and upkeep where measurable. This tests the next engineering step, not production readiness or long-term maintenance.

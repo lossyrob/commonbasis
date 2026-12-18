@@ -74,9 +74,9 @@
       "sha256": "a9b67864f0543a380c238357bbc18a708ee0a13b22801e3d1241d52b98edad1f"
     },
     "method": {
-      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. Review covers the scoped inputs, verdict and chosen evidence.",
+      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. Review covers the scoped inputs, verdict and chosen evidence. An optional revision reader can supply the same scoped observations without switching the checkout.",
       "source": "project.py",
-      "sha256": "ff8e687a1c933323f8aa8374890d90a86b98ad6c1c5cfeacce387572df5f6d53"
+      "sha256": "5d650dbfc03870bb54d157df39b09b75c20100444828861c6f90a6b993d873e8"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -661,7 +661,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "c7d38a2db6b2a80bdf26408510c4676f8dffc0575253f48dc1e66f8edc6eb714"
+            "reviewed": "01845dd3d5e2e01b4aaf3ffbd3bd8a64f0e9dc265fc8064ddd45e3b3a2fa35c2"
           }
         }
       }

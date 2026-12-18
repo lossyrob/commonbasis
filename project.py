@@ -91,13 +91,13 @@ def require(entry, *keys):
             raise ValueError(f"Expected project text for {key}")
 
 
-def observations(root, state):
+def observations(root, state, *, read=None):
     facts = {}
     for key, fact in state["facts"].items():
         require(fact, "source", "observed", "sha256")
         if not re.fullmatch("[0-9a-f]{64}", fact["sha256"]):
             raise ValueError(f"Invalid reviewed digest for {key}")
-        actual = fingerprint(root, fact["source"])
+        actual = fingerprint(root, fact["source"], read=read)
         status = "missing or ambiguous" if actual is None else (
             "unchanged" if actual == fact["sha256"] else "changed")
         facts[key] = dict(fact, actual=actual, status=status)
