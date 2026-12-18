@@ -19,10 +19,13 @@ Give each already authorized participant the same non-secret reference, for exam
 | Project permission | What it permits |
 | --- | --- |
 | Read | Inspect reviewed revisions, their grounds and retained evidence. See pending counts, not raw submissions. |
-| Contribute | Also submit findings and proposed changes, inspect their receipts and withdraw one's own pending proposals. This is the ordinary participating agent. |
-| Maintain | Also inspect all incoming material, group it, record a disposition and publish a reviewed revision. This does not delegate a product or risk decision. |
+| Contribute | Also submit findings and proposals, inspect this principal's receipts and withdraw its pending proposals. |
+| Contribute + `read_pending` | An explicit project grant to inspect other participants' pending and needs-source submissions. No disposition, withdrawal of others' proposals or publication. |
+| Maintain | Inspect all incoming material, record dispositions and publish reviewed revisions. This does not delegate a product or risk decision. |
 
-Use project membership tied to the authenticated database principal. Record a run ID separately; two runs under one login do not establish two independent witnesses. Grant application roles only the scoped database operations, not table writes. Check membership inside each operation, including history and search. Keep migration privileges separate. Use ordinary PostgreSQL authentication first; Entra can supply credentials without changing the contract.
+**Authority follows the authenticated database principal.** Two sessions using one login share all its powers, including access to each other's receipts and, for a maintainer login, publication. A run ID records claimed provenance, not isolation or independent corroboration. Use distinct principals when powers must differ. Grant only scoped operations, not table writes. Keep migration privileges separate. Entra is optional.
+
+`read_pending` is off by default. It exposes the project's whole unresolved inbox to that peer, not just one topic. Leave it off if those notes cannot be shared together. Check current permission and receipt visibility on every operation, including links, event history and cursor reuse. An old cutoff cannot restore access after revocation or closure.
 
 ## Leave a finding before finding a target
 
@@ -47,29 +50,42 @@ The CLI generates a request UUID before sending, exposes it on stderr before the
 
 A correction gets its own receipt with a `corrects` link, even after the original was reviewed. It does not silently replace the earlier evidence. Keep conflicting accounts. As with c02 and c03, one investigation can cite both reports; the maintainer explains whether they corroborate one another or repeat the same source.
 
-## Pick up the work without an ID
+## Start without a search term
 
-```sh
-simplex pin
-simplex inbox --state pending,needs-source
-simplex search "executable" --at R0
-simplex get execution --at R0
-simplex links execution --direction both --at R0
-simplex passage E7 --at R0
-simplex gaps --at R0
-```
-
-`pin` returns the reviewed head and a separate inbox event cutoff in one read. For example, after the five notes and proposal above:
+The embedded guide starts with `simplex pin`. After the five notes and proposal above, it returns the reviewed head and a separate inbox event cutoff in one read:
 
 ```json
 {"format":1,"project":"J1","revision":"R0","parent":null,"through":46,"pending":6,"needs_source":0}
 ```
 
-All reviewed reads resolve a revision once and echo it. Reuse `--at` across commands. `inbox` lists unresolved receipts oldest first, including unlinked notes, proposals and corrections. `receipt F2` returns the original, corrections and disposition to an authorized caller. A page cursor binds project, filters, cutoff and last sort key. Reconstruct statuses at that cutoff across pages. Start a new scan for current unresolved work; `events --after 41` also shows later arrivals and dispositions. Never advance a shared read cursor. Two maintainers may investigate the same item.
+Use the returned revision for both lists. Neither requires a project word or record ID.
 
-Return versioned JSON on stdout, stable ordering by ID within a sort key, an explicit next cursor or null, and structured errors with nonzero exit. Search indexed text and source locators within the selected revision. Return matching IDs and passages, not answers. `links` gives typed incoming and outgoing edges with their grounds. Follow from intent through conditions to evidence, work, owners, prerequisites and proof, or start at a result and walk back. Mentions stay separate. `gaps` lists recorded unknowns, unsupported conditions, missing sources, missing work links and checks due again, each with a reason. No recorded work is different from no work required.
+```sh
+simplex browse --at R0
+simplex gaps --at R0
+```
 
-A passage read returns the recorded text or an explicit availability limit, its source revision, selector and digest. Return the observation separately on request. **Available, delivered and evaluated are different.** A read can show what was returned. Only an attributed evaluation naming the question, scoped inputs, check, outcome and limitations says what someone concluded. Unknown stays unknown. A changed input makes a prior answer a candidate for [recheck](probes.md), not a failed test.
+`browse` enumerates all reviewed records by kind and stable ID, including disconnected entries. Show intent, conditions, decisions and work first. Each row carries the recorded label, scope, last review and evidence cutoff. `gaps` lists open questions, missing evidence or work links and checks due again, with affected IDs and recorded reasons. For example, one row from each list:
+
+```jsonl
+{"id":"demo","kind":"work","label":"Compare topic changes","scope":"Offline demo only","reviewed":"R0","evidence_through":"build-8"}
+{"id":"demo","reason":"open_check","question":"Which executable ran?","via":"execution"}
+```
+
+Follow `links execution --direction both --at R0` to the consumer `demo` and report `E7`, then `passage E7 --at R0` to the captured text, revision, selector and digest. Compare reviewed inputs only with observations available at R0. Flag changed inputs for [recheck](probes.md); report unknown coverage explicitly. A cutoff is not a live freshness check. An empty list says nothing about unrecorded obligations.
+
+Return versioned JSON with project, pin, ordered rows and next cursor or null. Bind pagination to the revision and filters. Errors are structured and exit nonzero. `search` matches text and locators. `links` returns typed edges and grounds, not inferred consequences. Keep mentions separate from dependencies. **Delivery is not evaluation.** Return observations separately from passages. Only an attributed check naming the question, inputs, outcome and limits records what was evaluated.
+
+## Check a lead while the maintainer is offline
+
+An authorized peer lists unresolved notes oldest first, sees F1 with no target and checks a different source. No reviewer needs to assign the work.
+
+```sh
+simplex inbox --state pending,needs-source --through 46
+simplex note "Both jobs name out.txt; I cannot tell if they overlapped." --source jobs.conf --revision build-8 --corroborates F1
+```
+
+The second command returns F6 at event 47. `corroborates` is the peer's claim, not a verdict. Validate access to F1, keep both receipts pending and leave R0 alone. A maintainer can find F6 by scanning again or via `events --after 46`. `receipt F1` shows permitted related receipts and disposition. Bind inbox pages to filters, cutoff and last sort key; never advance another agent's cursor.
 
 ## Reconcile without losing the disagreement
 
@@ -77,7 +93,7 @@ The maintainer follows the source, looks beyond known links and checks the affec
 
 ```sh
 simplex review F5 --event 45 --base R0 --outcome needs-source --reason "Which run lost the report?"
-simplex review F1 F2 F3 F4 P1 --base R0 --change change.json --preview
+simplex review F1 F2 F3 F4 P1 F6 --base R0 --change change.json --preview
 simplex publish --expect R0 --change change.json --digest D1
 simplex changes R0 R1
 simplex history execution --at R1
@@ -88,7 +104,7 @@ The change file carries one transaction, not a maintained project file. Preview 
 ```json
 {
   "base":"R0",
-  "receipts":[["F1",41],["F2",42],["F3",43],["F4",44],["P1",46]],
+  "receipts":[["F1",41],["F2",42],["F3",43],["F4",44],["P1",46],["F6",47]],
   "grounds":["E7","E8","E9"],
   "reason":"The warm run used the old binary. Rebuilding exposed an extra removal. Two jobs also name the same output.",
   "holds":"Three comparisons ran against the old executable.",
@@ -103,7 +119,7 @@ The change file carries one transaction, not a maintained project file. Preview 
 }
 ```
 
-E7 is the passing report. E8 checks the executable independently. F4 limits F2 to the reuse branch; do not carry the warning to the rebuild control. P1 narrows the R0 assessment that the run verified this source. For F1 the maintainer found both jobs naming the same path in E9, a configuration passage not previously linked to either job. That warrants a new question, **not** a finding of interference. F5 stays unresolved. A candidate can add new sources with explicit bytes and locators; a reference alone cannot close a missing-evidence check. Separate APPEND work continues.
+E7 is the passing report. E8 checks the executable independently. F4 limits F2 to the reuse branch; do not carry the warning to the rebuild control. P1 narrows the R0 assessment that the run verified this source. The maintainer follows F6 to the configuration passage E9. It supports a shared path, **not** F1's claim that both jobs wrote there. Open `isolation` and leave F5 unresolved. A candidate can add sources with explicit bytes and locators; a reference alone cannot close a missing-evidence check. Separate APPEND work continues.
 
 `put` replaces a record body or creates a new ID. `add` and `remove` change only named edges. Unmentioned records and links carry forward. Store the reviewed explanation with the change, including which receipts each conclusion relies on and reasons for excluding competing evidence. The reviewer selects what enters the readable account; do not copy raw notes into it automatically.
 
@@ -117,11 +133,11 @@ Start with immutable full snapshots of **small records and links**, sharing evid
 
 | PostgreSQL relation | Key and invariant |
 | --- | --- |
-| `project`, `member` | Project UUID, unique project key, reviewed head and last event number; one permission per project and principal. |
+| `project`, `member` | Project UUID, unique project key, reviewed head and last event number; base role and optional `read_pending` per project and principal. |
 | `request` | Unique `(project, principal, request_id)` with operation, input digest and committed response. Check before any stale-state test on a retry. |
 | `receipt`, `event` | Immutable receipt ID, original payload, actor, run, server time and optional references. Append numbered events per project for submission, disposition, withdrawal and publication. Index by receipt and event number. Derive pending state from the last applicable event. |
 | `revision` | `(project, revision)` with one parent except at initialization, reviewer, change digest, publication event, receipt IDs, grounds, rationale, preserved scope, uncertainty and next check. |
-| `record`, `link` | `(project, revision, stable_id)` with kind and versioned JSON body. Links have source, role, destination and grounds; both endpoints must exist in the same snapshot. Index both directions and text. Never reuse an ID for another subject. |
+| `record`, `link` | `(project, revision, stable_id)` with kind, label, scope, last reviewed revision, evidence cutoff (null if unknown) and versioned JSON body. Carrying a record forward does not refresh it. Links have source, role, destination and grounds; both endpoints must exist in the same snapshot. Index both directions and text. Never reuse an ID for another subject. |
 | `evidence` | Project-scoped immutable bytes keyed by SHA-256. Source records bind locator, revision, selector, digest and availability. Pin the exact passage bytes used. Missing or ambiguous input has no invented digest. |
 
 Use separate record kinds for source, observation, intent, condition, assessment, evaluation, work and decision. Keep a decision's owner, scope and authorization source. Work records carry finish conditions and waits. Link evaluations to the exact versions of their basis; bind the reviewed check to the question, condition, inputs and verdict. If those inputs change, retain the historical evaluation and show `recheck` until reviewed again. Version the payload format and keep old readers' meanings reproducible. Do not depend on live tracker state for a historical read.
@@ -132,9 +148,9 @@ If two maintainers publish from R0, only one advances it. Return `stale_base` wi
 
 ## First build and handback
 
-1. **Read one project.** Build the Rust command, embedded guide, versioned JSON and PostgreSQL migrations. Use a synthetic seed with a passing report, scoped evidence, a consumer and a gap. Two authorized clients on different devices, with no shared filesystem, must independently pin R0, follow both directions and recover the same passage digest with the originator offline.
-2. **Collect notes in parallel.** Replay the example with two principals submitting F2 and F3 concurrently. Order may vary. Lose one acknowledgement, retry and reuse its key with altered text. Expect exactly five notes and one proposal, with both sources and the correction discoverable across pages. A contributor's attempt to publish fails. No reviewed bytes change.
-3. **Review and return.** Use the recovered configuration to add `isolation`. Leave F5 unresolved. Retry publication: one R1, five incorporated receipts, one lead needing a source. A fresh third client starts with the project reference alone, explains the change from the cited grounds, identifies what still holds and what remains open, and reproduces R0.
+1. **Read one project.** Build the Rust command, embedded guide, versioned JSON and migrations. With the originator offline, give two devices only the project reference. Without search hints, recover `demo`, its scope, cutoff, open check and E7 digest. Save a first-page cursor for R0.
+2. **Collect in parallel.** Submit F2 and F3 concurrently. Lose an acknowledgement, retry and reuse its key with altered text. With the maintainer offline, a peer finds F1 and adds F6 but cannot dispose or publish. Expect six notes, one proposal and unchanged R0. Another contributor cannot read F1 by listing or ID. Revoke peer access in the fixture and deny cursor replay. Two runs sharing a login see the same rights and principal, distinct run labels and no automatic corroboration.
+3. **Review and return.** Add `isolation`. Retry publication: one R1, six incorporated receipts, F5 needing a source. Resume the R0 cursor: find a disconnected condition, not R1's `isolation`. A fresh third client starts with the project reference alone, explains the change from the cited grounds, identifies what still holds and what remains open, and reproduces R0.
 
 In separate runs race two reviews from R0 and withdraw a competing proposal between preview and publication. Require one winner in the first case and no publication of the withdrawn proposal in the second. Inject a failure before advancing the head; expect no snapshot, disposition or success receipt from that transaction.
 
