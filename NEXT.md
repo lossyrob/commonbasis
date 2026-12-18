@@ -2,9 +2,9 @@
 
 ## What changed
 
-A trial layout hid the only way to locate some evidence. The browser still returned its text. The check now inspects layout at three widths. A rule between those widths still needed a targeted test.
+We started the Kafka product fork. All 21 existing controller tests passed through a change in what policy saw. A separate check caught it and passed again after restoration. The first engineering handoff is still open.
 
-[Evidence and limits](docs/iterations/71-layout.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](experiments/replay/kafka/fork/README.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Try an implementation request outside the reader without suggesting a test. Compare ordinary work and a source lookup. Record any action that changes and where a review can be skipped.
-  The prompt named a kind of verification and the guide had a similar example. An implementer starting from an ordinary request might miss both.
-- **Reason about how the system behaves** Test whether a worker can select the missing condition in a different part of the project. Include a nearby harmless change and record extra work before proposing a new rule.
-  The critical condition came from reading the actual change. Repeating a fixed set of cases can miss it.
+- **Let another workflow challenge the plan** Start #73 from the same Kafka revision in independent workspaces. Compare good ordinary handoffs with a record built during work. Preserve the next engineer’s first action and the cost of upkeep.
+  The evaluator knew the contrast ahead of time. Giving its notes to a worker would supply the connection we want to study.
+- **Reason about how the system behaves** After the first handoff, verify the worker’s actual path independently. Include a harmless change and a retired concern before crediting a warning.
+  The evaluator distinguishes the two behaviors. We have yet to see which conditions a worker checks or what the product needs to preserve.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-Ordinary search and the lookup led two workers to the same targeted check. Their change request already mentioned a browser run. Neither needed a new dependency record.
+The ordinary implementation request is ready. The earlier reader comparison mentioned verification up front. This time each workflow must produce its own handoff.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-The checker now catches hidden paths in the sampled layouts. A second change required a width outside the defaults. Review caught a dropped request that could make a clean run misleading.
+At the Kafka starting revision, deleting an unset topic override produces no record. A different controller still produced none while changing policy input. The comparison checks a known example only.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
