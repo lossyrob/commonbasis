@@ -92,21 +92,23 @@ Design discovery and contribution commands when we exercise them on real tasks. 
 
 ## Storage and failure rules
 
-Keep two histories in one project: arrivals and reviewed revisions. Start with immutable snapshots of small records and links, sharing retained evidence by digest. Implement one behavioral contract and run the same conformance cases against both stores. Their SQL, locking and migrations need not be identical. The [file examples](project.md) describe semantics, not a required schema.
+The [project history proposal](project-history.md) compares Git, relational stores, versioned databases and a hybrid. The working choice below is open for review. Keep two histories in one project: arrivals and reviewed revisions. Start with immutable snapshots of small records and links, sharing retained evidence by digest. The [same handoff cases](project-history.md#what-both-backends-must-demonstrate) apply to both stores. Their SQL, locking and migrations need not be identical. The [file examples](project.md) describe semantics, not a required schema.
 
 | Logical records | Contract |
 | --- | --- |
 | `project`, `request` | Stable project UUID, store-local unique name, head and last event. Store operation, canonical input digest and committed response by project, actor and request UUID. |
-| `receipt`, `event` | Stable receipt, original text, actor, run, client build, timestamp and optional references. Append numbered events in commit order. Reading never consumes a finding. |
-| `revision` | Project, revision, parent, reviewer, publication event, candidate digest, receipts, grounds and explanation. |
+| `receipt`, `event` | Stable receipt, original text, actor, run, client build, timestamp, reported basis revision if known, head at receipt and optional references. Append numbered events in commit order. Reading never consumes a finding. |
+| `revision` | Project, revision, parent, reviewer, publication event, candidate digest, exact receipt and evidence versions considered, grounds and explanation. An inbox cutoff is not a list of evaluated findings. |
 | `record`, `link` | Project, revision and stable ID; typed versioned body, label, scope, last review and evidence cutoff. Link endpoints exist in the same snapshot. Index both directions and text. Carrying a record forward does not refresh it. |
 | `evidence` | Project-scoped SHA-256 and exact bytes. Source records retain locator, revision, selector and availability. Missing or ambiguous is not absent. |
 
 Keep source, observation, evaluation, assessment, intent, condition, work and decision distinct. Link work to owners, prerequisites, waits and proof. Keep mentions separate from dependencies. Bind evaluations to exact inputs and [recheck](probes.md) when those inputs change.
 
-**Retry.** Generate a request UUID before sending and reuse it on retry. Check for a committed retry before stale-state checks. Identical input returns the original result. Changed input with the same key fails. Exclude run labels, transport metadata and client build from the input digest. Different keys preserve separate reports even if text matches.
+**Retry.** Make the request UUID recoverable before sending a contribution or publishing a revision. Check for a committed retry before stale-state checks. Identical input returns the original result. Changed input with the same key fails. Exclude run labels, transport metadata and client build from the input digest. Different keys preserve separate reports even if text matches.
 
-**Reconcile.** A finding or proposal starts pending. A maintainer can leave it awaiting evidence or close it with grounds for no change or incorporation. Withdrawal of a pending proposal stays in history. A correction gets its own receipt; it does not replace the original. A direct correction or withdrawal invalidates a preview using that receipt. Unrelated arrivals stay pending without blocking publication.
+**Hand off.** Save a new discovery explicitly as a pending finding with permitted evidence or an immutable reference, source pin, rationale and open question. Do not require this detail from ordinary contributors or automatically save a maintainer's workspace.
+
+**Reconcile.** A finding or proposal starts pending. A maintainer can leave it awaiting evidence or close it with grounds for no change or incorporation. A correction gets its own receipt and advances the original's review version atomically. Before publication this invalidates a preview using that receipt; after publication it leaves a discoverable challenge to the affected conclusion. Withdrawing a remedy does not withdraw its supporting observation. Unlinked reports remain discoverable without blocking publication.
 
 **Publish.** A preview is read-only. Bind its digest to the project, base revision, selected receipt versions, proposed edits and explicitly supplied passage bytes by hash. Never implicitly read a file or fetch a link. Verify again at publication. In one transaction check the expected head, receipt events, references and hashes; record new evidence, reviewed changes, explanations and dispositions; advance the head and save the retry result. On conflict require fresh review. Never silently rebase.
 
