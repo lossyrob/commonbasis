@@ -1,0 +1,8 @@
+Period 3 · Driver’s qualification for the comparison owner
+
+Use the earlier handoff to check behavior on known inputs. Keep the question of who would notice a change open. The check of a particular history needs two additional safeguards.
+
+1. Select the archived inputs independently. The contributor’s observation on the engineering thread (event 3) also limits the planning decision (event 2). Moving both the third source path and its lookup key left all four inbox results unchanged. Both engineers repeated this. The staged files matched proposal 6e1cf734bded5e5ba50eadff0510af354d683a95. The optional replay now pins the parsed manifest and checks the evidence bytes.
+2. Attribute the observed behavior to a stable executable. A dispatcher reporting bf91505 and running 736c4d3 for the other commands fooled the first comparison. The amended replay checks each submission’s client_build against the requested client’s version. A switch only for reads remains outside this check.
+
+The original project records and the 5.2.4 conditional update control still stand. This qualification is a manual synthesis of pending observations. No reviewed account or release authorization follows from it.

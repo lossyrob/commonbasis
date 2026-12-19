@@ -6,15 +6,16 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
-The [research factory](factory/README.md) describes who chooses the work, how a fresh reviewer challenges the question before seeing the queue and how we assess the process after each period.
+[Period 3](factory/periods/03.md) tested what a returning owner could use. Start the [research factory](factory/README.md) with a real decision crossing an owner or session boundary. The current opportunity is in [#84](https://github.com/lossyrob/simplex/issues/84).
 
-[Period 2](factory/periods/02.md) used the [proposed CLI](https://github.com/lossyrob/simplex/pull/93) to prepare its own report. A writer checked a challenge that arrived after the earlier handoff. A saved receipt still returned the original finding. The Driver supplied the project, receipt and last event. [Period 1](factory/periods/01.md) had likewise supplied the receiving owner.
+**Would the earlier review still apply?** Before assigning work, save the current action, deadline and evidence the owner expects to rely on. Keep ordinary tickets, designs, proposals and tests available. If a decision spans more than one team, include an owner whose work should continue.
 
-**Who gets the next consequential change before deciding?** Start with a real pending decision and ordinary intake. Record what the owner plans to do, by when and what they expect to check before anything changes. Where the proposed CLI is available, use an isolated research project with authorized evidence. Give the participants ordinary project access. Leave them to find the relevant findings and any later challenges. Record who supplied the initial context and who kept track of new arrivals. Verify the decision, its timing and what stayed valid.
+- For a continuing decision, test whether a reader checks later findings across the affected work. [A current thread can omit a relevant finding](replay/returning/README.md#a-current-thread-can-omit-a-relevant-finding).
+- When the decision changes, test whether a reader [reopens an older assumption](replay/returning/scope.md) even if nothing arrived recently. Record why an earlier check still applies or what must be redone.
 
-Use [#84](https://github.com/lossyrob/simplex/issues/84) for the current opportunity. Compare with the same responsibility in ordinary issues and review comments, including maintenance and missed or unnecessary interruptions. If a project has no such change, preserve the next opportunity rather than manufacture an assignment. Keep the [dated public cases](replay/intake/README.md) for testing specific mechanisms.
+Start both paths with well-maintained issues, reviews, existing links, search, subscriptions and a source-side contribution with accessible evidence. Add Simplex to one. Count who first recognizes a dependency, when it is carried across and who acts. Record targeted mentions, new cross-links and reminders, including any supplied by the coordinator. Keep the answer, relevant record and expected recipient out of discovery assignments. Verify what happened before the deadline, what the recipient could open and who paid to make that possible. Include reminders, copied sources, false holds and missed connections. If a reviewed account becomes available, check whether a second owner can recover the original basis and distinguish a later qualification. If the opportunity has no consequential uncertainty, return to selection.
 
-Record which action changed, how it was verified, and what the coordinator or reviewer had to do. Compare ordinary work with any proposed intervention at the same level of upkeep. Keep useful results in the relevant issue and [project assessment](../docs/design/project.md).
+Earlier periods covered [ownership and receipt delivery](factory/periods/01.md) and [a change to migration timing](factory/periods/02.md). The [dated public examples](replay/intake/README.md) and [optional replay](replay/returning/README.md#repeat-the-client-check) remain available for concrete checks.
 
 ## Choosing research
 

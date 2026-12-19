@@ -2,9 +2,9 @@
 
 ## What changed
 
-A writer checked for new findings after a saved handoff and verified a challenge. An old worker could fail as soon as a database migration ran. That moved the compatibility check forward. The writer had the project, receipt and prior cutoff.
+A contributor identified which planning decision a test affected. The reference stayed in a file that the next engineers could not open. The Driver relayed the caveat. We still need to see whether the dependent owner changes course in time.
 
-[Evidence and limits](experiments/factory/periods/02.md#project-decision) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/03.md#project-decision) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Save the owner’s current plan and deadline. Follow a new finding without naming the recipient for the contributor. Check what the owner can open and compare the action, unaffected work and upkeep with an ordinary issue or review.
-  Will the affected owner notice a later finding before acting without someone handing them the receipt and cutoff? What does it cost to keep the same decision current in ordinary project tools?
+- **Coordinate work across design, delivery and rollout** Follow the next owner of a validation or rollout decision. Save the action and deadline first. Compare a maintained issue with Simplex added, including who recognized the connection, who relayed it, what changed and what safely continued.
+  Does evidence reach a dependent owner in time to change a real decision, and who pays the cost of finding and relaying it?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-Ordinary reviewers connected a report to a pending change when the evidence was nearby. A writer checked a later challenge through the proposed CLI. In both cases the Driver supplied key connections. The evidence concerns one local handoff.
+The contributor recognized a dependency and the Driver relayed it. Two engineers repeated checks when a file was absent. An ordinary issue index also recovered a lead that recent activity alone would have missed in a staged handoff.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
 

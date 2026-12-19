@@ -8,7 +8,7 @@ Four independent reviews redirected the [pilot](https://github.com/lossyrob/simp
 
 **What v1 should change.** Before the Driver commits effort, a reviewer who hasn't seen the queue challenges the question itself. At the end, check whether that challenge changed a consequential choice and what it cost.
 
-[Second period and review](periods/02.md) · [First period](periods/01.md) · [A change across owners](coordination.md)
+[Period 3 · Returning to a decision](periods/03.md) · [Period 2 · Later evidence](periods/02.md) · [Period 1 · First review](periods/01.md) · [A change across owners](coordination.md)
 
 ## Who decides and who checks
 
@@ -69,7 +69,9 @@ If the answers would lead to the same action, redirect the effort to an unresolv
 
 At the [retrospective](#factory-recommendation), trace one repeat we considered and what we did with that time. Count repeats avoided and check time to a verified action, needless holds and missed disagreements. Revert if the change hides a consequential difference or adds delay without exposing a decision at risk.
 
-[Period 2](periods/02.md#did-the-dispatch-question-earn-its-place) skipped one proposed repeat. We still lack a comparison of the time and effort it saved. For one further period, use the first freed assignment to check an unresolved assumption about delivery if a real decision is available. Save the owner's starting plan and deadline. Count manual relays and compare upkeep with ordinary project tools. Use the same reversal criteria at close.
+[Period 2](periods/02.md#did-the-dispatch-question-earn-its-place) and [period 3](periods/03.md#did-the-dispatch-question-help) each redirected a repeat. Time saved and missed disagreements are unknown. The second exercise reached the engineers twice. We did not see the dependent planner take over.
+
+**Next trial, one authorized period with a real handoff.** Reserve the first available takeover for an owner whose decision depends on someone else's work. Choose the responsibility from the work already underway, before a new finding identifies the answer. If capacity is tight, this can displace a same-role comparison. Keep independent verification. Record who recognized the connection, who carried it across and who acted before the deadline. At close check the [cost and reversal criteria](periods/03.md#factory-recommendation).
 
 ### 3. Verify, replenish and reconsider
 

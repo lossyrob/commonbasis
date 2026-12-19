@@ -1,0 +1,202 @@
+{
+  "fields": {
+    "JSONField": 71,
+    "ManyToManyField": 5
+  },
+  "build": {
+    "build": "38aa54dd4b95eb362198a6fb372f454ed05247f7552cd6c85388b3be3abf6b91",
+    "commit": "b1814d95e2c8b98931982670b10929c50158fe26",
+    "format": 1,
+    "schema": 1,
+    "target": "aarch64-apple-darwin",
+    "tree": "clean",
+    "version": "0.1.0-dev"
+  },
+  "snapshots": [
+    {
+      "at": "2025-05-26T00:00:00Z",
+      "tickets": 36,
+      "through": 36,
+      "index_bytes": 5891,
+      "titles": []
+    },
+    {
+      "at": "2025-05-27T00:00:00Z",
+      "tickets": 39,
+      "through": 45,
+      "index_bytes": 6411,
+      "titles": [
+        36419
+      ]
+    },
+    {
+      "at": "2025-05-27T14:00:21Z",
+      "tickets": 40,
+      "through": 53,
+      "index_bytes": 6514,
+      "titles": [
+        36419
+      ]
+    },
+    {
+      "at": "2025-05-27T14:01:00Z",
+      "tickets": 40,
+      "through": 53,
+      "index_bytes": 6514,
+      "titles": [
+        36419
+      ],
+      "after_36": {
+        "changed": [
+          36382,
+          36385,
+          36386,
+          36397,
+          36402,
+          36411,
+          36412,
+          36413,
+          36416,
+          36417,
+          36418,
+          36419,
+          36420,
+          36421
+        ],
+        "titles": [
+          36419
+        ],
+        "inbox": {
+          "receipts": 17,
+          "bytes": 11027,
+          "titles": [
+            36419,
+            36419
+          ]
+        }
+      },
+      "after_45": {
+        "changed": [
+          36382,
+          36386,
+          36397,
+          36411,
+          36418,
+          36419,
+          36420,
+          36421
+        ],
+        "titles": [
+          36419
+        ],
+        "inbox": {
+          "receipts": 8,
+          "bytes": 5122,
+          "titles": [
+            36419
+          ]
+        }
+      },
+      "after_53": {
+        "changed": [],
+        "titles": [],
+        "inbox": {
+          "receipts": 0,
+          "bytes": 108,
+          "titles": []
+        }
+      },
+      "view": {
+        "receipts": 53,
+        "bytes": 36111,
+        "titles": [
+          36419,
+          36419
+        ]
+      }
+    },
+    {
+      "at": "2025-05-28T13:22:53Z",
+      "tickets": 41,
+      "through": 56,
+      "index_bytes": 6672,
+      "titles": [
+        36419
+      ],
+      "after_36": {
+        "changed": [
+          36382,
+          36385,
+          36386,
+          36397,
+          36402,
+          36411,
+          36412,
+          36413,
+          36416,
+          36417,
+          36418,
+          36419,
+          36420,
+          36421,
+          36422
+        ],
+        "titles": [
+          36419
+        ],
+        "inbox": {
+          "receipts": 20,
+          "bytes": 12854,
+          "titles": [
+            36419,
+            36419
+          ]
+        }
+      },
+      "after_45": {
+        "changed": [
+          36382,
+          36386,
+          36397,
+          36411,
+          36418,
+          36419,
+          36420,
+          36421,
+          36422
+        ],
+        "titles": [
+          36419
+        ],
+        "inbox": {
+          "receipts": 11,
+          "bytes": 6949,
+          "titles": [
+            36419
+          ]
+        }
+      },
+      "after_53": {
+        "changed": [
+          36382,
+          36411,
+          36422
+        ],
+        "titles": [],
+        "inbox": {
+          "receipts": 3,
+          "bytes": 1934,
+          "titles": []
+        }
+      },
+      "view": {
+        "receipts": 56,
+        "bytes": 38016,
+        "titles": [
+          36419,
+          36419
+        ]
+      }
+    }
+  ]
+}
