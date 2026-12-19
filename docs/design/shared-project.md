@@ -1,6 +1,6 @@
 # What can the next agent learn without the original investigator?
 
-Simplex v0 engineering design for [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693) and [issue #80](https://github.com/lossyrob/simplex/issues/80). The [current CLI](../cli.md) handles projects, findings, portable evidence and publication of one scoped claim at a time. Dependency navigation and the installer below remain proposals.
+Simplex v0 engineering design for [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693) and [issue #80](https://github.com/lossyrob/simplex/issues/80). The [current CLI](../cli.md) handles projects, findings, portable evidence, publication of one scoped claim at a time and navigation of recorded links. The installer below remains a proposal.
 
 **A project is the unit of shared understanding.** It connects what people intend, what the evidence supports and what work remains. A project can span repositories, and the same repository can matter to several projects. Neither a checkout nor an agent session owns the project.
 

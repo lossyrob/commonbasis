@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "cliEvidence",
-  "update": "A reader recovered all three moved research files using their original locators, digests and the archive's explicit mapping. Both stores also returned retained bytes after the writer deleted the local file. The reader still needs access to the store or archive.",
+  "record": "cliTrace",
+  "update": "A reader followed a narrower test result to two plans. The warm run still needed a fresh build. The cold run had separate proof. A third task did not rely on this claim. These are supplied links, not automatic discovery.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -676,8 +676,13 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "Fresh processes exercise prior views, competing publications, corrections to earlier inputs, retained bytes and failed archive lookups on SQLite and, in the separate TLS run, PostgreSQL.",
-      "sha256": "7fb76e9609c261242af37c05863eaa7223764c6f23896a1894416c7d8c6eb5f1"
+      "observed": "Fresh processes exercise publication, corrections, evidence lookup and the navigation example on SQLite and, in the separate TLS run, PostgreSQL.",
+      "sha256": "9e7d96a63c4cc66af22dda4377395c843165a59dc3ce269bc4a6fd525a6a3be4"
+    },
+    "cliTrace": {
+      "source": "docs/cli.md#navigation-result",
+      "observed": "A reader can recover both consumers of a narrowed claim, independent proof and the original intent. The synthetic case does not establish owner response.",
+      "sha256": "f0cd0d675eefd0280b1c2d8bfde4d9f4d1e75a0d2e5eb6d0fba8a5e97d127cfb"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
@@ -834,10 +839,11 @@
         "migrationCheck",
         "pendingSelection",
         "cliReview",
-        "cliEvidence"
+        "cliEvidence",
+        "cliTrace"
       ],
       "work": [],
-      "assessment": "The Driver supplied key connections in the earlier handoffs. A fresh CLI reader can see a linked challenge and verify retained or explicitly mapped evidence. Whether the affected owner notices in time remains open.",
+      "assessment": "The Driver supplied key connections in the earlier handoffs. A fresh CLI reader can follow a recorded dependency back to the intent and inspect evidence for keeping a separate plan. Whether an owner notices in time remains open.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Will the affected owner notice a later finding before acting without someone handing them the receipt and cutoff? What does it cost to keep the same decision current in ordinary project tools?",

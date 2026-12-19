@@ -1,4 +1,5 @@
 //! Append-only, project-scoped changes. A stored receipt is never rewritten.
+use super::navigation::{Comparison, Kind, Link, Outcome};
 use super::{Project, Receipt, Relation, Store, by_request};
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
@@ -15,6 +16,16 @@ pub struct Claim {
     pub scope: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub alternatives: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<Kind>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub comparison: Option<Comparison>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wait: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, PartialEq)]
@@ -37,6 +48,8 @@ pub enum Disposition {
 #[serde(deny_unknown_fields)]
 pub struct Input {
     pub receipt: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<String>,
     pub disposition: Disposition,
     pub reason: String,
 }
@@ -108,6 +121,8 @@ pub struct Reading {
     pub change: Change,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub challenges: Option<Vec<Receipt>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub comparison_result: Option<Outcome>,
 }
 
 #[derive(Serialize)]
@@ -116,6 +131,8 @@ pub struct Account {
     pub pin: String,
     pub claims: BTreeMap<String, Reading>,
     pub considered: BTreeMap<String, Evaluation>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub considered_parts: BTreeMap<String, BTreeMap<String, Evaluation>>,
 }
 
 #[derive(Serialize)]
@@ -172,7 +189,7 @@ pub(super) async fn cutoff(
 }
 
 impl Publication {
-    fn read(row: AnyRow) -> Result<Self> {
+    pub(super) fn read(row: AnyRow) -> Result<Self> {
         let change: Change = serde_json::from_str(row.try_get("change_json")?)?;
         change.verify_evidence()?;
         Ok(Self {
@@ -254,6 +271,27 @@ struct Related {
     children: HashMap<Uuid, Vec<Uuid>>,
 }
 
+pub(super) fn span(text: &str, part: &str) -> Result<std::ops::Range<usize>> {
+    let start = text
+        .find(part)
+        .context("part is not in the original receipt")?;
+    ensure!(
+        !part.trim().is_empty() && text.rfind(part) == Some(start),
+        "part must be a unique nonempty excerpt"
+    );
+    Ok(start..start + part.len())
+}
+
+fn overlaps(text: &str, a: Option<&str>, b: Option<&str>) -> Result<bool> {
+    let (Some(a), Some(b)) = (a, b) else {
+        return Ok(true);
+    };
+    let (a, b) = (span(text, a)?, span(text, b)?);
+    Ok(a.start < b.end && b.start < a.end)
+}
+
+type Scopes = HashMap<Uuid, Vec<Option<String>>>;
+
 // A new evaluation can select just the correction. Keep watching prior inputs
 // for that claim without representing them as freshly evaluated.
 async fn claim_inputs(
@@ -261,11 +299,13 @@ async fn claim_inputs(
     project: &str,
     revision: i64,
     claim: Option<&str>,
-) -> Result<BTreeMap<String, HashSet<Uuid>>> {
-    let mut inputs = BTreeMap::<String, HashSet<Uuid>>::new();
+) -> Result<BTreeMap<String, Scopes>> {
+    let mut inputs = BTreeMap::<String, Scopes>::new();
     let rows = query(
-        "SELECT claim_id, receipt_id FROM simplex_claim_input
-         WHERE project_id=$1 AND first_revision <= $2 AND (claim_id=$3 OR $3 IS NULL)",
+        "SELECT claim_id, receipt_id, CAST(NULL AS TEXT) AS part FROM simplex_claim_input
+         WHERE project_id=$1 AND first_revision <= $2 AND (claim_id=$3 OR $3 IS NULL)
+         UNION ALL SELECT claim_id, receipt_id, part FROM simplex_claim_part
+         WHERE project_id=$1 AND revision <= $2 AND (claim_id=$3 OR $3 IS NULL)",
     )
     .bind(project)
     .bind(revision)
@@ -276,23 +316,48 @@ async fn claim_inputs(
         inputs
             .entry(row.try_get("claim_id")?)
             .or_default()
-            .insert(Uuid::parse_str(row.try_get("receipt_id")?)?);
+            .entry(Uuid::parse_str(row.try_get("receipt_id")?)?)
+            .or_default()
+            .push(row.try_get("part")?);
     }
     Ok(inputs)
 }
 
 impl Related {
-    fn challenges(&self, mut reached: HashSet<Uuid>) -> Vec<Receipt> {
+    fn challenges(&self, watched: Scopes) -> Result<Vec<Receipt>> {
+        let mut reached: HashSet<_> = watched.keys().copied().collect();
         let mut queue: Vec<_> = reached.iter().copied().collect();
         let mut pending = vec![];
         while let Some(id) = queue.pop() {
             for &child in self.children.get(&id).into_iter().flatten() {
+                let receipt = &self.records[&child];
+                if let (Some(parts), Some(part)) =
+                    (watched.get(&id), receipt.finding.part.as_deref())
+                {
+                    let mut relevant = false;
+                    for selected in parts {
+                        if overlaps(
+                            &self.records[&id].finding.note,
+                            selected.as_deref(),
+                            Some(part),
+                        )? {
+                            relevant = true;
+                            break;
+                        }
+                    }
+                    if !relevant {
+                        continue;
+                    }
+                }
                 if reached.insert(child) {
                     queue.push(child);
-                    let receipt = &self.records[&child];
                     if matches!(
                         &receipt.finding.relation,
-                        Some(Relation::Challenges(_) | Relation::Corrects(_))
+                        Some(
+                            Relation::Challenges(_)
+                                | Relation::Corrects(_)
+                                | Relation::Withdraws(_)
+                        )
                     ) {
                         pending.push(receipt.clone());
                     }
@@ -300,7 +365,34 @@ impl Related {
             }
         }
         pending.sort_by_key(|receipt| receipt.event);
-        pending
+        Ok(pending)
+    }
+
+    fn selected_receipt(&self, input: &Input) -> Result<Receipt> {
+        let id = input.receipt;
+        let receipt = self
+            .records
+            .get(&id)
+            .with_context(|| format!("unknown input: {id}"))?;
+        if let Some(part) = &input.part {
+            span(&receipt.finding.note, part)?;
+        }
+        if input.disposition == Disposition::Incorporated {
+            for child in self.children.get(&id).into_iter().flatten() {
+                let reply = &self.records[child].finding;
+                if matches!(reply.relation, Some(Relation::Withdraws(_))) {
+                    ensure!(
+                        !overlaps(
+                            &receipt.finding.note,
+                            input.part.as_deref(),
+                            reply.part.as_deref()
+                        )?,
+                        "review_changed: selected input withdrawn; review the remaining part or record no_change"
+                    );
+                }
+            }
+        }
+        Ok(receipt.clone())
     }
 }
 
@@ -341,6 +433,9 @@ async fn prepare(
         "empty alternative"
     );
     candidate.verify_evidence()?;
+    claim
+        .validate_links(db, &project.id, candidate.base)
+        .await?;
     let selected: Vec<_> = candidate.selected().collect();
     ensure!(
         !selected.is_empty()
@@ -353,20 +448,20 @@ async fn prepare(
     );
     let mut prior = claim_inputs(db, &project.id, candidate.base, Some(&claim.id)).await?;
     let mut watched = prior.remove(&claim.id).unwrap_or_default();
-    watched.extend(&selected);
-    let roots: Vec<_> = watched.iter().copied().collect();
+    for input in &candidate.inputs {
+        watched
+            .entry(input.receipt)
+            .or_default()
+            .push(input.part.clone());
+    }
+    let roots: Vec<_> = watched.keys().copied().collect();
     let linked = related(db, &project.id, through, &roots).await?;
-    let inputs = selected
+    let inputs = candidate
+        .inputs
         .iter()
-        .map(|id| {
-            linked
-                .records
-                .get(id)
-                .cloned()
-                .with_context(|| format!("unknown input: {id}"))
-        })
+        .map(|input| linked.selected_receipt(input))
         .collect::<Result<Vec<_>>>()?;
-    let challenges = linked.challenges(watched);
+    let challenges = linked.challenges(watched)?;
     let digest = format!(
         "{:x}",
         Sha256::digest(serde_json::to_vec(&(&candidate, &inputs, &challenges))?)
@@ -443,6 +538,12 @@ impl Store {
         .await?;
         let result = Publication::read(row)?;
         for input in &result.change.inputs {
+            if let Some(part) = &input.part {
+                query("INSERT INTO simplex_claim_part (project_id,claim_id,receipt_id,revision,part) VALUES ($1,$2,$3,$4,$5)")
+                    .bind(&project.id).bind(&result.change.claim.id).bind(input.receipt.to_string())
+                    .bind(result.revision).bind(part).execute(&mut *tx).await?;
+                continue;
+            }
             query(
                 "INSERT INTO simplex_claim_input (project_id, claim_id, receipt_id, first_revision)
                  VALUES ($1,$2,$3,$4) ON CONFLICT (project_id, claim_id, receipt_id) DO NOTHING",
@@ -481,23 +582,36 @@ impl Store {
         let revision = history.last().map_or(0, |r| r.revision);
         let mut claims = BTreeMap::new();
         let mut considered = BTreeMap::new();
+        let mut considered_parts = BTreeMap::<String, BTreeMap<String, Evaluation>>::new();
         for item in history {
             for input in &item.change.inputs {
-                considered.insert(
-                    input.receipt.to_string(),
-                    Evaluation {
-                        revision: item.revision,
-                        claim: item.change.claim.id.clone(),
-                        disposition: input.disposition,
-                        reason: input.reason.clone(),
-                    },
-                );
+                let evaluation = Evaluation {
+                    revision: item.revision,
+                    claim: item.change.claim.id.clone(),
+                    disposition: input.disposition,
+                    reason: input.reason.clone(),
+                };
+                let receipt = input.receipt.to_string();
+                if let Some(part) = &input.part {
+                    considered_parts
+                        .entry(receipt)
+                        .or_default()
+                        .insert(part.clone(), evaluation);
+                } else {
+                    considered.insert(receipt, evaluation);
+                }
             }
             claims.insert(
                 item.change.claim.id.clone(),
                 Reading {
                     last_reviewed: item.revision,
                     carried_forward: item.revision != revision,
+                    comparison_result: item
+                        .change
+                        .claim
+                        .comparison
+                        .as_ref()
+                        .map(Comparison::outcome),
                     change: item.change,
                     challenges: None,
                 },
@@ -505,11 +619,14 @@ impl Store {
         }
         if pending && !claims.is_empty() {
             let mut watched = claim_inputs(&mut self.db, &project.id, revision, None).await?;
-            let selected: Vec<_> = watched.values().flatten().copied().collect();
+            let selected: Vec<_> = watched
+                .values()
+                .flat_map(|scopes| scopes.keys().copied())
+                .collect();
             let linked = related(&mut self.db, &project.id, through, &selected).await?;
             for (id, claim) in &mut claims {
                 let prior = watched.remove(id).context("missing claim inputs")?;
-                claim.challenges = Some(linked.challenges(prior));
+                claim.challenges = Some(linked.challenges(prior)?);
             }
         }
         Ok(Account {
@@ -521,6 +638,7 @@ impl Store {
             },
             claims,
             considered,
+            considered_parts,
         })
     }
 }

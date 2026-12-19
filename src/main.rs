@@ -7,6 +7,7 @@ use config::{Backend, Config};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use simplex::store::evidence::{Attachment, read_bytes};
+use simplex::store::navigation::Search;
 use simplex::store::review::Change;
 use simplex::store::{Finding, Relation, SCHEMA, SchemaMode, Store};
 use std::path::PathBuf;
@@ -44,6 +45,19 @@ enum Command {
     },
     /// Leave an unreviewed finding. No target or source required.
     Note(Note),
+    /// Follow one hop in both directions at a fixed view or revision.
+    Trace {
+        id: String,
+        #[arg(long)]
+        at: Option<String>,
+    },
+    /// Find current reviewed claims by text, exact evidence locator or selected receipt.
+    Find {
+        #[command(flatten)]
+        query: FindArgs,
+        #[arg(long)]
+        at: Option<String>,
+    },
     /// Recover the exact bytes pinned by a finding.
     Evidence {
         id: Uuid,
@@ -135,6 +149,11 @@ struct Note {
     corroborates: Option<Uuid>,
     #[arg(long, group = "relation")]
     corrects: Option<Uuid>,
+    #[arg(long, group = "relation")]
+    withdraws: Option<Uuid>,
+    /// Limit a reply to one unique literal excerpt of the parent note.
+    #[arg(long, requires = "relation")]
+    part: Option<String>,
     /// Retry a submission. Use the same text, source, relation and --project UUID.
     #[arg(long)]
     request: Option<Uuid>,
@@ -148,6 +167,34 @@ struct ReceiptArgs {
     id: Option<Uuid>,
     #[arg(long)]
     request: Option<Uuid>,
+}
+
+#[derive(Args)]
+#[group(required = true, multiple = false)]
+struct FindArgs {
+    text: Option<String>,
+    #[arg(long)]
+    source: Option<String>,
+    #[arg(long)]
+    receipt: Option<Uuid>,
+}
+
+async fn reading(
+    store: &mut Store,
+    project: &simplex::store::Project,
+    at: Option<&str>,
+) -> Result<simplex::store::review::Account> {
+    let through = match at {
+        Some(pin) => store.cutoff(project, pin, true).await?,
+        None => project.last_event,
+    };
+    store
+        .account(
+            project,
+            through,
+            !at.is_some_and(|pin| pin.starts_with("rev:")),
+        )
+        .await
 }
 
 fn build_id() -> Result<String> {
@@ -211,6 +258,20 @@ async fn run(cli: Cli) -> Result<Value> {
     let project = store.project(&selector).await?;
     Ok(match command {
         Command::Project { .. } => json!(project),
+        Command::Trace { id, at } => {
+            let account = reading(&mut store, &project, at.as_deref()).await?;
+            json!(account.trace(&id)?)
+        }
+        Command::Find { query, at } => {
+            let search = match (&query.text, &query.source, query.receipt) {
+                (Some(text), None, None) => Search::Text(text),
+                (None, Some(source), None) => Search::Source(source),
+                (None, None, Some(id)) => Search::Receipt(id),
+                _ => unreachable!("clap requires one search selector"),
+            };
+            let account = reading(&mut store, &project, at.as_deref()).await?;
+            json!({"pin":account.pin, "ids":account.find(search)?})
+        }
         Command::History { at } => {
             let through = match at {
                 Some(pin) => store.cutoff(&project, &pin, true).await?,
@@ -293,6 +354,7 @@ async fn run(cli: Cli) -> Result<Value> {
             let finding = Finding {
                 note: n.text,
                 basis: n.basis,
+                part: n.part,
                 evidence,
                 source: n.source,
                 source_revision: n.revision,
@@ -300,7 +362,8 @@ async fn run(cli: Cli) -> Result<Value> {
                     .challenges
                     .map(Relation::Challenges)
                     .or_else(|| n.corroborates.map(Relation::Corroborates))
-                    .or_else(|| n.corrects.map(Relation::Corrects)),
+                    .or_else(|| n.corrects.map(Relation::Corrects))
+                    .or_else(|| n.withdraws.map(Relation::Withdraws)),
             };
             eprintln!("project={} request={request}", project.id);
             json!(

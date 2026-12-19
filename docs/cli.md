@@ -19,7 +19,7 @@ simplex --project playground view
 
 On first use without a profile, `project create` initializes a per-user SQLite database. Use `simplex project show playground` to recover the project UUID. For a throwaway store set `SIMPLEX_HOME` to an absolute, empty directory before starting. The default is `.simplex` under your home directory. Do not place this directory in a repository or sync it between machines.
 
-**Existing stores:** This build requires schema 3. Stop writers and back up the whole store first (SQLite backup API or PostgreSQL `pg_dump`). Have the maintainer run `simplex --backend NAME migrate` once, using `local` for SQLite. Upgrade all clients before resuming work. Ordinary reads and `project create` do not upgrade an existing store. Schema 1 and 2 clients cannot use the upgraded store. To go back, restore the pre-migration backup separately with the old client; it will lack later events. Do not entrust unique data to this development build.
+**Existing stores:** This build requires schema 4. Stop writers and back up the whole store first (SQLite backup API or PostgreSQL `pg_dump`). Have the maintainer run `simplex --backend NAME migrate` once, using `local` for SQLite. Upgrade all clients before resuming work. Ordinary reads and `project create` do not upgrade an existing store. Earlier clients cannot use the upgraded store. To go back, restore the pre-migration backup separately with the old client; it will lack later events. Do not entrust unique data to this development build.
 
 Commands return JSON (`format: 1`) except for help and the embedded guides. Store errors exit nonzero. `note` prints the project and request UUIDs to stderr before attempting the write. A successful result on stdout includes the receipt UUID, project event number, actor, run label, client build digest, receipt time and original finding. `--source` and `--revision` are optional locators: the command never opens the submitted locator.
 
@@ -134,6 +134,65 @@ Save the `pin` from `view`. Then run `simplex --project PROJECT note "C also enr
 
 `finding.basis` is the view or revision the contributor reports using. `received_under` records the reviewed head when the note arrived. Adoption can come later. An omitted basis and the arrival revision of a schema 1 receipt remain unknown.
 
+## Follow a decision in both directions
+
+Suppose a test passed, but the warm run used an old executable. Which plans relied on that result? With the project selected:
+
+```sh
+simplex find --source run.log
+simplex trace run --at PIN
+simplex trace cold --at PIN
+```
+
+Use the `pin` and a claim ID from `find`. `trace` shows the focus and its immediate neighbors, including their evidence, open questions and outstanding challenges. Follow another ID with the same pin. A revision-only pin omits incoming material. `find TEXT` searches reviewed wording, grounds, link reasons and passages without regard to case. `find --receipt ID` and `find --source LOCATOR` match selected inputs and evidence on the current version of each claim at that pin. For superseded inputs use an earlier pin or `history`; search does not scan the inbox.
+
+To record the connection, use a claim like this in the publication example:
+
+```json
+{
+  "id": "warm",
+  "kind": "work",
+  "text": "Run the warm demo.",
+  "scope": "warm",
+  "owner": "runner",
+  "wait": "Need a fresh warm run",
+  "links": [
+    {"kind": "depends_on", "target": "run", "revision": 1, "reason": "Need a warm check"},
+    {"kind": "implements", "target": "intent", "revision": 3, "reason": "Verify build 8"}
+  ]
+}
+```
+
+Publish the targets first. Each link names the target's **own review revision** in this project, not the revision of the entire view. A link to an older version is explicit. `target_changed` compares that revision with the target's `last_reviewed` at the selected pin. It does not mean the work failed. A cold demo may have independent proof. Check the linked scope, owner and wait before acting. Simplex does not notify the owner or infer missing links.
+
+Claim kinds are `intent`, `condition`, `observation`, `assessment`, `work`, `proof`, `proposal` and `decision`. Recording a proposal does not approve it. Links can `implement` an intent (`implements`), name a prerequisite (`depends_on`), provide support (`supports`), identify a test (`checks`) or record a reference (`mentions`). Keep mentions distinct from dependencies. Each publication supplies the complete new claim, including the links to keep.
+
+### Withdraw a remedy without losing the observation
+
+For a note reading `The runner reused a binary; disable caching.`, a reviewer can add `"part": "reused a binary"` to its input. Each input selects at most one unique, literal excerpt of the original note. Leave `part` out to evaluate the whole note.
+
+```sh
+simplex note "Keep the cache." --withdraws RECEIPT --part "disable caching"
+```
+
+Only the original actor can withdraw a proposal. Sessions with the same login count as one actor. Replies without `--part` apply to the whole receipt. A correction, challenge or withdrawal affects overlapping excerpts, not a disjoint observation. A withdrawal prevents incorporating the withdrawn excerpt or the whole receipt, even after another preview. The reviewer can record `no_change` with grounds. Use `view RECEIPT` for the original and all replies. `considered_parts` records judgments by receipt and excerpt separately from whole-receipt `considered` entries. The CLI does not interpret a corroboration as a correction; read the thread for qualifications.
+
+### Compare a proposal with its own base
+
+Supply observations rather than asking the CLI to inspect Git. For example, add this field inside `claim`:
+
+```json
+{
+  "comparison": {
+    "path": "product/append.rs",
+    "base": {"revision": "older-base", "state": "absent"},
+    "tip": {"revision": "older-tip", "state": "absent"}
+  }
+}
+```
+
+Here `comparison_result` is `absent_at_both`, not `deleted`. A `present` base and `absent` tip indicate deletion. If either state is `unavailable`, the result is `missing_history`. Presence at both ends says nothing about matching contents. A proposal is not a merged deployment.
+
 ## Check the handoff
 
 `cargo test --locked` runs the local command tests. With Python 3 and Docker, `python3 -B tests/postgres.py` (Windows: `python -B tests\postgres.py`) runs the contract against SQLite and a disposable TLS PostgreSQL 16 container. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed.
@@ -157,3 +216,7 @@ In a separate fault check on both stores, a temporary trigger aborted the invent
 The [earlier handoff](../experiments/replay/intake/handoff.md#can-the-next-checkout-open-the-sources) had three locators that no longer opened from a fresh checkout. In a disposable SQLite project we submitted those original locators and digests as new references. From an empty working directory, a reader with the project and [archive manifest](../experiments/replay/intake/records/client.json) recovered all three files byte for byte. The archive supplied the mapping; Simplex did not discover it or change the original receipts.
 
 On SQLite and disposable TLS PostgreSQL, a new process recovered retained binary data after the original file was deleted. The [command cases](../tests/handoff.rs) also reject a directory-only mismatch despite a same-name file, an ambiguous mapping, a missing file and changed line endings. This demonstrates retrieval on one host. It does not show that a decision owner will find the relevant report or have access to an external archive.
+
+### Navigation result
+
+In the [synthetic handoff](../tests/navigation/mod.rs), a reader started with `run.log` and followed the narrowed claim to two consumers. The warm task still needed a fresh build. The cold task kept its separate proof, the original intent was unchanged, and the unrelated task did not appear. A prior pin replayed the broad claim. Withdrawing only the remedy stopped that preview while the observation remained usable. The same SQLite and TLS PostgreSQL cases distinguished an older proposal, a deletion and missing history using supplied observations. This tests what a reader can retrieve, not what an owner would decide.
