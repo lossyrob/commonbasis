@@ -12,7 +12,7 @@ The first priorities are **relevance** (which decisions could this finding chang
 
 ## First personal investigation
 
-At [`d752abf`](https://github.com/lossyrob/simplex/tree/d752abf1d741b48cba77dee5379e548d550252ac), does the [instruction check](../../experiments/alignment/claims.json) protect someone following the [piped comparison](../../AGENTS.md#check-the-work)? It asks about Python version. The [reported failure](https://github.com/lossyrob/simplex/discussions/1) also depends on the encoding of redirected output.
+At [`d752abf`](https://github.com/lossyrob/simplex/tree/d752abf1d741b48cba77dee5379e548d550252ac), does the [instruction check](../../experiments/alignment/claims.json) protect someone following the [piped comparison](https://github.com/lossyrob/simplex/blob/d752abf1d741b48cba77dee5379e548d550252ac/AGENTS.md#check-the-work)? It asks about Python version. The [reported failure](https://github.com/lossyrob/simplex/discussions/1) also depends on the encoding of redirected output.
 
 I added “`check.py` fails with redirected output using cp1252” to a disposable copy of the [intake sample](../../experiments/alignment/contributions.ndjson). After replaying it, I manually linked that receipt to `catalog.instructions` in the copy of [routing.json](../../experiments/alignment/routing.json) and replayed it again.
 

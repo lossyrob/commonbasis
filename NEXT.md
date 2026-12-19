@@ -2,9 +2,9 @@
 
 ## What changed
 
-The original Kafka task left the flags unspecified. A separate proposal tested named callers. All twelve jobs exercised a reachable mode. Do not repeat that comparison for the same callers. Deployed use of the omitted mode remains unverified.
+The scheduler owners fixed the problem after a coordinator found them and supplied the warning. How a factory notices that another team needs to act is still open. The research PRs are merged.
 
-[Evidence and limits](docs/iterations/82-offsets.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/84-coordination.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,16 +12,22 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Reopen the caller comparison only for a materially different use or a consequential miss. Check the pilot issue before assigning it.
-  A passing check for test automation does not establish how a deployed wrapper invokes the command.
-- **Reason about how the system behaves** Use the broker result as a handoff case once v0 can show a challenge beside a reviewed claim. Check that the explicit result and earlier view survive.
-  The named-caller follow-up left deployed exposure and delivery of a challenge to another session unresolved. The build comparison favored a fresh build for that demo only.
+- **Coordinate work across design, delivery and rollout** Define what the factory must know, maintain and communicate from intent through rollout and feedback. Trace one actual change across owners. Mark who supplied each step and which decisions remain unverified.
+  The pilot supplied the connection between owners. It did not measure the work of maintaining that connection over time with either approach.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
 ## What supports the plan
 
 See the [project record](project.json) or run `python3 -B loop.py --plan` for the observations and links behind each assessment.
+
+### Coordinate work across design, delivery and rollout
+
+The pilot demonstrated a repair after an explicit handoff. Finding the owner, deciding a review was needed and delivering the warning were manual steps.
+
+**Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
+
+Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
 ### Explain what works today
 
@@ -47,15 +53,15 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All six readers planned to check the new group. One required the no-flag rehearsal and one left it optional. All recognized the two risks when shown the edits. No clear advantage for either guide. In the follow-up, all twelve jobs tested a mode their assigned caller reached.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
-Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
+Revisit when a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.
 
 ### Reason about how the system behaves
 
-Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences.
+Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
@@ -71,13 +77,13 @@ Two broker runs confirmed a faulty preview could print both expected rows after 
 **Answered** Can the preview rows and an explicit dry run both look correct when omitting the flag writes data?
   [Finding](experiments/replay/kafka/offsets/broker.txt) · The explicit pair passes C. With both flags omitted the expected rows appear but both commits have changed.
 
-Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
+Revisit when new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.
 
 ## Other work
 
 - **Can wait** [How Simplex checks two proposed README edits](experiments/alignment/passages.md#what-a-reader-is-being-promised) · `adopt` · The two catalog edits and their shared check remain pending. Other work can proceed.
 - **For information** [Would the checkpoint catch a verification note attached to the wrong turn?](docs/iterations/03-local-loop.md#proposed-check-of-the-turn-record) · `placement` · Deferred while we test recovery of project state. Revisit if a decision depends on a disputed record or the error recurs.
-- **Can wait** [Prepare a blind comparison of release reviews](docs/design/omissions.md#what-to-compare) · `pilot` · Preparation can wait for review of the design and cost. Other experiments can proceed.
-- [Do the two review questions change what an investigator does?](experiments/alignment/coverage.md#where-both-checks-go-quiet) · `field` · Await an independent case from ordinary work. No action needed from Rob or delivery sessions.
+- **For information** [Prepare a blind comparison of release reviews](docs/design/omissions.md#what-to-compare) · `pilot` · Set aside. Revisit only if a real coordination decision depends on the review method.
+- [Do the two review questions change what an investigator does?](experiments/alignment/coverage.md#where-both-checks-go-quiet) · `field` · Fold into a real handoff if choosing the questions could change what the recipient does. No separate study is queued.
 
 Use the task ID with `python3 -B loop.py --task ID` to check one local handoff.

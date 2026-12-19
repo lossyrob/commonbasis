@@ -1,6 +1,6 @@
 # Simplex research factory · v1
 
-[Project intent](../../docs/intent/design-review.md#one-project-and-many-software-factories) · [Pilot evidence](../replay/direction/README.md#what-we-chose-to-stop) · [Research discussion](https://github.com/lossyrob/simplex/discussions/40)
+[Research guide](../README.md) · [Project intent](../../docs/intent/design-review.md#one-project-and-many-software-factories) · [Pilot evidence](../replay/direction/README.md#what-we-chose-to-stop) · [Research discussion](https://github.com/lossyrob/simplex/discussions/40)
 
 **What should we do next to help people and agents coordinate as their project changes?** The personal research factory uses Simplex to choose and check its own work. This is its first operating design. The coordinating agent (the Driver) runs it during a [delegated period](../../docs/intent/design-review.md#directing-development). It places no requirements on the Rust CLI team or on other factories.
 
@@ -33,7 +33,7 @@ Assign these roles as needed. Keep one contact for Rob and let workers choose ho
 
 ### 1. Start from the outcome before ranking the queue
 
-Confirm the authorized objective, time or effort budget, allowed sources, concurrency and stop conditions. Reserve time for verification and review. The Driver records a provisional choice while a fresh reviewer works independently.
+Confirm the authorized objective, time or effort budget, allowed sources, concurrency and stop conditions. Reserve time for verification and review. The Driver follows the [research checklist](../README.md#one-local-turn) and records a provisional choice while a fresh reviewer works independently.
 
 **First pass.** Give the reviewer the operator's intent and access to primary evidence, including open changes and ordinary work artifacts. Withhold the Driver's shortlist, rankings and proposed next assignment. Let the reviewer look beyond the supplied links. In this repo, [source references](../../docs/design/project.md#start-from-a-question) can help. The sources themselves may still reveal the plan.
 
