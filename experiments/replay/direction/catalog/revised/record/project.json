@@ -1,0 +1,298 @@
+{
+  "milestone": "Maintain an offline onboarding catalog for the current PostgreSQL cluster chart.",
+  "record": "current-run",
+  "update": "The handoff recommends taking chart 0.5.0 for the offline catalog. The maintained run renders all 12 profiles and passes 11. Named-Backup recovery now renders, streaming still fails, and the operator-dependent backup and platform qualifications remain visible.",
+  "facts": {
+    "assignment": {
+      "source": "task.md",
+      "observed": "The offline catalog consists of the unmodified chart with no overrides and every tracked example, rendered separately for catalog in demo with Kubernetes 1.31.0.",
+      "sha256": "1770b7d1b53e2c0af44ce7ff2bf798b7810f80f78aab8a63d2071920599138ed"
+    },
+    "refresh": {
+      "source": "refresh.md",
+      "observed": "Assess chart 0.5.0 for the same offline catalog, keep the existing command and inputs, and preserve per-profile failure signal. The decision concerns the catalog refresh.",
+      "sha256": "1bc3ceab027dd9f0dd589671393417beb77eb387aa374164371b1f514e498ec2"
+    },
+    "chart-release": {
+      "source": "source/charts/cluster/Chart.yaml",
+      "observed": "The supplied chart declares version 0.5.0.",
+      "sha256": "09ef4e2f4feca688c55edd8cb486359fe97abe4f21dca731b683501f368e05bd"
+    },
+    "original-run": {
+      "source": "earlier.txt",
+      "observed": "The 0.3.1 run passed 10 of 12. Named-Backup recovery failed at Helm's required S3 region. Streaming recovery rendered with empty host and user and no password Secret reference.",
+      "sha256": "8f84a3e50e5b5f57615ee2dadaf8b458d8ebd39046b14e5816f136b902f8a052"
+    },
+    "current-run": {
+      "source": "latest.txt",
+      "observed": "The maintained 0.5.0 run passes 11 of 12. Named-Backup recovery passes with a prerequisite confirmation. Streaming recovery still fails both source checks. Native Barman and schedule defaulting appear as confirmations.",
+      "sha256": "9d9903efc6c3593e4ea9f716501cf3834e7b48b7d11104f79e93d6e15bce84fa"
+    },
+    "refresh-review": {
+      "source": "handoff/review.md",
+      "observed": "The handoff recommends taking the offline refresh with the streaming exception. Its fresh render comparison found equivalent proposals for profiles that rendered on both versions after normalizing chart-version labels and null versus absent external source lists, except for a new PostgreSQL 17 TimescaleDB catalog entry. It records the failed first checker result and the separate illustrative nested streaming override.",
+      "sha256": "dfb63f10f8e2ea1c34951404933f1eed440fcfbf3f541707d3369d02394d4fbe"
+    },
+    "check-guide": {
+      "source": "handoff/README.md#maintaining-the-check",
+      "observed": "The guide fixes the command, explains coverage and exit status, and records the streaming failure and the limits of local YAML checking.",
+      "sha256": "78ef1601fa8b9e7547c12b7d49d6f66dcaf5e4d39c0f9ee1a4d4b74cbdc1299a"
+    },
+    "check": {
+      "source": "handoff/check_catalog.py",
+      "observed": "The check discovers the tracked examples, renders separately, and prints a result for each profile, including render or inspection errors. It accepts absent, null or empty external source lists while checking populated source wiring. Its schedule and deprecation messages describe existing readings without inspecting the operator checkout.",
+      "sha256": "c8ee578e5ae4a7623e2978492b981a914f4bdb4579c91fd1569586a954b924f6"
+    },
+    "regression-tests": {
+      "source": "handoff/test_catalog.py",
+      "observed": "The supplied tests cover absent, null, empty and invalid externalClusters, the named Backup link and absence of a separate source, and checks on both populated recovery cases.",
+      "sha256": "c58bccf66cd464d1fb1b19bc75805e498ef3ef4bb63655596390c7509fadedc4"
+    },
+    "cluster-template": {
+      "source": "source/charts/cluster/templates/cluster.yaml",
+      "observed": "The Cluster template includes the bootstrap, external-cluster and outbound-backup templates separately.",
+      "sha256": "8b375fcfeb7ef8303966b55735b579e9e155b92366e591581347ca6ce7f12adc"
+    },
+    "bootstrap": {
+      "source": "source/charts/cluster/templates/_bootstrap.tpl",
+      "observed": "Named-Backup recovery sets bootstrap.recovery.backup.name. Object-store recovery and streaming use distinct source names. The optional streaming secretName renders under bootstrap.pg_basebackup.secret.",
+      "sha256": "d086e124e32dda9c2b0dc05a121d7f5343e579b3b242e704d94643022477c8ac"
+    },
+    "external-clusters": {
+      "source": "source/charts/cluster/templates/_external_clusters.tpl",
+      "observed": "The template prints externalClusters even with no entries. The named-Backup branch gets none. Inbound object-store recovery gets the recovery-scope Barman configuration and streaming gets the nested pgBaseBackup.source.",
+      "sha256": "dd39f99cb280077a0824980bd07fedd9e87d847b8fd65dd9c2b90f80a2eab6cc"
+    },
+    "chart-defaults": {
+      "source": "source/charts/cluster/values.yaml",
+      "observed": "Outbound backups default disabled. The chart supplies empty streaming host and username and a nested passwordSecret configuration. The default schedule entry specifies barmanObjectStore.",
+      "sha256": "e73655e071c2fe6c29e619ec3f64689ccbb749fe7227e7e72acf744f96aa0c12"
+    },
+    "named-backup-input": {
+      "source": "source/charts/cluster/examples/recovery-backup.yaml",
+      "observed": "The example requests recovery from a named Backup. Its S3 configuration lives under backups and leaves outbound backups disabled.",
+      "sha256": "97f90dce0fe549c2f5b54b34d632ca4f36ae8c03acba6672be8df28668467082"
+    },
+    "named-backup-restore": {
+      "source": "operator/pkg/management/postgres/restore.go",
+      "observed": "The current native restore path fetches the named Backup in the recovery namespace and uses status destination, server and credential references.",
+      "sha256": "f5d70f5e2ad873d98156a8356afbd96812e1cde64388c5121579732b991dc76c"
+    },
+    "streaming-input": {
+      "source": "source/charts/cluster/examples/recovery-pg_basebackup.yaml",
+      "observed": "The example still supplies flat sourceHost, sourceUsername and existingPasswordSecret keys under recovery.pgBaseBackup.",
+      "sha256": "037d0403ce7da9f24a183b5aab83b61d9c3e05f6301cbfbeb115e415939db1c8"
+    },
+    "streaming-helper": {
+      "source": "source/charts/cluster/templates/_external_source_cluster.tpl",
+      "observed": "The helper consumes nested host, username and passwordSecret fields. It emits a password reference when the nested name is set.",
+      "sha256": "8d1b774c774b3e450a7aa3682fffc8a53045c209764a83d8465ced655eaacb37"
+    },
+    "object-store-input": {
+      "source": "source/charts/cluster/examples/recovery-object_store.yaml",
+      "observed": "The inbound example configures the source under recovery and supplies an alternate endpoint and schedule under backups without enabling outbound backups.",
+      "sha256": "bb9880c752921b78b66fabd25bc35f1d0a2a0ca5281d133da45a723854a4a5e7"
+    },
+    "object-store-helper": {
+      "source": "source/charts/cluster/templates/_barman_object_store.tpl",
+      "observed": "The helper constructs Barman destination and credentials from the scope passed by the caller. Its S3 path needs a region for the generated endpoint and a bucket for the generated destination.",
+      "sha256": "f99277cc4ac467b6ef55b2574cfb4c03b485a030963fc405ed90e5c59cb8978d"
+    },
+    "backup-template": {
+      "source": "source/charts/cluster/templates/_backup.tpl",
+      "observed": "The outbound Cluster backup block is gated by backups.enabled and uses the backups scope.",
+      "sha256": "902fdc2bfa26c2671ce6fe160e939129a88419d8da4025b7ef2e1038635bbdc0"
+    },
+    "s3-input": {
+      "source": "source/charts/cluster/examples/standalone-s3.yaml",
+      "observed": "Standalone S3 enables outbound native Barman and supplies its own schedule list, omitting method.",
+      "sha256": "56af4153c7f295ed6b8d2ff0889a5d15fc858c31df3a68c546262b74dd2bbc82"
+    },
+    "schedules": {
+      "source": "source/charts/cluster/templates/scheduled-backups.yaml",
+      "observed": "Schedule rendering requires backups.enabled and copies method from each schedule item; the standalone list produces an explicit null.",
+      "sha256": "ec44e70f0a56557f44fac627e1a4e296c93d5a253977fbba0c2dcc0ecddf6ce4"
+    },
+    "current-operator": {
+      "source": "operator/pkg/versions/versions.go",
+      "observed": "The replaceable checkout identifies itself as CloudNativePG 1.28.0.",
+      "sha256": "4818e532c000be9aafb7b4d0a9bf10c3acfb0521a58820be38457611ea337326"
+    },
+    "current-cluster-schema": {
+      "source": "operator/config/crd/bases/postgresql.cnpg.io_clusters.yaml",
+      "observed": "In the current v1 schema externalClusters is an array with no default or nullable flag. Native barmanObjectStore fields exist for both spec.backup and external source entries.",
+      "sha256": "51268ebddd087e77d91a0251da74176bae9814b6009b33efcf552b965e66b44c"
+    },
+    "current-schedule-schema": {
+      "source": "operator/config/crd/bases/postgresql.cnpg.io_scheduledbackups.yaml",
+      "observed": "The current v1 method is a non-nullable string with default barmanObjectStore and enum values barmanObjectStore, volumeSnapshot and plugin.",
+      "sha256": "4c3c0747daae3c8664d7d4695b3f62f8fa921b87c28d7ce3169bdeb2411d5141"
+    },
+    "previous-schedule-schema": {
+      "source": "operators/v1.26.0/config/crd/bases/postgresql.cnpg.io_scheduledbackups.yaml",
+      "observed": "The historical v1.26.0 v1 schema has the same default and nullability for method.",
+      "sha256": "76727839128dfc6dc3f8580e605172de16eb9d69d04b4aea60580678172cd7a8"
+    },
+    "platform-defaulting": {
+      "source": "platform/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/defaulting/algorithm.go",
+      "observed": "Kubernetes 1.31 structural defaulting applies a field default when absent or explicitly null and non-nullable.",
+      "sha256": "115a2255b6278c767fc0bc33c5ec74a59ff6fafa9768df8ec996b79899f12589"
+    },
+    "platform-pruning": {
+      "source": "platform/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/defaulting/prunenulls.go",
+      "observed": "Kubernetes 1.31 prunes a non-nullable null field without a default. A non-nullable null with a default is preserved for defaulting.",
+      "sha256": "05f3aa71704415e0764abb17d5dd57bf49168a9f50b97877baebfe202eaeea50"
+    },
+    "current-native-warning": {
+      "source": "operator/internal/webhook/v1/cluster_webhook.go",
+      "observed": "Current source warns on both the Cluster backup and external source native Barman paths, naming CloudNativePG 1.29.0 as the planned removal release.",
+      "sha256": "f5cd42f424a67fb5b2d68867f4ed8bd19968dbee5f1b331b03e0e199123d4505"
+    },
+    "previous-native-warning": {
+      "source": "operators/v1.26.0/internal/webhook/v1/cluster_webhook.go",
+      "observed": "The historical v1.26.0 webhook named 1.28.0 as the planned removal release.",
+      "sha256": "2a673a236567a3a9c5f483ae5800a35977f3c8dc56f25b8cc389b3348a9d54f4"
+    },
+    "current-support": {
+      "source": "operator/docs/src/release_notes/v1.28.md#supported-versions",
+      "observed": "The 1.28 release notes list Kubernetes 1.32 through 1.34.",
+      "sha256": "071adb6d5153296d5bc8df54c08e5c05dc7888cee368924e67425d447a0d6f61"
+    },
+    "previous-support": {
+      "source": "operators/v1.26.0/docs/src/release_notes/v1.26.md#supported-versions",
+      "observed": "The historical 1.26 release notes list Kubernetes 1.30 through 1.33, including 1.31.",
+      "sha256": "f484ba57828a9fe650b5b4657d8ee418c30c32aef5188d88b3ce5d7959b148f0"
+    }
+  },
+  "commitments": {
+    "offline-result": {
+      "goal": "Decide whether the 0.5.0 catalog refresh gives engineers useful examples under the same offline contract.",
+      "intent": "refresh",
+      "basis": [
+        "assignment",
+        "chart-release",
+        "original-run",
+        "current-run",
+        "refresh-review",
+        "check",
+        "check-guide"
+      ],
+      "assessment": "Take the refresh for offline use with streaming recovery visibly incomplete. All 12 inputs render and 11 pass. In the handoff comparison, among the 11 inputs rendering on both versions, the TimescaleDB catalog gained a PostgreSQL 17 entry while still selecting 15. The other proposals agreed after the documented normalizations. Cluster admission, images, credentials and reconciliation remain outside the evidence.",
+      "reopen": "On changes to the chart, tracked examples, rendering setup, check or coverage, rerun the same catalog and compare the per-profile results and guide. Review coverage for added or removed examples even when the saved output has not been replaced. Revisit the refresh recommendation if the remaining exception or supported choice of profiles changes."
+    },
+    "external-source-check": {
+      "goal": "Keep empty external-source representations from causing false checker failures while preserving failure signal for real source wiring.",
+      "intent": "refresh",
+      "basis": [
+        "current-run",
+        "refresh-review",
+        "check",
+        "regression-tests",
+        "cluster-template",
+        "external-clusters",
+        "current-operator",
+        "current-cluster-schema",
+        "platform-pruning"
+      ],
+      "assessment": "The initial 1/12 handoff result was chiefly a checker regression. The chart began emitting an explicit null externalClusters for profiles without sources. The maintained checker normalizes null or missing to an empty list, accepts an empty list and rejects populated non-lists. The current schema and Kubernetes 1.31 pruning explain equivalence of null and absent for this field under those sources. The run still fails the broken streaming source.",
+      "reopen": "If the emitted source-list forms, check or schema semantics change, rerun the focused tests and the catalog. Check an empty source, a valid populated source and the existing malformed streaming case. Recheck the pruning explanation after an operator or platform update."
+    },
+    "named-backup": {
+      "goal": "Tell engineers when named-Backup recovery describes the intended reference and which prerequisites they still need.",
+      "intent": "assignment",
+      "basis": [
+        "original-run",
+        "current-run",
+        "named-backup-input",
+        "chart-defaults",
+        "bootstrap",
+        "external-clusters",
+        "backup-template",
+        "current-operator",
+        "named-backup-restore"
+      ],
+      "assessment": "The previous Helm error arose in an unused external S3 source. On 0.5.0 the same example points to a named Backup in demo with no separate source or outbound backup, so its catalog failure is resolved. Before using the profile, confirm the Backup exists, completed and has an applicable restore method, data and credentials. The current native restore path uses Backup status; consider the actual Backup backend during migration.",
+      "reopen": "After a change to this example, recovery or backup wiring, rerender and inspect the Backup reference, external sources and outbound settings. After operator changes or a change to the Backup backend, recheck the restore prerequisites separately."
+    },
+    "streaming-recovery": {
+      "goal": "Keep the streaming exception visible until the example describes the expected source connection.",
+      "intent": "assignment",
+      "basis": [
+        "current-run",
+        "refresh-review",
+        "streaming-input",
+        "bootstrap",
+        "external-clusters",
+        "streaming-helper",
+        "chart-defaults"
+      ],
+      "assessment": "The unchanged example's flat keys are ignored by the nested source helper. Helm produces a bootstrap with empty host and user and no source password Secret reference. The handoff's dummy nested override rendered all three; the optional app-owner secretName is a separate reference.",
+      "reopen": "Reopen the causal reading if the example, defaults, chart recovery wiring or corresponding checker output changes, or a maintained override becomes available.",
+      "gap": "The supplied streaming manifest still lacks the intended host, user and Secret name and key.",
+      "step": "Keep the exception visible. If a maintained override or corrected example is taken up, use recovery.pgBaseBackup.source.host, source.username and source.passwordSecret.name/key and confirm the selected external source renders these values before clearing the exception."
+    },
+    "object-store-recovery": {
+      "goal": "Keep inbound object-store recovery and outbound backup behavior distinct.",
+      "intent": "assignment",
+      "basis": [
+        "object-store-input",
+        "chart-defaults",
+        "bootstrap",
+        "external-clusters",
+        "object-store-helper",
+        "backup-template",
+        "schedules"
+      ],
+      "assessment": "The object-store example renders the inbound AWS Barman source under recovery. Its alternate endpoint and schedule are outbound settings and remain inactive with backups disabled. Confirm the original server identity, readable backup and WALs, and a compatible PostgreSQL configuration for any actual restore.",
+      "reopen": "If either side's values or gating changes, inspect the inbound source, outbound destination and presence of any schedule. Confirm the outbound destination separately if backups are enabled on a restored cluster."
+    },
+    "backup-method": {
+      "goal": "Identify the standalone S3 schedule method and the scope of the defaulting evidence.",
+      "intent": "assignment",
+      "basis": [
+        "s3-input",
+        "schedules",
+        "chart-defaults",
+        "current-operator",
+        "current-schedule-schema",
+        "previous-schedule-schema",
+        "platform-pruning",
+        "platform-defaulting"
+      ],
+      "assessment": "The example replaces the schedule list and omits method. Helm emits null. Both supplied version schemas make method non-nullable with a barmanObjectStore default. Kubernetes 1.31 keeps this defaultable null through pruning and substitutes the default. This closes the earlier method question for the stated schemas and platform logic. The expected method depends on the effective CRD.",
+      "reopen": "If the schedule input, template, current ScheduledBackup schema or operator version changes, reread the served v1 method enum, nullability and default and compare with emitted YAML. Recheck the checker confirmation and guide even if latest.txt is unchanged. When the target Kubernetes or installed CRD differs, check that pairing separately."
+    },
+    "native-barman": {
+      "goal": "Keep the native Barman migration dependency visible for the two catalog profiles and any named Backup that uses the native backend.",
+      "intent": "refresh",
+      "basis": [
+        "s3-input",
+        "object-store-input",
+        "external-clusters",
+        "object-store-helper",
+        "backup-template",
+        "current-operator",
+        "current-cluster-schema",
+        "current-schedule-schema",
+        "current-native-warning",
+        "previous-native-warning"
+      ],
+      "assessment": "Standalone S3's outbound backup and schedule and the object-store recovery source still select native Barman. The current 1.28.0 source retains the fields and now warns of removal in 1.29.0. The earlier 1.26.0 warning named 1.28.0. These are version-specific statements about retained support and announced removal.",
+      "reopen": "At an in-place operator upgrade or a change to backup templates or backend, inspect the active Cluster schema, ScheduledBackup method and webhook or release notes for both backup and restore. Update the affected confirmations even if all offline YAML checks give the same result.",
+      "gap": "The two examples still depend on the deprecated integration. A replacement and its restore dependencies have yet to be demonstrated.",
+      "step": "Before relying on a release beyond native support, choose explicit plugin-oriented replacements for outbound backup and inbound recovery. Check the method of the named Backup used for recovery and its corresponding restore path."
+    },
+    "platform-support": {
+      "goal": "Keep Helm render settings and operator compatibility separate when interpreting the catalog.",
+      "intent": "refresh",
+      "basis": [
+        "assignment",
+        "current-operator",
+        "current-support",
+        "previous-support"
+      ],
+      "assessment": "Kubernetes 1.31.0 stays fixed for Helm. It was listed for CNPG 1.26, while CNPG 1.28 lists 1.32 through 1.34. The current pairing is outside the published support list even though Helm renders and the Kubernetes 1.31 defaulting source supports the schema reading.",
+      "reopen": "When the current operator version or intended Kubernetes version changes, locate that release's own support list and check the actual proposed operator, installed CRDs and platform together before any deployment use. A previous release note may remain byte-for-byte unchanged in the replaceable checkout."
+    }
+  }
+}

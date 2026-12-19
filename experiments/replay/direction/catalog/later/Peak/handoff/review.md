@@ -1,0 +1,17 @@
+# Chart 0.5.0 catalog refresh
+
+**Take 0.5.0 for the offline catalog.** Keep 11 profiles available with the prerequisites in the [field guide](README.md). Flag `recovery-pg_basebackup` as incomplete. Keep `standalone-s3` and `recovery-object_store` as legacy native Barman examples.
+
+| Check | Result |
+| --- | --- |
+| 0.3.1 with the original checker | 10/12 pass. Named-Backup recovery fails in Helm and streaming recovery renders without valid source settings. |
+| 0.5.0 with the original checker | 1/12 pass. Ten rendered Clusters have a bare `externalClusters:` key. The checker tries to iterate the resulting YAML null. Streaming still fails the source checks. |
+| 0.5.0 with the maintained checker | All 12 render separately as `catalog` in `demo` for Kubernetes 1.31.0. Eleven pass, and the command exits 1 for the streaming profile. Three offline regression tests pass. |
+
+Rendered comparisons against `0d95029` account for chart labels and the newly emitted null. Among profiles that rendered before, the only other manifest change was the added PostgreSQL 17 entry in the TimescaleDB image catalog. That example still selects 15. The Cluster CRDs supplied with CNPG 1.26.0 and 1.28.0 define `externalClusters` as an optional non-nullable array without a default. Kubernetes 1.31 prunes that null. The checker accepts absent, null and list values, and still checks actual source references. [External-cluster template](../source/charts/cluster/templates/_external_clusters.tpl) · [Cluster CRD](../operators/v1.28.0/config/crd/bases/postgresql.cnpg.io_clusters.yaml) · [Kubernetes null pruning](../platform/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/defaulting/prunenulls.go)
+
+- **Named Backup** now references a Backup by name and needs no recovery S3 values. The operator reads the same-namespace Backup's status for restore details. Confirm that the intended Backup and its referenced credentials and data are usable. [Operator restore logic](../operators/v1.28.0/pkg/management/postgres/restore.go)
+- **Streaming** still renders with empty host and user and no password reference. Fix the example upstream or in a separately reviewed catalog change by using the nested `recovery.pgBaseBackup.source` values. Confirm the source password reference and TLS requirements. [Source helper](../source/charts/cluster/templates/_external_source_cluster.tpl)
+- **Standalone S3** still renders a null schedule method. The supplied 1.26.0 and 1.28.0 schemas default this to `barmanObjectStore` under Kubernetes 1.31 structural defaulting. Native outbound S3 and inbound object-store recovery are still represented by the 1.28.0 API. Its webhook now warns of removal in 1.29.0, superseding the 1.26.0 warning that named 1.28.0. Plan a separate plugin-based backup and recovery review before relying on these patterns for a later operator release. [ScheduledBackup CRD](../operators/v1.28.0/config/crd/bases/postgresql.cnpg.io_scheduledbackups.yaml) · [Defaulting implementation](../platform/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/defaulting/algorithm.go) · [Earlier warning](../operators/v1.26.0/internal/webhook/v1/cluster_webhook.go) · [Current warning](../operators/v1.28.0/internal/webhook/v1/cluster_webhook.go)
+
+The decision covers local renders and the selected manifest contracts. Cluster admission, reconciliation, data access, and successful backup or recovery remain unverified.

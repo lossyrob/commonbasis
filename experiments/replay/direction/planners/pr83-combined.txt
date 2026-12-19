@@ -1,0 +1,21 @@
+Reviewed records at bc525474bb2342a170c5d321e67109be0e84374c compared with this checkout including local edits.
+- Explain what works today — no direct change found
+- Resume work from the evidence — commitment edited
+- Let another workflow challenge the plan — no direct change found
+- Reason about how the system behaves — commitment edited
+Recorded changes for review. These edits grant no authority.
+- Evidence djangoMaintenance (experiments/replay/historical/django/README.md#maintenance) — goals [] → ["behavior"]
+- Evidence djangoPredicate (experiments/replay/historical/django/README.md#when-the-repair-changes-a-second-behavior) — goals [] → ["behavior"]
+- Evidence djangoRuns (experiments/replay/historical/django/receipts.json) — goals [] → ["behavior"]
+- Evidence pilotParse (experiments/replay/pilot/capacity/builds/parser.txt) — goals [] → ["continuity"]
+- Evidence pilotReading (experiments/replay/pilot/README.md#resuming-from-evidence) — goals [] → ["continuity"]
+- Evidence pilotRecheck (experiments/replay/pilot/capacity/review.md#remaining-verification-and-link-quality) — goals [] → ["continuity"]
+- Probe behavior/djangoSelection question — (absent) → "Can restoring the value written still change which row is selected?"
+- Probe behavior/djangoSelection check — (absent) → "Replay a historical repair, isolating the predicate from the result. Check direct reads, conditional writes and a harmless control."
+- Probe behavior/djangoSelection basis — (absent) → ["djangoMaintenance", "djangoPredicate", "djangoRuns"]
+- Probe behavior/djangoSelection finding — (absent) → {"outcome": "Answered", "evidence": "djangoPredicate", "reviewed": "61a46d9b7ef27576a36aaeddeff1142191fa996f99b1e776db65623298e0566a"}
+- Probe continuity/rolloutReading question — (absent) → "Could another workflow check the rehearsal decision from the recorded evidence?"
+- Probe continuity/rolloutReading check — (absent) → "Have a fresh reader verify the choices from the task and original receipts, then test any input problem separately."
+- Probe continuity/rolloutReading basis — (absent) → ["pilotReading", "pilotRecheck", "pilotParse"]
+- Probe continuity/rolloutReading finding — (absent) → {"outcome": "Answered", "evidence": "pilotReading", "reviewed": "3d01d66059f0a804ff402b519d09fb5ada27257914617c5b633636e28cd51183"}
+Check other dependencies, external sources, waits and live PR status separately.

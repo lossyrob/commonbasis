@@ -1,0 +1,38 @@
+0.3.1|basic|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|custom-queries|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|default|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|image-catalog-ref|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|image-catalog|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|pgbouncer|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|postgis|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|recovery-object_store|Cluster|externalClusters|true/[]interface {}|true/[]interface {}
+0.3.1|recovery-pg_basebackup|Cluster|externalClusters|true/[]interface {}|true/[]interface {}
+0.3.1|standalone-s3|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|timescaledb|Cluster|externalClusters|false/<nil>|false/<nil>
+0.3.1|standalone-s3|ScheduledBackup|method|true/<nil>|true/string/barmanObjectStore
+0.4.0|basic|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|custom-queries|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|default|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|image-catalog-ref|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|image-catalog|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|pgbouncer|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|postgis|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|recovery-backup|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|recovery-object_store|Cluster|externalClusters|true/[]interface {}|true/[]interface {}
+0.4.0|recovery-pg_basebackup|Cluster|externalClusters|true/[]interface {}|true/[]interface {}
+0.4.0|standalone-s3|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|timescaledb|Cluster|externalClusters|false/<nil>|false/<nil>
+0.4.0|standalone-s3|ScheduledBackup|method|true/<nil>|true/string/barmanObjectStore
+0.5.0|basic|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|custom-queries|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|default|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|image-catalog-ref|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|image-catalog|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|pgbouncer|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|postgis|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|recovery-backup|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|recovery-object_store|Cluster|externalClusters|true/[]interface {}|true/[]interface {}
+0.5.0|recovery-pg_basebackup|Cluster|externalClusters|true/[]interface {}|true/[]interface {}
+0.5.0|standalone-s3|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|timescaledb|Cluster|externalClusters|true/<nil>|false/<nil>
+0.5.0|standalone-s3|ScheduledBackup|method|true/<nil>|true/string/barmanObjectStore

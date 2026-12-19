@@ -41,7 +41,7 @@
     "guide": {
       "source": "REVIEW.md",
       "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "2ba3d2dfceb33ed8fe1dab57dee3cf71f7af3cab2f9317cdff0eb6baad89f652"
+      "sha256": "45a7f200568f2984e17c2c2ae7096cc0a5e57a8f2d3e9db49eaa222c48c10cf3"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",

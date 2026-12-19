@@ -1,0 +1,36 @@
+Reviewed records at 974bbd3a534437640ee4fc5367a7419eedb0feca compared with this checkout including local edits.
+- Explain what works today — no direct change found
+- Resume work from the evidence — commitment edited
+- Let another workflow challenge the plan — commitment edited
+- Reason about how the system behaves — commitment edited
+Recorded changes for review. These edits grant no authority.
+- Evidence djangoMaintenance (experiments/replay/historical/django/README.md#maintenance) — goals [] → ["behavior"]
+- Evidence djangoPredicate (experiments/replay/historical/django/README.md#when-the-repair-changes-a-second-behavior) — goals [] → ["behavior"]
+- Evidence djangoRuns (experiments/replay/historical/django/receipts.json) — goals [] → ["behavior"]
+- Evidence offsetAnswers (experiments/replay/kafka/offsets/readers.json) — goals [] → ["challenge"]
+- Evidence offsetCommand (experiments/replay/kafka/offsets/broker.sh) — goals [] → ["behavior"]
+- Evidence offsetNotes (experiments/replay/kafka/offsets/investigations.json) — goals [] → ["challenge"]
+- Evidence offsetProbe (experiments/replay/kafka/offsets/Probe.java) — goals [] → ["behavior"]
+- Evidence offsetResult (docs/iterations/82-offsets.md) — goals [] → ["behavior", "challenge"]
+- Evidence offsetRuns (experiments/replay/kafka/offsets/broker.txt) — goals [] → ["behavior", "challenge"]
+- Evidence offsetScores (experiments/replay/kafka/offsets/scores.md) — goals [] → ["challenge"]
+- Evidence offsetStudy (experiments/replay/kafka/offsets/study.json) — goals [] → ["behavior", "challenge"]
+- Evidence offsetViews (experiments/replay/kafka/offsets/handoffs.json) — goals [] → ["challenge"]
+- Evidence pilotParse (experiments/replay/pilot/capacity/builds/parser.txt) — goals [] → ["continuity"]
+- Evidence pilotReading (experiments/replay/pilot/README.md#resuming-from-evidence) — goals [] → ["continuity"]
+- Evidence pilotRecheck (experiments/replay/pilot/capacity/review.md#remaining-verification-and-link-quality) — goals [] → ["continuity"]
+- Goal behavior step — "Compare the cost of a direct freshness check with maintaining the warning. Keep an unseen harmless change in the comparison." → "Use the broker result as a handoff case once v0 can show a challenge beside a reviewed claim. Check that the explicit result and earlier view survive."
+- Probe behavior/djangoSelection question — (absent) → "Can restoring the value written still change which row is selected?"
+- Probe behavior/djangoSelection check — (absent) → "Replay a historical repair, isolating the predicate from the result. Check direct reads, conditional writes and a harmless control."
+- Probe behavior/djangoSelection basis — (absent) → ["djangoMaintenance", "djangoPredicate", "djangoRuns"]
+- Probe behavior/djangoSelection finding — (absent) → {"outcome": "Answered", "evidence": "djangoPredicate", "reviewed": "61a46d9b7ef27576a36aaeddeff1142191fa996f99b1e776db65623298e0566a"}
+- Probe behavior/offsetPreview question — (absent) → "Can the preview rows and an explicit dry run both look correct when omitting the flag writes data?"
+- Probe behavior/offsetPreview check — (absent) → "Seed a stopped group and leave another new. Compare rows and independently read both groups with and without the flag on stock, each fault and the equivalent edit."
+- Probe behavior/offsetPreview basis — (absent) → ["offsetStudy", "offsetCommand", "offsetProbe", "offsetRuns", "offsetResult"]
+- Probe behavior/offsetPreview finding — (absent) → {"outcome": "Answered", "evidence": "offsetRuns", "reviewed": "0052c110ba825207f69f955d7e7df891f204e72a3fdcc5fc0244597105efe4a5"}
+- Goal challenge step — "Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first." → "Put the actual invocation in a caller. Compare ordinary guidance with one scoped challenge. Check for missed exposure and unnecessary stops on the explicit-only peer."
+- Probe continuity/rolloutReading question — (absent) → "Could another workflow check the rehearsal decision from the recorded evidence?"
+- Probe continuity/rolloutReading check — (absent) → "Have a fresh reader verify the choices from the task and original receipts, then test any input problem separately."
+- Probe continuity/rolloutReading basis — (absent) → ["pilotReading", "pilotRecheck", "pilotParse"]
+- Probe continuity/rolloutReading finding — (absent) → {"outcome": "Answered", "evidence": "pilotReading", "reviewed": "3d01d66059f0a804ff402b519d09fb5ada27257914617c5b633636e28cd51183"}
+Check other dependencies, external sources, waits and live PR status separately.
