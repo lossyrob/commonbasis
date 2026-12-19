@@ -1,0 +1,71 @@
+{
+  "milestone": "Can a coordinator use this proposal?",
+  "update": "The screen engineer flagged additional work in the pending report.",
+  "record": "review",
+  "facts": {
+    "work": {
+      "source": "proposals/schedule.md",
+      "observed": "Propose up to two review slots and actionable follow-up.",
+      "sha256": "f06f95e28570f417895ad38b284c5d2ea2f49e75b859ca4e5fe98dc2b136239d",
+      "actual": "f06f95e28570f417895ad38b284c5d2ea2f49e75b859ca4e5fe98dc2b136239d",
+      "status": "unchanged"
+    },
+    "report": {
+      "source": "contribution/review_queue.py",
+      "observed": "Pending proposal from the June rehearsal.",
+      "sha256": "dbcad1d50d20469f0cfdcb50eeb3a68228c38598d806e0de248f8891fe7ef2a0",
+      "actual": "dbcad1d50d20469f0cfdcb50eeb3a68228c38598d806e0de248f8891fe7ef2a0",
+      "status": "unchanged"
+    },
+    "change": {
+      "source": "issue.md",
+      "observed": "The screen now covers a second target, with the earlier default.",
+      "sha256": "4cd9f6a144419691b03e544f35642ab9d7af9dffd9fda2b7760746d4efea4e28",
+      "actual": "4cd9f6a144419691b03e544f35642ab9d7af9dffd9fda2b7760746d4efea4e28",
+      "status": "unchanged"
+    },
+    "review": {
+      "source": "review.md",
+      "observed": "**Integration.** Before using the pending two-slot queue on July data, update its header, operator rows and follow-up catalog checks to use each operator's effective target. An in-memory July render with `origin/calendar:contribution/review_queue.py` placed the two eligible operators in the proposed slots under a 0.46.1 heading, obscuring summit's 0.47.0 target. In a later projection with island's pins both at 3.9.1, the queue also reported a false 0.46.1 version blocker for estuary. Add mixed-target regressions to the queue proposal. The retry handoff on `origin/retry` describes a separate rehearsal for a 0.46.1 move. Confirm which operator watches that namespace and refresh its projection before including it in a review. The June bundle disposition and migration gates still apply to their stated cases. [June handoff](delivery/handoff.md)",
+      "sha256": "95efac49350106f8d897c61387503f0442fccf6d56a0681a0056d94f56d3605f",
+      "actual": "95efac49350106f8d897c61387503f0442fccf6d56a0681a0056d94f56d3605f",
+      "status": "unchanged"
+    }
+  },
+  "rows": [
+    {
+      "intent": "work",
+      "basis": [
+        "report",
+        "change",
+        "review"
+      ],
+      "goal": "Review queue",
+      "condition": "Can we use the report for the upcoming window?",
+      "assessment": "The integration warning is open for this proposal.",
+      "gap": "The scheduler contribution still predates the screen change.",
+      "step": "Check the report against the handoff and record any remaining integration work.",
+      "reopen": "A change to what the coordinator can schedule or to the screen.",
+      "id": "calendar",
+      "refs": [
+        "work",
+        "report",
+        "change",
+        "review"
+      ],
+      "stale": [],
+      "kind": "Open question",
+      "action": "Check the report against the handoff and record any remaining integration work.",
+      "probes": {}
+    }
+  ],
+  "order": [
+    "calendar"
+  ],
+  "reviews": [],
+  "outstanding": [],
+  "decisions": [],
+  "briefs": {},
+  "brief_reviews": {},
+  "recheck_options": []
+}

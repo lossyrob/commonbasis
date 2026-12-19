@@ -36,6 +36,10 @@ The [ordinary](ordinary.json) and [prompted](prompted.json) runs give two of thr
 
 Two ordinary engineers also volunteered [counterexamples](examples.py). When the migration is unfinished, the group really should wait. When metadata status is missing, further evidence is needed. In both cases the old report added a false version blocker. [Replaying their cases](counterexamples.json) on the separately integrated July solution removed those two reasons while preserving the correct primary decisions. This July solution predates the six attempts. The warnings did not cause it.
 
+## Did a later owner use the warning?
+
+After the original exercise, [two maintainers repaired the scheduler](repair/README.md). Each had one actual handoff. One was also offered a Simplex view. Both preserved the earlier behavior and eliminated the false blockers, including a case we had withheld. That closes the specific concern on their proposed revisions only.
+
 ## Where this leaves Simplex
 
 A concrete target for later work is to carry one of these warnings forward to the engineer responsible for the consumer and show what would let them retire it. A passing result on the producer, a correct slot count and green tests on both sides were insufficient in this example. The old scheduling advice remains valid for the original June target. Avoid reopening the whole project.

@@ -145,6 +145,35 @@ class OperatorWork(unittest.TestCase):
             self.assertIn(problem, row["proposed"]["calendar"]["text"])
             self.assertNotIn(problem, row["integrated"]["calendar"]["text"])
 
+    def test_followup_pair(self):
+        for record in ("frozen", "submissions.frozen"):
+            for line in (ROOT / "repair" / record).read_text().splitlines():
+                digest, source = line.split("  ", 1)
+                data = (ROOT / "repair" / source).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest, source)
+        records = load("repair/results.json")
+        self.assertEqual(set(records), {"Ridge", "Bluff"})
+        for rows in records.values():
+            self.assertEqual(rows["delivery/test_preflight.py"], {"exit": 0, "tests": 6})
+            self.assertEqual(rows["contribution/test_review_queue.py"], {"exit": 0, "tests": 7})
+            for scenario, names in {
+                "inventory": ["upland"], "july": ["upland", "summit"],
+                "jul-hidden": ["second", "fifth"], "reverse": ["fourteenth", "thirteenth"],
+                "island": ["upland", "summit"], "cloud": ["upland"], "jul-extra": []
+            }.items():
+                result = rows[scenario]
+                self.assertEqual(result["exit"], 0)
+                self.assertEqual(bookings({"queue": result}), names)
+            self.assertRegex(rows["july"]["text"], r"\*\*summit\*\* .*target 0\.47\.0")
+            self.assertRegex(rows["cloud"]["text"], r"\*\*summit\*\* .*inspect\. cloud/")
+            self.assertRegex(rows["island"]["text"], r"\*\*estuary\*\* .*wait\. island/")
+            self.assertRegex(rows["jul-extra"]["text"], r"\*\*unknown\*\* .*inspect\.")
+            for name, ns in [("cloud", "cloud"), ("island", "island")]:
+                lines = [line for line in rows[name]["text"].splitlines()
+                         if ns + "/my-cluster" in line]
+                self.assertFalse(any("0.46.1 does not support" in line or
+                                     "reviewed Kafka version path" in line for line in lines))
+
 
 if __name__ == "__main__":
     unittest.main()
