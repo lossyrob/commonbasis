@@ -2,7 +2,7 @@
 
 ## What changed
 
-All six Kafka readers spotted the weak test. One required a check that would catch both injected failures. One more left it optional. A broker confirmed that a preview can show the right rows even when a faulty command writes both offsets.
+The original Kafka task left the flags unspecified. A separate proposal tested named callers. All twelve jobs exercised a reachable mode. Do not repeat that comparison for the same callers. Deployed use of the omitted mode remains unverified.
 
 [Evidence and limits](docs/iterations/82-offsets.md) · [How to resume](AGENTS.md#one-local-turn)
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Put the actual invocation in a caller. Compare ordinary guidance with one scoped challenge. Check for missed exposure and unnecessary stops on the explicit-only peer.
-  The job description never settled which flags the scheduler uses. An explicit rehearsal could be enough for a particular caller.
+- **Let another workflow challenge the plan** Reopen the caller comparison only for a materially different use or a consequential miss. Check the pilot issue before assigning it.
+  A passing check for test automation does not establish how a deployed wrapper invokes the command.
 - **Reason about how the system behaves** Use the broker result as a handoff case once v0 can show a challenge beside a reviewed claim. Check that the explicit result and earlier view survive.
-  The injected change affects one route. We have not shown that an agent can narrow the warning to the callers that use it. The earlier question about executable freshness also remains open.
+  The named-caller follow-up left deployed exposure and delivery of a challenge to another session unresolved. The build comparison favored a fresh build for that demo only.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All six readers planned to check the new group. One required the no-flag rehearsal and one left it optional. All recognized the two risks when shown the edits. No clear advantage for either guide.
+All six readers planned to check the new group. One required the no-flag rehearsal and one left it optional. All recognized the two risks when shown the edits. No clear advantage for either guide. In the follow-up, all twelve jobs tested a mode their assigned caller reached.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 

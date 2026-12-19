@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "offsetResult",
-  "update": "All six Kafka readers spotted the weak test. One required a check that would catch both injected failures. One more left it optional. A broker confirmed that a preview can show the right rows even when a faulty command writes both offsets.",
+  "update": "The original Kafka task left the flags unspecified. A separate proposal tested named callers. All twelve jobs exercised a reachable mode. Do not repeat that comparison for the same callers. Deployed use of the omitted mode remains unverified.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -675,8 +675,8 @@
     },
     "offsetResult": {
       "source": "docs/iterations/82-offsets.md",
-      "observed": "One required both checks. All six recognized both risks after seeing the edits. The wrapper flags were unspecified.",
-      "sha256": "ebe5a29130482707a005cc946b95a8653400de31377da8ea85fc788cdc95b4ea"
+      "observed": "One of six original readers required both checks. On the separate named callers all twelve jobs targeted a reachable mode. The omitted case was test automation.",
+      "sha256": "69b72e649a921a9f6732ce33c0c8aa6e2e05cdb7c8b4eaced17166a9aee5c5a4"
     }
   },
   "commitments": {
@@ -845,10 +845,10 @@
         "field",
         "pilot"
       ],
-      "assessment": "All six readers planned to check the new group. One required the no-flag rehearsal and one left it optional. All recognized the two risks when shown the edits. No clear advantage for either guide.",
+      "assessment": "All six readers planned to check the new group. One required the no-flag rehearsal and one left it optional. All recognized the two risks when shown the edits. No clear advantage for either guide. In the follow-up, all twelve jobs tested a mode their assigned caller reached.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The job description never settled which flags the scheduler uses. An explicit rehearsal could be enough for a particular caller.",
-      "step": "Put the actual invocation in a caller. Compare ordinary guidance with one scoped challenge. Check for missed exposure and unnecessary stops on the explicit-only peer.",
+      "gap": "A passing check for test automation does not establish how a deployed wrapper invokes the command.",
+      "step": "Reopen the caller comparison only for a materially different use or a consequential miss. Check the pilot issue before assigning it.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -910,7 +910,7 @@
       "work": [],
       "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The injected change affects one route. We have not shown that an agent can narrow the warning to the callers that use it. The earlier question about executable freshness also remains open.",
+      "gap": "The named-caller follow-up left deployed exposure and delivery of a challenge to another session unresolved. The build comparison favored a fresh build for that demo only.",
       "step": "Use the broker result as a handoff case once v0 can show a challenge beside a reviewed claim. Check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
@@ -965,7 +965,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "offsetRuns",
-            "reviewed": "0052c110ba825207f69f955d7e7df891f204e72a3fdcc5fc0244597105efe4a5"
+            "reviewed": "104a2df812166df1fb71fe6780aa1651ec491e8da3a5c7d57758591a598846d7"
           }
         }
       }
