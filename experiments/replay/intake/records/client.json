@@ -77,5 +77,10 @@
     "20:29:17 receipt <receipt-1>",
     "20:29:17 inbox --after 2",
     "20:29:21 inbox"
-  ]
+  ],
+  "archive_paths": {
+    "evidence/initial.jsonl": "initial.jsonl",
+    "evidence/records/branches.jsonl": "branches.jsonl",
+    "evidence/records/metadata.jsonl": "metadata.jsonl"
+  }
 }

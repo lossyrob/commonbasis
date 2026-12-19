@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Save the owner’s current plan and deadline. Follow a new finding into that decision without identifying the recipient for the contributor. Compare the action, unaffected work and upkeep with an ordinary issue or review.
+- **Coordinate work across design, delivery and rollout** Save the owner’s current plan and deadline. Follow a new finding without naming the recipient for the contributor. Check what the owner can open and compare the action, unaffected work and upkeep with an ordinary issue or review.
   Will the affected owner notice a later finding before acting without someone handing them the receipt and cutoff? What does it cost to keep the same decision current in ordinary project tools?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.

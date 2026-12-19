@@ -22,6 +22,14 @@ The Driver read one item with a page size of one through event 2. After recordin
 
 The assignment named the project, included a useful cutoff and went directly to the writer. The earlier review also requested rollback checks. This shows one use of pending information in work we actually needed. It cannot distinguish the value of the CLI from having the same files and context, measure unattended discovery, or justify a rollout.
 
+## Can the next checkout open the sources?
+
+The writer had three files at the paths on the receipts. A fresh checkout of [the first research commit](https://github.com/lossyrob/simplex/commit/21cd6977d33f26903d4e58c25c174831983fe43d) could open **zero of three** from its root using those paths. All three payloads were present under different paths. The checkpoint passed because its test silently used the last part of each filename. The Driver had reorganized the files for publication.
+
+For this archive the Driver added `archive_paths` to [the record](records/client.json). Look up the exact submitted source there, then open the named file under `records/`. For example, event 3 maps to [metadata.jsonl](records/metadata.jsonl). The checkpoint verifies the explicit mapping and compares the stored digest with the file bytes. In a disposable copy we changed just the directory for the third locator. The old test passed. The revised test failed until the submitted path and the index agreed. The original notes remain intact.
+
+This translation is part of the cost of the handoff. The CLI stores a locator without copying the evidence. Even two clients reading the same receipt may need different ways to open a source. This test checks the published copies only.
+
 ## Build and scope
 
 We built a clean detached tree on Apple silicon using the pinned Rust 1.95.0 and `cargo build --locked --offline --release` after fetching locked dependencies. The default SDK 27 failed during linking before Simplex ran. A command-local `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk` worked. No global configuration or upstream file changed.

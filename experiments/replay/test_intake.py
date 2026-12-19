@@ -85,14 +85,22 @@ RECORDS = Path(__file__).parent / "intake" / "records"
 
 
 class Evidence(unittest.TestCase):
-    def test_editor_could_resolve_the_pending_sources(self):
+    def test_archived_copies_of_pending_sources(self):
         handoff = json.loads((RECORDS / "client.json").read_text())
+        paths = handoff["archive_paths"]
+        self.assertEqual(set(paths), {item["source"] for item in handoff["items"]})
         for receipt in handoff["items"]:
-            source = RECORDS / Path(receipt["source"]).name
             with self.subTest(event=receipt["event"]):
+                name = paths[receipt["source"]]
+                self.assertEqual(Path(name).name, name)
+                source = RECORDS / name
                 self.assertEqual(receipt["state"], "pending")
                 self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
                                  receipt["source_revision"])
+
+    def test_later_challenge_is_in_a_new_scan(self):
+        handoff = json.loads((RECORDS / "client.json").read_text())
+        self.assertTrue(handoff["original_unchanged"])
         pages = handoff["scans"]
         through = pages["page"]["through"]
         self.assertEqual(pages["rest"]["through"], through)
