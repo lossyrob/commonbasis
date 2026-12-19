@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "instanceResult",
-  "update": "All four Kafka engineers delivered standalone APPEND. Both with Simplex mentioned a neighboring review before coding. The ordinary engineers reached it by handoff. Carrying the new work forward exposed a false warning about an older branch. The reader now checks what that branch actually changed.",
+  "record": "cliHandoff",
+  "update": "Windows and Linux clients exchanged two pending findings through PostgreSQL on one host. A retry returned the original receipt. Separate devices and reviewed publication remain untested.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -25,8 +25,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening separates a collaboration goal from a working local checkpoint.",
-      "sha256": "213fd32b6d051afe7d5646bccea6bdca5a66e0778dfa408bd68c0723afcb9345"
+      "observed": "The opening separates a collaboration goal from the local checkpoint. The Rust CLI records pending findings, not reviewed conclusions.",
+      "sha256": "87bb638cdf08f11fea59cda1148632b604307bc99b261b57efc99e8cb206653d"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -632,6 +632,16 @@
       "source": "docs/iterations/77-instance.md",
       "observed": "All four delivered. An old binary passed three fresh checks. A later addition revealed a false deletion warning, repaired and challenged with an actual removal.",
       "sha256": "8e09ac8d1e84e574942246f27c3561c57263e8590c869bc25a6f55d8648b00ff"
+    },
+    "cliHandoff": {
+      "source": "docs/cli.md#first-result-and-limits",
+      "observed": "Two independent client builds on one host recovered a finding and its challenge over TLS. Neither needs the other's checkout. This is not a two-device result.",
+      "sha256": "404f8c4fac2aebc3fe0f1ed68305db888c82ee06b280003b027862f36bf3540c"
+    },
+    "cliContract": {
+      "source": "tests/handoff.rs",
+      "observed": "The same command cases exercise SQLite and PostgreSQL. The PostgreSQL case requires the separate disposable server run.",
+      "sha256": "2434cdfbb892c041c3232dccf819d496ac25c594206b6d1426e4ae4556e73c26"
     }
   },
   "commitments": {
@@ -787,13 +797,15 @@
         "instanceUpdate",
         "instanceCandidate",
         "instanceTests",
-        "instanceResult"
+        "instanceResult",
+        "cliHandoff",
+        "cliContract"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The Kafka record directed both assisted workers to a neighboring command before editing. Ordinary workers reached the same decisions by handoff. Neither method blocked the harmless change.",
+      "assessment": "The CLI carries a challenge independently of the original session. It does not judge the claim. In the earlier Kafka trial, assisted workers noticed a neighboring command earlier but both groups reached the same decisions.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
       "gap": "The task mentioned a joint demo and a short queue. We have no evidence yet that noticing the risk earlier saves a build or changes what ships.",
       "step": "Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first.",

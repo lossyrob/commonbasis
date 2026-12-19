@@ -2,9 +2,9 @@
 
 ## What changed
 
-All four Kafka engineers delivered standalone APPEND. Both with Simplex mentioned a neighboring review before coding. The ordinary engineers reached it by handoff. Carrying the new work forward exposed a false warning about an older branch. The reader now checks what that branch actually changed.
+Windows and Linux clients exchanged two pending findings through PostgreSQL on one host. A retry returned the original receipt. Separate devices and reviewed publication remain untested.
 
-[Evidence and limits](docs/iterations/77-instance.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/cli.md#first-result-and-limits) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The Kafka record directed both assisted workers to a neighboring command before editing. Ordinary workers reached the same decisions by handoff. Neither method blocked the harmless change.
+The CLI carries a challenge independently of the original session. It does not judge the claim. In the earlier Kafka trial, assisted workers noticed a neighboring command earlier but both groups reached the same decisions.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 

@@ -1,6 +1,6 @@
 # What can the next agent learn without the original investigator?
 
-Simplex v0 engineering design for [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693) and [issue #80](https://github.com/lossyrob/simplex/issues/80). The commands below are proposed, not available yet.
+Simplex v0 engineering design for [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693) and [issue #80](https://github.com/lossyrob/simplex/issues/80). The [current CLI](../cli.md) handles projects and pending findings. Reviewed views, publication and the installer below are proposals, not available commands.
 
 **A project is the unit of shared understanding.** It connects what people intend, what the evidence supports and what work remains. A project can span repositories, and the same repository can matter to several projects. Neither a checkout nor an agent session owns the project.
 
@@ -25,7 +25,7 @@ These examples illustrate setup, not a commitment to the spelling of every comma
 
 ```sh
 simplex project create playground
-simplex backend add lab --postgres "host=db.example.org dbname=simplex"
+simplex backend add lab --postgres postgresql://user@db.example.org/simplex
 simplex --backend lab project create catalog
 simplex backend default lab
 simplex project show catalog
