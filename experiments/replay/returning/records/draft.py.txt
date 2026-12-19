@@ -1,0 +1,111 @@
+"""Replay the archived period-2 handoff against a trusted local CLI build.
+
+The input is a three-event research fixture. This checks observable behavior,
+not the identity of historical actors or whether someone noticed a challenge.
+"""
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+def require(ok, context):
+    if not ok:
+        raise ValueError(context)
+
+
+def load_case(intake):
+    root = (intake / "records").resolve()
+    case = json.loads((root / "client.json").read_text(encoding="utf-8"))
+    items = case["items"]
+    require([r["event"] for r in items] == [1, 2, 3], "expected three ordered events")
+    require([r["relation"] for r in items] == [None, None, {"challenges": 1}],
+            "expected a late challenge to the first report")
+    for row in items:
+        target = (root / case["archive_paths"][row["source"]]).resolve()
+        require(target.parent == root, "source must be a file in records")
+        require(sha256(target.read_bytes()).hexdigest() == row["source_revision"],
+                f"source digest mismatch at event {row['event']}")
+    return case
+
+
+def exercise(case, run):
+    build = run("version")
+    project = run("project", "create", "returning")["id"]
+    receipts = {}
+
+    def call(*args):
+        return run("--project", project, *args)
+
+    def submit(n):
+        row = case["items"][n - 1]
+        relation = {"challenges": receipts[1]["receipt"]} if n == 3 else None
+        flags = ["--challenges", relation["challenges"]] if relation else []
+        result = call("note", row["note"], "--source", row["source"],
+                      "--revision", row["source_revision"], *flags)
+        expected = {k: row[k] for k in ("note", "source", "source_revision")}
+        expected["relation"] = relation
+        require(result["event"] == n and result["project"] == project and
+                result["state"] == row["state"] == "pending" and result["finding"] == expected,
+                f"receipt mismatch at event {n}")
+        require(result["receipt"] not in [r["receipt"] for r in receipts.values()],
+                f"receipt ID reused at event {n}")
+        receipts[n] = result
+
+    observed = {}
+
+    def scan(label, *args):
+        page = call("inbox", *args)
+        rows = page["receipts"]
+        events = [r["event"] for r in rows]
+        summary = dict(events=events, through=page["through"], more=page["next_cursor"] is not None)
+        require(summary == case["scans"][label], f"{label} scan differs: {summary}")
+        for event, row in zip(events, rows):
+            # The command envelope adds format only at the top level.
+            same = {k: v for k, v in receipts[event].items() if k != "format"}
+            require(same == row, f"{label} changed receipt {event}")
+        observed[label] = summary
+        return page
+
+    submit(1)
+    submit(2)
+    first = scan("page", "--limit", "1")
+    submit(3)
+    fetched = call("receipt", receipts[1]["receipt"])
+    require(case["original_unchanged"] is True and fetched == receipts[1],
+            "original receipt changed after the challenge")
+    scan("rest", "--cursor", first["next_cursor"])
+    scan("delta", "--after", str(first["through"]))
+    scan("all")
+    return dict(archive_build=case["build"]["commit"], tested_build=build,
+                scans=observed, original_unchanged=True)
+
+
+def replay(intake, binary):
+    case = load_case(intake)
+    with TemporaryDirectory() as tmp:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("SIMPLEX_")}
+        env.update(SIMPLEX_HOME=tmp, SIMPLEX_BACKEND="local", SIMPLEX_RUN="replay")
+
+        def run(*args):
+            done = subprocess.run([str(binary), *args], env=env, cwd=tmp,
+                                  capture_output=True, timeout=30)
+            require(done.returncode == 0, f"client failed: {done.stderr.decode(errors='replace')}")
+            return json.loads(done.stdout)
+
+        return exercise(case, run)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("intake", type=Path)
+    parser.add_argument("binary", type=Path)
+    args = parser.parse_args()
+    try:
+        result = replay(args.intake, args.binary.resolve(strict=True))
+    except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"Replay failed: {error}\n")
+    print(json.dumps(result, indent=2))

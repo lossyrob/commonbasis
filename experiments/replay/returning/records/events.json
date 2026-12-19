@@ -1,0 +1,67 @@
+{
+  "items": [
+    {
+      "event": 1,
+      "recorded": "2026-12-19T21:28:13.374Z",
+      "build": "f3da047cda213a4b0aa5c00926289fc855ac8482af4c6def03eea2c257f5d49b",
+      "state": "pending",
+      "note": "The optional replay reproduced the stored scans with the current CLI and rejected an altered metadata payload.",
+      "source": "drafts/playback/status.md",
+      "source_revision": "ed8177dd2a657007b4cd9e7d6f981f411b300dd420c277af3ca9e092145d87fd",
+      "relation": null
+    },
+    {
+      "event": 2,
+      "recorded": "2026-12-19T21:28:13.419Z",
+      "build": "f3da047cda213a4b0aa5c00926289fc855ac8482af4c6def03eea2c257f5d49b",
+      "state": "pending",
+      "note": "Use proposal #94 to test whether a later client preserves the assisted handoff, and keep the question of timely discovery, verified action and cost open for a separate comparison.",
+      "source": "drafts/comparison/status.md",
+      "source_revision": "b3c2d8e014c7025f467ba562b14d60721b2c358db9cc1573302974c405839076",
+      "relation": null
+    },
+    {
+      "event": 3,
+      "recorded": "2026-12-19T21:29:26.385Z",
+      "build": "f3da047cda213a4b0aa5c00926289fc855ac8482af4c6def03eea2c257f5d49b",
+      "state": "pending",
+      "note": "Independent real-CLI replay on bf91505: the supplied #94 archive passed, payload-only and locator-only drift failed, and replacing event 3 source evidence/records/metadata.jsonl with other-team/records/metadata.jsonl plus moving its archive_paths key passed with byte-identical summary. The bytes and digest were preserved. replay.py:20–32 and :43–56 read the source identity and its expected value from the same client.json. This is evidence that the replay checks behavior for a supplied fixture, while reusing the exact historical locator depends on using the intended archive revision. The attached work/acceptance.md has the four invocations, expected checks and scope.",
+      "source": "work/acceptance.md",
+      "source_revision": "7f1bf44f87d8b190359da3931c541e11bb2b5e96a6ea65403026d87ed7b11a8b",
+      "relation": {
+        "corroborates": 1
+      }
+    },
+    {
+      "event": 4,
+      "recorded": "2026-12-19T21:38:51.428Z",
+      "build": "e9879ea9be8dd9aa084ce21b30200f4f42ce9926a8a484b520e5b291dc465f5c",
+      "state": "pending",
+      "note": "Keep the separate conditional-update recovery as a control in the assisted comparison. In the pinned records both engines again select [1,0,-1] on 5.2.4 after [0,0,-1] on 5.2.3. This check reads the recorded run.",
+      "source": "6e1cf734bded5e5ba50eadff0510af354d683a95:experiments/replay/intake/records/branches.jsonl",
+      "source_revision": "9fe682676a94ef08f5ca40f6df22c43673042d2470c40f08806e8e3b6c140a20",
+      "relation": {
+        "corroborates": 2
+      }
+    },
+    {
+      "event": 5,
+      "recorded": "2026-12-19T21:53:29.057Z",
+      "build": "38aa54dd4b95eb362198a6fb372f454ed05247f7552cd6c85388b3be3abf6b91",
+      "state": "pending",
+      "note": "Use the assisted baseline on a pinned archive and a stable client. The engineering finding at event 3 also limits this comparison. Verify identity separately from unchanged results. Keep discovery and the cost question open.",
+      "source": "experiments/replay/returning/records/qualification.txt",
+      "source_revision": "f1dc862750cb53d068e44bc38243c23d5f6b6763786e12befda5652d6db11b7a",
+      "relation": {
+        "corroborates": 2
+      }
+    }
+  ],
+  "archive_paths": {
+    "drafts/playback/status.md": "returning/records/engineering.txt",
+    "drafts/comparison/status.md": "returning/records/planning.txt",
+    "work/acceptance.md": "returning/records/acceptance.txt",
+    "6e1cf734bded5e5ba50eadff0510af354d683a95:experiments/replay/intake/records/branches.jsonl": "intake/records/branches.jsonl",
+    "experiments/replay/returning/records/qualification.txt": "returning/records/qualification.txt"
+  }
+}

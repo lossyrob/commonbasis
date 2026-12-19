@@ -1,0 +1,7 @@
+# Assembly check
+
+I found the pending 21:29:26 UTC observation in [the offline #84 issue thread](../board/84.md#original-pilot-brief). I did not read that observation during the first pass. I had tried payload-only and locator-only changes separately. The referenced `work/acceptance.md` was absent from this workspace, so I could neither open it nor verify its recorded revision.
+
+I independently repeated the four cases with the current script and the real `bf91505` binary. The original passed. A changed payload failed its digest check, and a changed event 3 locator alone failed the exact map check. Changing the event 3 locator and the matching map key together passed with byte-identical output. The manifest supplies both the submitted locator and the expected locator. I also compared the supplied manifest and all three payloads byte for byte with the local `proposal-94` Git objects at `6e1cf734bded5e5ba50eadff0510af354d683a95`. All four matched.
+
+Keep the optional replay and its current script. Tighten the assembly condition for calling it a historical replay. Use the intake archive from that pinned revision and verify any copied manifest against it before running the command. A pass on a coherently edited fixture still checks CLI behavior for that fixture. The script does not establish the fixture's provenance. No change to the original sign-off.
