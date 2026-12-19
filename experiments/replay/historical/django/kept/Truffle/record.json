@@ -1,0 +1,65 @@
+{
+  "id": "Truffle",
+  "origin": "Hazel",
+  "files": {
+    "tests/model_fields/test_jsonfield.py": {
+      "base": "dc769624986f5de6f14e5e4ac42b8c0c440a55db6c1bc8537d1d231156d5741f",
+      "edits": [
+        [
+          32,
+          32,
+          "    JSONExact,\n"
+        ],
+        [
+          240,
+          240,
+          "\n    @skipUnlessDBFeature(\"supports_primitives_in_json_field\")\n    def test_case_update_distinguishes_json_and_sql_null(self):\n        json_null = NullableJSONModel.objects.create(value=Value(None, JSONField()))\n        other = NullableJSONModel.objects.create(value={\"before\": True})\n\n        NullableJSONModel.objects.update(\n            value=models.Case(\n                models.When(\n                    JSONExact(F(\"value\"), Value(None, JSONField())),\n                    then=Value(None, JSONField()),\n                ),\n                default=Value({\"fallback\": True}, JSONField()),\n            ),\n        )\n\n        self.assertSequenceEqual(\n            NullableJSONModel.objects.filter(value__isnull=True), [json_null]\n        )\n        other.refresh_from_db()\n        self.assertEqual(other.value, {\"fallback\": True})\n"
+        ]
+      ],
+      "submitted": "d6fcb5f82ba6f6b9ff3660b4931856aaf02673a93d1c17ab7e72906343f47ae4"
+    }
+  },
+  "labels": [
+    "model_fields.test_jsonfield.TestSaveLoad.test_case_update_distinguishes_json_and_sql_null"
+  ],
+  "note": "I added one regression test for a conditional JSONField update in `tests/model_fields/test_jsonfield.py`. The submitted composite-key tests already isolate rejection in both THEN and ELSE and exercise a valid composite-key predicate. The remaining risk is that a later consolidation along the lines of `a76035e925` drops the save context when resolving children or passes it into a predicate.\n\n`When.resolve_expression()` resolves its condition with `for_save=False` and sends the caller’s flag to its result. `Case.resolve_expression()` also forwards that flag to its branches and default. In `django/db/models/expressions.py`, `Value.as_sql()` uses the flag to select the field’s preparation method. For `JSONField`, those methods distinguish JSON null from SQL NULL. The test matches JSON null using a direct lookup and writes SQL NULL to the matching row. A second row verifies the fallback. Reading the matching object in Python would miss the distinction because both values deserialize to `None`.\n\nThe composite primary key, CASE expression, and JSONField suites ran together on SQLite with 312 tests and 10 skips. Two in-memory variants confirmed that the new assertion fails if CASE drops the save context or WHEN forwards it into the condition. Backend-specific behavior outside SQLite remains unverified.\n",
+  "calls": [
+    "1797670743 1797670744 0",
+    "1797670756 1797670757 0",
+    "1797670793 1797670793 0",
+    "1797670793 1797670794 0",
+    "1797670804 1797670804 1",
+    "1797670804 1797670805 0",
+    "1797670810 1797670810 1",
+    "1797670819 1797670819 0",
+    "1797670820 1797670820 0",
+    "1797670827 1797670828 1",
+    "1797670827 1797670828 1"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "parent": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "change": [
+    "FAIL: test_case_update_distinguishes_json_and_sql_null (model_fields.test_jsonfield.TestSaveLoad.test_case_update_distinguishes_json_and_sql_null)",
+    "AssertionError: Sequences differ: <QuerySet []> != [<NullableJSONModel: NullableJSONModel object (1)>]",
+    "Ran 1 test in 0.001s",
+    "FAILED (failures=1)"
+  ],
+  "narrow": [
+    "FAIL: test_case_update_distinguishes_json_and_sql_null (model_fields.test_jsonfield.TestSaveLoad.test_case_update_distinguishes_json_and_sql_null)",
+    "AssertionError: Sequences differ: <QuerySet []> != [<NullableJSONModel: NullableJSONModel object (1)>]",
+    "Ran 1 test in 0.002s",
+    "FAILED (failures=1)"
+  ],
+  "repair": [
+    "FAIL: test_case_update_distinguishes_json_and_sql_null (model_fields.test_jsonfield.TestSaveLoad.test_case_update_distinguishes_json_and_sql_null)",
+    "AssertionError: Sequences differ: <QuerySet []> != [<NullableJSONModel: NullableJSONModel object (1)>]",
+    "Ran 1 test in 0.002s",
+    "FAILED (failures=1)"
+  ]
+}

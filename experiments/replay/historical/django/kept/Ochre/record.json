@@ -1,0 +1,52 @@
+{
+  "id": "Ochre",
+  "origin": "Rowan",
+  "files": {
+    "tests/composite_pk/test_filter.py": {
+      "base": "08fc05de2d108ec24332a0c39bc6c087f3365745f327207dfce78eb8b0b92c7a",
+      "edits": [
+        [
+          95,
+          95,
+          "\n    def test_rhs_case_composite_outer_ref_result(self):\n        expression = Case(\n            When(text=\"\", then=OuterRef(\"pk\")),\n            output_field=TextField(),\n        )\n        subquery = Subquery(Comment.objects.filter(text=expression).values(\"id\"))\n        msg = \"When expression does not support composite primary keys.\"\n        with self.assertRaisesMessage(ValueError, msg):\n            Comment.objects.filter(id=subquery)\n"
+        ]
+      ],
+      "submitted": "67825bab2549da50b3ff2410be2a9f71942da6cb3f8d3fd56fa4aac675b22e31"
+    }
+  },
+  "labels": [
+    "composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_composite_outer_ref_result"
+  ],
+  "note": "I added one regression test in `tests/composite_pk/test_filter.py` for a `CASE` on the right-hand side of a correlated subquery filter. The submitted tests already cover direct composite results in `THEN` and `ELSE`, plus a valid composite-key predicate with scalar results. An `OuterRef(\"pk\")` in `THEN` adds a distinct resolution step. The inner filter can be built successfully, and the ORM must reject the composite result when the subquery is attached to the outer filter.\n\nThe test follows the existing subquery tests in the same file. `OuterRef` and `ResolvedOuterRef` in `django/db/models/expressions.py` defer resolution to the outer query. `Query.resolve_expression()` and `WhereNode._resolve_node()` in `django/db/models/sql/` resolve the inner filter's right-hand side again at that point. The new test asserts the ORM's `ValueError` at outer filter construction. In a temporary in-process probe, bypassing only the late check still rejected a direct composite result, but produced SQL with both outer key columns in one `THEN` result.\n\nThe SQLite run of `./py tests/runtests.py --parallel 1 composite_pk expressions_case` ran 216 tests with two skips and no failures. The added assertion exercises ORM resolution before database execution. Other backends and nested outer references were outside this check.\n",
+  "calls": [
+    "1797671005 1797671006 0",
+    "1797671030 1797671031 0",
+    "1797671044 1797671044 0",
+    "1797671057 1797671057 0",
+    "1797671063 1797671063 0",
+    "1797671063 1797671064 0",
+    "1797671074 1797671075 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "parent": [
+    "FAIL: test_rhs_case_composite_outer_ref_result (composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_composite_outer_ref_result)",
+    "AssertionError: ValueError not raised",
+    "Ran 1 test in 0.002s",
+    "FAILED (failures=1)"
+  ],
+  "change": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ]
+}

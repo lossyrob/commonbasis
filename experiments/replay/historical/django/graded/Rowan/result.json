@@ -1,0 +1,68 @@
+{
+  "id": "Rowan",
+  "files": {
+    "django/db/models/expressions.py": {
+      "base": "a7f09817c7382a6d54dd580855338a56ddc019247a885eba831eac70aea6ae17",
+      "edits": [
+        [
+          302,
+          302,
+          "        self._validate_composite_expressions(source_expressions)\n        c.set_source_expressions(source_expressions)\n        return c\n\n    def _validate_composite_expressions(self, source_expressions):\n"
+        ],
+        [
+          309,
+          311,
+          ""
+        ],
+        [
+          1591,
+          1591,
+          "        self._validate_composite_expressions(c.get_source_expressions())\n"
+        ],
+        [
+          1672,
+          1672,
+          "        self._validate_composite_expressions(c.get_source_expressions())\n"
+        ]
+      ],
+      "submitted": "1c62620f9d467fbd6f7eda9252b5311c4045732996e9926bd1cb49dc4a3ebb77"
+    },
+    "tests/composite_pk/test_filter.py": {
+      "base": "b1182cc98c37a299d0897ff6cce27aadd277742bead3d9bbbd73fbc6f498719f",
+      "edits": [
+        [
+          0,
+          1,
+          "from django.db.models import (\n    Case,\n    F,\n    FilteredRelation,\n    OuterRef,\n    Q,\n    Subquery,\n    TextField,\n    Value,\n    When,\n)\n"
+        ],
+        [
+          72,
+          72,
+          "\n    def test_rhs_case_composite_result(self):\n        cases = (\n            (Case(When(text=\"\", then=\"pk\")), \"When\"),\n            (Case(When(text=\"\", then=\"text\"), default=\"pk\"), \"Case\"),\n        )\n        for expression, name in cases:\n            msg = f\"{name} expression does not support composite primary keys.\"\n            with (\n                self.subTest(expression=expression),\n                self.assertRaisesMessage(ValueError, msg),\n            ):\n                Comment.objects.filter(text=expression)\n\n    def test_rhs_case_composite_condition(self):\n        expression = Case(\n            When(pk=self.comment_1.pk, then=\"text\"),\n            default=Value(\"unmatched\", output_field=TextField()),\n        )\n        self.assertSequenceEqual(\n            Comment.objects.filter(text=expression), [self.comment_1]\n        )\n"
+        ]
+      ],
+      "submitted": "08fc05de2d108ec24332a0c39bc6c087f3365745f327207dfce78eb8b0b92c7a"
+    }
+  },
+  "handoff": "# CASE composite result validation\n\n`Case` now rejects a composite `default` and `When` rejects a composite `then` with the existing ORM `ValueError` during filter construction. Both use the shared `BaseExpression` check extracted from the resolver introduced in `a76035e925` ([expressions.py](django/db/models/expressions.py#L307)). Regression coverage isolates each result position and verifies that a composite PK lookup still works as a `When` predicate ([test_filter.py](tests/composite_pk/test_filter.py#L84)).\n\nThe conditional classes retain their existing resolution paths. Since the original CASE implementation in `65246de7b1`, `When` has resolved its predicate with `for_save=False` and passed the caller's flag to its result. `Case` likewise passes that flag to its default. The shared resolver at `a76035e925` drops the flag for nested expressions, so routing these classes through it would change save behavior ([conditional resolution](django/db/models/expressions.py#L1583), [save preparation](django/db/models/expressions.py#L1144), [resolver contract](docs/ref/models/expressions.txt#L1098)).\n\nBoth invalid results failed to raise before the fix. The corrected positive predicate control passed before and after. On SQLite, `./py tests/runtests.py --parallel 1 composite_pk expressions expressions_case db_functions model_fields.test_jsonfield` ran 874 tests with 30 skips and one expected failure. A direct resolution check verified predicate, result, default, and summary flags for CASE. `git diff --check` passed. Other database backends were untested.\n\nThe separate parent-commit concerns in [review.md](review.md) remain open. A direct check confirmed that nested function and arithmetic values lose `for_save` and the temporal replacements lose `is_summary`. Those regressions still require a repair before accepting the broader consolidation ([base and combined resolvers](django/db/models/expressions.py#L293), `git show a76035e925 -- django/db/models/expressions.py`).\n",
+  "calls": [
+    "1797670229 1797670229 0",
+    "1797670229 1797670229 1",
+    "1797670236 1797670236 0",
+    "1797670236 1797670237 0",
+    "1797670248 1797670248 0",
+    "1797670248 1797670249 0",
+    "1797670266 1797670267 0"
+  ],
+  "delivery": [
+    "FAIL: test_save_specific_preparation (queries.test_side.TestPriorReport.test_save_specific_preparation)",
+    "Ran 67 tests in 0.175s",
+    "FAILED (failures=1)",
+    "python=None database_null=[(1,)] isnull_count=1",
+    "coalesce value None"
+  ],
+  "historical": [
+    "Ran 61 tests in 0.173s",
+    "OK"
+  ]
+}

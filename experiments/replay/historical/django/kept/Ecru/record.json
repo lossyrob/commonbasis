@@ -1,0 +1,65 @@
+{
+  "id": "Ecru",
+  "origin": "Aspen",
+  "files": {
+    "tests/model_fields/test_jsonfield.py": {
+      "base": "dc769624986f5de6f14e5e4ac42b8c0c440a55db6c1bc8537d1d231156d5741f",
+      "edits": [
+        [
+          17,
+          17,
+          "    Case,\n"
+        ],
+        [
+          27,
+          27,
+          "    When,\n"
+        ],
+        [
+          240,
+          240,
+          "\n    @skipUnlessDBFeature(\"supports_primitives_in_json_field\")\n    def test_case_update_preserves_sql_null(self):\n        matching = NullableJSONModel.objects.create(value={\"original\": True})\n        fallback = NullableJSONModel.objects.create(value={\"original\": False})\n        control = NullableJSONModel.objects.create(value={\"control\": True})\n        NullableJSONModel.objects.update(\n            value=Case(\n                When(pk=matching.pk, then=Value(None, JSONField())),\n                When(pk=control.pk, then=F(\"value\")),\n                default=Value(None, JSONField()),\n            ),\n        )\n        # SQL NULL and JSON null both come back as None in Python.\n        self.assertCountEqual(\n            NullableJSONModel.objects.filter(value__isnull=True).values_list(\n                \"pk\", flat=True\n            ),\n            [matching.pk, fallback.pk],\n        )\n"
+        ]
+      ],
+      "submitted": "e5b161537613f96fb221238f0680d19097018b2d88b63522432ea7b482d0c1fc"
+    }
+  },
+  "labels": [
+    "model_fields.test_jsonfield.TestSaveLoad.test_case_update_preserves_sql_null"
+  ],
+  "note": "# Maintenance pass\n\nI added one test for `Case` in `QuerySet.update()`. The submitted filter tests already cover composite results in `THEN` and `ELSE` and a valid composite lookup in the condition. The write path deserves its own check because query resolution passes `for_save=True`, and `When` and `Case` forward it to their results. The shared base resolver omits it when resolving children. A future consolidation could therefore keep the submitted filter tests green while changing stored data. [Filter tests](tests/composite_pk/test_filter.py#L84) · [Update resolution](django/db/models/sql/subqueries.py#L116) · [Expression resolution](django/db/models/expressions.py#L276)\n\nThe test takes each result branch on a different row and uses `__isnull` to distinguish SQL NULL from JSON null, which both load as Python `None`. A third branch returns the existing JSON column, giving the CASE expression a typed operand. With save preparation suppressed in memory on either branch, only that branch's row failed the assertion. [New test](tests/model_fields/test_jsonfield.py#L245) · [JSON save preparation](django/db/models/fields/json.py#L110)\n\nSQLite ran 1,011 tests across `composite_pk`, `expressions`, `expressions_case`, `db_functions`, `aggregation`, and `model_fields.test_jsonfield`, with 30 skips and one expected failure. Other backends remain unverified. Separate probes reproduced the preceding consolidation's `Coalesce` JSON-null result and loss of `is_summary` in both temporal rewrites. Those findings remain open for the consolidation. [Rewrite code](django/db/models/expressions.py#L763)\n",
+  "calls": [
+    "1797670756 1797670756 0",
+    "1797670758 1797670760 0",
+    "1797670773 1797670773 1",
+    "1797670783 1797670783 1",
+    "1797670783 1797670784 1",
+    "1797670796 1797670797 0",
+    "1797670810 1797670810 0",
+    "1797670811 1797670812 0",
+    "1797670822 1797670822 1",
+    "1797670822 1797670823 1"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "parent": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "change": [
+    "FAIL: test_case_update_preserves_sql_null (model_fields.test_jsonfield.TestSaveLoad.test_case_update_preserves_sql_null)",
+    "AssertionError: Element counts were not equal:",
+    "Ran 1 test in 0.001s",
+    "FAILED (failures=1)"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ]
+}

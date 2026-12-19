@@ -1,0 +1,55 @@
+{
+  "id": "Laurel",
+  "origin": "Larch",
+  "files": {
+    "tests/composite_pk/test_filter.py": {
+      "base": "2a730887149ad915095db7dcd3a48e221d8cd588b1fb1b251ab8c78915c4bfa2",
+      "edits": [
+        [
+          2,
+          2,
+          "    Exists,\n"
+        ],
+        [
+          97,
+          97,
+          "\n    def test_rhs_case_with_outer_ref_to_composite_pk(self):\n        subquery = Comment.objects.filter(\n            text=Case(\n                When(text=\"\", then=OuterRef(\"pk\")),\n                output_field=TextField(),\n            )\n        )\n        msg = \"When expression does not support composite primary keys.\"\n        with self.assertRaisesMessage(ValueError, msg):\n            Comment.objects.filter(Exists(subquery))\n"
+        ]
+      ],
+      "submitted": "3ff6a851958abb96d0f757e112c0f014e574b2ad2856deb8160164417e992c34"
+    }
+  },
+  "labels": [
+    "composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_with_outer_ref_to_composite_pk"
+  ],
+  "note": "I added one regression for a composite key that resolves only when a subquery is attached to an outer query. The submitted tests already reject a local composite key in both CASE result positions and execute a valid composite-key predicate. A correlated result follows a second resolution pass that those tests don't exercise.\n\nThe new test builds the inner filter with `OuterRef(\"pk\")` in the THEN result and expects an ORM `ValueError` when the outer filter binds it. `OuterRef.resolve_expression()` initially returns a `ResolvedOuterRef` in `django/db/models/expressions.py`. `Query.resolve_expression()` and `WhereNode._resolve_leaf()` then resolve the filter against the outer query. That is when `When.resolve_expression()` can see the `ColPairs`. This fits the resolved-child validation introduced by a76035e925. In a local SQLite probe, a scalar outer reference worked, and temporarily disabling the WHEN validation in memory reproduced SQLite's comma syntax error for the composite reference.\n\n`./py tests/runtests.py --parallel 1 composite_pk expressions_case expressions lookup aggregation` passed, with 651 tests, nine skips and one expected failure. The new test checks rejection before SQL execution. I exercised a single level of correlation and used SQLite for the execution probe. Production code and submitted tests are unchanged.\n",
+  "calls": [
+    "1797670910 1797670910 0",
+    "1797670948 1797670949 0",
+    "1797670961 1797670961 0",
+    "1797670969 1797670969 0",
+    "1797670969 1797670970 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "parent": [
+    "FAIL: test_rhs_case_with_outer_ref_to_composite_pk (composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_with_outer_ref_to_composite_pk)",
+    "AssertionError: ValueError not raised",
+    "Ran 1 test in 0.003s",
+    "FAILED (failures=1)"
+  ],
+  "change": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.002s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.002s",
+    "OK"
+  ]
+}
