@@ -540,6 +540,60 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    async fn receipt_failure_rolls_back_retained_bytes_and_allows_retry() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let project = store.create("interrupted").await?;
+        let key = Uuid::new_v4();
+        let bytes = b"two passed";
+        let finding = Finding {
+            note: "Check the run".into(),
+            source: Some("run.log".into()),
+            source_revision: Some("8".into()),
+            relation: None,
+            basis: None,
+            evidence: Some(evidence::Attachment::from_bytes(bytes)),
+        };
+        query(
+            "CREATE TRIGGER interrupt AFTER INSERT ON simplex_receipt
+             WHEN EXISTS (SELECT 1 FROM simplex_evidence WHERE project_id=NEW.project_id)
+             BEGIN SELECT RAISE(ABORT, 'interrupted after retention'); END",
+        )
+        .execute(&mut store.db)
+        .await?;
+        let error = store
+            .submit_with_content(&project, finding.clone(), key, "run", "test", Some(bytes))
+            .await
+            .err()
+            .expect("the trigger must see retained bytes in the receipt transaction");
+        assert!(error.to_string().contains("interrupted after retention"));
+        for sql in [
+            "SELECT count(*) FROM simplex_evidence",
+            "SELECT count(*) FROM simplex_receipt",
+        ] {
+            assert_eq!(
+                query_scalar::<_, i64>(sql).fetch_one(&mut store.db).await?,
+                0
+            );
+        }
+        assert_eq!(store.project(&project.id).await?.last_event, 0);
+
+        query("DROP TRIGGER interrupt")
+            .execute(&mut store.db)
+            .await?;
+        let retry = store
+            .submit_with_content(&project, finding, key, "retry", "test", Some(bytes))
+            .await?;
+        assert_eq!(retry.event, 1);
+        assert_eq!(store.request(&project, key).await?.receipt, retry.receipt);
+        let current = store.project(&project.id).await?;
+        let (_, recovered) = store
+            .evidence(&current, retry.receipt.parse()?, current.last_event, None)
+            .await?;
+        assert_eq!(recovered, bytes);
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn migrating_a_legacy_store_preserves_the_receipt_without_guessing_basis() -> Result<()> {
         let mut store = Store::open("sqlite::memory:", true).await?;
         let p = store.create("legacy").await?;
