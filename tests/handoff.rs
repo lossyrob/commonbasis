@@ -345,6 +345,9 @@ fn local_handoff() {
     let home = dir.path().join("a home #1");
     rejected(&home, &["--project", "absent", "inbox"], "no local store");
     assert!(!home.exists());
+    // SQLite can leave the file behind if first use is interrupted before commit.
+    fs::create_dir(&home).unwrap();
+    fs::File::create(home.join("simplex.sqlite")).unwrap();
     handoff(&home, &home);
     late_challenge(&home, &home);
     reviewed_history(&home, &home);
@@ -589,9 +592,14 @@ fn reviewed_history(writer: &Path, reader: &Path) {
     assert_eq!(ok(writer, &["--project", id, "receipt", receipt]), first);
     assert_eq!(ok(writer, &publish), one);
     change["base"] = 1.into();
-    let second = preview(&change);
-    assert_eq!(second["challenges"], serde_json::json!([reply]));
+    assert_eq!(preview(&change)["challenges"], serde_json::json!([reply]));
     rejected(writer, &publish, "request_conflict");
+    // Reviewing the reply alone must not sever the link to its parent.
+    change["inputs"] = serde_json::json!([
+        {"receipt":reply["receipt"],"disposition":"no_change","reason":"Cache not established"}
+    ]);
+    let second = preview(&change);
+    assert_eq!(second["challenges"], serde_json::json!([]));
     let correction = ok(
         reader,
         &[
@@ -621,7 +629,6 @@ fn reviewed_history(writer: &Path, reader: &Path) {
     );
     change["claim"]["text"] = "Two checks completed.".into();
     change["inputs"] = serde_json::json!([
-        {"receipt":receipt,"disposition":"no_change","reason":"Count superseded by the log"},
         {"receipt":reply["receipt"],"disposition":"no_change","reason":"Cache not established"},
         {"receipt":correction["receipt"],"disposition":"incorporated","reason":"Verified count"}
     ]);
@@ -653,7 +660,11 @@ fn reviewed_history(writer: &Path, reader: &Path) {
     assert_eq!(updated["revision"], 2);
     assert_eq!(updated["through"], 6);
     assert_eq!(updated["claims"]["run"]["change"], change);
-    assert_eq!(updated["considered"][receipt]["disposition"], "no_change");
+    assert_eq!(updated["considered"][receipt]["revision"], 1);
+    assert_eq!(
+        updated["considered"][reply["receipt"].as_str().unwrap()]["disposition"],
+        "no_change"
+    );
     assert_eq!(view(&["--reviewed-only", "--at", rev]), reviewed);
     assert_eq!(
         ok(reader, &["--project", id, "history", "--at", rev])["revisions"],
@@ -668,6 +679,17 @@ fn reviewed_history(writer: &Path, reader: &Path) {
     change["claim"]["id"] = "other".into();
     change["inputs"] = serde_json::json!([{"receipt":unrelated["receipt"],"disposition":"no_change","reason":"Different executable"}]);
     let other = preview(&change);
+    let later = ok(
+        reader,
+        &[
+            "--project",
+            id,
+            "note",
+            "The third case reran.",
+            "--corrects",
+            receipt,
+        ],
+    );
     ok(
         writer,
         &[
@@ -684,6 +706,15 @@ fn reviewed_history(writer: &Path, reader: &Path) {
     assert_eq!(carried["claims"]["run"]["last_reviewed"], 2);
     assert_eq!(carried["claims"]["run"]["carried_forward"], true);
     assert_eq!(carried["claims"]["other"]["carried_forward"], false);
+    assert_eq!(
+        carried["claims"]["run"]["challenges"],
+        serde_json::json!([later])
+    );
+    assert_eq!(
+        carried["claims"]["other"]["challenges"],
+        serde_json::json!([])
+    );
+    assert_eq!(view(&["--at", updated["pin"].as_str().unwrap()]), updated);
     assert_eq!(
         ok(
             reader,

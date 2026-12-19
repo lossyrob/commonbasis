@@ -92,8 +92,24 @@ pub struct Store {
     postgres: bool,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum SchemaMode {
+    Check,
+    CreateLocal,
+    Migrate,
+}
+
 impl Store {
     pub async fn open(url: &str, initialize: bool) -> Result<Self> {
+        let mode = if initialize {
+            SchemaMode::Migrate
+        } else {
+            SchemaMode::Check
+        };
+        Self::open_with(url, mode).await
+    }
+
+    pub async fn open_with(url: &str, mode: SchemaMode) -> Result<Self> {
         sqlx::any::install_default_drivers();
         let mut db = AnyConnection::connect(url)
             .await
@@ -111,7 +127,7 @@ impl Store {
             actor,
             postgres,
         };
-        store.check_schema(initialize).await?;
+        store.check_schema(mode).await?;
         Ok(store)
     }
 
@@ -124,7 +140,9 @@ impl Store {
         }
     }
 
-    async fn check_schema(&mut self, initialize: bool) -> Result<()> {
+    async fn check_schema(&mut self, mode: SchemaMode) -> Result<()> {
+        let initialize =
+            mode == SchemaMode::Migrate || (!self.postgres && mode == SchemaMode::CreateLocal);
         let checksum = format!("{:x}", Sha256::digest(INTAKE.replace("\r\n", "\n")));
         let mut tx = self.db.begin_with(self.begin_statement(initialize)).await?;
         if self.postgres && initialize {
@@ -138,7 +156,8 @@ impl Store {
         } else {
             "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'simplex_schema'"
         };
-        if query_scalar::<_, i64>(exists).fetch_one(&mut *tx).await? == 0 {
+        let fresh = query_scalar::<_, i64>(exists).fetch_one(&mut *tx).await? == 0;
+        if fresh {
             ensure!(
                 initialize,
                 "store not initialized; ask the maintainer to initialize it"
@@ -170,7 +189,7 @@ impl Store {
         }
         if rows.len() == 1 {
             ensure!(
-                initialize,
+                fresh || mode == SchemaMode::Migrate,
                 "store schema 1; this client requires version {SCHEMA}; contact the maintainer"
             );
             sqlx::raw_sql(REVIEW).execute(&mut *tx).await?;
@@ -505,7 +524,7 @@ mod tests {
         let mut store = Store::open("sqlite::memory:", true).await?;
         let p = store.create("legacy").await?;
         sqlx::raw_sql(
-            "DROP TABLE simplex_revision; DROP INDEX simplex_related;
+            "DROP TABLE simplex_claim_input; DROP TABLE simplex_revision; DROP INDEX simplex_related;
                        ALTER TABLE simplex_receipt DROP COLUMN received_under;
                        DELETE FROM simplex_schema WHERE version=2;",
         )
@@ -521,9 +540,10 @@ mod tests {
         query("UPDATE simplex_project SET last_event=1")
             .execute(&mut store.db)
             .await?;
-        assert!(store.check_schema(false).await.is_err());
-        store.check_schema(true).await?;
-        store.check_schema(true).await?;
+        assert!(store.check_schema(SchemaMode::Check).await.is_err());
+        assert!(store.check_schema(SchemaMode::CreateLocal).await.is_err());
+        store.check_schema(SchemaMode::Migrate).await?;
+        store.check_schema(SchemaMode::Migrate).await?;
         let original = store.receipt(&p, id).await?;
         assert!(original.received_under.is_none());
         assert!(original.finding.basis.is_none());

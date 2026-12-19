@@ -3,6 +3,7 @@ use clap::Subcommand;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use simplex::store::SchemaMode;
 use std::{
     collections::BTreeMap,
     env, fs,
@@ -175,18 +176,12 @@ impl Config {
         }
     }
 
-    pub fn connection(
-        &self,
-        home: &Path,
-        name: Option<&str>,
-        migrate: bool,
-        create: bool,
-    ) -> Result<(String, bool)> {
+    pub fn connection(&self, home: &Path, name: Option<&str>, mode: SchemaMode) -> Result<String> {
         if let Some(profile) = self.profile(name)? {
-            return Ok((profile.connection_url()?, migrate));
+            return profile.connection_url();
         }
         let path = home.join("simplex.sqlite");
-        let initialize = migrate || (create && !path.try_exists()?);
+        let initialize = mode != SchemaMode::Check;
         if initialize {
             fs::create_dir_all(home)?;
         } else {
@@ -197,6 +192,6 @@ impl Config {
             path.to_str().context("invalid SQLite path")?,
             NON_ALPHANUMERIC,
         );
-        Ok((format!("sqlite:{name}?mode={mode}"), initialize))
+        Ok(format!("sqlite:{name}?mode={mode}"))
     }
 }

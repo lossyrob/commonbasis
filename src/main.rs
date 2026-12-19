@@ -6,7 +6,7 @@ use config::{Backend, Config};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use simplex::store::review::Change;
-use simplex::store::{Finding, Relation, SCHEMA, Store};
+use simplex::store::{Finding, Relation, SCHEMA, SchemaMode, Store};
 use std::path::PathBuf;
 use std::{env, fs::File, io};
 use uuid::Uuid;
@@ -165,15 +165,15 @@ async fn run(cli: Cli) -> Result<Value> {
         return Config::manage(&home, action);
     }
     let config = Config::load(&home)?;
-    let migrate = matches!(command, Command::Migrate);
-    let create = matches!(
-        command,
+    let mode = match command {
+        Command::Migrate => SchemaMode::Migrate,
         Command::Project {
-            action: ProjectAction::Create { .. }
-        }
-    );
-    let (url, initialize) = config.connection(&home, cli.backend.as_deref(), migrate, create)?;
-    let mut store = Store::open(&url, initialize).await?;
+            action: ProjectAction::Create { .. },
+        } => SchemaMode::CreateLocal,
+        _ => SchemaMode::Check,
+    };
+    let url = config.connection(&home, cli.backend.as_deref(), mode)?;
+    let mut store = Store::open_with(&url, mode).await?;
     let mut selector = cli.project;
     match command {
         Command::Migrate => return Ok(json!({"schema": SCHEMA})),

@@ -14,3 +14,13 @@ CREATE TABLE simplex_revision (
 );
 
 CREATE INDEX simplex_related ON simplex_receipt(project_id, related_id, event);
+
+CREATE TABLE simplex_claim_input (
+    project_id TEXT NOT NULL,
+    claim_id TEXT NOT NULL,
+    receipt_id TEXT NOT NULL,
+    first_revision BIGINT NOT NULL,
+    PRIMARY KEY (project_id, claim_id, receipt_id),
+    FOREIGN KEY (project_id, receipt_id) REFERENCES simplex_receipt(project_id, id),
+    FOREIGN KEY (project_id, first_revision) REFERENCES simplex_revision(project_id, revision)
+);

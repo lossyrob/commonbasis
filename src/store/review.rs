@@ -254,10 +254,36 @@ struct Related {
     children: HashMap<Uuid, Vec<Uuid>>,
 }
 
+// A new evaluation can select just the correction. Keep watching prior inputs
+// for that claim without representing them as freshly evaluated.
+async fn claim_inputs(
+    db: &mut AnyConnection,
+    project: &str,
+    revision: i64,
+    claim: Option<&str>,
+) -> Result<BTreeMap<String, HashSet<Uuid>>> {
+    let mut inputs = BTreeMap::<String, HashSet<Uuid>>::new();
+    let rows = query(
+        "SELECT claim_id, receipt_id FROM simplex_claim_input
+         WHERE project_id=$1 AND first_revision <= $2 AND (claim_id=$3 OR $3 IS NULL)",
+    )
+    .bind(project)
+    .bind(revision)
+    .bind(claim)
+    .fetch_all(db)
+    .await?;
+    for row in rows {
+        inputs
+            .entry(row.try_get("claim_id")?)
+            .or_default()
+            .insert(Uuid::parse_str(row.try_get("receipt_id")?)?);
+    }
+    Ok(inputs)
+}
+
 impl Related {
-    fn challenges(&self, change: &Change) -> Vec<Receipt> {
-        let mut reached: HashSet<_> = change.selected().collect();
-        let mut queue: Vec<_> = change.selected().collect();
+    fn challenges(&self, mut reached: HashSet<Uuid>) -> Vec<Receipt> {
+        let mut queue: Vec<_> = reached.iter().copied().collect();
         let mut pending = vec![];
         while let Some(id) = queue.pop() {
             for &child in self.children.get(&id).into_iter().flatten() {
@@ -325,7 +351,11 @@ async fn prepare(
                 .all(|input| !input.reason.trim().is_empty()),
         "select distinct input receipts and explain each disposition"
     );
-    let linked = related(db, &project.id, through, &selected).await?;
+    let mut prior = claim_inputs(db, &project.id, candidate.base, Some(&claim.id)).await?;
+    let mut watched = prior.remove(&claim.id).unwrap_or_default();
+    watched.extend(&selected);
+    let roots: Vec<_> = watched.iter().copied().collect();
+    let linked = related(db, &project.id, through, &roots).await?;
     let inputs = selected
         .iter()
         .map(|id| {
@@ -336,7 +366,7 @@ async fn prepare(
                 .with_context(|| format!("unknown input: {id}"))
         })
         .collect::<Result<Vec<_>>>()?;
-    let challenges = linked.challenges(&candidate);
+    let challenges = linked.challenges(watched);
     let digest = format!(
         "{:x}",
         Sha256::digest(serde_json::to_vec(&(&candidate, &inputs, &challenges))?)
@@ -412,6 +442,18 @@ impl Store {
         .fetch_one(&mut *tx)
         .await?;
         let result = Publication::read(row)?;
+        for input in &result.change.inputs {
+            query(
+                "INSERT INTO simplex_claim_input (project_id, claim_id, receipt_id, first_revision)
+                 VALUES ($1,$2,$3,$4) ON CONFLICT (project_id, claim_id, receipt_id) DO NOTHING",
+            )
+            .bind(&project.id)
+            .bind(&result.change.claim.id)
+            .bind(input.receipt.to_string())
+            .bind(result.revision)
+            .execute(&mut *tx)
+            .await?;
+        }
         tx.commit().await?;
         Ok(result)
     }
@@ -462,13 +504,12 @@ impl Store {
             );
         }
         if pending && !claims.is_empty() {
-            let selected: Vec<_> = claims
-                .values()
-                .flat_map(|claim| claim.change.selected())
-                .collect();
+            let mut watched = claim_inputs(&mut self.db, &project.id, revision, None).await?;
+            let selected: Vec<_> = watched.values().flatten().copied().collect();
             let linked = related(&mut self.db, &project.id, through, &selected).await?;
-            for claim in claims.values_mut() {
-                claim.challenges = Some(linked.challenges(&claim.change));
+            for (id, claim) in &mut claims {
+                let prior = watched.remove(id).context("missing claim inputs")?;
+                claim.challenges = Some(linked.challenges(prior));
             }
         }
         Ok(Account {

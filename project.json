@@ -671,8 +671,8 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "Fresh processes exercise linked challenges, prior views, competing publications, lost replies and stale inputs on SQLite and, in the separate TLS run, PostgreSQL.",
-      "sha256": "a26e4d3b5c6e0bf342da3e44881b121d78b13f6355c68576f459f5e4c40e5e8f"
+      "observed": "Fresh processes exercise prior views, competing publications, lost replies and corrections to earlier inputs after a reply-only review on SQLite and, in the separate TLS run, PostgreSQL. Local creation recovers an empty SQLite file.",
+      "sha256": "ccfbabbeabad6a3b171a3404a91ab86c55606fd0ba7f519eacc580ff0a02c7b1"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",

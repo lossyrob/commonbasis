@@ -103,7 +103,7 @@ Each publication records one claim. Reuse its ID to revise it. List only receipt
 
 ## Replay a reading
 
-Save the `pin` from `view`. Then run `simplex --project PROJECT note "C also enrolled." --challenges FIRST --basis PIN`, substituting the saved pin. A fresh default view shows the challenge under `claims.inventory.challenges`, even if the thread is off the first page. This follows linked corrections and challenges below the claim's selected receipts, not references inferred from prose. A new review can address the challenge by including its receipt among the inputs.
+Save the `pin` from `view`. Then run `simplex --project PROJECT note "C also enrolled." --challenges FIRST --basis PIN`, substituting the saved pin. A fresh default view shows the challenge under `claims.inventory.challenges`, even if the thread is off the first page. A new review can address the challenge by including its receipt among the inputs. Simplex keeps following corrections and challenges to all receipts ever evaluated for that claim through the selected revision. Reviewing just the reply neither re-evaluates the original nor hides later challenges to it. A disposition for one claim does not resolve another claim's challenge.
 
 `view --at PIN` replays the reviewed revision and incoming material through the saved event. `view --reviewed-only` excludes incoming material and returns a revision pin under `account.pin`; use `view --reviewed-only --at PIN` to replay it. `history --at PIN` accepts either kind. Neither pin is a pagination cursor. Publications use project event numbers too, so inbox events can have gaps.
 
