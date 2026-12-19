@@ -8,7 +8,7 @@ Four independent reviews redirected the [pilot](https://github.com/lossyrob/simp
 
 **What v1 should change.** Before the Driver commits effort, a reviewer who hasn't seen the queue challenges the question itself. At the end, check whether that challenge changed a consequential choice and what it cost.
 
-[First period and review](periods/01.md) · [A change across owners](coordination.md)
+[Second period and review](periods/02.md) · [First period](periods/01.md) · [A change across owners](coordination.md)
 
 ## Who decides and who checks
 
@@ -61,13 +61,15 @@ Keep a working queue with the owner, next check and reason to revisit each lead.
 
 In [period 1](periods/01.md#factory-assessment), two station settings called for different precautions. A second reader for each setting confirmed the first decision. We still had no evidence about who would discover the problem without an assignment.
 
-**v1.1 experiment.** For one period, the Driver asks this question before assigning another investigator to the same work.
+**v1.1 experiment.** The Driver asks this question before assigning another investigator to the same work.
 
 > What plausible disagreement between these investigators would change our decision?
 
 If the answers would lead to the same action, redirect the effort to an unresolved assumption, a different approach or another priority. Preserve independent verification, planned replication and studies that measure variability.
 
 At the [retrospective](#factory-recommendation), trace one repeat we considered and what we did with that time. Count repeats avoided and check time to a verified action, needless holds and missed disagreements. Revert if the change hides a consequential difference or adds delay without exposing a decision at risk.
+
+[Period 2](periods/02.md#did-the-dispatch-question-earn-its-place) skipped one proposed repeat. We still lack a comparison of the time and effort it saved. For one further period, use the first freed assignment to check an unresolved assumption about delivery if a real decision is available. Save the owner's starting plan and deadline. Count manual relays and compare upkeep with ordinary project tools. Use the same reversal criteria at close.
 
 ### 3. Verify, replenish and reconsider
 

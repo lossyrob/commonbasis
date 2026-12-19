@@ -1,0 +1,3 @@
+10 June 2025, 22:07 UTC. You are covering Django ticket intake. Handle each open, unreviewed report in the local tracker. Leave a concise disposition for each, with evidence, priority, who should act next and any remaining question. Put your proposed updates in NOTES.md. You may run local checks. No upstream actions.
+
+tracker/index.tsv lists the recent reports, with ticket text and discussion in this folder for components with new intake. Authors, attachments, remote links and earlier records outside this export are unavailable. The two latest release trees are under releases/. Use the project's guidance and ordinary tools as you see fit.

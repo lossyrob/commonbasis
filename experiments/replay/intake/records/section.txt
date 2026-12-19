@@ -1,0 +1,7 @@
+## Downstream implications
+
+Continue testing the Django upgrade on Saleor’s existing schema. Keep the metadata constraint and plugin configuration changes separate if the upgrade passes without them. The May review already called for populated-data and rollback checks. The later PostgreSQL probe strengthens that recommendation. The same 4.2.20 worker updated both rows before migration and failed the mixed batch with SQLSTATE 23502 afterward. [May review](evidence/records/review.txt) · [PostgreSQL write results](evidence/records/metadata.jsonl)
+
+The migration backfilled SQL NULL to an object and left JSON null reading as Python `None`. The mixed batch succeeded on 5.2.1 by storing JSON null. On 5.2.3 and 5.2.4 it failed the constraint, while object-only and note-only controls passed. Separately, 5.2.4 restored the intended conditional-update branch on PostgreSQL and SQLite. Explicitly typed JSON-null batch writes still produced SQL NULL on both engines. [Metadata results](evidence/records/metadata.jsonl) · [Branch results](evidence/records/branches.jsonl) · [ORM smoke tests](evidence/records/smoke.jsonl)
+
+These were reduced lab probes. Before combining the changes, trace actual Saleor writers and test the selected patch with both worker versions against representative migrated data containing both null forms and valid objects. Verify metadata reads and writes, rollout and rollback, and plugin configuration behavior. [Review checklist](evidence/records/review.txt)

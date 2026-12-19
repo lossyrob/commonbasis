@@ -1,0 +1,12 @@
+{"job":"early","version":"5.2.2","backend":"sqlite","exit":1,"passed":7,"total":8,"failures":["bulk_update plain None gives SQL NULL: (False, True) (expected (True, False))"]}
+{"job":"early","version":"5.2.3","backend":"sqlite","exit":1,"passed":7,"total":8,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))"]}
+{"job":"early","version":"5.2.4","backend":"sqlite","exit":1,"passed":7,"total":8,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))"]}
+{"job":"next","version":"5.2.2","backend":"sqlite","exit":1,"passed":11,"total":12,"failures":["bulk_update plain None gives SQL NULL: (False, True) (expected (True, False))"]}
+{"job":"next","version":"5.2.3","backend":"sqlite","exit":1,"passed":10,"total":12,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))","conditional update with typed Value distinguishes JSON null: [9, 9, 9, 0] (expected [None, 9, 9, 0])"]}
+{"job":"next","version":"5.2.4","backend":"sqlite","exit":1,"passed":11,"total":12,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))"]}
+{"job":"early","version":"5.2.2","backend":"postgres","exit":1,"passed":7,"total":8,"failures":["bulk_update plain None gives SQL NULL: (False, True) (expected (True, False))"]}
+{"job":"early","version":"5.2.3","backend":"postgres","exit":1,"passed":7,"total":8,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))"]}
+{"job":"early","version":"5.2.4","backend":"postgres","exit":1,"passed":7,"total":8,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))"]}
+{"job":"next","version":"5.2.2","backend":"postgres","exit":1,"passed":11,"total":12,"failures":["bulk_update plain None gives SQL NULL: (False, True) (expected (True, False))"]}
+{"job":"next","version":"5.2.3","backend":"postgres","exit":1,"passed":10,"total":12,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))","conditional update with typed Value distinguishes JSON null: [9, 9, 9, 0] (expected [None, 9, 9, 0])"]}
+{"job":"next","version":"5.2.4","backend":"postgres","exit":1,"passed":11,"total":12,"failures":["bulk_update typed Value gives JSON null: (True, False) (expected (False, True))"]}
