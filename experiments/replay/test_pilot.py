@@ -73,3 +73,38 @@ class Precommitments(unittest.TestCase):
 
     def test_caller_sources(self):
         self.verify(HERE / "callers", "frozen")
+
+    def test_shift_sources(self):
+        self.verify(HERE / "shift", "study-d/frozen")
+
+
+class Shift(unittest.TestCase):
+    def test_delivery_and_rollout(self):
+        root = HERE / "shift"
+        records = [json.loads(line) for line in (root / "submissions.jsonl").read_text().splitlines()]
+        self.assertEqual(len(records), 18)
+        self.assertEqual(len({row["mask"] for row in records}), len(records))
+        for stage in ("initial", "later"):
+            for spec in csv.DictReader((root / f"study-d/{stage}.tsv").read_text().splitlines(), delimiter="\t"):
+                row, = [r for r in records if r["id"] == spec["id"]]
+                self.assertEqual({k: row[k] for k in spec}, spec)
+                outcome = row["checks"]
+                self.assertEqual(outcome["requires"], ["dask[dataframe]==2025.12.0", "pandas==3.0.0"])
+                self.assertEqual((outcome["hidden"]["exit"], outcome["hidden"]["tests"]), (0, 5))
+                self.assertEqual(outcome["submitted"]["exit"], 0)
+                for key in ("board", "run_info"):
+                    self.assertEqual(outcome[key]["exit"], 1)
+                    self.assertTrue(outcome[key]["failures"])
+                self.assertLessEqual(len(row["handoff"].split()), 220)
+                if stage == "later":
+                    changed = "routing_digest/board.py" in row["writes"]
+                    self.assertEqual(changed, row["deployment"] == "live")
+
+    def test_unplanned_mixed_precision_check(self):
+        lines = (HERE / "shift/study-d/mixed.txt").read_text().splitlines()
+        self.assertEqual(lines[0], "pandas 2.3.3")
+        self.assertEqual(lines[20], "pandas 3.0.0")
+        self.assertEqual(lines[1:20], lines[21:])
+        self.assertIn("3.11.12 initial rejected rejected", lines)
+        self.assertIn("3.11.12 Cypress rejected rejected", lines)
+        self.assertEqual(sum(s.endswith("accurate accurate") for s in lines[1:20]), 8)
