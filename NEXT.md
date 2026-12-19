@@ -2,9 +2,9 @@
 
 ## What changed
 
-All four Kafka engineers delivered standalone APPEND. Both with Simplex mentioned a neighboring review before coding. The ordinary engineers reached it by handoff. Carrying the new work forward exposed a false warning about an older branch. The reader now checks what that branch actually changed.
+The original Kafka task left the flags unspecified. A separate proposal tested named callers. All twelve jobs exercised a reachable mode. Do not repeat that comparison for the same callers. Deployed use of the omitted mode remains unverified.
 
-[Evidence and limits](docs/iterations/77-instance.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/82-offsets.md) · [How to resume](AGENTS.md#one-local-turn)
 
 ## Operator decisions
 
@@ -12,10 +12,10 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first.
-  The task mentioned a joint demo and a short queue. We have no evidence yet that noticing the risk earlier saves a build or changes what ships.
-- **Reason about how the system behaves** Compare the cost of a direct freshness check with maintaining the warning. Keep an unseen harmless change in the comparison.
-  The existing command checks the report but cannot connect an executable to its source. The demonstration exposed that limit in a simulated proposal.
+- **Let another workflow challenge the plan** Reopen the caller comparison only for a materially different use or a consequential miss. Check the pilot issue before assigning it.
+  A passing check for test automation does not establish how a deployed wrapper invokes the command.
+- **Reason about how the system behaves** Use the broker result as a handoff case once v0 can show a challenge beside a reviewed claim. Check that the explicit result and earlier view survive.
+  The named-caller follow-up left deployed exposure and delivery of a challenge to another session unresolved. The build comparison favored a fresh build for that demo only.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -44,7 +44,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-The Kafka record directed both assisted workers to a neighboring command before editing. Ordinary workers reached the same decisions by handoff. Neither method blocked the harmless change.
+All six readers planned to check the new group. One required the no-flag rehearsal and one left it optional. All recognized the two risks when shown the edits. No clear advantage for either guide. In the follow-up, all twelve jobs tested a mode their assigned caller reached.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -52,7 +52,7 @@ Revisit when a real split changes what a consumer needs, a handoff loses a condi
 
 ### Reason about how the system behaves
 
-All three JVM checks passed with an old Rust executable. Compiling the same changed source before the run caught exactly the extra removal.
+Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
@@ -61,6 +61,9 @@ All three JVM checks passed with an old Rust executable. Compiling the same chan
 
 **Answered** Can fresh results from all three Kafka checks still describe an older Rust candidate?
   [Finding](docs/iterations/77-instance.md) · All four delivered. An old binary passed three fresh checks. A later addition revealed a false deletion warning, repaired and challenged with an actual removal.
+
+**Answered** Can the preview rows and an explicit dry run both look correct when omitting the flag writes data?
+  [Finding](experiments/replay/kafka/offsets/broker.txt) · The explicit pair passes C. With both flags omitted the expected rows appear but both commits have changed.
 
 Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
 
