@@ -1,4 +1,5 @@
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::{
     env, fs,
     path::Path,
@@ -351,6 +352,7 @@ fn local_handoff() {
     handoff(&home, &home);
     late_challenge(&home, &home);
     reviewed_history(&home, &home);
+    portable_evidence(&home, &home);
     ok(&home, &["migrate"]);
     rejected(&home, &["--project", "absent", "inbox"], "unknown project");
 }
@@ -459,7 +461,201 @@ fn postgres_handoff() {
     handoff(a.path(), b.path());
     late_challenge(a.path(), b.path());
     reviewed_history(a.path(), b.path());
+    portable_evidence(a.path(), b.path());
     assert!(!b.path().join("simplex.sqlite").exists());
+}
+
+fn portable_evidence(writer: &Path, reader: &Path) {
+    let p = ok(
+        writer,
+        &["project", "create", &format!("evidence-{}", Uuid::new_v4())],
+    );
+    let id = p["id"].as_str().unwrap();
+    let view = ok(reader, &["--project", id]);
+    let original = TempDir::new().unwrap();
+    let path = original.path().join("log");
+    fs::write(&path, b"\x00\xff\r\n").unwrap();
+    let key = Uuid::new_v4().to_string();
+    let args = [
+        "--project",
+        id,
+        "note",
+        "Check the runner.",
+        "--source",
+        "logs/run",
+        "--revision",
+        "8",
+        "--request",
+        &key,
+        "--retain",
+        path.to_str().unwrap(),
+    ];
+    let saved = ok(writer, &args);
+    assert_eq!(ok(writer, &args), saved);
+    fs::write(&path, b"changed").unwrap();
+    rejected(writer, &args, "request_conflict");
+    original.close().unwrap();
+    // A new process gets only the project, not the author's file or a receipt ID.
+    let cold = ok(reader, &["--project", id]);
+    let found = &cold["threads"][0]["original"];
+    assert_eq!(*found, saved);
+    let first = found["receipt"].as_str().unwrap();
+    rejected(
+        reader,
+        &[
+            "--project",
+            id,
+            "evidence",
+            first,
+            "--at",
+            view["pin"].as_str().unwrap(),
+        ],
+        "not available at this pin",
+    );
+    let binary = ok(
+        reader,
+        &[
+            "--project",
+            id,
+            "evidence",
+            first,
+            "--at",
+            cold["pin"].as_str().unwrap(),
+        ],
+    );
+    assert_eq!(binary["content"], "AP8NCg==");
+    assert_eq!(binary["encoding"], "base64");
+    assert_eq!(binary["bytes"], 4);
+    assert_eq!(binary["source"], "logs/run");
+    assert_eq!(binary["source_revision"], "8");
+    assert_eq!(binary["evidence"]["retained"], true);
+    assert_eq!(
+        ok(reader, &["--project", id, "receipt", "--request", &key]),
+        saved
+    );
+
+    let source = "original/runner.txt";
+    let text = "two results\r\n";
+    let hash = format!("{:x}", Sha256::digest(text.as_bytes()));
+    let reference = ok(
+        writer,
+        &[
+            "--project",
+            id,
+            "note",
+            "Recheck the count.",
+            "--source",
+            source,
+            "--revision",
+            "build-9",
+            "--sha256",
+            &hash,
+            "--corrects",
+            first,
+        ],
+    );
+    let second = reference["receipt"].as_str().unwrap();
+    assert_eq!(reference["finding"]["evidence"]["retained"], false);
+    rejected(
+        reader,
+        &["--project", id, "evidence", second],
+        "evidence_unavailable",
+    );
+    let archive = TempDir::new().unwrap();
+    let index = archive.path().join("index.json");
+    let mapped = archive.path().join("moved.txt");
+    let resolve = [
+        "--project",
+        id,
+        "evidence",
+        second,
+        "--archive",
+        index.to_str().unwrap(),
+    ];
+    fs::write(archive.path().join("runner.txt"), text).unwrap();
+    fs::write(
+        &index,
+        r#"{"archive_paths":{"other/runner.txt":"runner.txt"}}"#,
+    )
+    .unwrap();
+    rejected(reader, &resolve, "exact source not mapped");
+    fs::write(
+        &index,
+        r#"{"archive_paths":{"original/runner.txt":"a","original/runner.txt":"runner.txt"}}"#,
+    )
+    .unwrap();
+    rejected(reader, &resolve, "ambiguous source");
+    fs::write(
+        &index,
+        r#"{"archive_paths":{"original/runner.txt":"../runner.txt"}}"#,
+    )
+    .unwrap();
+    rejected(reader, &resolve, "relative path inside the archive");
+    fs::write(
+        &index,
+        r#"{"archive_paths":{"original/runner.txt":"moved.txt"}}"#,
+    )
+    .unwrap();
+    rejected(reader, &resolve, "evidence_unavailable");
+    fs::write(&mapped, "two results\n").unwrap();
+    rejected(reader, &resolve, "evidence_mismatch");
+    fs::write(&mapped, text).unwrap();
+    let resolved = ok(reader, &resolve);
+    assert_eq!(resolved["content"], text);
+    assert_eq!(resolved["source"], source);
+    assert_eq!(resolved["evidence"]["sha256"], hash);
+    assert_eq!(resolved["encoding"], "utf-8");
+    assert_eq!(ok(reader, &["--project", id, "receipt", second]), reference);
+    assert_eq!(
+        ok(
+            reader,
+            &[
+                "--project",
+                id,
+                "view",
+                "--at",
+                cold["pin"].as_str().unwrap()
+            ]
+        ),
+        cold
+    );
+    let other = ok(
+        reader,
+        &[
+            "project",
+            "create",
+            &format!("elsewhere-{}", Uuid::new_v4()),
+        ],
+    );
+    rejected(
+        reader,
+        &[
+            "--project",
+            other["id"].as_str().unwrap(),
+            "evidence",
+            first,
+        ],
+        "not found",
+    );
+    rejected(
+        writer,
+        &[
+            "--project",
+            id,
+            "note",
+            "Bad pin",
+            "--source",
+            source,
+            "--revision",
+            "9",
+            "--sha256",
+            &hash,
+            "--retain",
+            index.to_str().unwrap(),
+        ],
+        "evidence_mismatch",
+    );
+    assert_eq!(ok(reader, &["--project", id])["through"], 2);
 }
 
 fn reviewed_history(writer: &Path, reader: &Path) {

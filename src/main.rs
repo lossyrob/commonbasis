@@ -1,10 +1,12 @@
 mod config;
 
 use anyhow::{Context, Result, ensure};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use config::{Backend, Config};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use simplex::store::evidence::{Attachment, read_bytes};
 use simplex::store::review::Change;
 use simplex::store::{Finding, Relation, SCHEMA, SchemaMode, Store};
 use std::path::PathBuf;
@@ -42,6 +44,16 @@ enum Command {
     },
     /// Leave an unreviewed finding. No target or source required.
     Note(Note),
+    /// Recover the exact bytes pinned by a finding.
+    Evidence {
+        id: Uuid,
+        /// A trusted local JSON manifest mapping exact locators to archive files.
+        #[arg(long)]
+        archive: Option<PathBuf>,
+        /// Require that the receipt was available at this view pin.
+        #[arg(long)]
+        at: Option<String>,
+    },
     /// Show pending originals together with later replies, newest activity first.
     View {
         /// Focus on the thread containing this receipt.
@@ -111,6 +123,12 @@ struct Note {
     source: Option<String>,
     #[arg(long, requires = "source")]
     revision: Option<String>,
+    /// Store this file's bytes with the finding (up to 8 MiB).
+    #[arg(long, requires = "revision")]
+    retain: Option<PathBuf>,
+    /// Pin a reference without uploading, or check the digest of --retain.
+    #[arg(long, requires = "revision")]
+    sha256: Option<String>,
     #[arg(long, group = "relation")]
     challenges: Option<Uuid>,
     #[arg(long, group = "relation")]
@@ -240,6 +258,22 @@ async fn run(cli: Cli) -> Result<Value> {
             }
             json!(store.view(&project, id, offset, through, limit).await?)
         }
+        Command::Evidence { id, archive, at } => {
+            let through = match at {
+                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                None => project.last_event,
+            };
+            let (finding, bytes) = store
+                .evidence(&project, id, through, archive.as_deref())
+                .await?;
+            let (encoding, content) = match std::str::from_utf8(&bytes) {
+                Ok(text) => ("utf-8", text.to_owned()),
+                Err(_) => ("base64", STANDARD.encode(&bytes)),
+            };
+            json!({"project":project.id, "receipt":id, "source":finding.source,
+                   "source_revision":finding.source_revision, "evidence":finding.evidence,
+                   "bytes":bytes.len(), "encoding":encoding, "content":content})
+        }
         Command::Note(n) => {
             ensure!(
                 n.request.is_none() || Uuid::parse_str(&selector).is_ok(),
@@ -248,9 +282,18 @@ async fn run(cli: Cli) -> Result<Value> {
             let request = n.request.unwrap_or_else(Uuid::new_v4);
             let run = n.run.unwrap_or_else(|| Uuid::new_v4().to_string());
             ensure!(!run.trim().is_empty(), "empty run label");
+            let content = n.retain.as_deref().map(read_bytes).transpose()?;
+            let evidence = match n.sha256 {
+                Some(sha256) => Some(Attachment {
+                    sha256,
+                    retained: content.is_some(),
+                }),
+                None => content.as_deref().map(Attachment::from_bytes),
+            };
             let finding = Finding {
                 note: n.text,
                 basis: n.basis,
+                evidence,
                 source: n.source,
                 source_revision: n.revision,
                 relation: n
@@ -262,7 +305,14 @@ async fn run(cli: Cli) -> Result<Value> {
             eprintln!("project={} request={request}", project.id);
             json!(
                 store
-                    .submit(&project, finding, request, &run, &build_id()?)
+                    .submit_with_content(
+                        &project,
+                        finding,
+                        request,
+                        &run,
+                        &build_id()?,
+                        content.as_deref()
+                    )
                     .await?
             )
         }

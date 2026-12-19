@@ -2,9 +2,9 @@
 
 ## What changed
 
-A fresh CLI reader found a challenge beside the reviewed claim without a receipt ID. A later review changed the count from three to two. The earlier view still showed three. Both stores passed on one host.
+A reader recovered all three moved research files using their original locators, digests and the archive's explicit mapping. Both stores also returned retained bytes after the writer deleted the local file. The reader still needs access to the store or archive.
 
-[Evidence and limits](docs/cli.md#reviewed-history-result) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/cli.md#portable-evidence-result) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The Driver supplied key connections in the earlier handoffs. In a synthetic case a fresh CLI reader now sees a linked challenge beside the reviewed claim with no receipt or cutoff supplied. Whether the affected owner notices in time remains open.
+The Driver supplied key connections in the earlier handoffs. A fresh CLI reader can see a linked challenge and verify retained or explicitly mapped evidence. Whether the affected owner notices in time remains open.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
 

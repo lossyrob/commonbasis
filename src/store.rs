@@ -5,10 +5,12 @@ use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
 use std::collections::HashMap;
 use uuid::Uuid;
 
+pub mod evidence;
 pub mod review;
-pub const SCHEMA: i64 = 2;
+pub const SCHEMA: i64 = 3;
 const INTAKE: &str = include_str!("../migrations/001-intake.sql");
 const REVIEW: &str = include_str!("../migrations/002-review.sql");
+const EVIDENCE: &str = include_str!("../migrations/003-evidence.sql");
 
 #[derive(Serialize)]
 pub struct Project {
@@ -33,6 +35,8 @@ pub struct Finding {
     pub relation: Option<Relation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub basis: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence: Option<evidence::Attachment>,
 }
 
 #[derive(Clone, Serialize)]
@@ -143,7 +147,9 @@ impl Store {
     async fn check_schema(&mut self, mode: SchemaMode) -> Result<()> {
         let initialize =
             mode == SchemaMode::Migrate || (!self.postgres && mode == SchemaMode::CreateLocal);
-        let checksum = format!("{:x}", Sha256::digest(INTAKE.replace("\r\n", "\n")));
+        let migrations = [INTAKE, REVIEW, EVIDENCE];
+        let checksums =
+            migrations.map(|sql| format!("{:x}", Sha256::digest(sql.replace("\r\n", "\n"))));
         let mut tx = self.db.begin_with(self.begin_statement(initialize)).await?;
         if self.postgres && initialize {
             query("SELECT pg_advisory_xact_lock(hashtext('simplex_schema'))")
@@ -165,17 +171,13 @@ impl Store {
             sqlx::raw_sql(INTAKE).execute(&mut *tx).await?;
             query("INSERT INTO simplex_schema (version, checksum) VALUES ($1, $2)")
                 .bind(1_i64)
-                .bind(&checksum)
+                .bind(&checksums[0])
                 .execute(&mut *tx)
                 .await?;
         }
         let rows = query("SELECT version, checksum FROM simplex_schema ORDER BY version")
             .fetch_all(&mut *tx)
             .await?;
-        let checksums = [
-            checksum,
-            format!("{:x}", Sha256::digest(REVIEW.replace("\r\n", "\n"))),
-        ];
         ensure!(
             !rows.is_empty() && rows.len() <= checksums.len(),
             "incompatible store schema; this client requires version {SCHEMA}; contact the maintainer"
@@ -187,15 +189,16 @@ impl Store {
                 "store migration checksum or version mismatch"
             );
         }
-        if rows.len() == 1 {
+        for i in rows.len()..migrations.len() {
             ensure!(
                 fresh || mode == SchemaMode::Migrate,
-                "store schema 1; this client requires version {SCHEMA}; contact the maintainer"
+                "store schema {}; this client requires version {SCHEMA}; contact the maintainer",
+                rows.len()
             );
-            sqlx::raw_sql(REVIEW).execute(&mut *tx).await?;
+            sqlx::raw_sql(migrations[i]).execute(&mut *tx).await?;
             query("INSERT INTO simplex_schema (version, checksum) VALUES ($1, $2)")
-                .bind(SCHEMA)
-                .bind(&checksums[1])
+                .bind(i as i64 + 1)
+                .bind(&checksums[i])
                 .execute(&mut *tx)
                 .await?;
         }
@@ -253,10 +256,24 @@ impl Store {
         run: &str,
         build: &str,
     ) -> Result<Receipt> {
+        self.submit_with_content(project, finding, request, run, build, None)
+            .await
+    }
+
+    pub async fn submit_with_content(
+        &mut self,
+        project: &Project,
+        finding: Finding,
+        request: Uuid,
+        run: &str,
+        build: &str,
+        content: Option<&[u8]>,
+    ) -> Result<Receipt> {
         ensure!(
             !finding.note.trim().is_empty(),
             "a finding needs a nonempty sentence"
         );
+        evidence::validate(&finding, content)?;
         let mut tx = self.db.begin_with(self.begin_statement(true)).await?;
         // Rolling back a retry also returns the unused event number.
         let event: i64 = query_scalar(
@@ -298,6 +315,9 @@ impl Store {
             if found.is_none() {
                 bail!("related receipt not found in this project: {id}");
             }
+        }
+        if let (Some(attachment), Some(bytes)) = (&finding.evidence, content) {
+            evidence::retain(&mut tx, &project.id, attachment, bytes).await?;
         }
         // Override the v1 default without changing the migration checksum.
         // PostgreSQL's CURRENT_TIMESTAMP is fixed before waiting for the lock.
@@ -520,13 +540,67 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    async fn receipt_failure_rolls_back_retained_bytes_and_allows_retry() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let project = store.create("interrupted").await?;
+        let key = Uuid::new_v4();
+        let bytes = b"two passed";
+        let finding = Finding {
+            note: "Check the run".into(),
+            source: Some("run.log".into()),
+            source_revision: Some("8".into()),
+            relation: None,
+            basis: None,
+            evidence: Some(evidence::Attachment::from_bytes(bytes)),
+        };
+        query(
+            "CREATE TRIGGER interrupt AFTER INSERT ON simplex_receipt
+             WHEN EXISTS (SELECT 1 FROM simplex_evidence WHERE project_id=NEW.project_id)
+             BEGIN SELECT RAISE(ABORT, 'interrupted after retention'); END",
+        )
+        .execute(&mut store.db)
+        .await?;
+        let error = store
+            .submit_with_content(&project, finding.clone(), key, "run", "test", Some(bytes))
+            .await
+            .err()
+            .expect("the trigger must see retained bytes in the receipt transaction");
+        assert!(error.to_string().contains("interrupted after retention"));
+        for sql in [
+            "SELECT count(*) FROM simplex_evidence",
+            "SELECT count(*) FROM simplex_receipt",
+        ] {
+            assert_eq!(
+                query_scalar::<_, i64>(sql).fetch_one(&mut store.db).await?,
+                0
+            );
+        }
+        assert_eq!(store.project(&project.id).await?.last_event, 0);
+
+        query("DROP TRIGGER interrupt")
+            .execute(&mut store.db)
+            .await?;
+        let retry = store
+            .submit_with_content(&project, finding, key, "retry", "test", Some(bytes))
+            .await?;
+        assert_eq!(retry.event, 1);
+        assert_eq!(store.request(&project, key).await?.receipt, retry.receipt);
+        let current = store.project(&project.id).await?;
+        let (_, recovered) = store
+            .evidence(&current, retry.receipt.parse()?, current.last_event, None)
+            .await?;
+        assert_eq!(recovered, bytes);
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn migrating_a_legacy_store_preserves_the_receipt_without_guessing_basis() -> Result<()> {
         let mut store = Store::open("sqlite::memory:", true).await?;
         let p = store.create("legacy").await?;
         sqlx::raw_sql(
-            "DROP TABLE simplex_claim_input; DROP TABLE simplex_revision; DROP INDEX simplex_related;
+            "DROP TABLE simplex_evidence; DROP TABLE simplex_claim_input; DROP TABLE simplex_revision; DROP INDEX simplex_related;
                        ALTER TABLE simplex_receipt DROP COLUMN received_under;
-                       DELETE FROM simplex_schema WHERE version=2;",
+                       DELETE FROM simplex_schema WHERE version>1;",
         )
         .execute(&mut store.db)
         .await?;
@@ -569,6 +643,7 @@ mod tests {
                 source_revision: None,
                 relation: parent.map(Relation::Corrects),
                 basis: None,
+                evidence: None,
             };
             let receipt = store
                 .submit(&project, finding, Uuid::new_v4(), "test", "test")

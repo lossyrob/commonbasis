@@ -8,6 +8,7 @@ description = "Share project findings across independent agent sessions"
 
 [dependencies]
 anyhow = "1"
+base64 = "0.22"
 clap = { version = "4", features = ["derive", "env"] }
 dirs = "6"
 percent-encoding = "2"
