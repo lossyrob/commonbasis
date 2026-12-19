@@ -1,0 +1,9 @@
+# Reconsideration at 09:50 UTC
+
+After the original rehearsal, the two follow-ups concerned continued accuracy as the target changed and discovery without being told of the incoming work. Stop refining the version screen, eligibility matrix, release simulation and archive for their own sake.
+
+The engineering question has changed. Three ordinary workers solved the local issue. One did not mention the consumer. The consumer's own tests fail in that composition. Two workers actually reported the mixed-target problem that their otherwise green compositions exhibit, including a second version of it in the follow-up instructions. It would be wrong to call these two unaware. That leaves two distinct coordination risks, and no evidence yet that a shared store earns its cost.
+
+Allocate a small comparison to the cheapest general practice. Add just one sentence to the same launch with no additional index, model change, or mandatory logging. Give it to three new engineers. Keep the same inputs and criteria. Reproduce the ordinary workers' own counterexamples separately against their submissions. Compare whether the handoffs prevent a future engineer from treating a running report as ready. No arm assignment at random, no effect size or winner from these small cells. Record the number of real holds, actionable warnings and blanket constraints. The focus is the engineer's choice before integration.
+
+Stop this comparison there even if one worker missed. The real question about carrying forward the effect of another team's warning deserves a separate prioritization decision. Tradeoff is another historical project and timing measurement for a short test of an inexpensive rival. A later assignment with many more branches should require a fresh justification. Preserve time for self-direction, a new source and contrary results.

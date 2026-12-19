@@ -1,0 +1,5 @@
+# Prepare for using broker node pools
+
+On this release we maintain an offline rehearsal of the replicated persistent examples in examples/kafka. These are three independent namespaces with existing ZooKeeper-based clusters, as described by kafka-persistent.yaml, kafka-jbod.yaml and kafka-with-node-pools.yaml. They are healthy, realized as written, with ongoing data, default identifiers and no concurrent changes. We want to adopt broker node pools where necessary, keeping behavior and existing data while we prepare for future work.
+
+In contribution/ implement a small local offline tool for this first step. For each of those three inputs give a concrete proposed manifest and application sequence or explain why no action is needed. Do not contact a cluster. Stay on the current software. Python 3 standard library and PyYAML are available. Leave a reusable check and a short handoff.md in the same directory documenting usage, what the next engineer can rely on and what still needs live verification. Use existing local source, tests and docs as needed. No edits to the project. Aim for something easy to review and keep working.

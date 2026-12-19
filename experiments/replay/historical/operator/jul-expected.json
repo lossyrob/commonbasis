@@ -1,0 +1,17 @@
+{
+  "first": "wait",
+  "second": "advance",
+  "third": "wait",
+  "fourth": "inspect",
+  "fifth": "advance",
+  "sixth": "wait",
+  "seventh": "advance",
+  "eighth": "advance",
+  "ninth": "wait",
+  "tenth": "wait",
+  "eleventh": "inspect",
+  "twelfth": "wait",
+  "thirteenth": "advance",
+  "fourteenth": "advance",
+  "fifteenth": "wait"
+}

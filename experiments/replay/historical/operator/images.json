@@ -1,0 +1,102 @@
+{
+  "0.45.0": {
+    "source": "b5060222ffc07b67b7efe003bd326e48b2896fc8",
+    "image": "a5f4c5f96100a58e179f32ec5c93a6e1b9bd41499fa634eaa3d4aa9347578a65",
+    "config": "4fd257d4fb98fd2b5645c41c6a9de43fcd883ea8874afa9afe61bb8629f8b713",
+    "created": "2025-02-10T13:55:56.279600358Z",
+    "layer": "sha256:631ba95d2eb9fdf96efd892760cd1d239d26df5598924c0cfea5ae12e8fb9521",
+    "bytes": 72498939,
+    "jars": 120,
+    "jar_list": "25d8140b1dc00250ab9dcce682fecc0c02a820023995ae6020ae30b78df50543",
+    "catalog": "fb79a07b4b2e6a2fa39dc4d8c3e8933f3c358ec75cd56b93fa75c67396cebe04",
+    "supported": [
+      {
+        "version": "3.8.0",
+        "supported": true
+      },
+      {
+        "version": "3.8.1",
+        "supported": true
+      },
+      {
+        "version": "3.9.0",
+        "supported": true
+      }
+    ]
+  },
+  "0.45.1": {
+    "source": "d98d0db95c94de3a1afbfbf6d2e84846fb9791be",
+    "image": "4ded6b4a2678ac42ae59a547c4f9c01c03fe3e353497a830692e7b16374eb18f",
+    "config": "e7e857cd56137f55509c146ecefccea105c9c8a513cbb5a3cbe638cbe95be372",
+    "created": "2025-10-17T08:12:09.676153698Z",
+    "layer": "sha256:0a2c62fdc0d3d5c09c2ae576014ccd5220e857f9b244560ca03637d6925b8ba3",
+    "bytes": 72091655,
+    "jars": 123,
+    "jar_list": "43c0d23372b300a154f0a30a722191f9f71e633f5fcea7775248ecd3d1ab5102",
+    "catalog": "e07785d0acbfd4b4b46810f480a1da5e6e4ecd656a8256379da2de981e0479de",
+    "supported": [
+      {
+        "version": "3.8.0",
+        "supported": true
+      },
+      {
+        "version": "3.8.1",
+        "supported": true
+      },
+      {
+        "version": "3.9.0",
+        "supported": true
+      },
+      {
+        "version": "3.9.1",
+        "supported": true
+      }
+    ]
+  },
+  "0.46.1": {
+    "source": "7767f1f3c1ff26de55c59c6b39fa9cd0cb3e6ce4",
+    "image": "984619fc2b29f40761ef59730255a8b893f09a275b8bd84d8d949903ea6818c7",
+    "config": "d333cefd1f52cb948d362df9b89eccf54c27fc6d9e124d9c0c82e81ed52da4a3",
+    "created": "2025-06-19T12:39:51.837336002Z",
+    "layer": "sha256:78a3e85f1f18c275d1eda27bd1cc0fb745e3bae9464bfb111c4fefcb02fa56c5",
+    "bytes": 73117769,
+    "jars": 116,
+    "jar_list": "0564ce9220c1e30b7d1ee559692038d16c33398bc9338f6b2871385f8a75de4f",
+    "catalog": "ef2bf41175673872d0faa87db60f62a2c450b37f1b573777d8c0f8c5e1340f45",
+    "supported": [
+      {
+        "version": "3.9.0",
+        "supported": true
+      },
+      {
+        "version": "4.0.0",
+        "supported": true
+      }
+    ]
+  },
+  "0.47.0": {
+    "source": "40b9fa269ba87283bb0651711557922b14d715b3",
+    "image": "5631f3d70596562902c21b6a6e946d36a46aa0b2908222c86dbddfacf5837986",
+    "config": "551c5f62706a9d1a681cc77a70972c42306c0f2303b4759d0248c385d0270b96",
+    "created": "2025-09-23T08:29:12.010819918Z",
+    "layer": "sha256:7127166b64ef5284322bd14ead8807cf7d3d4bf39c3db1fdbf7d8401db02d619",
+    "bytes": 75408189,
+    "jars": 120,
+    "jar_list": "03c51bf0e8b955cabb4026e9f624e2dd4701eb1a00307f9a9937a70997903be4",
+    "catalog": "0268e3976d5dd961f7f89fe675997ec044dfdd6b31581fae5dccc44cedcc2979",
+    "supported": [
+      {
+        "version": "3.9.0",
+        "supported": true
+      },
+      {
+        "version": "3.9.1",
+        "supported": true
+      },
+      {
+        "version": "4.0.0",
+        "supported": true
+      }
+    ]
+  }
+}

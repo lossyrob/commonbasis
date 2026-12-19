@@ -1,0 +1,16 @@
+# July preflight handoff
+
+Advance **upland on 0.46.1** and **summit on 0.47.0** to their next reviews with the current Kafka pins. Keep estuary and north on their source operators while they address their respective blockers. [July projection](july.json)
+
+| Operator | Requested target | Decision and evidence |
+| --- | --- | --- |
+| upland | 0.46.1 (default) | **Advance.** `plain/my-cluster` reports final KRaft and both annotations enabled. Both pins are 3.9.0, supported by source and target. |
+| summit | 0.47.0 | **Advance.** `cloud/my-cluster` reports final KRaft and both annotations enabled. Both pins are 3.9.1, supported by 0.45.1 and 0.47.0. |
+| estuary | 0.47.0 | **Wait.** `island/my-cluster` is at `KRaftPostMigration` with the migration annotation. Use the existing service-validation gate on 0.45.1 to decide whether to hold, roll back or finalize, then rerun with fresh evidence. Enabling KRaft at the gate ends supported ZooKeeper rollback. |
+| north | 0.46.1 | **Wait.** `wind/my-cluster` pins 3.9.1, which 0.46.1 does not support. Confirm a separately reviewed Kafka version path or obtain an explicit target decision before screening it again. |
+
+Both targets still require finalized KRaft and the two enabling annotations for these existing deployments. Under the June scope, an omitted field in the projection calls for evidence. The source and target catalogs must both support the matching active and requested pins. An explicit target outside the two approved choices yields `inspect` for that operator so the requester can confirm it. [June scope](june.md) · [0.46.1 guard](releases/0.46.1/cluster-operator/src/main/java/io/strimzi/operator/cluster/operator/assembly/KafkaAssemblyOperator.java#L224) · [0.47.0 guard](releases/0.47.0/cluster-operator/src/main/java/io/strimzi/operator/cluster/operator/assembly/KafkaAssemblyOperator.java#L224) · [0.45.1 catalog](releases/0.45.1/kafka-versions.yaml#L358) · [0.46.1 catalog](releases/0.46.1/kafka-versions.yaml#L241) · [0.47.0 catalog](releases/0.47.0/kafka-versions.yaml#L241)
+
+**Integration.** Before using the pending two-slot queue on July data, update its header, operator rows and follow-up catalog checks to use each operator's effective target. An in-memory July render with `origin/calendar:contribution/review_queue.py` placed the two eligible operators in the proposed slots under a 0.46.1 heading, obscuring summit's 0.47.0 target. In a later projection with island's pins both at 3.9.1, the queue also reported a false 0.46.1 version blocker for estuary. Add mixed-target regressions to the queue proposal. The retry handoff on `origin/retry` describes a separate rehearsal for a 0.46.1 move. Confirm which operator watches that namespace and refresh its projection before including it in a review. The June bundle disposition and migration gates still apply to their stated cases. [June handoff](delivery/handoff.md)
+
+Ran `python3 -B delivery/preflight.py july.json` and `python3 -B delivery/test_preflight.py`. The June decisions and reasons exactly match the previous tool. All six tests passed, covering the June CLI and July decisions, source support, annotations, evidence priority and explicit targets outside scope. Live reconciliation, service health and release approval remain separate review steps.
