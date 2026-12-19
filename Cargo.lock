@@ -1307,6 +1307,7 @@ name = "simplex"
 version = "0.1.0-dev"
 dependencies = [
  "anyhow",
+ "base64",
  "clap",
  "dirs",
  "percent-encoding",
