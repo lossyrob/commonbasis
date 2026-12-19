@@ -5,7 +5,9 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use config::{Backend, Config};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use simplex::store::{Finding, Relation, SCHEMA, Store};
+use simplex::store::review::Change;
+use simplex::store::{Finding, Relation, SCHEMA, SchemaMode, Store};
+use std::path::PathBuf;
 use std::{env, fs::File, io};
 use uuid::Uuid;
 
@@ -46,9 +48,31 @@ enum Command {
         id: Option<Uuid>,
         #[arg(long, conflicts_with = "id")]
         cursor: Option<String>,
+        /// Replay the returned pin rather than the current head.
+        #[arg(long, conflicts_with = "cursor")]
+        at: Option<String>,
+        /// Omit incoming material and return only the reviewed account.
+        #[arg(long, conflicts_with_all = ["cursor","id","limit"])]
+        reviewed_only: bool,
         /// Number of whole threads to return.
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
+    },
+    /// Show accepted changes and their inputs in revision order.
+    History {
+        /// Stop at this view or revision pin.
+        #[arg(long)]
+        at: Option<String>,
+    },
+    /// Inspect a maintainer change without publishing.
+    Preview { file: PathBuf },
+    /// Atomically publish the exact change and inputs from a preview.
+    Publish {
+        file: PathBuf,
+        #[arg(long)]
+        digest: String,
+        #[arg(long)]
+        request: Option<Uuid>,
     },
     /// Read pending reports in event order, without marking them read.
     Inbox {
@@ -79,6 +103,9 @@ enum ProjectAction {
 #[derive(Args)]
 struct Note {
     text: String,
+    /// The view pin used in the investigation, if known.
+    #[arg(long)]
+    basis: Option<String>,
     /// A locator, not a file to upload.
     #[arg(long)]
     source: Option<String>,
@@ -122,6 +149,8 @@ async fn run(cli: Cli) -> Result<Value> {
     let command = cli.command.unwrap_or(Command::View {
         id: None,
         cursor: None,
+        at: None,
+        reviewed_only: false,
         limit: 20,
     });
     if matches!(command, Command::Version) {
@@ -136,15 +165,15 @@ async fn run(cli: Cli) -> Result<Value> {
         return Config::manage(&home, action);
     }
     let config = Config::load(&home)?;
-    let migrate = matches!(command, Command::Migrate);
-    let create = matches!(
-        command,
+    let mode = match command {
+        Command::Migrate => SchemaMode::Migrate,
         Command::Project {
-            action: ProjectAction::Create { .. }
-        }
-    );
-    let (url, initialize) = config.connection(&home, cli.backend.as_deref(), migrate, create)?;
-    let mut store = Store::open(&url, initialize).await?;
+            action: ProjectAction::Create { .. },
+        } => SchemaMode::CreateLocal,
+        _ => SchemaMode::Check,
+    };
+    let url = config.connection(&home, cli.backend.as_deref(), mode)?;
+    let mut store = Store::open_with(&url, mode).await?;
     let mut selector = cli.project;
     match command {
         Command::Migrate => return Ok(json!({"schema": SCHEMA})),
@@ -164,7 +193,31 @@ async fn run(cli: Cli) -> Result<Value> {
     let project = store.project(&selector).await?;
     Ok(match command {
         Command::Project { .. } => json!(project),
-        Command::View { id, cursor, limit } => {
+        Command::History { at } => {
+            let through = match at {
+                Some(pin) => store.cutoff(&project, &pin, true).await?,
+                None => project.last_event,
+            };
+            json!({"project":project.id, "revisions":store.history(&project,through).await?})
+        }
+        Command::Preview { file } => json!(store.preview(&project, read_change(&file)?).await?),
+        Command::Publish {
+            file,
+            digest,
+            request,
+        } => {
+            let change = read_change(&file)?;
+            let key = request.unwrap_or_else(Uuid::new_v4);
+            eprintln!("project={} request={key}", project.id);
+            json!(store.publish(&project, change, &digest, key).await?)
+        }
+        Command::View {
+            id,
+            cursor,
+            limit,
+            at,
+            reviewed_only,
+        } => {
             let (offset, through) = match cursor {
                 Some(token) => page(
                     token
@@ -172,8 +225,19 @@ async fn run(cli: Cli) -> Result<Value> {
                         .context("expected a view cursor")?,
                     &project.id,
                 )?,
-                None => (0, project.last_event),
+                None => (
+                    0,
+                    match at {
+                        Some(pin) => store.cutoff(&project, &pin, reviewed_only).await?,
+                        None => project.last_event,
+                    },
+                ),
             };
+            if reviewed_only {
+                return Ok(
+                    json!({"project":project.id,"reviewed_only":true,"account":store.account(&project,through,false).await?}),
+                );
+            }
             json!(store.view(&project, id, offset, through, limit).await?)
         }
         Command::Note(n) => {
@@ -186,6 +250,7 @@ async fn run(cli: Cli) -> Result<Value> {
             ensure!(!run.trim().is_empty(), "empty run label");
             let finding = Finding {
                 note: n.text,
+                basis: n.basis,
                 source: n.source,
                 source_revision: n.revision,
                 relation: n
@@ -216,11 +281,7 @@ async fn run(cli: Cli) -> Result<Value> {
                 }
                 None => (after.unwrap_or(0), project.last_event),
             };
-            let receipts = store.inbox(&project, after, through, limit).await?;
-            let next = receipts
-                .last()
-                .filter(|r| r.event < through)
-                .map(|r| format!("{}:{}:{through}", project.id, r.event));
+            let (receipts, next) = store.inbox_page(&project, after, through, limit).await?;
             json!({"project":project.id, "through":through, "next_cursor":next, "receipts":receipts})
         }
         Command::Receipt(args) => match (args.id, args.request) {
@@ -230,6 +291,11 @@ async fn run(cli: Cli) -> Result<Value> {
         },
         _ => unreachable!("handled before selecting a project"),
     })
+}
+
+fn read_change(file: &std::path::Path) -> Result<Change> {
+    serde_json::from_reader(File::open(file).context("cannot read change file")?)
+        .context("invalid change")
 }
 
 #[tokio::main(flavor = "current_thread")]

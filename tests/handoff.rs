@@ -45,7 +45,7 @@ fn rejected(home: &Path, args: &[&str], reason: &str) {
     );
 }
 
-fn race(homes: [&Path; 2], args: &[&str]) -> [Value; 2] {
+fn concurrent(homes: [&Path; 2], args: &[&str]) -> [Output; 2] {
     let writers = homes.map(|home| {
         client(home)
             .args(args)
@@ -54,7 +54,11 @@ fn race(homes: [&Path; 2], args: &[&str]) -> [Value; 2] {
             .spawn()
             .unwrap()
     });
-    writers.map(|p| result(p.wait_with_output().unwrap()))
+    writers.map(|p| p.wait_with_output().unwrap())
+}
+
+fn race(homes: [&Path; 2], args: &[&str]) -> [Value; 2] {
+    concurrent(homes, args).map(result)
 }
 
 // Each invocation is a fresh process. No in-memory connection, session or
@@ -341,8 +345,12 @@ fn local_handoff() {
     let home = dir.path().join("a home #1");
     rejected(&home, &["--project", "absent", "inbox"], "no local store");
     assert!(!home.exists());
+    // SQLite can leave the file behind if first use is interrupted before commit.
+    fs::create_dir(&home).unwrap();
+    fs::File::create(home.join("simplex.sqlite")).unwrap();
     handoff(&home, &home);
     late_challenge(&home, &home);
+    reviewed_history(&home, &home);
     ok(&home, &["migrate"]);
     rejected(&home, &["--project", "absent", "inbox"], "unknown project");
 }
@@ -450,5 +458,273 @@ fn postgres_handoff() {
     );
     handoff(a.path(), b.path());
     late_challenge(a.path(), b.path());
+    reviewed_history(a.path(), b.path());
     assert!(!b.path().join("simplex.sqlite").exists());
+}
+
+fn reviewed_history(writer: &Path, reader: &Path) {
+    let p = ok(
+        writer,
+        &["project", "create", &format!("review-{}", Uuid::new_v4())],
+    );
+    let id = p["id"].as_str().unwrap();
+    let view = |args: &[&str]| {
+        result(
+            client(reader)
+                .args(["--project", id, "view"])
+                .args(args)
+                .output()
+                .unwrap(),
+        )
+    };
+    let first = ok(writer, &["--project", id, "note", "Three cases passed."]);
+    let receipt = first["receipt"].as_str().unwrap();
+    let initial = view(&[]);
+    assert_eq!(initial["revision"], 0);
+    assert!(first["finding"].get("basis").is_none());
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("input.json");
+    let path = file.to_str().unwrap();
+    let mut change = serde_json::json!({
+        "project":id,"base":0,
+        "inputs":[{"receipt":receipt,"disposition":"incorporated","reason":"Matches log"}],
+        "claim":{"id":"run","text":"Three checks completed.","scope":"build 8",
+                 "alternatives":["The log may describe an earlier build."]},
+        "evidence":[{"source":"log","revision":"8","passage":"three passed",
+                     "sha256":"946a7822d230c33d0df9826fd63a538d321f267e70c271ba739e501920fa7e9c"}],
+        "reason":"Checked the report","holds":"Results for this executable",
+        "unknown":"Was the executable fresh?","next":"Rebuild to compare"
+    });
+    let preview = |input: &Value| {
+        fs::write(&file, serde_json::to_vec(input).unwrap()).unwrap();
+        ok(writer, &["--project", id, "preview", path])
+    };
+    let proposed = preview(&change);
+    assert_eq!(proposed["inputs"], serde_json::json!([first]));
+    let key = Uuid::new_v4().to_string();
+    let publish = [
+        "--project",
+        id,
+        "publish",
+        path,
+        "--digest",
+        proposed["digest"].as_str().unwrap(),
+        "--request",
+        &key,
+    ];
+    let mut invalid = change.clone();
+    invalid["evidence"] = serde_json::json!([]);
+    fs::write(&file, serde_json::to_vec(&invalid).unwrap()).unwrap();
+    rejected(writer, &publish, "retain at least");
+    invalid = change.clone();
+    invalid["evidence"][0]["passage"] = "different".into();
+    fs::write(&file, serde_json::to_vec(&invalid).unwrap()).unwrap();
+    rejected(writer, &publish, "evidence digest mismatch");
+    invalid["evidence"] = change["evidence"].clone();
+    invalid["claim"]["scope"] = "everything".into();
+    fs::write(&file, serde_json::to_vec(&invalid).unwrap()).unwrap();
+    rejected(writer, &publish, "review_changed");
+    invalid["project"] = Uuid::new_v4().to_string().into();
+    fs::write(&file, serde_json::to_vec(&invalid).unwrap()).unwrap();
+    rejected(writer, &publish, "different project");
+    assert_eq!(view(&[]), initial);
+    assert_eq!(preview(&change), proposed);
+    let unrelated = ok(reader, &["--project", id, "note", "Unrelated report"]);
+    let [one, two] = race([writer, reader], &publish);
+    assert_eq!(one, two);
+    assert_eq!(one["revision"], 1);
+    rejected(writer, &publish[..6], "stale_base");
+    rejected(
+        writer,
+        &["--project", id, "note", "unrelated", "--request", &key],
+        "request_conflict",
+    );
+    rejected(
+        writer,
+        &[
+            "--project",
+            id,
+            "note",
+            "bad basis",
+            "--basis",
+            &format!("at:{id}:0:3"),
+        ],
+        "invalid view pin",
+    );
+    let before = view(&[]);
+    assert_eq!(before["through"], 3);
+    assert_eq!(before["unlinked_pending"], 1);
+    assert_eq!(before["claims"]["run"]["change"], change);
+    assert_eq!(before["considered"][receipt]["disposition"], "incorporated");
+    assert!(ok(reader, &["--project", id, "inbox", "--limit", "2"])["next_cursor"].is_null());
+    let reviewed = view(&["--reviewed-only"]);
+    let rev = reviewed["account"]["pin"].as_str().unwrap();
+    let reply = ok(
+        reader,
+        &[
+            "--project",
+            id,
+            "note",
+            "The run was cached.",
+            "--challenges",
+            receipt,
+            "--basis",
+            initial["pin"].as_str().unwrap(),
+        ],
+    );
+    assert_eq!(reply["received_under"], 1);
+    assert_eq!(reply["finding"]["basis"], initial["pin"]);
+    let cold = ok(reader, &["--project", id]);
+    assert_eq!(
+        cold["claims"]["run"]["challenges"],
+        serde_json::json!([reply])
+    );
+    assert_eq!(cold["revision"], 1);
+    assert_eq!(cold["unlinked_pending"], 1);
+    assert_eq!(view(&["--at", before["pin"].as_str().unwrap()]), before);
+    assert_eq!(view(&["--at", initial["pin"].as_str().unwrap()]), initial);
+    assert!(
+        reviewed["account"]["claims"]["run"]
+            .get("challenges")
+            .is_none()
+    );
+    assert_eq!(view(&["--reviewed-only"]), reviewed);
+    assert_eq!(ok(writer, &["--project", id, "receipt", receipt]), first);
+    assert_eq!(ok(writer, &publish), one);
+    change["base"] = 1.into();
+    assert_eq!(preview(&change)["challenges"], serde_json::json!([reply]));
+    rejected(writer, &publish, "request_conflict");
+    // Reviewing the reply alone must not sever the link to its parent.
+    change["inputs"] = serde_json::json!([
+        {"receipt":reply["receipt"],"disposition":"no_change","reason":"Cache not established"}
+    ]);
+    let second = preview(&change);
+    assert_eq!(second["challenges"], serde_json::json!([]));
+    let correction = ok(
+        reader,
+        &[
+            "--project",
+            id,
+            "note",
+            "Only two checks ran.",
+            "--corrects",
+            receipt,
+        ],
+    );
+    rejected(
+        writer,
+        &[
+            "--project",
+            id,
+            "publish",
+            path,
+            "--digest",
+            second["digest"].as_str().unwrap(),
+        ],
+        "review_changed",
+    );
+    assert_eq!(
+        ok(writer, &["--project", id, "history"])["revisions"],
+        serde_json::json!([one])
+    );
+    change["claim"]["text"] = "Two checks completed.".into();
+    change["inputs"] = serde_json::json!([
+        {"receipt":reply["receipt"],"disposition":"no_change","reason":"Cache not established"},
+        {"receipt":correction["receipt"],"disposition":"incorporated","reason":"Verified count"}
+    ]);
+    change["evidence"][0]["passage"] = "two passed; one skipped".into();
+    change["evidence"][0]["sha256"] =
+        "6a3740aaa0164fbfb07258f7fab7ea28595c889e3818bde3cf990fe8359eab23".into();
+    let refreshed = preview(&change);
+    let args = [
+        "--project",
+        id,
+        "publish",
+        path,
+        "--digest",
+        refreshed["digest"].as_str().unwrap(),
+    ];
+    let mut results = concurrent([writer, reader], &args);
+    results.sort_by_key(|output| output.status.success());
+    let [failed, accepted] = results;
+    assert!(
+        !failed.status.success() && String::from_utf8_lossy(&failed.stderr).contains("stale_base")
+    );
+    // Recover a committed publication without its stdout or a preselected key.
+    let log = String::from_utf8(accepted.stderr).unwrap();
+    let request = log.split("request=").nth(1).unwrap().trim();
+    let recovered = ok(writer, &[&args[..], &["--request", request]].concat());
+    assert_eq!(recovered["revision"], 2);
+    fs::remove_file(&file).unwrap();
+    let updated = view(&[]);
+    assert_eq!(updated["revision"], 2);
+    assert_eq!(updated["through"], 6);
+    assert_eq!(updated["claims"]["run"]["change"], change);
+    assert_eq!(updated["considered"][receipt]["revision"], 1);
+    assert_eq!(
+        updated["considered"][reply["receipt"].as_str().unwrap()]["disposition"],
+        "no_change"
+    );
+    assert_eq!(view(&["--reviewed-only", "--at", rev]), reviewed);
+    assert_eq!(
+        ok(reader, &["--project", id, "history", "--at", rev])["revisions"],
+        serde_json::json!([one])
+    );
+    assert_eq!(
+        updated["claims"]["run"]["challenges"],
+        serde_json::json!([])
+    );
+    assert_eq!(view(&["--at", cold["pin"].as_str().unwrap()]), cold);
+    change["base"] = 2.into();
+    change["claim"]["id"] = "other".into();
+    change["inputs"] = serde_json::json!([{"receipt":unrelated["receipt"],"disposition":"no_change","reason":"Different executable"}]);
+    let other = preview(&change);
+    let later = ok(
+        reader,
+        &[
+            "--project",
+            id,
+            "note",
+            "The third case reran.",
+            "--corrects",
+            receipt,
+        ],
+    );
+    ok(
+        writer,
+        &[
+            "--project",
+            id,
+            "publish",
+            path,
+            "--digest",
+            other["digest"].as_str().unwrap(),
+        ],
+    );
+    let carried = view(&[]);
+    assert_eq!(carried["unlinked_pending"], 0);
+    assert_eq!(carried["claims"]["run"]["last_reviewed"], 2);
+    assert_eq!(carried["claims"]["run"]["carried_forward"], true);
+    assert_eq!(carried["claims"]["other"]["carried_forward"], false);
+    assert_eq!(
+        carried["claims"]["run"]["challenges"],
+        serde_json::json!([later])
+    );
+    assert_eq!(
+        carried["claims"]["other"]["challenges"],
+        serde_json::json!([])
+    );
+    assert_eq!(view(&["--at", updated["pin"].as_str().unwrap()]), updated);
+    assert_eq!(
+        ok(
+            reader,
+            &[
+                "--project",
+                id,
+                "receipt",
+                unrelated["receipt"].as_str().unwrap()
+            ]
+        ),
+        unrelated
+    );
 }

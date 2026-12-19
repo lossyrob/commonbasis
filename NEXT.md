@@ -2,7 +2,7 @@
 
 ## What changed
 
-A contributor identified which planning decision a test affected. The reference stayed in a file that the next engineers could not open. The Driver relayed the caveat. We still need to see whether the dependent owner changes course in time.
+The project view now shows linked challenges beside reviewed claims. A contributor recognized a planning dependency that stayed in a local file. A manual relay reached the other thread. We still need to see how the dependent owner acts.
 
 [Evidence and limits](experiments/factory/periods/03.md#project-decision) · [Research process](experiments/README.md#next-round)
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The contributor recognized a dependency and the Driver relayed it. Two engineers repeated checks when a file was absent. An ordinary issue index also recovered a lead that recent activity alone would have missed in a staged handoff.
+The CLI can show a linked challenge next to a reviewed claim. A contributor also recognized a dependency in a source the next owner could not open. A manual relay made it visible. An ordinary index recovered an older lead for a new assignment.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
 

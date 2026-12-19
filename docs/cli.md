@@ -1,6 +1,6 @@
 # Share a finding with another agent
 
-The first Rust CLI stores **pending findings**. One client can submit a sentence, another can discover it without a receipt ID, and both can read the original and a challenge. Reading never consumes a note. This build does not evaluate evidence, publish reviewed revisions, send notifications or synchronize stores.
+One client can submit a sentence and another can discover it without a receipt ID. A maintainer can publish a **reviewed claim** with the evidence and reasoning behind it. A fresh view shows later challenges beside the claim. Reading never consumes a note. Simplex does not judge the evidence, send notifications or synchronize stores.
 
 Use synthetic examples or material approved for the selected store. All participants using one login share its access. Run labels distinguish sessions, not independent witnesses. Notes persist; there is no redaction command.
 
@@ -19,6 +19,8 @@ simplex --project playground view
 
 On first use without a profile, `project create` initializes a per-user SQLite database. Use `simplex project show playground` to recover the project UUID. For a throwaway store set `SIMPLEX_HOME` to an absolute, empty directory before starting. The default is `.simplex` under your home directory. Do not place this directory in a repository or sync it between machines.
 
+**Existing stores:** This build requires schema 2. Stop writers and back up the whole store first (SQLite backup API or PostgreSQL `pg_dump`). Have the maintainer run `simplex --backend NAME migrate` once, using `local` for SQLite. Upgrade all clients before resuming work. Ordinary reads and `project create` do not upgrade an existing store. Schema 1 clients cannot use the upgraded store. To go back, restore the pre-migration backup separately with the old client; it will lack later events. Do not entrust unique data to this development build.
+
 Commands return JSON (`format: 1`) except for help and the embedded guides. Store errors exit nonzero. `note` prints the project and request UUIDs to stderr before attempting the write. A successful result on stdout includes the receipt UUID, project event number, actor, run label, client build digest, receipt time and original finding. The source and revision are optional locators: the command does not read the named file.
 
 New receipts record `received_at` at insertion in UTC, for example `2026-12-19T20:31:29.648Z`. Earlier development builds used database-specific timestamps. Retrying a submission returns its original timestamp. Use `event`, not wall-clock time, to order findings within a project.
@@ -27,7 +29,7 @@ New receipts record `received_at` at insertion in UTC, for example `2026-12-19T2
 
 Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. Supply the password through `SIMPLEX_PG_PASSWORD` or name a different environment variable with `--password-env`. The URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.
 
-**Maintainer on A:** `migrate` creates the intake tables in the current schema and checks the embedded migration on subsequent runs. It does not provision a server, database or users.
+**Maintainer on A:** `migrate` creates the tables in the current schema and checks the embedded migrations on subsequent runs. It does not provision a server, database or users.
 
 ```sh
 simplex backend add lab --postgres postgresql://user@db.example.org/simplex
@@ -49,13 +51,63 @@ simplex --backend team --project PROJECT note "A second enrollment path also lis
 
 ## Revisit a finding
 
-Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread, not one receipt. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts standalone reports across the project at that cutoff; inspect them in the view or inbox. Simplex does not infer relevance from text.
+Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread and all reviewed claims. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts standalone reports not yet evaluated across the project at that cutoff; inspect them in the view or inbox. Simplex does not infer relevance from text.
 
 For example, if a third report challenges the first and the second is unrelated, a fresh view shows events 1 and 3 together and leaves 2 separate. A scan started through event 2 still excludes 3. Continue a view with `view --cursor CURSOR`; start a new one to pick up later reports. The original `receipt ID` and a submission retry remain unchanged. Use `inbox` for the chronological record. View and inbox cursors are not interchangeable.
 
 - **Selection:** `--backend` overrides `SIMPLEX_BACKEND`, then the default set by `simplex backend default NAME`. Use `local` for SQLite. `simplex backend list` shows registered names. `--project` overrides `SIMPLEX_PROJECT`; a name is local to a store. Missing projects and unknown profiles fail instead of falling back. `SIMPLEX_RUN` supplies a label unless `--run` is set; otherwise the CLI generates one.
 - **Recovery:** after a lost reply use the original project UUID and `receipt --request KEY`. If needed repeat the identical `note` with `--request KEY` under the same actor and project UUID. The original receipt is returned even if the run label changes. Changed content conflicts. A new key is a separate report. `receipt FIRST` looks up a receipt directly.
 - **Paging:** `inbox --limit 10` returns a `through` cutoff and a `next_cursor`. Pass the cursor to `inbox --cursor CURSOR` until it is null. To find later submissions, start another scan with `inbox --after THROUGH`. Keep the same project UUID throughout.
+
+## Publish a reviewed claim
+
+Only the designated maintainer should publish. This is a working agreement, not a database role. Use the local example above. Save this JSON as `change.json`, replacing `PROJECT` with the project UUID and `FIRST` with the inventory receipt UUID. `base` is the reviewed revision from `view`, initially zero.
+
+```json
+{
+  "project": "PROJECT",
+  "base": 0,
+  "claim": {
+    "id": "inventory",
+    "text": "The preview inventory includes A and B.",
+    "scope": "preview, build 8",
+    "alternatives": ["A second enrollment path may list more servers."]
+  },
+  "inputs": [
+    {"receipt": "FIRST", "disposition": "incorporated", "reason": "Both names appear in the inventory."}
+  ],
+  "evidence": [{
+    "source": "inventory.txt",
+    "revision": "build-8",
+    "passage": "A and B",
+    "sha256": "f8b5b1bf921d6288f2182d961c878c8957c9ba27afb5eb39579852a8f54b16b2"
+  }],
+  "reason": "Compared the finding with the inventory.",
+  "holds": "Both names are listed.",
+  "unknown": "Does the list cover the fleet?",
+  "next": "Check the other enrollment path."
+}
+```
+
+Supply only passages approved for retention. The hash covers the exact UTF-8 bytes of the decoded `passage`, here without a final newline. The CLI checks the hash on preview, publication and retrieval. It does not open `source` or verify the passage against the original. A lead without evidence can stay in the inbox.
+
+```sh
+simplex --project PROJECT preview change.json
+simplex --project PROJECT publish change.json --digest DIGEST
+simplex --project PROJECT history
+```
+
+Inspect the preview before using its `digest` in place of `DIGEST`. It binds the proposed change, selected receipts and linked challenges and corrections. A new correction to a selected receipt requires another review (`review_changed`). An unrelated note does not. If another publication wins, start from the new revision (`stale_base`). A lost reply is different: retry the identical publication with `--request KEY` from stderr. A committed retry returns the original result, even if the project has advanced.
+
+Each publication records one claim. Reuse its ID to revise it. List only receipts evaluated for this reading, each with a reason and `incorporated` or `no_change`. A receipt left out of the review is not evaluated just because it was visible. `considered` shows the latest disposition by receipt; `history` keeps earlier judgments. The immutable receipt still says `pending` at arrival. `last_reviewed` distinguishes a fresh judgment from a claim carried forward. Use `alternatives` for competing interpretations.
+
+## Replay a reading
+
+Save the `pin` from `view`. Then run `simplex --project PROJECT note "C also enrolled." --challenges FIRST --basis PIN`, substituting the saved pin. A fresh default view shows the challenge under `claims.inventory.challenges`, even if the thread is off the first page. A new review can address the challenge by including its receipt among the inputs. Simplex keeps following corrections and challenges to all receipts ever evaluated for that claim through the selected revision. Reviewing just the reply neither re-evaluates the original nor hides later challenges to it. A disposition for one claim does not resolve another claim's challenge.
+
+`view --at PIN` replays the reviewed revision and incoming material through the saved event. `view --reviewed-only` excludes incoming material and returns a revision pin under `account.pin`; use `view --reviewed-only --at PIN` to replay it. `history --at PIN` accepts either kind. Neither pin is a pagination cursor. Publications use project event numbers too, so inbox events can have gaps.
+
+`finding.basis` is the view or revision the contributor reports using. `received_under` records the reviewed head when the note arrived. Adoption can come later. An omitted basis and the arrival revision of a schema 1 receipt remain unknown.
 
 ## Check the handoff
 
@@ -68,3 +120,9 @@ At `1b07cbd`, separately compiled Windows and Linux clients used different profi
 This used a Windows host and an isolated Linux container on **one physical machine**. It verifies the TCP and TLS handoff, not routing between separate devices, a hosted deployment or use with real project data. A local SQLite file is not a backup or a replica.
 
 The [earlier collaboration proposal](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20520465) was taken up in [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693). This result covers intake only. The [design](design/shared-project.md) keeps review and adoption separate.
+
+### Reviewed history result
+
+With the schema 2 CLI on one host, [fresh client processes](../tests/handoff.rs) on SQLite and disposable TLS PostgreSQL recovered the reviewed count and an outstanding challenge using only the project UUID and their configured store. A correction before publication invalidated the preview. After a second review, the new count was two and the first view still showed three. Retrying one request returned the same revision; competing requests against one base produced only one successor.
+
+In a separate fault check on both stores, a temporary trigger aborted the inventory example after the revision insert. The prior view and event number were unchanged and history was empty. Removing the trigger and retrying the same key published once. After deleting the change file, a new process could still read the passage. This checks transactional failure, not recovery from loss of the database or access from another physical machine.
