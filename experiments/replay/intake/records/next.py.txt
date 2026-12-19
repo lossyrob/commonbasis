@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Check Django JSONField null semantics on a disposable database."""
+import argparse
+import os
+import sqlite3
+import sys
+from uuid import uuid4
+
+import django
+from django.conf import settings
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--postgres", action="store_true", help="use a disposable PostgreSQL database")
+    args = parser.parse_args()
+    database = {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}
+    if args.postgres:
+        if not os.environ.get("PGDATABASE"):
+            parser.error("--postgres requires PGDATABASE to name a disposable database")
+        database = {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ["PGDATABASE"],
+        }
+    settings.configure(DATABASES={"default": database}, INSTALLED_APPS=[], SECRET_KEY="orm-smoke")
+    django.setup()
+
+    from django.db import connection, models
+
+    class Record(models.Model):
+        payload = models.JSONField(null=True)
+        count = models.IntegerField(default=0, null=True)
+
+        class Meta:
+            app_label = "orm_smoke"
+            db_table = f"orm_smoke_{uuid4().hex}"
+
+    database_version = (
+        sqlite3.sqlite_version if connection.vendor == "sqlite" else connection.pg_version
+    )
+    print(f"Django {django.get_version()} from {django.__file__}")
+    print(f"Backend {connection.vendor} {database_version}")
+    if not connection.features.supports_json_field:
+        print("ERROR: Database does not support JSONField.", file=sys.stderr)
+        return 2
+
+    failures = []
+
+    def check(label, actual, expected):
+        passed = actual == expected
+        print(f"{'PASS' if passed else 'FAIL'} {label}: {actual!r} (expected {expected!r})")
+        if not passed:
+            failures.append(label)
+
+    def null_kind(record):
+        row = Record.objects.filter(pk=record.pk)
+        # Both kinds of null deserialize to None. Classify using database predicates.
+        return (
+            row.filter(payload__isnull=True).exists(),
+            row.filter(payload=None).exists(),
+        )
+
+    sql_null = (True, False)
+    json_null = (False, True)
+
+    def explicit_json_null():
+        return models.Value(None, output_field=models.JSONField())
+
+    with connection.schema_editor() as schema:
+        schema.create_model(Record)
+        created_sql = Record.objects.create(payload=None)
+        created_json = Record.objects.create(payload=explicit_json_null())
+        check("create plain None gives SQL NULL", null_kind(created_sql), sql_null)
+        check("create typed Value gives JSON null", null_kind(created_json), json_null)
+
+        plain = Record.objects.create(payload={"before": "plain"})
+        typed = Record.objects.create(payload={"before": "typed"})
+        document = Record.objects.create(payload={"before": "document"})
+        Record.objects.filter(pk=typed.pk).update(payload=explicit_json_null())
+        check("update typed Value gives JSON null", null_kind(typed), json_null)
+        Record.objects.filter(pk=typed.pk).update(payload={"before": "typed"})
+
+        plain.payload = None
+        typed.payload = explicit_json_null()
+        document.payload = {"after": [None, 1]}
+        document.count = models.F("count") + 1
+        updated = Record.objects.bulk_update(
+            [plain, typed, document], ["payload", "count"], batch_size=2
+        )
+        check("bulk_update affected rows", updated, 3)
+        check("bulk_update plain None gives SQL NULL", null_kind(plain), sql_null)
+        check("bulk_update typed Value gives JSON null", null_kind(typed), json_null)
+        document.refresh_from_db()
+        check("bulk_update non-null JSON round trip", document.payload, {"after": [None, 1]})
+        check("bulk_update F expression", document.count, 1)
+
+        # A constant fallback makes the branch selection observable on both backends.
+        conditional_records = Record.objects.bulk_create(
+            [
+                Record(payload={"key_1": None, "key_2": None}),
+                Record(payload={"key_1": None, "key_2": 42}),
+                Record(payload={"key_1": None}),
+                Record(payload={"key_1": 42, "key_2": None}),
+            ]
+        )
+        conditional_targets = Record.objects.filter(
+            pk__in=[record.pk for record in conditional_records]
+        )
+        outer_filter = conditional_targets.filter(payload__key_1=explicit_json_null())
+        for label, rhs in (
+            ("typed Value", explicit_json_null()),
+            ("literal None lookup", None),
+        ):
+            conditional_targets.update(count=0)
+            updated = outer_filter.update(
+                count=models.Case(
+                    models.When(payload__key_2=rhs, then=None),
+                    default=models.Value(9),
+                    output_field=models.IntegerField(),
+                )
+            )
+            check(f"conditional update with {label} affects expected rows", updated, 3)
+            check(
+                f"conditional update with {label} distinguishes JSON null",
+                list(conditional_targets.order_by("pk").values_list("count", flat=True)),
+                [None, 9, 9, 0],
+            )
+        schema.delete_model(Record)
+
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

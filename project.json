@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodOne",
-  "update": "A fresh Simplex checkout passed, yet five workspaces updated to the same commit failed. In Django, maintainers linked a report to related work, closed it as a duplicate and later reopened it as a release blocker. In both cases the next owner needed to know exactly what the earlier evidence covered.",
+  "record": "periodTwo",
+  "update": "A writer checked for new findings after a saved handoff and verified a challenge. An old worker could fail as soon as a database migration ran. That moved the compatibility check forward. The writer had the project, receipt and prior cutoff.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -761,8 +761,8 @@
     },
     "archiveRules": {
       "source": "experiments/replay/.gitattributes",
-      "observed": "The replay directory applies LF rules to selected studies. A new archive can fall outside those paths.",
-      "sha256": "963f87934203f6fcad6d74f19af34816b041ab74c1f98242aae5ca4084f5d534"
+      "observed": "The intake records now have an LF rule alongside the earlier studies. New paths still need a check.",
+      "sha256": "92a671e695e2092db02e20b0d168d1dcac0ff0b1f5f0bdb36eb730149748d1c6"
     },
     "windowPlans": {
       "source": "experiments/replay/first-use/assessment.md",
@@ -778,6 +778,26 @@
       "source": "experiments/factory/periods/01-django.md",
       "observed": "Django #36453 was first closed as a duplicate of #36445. The conditional update was fixed separately. The triage window is dated. The exact pending code remains unverified.",
       "sha256": "7150058128e9e89fef712a2779f0232d0e565781afdbce80da173f4bb008db43"
+    },
+    "periodTwo": {
+      "source": "experiments/factory/periods/02.md#project-decision",
+      "observed": "A later finding changed the deadline while the original result held. The Driver selected the writer and supplied the prior read position.",
+      "sha256": "1f25155ef714f73e1d9d15e3b8fe6314f721d56552fa81e2d860903bf1c7ee61"
+    },
+    "pendingChallenge": {
+      "source": "experiments/replay/intake/records/client.json",
+      "observed": "The writer found a challenge beyond the previous cutoff in the pending CLI. All three sources needed an explicit translation from the writer’s paths to this archive.",
+      "sha256": "d3deb0576c2bf5c52bac0a8fd263eb6de61509b1aacbc77163fa242b15207d3d"
+    },
+    "migrationCheck": {
+      "source": "experiments/replay/intake/records/metadata.jsonl",
+      "observed": "In a populated model with a seeded JSON null, the old client updated both notes before migration and neither after. Application exposure remains unverified.",
+      "sha256": "d7adfc385f509b730c832c6bf7456e5de45068d38ea322382520f16d097194a2"
+    },
+    "pendingSelection": {
+      "source": "experiments/replay/intake/records/proposals.tsv",
+      "observed": "Of 38 dated proposals, 20 on main had a comparable snapshot. Eight touched the lockfile. One changed the Django pin.",
+      "sha256": "13557168d2aa4052e732cf3b0bcc53b084d8ae4d90d4ccc91c636561a0e2973d"
     }
   },
   "commitments": {
@@ -798,14 +818,18 @@
         "windowOwners",
         "archiveRules",
         "receivingGuide",
-        "triageWindow"
+        "triageWindow",
+        "periodTwo",
+        "pendingChallenge",
+        "migrationCheck",
+        "pendingSelection"
       ],
       "work": [],
-      "assessment": "Local checks cleared one workspace at a time. An assigned scheduler ticket carried a usable request. The Django history shows that finding related work can still lead to the wrong closure. The benefit of a shared service remains open.",
+      "assessment": "Ordinary reviewers connected a report to a pending change when the evidence was nearby. A writer checked a later challenge through the proposed CLI. In both cases the Driver supplied key connections. The evidence concerns one local handoff.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
-      "gap": "Who connects a finding to an owner in time, keeps distinct obligations open and verifies the result? What did that cost?",
-      "step": "Prefer an unassigned finding that could change another owner's pending decision. If none is available, check whether the Django triage queue can be recovered before the duplicate decision. Drop it for discovery if the handoff must supply the link."
+      "gap": "Will the affected owner notice a later finding before acting without someone handing them the receipt and cutoff? What does it cost to keep the same decision current in ordinary project tools?",
+      "step": "Save the owner’s current plan and deadline. Follow a new finding without naming the recipient for the contributor. Check what the owner can open and compare the action, unaffected work and upkeep with an ordinary issue or review."
     },
     "readers": {
       "goal": "Explain what works today",

@@ -1,0 +1,86 @@
+{
+  "build": {
+    "build": "7f1a2b9ab666fbf4539baf151301479eb193fa7b7d7e7b62fef5719c53636818",
+    "commit": "884eec3c072e66cd7cf1d3f2bb49c478c82a0676",
+    "format": 1,
+    "schema": 1,
+    "target": "aarch64-apple-darwin",
+    "tree": "clean",
+    "version": "0.1.0-dev"
+  },
+  "items": [
+    {
+      "event": 1,
+      "state": "pending",
+      "recorded": "2026-12-19 20:28:58",
+      "note": "Provisional timing. On the revised schema our mixed batch worked on 5.2.1 and failed on 5.2.3 and 5.2.4. Check this before adopting a later patch.",
+      "relation": null,
+      "source": "evidence/initial.jsonl",
+      "source_revision": "ed45bb347af0d2e221306b911f80159f9b4e9290690b2a43c243528470af6544"
+    },
+    {
+      "event": 2,
+      "state": "pending",
+      "recorded": "2026-12-19 20:28:58",
+      "note": "The conditional update selected the intended branch again on 5.2.4 on both tested engines.",
+      "relation": null,
+      "source": "evidence/records/branches.jsonl",
+      "source_revision": "9fe682676a94ef08f5ca40f6df22c43673042d2470c40f08806e8e3b6c140a20"
+    },
+    {
+      "event": 3,
+      "state": "pending",
+      "recorded": "2026-12-19 20:28:58",
+      "note": "The compatibility probe with the old 4.2.20 worker on the migrated schema also returned 23502. Before migration the same client changed both notes.",
+      "relation": {
+        "challenges": 1
+      },
+      "source": "evidence/records/metadata.jsonl",
+      "source_revision": "d7adfc385f509b730c832c6bf7456e5de45068d38ea322382520f16d097194a2"
+    }
+  ],
+  "original_unchanged": true,
+  "scans": {
+    "page": {
+      "events": [
+        1
+      ],
+      "through": 2,
+      "more": true
+    },
+    "rest": {
+      "events": [
+        2
+      ],
+      "through": 2,
+      "more": false
+    },
+    "delta": {
+      "events": [
+        3
+      ],
+      "through": 3,
+      "more": false
+    },
+    "all": {
+      "events": [
+        1,
+        2,
+        3
+      ],
+      "through": 3,
+      "more": false
+    }
+  },
+  "editor": [
+    "20:29:13 skill",
+    "20:29:17 receipt <receipt-1>",
+    "20:29:17 inbox --after 2",
+    "20:29:21 inbox"
+  ],
+  "archive_paths": {
+    "evidence/initial.jsonl": "initial.jsonl",
+    "evidence/records/branches.jsonl": "branches.jsonl",
+    "evidence/records/metadata.jsonl": "metadata.jsonl"
+  }
+}

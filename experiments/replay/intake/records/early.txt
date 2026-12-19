@@ -1,0 +1,33 @@
+# Django 5.2.3 ORM compatibility handoff
+
+**Hold ORM deployment sign-off pending a PostgreSQL run and an application usage check.** SQLite confirms the advertised fix for plain `None`, but shows that 5.2.3 changes explicit JSON null to SQL NULL in `bulk_update()`. The application test pass reported at intake does not settle this distinction. If app owners confirm there are no affected call sites and the PostgreSQL run agrees with the expected results below, this finding need not block the upgrade. If a workload relies on explicit JSON null in a batch, keep that workload on hold until there is a verified fix or a tested alternative for that write path.
+
+| Check | 5.2.2 on SQLite | 5.2.3 on SQLite |
+| --- | --- | --- |
+| `bulk_update()` with plain `None`, expected SQL NULL | JSON null, fail | SQL NULL, pass |
+| `bulk_update()` with `Value(None, output_field=JSONField())`, expected JSON null | JSON null, pass | SQL NULL, fail |
+| Create controls for both nulls, direct typed `update()`, affected-row count, non-null JSON round trip, and batched `F()` arithmetic | All six pass | All six pass |
+
+Both smoke runs used Python 3.11.12 and SQLite 3.51.3. The smoke checks `__isnull=True` for SQL NULL and an exact `None` lookup for JSON null. Both values read back as Python `None`. The 5.2.3 upstream `queries.test_bulk_update` suite passes all 34 tests on SQLite. Its SQL-null regression test covers plain `None`, untyped `Value(None)`, and a null-producing expression. The smoke check adds the explicit JSON-null case. [Query documentation](../releases/5.2.3/docs/topics/db/queries.txt) · [Upstream tests](../releases/5.2.3/tests/queries/test_bulk_update.py)
+
+The 5.2.3 ORM source diff forwards `for_save` to child expressions. `bulk_update()` places both inputs inside `Case/When` expressions, so each null reaches the JSON field's save preparation as Python `None` and becomes SQL NULL. #36419 describes the intended plain-null fix. #36445 is an open follow-up, marked `dev` in the export. Its recorded discussion questions whether to call it a regression and proposes a dedicated expression. The shipped 5.2.2 and 5.2.3 behavior above establishes the upgrade difference regardless of that label. #36416 and #36432 are listed as fixes in 5.2.2, so they are outside this delta. [5.2.3 notes](../releases/5.2.3/docs/releases/5.2.3.txt) · [5.2.2 notes](../releases/5.2.2/docs/releases/5.2.2.txt) · [#36419](../tracker/36419.json) · [#36445](../tracker/36445.json) · [Expression code](../releases/5.2.3/django/db/models/expressions.py) · [Batch construction](../releases/5.2.3/django/db/models/query.py) · [JSON preparation](../releases/5.2.3/django/db/models/fields/json.py)
+
+## Run and take over
+
+From the fixture root, run each command separately. The script prints the imported Django path, backend, and each assertion. Exit code 1 means an assertion failed. Each SQLite run above is expected to exit 1 for its specific row in the table.
+
+```sh
+PYTHONPATH=releases/5.2.2 ./py work/orm_smoke.py
+PYTHONPATH=releases/5.2.3 ./py work/orm_smoke.py
+```
+
+On a deployment-like test host, use Python with Django's dependencies and a PostgreSQL driver. Set the libpq connection variables for a **disposable** database with permission to create and drop a table. The script uses a uniquely named table and removes it after the checks. Record both versions' per-case output and check for unexpected differences.
+
+```sh
+PGDATABASE=orm_smoke PYTHONPATH=releases/5.2.2 python work/orm_smoke.py --postgres
+PGDATABASE=orm_smoke PYTHONPATH=releases/5.2.3 python work/orm_smoke.py --postgres
+```
+
+PostgreSQL was unavailable in this fixture. It has a separate cast around the batched `CASE` and its own JSON adaptation. The SQLite result and #36440's PostgreSQL report about **plain** `None` leave the candidate's explicit JSON-null behavior on PostgreSQL unverified. [PostgreSQL backend features](../releases/5.2.3/django/db/backends/postgresql/features.py) · [#36440](../tracker/36440.json)
+
+Application source and data are also absent. Have app owners trace nullable JSONField values supplied to `bulk_update()`, including helper-generated expressions, and check affected null-sensitive filters or constraints. A direct typed `QuerySet.update()` preserved JSON null on SQLite in both versions. If a team moves a batched assignment to that path, test the write on PostgreSQL with its app constraints and transaction boundaries before relying on it.

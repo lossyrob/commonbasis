@@ -8,13 +8,11 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 The [research factory](factory/README.md) describes who chooses the work, how a fresh reviewer challenges the question before seeing the queue and how we assess the process after each period.
 
-[Period 1](factory/periods/01.md) traced one change through adoption and put a second finding into a scheduler's ticket. The [coordination example](factory/coordination.md) shows what reached another owner and who made the connection.
+[Period 2](factory/periods/02.md) used the [proposed CLI](https://github.com/lossyrob/simplex/pull/93) to prepare its own report. A writer checked a challenge that arrived after the earlier handoff. A saved receipt still returned the original finding. The Driver supplied the project, receipt and last event. [Period 1](factory/periods/01.md) had likewise supplied the receiving owner.
 
-**Who notices which decision is affected before anyone assigns the review?** Take an unassigned finding from ordinary project work. Before showing the queue, record which pending action a fresh maintainer would inspect, who could act and by when. Check pending proposals as well as main. Preserve a similar decision that should be left alone.
+**Who gets the next consequential change before deciding?** Start with a real pending decision and ordinary intake. Record what the owner plans to do, by when and what they expect to check before anything changes. Where the proposed CLI is available, use an isolated research project with authorized evidence. Give the participants ordinary project access. Leave them to find the relevant findings and any later challenges. Record who supplied the initial context and who kept track of new arrivals. Verify the decision, its timing and what stayed valid.
 
-Use the [existing opportunity in #84](https://github.com/lossyrob/simplex/issues/84#issuecomment-7865982405) if it arises. Otherwise check whether the [Django reports](factory/periods/01-django.md) can be encountered in an ordinary queue as it existed before the duplicate decision. A good comparison would catch a distinct regression without reopening unrelated work. The exact pending code remains unverified. If the only records we can present are the two related reports, drop this case for discovery and seek another dated overlap. Keep triage results separate from engineering changes.
-
-Try the [v1.1 dispatch question](factory/README.md#before-repeating-an-investigation) before repeating an investigation. Close the period with a [recommendation for the factory](factory/README.md#factory-recommendation).
+Use [#84](https://github.com/lossyrob/simplex/issues/84) for the current opportunity. Compare with the same responsibility in ordinary issues and review comments, including maintenance and missed or unnecessary interruptions. If a project has no such change, preserve the next opportunity rather than manufacture an assignment. Keep the [dated public cases](replay/intake/README.md) for testing specific mechanisms.
 
 Record which action changed, how it was verified, and what the coordinator or reviewer had to do. Compare ordinary work with any proposed intervention at the same level of upkeep. Keep useful results in the relevant issue and [project assessment](../docs/design/project.md).
 

@@ -2,6 +2,8 @@
 
 Choosing what to investigate? The [Simplex research factory](../factory/README.md) describes how we run and review a research period.
 
+[What arrived since the last read?](intake/README.md) follows an upstream report through a pending upgrade and a [handoff through the proposed CLI](intake/handoff.md).
+
 [What can a recipient use?](first-use/README.md) replays an update in existing checkouts and a controller switch with a retained file.
 
 [When does shared evidence change the work?](pilot/README.md) follows later work through a broker check, a deployment change and a cross-project migration.

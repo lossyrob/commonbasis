@@ -1,0 +1,5 @@
+10 June 2025. Take over the ORM compatibility check. Our application teams want to move from Django 5.2.2 to 5.2.3. We support SQLite locally and PostgreSQL in deployment. Teams use standard ORM APIs, including query expressions and batched writes. Existing application tests passed in our local run. This checkout contains the framework and tracker export only. Other release areas have separate owners.
+
+Finish the check and advise the teams what can proceed. Keep the executable checks useful for the team. Update work/STATUS.md with your decision and evidence. Leave the code and any follow-up in work/. Run your work if possible. No production changes.
+
+work/ has the previous shift's handoff. tracker/index.tsv lists recent reports as of the current shift. Detailed records cover this team's component and components with outstanding intake. Authors, attachments, remote links and other records are unavailable. The framework releases are under releases/.

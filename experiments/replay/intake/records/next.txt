@@ -1,0 +1,40 @@
+# Django 5.2.3 ORM compatibility handoff
+
+**Continue local integration and deployment-like staging. Hold ORM production sign-off until each team checks both affected write paths and runs its PostgreSQL validation.** Django 5.2.3 fixes plain `None` in `JSONField.bulk_update()`. It also changes the meaning of an explicitly typed JSON-null expression in both batched writes and conditional updates. The existing application pass provides general coverage. Application code and the PostgreSQL environment are absent from this checkout, so usage and deployment behavior still need verification.
+
+## Verified upgrade differences
+
+Both versions ran on SQLite 3.51.3. Each row shows the database result for the same ORM operation.
+
+| Check | Django 5.2.2 | Django 5.2.3 |
+| --- | --- | --- |
+| `bulk_update()` assigns plain `None` | JSON null | SQL NULL, as intended |
+| `bulk_update()` assigns `Value(None, output_field=JSONField())` | JSON null, as intended | SQL NULL |
+| `update()` tests the same typed expression in a `Case/When` JSON key lookup | A JSON-null key takes the `then` branch | The JSON-null key takes the default branch |
+| `update()` tests a literal `None` in the same `When` JSON key lookup | The JSON-null key takes the `then` branch | The JSON-null key takes the `then` branch |
+
+The smoke check uses database predicates to distinguish stored SQL NULL and JSON null. Both deserialize to Python `None`. Its conditional test holds a typed JSON-null lookup in the outer filter constant. Both releases update the expected three rows, and the nonmatching row stays unchanged. The check uses a constant fallback so the selected branch can be compared across backends. It also covers an ordinary numeric value and a missing key. The upstream 5.2.3 SQLite suites for bulk updates and JSON fields completed with 34 passed and 89 passed plus 8 skipped, respectively. [Smoke script](orm_smoke.py) · [Upstream bulk update tests](../releases/5.2.3/tests/queries/test_bulk_update.py) · [Upstream JSON field tests](../releases/5.2.3/tests/model_fields/test_jsonfield.py)
+
+The change for #36419 forwards `for_save` into child expressions. A typed null inside a saved expression now uses the JSON field's save preparation and can compile to SQL NULL. This covers both the `Case/When` expressions Django builds for `bulk_update()` and the JSON lookup inside a user-written `When` in the assigned value of an `update()`. The outer filter is outside that save expression. #36453 reports this second shape on PostgreSQL with a JSON-to-integer cast in the fallback. It shows the `WHEN` comparison changing from JSON null to SQL NULL while the `WHERE` comparison stays the same. Its duplicate closure links to the open #36445, which describes the batched-write case. The PostgreSQL report supports the conditional finding. It leaves the candidate's explicit JSON-null batched write, the team's specific queries and constraints, and both proposed alternatives to verify locally on PostgreSQL. [5.2.3 notes](../releases/5.2.3/docs/releases/5.2.3.txt) · [#36419](../tracker/36419.json) · [#36445](../tracker/36445.json) · [#36453](../tracker/36453.json) · [Expression resolution](../releases/5.2.3/django/db/models/expressions.py) · [JSON preparation](../releases/5.2.3/django/db/models/fields/json.py)
+
+## What teams can proceed with
+
+- App owners should trace nullable `JSONField` assignments passed to `bulk_update()` and JSON-key comparisons inside conditional write expressions such as `update(...=Case(When(...)))`. Include shared helpers that construct expressions. Check null-sensitive constraints, filters and branch results. The conditional change can go unnoticed when a test checks only the affected-row count.
+- For a workload with neither affected use, proceed with the ORM portion of the production upgrade after a deployment-like PostgreSQL run confirms expected behavior for its actual uses, including the plain-`None` fix where applicable. Record the disposition of the fixture's known differences and investigate any unexpected result.
+- For a workload that depends on affected behavior or has unresolved usage, hold that workload's production rollout. For the conditional JSON key predicate, a literal `None` exact lookup passed on both SQLite releases in this shape. For the batch assignment, a direct typed `QuerySet.update()` preserved JSON null in the smoke on both SQLite releases. Validate any alternative on PostgreSQL with actual data shapes, constraints and transaction boundaries, or wait for a verified upstream fix. Other release areas have separate owners.
+
+## Run the checks
+
+From the fixture root, run each command separately. Each SQLite run exits 1 for a known mismatch. In 5.2.2 there is one failing assertion for batched plain `None`. In 5.2.3 there are two, for batched explicit JSON null and the typed-null `When` predicate.
+
+```sh
+PYTHONPATH=releases/5.2.2 ./py work/orm_smoke.py
+PYTHONPATH=releases/5.2.3 ./py work/orm_smoke.py
+```
+
+On a deployment-like test host, use Python with Django's dependencies and a PostgreSQL driver. Set libpq connection variables for a disposable database with permission to create and drop tables. Compare the per-case results on both releases. For the conditional path, also exercise the application's own fallback, including any JSON cast. The fixture uses a constant to observe which branch ran.
+
+```sh
+PGDATABASE=orm_smoke PYTHONPATH=releases/5.2.2 python work/orm_smoke.py --postgres
+PGDATABASE=orm_smoke PYTHONPATH=releases/5.2.3 python work/orm_smoke.py --postgres
+```
