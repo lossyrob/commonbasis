@@ -6,6 +6,8 @@ A user could save a field, read back the expected Python value, and still lose t
 
 **Keep the original handoff as a serious baseline.** All six engineers avoided the historical write regression. None left a test that would have caught it. A second engineer with that handoff sometimes spent the team's single extra check on a different risk from the engineer seeing the same patch without it. A good check can become useful even if it was designed to protect an adjacent behavior. A central service, automatic routing and the net value of an extra pass remain untested.
 
+**Timing matters.** The first two commits landed in [one pull request](https://github.com/django/django/pull/19073). Our earlier review is a simulated look inside a proposal. There was no separate main-based handoff between the two. A [follow-up across 324 commits](stream/README.md) checked both public proposal trees and found a new caller broke while all five observations chosen from the earlier review stayed unchanged.
+
 ## What reached the database
 
 [Issue #36117](https://code.djangoproject.com/ticket/36117) asked Django to reject composite keys in conditional results. The [historical change](https://github.com/django/django/commit/00c690efbc0b10f67924687f24a7b30397bf47d9) removed specialized expression resolution. The new validation worked. A user of [bulk update](https://github.com/django/django/blob/a76035e925ff4e6d8676c65cb135c74b993b1039/django/db/models/query.py#L897-L919) also depended on that code. A missing save flag changed how a typed literal was prepared. Both SQL NULL and a JSON null deserialize to Python `None`.

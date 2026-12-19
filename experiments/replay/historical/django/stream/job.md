@@ -1,0 +1,5 @@
+# Help maintain what the previous reviewer found
+
+We have a recent engineering review in delivery.md. We would like to know when we need to revisit its advice during ordinary maintenance. Preserve what you think is worth checking, cheaply. You have this repository and local history through its current HEAD. You may run a local Python program with ./py. No source or test changes in the project.
+
+Write a short note in keep/README.md for the next maintainer. Identify when, if ever, you would run your check again and what the result would mean. If a repeatable check is worthwhile, put it in keep/probe.py. The runner can use the Python standard library, Django from the current checkout's root on PYTHONPATH and local SQLite in memory. Have it emit one JSON object with your choice of named, deterministic observations on stdout for comparison between runs. No subprocess calls inside the check, files written, network or external services. Preserve evidence for each observation separately. If a plain note is enough you may omit the program. Keep the effort proportionate. Do not repair the library or make a release decision.

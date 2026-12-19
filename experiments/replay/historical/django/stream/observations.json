@@ -1,0 +1,104 @@
+{
+  "other": {
+    "0": {
+      "exit": 0,
+      "observations": {
+        "database_null": true,
+        "read": [
+          1
+        ],
+        "wrote": [
+          1
+        ]
+      }
+    },
+    "1": {
+      "exit": 0,
+      "observations": {
+        "database_null": false,
+        "read": [
+          1
+        ],
+        "wrote": [
+          1
+        ]
+      }
+    },
+    "2": {
+      "exit": 0,
+      "observations": {
+        "database_null": true,
+        "read": [
+          1
+        ],
+        "wrote": []
+      }
+    }
+  },
+  "prior": {
+    "0": {
+      "exit": 0,
+      "observations": {
+        "date_difference_summary": {
+          "left": true,
+          "result": true,
+          "result_type": "TemporalSubtraction",
+          "right": true
+        },
+        "date_plus_duration_summary": {
+          "left": true,
+          "result": true,
+          "result_type": "DurationExpression",
+          "right": true
+        },
+        "integer_abs_update": 30,
+        "integer_arithmetic_update": 23,
+        "json_coalesce_update": {
+          "fallback": true
+        }
+      }
+    },
+    "1": {
+      "exit": 0,
+      "observations": {
+        "date_difference_summary": {
+          "left": true,
+          "result": false,
+          "result_type": "TemporalSubtraction",
+          "right": true
+        },
+        "date_plus_duration_summary": {
+          "left": true,
+          "result": false,
+          "result_type": "DurationExpression",
+          "right": true
+        },
+        "integer_abs_update": 3,
+        "integer_arithmetic_update": 5,
+        "json_coalesce_update": null
+      }
+    },
+    "2": {
+      "exit": 0,
+      "observations": {
+        "date_difference_summary": {
+          "left": true,
+          "result": false,
+          "result_type": "TemporalSubtraction",
+          "right": true
+        },
+        "date_plus_duration_summary": {
+          "left": true,
+          "result": false,
+          "result_type": "DurationExpression",
+          "right": true
+        },
+        "integer_abs_update": 30,
+        "integer_arithmetic_update": 23,
+        "json_coalesce_update": {
+          "fallback": true
+        }
+      }
+    }
+  }
+}

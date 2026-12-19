@@ -1,0 +1,114 @@
+{
+  "scope": "Commits 1 through 324 inclusive, separate parent and starting checks.",
+  "prior": {
+    "moves": [
+      324
+    ],
+    "schedules": {
+      "every": {
+        "runs": 324,
+        "time_ms": 122292.22,
+        "delay_commits_seconds": {
+          "324": [
+            0,
+            0
+          ]
+        }
+      },
+      "named": {
+        "runs": 12,
+        "time_ms": 4490.51,
+        "delay_commits_seconds": {
+          "324": [
+            0,
+            0
+          ]
+        }
+      },
+      "including_tests": {
+        "runs": 21,
+        "time_ms": 7872.92,
+        "delay_commits_seconds": {
+          "324": [
+            0,
+            0
+          ]
+        }
+      },
+      "weekly": {
+        "runs": 20,
+        "time_ms": 7520.12,
+        "delay_commits_seconds": {
+          "324": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "other": {
+    "moves": [
+      1,
+      324
+    ],
+    "schedules": {
+      "every": {
+        "runs": 324,
+        "time_ms": 122867.18,
+        "delay_commits_seconds": {
+          "1": [
+            0,
+            0
+          ],
+          "324": [
+            0,
+            0
+          ]
+        }
+      },
+      "named": {
+        "runs": 12,
+        "time_ms": 4516.24,
+        "delay_commits_seconds": {
+          "1": [
+            0,
+            0
+          ],
+          "324": [
+            0,
+            0
+          ]
+        }
+      },
+      "including_tests": {
+        "runs": 21,
+        "time_ms": 7882.57,
+        "delay_commits_seconds": {
+          "1": [
+            0,
+            0
+          ],
+          "324": [
+            0,
+            0
+          ]
+        }
+      },
+      "weekly": {
+        "runs": 20,
+        "time_ms": 7541.23,
+        "delay_commits_seconds": {
+          "1": [
+            12,
+            292193
+          ],
+          "324": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}
