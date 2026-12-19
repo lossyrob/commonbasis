@@ -1,0 +1,7 @@
+[package]
+name = "optional-macro"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+macro-impl = { path = "macro-impl", optional = true }

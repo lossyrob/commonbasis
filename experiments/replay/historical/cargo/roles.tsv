@@ -1,0 +1,9 @@
+id	variant	role
+Atlas	before	smoke
+Elbe	before	onboard
+Rose	independent	source
+Teal	alternate	source
+Beige	alternate	prior
+Poppy	independent	cue
+Olive	independent	prior
+Iris	alternate	cue

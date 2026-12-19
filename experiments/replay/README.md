@@ -6,6 +6,8 @@ The [test coverage study](coverage_cases/README.md) compares direct search with 
 
 The [implementation study](indirect/README.md) follows a display change into the audits that depend on it. Its historical check asks when a requested message actually reached a reader.
 
+The [Cargo study](historical/cargo/README.md) checks whether an earlier compiler error can conceal a new panic when both commands fail. [Repeat the evidence checks](historical/cargo/REPLAY.md).
+
 [Compare two readings](#what-arrived-between-readings) · [Read the same evidence with later annotations](#read-the-same-evidence-with-later-annotations)
 
 This is an experiment in exchanging small histories between tools. The [design and test](../../docs/iterations/38-replay.md) describe what it can establish. The README alignment experiment still runs separately.

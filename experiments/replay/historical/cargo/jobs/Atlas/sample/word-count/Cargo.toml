@@ -1,0 +1,10 @@
+[package]
+name = "atlas-word-count"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+atlas-word-tools.workspace = true
+
+[dev-dependencies]
+atlas-word-tools = { workspace = true, features = ["test-fixtures"] }

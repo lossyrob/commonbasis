@@ -1,0 +1,5 @@
+1797671348 1797671348 0 base --version
+1797671348 1797671349 0 base run --offline --quiet --manifest-path sample/Cargo.toml -p atlas-word-count -- red blue
+1797671349 1797671349 0 base test --offline --manifest-path sample/Cargo.toml -p atlas-word-count --test counts_fixture
+1797671349 1797671350 0 base run --offline --quiet --manifest-path sample/Cargo.toml -p atlas-word-count -- red blue
+1797671350 1797671350 0 base run --offline --quiet --manifest-path sample/Cargo.toml -p atlas-word-count --features atlas-word-tools/test-fixtures -- red blue

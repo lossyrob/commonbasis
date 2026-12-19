@@ -1,0 +1,10 @@
+[package]
+name = "artifact-consumer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+producer = { path = "producer", artifact = "bin", optional = true, target = "aarch64-apple-darwin" }
+
+[features]
+default = ["producer"]

@@ -1,0 +1,11 @@
+[package]
+name = "host-edge"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bridge = { path = "bridge" }
+
+[build-dependencies]
+bridge = { path = "bridge", default-features = false }
+leaf = { path = "leaf" }
