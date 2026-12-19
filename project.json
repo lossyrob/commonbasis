@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodTwo",
-  "update": "A writer checked for new findings after a saved handoff and verified a challenge. An old worker could fail as soon as a database migration ran. That moved the compatibility check forward. The writer had the project, receipt and prior cutoff.",
+  "record": "cliReview",
+  "update": "A fresh CLI reader found a challenge beside the reviewed claim without a receipt ID. A later review changed the count from three to two. The earlier view still showed three. Both stores passed on one host.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening separates a collaboration goal from the local checkpoint. The Rust CLI records pending findings, not reviewed conclusions.",
-      "sha256": "87bb638cdf08f11fea59cda1148632b604307bc99b261b57efc99e8cb206653d"
+      "observed": "The opening distinguishes pending findings from a claim the maintainer publishes with evidence. A challenge does not rewrite the prior view.",
+      "sha256": "845d2a4191090bf791971e4ec53e602f3c8a4c47f3fd62c9d2109f041cc7c00a"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -664,10 +664,15 @@
       "observed": "Two independent client builds on one host recovered a finding and its challenge over TLS. Neither needs the other's checkout. This is not a two-device result.",
       "sha256": "404f8c4fac2aebc3fe0f1ed68305db888c82ee06b280003b027862f36bf3540c"
     },
+    "cliReview": {
+      "source": "docs/cli.md#reviewed-history-result",
+      "observed": "A linked challenge reached a fresh project view. On both stores an interrupted insert left the earlier reading intact and retry published once. No independent-device or owner-response result.",
+      "sha256": "89ef0241507ee0f435f6791065d5366502430aaae98e856b0d5235df9a2c519f"
+    },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "On both stores a fresh project view groups a late challenge with the original, while the prior page and receipt stay unchanged. The separate PostgreSQL run also races first-time migrations.",
-      "sha256": "f910abfd8b26ec3d358141b92fe61ed34a1c17fa7e7308610444f2c7299c6c7a"
+      "observed": "Fresh processes exercise prior views, competing publications, lost replies and corrections to earlier inputs after a reply-only review on SQLite and, in the separate TLS run, PostgreSQL. Local creation recovers an empty SQLite file.",
+      "sha256": "ccfbabbeabad6a3b171a3404a91ab86c55606fd0ba7f519eacc580ff0a02c7b1"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
@@ -822,10 +827,11 @@
         "periodTwo",
         "pendingChallenge",
         "migrationCheck",
-        "pendingSelection"
+        "pendingSelection",
+        "cliReview"
       ],
       "work": [],
-      "assessment": "Ordinary reviewers connected a report to a pending change when the evidence was nearby. A writer checked a later challenge through the proposed CLI. In both cases the Driver supplied key connections. The evidence concerns one local handoff.",
+      "assessment": "The Driver supplied key connections in the earlier handoffs. In a synthetic case a fresh CLI reader now sees a linked challenge beside the reviewed claim with no receipt or cutoff supplied. Whether the affected owner notices in time remains open.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Will the affected owner notice a later finding before acting without someone handing them the receipt and cutoff? What does it cost to keep the same decision current in ordinary project tools?",

@@ -2,9 +2,9 @@
 
 ## What changed
 
-A writer checked for new findings after a saved handoff and verified a challenge. An old worker could fail as soon as a database migration ran. That moved the compatibility check forward. The writer had the project, receipt and prior cutoff.
+A fresh CLI reader found a challenge beside the reviewed claim without a receipt ID. A later review changed the count from three to two. The earlier view still showed three. Both stores passed on one host.
 
-[Evidence and limits](experiments/factory/periods/02.md#project-decision) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/cli.md#reviewed-history-result) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-Ordinary reviewers connected a report to a pending change when the evidence was nearby. A writer checked a later challenge through the proposed CLI. In both cases the Driver supplied key connections. The evidence concerns one local handoff.
+The Driver supplied key connections in the earlier handoffs. In a synthetic case a fresh CLI reader now sees a linked challenge beside the reviewed claim with no receipt or cutoff supplied. Whether the affected owner notices in time remains open.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
 
