@@ -12,6 +12,10 @@ We [retired the repeat](https://github.com/lossyrob/simplex/issues/84#issuecomme
 
 In another project the [CloudNativePG catalog](catalog/README.md) moved twice. The first update broke the old checker while leaving a real failure intact. Later an upstream removal forecast came due. All three maintainers at each stage preserved the right exception or action. We spent two extra author sessions on a record that grew from 14 observations to 32. It successfully reopened the dated advice. Ordinary review also caught it.
 
+The [revised Kafka plan](https://github.com/lossyrob/simplex/blob/b60957ab95391f148c9c0ea83f9715b213805ece/docs/iterations/82-offsets.md) now limits the conclusion to the named callers and leaves deployed use open. We checked 24 combinations of planning changes in temporary copies. A change to the cited local summary prompted a recheck. Updates to linked external proposals still require someone to look. The original planner exercise predates this correction.
+
+[Which version did the engineer see?](references.md) gives a way to follow 418 references in 41 archived notes. In one case the same path could mean two programs giving different advice about the same deployment group.
+
 ## Evidence worth keeping
 
 These links identify particular proposals. They do not imply that they are accepted, in the current checkout or still the newest revision.
@@ -19,8 +23,27 @@ These links identify particular proposals. They do not imply that they are accep
 | Decision | What changed our recommendation |
 | --- | --- |
 | Should we keep improving a warning for a specified caller? | [Kafka, Dask, Kubernetes and the build comparison](https://github.com/lossyrob/simplex/blob/b5498dd/experiments/replay/pilot/README.md) favored ordinary work on these bounded tasks. A paragraph can still become important even when its text is unchanged. |
-| Should the next engineer receive the earlier engineer's reasoning? | [Django](https://github.com/lossyrob/simplex/blob/1d33953/experiments/replay/historical/django/README.md) supplied the strongest lead. Four of six later checks with a handoff had the historical pass/fail/pass signature, compared with one of six without. Only three of those five checked nested null behavior. Keep the handoff and test the specific behavior before inferring protection. |
+| Should the next engineer receive the earlier engineer's reasoning? | [Django](https://github.com/lossyrob/simplex/blob/9aad24117f48484f82839d276461da0a36eefed8/experiments/replay/historical/django/README.md) supplied the strongest lead. Four of six later checks with a handoff had the historical pass/fail/pass signature, compared with one of six without. Only three of those five checked nested null behavior. Keep the handoff and test the specific behavior before inferring protection. |
 | What can a cheap test settle? | In [Cargo](https://github.com/lossyrob/simplex/blob/3baa8bb/experiments/replay/historical/cargo/README.md), the same failed command could mean a diagnostic or a panic. Ordinary reviewers found reasons to return both proposals. We stopped the comparison and kept the later maintainer's checks for which failure actually occurred. |
 | Is an earlier warning still enough? | In [Strimzi](https://github.com/lossyrob/simplex/blob/c48bbcb/experiments/replay/historical/operator/README.md), a working producer and working consumer could give the wrong result together. A warning, its delivery and a checked repair were separate events. |
 
-The studies used real public revisions with constructed tasks, limited inputs and, where specified, injected changes. They do not estimate production incidence or the value of a future service. The next informative comparison should let a team discover a reason to act during ordinary work and count both missed actions and needless interruptions. Keep the ordinary issue, release history and tests in every condition.
+The studies used real public revisions with constructed tasks, limited inputs and, where specified, injected changes. They do not estimate production incidence or the value of a future service.
+
+## What we chose to stop
+
+The driver used the existing Simplex project reader on a private queue. It checked recorded sources. The driver proposed connections, judged priorities, dispatched work and updated the issue. Four independent reviews used separate contexts. Each reviewer ranked the choices before comparing with the driver.
+
+| UTC, 19 December | Decision and work displaced |
+| --- | --- |
+| 08:31–08:33 | Test a rollout choice instead of improving the warning first. |
+| 09:18–09:21 | Stop comparing Cargo proposals after the control failed. Give a maintainer the real job of choosing checks. Drop a third Django maintenance exercise. |
+| 10:06–10:07 | Verify the actual pilot issue before simulating a withdrawal. Its evidence was still there. Use the time to look for an independent case with a real release change. |
+| 10:52–10:53 | Correct the Django interpretation. The two commits with indistinguishable earlier results were in one [public proposal](https://github.com/django/django/pull/19073). All five results changed across that proposal and three changed at the repair. We cannot claim a missed review between them. Stop tuning when to rerun this check. |
+
+We counted **90 assignments** retained in these studies. The breakdown was 37 in #85, 20 in #86, six in #87, 15 in #88 and 12 here. These include authoring and investigation as well as attempts at the same task. They exclude scouting, separate judging, direction reviews, coordination and launch overhead. They do not represent 90 independent samples. The four direction reviewers used explicitly selected `gpt-6.3-astra` at xhigh. The coordinating session inherited its settings. Individual studies record evaluator settings and limitations. There is no comparable per-assignment token or monetary accounting.
+
+## When to reopen the comparison
+
+Look for two independently owned, overlapping proposals where a dated finding is available before a decision but nobody has linked it to the second owner's work. Preserve ordinary issue traffic, open proposals, notes, file triggers and combined tests. Compare that with the same resources plus a maintained project view. Let the owners discover the connection. Count the time spent recognizing it, maintaining it and dealing with false alarms.
+
+Did the second owner extend a check, change a proposal or hold an affected action **in time**? Verify the joint result and an unaffected peer. A prevented miss that ordinary coordination failed to catch at comparable cost would justify more investment. Another assigned reading of a supplied warning would leave the question open.

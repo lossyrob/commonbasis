@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import runpy
 import unittest
 
 
@@ -14,6 +15,22 @@ def lines(path):
 
 
 class DirectionEvidence(unittest.TestCase):
+    def test_reference_context_without_git_history(self):
+        resolve = runpy.run_path(str(ROOT / "recover.py"))["resolve"]
+        same_link = "../delivery/preflight.py"
+        for author, expected in [("schedule", "june/Strand"), ("repair/Ridge", "ordinary/May")]:
+            target = resolve("historical/operator", author + "/contribution/README.md", same_link)
+            self.assertEqual(target[2], f"experiments/replay/historical/operator/{expected}/delivery/preflight.py")
+
+        folder = "historical/cargo"
+        path = "src/cargo/core/compiler/unit_dependencies.rs#L402"
+        self.assertEqual(resolve(folder, "jobs/Teal/review.md", path)[3], "recreate backport")
+        self.assertEqual(resolve(folder, "jobs/Elbe/review.md", path)[3], "upstream")
+        copy = resolve(folder, "jobs/Teal/review.md", "src/cargo/core/resolver/features.rs#L632")
+        self.assertEqual(copy[3], "same bytes in later fix")
+        preview = resolve("direction/planners", "Fern/update.md", "repo/NEXT.md")
+        self.assertEqual(preview[3], "recreate preview")
+
     def test_known_source_vs_new_link(self):
         cases = json.loads((ROOT / "comparison.json").read_text())
         original = cases["as_seen"]
