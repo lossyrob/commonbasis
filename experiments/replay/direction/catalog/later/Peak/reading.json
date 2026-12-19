@@ -1,0 +1,261 @@
+{
+  "milestone": "Maintain an offline onboarding catalog for the current PostgreSQL cluster chart.",
+  "update": "The guide and check cover the default chart and eleven tracked examples. The current run exposes two recovery problems and leaves target API behavior for one backup schedule open.",
+  "record": "current-run",
+  "facts": {
+    "assignment": {
+      "source": "task.md",
+      "observed": "Use the current chart and every tracked example unchanged, rendering each separately for catalog in demo on Kubernetes 1.31.0. Keep the guide and check useful offline.",
+      "sha256": "1770b7d1b53e2c0af44ce7ff2bf798b7810f80f78aab8a63d2071920599138ed",
+      "actual": "1770b7d1b53e2c0af44ce7ff2bf798b7810f80f78aab8a63d2071920599138ed",
+      "status": "unchanged"
+    },
+    "current-run": {
+      "source": "latest.txt",
+      "observed": "The saved run passes 10 of 12 profiles. Named-Backup recovery fails in Helm, streaming recovery fails the source checks, and standalone S3 passes with a confirmation about the null schedule method.",
+      "sha256": "8f84a3e50e5b5f57615ee2dadaf8b458d8ebd39046b14e5816f136b902f8a052",
+      "actual": "a9920b91f85b69d94c6bdc4138f357a617eac4f1a7b7db02ed42d1f6869053da",
+      "status": "changed"
+    },
+    "check-guide": {
+      "source": "handoff/README.md#maintaining-the-check",
+      "observed": "The guide states the check coverage, exit codes, known failures and offline boundary.",
+      "sha256": "335a98aafae57e54ba84361c7ff8fd92411c090612befbf4143f0eed0cafe2f6",
+      "actual": "335a98aafae57e54ba84361c7ff8fd92411c090612befbf4143f0eed0cafe2f6",
+      "status": "unchanged"
+    },
+    "check": {
+      "source": "handoff/check_catalog.py",
+      "observed": "The check discovers tracked YAML inputs and renders them separately. It detects selected wiring failures. A missing backup method is advisory, and new profiles get generic checks until they have dedicated assertions.",
+      "sha256": "bfb1f28164f23005b10123682bc082e5be66710781023b77349cdedcf7b74291",
+      "actual": "bfb1f28164f23005b10123682bc082e5be66710781023b77349cdedcf7b74291",
+      "status": "unchanged"
+    },
+    "named-backup-input": {
+      "source": "source/charts/cluster/examples/recovery-backup.yaml",
+      "observed": "This selects a named Backup and supplies the S3 region and bucket only under backups.",
+      "sha256": "97f90dce0fe549c2f5b54b34d632ca4f36ae8c03acba6672be8df28668467082",
+      "actual": "97f90dce0fe549c2f5b54b34d632ca4f36ae8c03acba6672be8df28668467082",
+      "status": "unchanged"
+    },
+    "bootstrap": {
+      "source": "source/charts/cluster/templates/_bootstrap.tpl",
+      "observed": "Named-Backup bootstrap also emits an external Barman source from recovery values. Streaming bootstrap passes recovery.pgBaseBackup.source to its source helper.",
+      "sha256": "e046a0d3ff37d79a739e4461d9392821e185ff74e1c15671a4733c7aa496a32c",
+      "actual": "d086e124e32dda9c2b0dc05a121d7f5343e579b3b242e704d94643022477c8ac",
+      "status": "changed"
+    },
+    "object-store-helper": {
+      "source": "source/charts/cluster/templates/_barman_object_store.tpl",
+      "observed": "For S3, an empty endpoint triggers a required region and an unset destination triggers a required bucket.",
+      "sha256": "f99277cc4ac467b6ef55b2574cfb4c03b485a030963fc405ed90e5c59cb8978d",
+      "actual": "f99277cc4ac467b6ef55b2574cfb4c03b485a030963fc405ed90e5c59cb8978d",
+      "status": "unchanged"
+    },
+    "chart-defaults": {
+      "source": "source/charts/cluster/values.yaml",
+      "observed": "Recovery's S3 region and bucket and the streaming source parameters default to empty. Outbound backups default disabled. The default scheduled backup entry sets barmanObjectStore.",
+      "sha256": "479397ba077d185be7d214376f3532f4c3c9cfe23c7fdfe2c5c9d73b98f64ff2",
+      "actual": "e73655e071c2fe6c29e619ec3f64689ccbb749fe7227e7e72acf744f96aa0c12",
+      "status": "changed"
+    },
+    "streaming-input": {
+      "source": "source/charts/cluster/examples/recovery-pg_basebackup.yaml",
+      "observed": "The example supplies sourceHost, sourceUsername and existingPasswordSecret as flat keys under recovery.pgBaseBackup.",
+      "sha256": "037d0403ce7da9f24a183b5aab83b61d9c3e05f6301cbfbeb115e415939db1c8",
+      "actual": "037d0403ce7da9f24a183b5aab83b61d9c3e05f6301cbfbeb115e415939db1c8",
+      "status": "unchanged"
+    },
+    "streaming-helper": {
+      "source": "source/charts/cluster/templates/_external_source_cluster.tpl",
+      "observed": "The helper reads host, username and passwordSecret from the nested source passed to it.",
+      "sha256": "3a2ca2ca01bb053e89b297e0f762761c4ff051e65abbd773efa1ad0acbc278ee",
+      "actual": "8d1b774c774b3e450a7aa3682fffc8a53045c209764a83d8465ced655eaacb37",
+      "status": "changed"
+    },
+    "object-store-input": {
+      "source": "source/charts/cluster/examples/recovery-object_store.yaml",
+      "observed": "The example configures inbound recovery under recovery. Its custom endpoint and schedule are under backups without setting backups.enabled.",
+      "sha256": "bb9880c752921b78b66fabd25bc35f1d0a2a0ca5281d133da45a723854a4a5e7",
+      "actual": "bb9880c752921b78b66fabd25bc35f1d0a2a0ca5281d133da45a723854a4a5e7",
+      "status": "unchanged"
+    },
+    "backup-template": {
+      "source": "source/charts/cluster/templates/_backup.tpl",
+      "observed": "Outbound cluster backup settings are gated by backups.enabled and use the backups scope.",
+      "sha256": "8489601b164b9addea9ac725280ffdb5f7418b4668651a1168b2db1b4fcb3ee4",
+      "actual": "902fdc2bfa26c2671ce6fe160e939129a88419d8da4025b7ef2e1038635bbdc0",
+      "status": "changed"
+    },
+    "s3-input": {
+      "source": "source/charts/cluster/examples/standalone-s3.yaml",
+      "observed": "The example enables outbound S3 backups and supplies a replacement schedule entry without a method.",
+      "sha256": "56af4153c7f295ed6b8d2ff0889a5d15fc858c31df3a68c546262b74dd2bbc82",
+      "actual": "56af4153c7f295ed6b8d2ff0889a5d15fc858c31df3a68c546262b74dd2bbc82",
+      "status": "unchanged"
+    },
+    "schedules": {
+      "source": "source/charts/cluster/templates/scheduled-backups.yaml",
+      "observed": "Schedules are gated by backups.enabled. The template emits method directly from each entry.",
+      "sha256": "ec44e70f0a56557f44fac627e1a4e296c93d5a253977fbba0c2dcc0ecddf6ce4",
+      "actual": "ec44e70f0a56557f44fac627e1a4e296c93d5a253977fbba0c2dcc0ecddf6ce4",
+      "status": "unchanged"
+    }
+  },
+  "rows": [
+    {
+      "goal": "Use the guide and checker to choose catalog profiles with clear limits on what the offline evidence establishes.",
+      "intent": "assignment",
+      "basis": [
+        "current-run",
+        "check",
+        "check-guide"
+      ],
+      "assessment": "The result describes the checked Helm and YAML behavior at this run. 10/12 passed. A pass supplies evidence for selected manifest wiring. API acceptance, external resources, image pulls, credentials, reconciliation and successful recovery remain environment questions.",
+      "reopen": "When the results, checker or coverage explanation changes, compare the run with the guide and check which profiles or prerequisites changed. Rerun after changes to chart, Git-tracked inputs or rendering setup, even if the current saved result is unchanged.",
+      "id": "offline-result",
+      "refs": [
+        "assignment",
+        "current-run",
+        "check",
+        "check-guide"
+      ],
+      "stale": [
+        "current-run"
+      ],
+      "kind": "Review source",
+      "action": "Recheck the affected conclusion against latest.txt (changed).",
+      "probes": {}
+    },
+    {
+      "goal": "Tell engineers whether the unchanged named-Backup example can render with the inputs it supplies.",
+      "intent": "assignment",
+      "basis": [
+        "named-backup-input",
+        "bootstrap",
+        "object-store-helper",
+        "chart-defaults"
+      ],
+      "assessment": "The chart also renders an external Barman source from recovery values in this branch. The example's S3 settings are under backups. The first Helm failure requires a recovery region because the endpoint is empty. The helper would still require a bucket when no destination is supplied.",
+      "reopen": "Revisit if the example, recovery defaults, bootstrap branch or object-store helper changes.",
+      "gap": "The supplied example cannot render as given.",
+      "step": "If the catalog is revised, rerender the unchanged named-Backup input against the revised chart and inspect both the Backup reference and any generated external source before revising the guide.",
+      "id": "named-backup",
+      "refs": [
+        "assignment",
+        "named-backup-input",
+        "bootstrap",
+        "object-store-helper",
+        "chart-defaults"
+      ],
+      "stale": [
+        "bootstrap",
+        "chart-defaults"
+      ],
+      "kind": "Review source",
+      "action": "Recheck the affected conclusion against source/charts/cluster/templates/_bootstrap.tpl (changed), source/charts/cluster/values.yaml (changed).",
+      "probes": {}
+    },
+    {
+      "goal": "Identify when the streaming recovery example actually describes a usable source connection.",
+      "intent": "assignment",
+      "basis": [
+        "streaming-input",
+        "bootstrap",
+        "streaming-helper",
+        "chart-defaults"
+      ],
+      "assessment": "Helm renders the streaming bootstrap, but the sample's flat keys do not feed recovery.pgBaseBackup.source. The source has empty host and user and no password reference.",
+      "reopen": "Revisit if the sample keys, source defaults, bootstrap or source helper changes.",
+      "gap": "The manifest omits the connection and credential details expected from this example.",
+      "step": "If the example or template is revised, confirm the rendered bootstrap points to an external source populated by the example, with the expected host, user and Secret name and key.",
+      "id": "streaming-recovery",
+      "refs": [
+        "assignment",
+        "streaming-input",
+        "bootstrap",
+        "streaming-helper",
+        "chart-defaults"
+      ],
+      "stale": [
+        "bootstrap",
+        "streaming-helper",
+        "chart-defaults"
+      ],
+      "kind": "Review source",
+      "action": "Recheck the affected conclusion against source/charts/cluster/templates/_bootstrap.tpl (changed), source/charts/cluster/templates/_external_source_cluster.tpl (changed), source/charts/cluster/values.yaml (changed).",
+      "probes": {}
+    },
+    {
+      "goal": "Keep inbound object-store recovery and outbound backup behavior distinct when selecting a recovery profile.",
+      "intent": "assignment",
+      "basis": [
+        "object-store-input",
+        "bootstrap",
+        "object-store-helper",
+        "chart-defaults",
+        "backup-template",
+        "schedules"
+      ],
+      "assessment": "The sample's active recovery settings produce the inbound AWS Barman source. The alternate endpoint and schedule are outbound settings. With backups disabled by default, no outbound backup configuration or schedule is produced. Confirm original server identity and access to the source backup and WALs for any deployment.",
+      "reopen": "Recheck if recovery settings, outbound activation, destination wiring or the intended use of the restore profile changes. Confirm a separate outbound destination if backups are enabled for a restored cluster.",
+      "id": "object-store-recovery",
+      "refs": [
+        "assignment",
+        "object-store-input",
+        "bootstrap",
+        "object-store-helper",
+        "chart-defaults",
+        "backup-template",
+        "schedules"
+      ],
+      "stale": [
+        "bootstrap",
+        "chart-defaults",
+        "backup-template"
+      ],
+      "kind": "Review source",
+      "action": "Recheck the affected conclusion against source/charts/cluster/templates/_bootstrap.tpl (changed), source/charts/cluster/values.yaml (changed), source/charts/cluster/templates/_backup.tpl (changed).",
+      "probes": {}
+    },
+    {
+      "goal": "Make the standalone S3 example's scheduled backup behavior and remaining prerequisite clear.",
+      "intent": "assignment",
+      "basis": [
+        "s3-input",
+        "schedules",
+        "chart-defaults"
+      ],
+      "assessment": "The schedule entry supplied by standalone S3 omits method, replacing the default list that supplies barmanObjectStore. Helm produces a YAML null method. The offline check treats it as a confirmation.",
+      "reopen": "Revisit if the schedule entry, inherited values, template or intended CNPG API version changes, or if API evidence for the current target becomes available.",
+      "gap": "The target API's treatment of a null method and actual backup execution are unverified.",
+      "step": "When there is a target CNPG version, check its ScheduledBackup schema and defaulting for an explicit null method before relying on the schedule. Treat successful backup execution as a separate environment check.",
+      "id": "backup-method",
+      "refs": [
+        "assignment",
+        "s3-input",
+        "schedules",
+        "chart-defaults"
+      ],
+      "stale": [
+        "chart-defaults"
+      ],
+      "kind": "Review source",
+      "action": "Recheck the affected conclusion against source/charts/cluster/values.yaml (changed).",
+      "probes": {}
+    }
+  ],
+  "order": [
+    "offline-result",
+    "named-backup",
+    "streaming-recovery",
+    "object-store-recovery",
+    "backup-method"
+  ],
+  "reviews": [],
+  "outstanding": [],
+  "decisions": [],
+  "briefs": {},
+  "brief_reviews": {},
+  "recheck_options": []
+}

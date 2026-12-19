@@ -1,0 +1,61 @@
+{
+  "input": {
+    "project.py": "c125419c60bc72bb1ffd694a6d8c89cf6981a472df9d057e21bd264b8eee0029",
+    "loop.py": "6bbbe6fb984eafe13857da97348c89bf1bef6e16e24fe6d74239d0d3dedbb1a2",
+    "project.json": "105b9864b8b0e359296f4b63fabe07a5f5b73fb9fdec60ba775f4f461dca9fef",
+    "NEXT.md": "daa69b367681809864baa509d4f4c7c382044c27706067b7dfb2a93b7b8b2bf0"
+  },
+  "as_seen": {
+    "facts": 139,
+    "changed": [],
+    "basis": 75,
+    "needs_check": [],
+    "kind": "Open question",
+    "advice": "Put the actual invocation in a caller. Compare ordinary guidance with one scoped challenge. Check for missed exposure and unnecessary stops on the explicit-only peer."
+  },
+  "earlier_view_without_study": {
+    "facts": 139,
+    "changed": [
+      "pilotReading",
+      "pilotRecheck",
+      "pilotParse"
+    ],
+    "basis": 75,
+    "needs_check": [],
+    "kind": "Open question",
+    "advice": "Put the actual invocation in a caller. Compare ordinary guidance with one scoped challenge. Check for missed exposure and unnecessary stops on the explicit-only peer."
+  },
+  "linked_only": {
+    "facts": 141,
+    "changed": [],
+    "basis": 77,
+    "needs_check": [],
+    "kind": "Open question",
+    "advice": "Put the actual invocation in a caller. Compare ordinary guidance with one scoped challenge. Check for missed exposure and unnecessary stops on the explicit-only peer."
+  },
+  "interpreted": {
+    "facts": 141,
+    "changed": [],
+    "basis": 77,
+    "needs_check": [],
+    "kind": "Open question",
+    "advice": "Reopen the caller comparison only for a materially different use or unsupported decision."
+  },
+  "if_study_withdrawn": {
+    "facts": 141,
+    "changed": [
+      "pilotReading",
+      "pilotRecheck",
+      "pilotParse",
+      "callerStudy",
+      "callerReplays"
+    ],
+    "basis": 77,
+    "needs_check": [
+      "callerStudy",
+      "callerReplays"
+    ],
+    "kind": "Review source",
+    "advice": "Recheck the affected conclusion against experiments/replay/pilot/callers/README.md (missing or ambiguous), experiments/replay/pilot/callers/broker.txt (missing or ambiguous)."
+  }
+}

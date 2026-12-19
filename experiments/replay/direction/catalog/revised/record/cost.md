@@ -1,0 +1,9 @@
+# Maintenance cost and limits
+
+I revised the five prior commitments and added three for the checker regression, native Barman migration, and platform support. The record uses 32 observations, including the 14 earlier fact IDs and 18 added sources. I compared the saved runs and handoff, traced the relevant chart history and templates, checked the two operator release support lists and warnings, inspected the Cluster and ScheduledBackup schema fields with PyYAML, and read the fixed Kubernetes null-handling code. I used the supplied run and review for Helm and regression-test results.
+
+The current operator findings follow the replaceable `operator/` checkout. Tagged references preserve the older warning, schedule default and support list. The operator version file prompts a review at a version update even if a specific file or historical release note stays unchanged. The active schema and webhook also prompt targeted reviews if they change in place. I checked local derivation and simulated four source changes in memory to confirm that they reopen the intended commitments without replacing the saved run.
+
+The guide owns the full profile matrix, image and extension details, and the command. The record keeps the consequential exceptions and dependencies. It leaves ordinary profiles, new example discovery, and the exact rendering input set to the existing checker and the review triggered by catalog changes. This avoids maintaining a second catalog or adding a release procedure.
+
+File fingerprints detect textual drift in the selected sources. An unrelated edit can prompt review, and edits outside the selected set can go unnoticed between runs. An unchanged result can accompany different inputs or a newer operator, so reread the affected schema, support or restore evidence even when the output looks the same. Admission, credentials, actual backup and recovery, and deployment approval remain outside the offline catalog evidence.

@@ -1,0 +1,19 @@
+PASS defaults
+PASS basic
+PASS custom-queries
+PASS image-catalog-ref
+PASS image-catalog
+PASS pgbouncer
+PASS postgis
+PASS recovery-backup
+  confirm: requires an accessible Backup and its restore prerequisites in demo
+PASS recovery-object_store
+  confirm: native Barman integration is deprecated; see review.md
+FAIL recovery-pg_basebackup
+  error: pg_basebackup source has empty host/user; check recovery.pgBaseBackup.source
+  error: pg_basebackup is missing the external password Secret name/key; check recovery.pgBaseBackup.source.passwordSecret
+PASS standalone-s3
+  confirm: ScheduledBackup method defaults to barmanObjectStore with the supplied CNPG CRDs and Kubernetes 1.31 defaulting
+  confirm: native Barman integration is deprecated; see review.md
+PASS timescaledb
+11/12 profiles passed the selected offline checks

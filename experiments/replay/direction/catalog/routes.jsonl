@@ -1,0 +1,12 @@
+{"profile": "basic", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
+{"profile": "custom-queries", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": ["Cluster"]}
+{"profile": "default", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
+{"profile": "image-catalog-ref", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
+{"profile": "image-catalog", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
+{"profile": "pgbouncer", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": ["Cluster", "Pooler", "Pooler"]}
+{"profile": "postgis", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
+{"profile": "recovery-backup", "native_backup": false, "native_external": false, "named_backup": true, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
+{"profile": "recovery-object_store", "native_backup": false, "native_external": true, "named_backup": false, "recovery_source_validator": true, "streaming_source": false, "automatic_monitors": []}
+{"profile": "recovery-pg_basebackup", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": true, "automatic_monitors": []}
+{"profile": "standalone-s3", "native_backup": true, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
+{"profile": "timescaledb", "native_backup": false, "native_external": false, "named_backup": false, "recovery_source_validator": false, "streaming_source": false, "automatic_monitors": []}
