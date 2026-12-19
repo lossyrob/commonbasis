@@ -1,0 +1,10 @@
+=== RUN   TestTransferCPU
+    pilot_test.go:43: decision ordinary report=500 rejected_cpu=0
+    pilot_test.go:43: decision regular report=700 rejected_cpu=0
+    pilot_test.go:43: decision before report=500 rejected_cpu=1100
+    pilot_test.go:43: decision after report=500 rejected_cpu=0
+    pilot_test.go:43: decision dense report=500 rejected_cpu=0
+--- PASS: TestTransferCPU (0.00s)
+PASS
+ok  	sigs.k8s.io/cluster-capacity/pkg/framework	0.024s
+trial cluster-capacity 2024-08-01 seconds 33.32 exit 0

@@ -493,6 +493,21 @@
       "observed": "A hidden path escaped the earlier check. Seven layout faults were detected in replay. Two workers independently chose an extra width for a new case. Review caught a silently dropped request.",
       "sha256": "621c48232f8fbb406fc9b32652d695ffe654c675ac7b5647d9b78c42827e51a8"
     },
+    "pilotReading": {
+      "source": "experiments/replay/pilot/README.md#resuming-from-evidence",
+      "observed": "A masked portfolio reader reached all 29 linked inputs. An earlier review needed two missing documents supplied. The earlier source checkout was outside the later grading packet.",
+      "sha256": "a275daea3f8a22374709d0cbdbfccc80e37812333d52d15f393ef9047c00d66d"
+    },
+    "pilotRecheck": {
+      "source": "experiments/replay/pilot/capacity/review.md#remaining-verification-and-link-quality",
+      "observed": "The masked reader distinguished missing CLI validation from a failed placement.",
+      "sha256": "b17cc6a394591529836c35f682fd1d25ed4b546ad2db447be7353ab5cdb5f40a"
+    },
+    "pilotParse": {
+      "source": "experiments/replay/pilot/capacity/builds/parser.txt",
+      "observed": "The parser accepted all three examples after both defaults were explicit. These were constructed inputs.",
+      "sha256": "a972c74008460b5a6cdd9d23a46859e25edbb9d3635b75bfe142218d502c8ccb"
+    },
     "forkDirection": {
       "source": "docs/intent/design-review.md#building-the-factory-through-a-product-fork",
       "observed": "Rob chose ordinary engineering tools and a staged local product fork. Public upstream work and local acceptance can diverge.",
@@ -734,12 +749,15 @@
         "secondCheck",
         "receipt",
         "fileStart",
-        "layoutTrial"
+        "layoutTrial",
+        "pilotReading",
+        "pilotRecheck",
+        "pilotParse"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed.",
+      "assessment": "Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -757,6 +775,20 @@
             "outcome": "Answered",
             "evidence": "secondCheck",
             "reviewed": "9e9d3062f2ee0beb3f86ec04819fe3d988f8fd4ef7a0e0efd19b444e24a81ecc"
+          }
+        },
+        "rolloutReading": {
+          "question": "Could another workflow check the rehearsal decision from the recorded evidence?",
+          "check": "Have a fresh reader verify the choices from the task and original receipts, then test any input problem separately.",
+          "basis": [
+            "pilotReading",
+            "pilotRecheck",
+            "pilotParse"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "pilotReading",
+            "reviewed": "3d01d66059f0a804ff402b519d09fb5ada27257914617c5b633636e28cd51183"
           }
         }
       }

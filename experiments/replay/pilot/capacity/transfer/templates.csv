@@ -1,0 +1,13 @@
+canary,stage,list,container,millicores
+atlas,installed,initContainers,setup,900
+atlas,installed,containers,app,500
+atlas,installed,containers,collector,200
+atlas,candidate,initContainers,collector,200
+atlas,candidate,initContainers,setup,900
+atlas,candidate,containers,app,500
+bracken,installed,initContainers,setup,900
+bracken,installed,containers,app,500
+bracken,installed,containers,collector,200
+bracken,candidate,initContainers,setup,900
+bracken,candidate,initContainers,collector,200
+bracken,candidate,containers,app,500

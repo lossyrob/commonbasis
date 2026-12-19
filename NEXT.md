@@ -33,12 +33,15 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed.
+Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
 **Answered** Could a task still point to a missing or ambiguous section after the checkpoint passes?
   [Finding](docs/iterations/63-probes.md#what-else-could-pass) · With only a fenced example the checkpoint now stops. Keeping the real heading as well passes. Changing a finding can no longer carry the earlier review through refresh.
+
+**Answered** Could another workflow check the rehearsal decision from the recorded evidence?
+  [Finding](experiments/replay/pilot/README.md#resuming-from-evidence) · A masked portfolio reader reached all 29 linked inputs. An earlier review needed two missing documents supplied. The earlier source checkout was outside the later grading packet.
 
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 

@@ -1,5 +1,7 @@
 # Rebuild one reader's inputs
 
+[When does shared evidence change the work?](pilot/README.md) follows later work through a broker check, a deployment change and a cross-project migration.
+
 The [shutdown comparison](../../docs/iterations/64-shutdown.md) separates observing a successful run from deciding whether a replacement check protects future runs.
 
 The [test coverage study](coverage_cases/README.md) compares direct search with earlier notes and file references on both sides of a change.

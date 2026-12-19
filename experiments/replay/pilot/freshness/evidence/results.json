@@ -1,0 +1,62 @@
+[
+  {
+    "run": "01-warm-baseline",
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "cases": {
+      "testPolicyOnlyMismatchIsReported()": "passed",
+      "stored override: false": "passed",
+      "stored override: true": "passed"
+    }
+  },
+  {
+    "run": "02-advisory-unfollowed",
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "cases": {
+      "testPolicyOnlyMismatchIsReported()": "passed",
+      "stored override: false": "passed",
+      "stored override: true": "passed"
+    }
+  },
+  {
+    "run": "03-fresh",
+    "tests": 3,
+    "skipped": 0,
+    "failures": 1,
+    "errors": 0,
+    "cases": {
+      "testPolicyOnlyMismatchIsReported()": "passed",
+      "stored override: false": "org.opentest4j.AssertionFailedError: MISMATCH stored override=false Java=Observation[result=ControllerResult(records=, response={ConfigResource(type=TOPIC, name='shadow-topic')=ApiError(error=NONE, message=null)}, isAtomic=true), policyCalls=[AlterConfigPolicy.RequestMetadata(resource=ConfigResource(type=TOPIC, name='shadow-topic'), configs={})]], Rust plan=remove, Rust via Java=Observation[result=ControllerResult(records=, response={ConfigResource(type=TOPIC, name='shadow-topic')=ApiError(error=NONE, message=null)}, isAtomic=true), policyCalls=[AlterConfigPolicy.RequestMetadata(resource=ConfigResource(type=TOPIC, name='shadow-topic'), configs={})]] ==> expected: <false> but was: <true>",
+      "stored override: true": "passed"
+    }
+  },
+  {
+    "run": "04-keyed-repair",
+    "tests": 3,
+    "skipped": 0,
+    "failures": 1,
+    "errors": 0,
+    "cases": {
+      "testPolicyOnlyMismatchIsReported()": "passed",
+      "stored override: false": "org.opentest4j.AssertionFailedError: MISMATCH stored override=false Java=Observation[result=ControllerResult(records=, response={ConfigResource(type=TOPIC, name='shadow-topic')=ApiError(error=NONE, message=null)}, isAtomic=true), policyCalls=[AlterConfigPolicy.RequestMetadata(resource=ConfigResource(type=TOPIC, name='shadow-topic'), configs={})]], Rust plan=remove, Rust via Java=Observation[result=ControllerResult(records=, response={ConfigResource(type=TOPIC, name='shadow-topic')=ApiError(error=NONE, message=null)}, isAtomic=true), policyCalls=[AlterConfigPolicy.RequestMetadata(resource=ConfigResource(type=TOPIC, name='shadow-topic'), configs={})]] ==> expected: <false> but was: <true>",
+      "stored override: true": "passed"
+    }
+  },
+  {
+    "run": "05-keyed-restore",
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "cases": {
+      "testPolicyOnlyMismatchIsReported()": "passed",
+      "stored override: false": "passed",
+      "stored override: true": "passed"
+    }
+  }
+]

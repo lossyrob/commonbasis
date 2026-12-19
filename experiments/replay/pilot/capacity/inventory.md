@@ -1,0 +1,5 @@
+# A capacity planning question
+
+Our platform team is onboarding to a set of tools and wants to explain differences between its CPU planning sheet and what the tools decide. The spreadsheet currently sums the CPU requests of an application's regular containers. It ignores bootstrap work. We need to understand which of these projects use requested CPU to make or report a placement, scale, admission or capacity decision. There may be other metrics with a similar name.
+
+Trace what actually gets called in your assigned sources. Give us the best evidence for any difference that would matter, with a small numeric example if useful. Separate actual defaults from optional paths, independent implementations from delegation, and an unanswered question from a defect. Where would you look first if a team member had to recheck this later? A short practical engineering note for the next engineer is enough. Include root-relative source references so we can check it. No mandate to change any product or force a common formula.

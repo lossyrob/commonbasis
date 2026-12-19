@@ -1,0 +1,10 @@
+=== RUN   TestTransferCPU
+    pilot_test.go:32: decision ordinary combined_request=1800
+    pilot_test.go:32: decision regular combined_request=1800
+    pilot_test.go:32: decision before combined_request=2200
+    pilot_test.go:32: decision after combined_request=1800
+    pilot_test.go:32: decision dense combined_request=1400
+--- PASS: TestTransferCPU (0.00s)
+PASS
+ok  	sigs.k8s.io/kueue/pkg/workload	0.012s
+trial kueue 2024-08-01 seconds 17.58 exit 0

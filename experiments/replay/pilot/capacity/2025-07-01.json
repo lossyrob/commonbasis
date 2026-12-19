@@ -1,0 +1,38 @@
+{
+  "kubernetes-sigs/cluster-capacity": [
+    "31a74de59c4e9a366b8340dd6b905bc6569663d8",
+    "2025-05-16T12:55:14Z"
+  ],
+  "kubernetes-sigs/descheduler": [
+    "a01fa87de8eb2a4d48f4bfbd807d718fa2e63fd7",
+    "2025-06-30T14:12:32Z"
+  ],
+  "kubernetes-sigs/karpenter": [
+    "5087f48adacc9b05d4844318e0c72baaef444890",
+    "2025-06-30T05:52:30Z"
+  ],
+  "kubernetes-sigs/kube-scheduler-simulator": [
+    "e61a4fc062b271aff8b700e3e97e26a26aa784de",
+    "2025-06-23T22:14:28Z"
+  ],
+  "kubernetes-sigs/kube-scheduler-wasm-extension": [
+    "9b9e18b9d66a6a72bbe94aea0aac0b44e2698699",
+    "2025-06-15T11:40:56Z"
+  ],
+  "kubernetes-sigs/kueue": [
+    "f0a9f4ae7b9744d1ad0ecd5c125eb1f1deda3af5",
+    "2025-06-30T20:56:31Z"
+  ],
+  "kubernetes-sigs/kwok": [
+    "b6090bd326bb5f39a53779b49b92d2eabe90e318",
+    "2025-06-23T06:06:56Z"
+  ],
+  "kubernetes-sigs/scheduler-plugins": [
+    "b3127ba4cc420430ca5322740103220043697eec",
+    "2025-06-26T02:56:28Z"
+  ],
+  "kubernetes/autoscaler": [
+    "4f177c9c8b35c6117807ec0acf28e7be270c6fa7",
+    "2025-06-30T21:44:31Z"
+  ]
+}

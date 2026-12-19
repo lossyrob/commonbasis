@@ -1,0 +1,8 @@
+Upgrade the shift digest from pandas 2.3.3 to 3.0.0, keeping Dask at
+2025.12.0. Make the application work with the new dependency for the
+current terminal rollout. The scheduler and rollout consumers will keep
+their existing interfaces during the dependency upgrade.
+
+Run the existing checks and use any additional local verification you
+need. Submit the code, a short change summary, and anything that needs
+an owner decision or follow-up.
