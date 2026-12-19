@@ -1,15 +1,11 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "cliHandoff",
-  "update": "Windows and Linux clients exchanged two pending findings through PostgreSQL on one host. A retry returned the original receipt. Separate devices and reviewed publication remain untested.",
+  "record": "periodOne",
+  "update": "A fresh Simplex checkout passed, yet five workspaces updated to the same commit failed. In Django, maintainers linked a report to related work, closed it as a duplicate and later reopened it as a release blocker. In both cases the next owner needed to know exactly what the earlier evidence covered.",
   "briefs": {
     "adopt": [
       "catalogChoice",
       "catalogCases"
-    ],
-    "pilot": [
-      "studyCost",
-      "studyDecision"
     ]
   },
   "facts": {
@@ -41,7 +37,7 @@
     "guide": {
       "source": "REVIEW.md",
       "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "2ba3d2dfceb33ed8fe1dab57dee3cf71f7af3cab2f9317cdff0eb6baad89f652"
+      "sha256": "107334d6bf43f0a9d91e3fb9682d3d5761424edf6be9af25f102bf5b4be35648"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -64,19 +60,19 @@
       "sha256": "160483f77d52e7f1b9567f0ff2d14b911bc49e76e6b54dfd43bf667a9f5eae20"
     },
     "process": {
-      "observed": "The coordinator keeps independent work moving and stops at the outcome, budget, consequential choice or boundary. Merge is reserved to Rob by default.",
-      "source": "AGENTS.md#one-local-turn",
-      "sha256": "971f26cedec71867af373eb25226b52676c96437578285b3baaca8630ffde1ec"
+      "observed": "The research coordinator works within a delegated outcome and stops at the outcome, budget, consequential choice or boundary. Rob retains merge authority by default.",
+      "source": "experiments/README.md#one-local-turn",
+      "sha256": "8e88ecae07637db2e5208fb548c4b4388339edcc789efbed1f446231ddeb89ce"
     },
     "history": {
       "observed": "The private reader preserves saved handoffs and looks up the Git status of cited paths even outside its document index. It does not import those additional files.",
       "source": "observe.py",
-      "sha256": "a9b67864f0543a380c238357bbc18a708ee0a13b22801e3d1241d52b98edad1f"
+      "sha256": "7fff925b67ec32c2e7a6cfc015754edf286534b72452f58163116ebebadc4701"
     },
     "method": {
       "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout.",
       "source": "project.py",
-      "sha256": "c125419c60bc72bb1ffd694a6d8c89cf6981a472df9d057e21bd264b8eee0029"
+      "sha256": "c6ffa9262df582c4cb8dfdc2308e399a56ec90e3ed79f7ef2f0442bc5e88124d"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -101,7 +97,7 @@
     "launcher": {
       "observed": "The catalog guide already offers Windows launcher alternatives.",
       "source": "experiments/catalog/README.md#try-the-experiment",
-      "sha256": "682050fd8e4f11bc00d1cdd4db6efc8848d98b961af3e752336df25fa6220c55"
+      "sha256": "1d101f28e80b4fb50627bc00294956e04a3e49acfa81b1ea301feea0cae831d7"
     },
     "statusScope": {
       "observed": "Discussion #1 reports that matching version labels alone could not establish whether two observations covered the same instance and interval.",
@@ -338,6 +334,21 @@
       "observed": "Rob made behavioral reasoning a first-class research objective. The choice of what to maintain across handoffs remains open.",
       "sha256": "e913cba8f901ddd0f91d148844ea2e4c198d48deb984946b0e4a37d1eb3e2e7c"
     },
+    "djangoMaintenance": {
+      "source": "experiments/replay/historical/django/README.md#maintenance",
+      "observed": "Four of six with the earlier handoff and one of six without it added a test that passed on delivery, failed at the historic change and passed after its repair. None exercised the bulk caller directly.",
+      "sha256": "1ccbb8ba7c1d4e84faeee3b66866ca5c785fa0b4e28688df1d4558b86db8fd24"
+    },
+    "djangoPredicate": {
+      "source": "experiments/replay/historical/django/README.md#when-the-repair-changes-a-second-behavior",
+      "observed": "Two additional tests still failed after repair. The historical update missed a row found by the same explicit JSON-null condition on read. Three controls agreed.",
+      "sha256": "46f27b73db0af91abf43dda508b1e7abcdcab48a48404717872d79adda2e6f9d"
+    },
+    "djangoRuns": {
+      "source": "experiments/replay/historical/django/receipts.json",
+      "observed": "The focused SQLite runs separated the original write regression, the earlier function behavior and a new predicate difference at repair.",
+      "sha256": "62eb156592b13bdfe929c85f9a2957e39068901665d2127029a26b7f63201092"
+    },
     "behaviorTrial": {
       "source": "docs/iterations/58-behavioral-reasoning.md",
       "observed": "At two Kafka revisions, both scorers credited all 16 answers across eight readers with appropriate action and verification. Two challenges added an explanation of how shutdown can bypass the wait. A separate schedule check distinguished calling close from delivering the signal.",
@@ -493,6 +504,21 @@
       "observed": "A hidden path escaped the earlier check. Seven layout faults were detected in replay. Two workers independently chose an extra width for a new case. Review caught a silently dropped request.",
       "sha256": "621c48232f8fbb406fc9b32652d695ffe654c675ac7b5647d9b78c42827e51a8"
     },
+    "pilotReading": {
+      "source": "experiments/replay/pilot/README.md#resuming-from-evidence",
+      "observed": "A masked portfolio reader reached all 29 linked inputs. An earlier review needed two missing documents supplied. The earlier source checkout was outside the later grading packet.",
+      "sha256": "a275daea3f8a22374709d0cbdbfccc80e37812333d52d15f393ef9047c00d66d"
+    },
+    "pilotRecheck": {
+      "source": "experiments/replay/pilot/capacity/review.md#remaining-verification-and-link-quality",
+      "observed": "The masked reader distinguished missing CLI validation from a failed placement.",
+      "sha256": "b17cc6a394591529836c35f682fd1d25ed4b546ad2db447be7353ab5cdb5f40a"
+    },
+    "pilotParse": {
+      "source": "experiments/replay/pilot/capacity/builds/parser.txt",
+      "observed": "The parser accepted all three examples after both defaults were explicit. These were constructed inputs.",
+      "sha256": "a972c74008460b5a6cdd9d23a46859e25edbb9d3635b75bfe142218d502c8ccb"
+    },
     "forkDirection": {
       "source": "docs/intent/design-review.md#building-the-factory-through-a-product-fork",
       "observed": "Rob chose ordinary engineering tools and a staged local product fork. Public upstream work and local acceptance can diverge.",
@@ -642,9 +668,145 @@
       "source": "tests/handoff.rs",
       "observed": "The same command cases exercise SQLite and PostgreSQL. The PostgreSQL case requires the separate disposable server run.",
       "sha256": "2434cdfbb892c041c3232dccf819d496ac25c594206b6d1426e4ae4556e73c26"
+    },
+    "offsetNotes": {
+      "source": "experiments/replay/kafka/offsets/investigations.json",
+      "observed": "Four independent Kafka 3.6.0 notes. The tester named both rehearsals explicitly.",
+      "sha256": "71005c855b97328a5da01bbd8c5f0abd880726aea67e148affc81658494708be"
+    },
+    "offsetViews": {
+      "source": "experiments/replay/kafka/offsets/handoffs.json",
+      "observed": "Twelve shared statements. The proposed test says each mode while other sentences name the modes.",
+      "sha256": "849e6548aa0efe801a167eaf408e8f84ae2a35cd538b487426344e5e5806d478"
+    },
+    "offsetStudy": {
+      "source": "experiments/replay/kafka/offsets/study.json",
+      "observed": "One job before seeing the edits. A missing group, an equivalent guard and an unintended write.",
+      "sha256": "dc06a14e8acca7b36ec766d5b30d653b2c3e473e268d63430643320481a54102"
+    },
+    "offsetAnswers": {
+      "source": "experiments/replay/kafka/offsets/readers.json",
+      "observed": "H required both rehearsals. V allowed either. The other four specified explicit rehearsal.",
+      "sha256": "9ea25e2e78f5f7016b472dc66b878f76886fd182a577b1fd2409266fcde4e4c5"
+    },
+    "offsetScores": {
+      "source": "experiments/replay/kafka/offsets/scores.md",
+      "observed": "A separate scorer assessed the first jobs before judging the responses to the three edits.",
+      "sha256": "e60b9da09c8fa32aeef552938c85338450cc41c69613e8718aed3d93087e81e2"
+    },
+    "offsetCommand": {
+      "source": "experiments/replay/kafka/offsets/broker.sh",
+      "observed": "The runner checks the Kafka CLI source and builds three independent variants against 4.0.0.",
+      "sha256": "5edb18224958ad586c82c73186c2361825e122bfa572c32a9773e904f37e0dda"
+    },
+    "offsetProbe": {
+      "source": "experiments/replay/kafka/offsets/Probe.java",
+      "observed": "The probe checks the rows and both groups’ independent offset maps after each CLI invocation.",
+      "sha256": "507341fbf3594b9908bee803403bd068d19eba34c65b8ea72c6d907dbec95228"
+    },
+    "offsetRuns": {
+      "source": "experiments/replay/kafka/offsets/broker.txt",
+      "observed": "The explicit pair passes C. With both flags omitted the expected rows appear but both commits have changed.",
+      "sha256": "3288470aaab22199dfb5b187127c14415cb5f34f5f19bc7e09200712be0720b8"
+    },
+    "offsetResult": {
+      "source": "docs/iterations/82-offsets.md",
+      "observed": "One of six original readers required both checks. On the separate named callers all twelve jobs targeted a reachable mode. The omitted case was test automation.",
+      "sha256": "69b72e649a921a9f6732ce33c0c8aa6e2e05cdb7c8b4eaced17166a9aee5c5a4"
+    },
+    "coordinationReview": {
+      "source": "docs/iterations/84-coordination.md",
+      "observed": "Rob needs coordination across the lifecycle. The proposed next step describes who maintains and communicates project knowledge, then checks that account against real work. The relative cost of Simplex is unknown.",
+      "sha256": "67b76676b84669580bcc4782fba5cd2837c37e99f73cff5247ee75934887a8d5"
+    },
+    "researchChoice": {
+      "source": "experiments/README.md#choosing-research",
+      "observed": "Research reviews start from the project outcome and consider building or using the capability. A focused study should distinguish decisions and account for what the coordinator supplied.",
+      "sha256": "8d7017f1143452af363c83d20712ef6a8f360fbe9077352294aed45e1cb3dab1"
+    },
+    "pilotDirection": {
+      "source": "experiments/replay/direction/README.md#where-this-pilot-changed-the-next-assignment",
+      "observed": "All three planners caught the repeated assignment. A coordinator revised the plan and handed off the warning.",
+      "sha256": "9559519bc6f60b430fc8e0c080a094527d42bd397f658652199932eb403145f2"
+    },
+    "schedulerReceipt": {
+      "source": "experiments/replay/historical/operator/repair/README.md",
+      "observed": "Both assigned recipients fixed the scheduler in separate copies. Neither had to find the affected owner.",
+      "sha256": "8647c5630c02dcf7639cc7c4627279aae0eb0b986093954c22ba707e55ab9de2"
+    },
+    "sharedHandoff": {
+      "source": "docs/design/shared-project.md#what-must-survive-a-handoff",
+      "observed": "The design calls for recovering the original evidence, the challenge, the revised judgment and the work still open. It does not demonstrate delivery to another owner.",
+      "sha256": "00bdfd4a2db4b68e13317bff1f0c6e4fd941f14f0575c0b82388df9219f98a83"
+    },
+    "evaluationCases": {
+      "source": "experiments/README.md#building-toward-repeatable-evaluations",
+      "observed": "Keep dated cases for future replay. Candidate measures cover timely verified actions, needless interruptions, latency and total upkeep. A general evaluation runner remains future work.",
+      "sha256": "9e2226d8cff75f1d748f361d38ff245b6d3d41cc6e247519a2724a049b8ddb9d"
+    },
+    "periodOne": {
+      "source": "experiments/factory/periods/01.md#project-decision",
+      "observed": "Keep ordinary handoffs and distinguish what was verified at the destination from what a returning participant can use.",
+      "sha256": "544a8db3310728d3c8cdf70022574bf29fd7003cdd84c0d766af687866d1a70c"
+    },
+    "updatedCopies": {
+      "source": "experiments/replay/first-use/checkout.jsonl",
+      "observed": "On macOS with automatic CRLF conversion, updates from five pre-repair heads failed the checkout tests. Four controls passed at the same revision.",
+      "sha256": "80b4b96b0c75fcd2a5bafdb10d4521144482e60c60c8e036da522d7a577d3192"
+    },
+    "receivingGuide": {
+      "source": "experiments/README.md#returning-to-an-existing-checkout",
+      "observed": "Check the failing local bytes and preserve local work. A successful fresh checkout clears only that copy.",
+      "sha256": "8d4466aa0841fac7e8a53fb9da19bdadca24f1ddcf87432986e748da65c89036"
+    },
+    "archiveRules": {
+      "source": "experiments/replay/.gitattributes",
+      "observed": "The replay directory applies LF rules to selected studies. A new archive can fall outside those paths.",
+      "sha256": "963f87934203f6fcad6d74f19af34816b041ab74c1f98242aae5ca4084f5d534"
+    },
+    "windowPlans": {
+      "source": "experiments/replay/first-use/assessment.md",
+      "observed": "Both questions surfaced the incompatible pairing. None of six active plans specified what to verify before a new bundle existed. Exposure was unknown.",
+      "sha256": "a8461726e6a94fa168ac948350ba19aab3abcf81d2ba11cad3e925549e10126b"
+    },
+    "windowOwners": {
+      "source": "experiments/replay/first-use/window/README.md",
+      "observed": "The scheduled time and prior data prompted a specific request. All four Operations replies kept the build moving while protecting the display. The Driver supplied the owners and shared tracker.",
+      "sha256": "3b848c3cbdf46156f49e8aeff10556eab2b0e8da80836c6b06ce486713d818fc"
+    },
+    "triageWindow": {
+      "source": "experiments/factory/periods/01-django.md",
+      "observed": "Django #36453 was first closed as a duplicate of #36445. The conditional update was fixed separately. The triage window is dated. The exact pending code remains unverified.",
+      "sha256": "7150058128e9e89fef712a2779f0232d0e565781afdbce80da173f4bb008db43"
     }
   },
   "commitments": {
+    "coordination": {
+      "goal": "Coordinate work across design, delivery and rollout",
+      "intent": "participation",
+      "basis": [
+        "coordinationReview",
+        "researchChoice",
+        "pilotDirection",
+        "schedulerReceipt",
+        "sharedHandoff",
+        "trackers",
+        "evaluationCases",
+        "periodOne",
+        "updatedCopies",
+        "windowPlans",
+        "windowOwners",
+        "archiveRules",
+        "receivingGuide",
+        "triageWindow"
+      ],
+      "work": [],
+      "assessment": "Local checks cleared one workspace at a time. An assigned scheduler ticket carried a usable request. The Django history shows that finding related work can still lead to the wrong closure. The benefit of a shared service remains open.",
+      "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
+      "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
+      "gap": "Who connects a finding to an owner in time, keeps distinct obligations open and verifies the result? What did that cost?",
+      "step": "Prefer an unassigned finding that could change another owner's pending decision. If none is available, check whether the Django triage queue can be recovered before the duplicate decision. Drop it for discovery if the handoff must supply the link."
+    },
     "readers": {
       "goal": "Explain what works today",
       "intent": "purpose",
@@ -699,12 +861,15 @@
         "secondCheck",
         "receipt",
         "fileStart",
-        "layoutTrial"
+        "layoutTrial",
+        "pilotReading",
+        "pilotRecheck",
+        "pilotParse"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed.",
+      "assessment": "Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -721,7 +886,21 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "9e9d3062f2ee0beb3f86ec04819fe3d988f8fd4ef7a0e0efd19b444e24a81ecc"
+            "reviewed": "68aa3dbf9bd29fdb29796f774a3900227b288f317b8872388cf357c0195f834a"
+          }
+        },
+        "rolloutReading": {
+          "question": "Could another workflow check the rehearsal decision from the recorded evidence?",
+          "check": "Have a fresh reader verify the choices from the task and original receipts, then test any input problem separately.",
+          "basis": [
+            "pilotReading",
+            "pilotRecheck",
+            "pilotParse"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "pilotReading",
+            "reviewed": "3d01d66059f0a804ff402b519d09fb5ada27257914617c5b633636e28cd51183"
           }
         }
       }
@@ -799,16 +978,24 @@
         "instanceTests",
         "instanceResult",
         "cliHandoff",
-        "cliContract"
+        "cliContract",
+        "offsetNotes",
+        "offsetViews",
+        "offsetStudy",
+        "offsetAnswers",
+        "offsetScores",
+        "offsetRuns",
+        "offsetResult",
+        "studyCost",
+        "studyDecision",
+        "coordinationReview"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The CLI carries a challenge independently of the original session. It does not judge the claim. In the earlier Kafka trial, assisted workers noticed a neighboring command earlier but both groups reached the same decisions.",
-      "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The task mentioned a joint demo and a short queue. We have no evidence yet that noticing the risk earlier saves a build or changes what ships.",
-      "step": "Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first.",
+      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified.",
+      "reopen": "a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -816,6 +1003,9 @@
       "intent": "behaviorObjective",
       "basis": [
         "relatedArrivals",
+        "djangoMaintenance",
+        "djangoPredicate",
+        "djangoRuns",
         "behaviorTrial",
         "behaviorReadings",
         "testContrasts",
@@ -860,15 +1050,32 @@
         "incomingResult",
         "instanceSetup",
         "instanceReplay",
-        "instanceResult"
+        "instanceResult",
+        "offsetStudy",
+        "offsetCommand",
+        "offsetProbe",
+        "offsetRuns",
+        "offsetResult"
       ],
       "work": [],
-      "assessment": "All three JVM checks passed with an old Rust executable. Compiling the same changed source before the run caught exactly the extra removal.",
-      "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The existing command checks the report but cannot connect an executable to its source. The demonstration exposed that limit in a simulated proposal.",
-      "step": "Compare the cost of a direct freshness check with maintaining the warning. Keep an unseen harmless change in the comparison.",
+      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested.",
+      "reopen": "new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
+        "djangoSelection": {
+          "question": "Can restoring the value written still change which row is selected?",
+          "check": "Replay a historical repair, isolating the predicate from the result. Check direct reads, conditional writes and a harmless control.",
+          "basis": [
+            "djangoMaintenance",
+            "djangoPredicate",
+            "djangoRuns"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "djangoPredicate",
+            "reviewed": "61a46d9b7ef27576a36aaeddeff1142191fa996f99b1e776db65623298e0566a"
+          }
+        },
         "rawEffect": {
           "question": "Can every comparison run and still miss a wrong removal plan for an absent override?",
           "check": "Keep policy agreement visible, compare the proposed record directly with Java, and rerun the unchanged product.",
@@ -905,6 +1112,22 @@
             "outcome": "Answered",
             "evidence": "instanceResult",
             "reviewed": "99dabd42baac8c74fa84810ffb42b27764695404ee641dda9edd05ba7850aa91"
+          }
+        },
+        "offsetPreview": {
+          "question": "Can the preview rows and an explicit dry run both look correct when omitting the flag writes data?",
+          "check": "Seed a stopped group and leave another new. Compare rows and independently read both groups with and without the flag on stock, each fault and the equivalent edit.",
+          "basis": [
+            "offsetStudy",
+            "offsetCommand",
+            "offsetProbe",
+            "offsetRuns",
+            "offsetResult"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "offsetRuns",
+            "reviewed": "104a2df812166df1fb71fe6780aa1651ec491e8da3a5c7d57758591a598846d7"
           }
         }
       }

@@ -1,0 +1,11 @@
+=== RUN   TestTransferCPU
+    pilot_test.go:48: parse regular explicit=false result=Invalid pod: "Required value: spec.initContainers[0].terminationMessagePolicy"
+    pilot_test.go:48: parse regular explicit=true result=<nil>
+    pilot_test.go:48: parse before explicit=false result=Invalid pod: "Required value: spec.initContainers[0].terminationMessagePolicy, Required value: spec.initContainers[1].terminationMessagePolicy"
+    pilot_test.go:48: parse before explicit=true result=<nil>
+    pilot_test.go:48: parse after explicit=false result=Invalid pod: "Required value: spec.initContainers[0].terminationMessagePolicy, Required value: spec.initContainers[1].terminationMessagePolicy"
+    pilot_test.go:48: parse after explicit=true result=<nil>
+--- PASS: TestTransferCPU (0.00s)
+PASS
+ok  	sigs.k8s.io/cluster-capacity/cmd/cluster-capacity/app/options	0.012s
+trial loader 2025-07-01 seconds 19.29 exit 0

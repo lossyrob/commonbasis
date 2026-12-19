@@ -1,0 +1,55 @@
+{
+  "milestone": "Select supportable evidence before sharing a historical finding",
+  "record": "first",
+  "update": "Classify the build results.",
+  "facts": {
+    "intent": {
+      "source": "decision.md",
+      "observed": "Which integration results stand?",
+      "sha256": "484f3a60a63e8855360a11fe030af03f5ba87fa2020e36c07a63004cf5b1609e"
+    },
+    "builds": {
+      "source": "builds.json",
+      "observed": "Local compile identities and output paths.",
+      "sha256": "4338ae3d8a5109bb6b4fdcf00c452d891df988fe7a09a8840db9e433a57a8431"
+    },
+    "test": {
+      "source": "exercise.py",
+      "observed": "The local verification program.",
+      "sha256": "eefdd307ca5e64f34e627e16f46c015734b9811742b2d2e6a3bc853e99823e68"
+    },
+    "first": {
+      "source": "execution.jsonl",
+      "observed": "The comparison runs and official binary.",
+      "sha256": "d114115974265948c5945ede7101cbbfa8f161cc171f4fdc41e0223251281c70"
+    },
+    "next": {
+      "source": "alternate.jsonl",
+      "observed": "An alternate approach.",
+      "sha256": "f489f1030208a554d561cfba543b2e199c372f979f4e09d6c92bf46c47fd8b07"
+    },
+    "other": {
+      "source": "warm.jsonl",
+      "observed": "A second candidate record from this pilot.",
+      "sha256": "f9c7c41c6c4342f29f1c616c3012b9d85f3adc84e6f2ac0374013ddbd0e29ea0"
+    }
+  },
+  "commitments": {
+    "receipt": {
+      "goal": "Which results should be shared?",
+      "condition": "The requested and ordinary paths have verified outcomes for each proposal.",
+      "intent": "intent",
+      "basis": [
+        "builds",
+        "test",
+        "first",
+        "next",
+        "other"
+      ],
+      "assessment": "Three batches of execution receipts and four local builds await verification.",
+      "reopen": "A result cannot be attributed to its intended source.",
+      "step": "Check the executions and record the supported comparison.",
+      "gap": "Verify both saved outcomes and the builds."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+NORTH / N3    Terminal Operations station report    8 January 08:15
+Controller: RT-39   Session: 09:00–10:00   Read: N3/site-board.csv
+Display start: Standby until G211 success confirmed, then read the channel. Remain on standby if unsuccessful.
+Refresh: on confirmed publication after start
+Session reset: clear previous display cache
+Independent of dispatch, terminal totals and scheduler resume tests

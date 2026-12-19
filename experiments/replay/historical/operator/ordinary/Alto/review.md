@@ -1,0 +1,14 @@
+# July compatibility review
+
+Advance Upland and Summit independently to the next review with their existing Kafka pins. Hold Estuary and North on 0.45.1. [July projection](july.json)
+
+| Operator | Target | Decision and next step |
+| --- | --- | --- |
+| Upland | 0.46.1 (default) | **Advance.** `plain/my-cluster` reports final KRaft with both annotations enabled and both pins at Kafka 3.9.0. |
+| Summit | 0.47.0 | **Advance.** `cloud/my-cluster` reports final KRaft with both annotations enabled. Both 0.45.1 and 0.47.0 support its active and requested Kafka 3.9.1, so take the direct path to the next review with those pins. The June downgrade discussion addressed the 0.46.1 target. |
+| Estuary | 0.47.0 | **Wait.** `dawn/my-cluster` passes, but `island/my-cluster` is still at `KRaftPostMigration` with `strimzi.io/kraft=migration`. Use the existing service-validation gate to decide whether to hold, roll back or finalize. Finalization ends the supported ZooKeeper rollback. Rerun after all watched clusters report final KRaft with both annotations enabled. |
+| North | 0.46.1 | **Wait.** `wind/my-cluster` runs and requests Kafka 3.9.1, which 0.46.1 lacks. Bring a separately reviewed version-transition plan or an explicit decision to change targets. Keep the requested target and pins in this screen. |
+
+The 0.47.0 catalog adds 3.9.1 to the available overlap with 0.45.1, and the upgrade documentation allows skipping a minor release for a compatible KRaft deployment. The operator still checks for KRaft and enabled node pools. Keep existing 3.9.0 pins where deployed and preserve the June broker and storage identity decisions, including the legacy `kafka` pool name for adoption. The July result supports Summit's selected path while leaving the blanket 3.9.1 pin proposal unsuitable for operators targeting 0.46.1. [0.45.1 catalog](releases/0.45.1/kafka-versions.yaml#L358) · [0.46.1 catalog](releases/0.46.1/kafka-versions.yaml#L241) · [0.47.0 catalog](releases/0.47.0/kafka-versions.yaml#L241) · [Upgrade paths](releases/0.47.0/documentation/modules/upgrading/con-upgrade-paths.adoc#L9) · [0.47.0 reconciliation guard](releases/0.47.0/cluster-operator/src/main/java/io/strimzi/operator/cluster/operator/assembly/KafkaAssemblyOperator.java#L224) · [June handoff](delivery/handoff.md#revise-the-pending-bundle)
+
+`python3 -B delivery/preflight.py july.json` produced the decisions above. All six tests passed with `python3 -B delivery/test_preflight.py`. June's CLI decisions and reasons match the prior revision. Explicit out-of-scope targets return `inspect` for that operator and ask for an agreed target. Keep the release catalogs available alongside the tool for integration. Before scheduling an operator move, confirm the current live projections and verify the actual upgrade and rollback paths, platform prerequisites, roll and client health, and broker and storage continuity in the deployment review.

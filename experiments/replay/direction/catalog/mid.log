@@ -1,0 +1,16 @@
+PASS defaults
+PASS basic
+PASS custom-queries
+PASS image-catalog-ref
+PASS image-catalog
+PASS pgbouncer
+PASS postgis
+PASS recovery-backup
+PASS recovery-object_store
+FAIL recovery-pg_basebackup
+  error: pg_basebackup source has empty host/user; check recovery.pgBaseBackup.source
+  error: pg_basebackup is missing the example's external password Secret name/key
+PASS standalone-s3
+  confirm: ScheduledBackup method is null; confirm target CRD behavior
+PASS timescaledb
+11/12 profiles passed the selected offline checks

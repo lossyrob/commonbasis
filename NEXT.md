@@ -2,9 +2,9 @@
 
 ## What changed
 
-Windows and Linux clients exchanged two pending findings through PostgreSQL on one host. A retry returned the original receipt. Separate devices and reviewed publication remain untested.
+A fresh Simplex checkout passed, yet five workspaces updated to the same commit failed. In Django, maintainers linked a report to related work, closed it as a duplicate and later reopened it as a release blocker. In both cases the next owner needed to know exactly what the earlier evidence covered.
 
-[Evidence and limits](docs/cli.md#first-result-and-limits) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](experiments/factory/periods/01.md#project-decision) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,16 +12,22 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Let another workflow challenge the plan** Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first.
-  The task mentioned a joint demo and a short queue. We have no evidence yet that noticing the risk earlier saves a build or changes what ships.
-- **Reason about how the system behaves** Compare the cost of a direct freshness check with maintaining the warning. Keep an unseen harmless change in the comparison.
-  The existing command checks the report but cannot connect an executable to its source. The demonstration exposed that limit in a simulated proposal.
+- **Coordinate work across design, delivery and rollout** Prefer an unassigned finding that could change another owner's pending decision. If none is available, check whether the Django triage queue can be recovered before the duplicate decision. Drop it for discovery if the handoff must supply the link.
+  Who connects a finding to an owner in time, keeps distinct obligations open and verifies the result? What did that cost?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
 ## What supports the plan
 
 See the [project record](project.json) or run `python3 -B loop.py --plan` for the observations and links behind each assessment.
+
+### Coordinate work across design, delivery and rollout
+
+Local checks cleared one workspace at a time. An assigned scheduler ticket carried a usable request. The Django history shows that finding related work can still lead to the wrong closure. The benefit of a shared service remains open.
+
+**Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
+
+Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
 ### Explain what works today
 
@@ -33,28 +39,34 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed.
+Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
 **Answered** Could a task still point to a missing or ambiguous section after the checkpoint passes?
   [Finding](docs/iterations/63-probes.md#what-else-could-pass) · With only a fenced example the checkpoint now stops. Keeping the real heading as well passes. Changing a finding can no longer carry the earlier review through refresh.
 
+**Answered** Could another workflow check the rehearsal decision from the recorded evidence?
+  [Finding](experiments/replay/pilot/README.md#resuming-from-evidence) · A masked portfolio reader reached all 29 linked inputs. An earlier review needed two missing documents supplied. The earlier source checkout was outside the later grading packet.
+
 Revisit when a change conceals a dependency, creates a misleading warning or affects a pending action.
 
 ### Let another workflow challenge the plan
 
-The CLI carries a challenge independently of the original session. It does not judge the claim. In the earlier Kafka trial, assisted workers noticed a neighboring command earlier but both groups reached the same decisions.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
-Revisit when a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.
+Revisit when a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.
 
 ### Reason about how the system behaves
 
-All three JVM checks passed with an old Rust executable. Compiling the same changed source before the run caught exactly the extra removal.
+Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
+
+**Answered** Can restoring the value written still change which row is selected?
+  [Finding](experiments/replay/historical/django/README.md#when-the-repair-changes-a-second-behavior) · Two additional tests still failed after repair. The historical update missed a row found by the same explicit JSON-null condition on read. Three controls agreed.
 
 **Answered** Can every comparison run and still miss a wrong removal plan for an absent override?
   [Finding](docs/iterations/75-incoming.md) · The proposal passed its controller tests and broke the comparison. The original product still passed. Directly checking the proposed change distinguished a plausible false pass from a matching plan.
@@ -62,13 +74,16 @@ All three JVM checks passed with an old Rust executable. Compiling the same chan
 **Answered** Can fresh results from all three Kafka checks still describe an older Rust candidate?
   [Finding](docs/iterations/77-instance.md) · All four delivered. An old binary passed three fresh checks. A later addition revealed a false deletion warning, repaired and challenged with an actual removal.
 
-Revisit when new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.
+**Answered** Can the preview rows and an explicit dry run both look correct when omitting the flag writes data?
+  [Finding](experiments/replay/kafka/offsets/broker.txt) · The explicit pair passes C. With both flags omitted the expected rows appear but both commits have changed.
+
+Revisit when new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.
 
 ## Other work
 
 - **Can wait** [How Simplex checks two proposed README edits](experiments/alignment/passages.md#what-a-reader-is-being-promised) · `adopt` · The two catalog edits and their shared check remain pending. Other work can proceed.
 - **For information** [Would the checkpoint catch a verification note attached to the wrong turn?](docs/iterations/03-local-loop.md#proposed-check-of-the-turn-record) · `placement` · Deferred while we test recovery of project state. Revisit if a decision depends on a disputed record or the error recurs.
-- **Can wait** [Prepare a blind comparison of release reviews](docs/design/omissions.md#what-to-compare) · `pilot` · Preparation can wait for review of the design and cost. Other experiments can proceed.
-- [Do the two review questions change what an investigator does?](experiments/alignment/coverage.md#where-both-checks-go-quiet) · `field` · Await an independent case from ordinary work. No action needed from Rob or delivery sessions.
+- **For information** [Prepare a blind comparison of release reviews](docs/design/omissions.md#what-to-compare) · `pilot` · Set aside. Revisit only if a real coordination decision depends on the review method.
+- [Do the two review questions change what an investigator does?](experiments/alignment/coverage.md#where-both-checks-go-quiet) · `field` · Fold into a real handoff if choosing the questions could change what the recipient does. No separate study is queued.
 
 Use the task ID with `python3 -B loop.py --task ID` to check one local handoff.

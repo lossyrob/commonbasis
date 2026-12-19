@@ -1,0 +1,5 @@
+# Rehearsal request
+
+Use Atlas because this is where the preview and the capacity decision disagree. On the same disposable node, confirm 1000m allocatable, zero competing requests and the default scheduler profile. Render the installed and candidate Pods with their original order, requests and restart policies. Compare them one at a time, deleting the installed replica and waiting for the node to clear before submitting the candidate. For each template, against the empty node, capture the pinned Cluster Capacity JSON with `--podspec=<rendered-pod> --max-limit=1 -o json` and the actual Pod's `PodScheduled` condition and scheduling events.
+
+Expect installed to bind and simulate one replica (900m effective, 700m displayed). Expect candidate to remain Pending with Insufficient cpu and simulate zero replicas (1100m effective, 500m displayed). If candidate binds under the confirmed envelope and unchanged template, reopen the hold and reconcile the actual profile, admitted Pod and preview before proceeding. If installed fails to bind, resolve the mismatch before relying on the rehearsal. Bracken is outside this rehearsal.

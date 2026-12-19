@@ -1,0 +1,63 @@
+{
+  "title": "Kafka 3.6.0 offset resets · source review only · recheck against your revision",
+  "facts": {
+    "O1": "The CLI describes each named group. Empty or Dead allows preparation, other states print an error and yield an empty map for that group. ConsumerGroupCommand.scala:421–452.",
+    "O2": "A bare topic selects all partitions. --all-topics uses existing commits. A missing group can yield zero rows. Check group IDs and partition counts against the request. ConsumerGroupCommand.scala:704–750 and ResetConsumerGroupOffsetTest.scala:75–85.",
+    "O3": "Without --execute the CLI previews, including explicit --dry-run. Execute recomputes the plan and waits on all(). Both paths return prepared offsets. Read actual commits separately. ConsumerGroupCommand.scala:435–448.",
+    "C1": "The Admin operation requires an empty group. It can succeed on some partitions and fail on others. Unspecified partitions are ignored. Admin.java:1202–1212.",
+    "C2": "The handler sends OffsetCommit to the coordinator. Loading and rebalancing can lead to retries. Losing the coordinator can lead to rediscovery. AlterConsumerGroupOffsetsHandler.java:86–203.",
+    "C3": "An all() error cannot establish zero writes. Inspect partitionResult for each intended partition and compare commits before and after, including on timeout. AlterConsumerGroupOffsetsResult.java:46–85 and ListConsumerGroupOffsetsResult.java:52–65.",
+    "B1": "The default Scala coordinator can create a missing group. An internally Dead group can return COORDINATOR_NOT_AVAILABLE. CLI eligibility alone cannot guarantee a successful write. GroupCoordinator.scala:916–1008.",
+    "B2": "The broker checks group READ, topic READ and partition existence. Try one valid partition and one nonexistent partition in a direct Admin call. KafkaApis.scala:419–493.",
+    "B3": "Check the deployment before following the coordinator. KRaft can opt into Java. ZooKeeper uses the Scala adapter. BrokerServer.scala:523 and KafkaServer.scala:452.",
+    "T1": "The suite exercises implicit and explicit previews and execution, including multiple groups. The mock checks lookup calls. ResetConsumerGroupOffsetTest.scala:89–112 and ConsumerGroupServiceTest.scala:153–173.",
+    "T2": "The helper reads priorOffsets after reset and iterates returned groups. An unwanted preview write or an omitted group could escape these assertions. ResetConsumerGroupOffsetTest.scala:475–492.",
+    "T3": "Try active and inactive groups together. Choose a target different from the starting commits. Snapshot both before invocation. Check exact intended rows, rejection and independent offsets after each mode. ResetConsumerGroupOffsetTest.scala:475–492 and ConsumerGroupCommand.scala:435–452."
+  },
+  "views": {
+    "guide": {
+      "Command line": [
+        "O1",
+        "O2",
+        "O3"
+      ],
+      "Admin client": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "Broker": [
+        "B3",
+        "B1",
+        "B2"
+      ],
+      "Tests": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    "account": {
+      "Can this group be reset?": [
+        "O1",
+        "B1",
+        "B3"
+      ],
+      "What does a preview establish?": [
+        "O3",
+        "T1",
+        "T2"
+      ],
+      "Did we cover each intended target?": [
+        "O2",
+        "T3",
+        "C1"
+      ],
+      "Is retrying safe after failure?": [
+        "C2",
+        "B2",
+        "C3"
+      ]
+    }
+  }
+}

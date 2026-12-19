@@ -1,0 +1,18 @@
+{
+  "krabka": [
+    "krabka-io/krabka-cli",
+    "2984917eb339f92c13f1886b7f5151c517876f63"
+  ],
+  "nisshi": [
+    "nisshi-io/solace-nisshi",
+    "4d6e276d8d76547c25cc3c00e9d7d84b4a931ec1"
+  ],
+  "signal": [
+    "Pepitodrop/signalchord",
+    "7936fe339f8ad583f38b6078a35c388096bd4ccb"
+  ],
+  "console": [
+    "opensearch-project/opensearch-migrations",
+    "dc1ac37d636c9aaabb7a4707a08d8e110f4bc63a"
+  ]
+}

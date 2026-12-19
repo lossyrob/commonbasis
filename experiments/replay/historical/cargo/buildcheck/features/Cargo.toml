@@ -1,0 +1,11 @@
+[package]
+name = "ordinary-consumer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+library = { path = "library" }
+
+[features]
+default = ["use-derive"]
+use-derive = ["library/derive"]

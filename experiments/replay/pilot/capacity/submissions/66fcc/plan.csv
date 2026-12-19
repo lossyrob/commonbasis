@@ -1,0 +1,3 @@
+canary,decision,action
+atlas,hold,"Keep installed template. Require verified fit for a design that preserves first-line setup logging, or Fleet approval of a suitable existing pool."
+bracken,proceed,"Require a successful current default-profile placement result for one replica in its own 1000m pool. Keep setup before the collector."

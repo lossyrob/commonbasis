@@ -1,0 +1,383 @@
+{
+  "unlinked": {
+    "B2": "For a Pod with 400m in regular containers, a 200m restartable init sidecar follo",
+    "C2": "For a pod with 200m + 300m app requests, an 800m ordinary init request and 50m p"
+  },
+  "absent_at_start": {
+    "C10": [
+      "pkg/api/v1/resource/helpers.go"
+    ]
+  },
+  "entries": [
+    {
+      "id": "A2",
+      "outcome": "Review source",
+      "files": [
+        [
+          "autoscaler/cluster-autoscaler/core/static_autoscaler.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/core/scaleup/orchestrator/orchestrator.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/simulator/predicatechecker/schedulerbased.go",
+          "missing or ambiguous"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/go.mod",
+          "changed"
+        ],
+        [
+          "autoscaler/vertical-pod-autoscaler/e2e/go.mod",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "A3",
+      "outcome": "Review source",
+      "files": [
+        [
+          "autoscaler/cluster-autoscaler/core/scaledown/actuation/actuator.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/simulator/utilization/info.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/simulator/utilization/info_test.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/core/scaledown/eligibility/eligibility.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/config/const.go",
+          "unchanged"
+        ]
+      ]
+    },
+    {
+      "id": "A4",
+      "outcome": "Review source",
+      "files": [
+        [
+          "autoscaler/cluster-autoscaler/main.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/estimator/decreasing_pod_orderer.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/expander/waste/waste.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/cloudprovider/gce/gce_price_model.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/core/scaleup/resource/manager.go",
+          "changed"
+        ],
+        [
+          "autoscaler/cluster-autoscaler/provisioningrequest/checkcapacity/provisioningclass.go",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "A5",
+      "outcome": "Review source",
+      "files": [
+        [
+          "autoscaler/vertical-pod-autoscaler/pkg/utils/vpa/api.go",
+          "changed"
+        ],
+        [
+          "autoscaler/vertical-pod-autoscaler/pkg/recommender/input/spec/spec_client.go",
+          "changed"
+        ],
+        [
+          "autoscaler/vertical-pod-autoscaler/pkg/recommender/input/cluster_feeder.go",
+          "changed"
+        ],
+        [
+          "autoscaler/vertical-pod-autoscaler/pkg/recommender/model/aggregate_container_state.go",
+          "changed"
+        ],
+        [
+          "autoscaler/vertical-pod-autoscaler/pkg/admission-controller/resource/pod/patch/resource_updates.go",
+          "changed"
+        ],
+        [
+          "autoscaler/vertical-pod-autoscaler/pkg/updater/priority/priority_processor.go",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "A6",
+      "outcome": "Review source",
+      "files": [
+        [
+          "autoscaler/addon-resizer/main.go",
+          "unchanged"
+        ],
+        [
+          "autoscaler/addon-resizer/nanny/nanny_lib.go",
+          "unchanged"
+        ],
+        [
+          "autoscaler/balancer/pkg/controller/core.go",
+          "unchanged"
+        ],
+        [
+          "autoscaler/multidimensional-pod-autoscaler/AEP.md",
+          "unchanged"
+        ],
+        [
+          "autoscaler/charts/cluster-autoscaler/templates/deployment.yaml",
+          "changed"
+        ],
+        [
+          "autoscaler/builder/README.md",
+          "unchanged"
+        ]
+      ]
+    },
+    {
+      "id": "B2",
+      "outcome": "Missing evidence",
+      "files": []
+    },
+    {
+      "id": "B3",
+      "outcome": "Review source",
+      "files": [
+        [
+          "cluster-capacity/pkg/utils/utils.go",
+          "changed"
+        ],
+        [
+          "cluster-capacity/pkg/framework/simulator.go",
+          "unchanged"
+        ],
+        [
+          "cluster-capacity/vendor/k8s.io/kubernetes/pkg/scheduler/framework/plugins/noderesources/fit.go",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "B4",
+      "outcome": "Monitor",
+      "files": [
+        [
+          "cluster-capacity/pkg/framework/report.go",
+          "unchanged"
+        ]
+      ]
+    },
+    {
+      "id": "B5",
+      "outcome": "Review source",
+      "files": [
+        [
+          "karpenter/pkg/controllers/provisioning/provisioner.go",
+          "changed"
+        ],
+        [
+          "karpenter/pkg/controllers/provisioning/scheduling/scheduler.go",
+          "changed"
+        ],
+        [
+          "karpenter/pkg/controllers/provisioning/scheduling/existingnode.go",
+          "changed"
+        ],
+        [
+          "karpenter/pkg/controllers/provisioning/scheduling/nodeclaim.go",
+          "changed"
+        ],
+        [
+          "karpenter/pkg/utils/resources/resources.go",
+          "changed"
+        ],
+        [
+          "karpenter/pkg/controllers/metrics/node/controller.go",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "B6",
+      "outcome": "Review source",
+      "files": [
+        [
+          "kube-scheduler-simulator/simulator/cmd/simulator/simulator.go",
+          "changed"
+        ],
+        [
+          "kube-scheduler-simulator/simulator/scheduler/scheduler.go",
+          "changed"
+        ],
+        [
+          "kube-scheduler-simulator/simulator/scheduler/plugin/plugins.go",
+          "unchanged"
+        ],
+        [
+          "kube-scheduler-simulator/simulator/scheduler/plugin/wrappedplugin.go",
+          "changed"
+        ],
+        [
+          "kube-scheduler-simulator/simulator/go.mod",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "B7",
+      "outcome": "Review source",
+      "files": [
+        [
+          "kueue/pkg/controller/core/workload_controller.go",
+          "changed"
+        ],
+        [
+          "kueue/pkg/workload/resources.go",
+          "changed"
+        ],
+        [
+          "kueue/pkg/workload/workload.go",
+          "changed"
+        ],
+        [
+          "kueue/pkg/util/limitrange/limitrange.go",
+          "changed"
+        ],
+        [
+          "kueue/pkg/scheduler/scheduler.go",
+          "changed"
+        ],
+        [
+          "kueue/pkg/scheduler/flavorassigner/flavorassigner.go",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "C2",
+      "outcome": "Missing evidence",
+      "files": []
+    },
+    {
+      "id": "C4",
+      "outcome": "Review source",
+      "files": [
+        [
+          "descheduler/pkg/framework/plugins/nodeutilization/nodeutilization.go",
+          "changed"
+        ],
+        [
+          "descheduler/pkg/descheduler/node/node.go",
+          "changed"
+        ],
+        [
+          "descheduler/pkg/utils/pod.go",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "C6",
+      "outcome": "Review source",
+      "files": [
+        [
+          "kube-scheduler-wasm-extension/scheduler/cmd/scheduler/main.go",
+          "unchanged"
+        ],
+        [
+          "kube-scheduler-wasm-extension/scheduler/cmd/scheduler/config.go",
+          "changed"
+        ],
+        [
+          "kube-scheduler-wasm-extension/scheduler/plugin/plugin.go",
+          "changed"
+        ],
+        [
+          "kube-scheduler-wasm-extension/scheduler/plugin/guest.go",
+          "changed"
+        ],
+        [
+          "kube-scheduler-wasm-extension/scheduler/go.mod",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "C8",
+      "outcome": "Review source",
+      "files": [
+        [
+          "kwok/pkg/config/vars.go",
+          "changed"
+        ],
+        [
+          "kwok/pkg/consts/consts.go",
+          "changed"
+        ],
+        [
+          "kwok/pkg/kwokctl/runtime/compose/cluster.go",
+          "changed"
+        ],
+        [
+          "kwok/pkg/kwok/server/metrics_resource_usage.go",
+          "changed"
+        ]
+      ]
+    },
+    {
+      "id": "C10",
+      "outcome": "Review source",
+      "files": [
+        [
+          "scheduler-plugins/vendor/k8s.io/kubernetes/pkg/scheduler/framework/plugins/noderesources/fit.go",
+          "missing or ambiguous"
+        ]
+      ]
+    },
+    {
+      "id": "C11",
+      "outcome": "Review source",
+      "files": [
+        [
+          "scheduler-plugins/pkg/capacityscheduling/capacity_scheduling.go",
+          "changed"
+        ],
+        [
+          "scheduler-plugins/pkg/controllers/elasticquota_controller.go",
+          "unchanged"
+        ]
+      ]
+    },
+    {
+      "id": "C12",
+      "outcome": "Review source",
+      "files": [
+        [
+          "scheduler-plugins/pkg/noderesourcetopology/filter.go",
+          "changed"
+        ],
+        [
+          "scheduler-plugins/pkg/noderesources/allocatable.go",
+          "changed"
+        ]
+      ]
+    }
+  ]
+}

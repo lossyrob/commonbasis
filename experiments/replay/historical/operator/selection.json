@@ -1,0 +1,17 @@
+{
+  "0.45.0": {
+    "published_at": "2024-12-17T16:08:11Z",
+    "html_url": "https://github.com/strimzi/strimzi-kafka-operator/releases/tag/0.45.0",
+    "sha": "b5060222ffc07b67b7efe003bd326e48b2896fc8"
+  },
+  "0.45.1": {
+    "published_at": "2025-06-27T10:08:39Z",
+    "html_url": "https://github.com/strimzi/strimzi-kafka-operator/releases/tag/0.45.1",
+    "sha": "d98d0db95c94de3a1afbfbf6d2e84846fb9791be"
+  },
+  "0.46.1": {
+    "published_at": "2025-06-26T15:33:59Z",
+    "html_url": "https://github.com/strimzi/strimzi-kafka-operator/releases/tag/0.46.1",
+    "sha": "7767f1f3c1ff26de55c59c6b39fa9cd0cb3e6ce4"
+  }
+}

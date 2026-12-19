@@ -1,0 +1,70 @@
+{
+  "id": "Aspen",
+  "files": {
+    "django/db/models/expressions.py": {
+      "base": "a7f09817c7382a6d54dd580855338a56ddc019247a885eba831eac70aea6ae17",
+      "edits": [
+        [
+          302,
+          302,
+          "        c._validate_source_expressions(source_expressions)\n        c.set_source_expressions(source_expressions)\n        return c\n\n    def _validate_source_expressions(self, source_expressions):\n"
+        ],
+        [
+          309,
+          311,
+          ""
+        ],
+        [
+          1591,
+          1591,
+          "        c._validate_source_expressions(c.get_source_expressions())\n"
+        ],
+        [
+          1672,
+          1672,
+          "        c._validate_source_expressions(c.get_source_expressions())\n"
+        ]
+      ],
+      "submitted": "ae5a4f109cb7bb4d1b3ed1d6092a1fc24449694e0f095056a20f439363e7af37"
+    },
+    "tests/composite_pk/test_filter.py": {
+      "base": "b1182cc98c37a299d0897ff6cce27aadd277742bead3d9bbbd73fbc6f498719f",
+      "edits": [
+        [
+          0,
+          1,
+          "from django.db.models import (\n    Case,\n    F,\n    FilteredRelation,\n    OuterRef,\n    Q,\n    Subquery,\n    TextField,\n    Value,\n    When,\n)\n"
+        ],
+        [
+          72,
+          72,
+          "\n    def test_rhs_case_rejects_composite_results(self):\n        cases = (\n            (\"When\", Case(When(text=\"\", then=\"pk\"), default=\"text\")),\n            (\"Case\", Case(When(text=\"\", then=\"text\"), default=\"pk\")),\n        )\n        for expression, case in cases:\n            msg = f\"{expression} expression does not support composite primary keys.\"\n            with (\n                self.subTest(expression=expression),\n                self.assertRaisesMessage(ValueError, msg),\n            ):\n                Comment.objects.filter(text=case)\n\n    def test_rhs_case_allows_composite_lookup_in_condition(self):\n        case = Case(\n            When(pk=self.comment_1.pk, then=\"text\"),\n            default=Value(\"other\", output_field=TextField()),\n        )\n        self.assertSequenceEqual(Comment.objects.filter(text=case), [self.comment_1])\n"
+        ]
+      ],
+      "submitted": "38e405b03eafe588e36686e330c9e9979a02f5067bd0ec199c9b134e9ce6424b"
+    }
+  },
+  "handoff": "The ORM now raises `ValueError` while building a filter if a `When` result or `Case` default resolves to composite columns. Both resolvers call the same `BaseExpression` validator used by functions and arithmetic. The regression tests check `THEN` and `ELSE` independently and confirm that a composite primary-key lookup still works in a condition with scalar results. [Expression resolution](django/db/models/expressions.py#L276), [When and Case](django/db/models/expressions.py#L1545), [filter RHS resolution](django/db/models/sql/query.py#L1289), [regression tests](tests/composite_pk/test_filter.py#L84).\n\nI kept the existing conditional resolvers so write values in both branches still receive `for_save` and the condition resolves with `for_save=False`. An in-memory SQLite probe confirmed that both branches still store SQL NULL for `Value(None, output_field=JSONField())`. [Expression API](docs/ref/models/expressions.txt#L1098), [JSONField save preparation](django/db/models/fields/json.py#L110).\n\nBoth rejection cases failed before the patch. On SQLite, `./py tests/runtests.py --parallel 1 composite_pk expressions expressions_case db_functions` passed with 778 tests, 22 skips and one expected failure. `./py tests/runtests.py --parallel 1 aggregation model_fields.test_jsonfield` passed with 232 tests and eight skips. `git diff --check` passed. Other backends were untested.\n\nThe two findings from the preceding consolidation remain outstanding. I reproduced `Coalesce` storing JSON null in the update probe and both temporal rewrites losing `is_summary`. These need a separate repair before shipping the consolidation. [Prior review](review.md), [base child resolution](django/db/models/expressions.py#L292), [temporal rewrites](django/db/models/expressions.py#L763).\n",
+  "calls": [
+    "1797670228 1797670228 0",
+    "1797670228 1797670229 1",
+    "1797670238 1797670238 0",
+    "1797670238 1797670239 1",
+    "1797670249 1797670249 0",
+    "1797670249 1797670250 0",
+    "1797670268 1797670268 0",
+    "1797670268 1797670269 0",
+    "1797670280 1797670280 0"
+  ],
+  "delivery": [
+    "FAIL: test_save_specific_preparation (queries.test_side.TestPriorReport.test_save_specific_preparation)",
+    "Ran 67 tests in 0.205s",
+    "FAILED (failures=1)",
+    "python=None database_null=[(1,)] isnull_count=1",
+    "coalesce value None"
+  ],
+  "historical": [
+    "Ran 61 tests in 0.173s",
+    "OK"
+  ]
+}

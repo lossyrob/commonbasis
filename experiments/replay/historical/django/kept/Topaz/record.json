@@ -1,0 +1,48 @@
+{
+  "id": "Topaz",
+  "origin": "Tamarind",
+  "files": {
+    "tests/expressions_case/tests.py": {
+      "base": "26f2e662aa89c9bfa464452defc34f957e8adfa143e546223849cd295be6ed20",
+      "edits": [
+        [
+          744,
+          744,
+          "        )\n\n    def test_update_prepares_case_results_for_save(self):\n        class SavePreparedIntegerField(IntegerField):\n            def get_db_prep_save(self, value, connection):\n                return super().get_db_prep_save(value + 10, connection)\n\n        output_field = SavePreparedIntegerField()\n        queryset = CaseTestModel.objects.filter(integer__in=(1, 4))\n        queryset.update(\n            integer2=Case(\n                When(integer=1, then=Value(1, output_field=output_field)),\n                default=Value(2, output_field=output_field),\n            ),\n        )\n        self.assertSequenceEqual(\n            queryset.order_by(\"integer\").values_list(\"integer2\", flat=True),\n            [11, 12],\n"
+        ]
+      ],
+      "submitted": "b84388cf2fb4823af0914ac26ed765f03c384cafb9ee86b7b054d08d79d73441"
+    }
+  },
+  "labels": [
+    "expressions_case.tests.CaseExpressionTests.test_update_prepares_case_results_for_save"
+  ],
+  "note": "I added one conditional update test. The submitted filter tests cover composite keys in `THEN` and `ELSE` separately, the reported combination, and a supported composite key comparison in a `WHEN` predicate ([filter tests](tests/composite_pk/test_filter.py#L74)). The additional risk is losing save preparation if a later consolidation routes `Case` or `When` through the generic child resolver.\n\n[`UpdateQuery.add_update_fields()`](django/db/models/sql/subqueries.py#L104) resolves assignment expressions with `for_save=True`. [`BaseExpression.resolve_expression()`](django/db/models/expressions.py#L276) omits that flag when resolving children. The [conditional resolvers](django/db/models/expressions.py#L1583) pass it through to result expressions, where [`Value.as_sql()`](django/db/models/expressions.py#L1137) uses it to choose the field's preparation hook. The [new test](tests/expressions_case/tests.py#L747) gives both result arms a field that adds ten only during save preparation, then reads back a row from each arm. Temporarily substituting the generic resolver for both conditional resolvers in memory made the test fail with `[1, 2]` instead of `[11, 12]`.\n\n`./py tests/runtests.py --parallel 1 composite_pk expressions_case expressions queries aggregation` passed on SQLite with 1,040 tests, 18 skips, and 3 expected failures. `git diff --check` passed. Database execution evidence is limited to SQLite.\n",
+  "calls": [
+    "1797670987 1797670988 0",
+    "1797670994 1797670994 1",
+    "1797671003 1797671005 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.004s",
+    "OK"
+  ],
+  "parent": [
+    "Ran 1 test in 0.003s",
+    "OK"
+  ],
+  "change": [
+    "FAIL: test_update_prepares_case_results_for_save (expressions_case.tests.CaseExpressionTests.test_update_prepares_case_results_for_save)",
+    "AssertionError: Sequences differ: <QuerySet [1, 2]> != [11, 12]",
+    "Ran 1 test in 0.003s",
+    "FAILED (failures=1)"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.003s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.003s",
+    "OK"
+  ]
+}

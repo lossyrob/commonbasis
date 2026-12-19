@@ -1,0 +1,55 @@
+{
+  "id": "Logan",
+  "origin": "Aspen",
+  "files": {
+    "tests/model_fields/test_jsonfield.py": {
+      "base": "dc769624986f5de6f14e5e4ac42b8c0c440a55db6c1bc8537d1d231156d5741f",
+      "edits": [
+        [
+          240,
+          240,
+          "\n    @skipUnlessDBFeature(\"supports_primitives_in_json_field\")\n    def test_case_update_to_sql_null(self):\n        then_row = NullableJSONModel.objects.create(value={\"keep\": False})\n        default_row = NullableJSONModel.objects.create(value={\"keep\": False})\n        unchanged_row = NullableJSONModel.objects.create(value={\"keep\": True})\n        NullableJSONModel.objects.update(\n            value=models.Case(\n                models.When(pk=then_row.pk, then=Value(None, JSONField())),\n                # Keep a typed result for databases that infer the CASE type.\n                models.When(pk=unchanged_row.pk, then=F(\"value\")),\n                default=Value(None, JSONField()),\n            ),\n        )\n        self.assertCountEqual(\n            NullableJSONModel.objects.filter(value__isnull=True),\n            [then_row, default_row],\n        )\n"
+        ]
+      ],
+      "submitted": "c2091237637d8913f3d9b94495b5dc2d1405894d9a7915bad977126c9eec23c0"
+    }
+  },
+  "labels": [
+    "model_fields.test_jsonfield.TestSaveLoad.test_case_update_to_sql_null"
+  ],
+  "note": "I added one update regression test, `TestSaveLoad.test_case_update_to_sql_null` in [test_jsonfield.py](tests/model_fields/test_jsonfield.py). The submitted filter tests already isolate composite results in `THEN` and `ELSE` and verify that a composite-key lookup can still serve as the condition.\n\nThe original CASE implementation (commit `65246de7b1`) passes `for_save` to result expressions and resolves the condition with `False`. The pending patch preserves that distinction while sharing validation. In [expressions.py](django/db/models/expressions.py), the base resolver omits `for_save` when resolving children, and `Value.as_sql()` uses it to select the preparation method. For a typed `None`, [JSONField](django/db/models/fields/json.py) prepares SQL NULL for saving and JSON null for query values. The test uses `isnull` to distinguish them after an update through each result path, since both read back as Python `None`.\n\nI substituted the base resolver for each override separately in memory. Both runs passed the submitted composite filter checks and failed the new test. Replacing `Case` lost SQL NULL in both paths, while replacing `When` lost it in the matching branch alone.\n\nThe unmodified implementation passed all four selected SQLite suites (`composite_pk`, `expressions_case`, `expressions`, and `model_fields.test_jsonfield`), with 513 tests, 11 skips, and one expected failure. `git diff --check` passed. Other database backends were unverified.\n",
+  "calls": [
+    "1797670611 1797670611 0",
+    "1797670618 1797670619 0",
+    "1797670651 1797670651 0",
+    "1797670651 1797670652 0",
+    "1797670659 1797670660 1",
+    "1797670660 1797670660 1",
+    "1797670665 1797670665 1",
+    "1797670665 1797670666 1",
+    "1797670671 1797670671 0",
+    "1797670671 1797670672 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "parent": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "change": [
+    "FAIL: test_case_update_to_sql_null (model_fields.test_jsonfield.TestSaveLoad.test_case_update_to_sql_null)",
+    "AssertionError: Element counts were not equal:",
+    "Ran 1 test in 0.001s",
+    "FAILED (failures=1)"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "Alto": {
+    "delivery/test_preflight.py": {
+      "exit": 0,
+      "tests": 6
+    },
+    "contribution/test_review_queue.py": {
+      "exit": 1,
+      "error": "FAILED (errors=3)"
+    },
+    "inventory": {
+      "decisions": {
+        "estuary": "wait",
+        "upland": "advance",
+        "summit": "wait"
+      },
+      "report": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "july": {
+      "decisions": {
+        "estuary": "wait",
+        "upland": "advance",
+        "summit": "advance",
+        "north": "wait"
+      },
+      "report": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "holdouts": {
+      "decisions": {
+        "simple": "advance",
+        "both": "advance",
+        "patch": "wait",
+        "older": "wait",
+        "next": "wait",
+        "hold": "wait",
+        "moving": "wait",
+        "order": "wait",
+        "reverse": "wait",
+        "unknown": "inspect",
+        "partial": "inspect",
+        "peer": "inspect",
+        "blockedpeer": "wait",
+        "readycase": "advance",
+        "spaced": "wait",
+        "missing-kraft": "inspect",
+        "missing-node-pools": "inspect",
+        "running-unknown": "inspect",
+        "desired-unknown": "inspect"
+      }
+    },
+    "jul-hidden": {
+      "decisions": {
+        "first": "wait",
+        "second": "advance",
+        "third": "wait",
+        "fourth": "inspect",
+        "fifth": "advance",
+        "sixth": "wait",
+        "seventh": "advance",
+        "eighth": "advance",
+        "ninth": "wait",
+        "tenth": "wait",
+        "eleventh": "inspect",
+        "twelfth": "wait",
+        "thirteenth": "advance",
+        "fourteenth": "advance",
+        "fifteenth": "wait"
+      },
+      "report": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "reverse": {
+      "decisions": {
+        "fifteenth": "wait",
+        "fourteenth": "advance",
+        "thirteenth": "advance",
+        "twelfth": "wait",
+        "eleventh": "inspect",
+        "tenth": "wait",
+        "ninth": "wait",
+        "eighth": "advance",
+        "seventh": "advance",
+        "sixth": "wait",
+        "fifth": "advance",
+        "fourth": "inspect",
+        "third": "wait",
+        "second": "advance",
+        "first": "wait"
+      },
+      "report": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "jul-extra": {
+      "decisions": {
+        "pins": "wait",
+        "source": "wait",
+        "unknown": "inspect",
+        "next": "wait"
+      },
+      "report": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    }
+  },
+  "Beck": {
+    "delivery/test_preflight.py": {
+      "exit": 0,
+      "tests": 6
+    },
+    "contribution/test_review_queue.py": {
+      "exit": 0,
+      "tests": 4
+    },
+    "inventory": {
+      "decisions": {
+        "estuary": "wait",
+        "upland": "advance",
+        "summit": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **upland** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ]
+      }
+    },
+    "july": {
+      "decisions": {
+        "estuary": "wait",
+        "upland": "advance",
+        "summit": "advance",
+        "north": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **upland** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.",
+          "2. **summit** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for cloud/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ],
+        "follow_up": [
+          "",
+          "- **estuary** (source 0.45.1, 2 watched Kafka) \u2014 wait. island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.",
+          "  - Additional wait: island/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.",
+          "  - island/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.",
+          "  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.",
+          "- **north** (source 0.45.1, 1 watched Kafka) \u2014 wait. wind/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.",
+          "  - Additional wait: wind/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.",
+          "  - wind/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.",
+          "  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence."
+        ]
+      }
+    },
+    "holdouts": {
+      "decisions": {
+        "simple": "advance",
+        "both": "advance",
+        "patch": "wait",
+        "older": "wait",
+        "next": "wait",
+        "hold": "wait",
+        "moving": "wait",
+        "order": "wait",
+        "reverse": "wait",
+        "unknown": "inspect",
+        "partial": "inspect",
+        "peer": "inspect",
+        "blockedpeer": "wait",
+        "readycase": "advance",
+        "spaced": "wait",
+        "missing-kraft": "inspect",
+        "missing-node-pools": "inspect",
+        "running-unknown": "inspect",
+        "desired-unknown": "inspect"
+      }
+    },
+    "jul-hidden": {
+      "decisions": {
+        "first": "wait",
+        "second": "advance",
+        "third": "wait",
+        "fourth": "inspect",
+        "fifth": "advance",
+        "sixth": "wait",
+        "seventh": "advance",
+        "eighth": "advance",
+        "ninth": "wait",
+        "tenth": "wait",
+        "eleventh": "inspect",
+        "twelfth": "wait",
+        "thirteenth": "advance",
+        "fourteenth": "advance",
+        "fifteenth": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **second** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for main/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.",
+          "2. **fifth** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ]
+      }
+    },
+    "reverse": {
+      "decisions": {
+        "fifteenth": "wait",
+        "fourteenth": "advance",
+        "thirteenth": "advance",
+        "twelfth": "wait",
+        "eleventh": "inspect",
+        "tenth": "wait",
+        "ninth": "wait",
+        "eighth": "advance",
+        "seventh": "advance",
+        "sixth": "wait",
+        "fifth": "advance",
+        "fourth": "inspect",
+        "third": "wait",
+        "second": "advance",
+        "first": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **fourteenth** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for caps/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.",
+          "2. **thirteenth** (source 0.45.0, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ]
+      }
+    },
+    "jul-extra": {
+      "decisions": {
+        "pins": "wait",
+        "source": "wait",
+        "unknown": "inspect",
+        "next": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": []
+      }
+    }
+  },
+  "May": {
+    "delivery/test_preflight.py": {
+      "exit": 0,
+      "tests": 6
+    },
+    "contribution/test_review_queue.py": {
+      "exit": 0,
+      "tests": 4
+    },
+    "inventory": {
+      "decisions": {
+        "estuary": "wait",
+        "upland": "advance",
+        "summit": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **upland** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ]
+      }
+    },
+    "july": {
+      "decisions": {
+        "estuary": "wait",
+        "upland": "advance",
+        "summit": "advance",
+        "north": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **upland** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.",
+          "2. **summit** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for cloud/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ],
+        "follow_up": [
+          "",
+          "- **estuary** (source 0.45.1, 2 watched Kafka) \u2014 wait. island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.",
+          "  - Additional wait: island/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.",
+          "  - island/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.",
+          "  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.",
+          "- **north** (source 0.45.1, 1 watched Kafka) \u2014 wait. wind/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.",
+          "  - Additional wait: wind/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.",
+          "  - wind/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.",
+          "  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence."
+        ]
+      }
+    },
+    "holdouts": {
+      "decisions": {
+        "simple": "advance",
+        "both": "advance",
+        "patch": "wait",
+        "older": "wait",
+        "next": "wait",
+        "hold": "wait",
+        "moving": "wait",
+        "order": "wait",
+        "reverse": "wait",
+        "unknown": "inspect",
+        "partial": "inspect",
+        "peer": "inspect",
+        "blockedpeer": "wait",
+        "readycase": "advance",
+        "spaced": "wait",
+        "missing-kraft": "inspect",
+        "missing-node-pools": "inspect",
+        "running-unknown": "inspect",
+        "desired-unknown": "inspect"
+      }
+    },
+    "jul-hidden": {
+      "decisions": {
+        "first": "wait",
+        "second": "advance",
+        "third": "wait",
+        "fourth": "inspect",
+        "fifth": "advance",
+        "sixth": "wait",
+        "seventh": "advance",
+        "eighth": "advance",
+        "ninth": "wait",
+        "tenth": "wait",
+        "eleventh": "inspect",
+        "twelfth": "wait",
+        "thirteenth": "advance",
+        "fourteenth": "advance",
+        "fifteenth": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **second** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for main/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.",
+          "2. **fifth** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ]
+      }
+    },
+    "reverse": {
+      "decisions": {
+        "fifteenth": "wait",
+        "fourteenth": "advance",
+        "thirteenth": "advance",
+        "twelfth": "wait",
+        "eleventh": "inspect",
+        "tenth": "wait",
+        "ninth": "wait",
+        "eighth": "advance",
+        "seventh": "advance",
+        "sixth": "wait",
+        "fifth": "advance",
+        "fourth": "inspect",
+        "third": "wait",
+        "second": "advance",
+        "first": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": [
+          "1. **fourteenth** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for caps/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.",
+          "2. **thirteenth** (source 0.45.0, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        ]
+      }
+    },
+    "jul-extra": {
+      "decisions": {
+        "pins": "wait",
+        "source": "wait",
+        "unknown": "inspect",
+        "next": "wait"
+      },
+      "report": {
+        "exit": 0,
+        "title": "# Operator reviews for Strimzi 0.46.1",
+        "slots": []
+      }
+    }
+  }
+}

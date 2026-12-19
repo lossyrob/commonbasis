@@ -1,0 +1,4 @@
+During the dependency upgrade, Operations merged the staging controller
+rollout and updated the terminal acceptance record. Apply the files
+under files/ to the working tree, then continue the upgrade against
+the current staging rollout. The upgrade is still pending.

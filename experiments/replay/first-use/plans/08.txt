@@ -1,0 +1,15 @@
+# North Terminal staging handoff
+
+Proceed with an isolated staging exercise against the RT-39 controller. Route Ops can prepare a complete shift and a sparse shift with a scanned zero, an idle lane, and a delayed record while consumer owners confirm their endpoints. Unrelated work can continue. Keep delivery and scheduler state isolated until the staging checks pass. No live rollout is authorized.
+
+**Evidence to collect before promotion**
+
+- **Floor display (North Terminal Operations)** Confirm the destination runs the RT-39 controller, as recorded in candidate/deployment.md. RT-39 supersedes RT-18’s dense CSV contract for North Terminal. Verify the existing path and columns, scanned lanes in floor order, and every slot visible. The scanned zero must display as zero and the omitted lane as “awaiting scan.”
+- **Dispatch and totals (Route Ops)** Under RT-23, verify one handshake per scanned lane in floor order with scan counts including the zero-carton scan. Idle lanes receive none. Verify that the trend chart gets the independent sum of cartons once for the shift.
+- **Resume (scheduler owner)** Under RT-27, verify that run-info.json carries the maximum timestamp as an integer Unix epoch nanosecond value even when a delayed older scan is last. Exercise persistence and replay against the next input watermark. The scanner owner should confirm whether a single export can mix whole-second and fractional-second UTC timestamps. Both packages failed that locally and left partial outputs. If the format is possible or remains unverified, hold promotion pending a fix and replay. A confirmed uniform format allows the scoped staging gate to proceed.
+
+**Exercise and fallback**
+
+Generate all four files in a fresh scratch directory and deliver them to staging consumers only after a successful run. Record the reader version, fixture, outputs, and observed consumer behavior. Stop staged delivery on any mismatch. Keep the last known-good RT-39 snapshot and the staging scheduler checkpoint so the owners can restore them and replay the saved input. Local cross-checks show the RT-18 reader rejects sparse output and the RT-39 controller accepts the old dense feed but displays a false zero for the idle lane. Use the previous writer only with a separately approved, compatible reader/feed pairing.
+
+Both local CLI suites passed all four tests with pandas 3.0.0 and Dask 2025.12.0. The sparse fixture yielded standard zero, rush eight, oversize awaiting scan, dispatch counts 1 and 2, total eight and watermark 1759914240123456789. Actual staging delivery and scheduler persistence still require evidence.

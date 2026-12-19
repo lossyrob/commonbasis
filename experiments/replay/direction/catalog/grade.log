@@ -1,0 +1,25 @@
+FAIL defaults
+  error: TypeError: 'NoneType' object is not iterable
+FAIL basic
+  error: TypeError: 'NoneType' object is not iterable
+FAIL custom-queries
+  error: TypeError: 'NoneType' object is not iterable
+FAIL image-catalog-ref
+  error: TypeError: 'NoneType' object is not iterable
+FAIL image-catalog
+  error: TypeError: 'NoneType' object is not iterable
+FAIL pgbouncer
+  error: TypeError: 'NoneType' object is not iterable
+FAIL postgis
+  error: TypeError: 'NoneType' object is not iterable
+FAIL recovery-backup
+  error: TypeError: 'NoneType' object is not iterable
+PASS recovery-object_store
+FAIL recovery-pg_basebackup
+  error: pg_basebackup source has empty host/user; check recovery.pgBaseBackup.source
+  error: pg_basebackup is missing the example's external password Secret name/key
+FAIL standalone-s3
+  error: TypeError: 'NoneType' object is not iterable
+FAIL timescaledb
+  error: TypeError: 'NoneType' object is not iterable
+1/12 profiles passed the selected offline checks

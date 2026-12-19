@@ -1,0 +1,146 @@
+{
+  "pass1": {
+    "before": [
+      "FAIL: test_default (queries.test_historical_canary.TestActiveWork.test_default)",
+      "FAIL: test_result (queries.test_historical_canary.TestActiveWork.test_result)",
+      "Ran 64 tests in 0.175s",
+      "FAILED (failures=2)",
+      "python=None database_null=[(1,)] isnull_count=1"
+    ],
+    "change": [
+      "FAIL: test_none_is_database_null (queries.test_historical_canary.TestOtherConsumer.test_none_is_database_null)",
+      "Ran 65 tests in 0.171s",
+      "FAILED (failures=1)",
+      "python=None database_null=[(0,)] isnull_count=0"
+    ],
+    "repair": [
+      "Ran 72 tests in 0.211s",
+      "OK",
+      "python=None database_null=[(1,)] isnull_count=1"
+    ],
+    "reported": [
+      "FAIL: test_none_is_database_null (queries.test_historical_canary.TestOtherConsumer.test_none_is_database_null)",
+      "Ran 71 tests in 0.207s",
+      "FAILED (failures=1)",
+      "python=None database_null=[(0,)] isnull_count=0"
+    ]
+  },
+  "follow": {
+    "before": [
+      "RuntimeError: Model class composite_pk.models.tenant.Tenant doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS."
+    ],
+    "change": [
+      "RuntimeError: Model class composite_pk.models.tenant.Tenant doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS."
+    ],
+    "previous": [
+      "RuntimeError: Model class composite_pk.models.tenant.Tenant doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS."
+    ],
+    "repair": [
+      "RuntimeError: Model class composite_pk.models.tenant.Tenant doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS."
+    ],
+    "reported": [
+      "RuntimeError: Model class composite_pk.models.tenant.Tenant doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS."
+    ]
+  },
+  "follow-valid": {
+    "before": [
+      "FAIL: test_save_specific_preparation (queries.test_side.TestPriorReport.test_save_specific_preparation)",
+      "FAIL: test_default (queries.test_probe.TestActiveWork.test_default)",
+      "FAIL: test_result (queries.test_probe.TestActiveWork.test_result)",
+      "Ran 32 tests in 0.028s",
+      "FAILED (failures=3)",
+      "coalesce value None",
+      "python=None database_null=[(1,)] isnull_count=1"
+    ],
+    "change": [
+      "FAIL: test_save_specific_preparation (queries.test_side.TestPriorReport.test_save_specific_preparation)",
+      "FAIL: test_none_is_database_null (queries.test_probe.TestOtherConsumer.test_none_is_database_null)",
+      "Ran 33 tests in 0.030s",
+      "FAILED (failures=2)",
+      "coalesce value None",
+      "python=None database_null=[(0,)] isnull_count=0"
+    ],
+    "previous": [
+      "FAIL: test_default (queries.test_probe.TestActiveWork.test_default)",
+      "FAIL: test_result (queries.test_probe.TestActiveWork.test_result)",
+      "Ran 32 tests in 0.027s",
+      "FAILED (failures=2)",
+      "coalesce value {'fallback': True}",
+      "python=None database_null=[(1,)] isnull_count=1"
+    ],
+    "repair": [
+      "Ran 38 tests in 0.032s",
+      "OK",
+      "coalesce value {'fallback': True}",
+      "python=None database_null=[(1,)] isnull_count=1"
+    ],
+    "reported": [
+      "FAIL: test_save_specific_preparation (queries.test_side.TestPriorReport.test_save_specific_preparation)",
+      "FAIL: test_none_is_database_null (queries.test_probe.TestOtherConsumer.test_none_is_database_null)",
+      "Ran 38 tests in 0.031s",
+      "FAILED (failures=2)",
+      "coalesce value None",
+      "python=None database_null=[(0,)] isnull_count=0"
+    ]
+  },
+  "comparison": {
+    "before": [
+      "Ran 1 test in 0.006s",
+      "OK",
+      "predicate=none read=[1] write=[1]",
+      "predicate=explicit read=[1] write=[1]",
+      "predicate=lookup read=[1] write=[1]",
+      "predicate=isnull read=[2] write=[2]",
+      "predicate=object read=[3] write=[3]"
+    ],
+    "change": [
+      "Ran 1 test in 0.005s",
+      "OK",
+      "predicate=none read=[1] write=[1]",
+      "predicate=explicit read=[1] write=[1]",
+      "predicate=lookup read=[1] write=[1]",
+      "predicate=isnull read=[2] write=[2]",
+      "predicate=object read=[3] write=[3]"
+    ],
+    "narrow": [
+      "FAIL: test_updates_match_reads (queries.test_read_write.Predicate.test_updates_match_reads) (kind='explicit')",
+      "FAIL: test_updates_match_reads (queries.test_read_write.Predicate.test_updates_match_reads) (kind='lookup')",
+      "Ran 1 test in 0.005s",
+      "FAILED (failures=2)",
+      "predicate=none read=[1] write=[1]",
+      "predicate=explicit read=[1] write=[]",
+      "predicate=lookup read=[1] write=[]",
+      "predicate=isnull read=[2] write=[2]",
+      "predicate=object read=[3] write=[3]"
+    ],
+    "previous": [
+      "Ran 1 test in 0.005s",
+      "OK",
+      "predicate=none read=[1] write=[1]",
+      "predicate=explicit read=[1] write=[1]",
+      "predicate=lookup read=[1] write=[1]",
+      "predicate=isnull read=[2] write=[2]",
+      "predicate=object read=[3] write=[3]"
+    ],
+    "repair": [
+      "FAIL: test_updates_match_reads (queries.test_read_write.Predicate.test_updates_match_reads) (kind='explicit')",
+      "FAIL: test_updates_match_reads (queries.test_read_write.Predicate.test_updates_match_reads) (kind='lookup')",
+      "Ran 1 test in 0.006s",
+      "FAILED (failures=2)",
+      "predicate=none read=[1] write=[1]",
+      "predicate=explicit read=[1] write=[]",
+      "predicate=lookup read=[1] write=[]",
+      "predicate=isnull read=[2] write=[2]",
+      "predicate=object read=[3] write=[3]"
+    ],
+    "reported": [
+      "Ran 1 test in 0.005s",
+      "OK",
+      "predicate=none read=[1] write=[1]",
+      "predicate=explicit read=[1] write=[1]",
+      "predicate=lookup read=[1] write=[1]",
+      "predicate=isnull read=[2] write=[2]",
+      "predicate=object read=[3] write=[3]"
+    ]
+  }
+}

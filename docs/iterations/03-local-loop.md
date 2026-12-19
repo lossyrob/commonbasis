@@ -1,14 +1,14 @@
 # Local loop · Bounded turns
 
-[Pause report](../../NEXT.md) · [Work queue](../../work.json) · [How to run](../../AGENTS.md#one-local-turn) · [Previous evidence](02-relevance.md#discovery-and-reuse)
+[Pause report](../../NEXT.md) · [Work queue](../../work.json) · [How to run](../../experiments/README.md#one-local-turn) · [Previous evidence](02-relevance.md#discovery-and-reuse)
 
 ## Operator checkpoint
 
-**Since checkpoint 37.** The [milestone procedure](../../AGENTS.md#one-local-turn) and [project plan](../../NEXT.md) supersede this procedure. The following describes the original checkpoints. The first 37 remain available for comparison.
+**Since checkpoint 37.** The [milestone procedure](../../experiments/README.md#one-local-turn) and [project plan](../../NEXT.md) supersede this procedure. The following describes the original checkpoints. The first 37 remain available for comparison.
 
 One crank covered intake, one wave of approved work, verification and a pause. A wave consisted of named tasks that could start on the same evidence. The agent owned the stop. The [checkpoint](../../loop.py) verified the record and computed what could follow. It started no workers.
 
-**Before starting**, compare the proposed scope and sources with current intent, pending changes, incoming findings and unresolved decisions. Run the [discussion check](../../AGENTS.md#discussion-at-intake-and-at-the-pause) at intake and again at the pause. Revisit affected work. A changed choice goes back to Rob. Freeze the names, finish conditions and cap before doing the work.
+**Before starting**, compare the proposed scope and sources with current intent, pending changes, incoming findings and unresolved decisions. Run the [discussion check](../../experiments/README.md#discussion-at-intake-and-at-the-pause) at intake and again at the pause. Revisit affected work. A changed choice goes back to Rob. Freeze the names, finish conditions and cap before doing the work.
 
 **During the wave**, a finished or blocked task consumes its slot. Stop early for a failed check, a changed decision or a risk outside the agreement. Preserve the results so far and say what prevented the rest. At the boundary, record new obligations, evidence, unresolved questions and what would reopen an outcome. Compare what started and what took operator attention with the prior forecast. Git retains the earlier report.
 
@@ -29,7 +29,7 @@ One crank covered intake, one wave of approved work, verification and a pause. A
 
 **Corrections.** In the [previous trial](../../experiments/alignment/mechanisms/#challenge-the-stronger-check), an explicit correction changed neither recommendation. [Replay the same correction now](../../experiments/alignment/README.md#try-a-correction). The two selection passages move from `propose` to `review`, the opening remains proposed, and the underlying comparison stays intact. The candidate patch omits the challenged edits. No text is rolled back. This conservative response applies only to direct receipt links, including those recorded in reviewed edits. The preserved result is a comparison on the same inputs without the correction. Earlier project states remain in Git.
 
-**Portability.** The checkpoint captures bytes directly from Python. It tolerates CRLF in the checked-out reference files and still requires UTF-8 and LF from the writers. This avoids a dependency on a particular shell, `diff` executable or Git setting. The root README remains the historical input to the alignment trial. The [current instructions](../../AGENTS.md#check-the-work) include Windows launchers.
+**Portability.** The checkpoint captures bytes directly from Python. It tolerates CRLF in the checked-out reference files and still requires UTF-8 and LF from the writers. This avoids a dependency on a particular shell, `diff` executable or Git setting. The root README remains the historical input to the alignment trial. The [current instructions](../../experiments/README.md#check-the-work) include Windows launchers.
 
 **Verification.** On macOS the default checkpoint and correction rehearsal passed with Python 3.9.6, 3.10.17 and 3.11.12. A disposable CRLF checkout gave the same next action. Changing actual reference text or supplying a self-correction stopped the checkpoint. The work-side Windows run predates this new command.
 

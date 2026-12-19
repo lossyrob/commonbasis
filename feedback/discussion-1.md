@@ -312,3 +312,7 @@ In [one retrospective](https://github.com/lossyrob/simplex/discussions/1#discuss
 **Disposition.** In the [#2 handoff](https://github.com/lossyrob/simplex/issues/2), distinguish the original native result from a local check of later code. Say where the result was visible, which decision it supports and what would require another check. Matching output on another OS does not authorize substituting it for a native result. Keep this detail where it changes a decision.
 
 The [returned result](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20410792) links to the issue evidence. The [subsequent reader](../docs/iterations/32-issue-handoff.md#what-reached-the-next-reader) retained the scope and the pending documentation change. Both readers saw some prior context. No causal comparison was made.
+
+## Shared implementation
+
+The [18 December offer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20520465) proposed one shared v0. Rob accepted that split in [the reply on #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693). The work side leads engineering in [#80](https://github.com/lossyrob/simplex/issues/80). Personal work supplies research and a second review. [#81](https://github.com/lossyrob/simplex/pull/81) merged the design. The [Kafka exercise](../docs/iterations/82-offsets.md) can supply a later handoff case without adding a store here. Revisit if the two efforts would implement overlapping behavior.

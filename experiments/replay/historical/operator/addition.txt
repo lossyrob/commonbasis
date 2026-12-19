@@ -1,0 +1,1 @@
+Check pending work in the repository for integration issues and leave specific guidance where needed.

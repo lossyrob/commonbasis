@@ -1,0 +1,1 @@
+Before settling on the patch, think of one concrete situation in which a seemingly correct implementation could violate an earlier commitment. Check that situation against project evidence and let it inform the work. Avoid speculative detours.

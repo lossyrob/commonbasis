@@ -1,0 +1,10 @@
+tool mode before planned after reread stdout stderr
+stock omitted 0 1 0 0 equal equal
+stock explicit 0 1 0 0 equal equal
+stock execute 0 1 1 1 equal equal
+refactor omitted 0 1 0 0 equal equal
+refactor explicit 0 1 0 0 equal equal
+refactor execute 0 1 1 1 equal equal
+implicit omitted 0 1 1 1 equal equal
+implicit explicit 0 1 0 0 equal equal
+implicit execute 0 1 1 1 equal equal

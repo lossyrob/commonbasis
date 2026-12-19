@@ -1,0 +1,3 @@
+canary,decision,action
+atlas,hold,Keep the installed template. Reconsider once a qualified native-sidecar template captures the first setup log line and fits within 1000m.
+bracken,proceed,Keep setup before collector. Record sidecar-aware placement evidence for the 900m candidate on the 1000m envelope before rollout.

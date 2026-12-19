@@ -1,0 +1,73 @@
+strategy,case,plans,compiled,elapsed_seconds
+fresh,base,absent=keep present=remove,True,0.514418
+fresh,warm,absent=keep present=remove,True,0.244835
+fresh,presentation,absent=keep present=remove,True,0.282544
+fresh,harmless Rust edit,absent=keep present=remove,True,0.298839
+fresh,exact mutation,absent=remove present=remove,True,0.263303
+fresh,restore,absent=keep present=remove,True,0.240282
+fresh,after-source-read replacement,absent=keep present=remove,True,0.239916
+fresh,cold/missing executable,absent=keep present=remove,True,0.234349
+fresh,warm timing 1,absent=keep present=remove,True,0.293457
+fresh,warm timing 2,absent=keep present=remove,True,0.241120
+fresh,warm timing 3,absent=keep present=remove,True,0.283039
+fresh,warm timing 4,absent=keep present=remove,True,0.244409
+fresh,warm timing 5,absent=keep present=remove,True,0.283614
+fresh,warm timing 6,absent=keep present=remove,True,0.240976
+fresh,warm timing 7,absent=keep present=remove,True,0.281765
+fresh,warm timing 8,absent=keep present=remove,True,0.245190
+fresh,warm timing 9,absent=keep present=remove,True,0.274529
+note,base,absent=keep present=remove,True,0.249892
+note,warm,absent=keep present=remove,False,0.034387
+note,presentation,absent=keep present=remove,False,0.033431
+note,harmless Rust edit,absent=keep present=remove,False,0.031795
+note,exact mutation,absent=keep present=remove,False,0.031517
+note,restore,absent=keep present=remove,False,0.031118
+note,after-source-read replacement,absent=remove present=remove,False,0.032800
+note,cold/missing executable,absent=keep present=remove,True,0.262808
+note,warm timing 1,absent=keep present=remove,False,0.034166
+note,warm timing 2,absent=keep present=remove,False,0.032850
+note,warm timing 3,absent=keep present=remove,False,0.031909
+note,warm timing 4,absent=keep present=remove,False,0.031207
+note,warm timing 5,absent=keep present=remove,False,0.031216
+note,warm timing 6,absent=keep present=remove,False,0.031014
+note,warm timing 7,absent=keep present=remove,False,0.031405
+note,warm timing 8,absent=keep present=remove,False,0.031647
+note,warm timing 9,absent=keep present=remove,False,0.031491
+source,base,absent=keep present=remove,True,0.336094
+source,warm,absent=keep present=remove,False,0.074788
+source,presentation,absent=keep present=remove,False,0.071207
+source,harmless Rust edit,absent=keep present=remove,True,0.324312
+source,exact mutation,absent=remove present=remove,True,0.329442
+source,restore,absent=keep present=remove,True,0.299111
+source,after-source-read replacement,absent=remove present=remove,False,0.075492
+source,cold/missing executable,absent=keep present=remove,True,0.308910
+source,warm timing 1,absent=keep present=remove,False,0.078942
+source,warm timing 2,absent=keep present=remove,False,0.074607
+source,warm timing 3,absent=keep present=remove,False,0.074098
+source,warm timing 4,absent=keep present=remove,False,0.073836
+source,warm timing 5,absent=keep present=remove,False,0.075917
+source,warm timing 6,absent=keep present=remove,False,0.076782
+source,warm timing 7,absent=keep present=remove,False,0.074839
+source,warm timing 8,absent=keep present=remove,False,0.074436
+source,warm timing 9,absent=keep present=remove,False,0.074585
+source-and-binary,base,absent=keep present=remove,True,0.320096
+source-and-binary,warm,absent=keep present=remove,False,0.080493
+source-and-binary,presentation,absent=keep present=remove,False,0.077983
+source-and-binary,harmless Rust edit,absent=keep present=remove,True,0.309286
+source-and-binary,exact mutation,absent=remove present=remove,True,0.300780
+source-and-binary,restore,absent=keep present=remove,True,0.313069
+source-and-binary,after-source-read replacement,absent=keep present=remove,True,0.338842
+source-and-binary,cold/missing executable,absent=keep present=remove,True,0.303946
+source-and-binary,warm timing 1,absent=keep present=remove,False,0.077311
+source-and-binary,warm timing 2,absent=keep present=remove,False,0.074421
+source-and-binary,warm timing 3,absent=keep present=remove,False,0.075131
+source-and-binary,warm timing 4,absent=keep present=remove,False,0.076117
+source-and-binary,warm timing 5,absent=keep present=remove,False,0.080532
+source-and-binary,warm timing 6,absent=keep present=remove,False,0.074441
+source-and-binary,warm timing 7,absent=keep present=remove,False,0.073189
+source-and-binary,warm timing 8,absent=keep present=remove,False,0.074229
+source-and-binary,warm timing 9,absent=keep present=remove,False,0.073043
+# fresh: median 0.274529s, 0.240976–0.293457s
+# note: median 0.031491s, 0.031014–0.034166s
+# source: median 0.074607s, 0.073836–0.078942s
+# source-and-binary: median 0.074441s, 0.073043–0.080532s

@@ -736,7 +736,7 @@ def render(plan, items, *, brief=False):
     record = facts[plan["record"]]
     lines = ["# " + plan["milestone"], "", "## What changed", "",
              plan["update"] if record["status"] == "unchanged" else "Recheck the previous progress record.",
-             "", f'[Evidence and limits]({record["source"]}) · [How to resume](AGENTS.md#one-local-turn)', "",
+             "", f'[Evidence and limits]({record["source"]}) · [Research process](experiments/README.md#next-round)', "",
              "## Operator decisions", ""]
     if not plan["decisions"]:
         lines.extend(["No recorded decision is due now.", ""])

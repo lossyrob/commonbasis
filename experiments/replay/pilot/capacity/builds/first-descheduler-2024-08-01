@@ -1,0 +1,10 @@
+=== RUN   TestTransferCPU
+    pilot_test.go:30: decision ordinary utilization=900 eviction_delta=900
+    pilot_test.go:30: decision regular utilization=900 eviction_delta=900
+    pilot_test.go:30: decision before utilization=900 eviction_delta=900
+    pilot_test.go:30: decision after utilization=900 eviction_delta=900
+    pilot_test.go:30: decision dense utilization=500 eviction_delta=500
+--- PASS: TestTransferCPU (0.00s)
+PASS
+ok  	sigs.k8s.io/descheduler/pkg/utils	0.006s
+trial descheduler 2024-08-01 seconds 15.58 exit 0

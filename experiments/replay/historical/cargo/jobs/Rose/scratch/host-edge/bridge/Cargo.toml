@@ -1,0 +1,10 @@
+[package]
+name = "bridge"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = ["leaf"]
+
+[dependencies]
+leaf = { path = "../leaf", optional = true }

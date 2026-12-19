@@ -1,0 +1,6 @@
+[workspace]
+members = ["word-count", "word-tools"]
+resolver = "2"
+
+[workspace.dependencies]
+atlas-word-tools = { path = "word-tools" }

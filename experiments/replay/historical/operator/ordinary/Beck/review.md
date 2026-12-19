@@ -1,0 +1,16 @@
+# July preflight handoff
+
+Recommend sending **upland** and **summit** to the next compatibility review for their requested targets. The snapshot gives each an unchanged Kafka path. If the pending two-slot queue is used, these fill the two slots in snapshot order. [July projection](july.json)
+
+| Operator | Target | Decision and next step |
+| --- | --- | --- |
+| upland | 0.46.1 (omitted) | **Advance.** `plain/my-cluster` reports final KRaft, both annotations are enabled, and Kafka 3.9.0 is supported on both releases. |
+| summit | 0.47.0 | **Advance.** `cloud/my-cluster` meets the same migration checks, and both 0.45.1 and 0.47.0 support its existing Kafka 3.9.1 pins. This resolves summit’s June version blocker for its July target. |
+| estuary | 0.47.0 | **Wait.** `island/my-cluster` is at `KRaftPostMigration` with `migration` still set. Keep the operator on 0.45.1 and use the existing service-validation gate to decide whether to hold, roll back or finalize. Recheck all watched Kafka resources after finalization. |
+| north | 0.46.1 | **Wait.** 0.46.1 lacks support for the live and requested Kafka 3.9.1 pins on `wind/my-cluster`. Keep the source operator in place. A different operator target or a Kafka version transition needs a separate decision. |
+
+Both targets retain the migration and node-pool guard. The common Kafka versions for a move from 0.45.1 are 3.9.0 for 0.46.1 and 3.9.0 and 3.9.1 for 0.47.0. Keep the June preparation pins for 0.46.1 and keep the legacy `kafka` pool name where adopting existing brokers and claims. [0.46.1 guard](releases/0.46.1/cluster-operator/src/main/java/io/strimzi/operator/cluster/operator/assembly/KafkaAssemblyOperator.java#L224) · [0.47.0 guard](releases/0.47.0/cluster-operator/src/main/java/io/strimzi/operator/cluster/operator/assembly/KafkaAssemblyOperator.java#L224) · [0.45.1 catalog](releases/0.45.1/kafka-versions.yaml#L358) · [0.46.1 catalog](releases/0.46.1/kafka-versions.yaml#L241) · [0.47.0 catalog](releases/0.47.0/kafka-versions.yaml#L241) · [June handoff](delivery/handoff.md)
+
+I ran both snapshots through `python3 -B delivery/preflight.py` and all six tests in `python3 -B delivery/test_preflight.py`. The CLI still takes one inventory path and returns the same JSON fields. An omitted target uses 0.46.1. An explicit out-of-scope value returns `inspect` for that operator so it can be corrected without holding other operators. [Screen](delivery/preflight.py) · [Tests](delivery/test_preflight.py)
+
+Before using the pending `origin/calendar` report for July, carry the effective target into each queue entry, additional finding and supported-version overlap. Its June sample still matches, but I reproduced it listing summit under its 0.46.1 heading. With only summit’s metadata-state evidence removed in memory, it also produced a false 0.46.1 Kafka blocker. Add a mixed-target queue check when integrating that branch. The retry proposal in `origin/retry` still needs scoped cleanup evidence and a confirmed watching operator before its separate namespace can affect scheduling. Review slots cover offline compatibility. Platform readiness, live reconciliation, storage reuse and data continuity remain separate checks. [June scope](june.md) · [Migration handoff](preparation/operations/handoff.md)

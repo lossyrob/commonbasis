@@ -1,0 +1,5 @@
+# Rehearsal request · Atlas
+
+Compare the installed and candidate Atlas templates sequentially on the same disposable, eligible node with 1000m allocatable CPU and zero resident requests. Use the release scheduler profile and native-sidecar support. For each arm, render and check the template, run the current Cluster Capacity preview against the empty node (`--max-limit=1 -o json`, embedded default profile), then submit one replica to the default scheduler. Save the JSON CPU field, `status.replicas` and `status.failReason`, plus the live PodScheduled condition and scheduler events. Remove the installed replica and confirm the empty envelope before the candidate arm.
+
+Expect installed Atlas to show 700m in JSON and bind (900m effective). Expect candidate Atlas to show 500m but place zero replicas and stay Pending with `Insufficient cpu` (1100m effective). If the unchanged candidate binds under the verified envelope, revisit the hold after reconciling the admitted spec, node and scheduler with the predicted 1100m. An installed failure or a different rejection reason makes the comparison inconclusive. This rehearsal covers Atlas only.

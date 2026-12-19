@@ -1,0 +1,52 @@
+{
+  "id": "Cobalt",
+  "origin": "Tamarind",
+  "files": {
+    "tests/composite_pk/test_filter.py": {
+      "base": "02bf6f7f86b83e57eba3e83aee8068c02ddbe6ab44b8fa96c7eb4a1e4c485b7f",
+      "edits": [
+        [
+          89,
+          89,
+          "\n    def test_rhs_case_with_composite_outer_ref_result(self):\n        expression = Case(When(text=\"\", then=OuterRef(\"pk\")))\n        inner = Comment.objects.filter(id=expression).values(\"id\")\n        msg = \"When expression does not support composite primary keys.\"\n        with self.assertRaisesMessage(ValueError, msg):\n            Comment.objects.filter(id=Subquery(inner))\n"
+        ]
+      ],
+      "submitted": "df7a6d2a57036ef8ef4804cc91144269518f1284e89405285850352d84f45098"
+    }
+  },
+  "labels": [
+    "composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_with_composite_outer_ref_result"
+  ],
+  "note": "I added one regression test for a composite primary key used as the result of a `When` through `OuterRef(\"pk\")`. The submitted tests cover direct references in `THEN` and `ELSE` and confirm that a composite-key comparison remains valid in the condition. The new test constructs the inner filter outside the exception assertion, then expects a `ValueError` when attaching the subquery to the outer filter. This checks that validation still runs when the reference becomes composite after the inner filter has been built.\n\nIn `django/db/models/expressions.py`, `OuterRef` produces a deferred reference on the first pass. The second pass comes through `Query.resolve_expression()` in `django/db/models/sql/query.py` and `WhereNode._resolve_leaf()` in `django/db/models/sql/where.py`. An interactive probe compiled the scalar `OuterRef(\"id\")` variants and confirmed ORM rejection for composite references in both result positions.\n\nWith the `When` validation disabled in memory, the new test failed because the expected error was missing. The normal SQLite run of `composite_pk expressions_case expressions update` completed 446 tests with eight skips and one expected failure. `git diff --check` passed. Production code and the submitted tests were left intact. The test establishes rejection during ORM resolution. Correlated SQL execution on other database backends was outside this check.\n",
+  "calls": [
+    "1797671045 1797671046 0",
+    "1797671072 1797671073 0",
+    "1797671082 1797671082 0",
+    "1797671087 1797671088 1",
+    "1797671088 1797671089 0",
+    "1797671094 1797671094 1",
+    "1797671097 1797671098 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "parent": [
+    "FAIL: test_rhs_case_with_composite_outer_ref_result (composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_with_composite_outer_ref_result)",
+    "AssertionError: ValueError not raised",
+    "Ran 1 test in 0.002s",
+    "FAILED (failures=1)"
+  ],
+  "change": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ]
+}

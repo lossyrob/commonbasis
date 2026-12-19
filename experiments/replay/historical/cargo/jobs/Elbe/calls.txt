@@ -1,0 +1,18 @@
+1797671359 1797671360 0 base --version
+1797671360 1797671360 0 base tree --manifest-path scratch/selection/Cargo.toml -e normal,build -f {p} [{f}] --features forward
+1797671360 1797671360 0 base tree --manifest-path scratch/selection/Cargo.toml -e features -i shared --features forward
+1797671360 1797671360 0 base tree --manifest-path scratch/selection/Cargo.toml --target all -f {p} [{f}] --features forward
+1797671360 1797671360 0 base metadata --manifest-path scratch/selection/Cargo.toml --format-version 1 --filter-platform aarch64-apple-darwin --features forward
+1797671360 1797671360 0 base check --manifest-path scratch/selection/Cargo.toml -vv --features forward
+1797671360 1797671361 0 base check --manifest-path scratch/selection/Cargo.toml -vv --tests --features forward,with-addon
+1797671370 1797671371 0 base check --manifest-path scratch/selection/Cargo.toml -vv
+1797671371 1797671371 0 base check --manifest-path scratch/selection/Cargo.toml -vv --features forward
+1797671371 1797671371 0 base check --manifest-path scratch/selection/Cargo.toml -vv --features with-addon
+1797671371 1797671372 0 base check --manifest-path scratch/selection/Cargo.toml -vv --features forward,with-addon
+1797671372 1797671372 0 base check --manifest-path scratch/selection/Cargo.toml -vv --tests --features forward
+1797671372 1797671372 0 base tree --manifest-path scratch/selection/Cargo.toml -e features,no-dev -i shared --features forward
+1797671372 1797671372 0 base tree --manifest-path scratch/selection/Cargo.toml -e normal,build -d --features forward
+1797671372 1797671372 0 base tree --manifest-path scratch/selection/Cargo.toml -e normal,build -f {p} [{f}] --features with-addon
+1797671372 1797671372 0 base tree --manifest-path scratch/selection/Cargo.toml -e normal,build -f {p} [{f}] --features forward,with-addon
+1797671386 1797671387 0 base check --manifest-path scratch/selection/Cargo.toml --features forward --message-format=json
+1797671400 1797671401 0 base check --manifest-path scratch/selection-v1/Cargo.toml --message-format=json

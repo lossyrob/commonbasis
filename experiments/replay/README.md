@@ -1,10 +1,18 @@
 # Rebuild one reader's inputs
 
+Choosing what to investigate? The [Simplex research factory](../factory/README.md) describes how we run and review a research period.
+
+[What can a recipient use?](first-use/README.md) replays an update in existing checkouts and a controller switch with a retained file.
+
+[When does shared evidence change the work?](pilot/README.md) follows later work through a broker check, a deployment change and a cross-project migration.
+
 The [shutdown comparison](../../docs/iterations/64-shutdown.md) separates observing a successful run from deciding whether a replacement check protects future runs.
 
 The [test coverage study](coverage_cases/README.md) compares direct search with earlier notes and file references on both sides of a change.
 
 The [implementation study](indirect/README.md) follows a display change into the audits that depend on it. Its historical check asks when a requested message actually reached a reader.
+
+The [Cargo study](historical/cargo/README.md) checks whether an earlier compiler error can conceal a new panic when both commands fail. [Repeat the evidence checks](historical/cargo/REPLAY.md).
 
 [Compare two readings](#what-arrived-between-readings) · [Read the same evidence with later annotations](#read-the-same-evidence-with-later-annotations)
 
