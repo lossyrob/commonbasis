@@ -2,9 +2,9 @@
 
 ## What changed
 
-A test passed after a historical source path and its lookup key changed together. We strengthened the test and kept the original requirement. Rob agreed to explore how project maintenance can bring such findings to people relying on the earlier result.
+A reader recovered all three moved research files using their original locators, digests and the archive's explicit mapping. Both stores also returned retained bytes after the writer deleted the local file. The reader still needs access to the store or archive.
 
-[Evidence and limits](docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/cli.md#portable-evidence-result) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-A contributor named the affected plan in a file the engineers could not open. The coordinator relayed it to the planning thread. The CLI can show a linked challenge beside a reviewed claim. We have yet to see the planner act on it.
+The coordinator relayed a finding to the planning thread. A new reader can see a linked challenge, recover retained evidence and verify explicitly mapped files on one host. We have yet to see the planner act on it.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
 
