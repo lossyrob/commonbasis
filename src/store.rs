@@ -64,6 +64,7 @@ impl Receipt {
 pub struct Store {
     db: AnyConnection,
     actor: String,
+    postgres: bool,
 }
 
 impl Store {
@@ -80,27 +81,33 @@ impl Store {
         } else {
             whoami::fallible::username().context("cannot identify the local user")?
         };
-        let mut store = Self { db, actor };
-        store.check_schema(postgres, initialize).await?;
+        let mut store = Self {
+            db,
+            actor,
+            postgres,
+        };
+        store.check_schema(initialize).await?;
         Ok(store)
     }
 
-    async fn check_schema(&mut self, postgres: bool, initialize: bool) -> Result<()> {
+    fn begin_statement(&self, write: bool) -> &'static str {
+        // After a lock wait, the next query must see the previous writer's commit.
+        match (self.postgres, write) {
+            (true, _) => "BEGIN ISOLATION LEVEL READ COMMITTED",
+            (false, true) => "BEGIN IMMEDIATE",
+            (false, false) => "BEGIN",
+        }
+    }
+
+    async fn check_schema(&mut self, initialize: bool) -> Result<()> {
         let checksum = format!("{:x}", Sha256::digest(INTAKE.replace("\r\n", "\n")));
-        let mut tx = self
-            .db
-            .begin_with(if !postgres && initialize {
-                "BEGIN IMMEDIATE"
-            } else {
-                "BEGIN"
-            })
-            .await?;
-        if postgres && initialize {
+        let mut tx = self.db.begin_with(self.begin_statement(initialize)).await?;
+        if self.postgres && initialize {
             query("SELECT pg_advisory_xact_lock(hashtext('simplex_schema'))")
                 .execute(&mut *tx)
                 .await?;
         }
-        let exists = if postgres {
+        let exists = if self.postgres {
             "SELECT count(*) FROM information_schema.tables
              WHERE table_schema = current_schema() AND table_name = 'simplex_schema'"
         } else {
@@ -192,9 +199,8 @@ impl Store {
             !finding.note.trim().is_empty(),
             "a finding needs a nonempty sentence"
         );
-        let mut tx = self.db.begin().await?;
-        // The first statement takes the write lock. Rolling back a retry also
-        // returns the unused event number, so readers never skip a late commit.
+        let mut tx = self.db.begin_with(self.begin_statement(true)).await?;
+        // Rolling back a retry also returns the unused event number.
         let event: i64 = query_scalar(
             "UPDATE simplex_project SET last_event = last_event + 1
              WHERE id = $1 RETURNING last_event",

@@ -39,6 +39,11 @@ def main():
             time.sleep(0.5)
         else:
             raise RuntimeError("Disposable PostgreSQL did not start")
+        # Writers must see the preceding commit after waiting for its lock.
+        subprocess.run([
+            "docker", "exec", container, "psql", "-U", "postgres", "-c",
+            "ALTER DATABASE postgres SET default_transaction_isolation = 'repeatable read'",
+        ], check=True)
         port = subprocess.check_output(["docker", "port", container, "5432/tcp"],
                                        text=True).strip().split(":")[-1]
         with tempfile.TemporaryDirectory() as temp:

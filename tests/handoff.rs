@@ -259,7 +259,8 @@ fn postgres_handoff() {
         );
         ok(home, &["backend", "default", name]);
     }
-    ok(a.path(), &["migrate"]);
+    let [first, second] = race([a.path(), b.path()], &["migrate"]);
+    assert_eq!(first, second);
     ok(a.path(), &["migrate"]);
     let bad = TempDir::new().unwrap();
     ok(

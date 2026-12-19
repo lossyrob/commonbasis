@@ -667,7 +667,7 @@
     "cliContract": {
       "source": "tests/handoff.rs",
       "observed": "The same command cases exercise SQLite and PostgreSQL. The PostgreSQL case requires the separate disposable server run.",
-      "sha256": "2434cdfbb892c041c3232dccf819d496ac25c594206b6d1426e4ae4556e73c26"
+      "sha256": "ac731326a686c0fda28298b6c66696aa7aee9bb470be6d4d6b1a430bf678403f"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
