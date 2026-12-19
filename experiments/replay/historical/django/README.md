@@ -6,7 +6,7 @@ A user could save a field, read back the expected Python value, and still lose t
 
 **Keep the original handoff as a serious baseline.** All six engineers avoided the historical write regression. None left a test that would have caught it. A second engineer with that handoff sometimes spent the team's single extra check on a different risk from the engineer seeing the same patch without it. A good check can become useful even if it was designed to protect an adjacent behavior. A central service, automatic routing and the net value of an extra pass remain untested.
 
-**Timing matters.** The first two commits landed in [one pull request](https://github.com/django/django/pull/19073). Our earlier review is a simulated look inside a proposal. There was no separate main-based handoff between the two. A [follow-up across 324 commits](stream/README.md) checked both public proposal trees and found a new caller broke while all five observations chosen from the earlier review stayed unchanged.
+**Timing matters.** The first two commits landed in [one pull request](https://github.com/django/django/pull/19073). Our earlier review is a simulated look inside a proposal. There was no separate main-based handoff between the two. A [follow-up across 324 commits](stream/README.md) verified both public proposals. All five earlier observations changed across the January proposal. Three changed at repair. They could have prompted review but did not check the affected bulk caller.
 
 ## What reached the database
 

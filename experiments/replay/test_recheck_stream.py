@@ -62,3 +62,28 @@ class HistoricalDispatch(unittest.TestCase):
                          {"every": 324, "named": 12, "including_tests": 21, "weekly": 20})
         self.assertEqual(schedules["named"]["delay_commits_seconds"], {"1": [0, 0], "324": [0, 0]})
         self.assertEqual(schedules["weekly"]["delay_commits_seconds"]["1"], [12, 292193])
+
+    def test_observations_across_review_boundaries(self):
+        first = list(map(json.loads, (ROOT / "proposal.jsonl").read_text().splitlines()))
+        second = list(map(json.loads, (ROOT / "repair-check.jsonl").read_text().splitlines()))
+        self.assertEqual(len(second), 2)
+        repair = load("repair-pr.json")
+        self.assertEqual(repair["commits"], 1)
+        self.assertEqual(repair["head"], second[-1]["pending"])
+        self.assertEqual(repair["merge_commit_sha"], second[-1]["merged"])
+        for row in second:
+            self.assertEqual(row["different"], [])
+            self.assertEqual((row["prior"]["exit"], row["other"]["exit"]), (0, 0))
+
+        def count(before, after):
+            left, right = (x["prior"]["observations"] for x in (before, after))
+            self.assertEqual(left.keys(), right.keys())
+            self.assertEqual(len(left), 5)
+            return sum(value != right[k] for k, value in left.items())
+
+        self.assertEqual(count(first[0], first[-1]), 5)
+        self.assertEqual(count(first[1], first[-1]), 0)
+        self.assertEqual(count(second[0], second[-1]), 3)
+        self.assertEqual(second[0]["other"]["observations"], first[-1]["other"]["observations"])
+        self.assertEqual(second[-1]["other"]["observations"],
+                         {"database_null": True, "read": [1], "wrote": []})
