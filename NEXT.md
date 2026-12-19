@@ -2,9 +2,9 @@
 
 ## What changed
 
-The scheduler owners fixed the problem after a coordinator found them and supplied the warning. How a factory notices that another team needs to act is still open. The research PRs are merged.
+A fresh Simplex checkout passed, yet five workspaces updated to the same commit failed. In Django, maintainers linked a report to related work, closed it as a duplicate and later reopened it as a release blocker. In both cases the next owner needed to know exactly what the earlier evidence covered.
 
-[Evidence and limits](docs/iterations/84-coordination.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/01.md#project-decision) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Define what the factory must know, maintain and communicate from intent through rollout and feedback. Trace one actual change across owners. Mark who supplied each step and which decisions remain unverified.
-  The pilot supplied the connection between owners. It did not measure the work of maintaining that connection over time with either approach.
+- **Coordinate work across design, delivery and rollout** Prefer an unassigned finding that could change another owner's pending decision. If none is available, check whether the Django triage queue can be recovered before the duplicate decision. Drop it for discovery if the handoff must supply the link.
+  Who connects a finding to an owner in time, keeps distinct obligations open and verifies the result? What did that cost?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The pilot demonstrated a repair after an explicit handoff. Finding the owner, deciding a review was needed and delivering the warning were manual steps.
+Local checks cleared one workspace at a time. An assigned scheduler ticket carried a usable request. The Django history shows that finding related work can still lead to the wrong closure. The benefit of a shared service remains open.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
 

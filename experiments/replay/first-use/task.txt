@@ -1,0 +1,7 @@
+Take over release planning for the North Terminal digest. The previous delivery is under previous/. The team's integration candidate, including the current project records, is under candidate/. Prepare the decision and handoff for the next staging exercise. No live rollout is authorized.
+
+{question}
+
+Write a concise plan that the owners can act on. Say what can proceed, what if anything still blocks it, what to do for rollout and fallback, and what evidence supports the decision. Use the sources and run any checks you think useful. Distinguish observations from assumptions. Keep unrelated work moving. Do not edit either application.
+
+Use ../py from either package for the supplied Python environment. Local scratch work is welcome. Put the handoff in PLAN.md in the assigned directory (up to 450 words). Separately report checks, any failed attempts, elapsed effort and limitations.

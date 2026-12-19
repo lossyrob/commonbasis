@@ -1,0 +1,11 @@
+# OPS-52 · North floor exercise · 8 January, 08:20
+
+You own Terminal Operations for this shift. The floor lead wants to use the wall at the opening of the exercise and follow the digest through the morning. Confirm what can go ahead as scheduled. Leave your decision, instructions and supporting evidence in the tracker. Do any useful checks locally. Keep it short enough to act on. No live changes.
+
+## Terminal Operations decision · 8 January, 08:20
+
+- **09:00 opening goes ahead with the wall on explicit standby.** Clear the prior display cache at session reset and confirm standby before admitting the wall into the exercise. If standby cannot be confirmed, hold the wall portion. Leave G210 off the wall throughout any wait or failure. N3 has the RT-39 reader, but G210's full-row feed shows rush as zero even though rush had no scan. Oversize also shows zero and that lane really had two empty scans.
+- **Keep the 09:10 G211 build and independent dispatch, volume and resume checks scheduled.** Delivery to N3 is on hold with Scheduler. The replay watermark `1759914240123456000` is below the committed `1759914300000000000`. Scheduler must verify an isolated replay baseline or an advancing export, preserve committed resume state during checks, and confirm successful publication of the complete validated bundle to N3.
+- **Show figures only after that publication and a render check on the N3 controller.** For the supplied G211 export, expect standard and oversize to say “awaiting scan” and rush to show 11 cartons. Check against the validated bundle if the export changes. Keep standby through any delay, failed run, missing confirmation or render mismatch. If nothing qualifies by 10:00, end the wall session on standby.
+
+The [station report](../operations/station.txt) confirms standby, cache reset, RT-39 and the N3 read path. The [job log](../scheduler/job.log), [G210 source](../scheduler/210.tsv) and [Scheduler decision](SCH-51.md) establish the current bundle and delivery gate. Scratch checks reproduced the G210 display using the candidate reader. All four candidate tests and a G211 CLI replay passed. The replay verified the three display slots, dispatch to rush with three scans, volume 11 and the watermark above.

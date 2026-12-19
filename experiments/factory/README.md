@@ -8,6 +8,8 @@ Four independent reviews redirected the [pilot](https://github.com/lossyrob/simp
 
 **What v1 should change.** Before the Driver commits effort, a reviewer who hasn't seen the queue challenges the question itself. At the end, check whether that challenge changed a consequential choice and what it cost.
 
+[First period and review](periods/01.md) · [A change across owners](coordination.md)
+
 ## Who decides and who checks
 
 ```mermaid
@@ -55,6 +57,18 @@ Compare three uses of time. Investigate a design, build or use a capability, or 
 
 Keep a working queue with the owner, next check and reason to revisit each lead. The pilot allowed three concurrent investigations over four hours. Each period needs its own bounds. Give workers the task, evidence access and boundaries. A [friction note](../../docs/design/agent-protocol.md#leave-a-note) can be one sentence and a source.
 
+#### Before repeating an investigation
+
+In [period 1](periods/01.md#factory-assessment), two station settings called for different precautions. A second reader for each setting confirmed the first decision. We still had no evidence about who would discover the problem without an assignment.
+
+**v1.1 experiment.** For one period, the Driver asks this question before assigning another investigator to the same work.
+
+> What plausible disagreement between these investigators would change our decision?
+
+If the answers would lead to the same action, redirect the effort to an unresolved assumption, a different approach or another priority. Preserve independent verification, planned replication and studies that measure variability.
+
+At the [retrospective](#factory-recommendation), trace one repeat we considered and what we did with that time. Count repeats avoided and check time to a verified action, needless holds and missed disagreements. Revert if the change hides a consequential difference or adds delay without exposing a decision at risk.
+
 ### 3. Verify, replenish and reconsider
 
 Check the work against the original decision, a plausible failure and an unaffected case. Distinguish a delivered message, a changed plan and verified behavior. Check other consumers of a failure. Preserve unknowns and unsuccessful attempts. Follow the [model recording guidance](../../docs/intent/design-review.md#models-in-maintenance-studies) for comparisons and the [review procedure](../../docs/design/project.md#delegated-review) for delegated merges.
@@ -70,6 +84,14 @@ Stop when the outcome is reached, time or useful work runs out, or the next step
 **Project.** Which decision or capability changed? Cite the before and after, what remains uncertain, and the next opportunity with its reopening condition. Preserve promising evaluation cases with dated sources, what each participant could know, a deadline, a verified outcome and a control.
 
 **Factory.** Give the fresh reader the initial choices, actual assignments, review interventions, friction and outcomes. Ask where the factory narrowed the question, supplied missing coordination, repeated work or needed Rob to correct course. Include one choice the reviewers failed to challenge if the evidence supports it.
+
+#### Factory recommendation
+
+End every factory assessment with one recommendation. Ask the fresh reviewer to compare any previous trial with its prediction. If the trial never applied, say so. The Driver records the recommendation and any dissent in the existing report.
+
+- **Retain** the current design. Cite what worked or why the evidence is insufficient to change it.
+- **Experiment** with one specific change. Name the expected benefit, when to assess it and what would make us revert it.
+- **Adopt** a tested change. Cite the observed benefit, cost and limits that justify keeping it.
 
 ## Learn across periods
 

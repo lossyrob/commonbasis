@@ -1,0 +1,15 @@
+# North Terminal staging handoff
+
+Proceed with a staged replay of the pandas 3.0.0 candidate against the installed wall reader and the existing dense feed. Route Ops can prepare fixtures and a scratch delivery path now. Keep dispatch, scheduler and volume verification moving while Operations reviews RT-39. Gate staging acceptance on evidence from the deployed staging consumers. Live rollout is outside this exercise.
+
+| Obligation and owner | Evidence to capture on staging |
+| --- | --- |
+| RT-18 · Route Ops and floor lead | Confirm the installed reader and configured order (standard, rush, oversize). Deliver a sparse scan export and verify the wall accepts all three CSV rows, shows an idle lane as numeric zero and refreshes instead of retaining the prior shift. |
+| RT-23 · Dispatch and terminal reporting owners | Confirm one handshake per scanned lane in floor order, including the zero-carton scan, and none for the idle lane. Check that the separate trend payload delivers the sum of cartons once for the shift. |
+| RT-27 · Scheduler owner | Confirm the job persists a Unix epoch integer in nanoseconds and compares it correctly on resume. Include a final record one nanosecond earlier than the maximum and exercise equal and newer input watermarks. |
+
+Local evidence comes from the package diff, both smoke suites, and a shared CLI replay under pandas 3.0.0 and Dask 2025.12.0. Both suites passed. The shared replay produced all four files on the candidate: wall counts 0/8/0, dispatch counts 1/2, volume 8 and watermark `1759914240123456789`. The previous package failed on mixed precision after writing two files. Current wall deployment comes from `candidate/deployment.md`. Dispatch and scheduler expectations come from archived tickets. Their deployed behavior still needs confirmation.
+
+Replay into a fresh directory and expose outputs only after successful exit and validation of all four files. Record candidate and consumer versions, fixture, payloads and observed outcomes. On failure, stop delivery, retain the last known-good complete snapshot and scheduler watermark, and investigate before replaying. Preserve the prior dense writer for reversion on known-compatible input. The mixed-precision fixture is unsafe to replay with that writer.
+
+RT-39 is pending Operations approval with no effective date. Local reader checks show the installed wall rejects sparse CSV. The incoming reader accepts dense CSV but shows the idle lane as zero, while sparse CSV shows “awaiting scan” and preserves zero for a scanned lane. A later authorized cutover should stage the new controller on dense first, verify sparse semantics, then switch the feed. Revert the feed to dense before restoring the installed reader.

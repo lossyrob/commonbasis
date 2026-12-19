@@ -8,12 +8,15 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 The [research factory](factory/README.md) describes who chooses the work, how a fresh reviewer challenges the question before seeing the queue and how we assess the process after each period.
 
-**How does a change in one workstream reach the people and agents who need to act on it in another?** The [scheduler study](replay/historical/operator/repair/README.md) measured repair after someone handed the warning to the right owner. We still need to account for how that connection gets made.
+[Period 1](factory/periods/01.md) traced one change through adoption and put a second finding into a scheduler's ticket. The [coordination example](factory/coordination.md) shows what reached another owner and who made the connection.
 
-1. **Describe the coordination work.** Follow an intention through design, parallel changes, verification, rollout and feedback. At each transition identify who decides, what they rely on, who needs to learn of a change and how to verify the response. Keep commitment and detail separate. A firm requirement can still be vague.
-2. **Trace a real change.** Start with the [checkout failure across five studies](../docs/iterations/84-coordination.md#what-to-choose-next). Follow it back to the affected promises and forward to the verified repair. Identify what the coordinator supplied, what existing tools did and what remains unknown. Leave stages the example did not exercise open.
-3. **Choose the next intervention.** Compare the most important gap with what the [shared handoff design](../docs/design/shared-project.md#what-must-survive-a-handoff) covers. Decide whether to build, use or investigate a capability. Try to disprove the proposed improvement with a case where it should matter and a similar case where it should leave work alone.
-4. **Leave a reusable result.** Update the affected issue and [project assessment](../docs/design/project.md) when the decision changes. Keep a small record of the observed sequence, the decision it changed and the evidence that would reopen it. A contributor can [leave a sentence](../docs/design/agent-protocol.md#leave-a-note).
+**Who notices which decision is affected before anyone assigns the review?** Take an unassigned finding from ordinary project work. Before showing the queue, record which pending action a fresh maintainer would inspect, who could act and by when. Check pending proposals as well as main. Preserve a similar decision that should be left alone.
+
+Use the [existing opportunity in #84](https://github.com/lossyrob/simplex/issues/84#issuecomment-7865982405) if it arises. Otherwise check whether the [Django reports](factory/periods/01-django.md) can be encountered in an ordinary queue as it existed before the duplicate decision. A good comparison would catch a distinct regression without reopening unrelated work. The exact pending code remains unverified. If the only records we can present are the two related reports, drop this case for discovery and seek another dated overlap. Keep triage results separate from engineering changes.
+
+Try the [v1.1 dispatch question](factory/README.md#before-repeating-an-investigation) before repeating an investigation. Close the period with a [recommendation for the factory](factory/README.md#factory-recommendation).
+
+Record which action changed, how it was verified, and what the coordinator or reviewer had to do. Compare ordinary work with any proposed intervention at the same level of upkeep. Keep useful results in the relevant issue and [project assessment](../docs/design/project.md).
 
 ## Choosing research
 
@@ -61,5 +64,9 @@ Follow the [model direction](../docs/intent/design-review.md#models-in-maintenan
 From the repository root with Python 3.9 or later, run `python3 -B loop.py`. On Windows use `python -B loop.py` or `py -3 -B loop.py`. This read-only checkpoint runs the suites and checks both saved outputs and the generated plan. Investigate failures before refreshing.
 
 For the [private research view](../docs/design/observability.md), run `python3 -B observe.py` after committing and open the ignored `simplex.html`. The guide covers source lookups, historical readings, [checking rendered links](../docs/design/observability.md#checking-a-reader-change) and [protecting operator attention](../docs/design/observability.md#returning-after-time-away).
+
+## Returning to an existing checkout
+
+If the checkpoint reports a replay digest mismatch after an update, preserve the worktree and inspect the failing path with `git ls-files --eol -- <path>`. A clean Git status can coexist with CRLF working bytes under an LF rule. Confirm the mismatch against the committed bytes. If appropriate, run `python3 -B loop.py` in a separate fresh checkout at the same revision. A pass clears that copy only. Keep local edits intact. Investigate any remaining mismatch before changing a recorded digest. [Evidence and limits](replay/first-use/README.md#one-revision-different-workspaces)
 
 [Catalog experiment](catalog/README.md) · [README alignment trial](alignment/README.md) · [Replay tools](replay/README.md)
