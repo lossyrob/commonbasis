@@ -325,14 +325,17 @@ async fn claim_inputs(
 
 impl Related {
     fn challenges(&self, watched: Scopes) -> Result<Vec<Receipt>> {
-        let mut reached: HashSet<_> = watched.keys().copied().collect();
-        let mut queue: Vec<_> = reached.iter().copied().collect();
+        // A selected excerpt is a starting point, not a disposition for the
+        // entire reply if we also reach it through another selected input.
+        let mut reached = HashSet::new();
+        let mut queue: Vec<_> = watched.keys().copied().collect();
         let mut pending = vec![];
         while let Some(id) = queue.pop() {
             for &child in self.children.get(&id).into_iter().flatten() {
                 let receipt = &self.records[&child];
-                if let (Some(parts), Some(part)) =
-                    (watched.get(&id), receipt.finding.part.as_deref())
+                if !reached.contains(&id)
+                    && let (Some(parts), Some(part)) =
+                        (watched.get(&id), receipt.finding.part.as_deref())
                 {
                     let mut relevant = false;
                     for selected in parts {
@@ -351,14 +354,19 @@ impl Related {
                 }
                 if reached.insert(child) {
                     queue.push(child);
-                    if matches!(
-                        &receipt.finding.relation,
-                        Some(
-                            Relation::Challenges(_)
-                                | Relation::Corrects(_)
-                                | Relation::Withdraws(_)
+                    let evaluated_whole = watched
+                        .get(&child)
+                        .is_some_and(|parts| parts.iter().any(Option::is_none));
+                    if !evaluated_whole
+                        && matches!(
+                            &receipt.finding.relation,
+                            Some(
+                                Relation::Challenges(_)
+                                    | Relation::Corrects(_)
+                                    | Relation::Withdraws(_)
+                            )
                         )
-                    ) {
+                    {
                         pending.push(receipt.clone());
                     }
                 }

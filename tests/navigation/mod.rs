@@ -172,7 +172,7 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(old["incoming"][0]["target_changed"], false);
     let correction = read(&[
         "note",
-        "Warm build ID is stale.",
+        "Warm build ID is stale; cold passed.",
         "--corrects",
         receipt,
         "--part",
@@ -191,8 +191,13 @@ pub fn exercise(writer: &Path, reader: &Path) {
         "warm build 7; cold build 8",
     );
     narrow["next"] = "Rebuild and run warm.".into();
+    narrow["inputs"][0]["part"] = "cold passed".into();
+    narrow["inputs"][0]["reason"] = "Independent identity confirmed.".into();
+    assert_eq!(preview(&narrow)["challenges"], json!([correction]));
     publish(&narrow);
     let current = read(&[]);
+    assert_eq!(current["claims"]["run"]["challenges"], json!([correction]));
+    assert_eq!(read(&["find", "identity confirmed"])["ids"], json!(["run"]));
     let now = current["pin"].as_str().unwrap();
     let from_source = read(&["find", "--source", "run.log", "--at", now]);
     assert_eq!(from_source["ids"], json!(["run"]));

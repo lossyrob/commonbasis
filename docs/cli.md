@@ -175,7 +175,9 @@ For a note reading `The runner reused a binary; disable caching.`, a reviewer ca
 simplex note "Keep the cache." --withdraws RECEIPT --part "disable caching"
 ```
 
-Only the original actor can withdraw a proposal. Sessions with the same login count as one actor. Replies without `--part` apply to the whole receipt. A correction, challenge or withdrawal affects overlapping excerpts, not a disjoint observation. A withdrawal prevents incorporating the withdrawn excerpt or the whole receipt, even after another preview. The reviewer can record `no_change` with grounds. Use `view RECEIPT` for the original and all replies. `considered_parts` records judgments by receipt and excerpt separately from whole-receipt `considered` entries. The CLI does not interpret a corroboration as a correction; read the thread for qualifications.
+Only the original actor can withdraw a proposal. Sessions with the same login count as one actor. Replies without `--part` apply to the whole receipt. A correction, challenge or withdrawal affects overlapping excerpts, not a disjoint observation. A withdrawal prevents incorporating the withdrawn excerpt or the whole receipt, even after another preview. The reviewer can record `no_change` with grounds. Use `view RECEIPT` for the original and all replies.
+
+`considered_parts` records judgments by receipt and excerpt separately from whole-receipt `considered` entries. Reviewing part of a linked correction leaves the correction visible until a review covers the whole receipt. The CLI does not interpret a corroboration as a correction; read the thread for qualifications.
 
 ### Compare a proposal with its own base
 

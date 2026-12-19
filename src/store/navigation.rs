@@ -218,6 +218,7 @@ impl Account {
                         &change.next,
                     ];
                     strings.extend(&change.claim.alternatives);
+                    strings.extend(change.inputs.iter().map(|input| &input.reason));
                     strings.extend(change.claim.owner.iter().chain(&change.claim.wait));
                     strings.extend(change.claim.links.iter().map(|link| &link.reason));
                     strings.extend(change.claim.comparison.iter().map(|c| &c.path));
