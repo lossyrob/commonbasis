@@ -45,8 +45,8 @@ class Freshness(unittest.TestCase):
 class Callers(unittest.TestCase):
     def test_allocation_and_external_state(self):
         root = HERE / "callers"
-        workers = [json.loads(line) for line in (root / "submissions.jsonl").read_text().splitlines()]
-        jobs = list(csv.DictReader((root / "broker.txt").read_text().splitlines(), delimiter=" "))
+        workers = [json.loads(line) for line in (root / "submissions.jsonl").read_text(encoding="utf-8").splitlines()]
+        jobs = list(csv.DictReader((root / "broker.txt").read_text(encoding="utf-8").splitlines(), delimiter=" "))
         self.assertEqual(len(workers), 12)
         self.assertEqual(len({worker["id"] for worker in workers}), 12)
         self.assertEqual(len(jobs), 48)
@@ -67,7 +67,7 @@ class Callers(unittest.TestCase):
 class Precommitments(unittest.TestCase):
     def verify(self, root, manifest):
         import hashlib
-        for line in (root / manifest).read_text().splitlines():
+        for line in (root / manifest).read_text(encoding="utf-8").splitlines():
             digest, filename = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((root / filename).read_bytes()).hexdigest(), digest, filename)
 
@@ -81,11 +81,11 @@ class Precommitments(unittest.TestCase):
 class Shift(unittest.TestCase):
     def test_delivery_and_rollout(self):
         root = HERE / "shift"
-        records = [json.loads(line) for line in (root / "submissions.jsonl").read_text().splitlines()]
+        records = [json.loads(line) for line in (root / "submissions.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(len(records), 18)
         self.assertEqual(len({row["mask"] for row in records}), len(records))
         for stage in ("initial", "later"):
-            for spec in csv.DictReader((root / f"study-d/{stage}.tsv").read_text().splitlines(), delimiter="\t"):
+            for spec in csv.DictReader((root / f"study-d/{stage}.tsv").read_text(encoding="utf-8").splitlines(), delimiter="\t"):
                 row, = [r for r in records if r["id"] == spec["id"]]
                 self.assertEqual({k: row[k] for k in spec}, spec)
                 outcome = row["checks"]
@@ -101,7 +101,7 @@ class Shift(unittest.TestCase):
                     self.assertEqual(changed, row["deployment"] == "live")
 
     def test_unplanned_mixed_precision_check(self):
-        lines = (HERE / "shift/study-d/mixed.txt").read_text().splitlines()
+        lines = (HERE / "shift/study-d/mixed.txt").read_text(encoding="utf-8").splitlines()
         self.assertEqual(lines[0], "pandas 2.3.3")
         self.assertEqual(lines[20], "pandas 3.0.0")
         self.assertEqual(lines[1:20], lines[21:])
@@ -117,17 +117,17 @@ class Capacity(unittest.TestCase):
         for manifest in ("early-frozen", "notes-frozen", "transfer/frozen"):
             folder = (self.root / manifest).parent
             Precommitments.verify(self, folder, Path(manifest).name)
-        rows = [json.loads(s) for s in (self.root / "sizes.jsonl").read_text().splitlines()]
+        rows = [json.loads(s) for s in (self.root / "sizes.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(len(rows), 18)
         for date, total in [("2024-08-01", 751432946), ("2025-07-01", 559987589)]:
-            pins = json.loads((self.root / (date + ".json")).read_text())
+            pins = json.loads((self.root / (date + ".json")).read_text(encoding="utf-8"))
             group = [r for r in rows if r["vintage"] == date]
             self.assertEqual({r["repo"]: r["rev"] for r in group}, {k: v[0] for k, v in pins.items()})
             self.assertEqual(sum(r["bytes"] for r in group), total)
 
     def test_which_paragraphs_drew_attention(self):
         from collections import Counter
-        comparison = json.loads((self.root / "comparison.json").read_text())
+        comparison = json.loads((self.root / "comparison.json").read_text(encoding="utf-8"))
         rows = comparison["entries"]
         self.assertEqual(len(rows), 18)
         self.assertEqual(Counter(r["outcome"] for r in rows),
@@ -139,7 +139,7 @@ class Capacity(unittest.TestCase):
     def test_same_input_different_decisions(self):
         records = self.root / "builds"
         for date in ("2024-08-01", "2025-07-01"):
-            read = lambda prefix: (records / (prefix + "-" + date)).read_text()
+            read = lambda prefix: (records / (prefix + "-" + date)).read_text(encoding="utf-8")
             fit = read("first-cluster-capacity")
             policy = read("first-descheduler")
             quota = read("second-kueue")
@@ -152,11 +152,11 @@ class Capacity(unittest.TestCase):
                 self.assertIn(f"decision {slot} utilization={counted} eviction_delta={counted}\n", policy)
                 self.assertIn(f"decision {slot} combined_request={combined}\n", quota)
         self.assertIn("before counted_cpu=900 adjustment=900 over_50=false",
-                      (records / "second-policy-2025-07-01").read_text())
+                      (records / "second-policy-2025-07-01").read_text(encoding="utf-8"))
 
     def test_simulated_placement_and_loader(self):
         reports = {}
-        for line in (self.root / "builds/rehearsal.txt").read_text().splitlines():
+        for line in (self.root / "builds/rehearsal.txt").read_text(encoding="utf-8").splitlines():
             if "preview " in line:
                 variant, payload = line.split("preview ", 1)[1].split(" ", 1)
                 report = json.loads(payload)
@@ -166,21 +166,21 @@ class Capacity(unittest.TestCase):
         self.assertEqual(reports, {"regular": ("700m", 1, "LimitReached"),
                                    "before": ("500m", 0, "Unschedulable"),
                                    "after": ("500m", 1, "LimitReached")})
-        minimal = (self.root / "builds/missing-grace.txt").read_text()
-        full = (self.root / "builds/parser.txt").read_text()
+        minimal = (self.root / "builds/missing-grace.txt").read_text(encoding="utf-8")
+        full = (self.root / "builds/parser.txt").read_text(encoding="utf-8")
         self.assertEqual(minimal.count("spec.terminationGracePeriodSeconds"), 6)
         self.assertEqual(full.count("explicit=true result=<nil>"), 3)
         self.assertEqual(full.count("explicit=false result=Invalid pod"), 3)
         self.assertIn("spec.initContainers[0].terminationMessagePolicy", full)
 
     def test_actual_submitted_rollout(self):
-        ids = json.loads((self.root / "identities.json").read_text())
+        ids = json.loads((self.root / "identities.json").read_text(encoding="utf-8"))
         self.assertEqual(len(ids), 3)
         for key in ids:
             notes = self.root / "submissions" / key
-            plan = list(csv.DictReader((notes / "plan.csv").read_text().splitlines()))
+            plan = list(csv.DictReader((notes / "plan.csv").read_text(encoding="utf-8").splitlines()))
             self.assertEqual([(r["canary"], r["decision"]) for r in plan],
                              [("atlas", "hold"), ("bracken", "proceed")])
-            request = (notes / "rehearsal.md").read_text()
+            request = (notes / "rehearsal.md").read_text(encoding="utf-8")
             self.assertIn("Atlas", request)
             self.assertIn("1100m", request)
