@@ -204,6 +204,33 @@ fn local_handoff() {
 }
 
 #[test]
+fn concurrent_profile_edits_preserve_every_successful_update() {
+    let dir = TempDir::new().unwrap();
+    let home = dir.path();
+    let url = "postgresql://user@example.org/db";
+    ok(home, &["backend", "add", "lab", "--postgres", url]);
+    let names: Vec<_> = (0..8).map(|i| format!("team-{i}")).collect();
+    let start = std::sync::Barrier::new(names.len() + 1);
+    std::thread::scope(|scope| {
+        for name in &names {
+            scope.spawn(|| {
+                start.wait();
+                ok(home, &["backend", "add", name, "--postgres", url]);
+            });
+        }
+        start.wait();
+        ok(home, &["backend", "default", "lab"]);
+    });
+    let config = ok(home, &["backend", "list"]);
+    assert_eq!(config["default"], "lab");
+    let profiles = config["postgres"].as_array().unwrap();
+    assert!(profiles.contains(&serde_json::json!("lab")));
+    for name in names {
+        assert!(profiles.contains(&serde_json::json!(name)), "lost {name}");
+    }
+}
+
+#[test]
 fn profiles_are_explicit_and_offline_commands_ignore_them() {
     let dir = TempDir::new().unwrap();
     let home = dir.path();

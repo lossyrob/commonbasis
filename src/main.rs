@@ -117,10 +117,10 @@ async fn run(cli: Cli) -> Result<Value> {
         }));
     }
     let home = config::home()?;
-    let mut config = Config::load(&home)?;
     if let Command::Backend { action } = cli.command {
-        return config.manage(&home, action);
+        return Config::manage(&home, action);
     }
+    let config = Config::load(&home)?;
     let migrate = matches!(cli.command, Command::Migrate);
     let create = matches!(
         cli.command,

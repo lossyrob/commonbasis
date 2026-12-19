@@ -666,8 +666,8 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "The same command cases exercise SQLite and PostgreSQL. The PostgreSQL case requires the separate disposable server run.",
-      "sha256": "2a70b24aa1a912817968d83202a1d0a6b502ea0d01dd67120027be05e5ecf2d1"
+      "observed": "The command tests cover concurrent profile edits, UTC receipt timestamps and competing submissions. The separate PostgreSQL run also races first-time migrations.",
+      "sha256": "101af9ec309a958aaf3478be046a839e0c30140044567e1beeec8bb3cc171300"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",

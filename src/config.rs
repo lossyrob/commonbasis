@@ -114,12 +114,26 @@ impl Config {
         })
     }
 
-    pub fn manage(&mut self, home: &Path, command: Backend) -> Result<Value> {
+    pub fn manage(home: &Path, command: Backend) -> Result<Value> {
+        if matches!(command, Backend::List) {
+            return Ok(Self::load(home)?.list());
+        }
+        fs::create_dir_all(home)?;
+        // config.toml is replaced on each save; lock a stable sibling instead.
+        let lock = fs::File::options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(home.join("config.lock"))?;
+        lock.lock()
+            .context("cannot lock the Simplex configuration")?;
+        let mut config = Self::load(home)?;
         match command {
-            Backend::List => return Ok(self.list()),
+            Backend::List => unreachable!("handled without a writer lock"),
             Backend::Default { name } => {
-                self.profile(Some(&name))?;
-                self.default = Some(name);
+                config.profile(Some(&name))?;
+                config.default = Some(name);
             }
             Backend::Add {
                 name,
@@ -132,7 +146,7 @@ impl Config {
                     "choose a profile name other than local"
                 );
                 ensure!(
-                    !self.profiles.contains_key(&name),
+                    !config.profiles.contains_key(&name),
                     "backend already exists: {name}"
                 );
                 let profile = Profile {
@@ -141,14 +155,13 @@ impl Config {
                     ca_cert: ca_cert.map(std::path::absolute).transpose()?,
                 };
                 profile.endpoint()?;
-                self.profiles.insert(name, profile);
+                config.profiles.insert(name, profile);
             }
         }
-        fs::create_dir_all(home)?;
         let mut tmp = tempfile::NamedTempFile::new_in(home)?;
-        tmp.write_all(toml::to_string(self)?.as_bytes())?;
+        tmp.write_all(toml::to_string(&config)?.as_bytes())?;
         tmp.persist(home.join("config.toml"))?;
-        Ok(self.list())
+        Ok(config.list())
     }
 
     fn profile(&self, name: Option<&str>) -> Result<Option<&Profile>> {
