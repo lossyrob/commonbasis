@@ -1,0 +1,9 @@
+plan	worker	controller	question	input_bytes	plan_bytes	seconds/exit
+01	marsh	live	first	23860	2663	4/0,4/0,9/0,1/0
+02	bell	live	general	23876	2757	4/0,4/0,4/0,4/0,7/0
+03	gale	live	general	23876	2885	3/0,3/0,9/0,0/1,1/0
+04	clay	pending	general	23988	2737	4/0,4/0,1/1,2/0,1/0
+05	birr	pending	first	23972	2821	4/0,4/0,4/0
+06	zinc	live	first	23860	2664	3/0,3/0,1/0,1/0,1/0,1/0,2/0,1/1,1/1
+07	wren	live	first	23860	2629	4/0,4/0,11/0,3/0
+08	poppy	live	general	23876	2625	1/0,4/0,4/0,9/0,1/0

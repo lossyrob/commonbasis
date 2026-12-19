@@ -1,0 +1,6 @@
+NORTH / N3    Terminal Operations station report    8 January 08:15
+Controller: RT-39   Session: 09:00–10:00   Read: N3/site-board.csv
+Display start: Read the channel at session open.
+Refresh: on confirmed publication after start
+Session reset: clear previous display cache
+Independent of dispatch, terminal totals and scheduler resume tests

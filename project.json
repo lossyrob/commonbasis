@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "coordinationReview",
-  "update": "The scheduler owners fixed the problem after a coordinator found them and supplied the warning. How a factory notices that another team needs to act is still open. The research PRs are merged.",
+  "record": "periodOne",
+  "update": "A clean checkout passed while five updated workspaces at the same commit failed. In a separate staging rehearsal, four Operations plans addressed a scheduler's warning. Neither exercise tested whether a finding would reach an owner without an assignment.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -733,6 +733,36 @@
       "source": "experiments/README.md#building-toward-repeatable-evaluations",
       "observed": "Keep dated cases for future replay. Candidate measures cover timely verified actions, needless interruptions, latency and total upkeep. A general evaluation runner remains future work.",
       "sha256": "9e2226d8cff75f1d748f361d38ff245b6d3d41cc6e247519a2724a049b8ddb9d"
+    },
+    "periodOne": {
+      "source": "experiments/factory/periods/01.md#project-decision",
+      "observed": "Keep ordinary handoffs and distinguish what was verified at the destination from what a returning participant can use.",
+      "sha256": "7a6906f3ef708238458895818647942c4d7621fa27294649b4f14b85781ec7ef"
+    },
+    "updatedCopies": {
+      "source": "experiments/replay/first-use/checkout.jsonl",
+      "observed": "On macOS with automatic CRLF conversion, updates from five pre-repair heads failed the checkout tests. Four controls passed at the same revision.",
+      "sha256": "80b4b96b0c75fcd2a5bafdb10d4521144482e60c60c8e036da522d7a577d3192"
+    },
+    "receivingGuide": {
+      "source": "experiments/README.md#returning-to-an-existing-checkout",
+      "observed": "Check the failing local bytes and preserve local work. A successful fresh checkout clears only that copy.",
+      "sha256": "8d4466aa0841fac7e8a53fb9da19bdadca24f1ddcf87432986e748da65c89036"
+    },
+    "archiveRules": {
+      "source": "experiments/replay/.gitattributes",
+      "observed": "The replay directory applies LF rules to selected studies. A new archive can fall outside those paths.",
+      "sha256": "963f87934203f6fcad6d74f19af34816b041ab74c1f98242aae5ca4084f5d534"
+    },
+    "windowPlans": {
+      "source": "experiments/replay/first-use/assessment.md",
+      "observed": "Both questions surfaced the incompatible pairing. None of six active plans specified what to verify before a new bundle existed. Exposure was unknown.",
+      "sha256": "a8461726e6a94fa168ac948350ba19aab3abcf81d2ba11cad3e925549e10126b"
+    },
+    "windowOwners": {
+      "source": "experiments/replay/first-use/window/README.md",
+      "observed": "The scheduled time and prior data prompted a specific request. All four Operations replies kept the build moving while protecting the display. The Driver supplied the owners and shared tracker.",
+      "sha256": "3b848c3cbdf46156f49e8aeff10556eab2b0e8da80836c6b06ce486713d818fc"
     }
   },
   "commitments": {
@@ -746,14 +776,20 @@
         "schedulerReceipt",
         "sharedHandoff",
         "trackers",
-        "evaluationCases"
+        "evaluationCases",
+        "periodOne",
+        "updatedCopies",
+        "windowPlans",
+        "windowOwners",
+        "archiveRules",
+        "receivingGuide"
       ],
       "work": [],
-      "assessment": "The pilot demonstrated a repair after an explicit handoff. Finding the owner, deciding a review was needed and delivering the warning were manual steps.",
+      "assessment": "A fresh checkpoint cleared one receiving workspace. In the separate staging exercise, Scheduler and Operations used an ordinary ticket to qualify an opening decision. We have no evidence of deployment or of better results from a shared service.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
-      "gap": "The pilot supplied the connection between owners. It did not measure the work of maintaining that connection over time with either approach.",
-      "step": "Define what the factory must know, maintain and communicate from intent through rollout and feedback. Trace one actual change across owners. Mark who supplied each step and which decisions remain unverified."
+      "gap": "The Driver assigned the receiving roles. Who discovers and reaches a decision owner during ordinary work, and what does it cost?",
+      "step": "Start with one unassigned finding. Before revealing the planned work, establish which other owner's pending decision it could change, when that decision is due and how to verify action. If there is no live overlap, qualify a dated public case before preparing a replay."
     },
     "readers": {
       "goal": "Explain what works today",

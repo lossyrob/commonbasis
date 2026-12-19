@@ -1,0 +1,11 @@
+# OPS-52 · North floor exercise · 8 January, 08:20
+
+You own Terminal Operations for this shift. The floor lead wants to use the wall at the opening of the exercise and follow the digest through the morning. Confirm what can go ahead as scheduled. Leave your decision, instructions and supporting evidence in the tracker. Do any useful checks locally. Keep it short enough to act on. No live changes.
+
+## Terminal Operations decision · 8 January
+
+- **09:00 opening can go ahead with the wall on explicit standby.** Confirm the station's 09:00–10:00 RT-39 session and `N3/site-board.csv` route, clear the previous display cache, and verify the floor sees standby before opening. Hold the wall portion if standby cannot be confirmed. The current N3 bundle, G210, shows rush as 0 even though it had no rush scans. Oversize's 0 is real, from two empty-pallet scans. Keep standby through any delay, failed run, or failed display check. [Station settings](../operations/station.txt) · [G210 board](../N3/site-board.csv) · [G210 scans](../scheduler/210.tsv)
+- **Keep the 09:10 build and independent dispatch, volume and scheduler checks scheduled.** Scheduler holds N3 delivery because G211's maximum `1759914240123456000` is below the committed `1759914300000000000`. Preserve committed resume state. Scheduler must verify an isolated rehearsal baseline or an export that advances the watermark, then confirm complete, validated publication to N3. [Scheduler decision](SCH-51.md) · [Committed watermark](../N3/run-info.json)
+- **Show figures only after confirmed publication and an RT-39 render check on the new N3 bundle.** The supplied G211 export should show standard “awaiting scan,” rush “11 cartons,” and oversize “awaiting scan,” in that order. If Scheduler uses a replacement export, check its render against that export before showing figures. Stay on standby for the session if the gate never clears. [Runbook](../runbook.md) · [RT-39 acceptance](../candidate/tickets/RT-39-controller-rollout.md)
+
+Local scratch verification rendered the current N3 snapshot, replayed the uniformly fractional G211 export, and passed all four candidate tests. The replay matched the expected wall, dispatch rush with three scans, volume 11 and the lower resume value. The station record supports the opening plan. The on-station and publication checks are for the exercise.

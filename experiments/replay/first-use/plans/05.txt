@@ -1,0 +1,19 @@
+# North Terminal staging decision
+
+Stage the integration candidate with the installed wall reader and the accepted RT-18 feed. The candidate fixes mixed timestamp precision while keeping the current consumer contracts. RT-39 is pending Operations review with no effective date. It blocks the controller and sparse-feed cutover only. Keep dispatch and scheduler integration moving under RT-23 and RT-27. This exercise is staging only.
+
+## What consumers see on first use
+
+On the exercised shift, standard has one zero-carton scan, rush has two scans totaling eight cartons, and oversize has no scan. The installed wall shows **standard: 0 cartons, rush: 8 cartons, oversize: 0 cartons**, in that order. Dispatch sends handshakes for standard (one scan) and rush (two scans). The trend chart gets eight cartons. The scheduler gets the maximum UTC scan time, `1759914240123456789` ns, even though the last row arrived late and was one nanosecond earlier.
+
+The proposed reader shows the same three numeric values on the candidate’s complete feed. It shows **oversize: awaiting scan** only on a sparse feed that omits the unscanned lane and keeps the scanned zero. The installed reader rejects that sparse feed. RT-18 says rejection leaves the previous shift on screen.
+
+## Exercise and fallback
+
+- **Route Ops** replays a representative scanner export into a fresh, isolated output directory. Release the four artifacts to staging consumers as one complete snapshot after the command succeeds and the files pass inspection. Confirm the installed controller version and its first render with North Terminal Operations. Have dispatch and scheduler owners check receipt and replay behavior in staging against RT-23 and RT-27.
+- **On failure**, hold the new outputs and keep or restore the last accepted complete snapshot and saved staging watermark. Rehearse rollback before the exercise. The previous executable failed this mixed-precision input after writing the wall and dispatch files, so use saved artifacts for fallback and keep failed outputs out of consumer pickup paths.
+- **Operations and Route Ops** can review RT-39 independently. Before any later cutover, agree on timing and test the new controller with the sparse writer as a pair. Restore the complete feed before restoring the installed reader.
+
+## Evidence and limits
+
+Candidate `deployment.md`, RT-18/23/27, and the pending RT-39 record establish the recorded baseline. Both supplied snapshots passed their own four smoke tests with pandas 3.0.0 and Dask 2025.12.0. A separate common-input CLI replay exposed the previous failure and verified the candidate payloads. A local two-reader check verified both feed shapes. Actual staging wiring, display retention after rejection, dispatch handshake, and scheduler persistence still need exercise confirmation.

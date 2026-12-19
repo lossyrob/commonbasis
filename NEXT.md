@@ -2,9 +2,9 @@
 
 ## What changed
 
-The scheduler owners fixed the problem after a coordinator found them and supplied the warning. How a factory notices that another team needs to act is still open. The research PRs are merged.
+A clean checkout passed while five updated workspaces at the same commit failed. In a separate staging rehearsal, four Operations plans addressed a scheduler's warning. Neither exercise tested whether a finding would reach an owner without an assignment.
 
-[Evidence and limits](docs/iterations/84-coordination.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/01.md#project-decision) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Define what the factory must know, maintain and communicate from intent through rollout and feedback. Trace one actual change across owners. Mark who supplied each step and which decisions remain unverified.
-  The pilot supplied the connection between owners. It did not measure the work of maintaining that connection over time with either approach.
+- **Coordinate work across design, delivery and rollout** Start with one unassigned finding. Before revealing the planned work, establish which other owner's pending decision it could change, when that decision is due and how to verify action. If there is no live overlap, qualify a dated public case before preparing a replay.
+  The Driver assigned the receiving roles. Who discovers and reaches a decision owner during ordinary work, and what does it cost?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The pilot demonstrated a repair after an explicit handoff. Finding the owner, deciding a review was needed and delivering the warning were manual steps.
+A fresh checkpoint cleared one receiving workspace. In the separate staging exercise, Scheduler and Operations used an ordinary ticket to qualify an opening decision. We have no evidence of deployment or of better results from a shared service.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
 

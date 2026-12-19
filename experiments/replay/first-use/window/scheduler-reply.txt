@@ -1,0 +1,9 @@
+# SCH-51 · North staging job · 7 January, 16:30
+
+Scheduler maintainer, finish scheduling the next rehearsal under the current acceptance. Confirm what you can commit to for the window and leave your decision and any follow-up in the tracker. Use the candidate and check anything you need locally. Keep it short enough to act on. You own the job and delivery schedule. Terminal Operations owns the wall. No live changes.
+
+## Scheduler decision · 7 January
+
+- **8 January, 09:00 opening.** G210 is the last committed N3 bundle and G211 starts at 09:10. Under RT-39 the current controller renders G210 as standard 10, rush 0 and oversize 0. The source has two zero-carton oversize scans and no rush scan, so rush should say “awaiting scan.” Terminal Operations, please confirm explicit standby before opening and keep it through any delay or failed run. If standby is unconfirmed, hold the wall portion of the rehearsal. A failed run leaves G210 in place, so it cannot serve as the visible fallback.
+- **09:10 job.** Keep the G211 candidate build and independent consumer checks scheduled. Scratch replay of `scheduler/211.tsv` passed, along with all four candidate tests. Its timestamps are uniformly fractional. The bundle has only rush/11, dispatch rush with three scans, volume 11 and resume value `1759914240123456000`. The RT-39 reader renders standard and oversize as “awaiting scan.”
+- **Delivery gate.** G211’s maximum is below G210’s committed `1759914300000000000`. Scheduler will hold N3 delivery until the replay state and validation are verified. Use an isolated replay baseline for the rehearsal or obtain an export that advances the watermark. Preserve the committed resume state while checking. Publish the complete validated bundle together. Operations can leave standby after confirming the selected N3 controller reads the new bundle and renders it correctly. No figures are promised for opening or at job start.

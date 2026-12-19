@@ -8,6 +8,8 @@ Four independent reviews redirected the [pilot](https://github.com/lossyrob/simp
 
 **What v1 should change.** Before the Driver commits effort, a reviewer who hasn't seen the queue challenges the question itself. At the end, check whether that challenge changed a consequential choice and what it cost.
 
+[First period and review](periods/01.md) · [A change across owners](coordination.md)
+
 ## Who decides and who checks
 
 ```mermaid

@@ -4,3 +4,4 @@ historical/django/**   text=auto eol=lf
 historical/cargo/**    text=auto eol=lf
 historical/operator/** text=auto eol=lf
 direction/**           text=auto eol=lf
+first-use/**           text=auto eol=lf
