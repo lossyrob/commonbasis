@@ -6,6 +6,8 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
+The [research factory](factory/README.md) describes who chooses the work, how a fresh reviewer challenges the question before seeing the queue and how we assess the process after each period.
+
 **How does a change in one workstream reach the people and agents who need to act on it in another?** The [scheduler study](replay/historical/operator/repair/README.md) measured repair after someone handed the warning to the right owner. We still need to account for how that connection gets made.
 
 1. **Describe the coordination work.** Follow an intention through design, parallel changes, verification, rollout and feedback. At each transition identify who decides, what they rely on, who needs to learn of a change and how to verify the response. Keep commitment and detail separate. A firm requirement can still be vague.

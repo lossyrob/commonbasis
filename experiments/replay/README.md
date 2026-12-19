@@ -1,5 +1,7 @@
 # Rebuild one reader's inputs
 
+Choosing what to investigate? The [Simplex research factory](../factory/README.md) describes how we run and review a research period.
+
 [When does shared evidence change the work?](pilot/README.md) follows later work through a broker check, a deployment change and a cross-project migration.
 
 The [shutdown comparison](../../docs/iterations/64-shutdown.md) separates observing a successful run from deciding whether a replacement check protects future runs.

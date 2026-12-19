@@ -2,6 +2,8 @@
 
 [Research question #84](https://github.com/lossyrob/simplex/issues/84) · [Discussion #40](https://github.com/lossyrob/simplex/discussions/40) · 19 December 2026
 
+**After the pilot.** The [research factory design](../../factory/README.md) gives a fresh reviewer a chance to challenge the choice of research question before seeing the queue.
+
 **Keep the original finding close to the work. Check who still needs to act when something changes.** An ordinary engineering handoff sometimes helped. Supplying a separate project reading as well has yet to earn its maintenance cost here. We gave people assignments and good access to earlier work. Whether a new finding reaches the right person before anyone assigns the review is a separate, open question.
 
 ## Where this pilot changed the next assignment
