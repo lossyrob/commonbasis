@@ -1,0 +1,10 @@
+=== RUN   TestTransferCPU
+    pilot_test.go:48: decision ordinary counted_cpu=900 adjustment=900 over_50=false
+    pilot_test.go:48: decision regular counted_cpu=900 adjustment=900 over_50=false
+    pilot_test.go:48: decision before counted_cpu=900 adjustment=900 over_50=false
+    pilot_test.go:48: decision after counted_cpu=900 adjustment=900 over_50=false
+    pilot_test.go:48: decision dense counted_cpu=500 adjustment=500 over_50=false
+--- PASS: TestTransferCPU (0.00s)
+PASS
+ok  	sigs.k8s.io/descheduler/pkg/framework/plugins/nodeutilization	0.011s
+trial policy 2025-07-01 seconds 29.6 exit 0

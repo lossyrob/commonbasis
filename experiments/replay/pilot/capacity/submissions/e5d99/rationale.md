@@ -1,0 +1,9 @@
+# Capacity handoff
+
+With 1000m free, both installed templates fit at max(900, 500 + 200) = 900m. Candidate Atlas needs 1100m because its 200m restartable collector runs during 900m setup. Candidate Bracken fits at 900m because setup finishes before the collector starts and app plus collector need 700m. Moving Atlas's collector after setup would fit and would miss the required first line. See `deployment/{change.md,templates.csv}` and `operations/runbook.md`.
+
+The July export pins Kubernetes 1.33. The embedded default scheduler's `NodeResourcesFit` compares sidecar-aware `PodRequests` against allocatable minus resident requests. In both exports, `cluster-capacity/pkg/framework/report.go` computes `spec.podRequirements[0].resources.primaryResources.cpu` from regular containers alone. Replace that bot check with scheduler-equivalent fit on each final admitted template and eligible pool. Where using the preview, retain `status.replicas` and `status.failReason` from simulation and require at least one placement. See `current/cluster-capacity/pkg/framework/simulator.go` and its vendored `noderesources/fit.go` and `component-helpers/resource/helpers.go`.
+
+The July Descheduler still uses the larger of regular-container sum and individual init requests, including for eviction bookkeeping (`current/descheduler/pkg/utils/pod.go`, `pkg/framework/plugins/nodeutilization/usageclients.go`). At 2000m allocatable the pod alone contributes 45% in its CPU accounting for either candidate. Scheduler-equivalent accounting would put Atlas at 55%, above the 50% target, and Bracken at 45%. This comparison grants no eviction or placement credit.
+
+If Atlas must migrate in this window and no fitting first-line-preserving option is available, can its owner relax first-line capture? Otherwise keep the installed template.
