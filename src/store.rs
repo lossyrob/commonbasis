@@ -2,6 +2,7 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
+use std::collections::HashMap;
 use uuid::Uuid;
 
 pub const SCHEMA: i64 = 1;
@@ -307,62 +308,75 @@ impl Store {
             (1..=500).contains(&limit),
             "expected a page size from 1 to 500"
         );
-        // Each receipt references at most one earlier receipt. Page whole threads
-        // at the captured cutoff so a late reply cannot hide on a later page.
+        // Parents always precede replies. Assign even deeply nested replies in
+        // one metadata scan rather than recursively rescanning the project.
         let rows = query(
-            "WITH RECURSIVE members (id, root, event) AS (
-                SELECT id, id, event FROM simplex_receipt
-                WHERE project_id = $1 AND event <= $2 AND related_id IS NULL
-                UNION ALL
-                SELECT r.id, m.root, r.event FROM members m
-                JOIN simplex_receipt r ON r.related_id = m.id
-                WHERE r.project_id = $1 AND r.event <= $2 AND r.event > m.event
-             ), roots AS (
-                SELECT root, max(event) AS latest, count(*) AS items
-                FROM members GROUP BY root
-             ), page AS (
-                SELECT root, latest FROM roots
-                WHERE $3 = '' OR root = (SELECT root FROM members WHERE id = $3)
-                ORDER BY latest DESC LIMIT $4 OFFSET $5
-             )
-             SELECT r.*, page.root,
-                    (SELECT count(*) FROM roots WHERE items = 1) AS unlinked,
-                    (SELECT count(*) FROM roots) AS total
-             FROM page JOIN members m ON m.root = page.root
-             JOIN simplex_receipt r ON r.project_id = $1 AND r.id = m.id
-             ORDER BY page.latest DESC, r.event",
+            "SELECT id, related_id, event FROM simplex_receipt
+             WHERE project_id = $1 AND event <= $2 ORDER BY event",
         )
         .bind(&project.id)
         .bind(through)
-        .bind(focus.map(|id| id.to_string()).unwrap_or_default())
-        .bind(limit)
-        .bind(offset)
         .fetch_all(&mut self.db)
         .await?;
-        ensure!(
-            focus.is_none() || !rows.is_empty(),
-            "receipt not found in this project"
-        );
-        let (unlinked_pending, total) = match rows.first() {
-            Some(row) => (row.try_get("unlinked")?, row.try_get::<i64, _>("total")?),
-            None => (0, 0),
-        };
-        let mut threads: Vec<Thread> = Vec::new();
+        let mut roots = HashMap::<String, usize>::new();
+        let mut groups = Vec::<Vec<i64>>::new();
         for row in rows {
-            let root: String = row.try_get("root")?;
-            let receipt = Receipt::read(row)?;
-            if receipt.receipt == root {
-                threads.push(Thread {
-                    original: receipt,
-                    replies: vec![],
-                });
-            } else {
-                let thread = threads
-                    .last_mut()
-                    .filter(|t| t.original.receipt == root)
-                    .context("missing original for reply")?;
-                thread.replies.push(receipt);
+            let group = match row.try_get::<Option<String>, _>("related_id")? {
+                Some(parent) => *roots.get(&parent).context("missing original for reply")?,
+                None => {
+                    groups.push(Vec::new());
+                    groups.len() - 1
+                }
+            };
+            roots.insert(row.try_get("id")?, group);
+            groups[group].push(row.try_get("event")?);
+        }
+        let unlinked_pending = groups.iter().filter(|group| group.len() == 1).count() as i64;
+        let total = groups.len() as i64;
+        let selected = if let Some(id) = focus {
+            let group = roots
+                .get(&id.to_string())
+                .context("receipt not found in this project")?;
+            vec![groups.swap_remove(*group)]
+        } else {
+            groups.sort_unstable_by_key(|group| std::cmp::Reverse(group.last().copied()));
+            groups
+                .into_iter()
+                .skip(offset as usize)
+                .take(limit as usize)
+                .collect()
+        };
+        // Only hydrate the page. Numbered placeholders work with both drivers;
+        // bound the batch even when one thread spans thousands of events.
+        let events: Vec<_> = selected.iter().flatten().copied().collect();
+        let mut receipts = HashMap::new();
+        for batch in events.chunks(500) {
+            let slots = (2..=batch.len() + 1)
+                .map(|i| format!("${i}"))
+                .collect::<Vec<_>>()
+                .join(",");
+            let sql = format!(
+                "SELECT * FROM simplex_receipt WHERE project_id = $1 AND event IN ({slots})"
+            );
+            let mut read = query(&sql).bind(&project.id);
+            for event in batch {
+                read = read.bind(*event);
             }
+            for row in read.fetch_all(&mut self.db).await? {
+                let receipt = Receipt::read(row)?;
+                receipts.insert(receipt.event, receipt);
+            }
+        }
+        let mut threads = Vec::new();
+        for group in selected {
+            let mut items = group
+                .into_iter()
+                .map(|event| receipts.remove(&event).context("missing receipt in view"));
+            let original = items.next().context("empty thread")??;
+            threads.push(Thread {
+                original,
+                replies: items.collect::<Result<_>>()?,
+            });
         }
         let next = offset + threads.len() as i64;
         Ok(View {
@@ -419,4 +433,40 @@ async fn by_request(
         .await?
         .map(Receipt::read)
         .transpose()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn one_deep_thread_survives_multiple_fetch_batches() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let project = store.create("nested").await?;
+        let mut parent = None;
+        for i in 0..502 {
+            let finding = Finding {
+                note: i.to_string(),
+                source: None,
+                source_revision: None,
+                relation: parent.map(Relation::Corrects),
+            };
+            let receipt = store
+                .submit(&project, finding, Uuid::new_v4(), "test", "test")
+                .await?;
+            parent = Some(receipt.receipt.parse()?);
+        }
+        let project = store.project("nested").await?;
+        let view = store
+            .view(&project, parent, 0, project.last_event, 1)
+            .await?;
+        assert_eq!(view.threads.len(), 1);
+        let thread = &view.threads[0];
+        assert_eq!(thread.original.event, 1);
+        assert_eq!(thread.replies.len(), 501);
+        for (i, reply) in thread.replies.iter().enumerate() {
+            assert_eq!(reply.event, i as i64 + 2);
+        }
+        Ok(())
+    }
 }
