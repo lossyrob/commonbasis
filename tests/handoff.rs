@@ -76,6 +76,11 @@ fn handoff(a: &Path, b: &Path) {
     let original = ok(a, &["--project", id, "receipt", "--request", request]);
     assert_eq!(original["finding"]["note"], note);
     assert_eq!(original["state"], "pending");
+    let received = original["received_at"].as_str().unwrap();
+    assert_eq!(
+        received.replace(|c: char| c.is_ascii_digit(), "0"),
+        "0000-00-00T00:00:00.000Z"
+    );
     assert_eq!(original["run"], "A");
     assert!(original["finding"]["relation"].is_null());
     assert_eq!(

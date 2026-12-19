@@ -21,6 +21,8 @@ On first use without a profile, `project create` initializes a per-user SQLite d
 
 Commands return JSON (`format: 1`) except for help and the embedded guides. Store errors exit nonzero. `note` prints the project and request UUIDs to stderr before attempting the write. A successful result on stdout includes the receipt UUID, project event number, actor, run label, client build digest, receipt time and original finding. The source and revision are optional locators: the command does not read the named file.
 
+New receipts record `received_at` at insertion in UTC, for example `2026-12-19T20:31:29.648Z`. Earlier development builds used database-specific timestamps. Retrying a submission returns its original timestamp. Use `event`, not wall-clock time, to order findings within a project.
+
 ## Two clients, one project
 
 Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. Supply the password through `SIMPLEX_PG_PASSWORD` or name a different environment variable with `--password-env`. The URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.

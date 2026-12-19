@@ -231,22 +231,30 @@ impl Store {
                 bail!("related receipt not found in this project: {id}");
             }
         }
-        let row = query(
+        // Override the v1 default without changing the migration checksum.
+        // PostgreSQL's CURRENT_TIMESTAMP is fixed before waiting for the lock.
+        let received_at = if self.postgres {
+            r#"to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')"#
+        } else {
+            "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
+        };
+        let insert = format!(
             "INSERT INTO simplex_receipt
-            (project_id, id, event, actor, request_id, run_id, client_build, finding, related_id)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",
-        )
-        .bind(&project.id)
-        .bind(Uuid::new_v4().to_string())
-        .bind(event)
-        .bind(&self.actor)
-        .bind(request.to_string())
-        .bind(run)
-        .bind(build)
-        .bind(serde_json::to_string(&finding)?)
-        .bind(related)
-        .fetch_one(&mut *tx)
-        .await?;
+             (project_id, id, event, actor, request_id, run_id, client_build, finding, related_id, received_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,{received_at}) RETURNING *"
+        );
+        let row = query(&insert)
+            .bind(&project.id)
+            .bind(Uuid::new_v4().to_string())
+            .bind(event)
+            .bind(&self.actor)
+            .bind(request.to_string())
+            .bind(run)
+            .bind(build)
+            .bind(serde_json::to_string(&finding)?)
+            .bind(related)
+            .fetch_one(&mut *tx)
+            .await?;
         let receipt = Receipt::read(row)?;
         tx.commit().await?;
         Ok(receipt)
