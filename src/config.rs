@@ -186,7 +186,7 @@ impl Config {
             return Ok((profile.connection_url()?, migrate));
         }
         let path = home.join("simplex.sqlite");
-        let initialize = migrate || create;
+        let initialize = migrate || (create && !path.try_exists()?);
         if initialize {
             fs::create_dir_all(home)?;
         } else {

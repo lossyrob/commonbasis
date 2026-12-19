@@ -5,8 +5,10 @@ use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
 use std::collections::HashMap;
 use uuid::Uuid;
 
-pub const SCHEMA: i64 = 1;
+pub mod review;
+pub const SCHEMA: i64 = 2;
 const INTAKE: &str = include_str!("../migrations/001-intake.sql");
+const REVIEW: &str = include_str!("../migrations/002-review.sql");
 
 #[derive(Serialize)]
 pub struct Project {
@@ -15,7 +17,7 @@ pub struct Project {
     pub last_event: i64,
 }
 
-#[derive(Serialize, Deserialize, PartialEq)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum Relation {
     Challenges(Uuid),
@@ -23,15 +25,17 @@ pub enum Relation {
     Corrects(Uuid),
 }
 
-#[derive(Serialize, Deserialize, PartialEq)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 pub struct Finding {
     pub note: String,
     pub source: Option<String>,
     pub source_revision: Option<String>,
     pub relation: Option<Relation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub basis: Option<String>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct Receipt {
     pub project: String,
     pub receipt: String,
@@ -41,6 +45,8 @@ pub struct Receipt {
     pub run: String,
     pub client_build: String,
     pub received_at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub received_under: Option<i64>,
     pub state: &'static str,
     pub finding: Finding,
 }
@@ -58,6 +64,8 @@ pub struct View {
     pub unlinked_pending: i64,
     pub threads: Vec<Thread>,
     pub next_cursor: Option<String>,
+    #[serde(flatten)]
+    pub account: review::Account,
 }
 
 impl Receipt {
@@ -71,6 +79,7 @@ impl Receipt {
             run: row.try_get("run_id")?,
             client_build: row.try_get("client_build")?,
             received_at: row.try_get("received_at")?,
+            received_under: row.try_get("received_under")?,
             state: "pending",
             finding: serde_json::from_str(row.try_get("finding")?)?,
         })
@@ -136,27 +145,41 @@ impl Store {
             );
             sqlx::raw_sql(INTAKE).execute(&mut *tx).await?;
             query("INSERT INTO simplex_schema (version, checksum) VALUES ($1, $2)")
-                .bind(SCHEMA)
+                .bind(1_i64)
                 .bind(&checksum)
                 .execute(&mut *tx)
                 .await?;
         }
-        let rows = query("SELECT version, checksum FROM simplex_schema")
+        let rows = query("SELECT version, checksum FROM simplex_schema ORDER BY version")
             .fetch_all(&mut *tx)
             .await?;
+        let checksums = [
+            checksum,
+            format!("{:x}", Sha256::digest(REVIEW.replace("\r\n", "\n"))),
+        ];
         ensure!(
-            rows.len() == 1,
-            "expected a single schema version; contact the maintainer"
+            !rows.is_empty() && rows.len() <= checksums.len(),
+            "incompatible store schema; this client requires version {SCHEMA}; contact the maintainer"
         );
-        let version: i64 = rows[0].try_get("version")?;
-        ensure!(
-            version == SCHEMA,
-            "incompatible store schema; this client requires version {SCHEMA}; found {version}; contact the maintainer"
-        );
-        ensure!(
-            rows[0].try_get::<String, _>("checksum")? == checksum,
-            "store migration checksum mismatch"
-        );
+        for (i, row) in rows.iter().enumerate() {
+            ensure!(
+                row.try_get::<i64, _>("version")? == i as i64 + 1
+                    && row.try_get::<String, _>("checksum")? == checksums[i],
+                "store migration checksum or version mismatch"
+            );
+        }
+        if rows.len() == 1 {
+            ensure!(
+                initialize,
+                "store schema 1; this client requires version {SCHEMA}; contact the maintainer"
+            );
+            sqlx::raw_sql(REVIEW).execute(&mut *tx).await?;
+            query("INSERT INTO simplex_schema (version, checksum) VALUES ($1, $2)")
+                .bind(SCHEMA)
+                .bind(&checksums[1])
+                .execute(&mut *tx)
+                .await?;
+        }
         tx.commit().await?;
         Ok(())
     }
@@ -232,6 +255,16 @@ impl Store {
             );
             return Ok(previous);
         }
+        ensure!(
+            review::published(&mut tx, &project.id, &self.actor, request)
+                .await?
+                .is_none(),
+            "request_conflict: key used for publication"
+        );
+        let received_under = review::head(&mut tx, &project.id, event - 1).await?;
+        if let Some(pin) = &finding.basis {
+            review::cutoff(&mut tx, project, pin, true).await?;
+        }
         let related = finding.relation.as_ref().map(|relation| match relation {
             Relation::Challenges(id) | Relation::Corroborates(id) | Relation::Corrects(id) => {
                 id.to_string()
@@ -256,8 +289,8 @@ impl Store {
         };
         let insert = format!(
             "INSERT INTO simplex_receipt
-             (project_id, id, event, actor, request_id, run_id, client_build, finding, related_id, received_at)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,{received_at}) RETURNING *"
+             (project_id, id, event, actor, request_id, run_id, client_build, finding, related_id, received_under, received_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,{received_at}) RETURNING *"
         );
         let row = query(&insert)
             .bind(&project.id)
@@ -269,6 +302,7 @@ impl Store {
             .bind(build)
             .bind(serde_json::to_string(&finding)?)
             .bind(related)
+            .bind(received_under)
             .fetch_one(&mut *tx)
             .await?;
         let receipt = Receipt::read(row)?;
@@ -331,7 +365,13 @@ impl Store {
             roots.insert(row.try_get("id")?, group);
             groups[group].push(row.try_get("event")?);
         }
-        let unlinked_pending = groups.iter().filter(|group| group.len() == 1).count() as i64;
+        let account = self.account(project, through, true).await?;
+        let unlinked_pending = roots
+            .iter()
+            .filter(|(id, index)| {
+                groups[**index].len() == 1 && !account.considered.contains_key(id.as_str())
+            })
+            .count() as i64;
         let total = groups.len() as i64;
         let selected = if let Some(id) = focus {
             let group = roots
@@ -380,6 +420,7 @@ impl Store {
         }
         let next = offset + threads.len() as i64;
         Ok(View {
+            account,
             project: project.id.clone(),
             through,
             unlinked_pending,
@@ -389,13 +430,13 @@ impl Store {
         })
     }
 
-    pub async fn inbox(
+    pub async fn inbox_page(
         &mut self,
         project: &Project,
         after: i64,
         through: i64,
         limit: i64,
-    ) -> Result<Vec<Receipt>> {
+    ) -> Result<(Vec<Receipt>, Option<String>)> {
         ensure!(
             0 <= after && after <= through && through <= project.last_event,
             "expected 0 <= after <= through <= {}",
@@ -405,17 +446,37 @@ impl Store {
             (1..=500).contains(&limit),
             "expected a page size from 1 to 500"
         );
-        let rows = query(
+        let mut rows = query(
             "SELECT * FROM simplex_receipt WHERE project_id = $1
              AND event > $2 AND event <= $3 ORDER BY event LIMIT $4",
         )
         .bind(&project.id)
         .bind(after)
         .bind(through)
-        .bind(limit)
+        .bind(limit + 1)
         .fetch_all(&mut self.db)
         .await?;
-        rows.into_iter().map(Receipt::read).collect()
+        let more = rows.len() > limit as usize;
+        rows.truncate(limit as usize);
+        let receipts = rows
+            .into_iter()
+            .map(Receipt::read)
+            .collect::<Result<Vec<_>>>()?;
+        let next = receipts
+            .last()
+            .filter(|_| more)
+            .map(|last| format!("{}:{}:{through}", project.id, last.event));
+        Ok((receipts, next))
+    }
+
+    pub async fn inbox(
+        &mut self,
+        project: &Project,
+        after: i64,
+        through: i64,
+        limit: i64,
+    ) -> Result<Vec<Receipt>> {
+        Ok(self.inbox_page(project, after, through, limit).await?.0)
     }
 }
 
@@ -440,6 +501,43 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    async fn migrating_a_legacy_store_preserves_the_receipt_without_guessing_basis() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let p = store.create("legacy").await?;
+        sqlx::raw_sql(
+            "DROP TABLE simplex_revision; DROP INDEX simplex_related;
+                       ALTER TABLE simplex_receipt DROP COLUMN received_under;
+                       DELETE FROM simplex_schema WHERE version=2;",
+        )
+        .execute(&mut store.db)
+        .await?;
+        let key = Uuid::new_v4();
+        let id = Uuid::new_v4();
+        let note = r#"{"note":"old","source":null,"source_revision":null,"relation":null}"#;
+        query("INSERT INTO simplex_receipt(project_id,id,event,actor,request_id,run_id,client_build,finding)
+               VALUES($1,$2,1,$3,$4,'legacy','test',$5)")
+            .bind(&p.id).bind(id.to_string()).bind(&store.actor).bind(key.to_string()).bind(note)
+            .execute(&mut store.db).await?;
+        query("UPDATE simplex_project SET last_event=1")
+            .execute(&mut store.db)
+            .await?;
+        assert!(store.check_schema(false).await.is_err());
+        store.check_schema(true).await?;
+        store.check_schema(true).await?;
+        let original = store.receipt(&p, id).await?;
+        assert!(original.received_under.is_none());
+        assert!(original.finding.basis.is_none());
+        let retry = store
+            .submit(&p, serde_json::from_str(note)?, key, "new", "test")
+            .await?;
+        assert_eq!(
+            serde_json::to_value(original)?,
+            serde_json::to_value(retry)?
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn one_deep_thread_survives_multiple_fetch_batches() -> Result<()> {
         let mut store = Store::open("sqlite::memory:", true).await?;
         let project = store.create("nested").await?;
@@ -450,6 +548,7 @@ mod tests {
                 source: None,
                 source_revision: None,
                 relation: parent.map(Relation::Corrects),
+                basis: None,
             };
             let receipt = store
                 .submit(&project, finding, Uuid::new_v4(), "test", "test")
