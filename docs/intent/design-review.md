@@ -1,5 +1,19 @@
 # What changed in the first design review
 
+## Progressive resolution
+
+19 December 2026 · Rob's discussion of project memory during the Simplex v0 design
+
+> Sometimes the intention is high-level and unspecific but that still deserves to be part of the system.
+
+> I agree with the point that the relationships between components are themselves a sort of entity under study that can have levels of resolution
+
+**What to preserve.** Rob extended the [earlier principle for conditions](#after-the-condition-design) to intent, the current system, work geometry and the connections between them. A future wave can have an important outcome without a task breakdown. Earlier work may change what makes sense to do next. If a choice today could rule out that outcome, investigate just enough to understand the constraint now.
+
+**Prior work.** Rob sees no fixed boundary with Streamliner. Simplex can absorb useful ideas from it, including how work is shaped in waves and how the combined result is checked against intent. Whether Streamliner is eventually retired or some responsibilities live in a separate software factory remains open.
+
+**Still open.** Keep the [relationship example and alternatives](../design/conditions.md#when-a-relationship-needs-its-own-history) available when choosing how to represent links or navigate levels of detail. This discussion did not select a hierarchy, an edge or node representation, or a v0 implementation task.
+
 ## Building the factory through a product fork
 
 18 December 2026 · Rob's direction after discussing historical replay and reviewing the private fork proposal
