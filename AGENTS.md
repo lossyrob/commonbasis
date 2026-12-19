@@ -25,6 +25,12 @@ The [milestone](docs/intent/design-review.md#directing-development) supersedes t
 4. Commit progress and target `main` with a non-draft PR when ready. Rob owns approval and merge by default. For an explicitly delegated milestone, follow the [review procedure](docs/design/project.md#delegated-review) within its stated limits. A reviewer can request a repair and recheck the revised proposal without an operator interruption.
 5. Pause at the agreed outcome or budget, for consequential judgment, at a boundary or when useful work runs out. Recheck Discussion #1. Compare what happened with what was expected, record remaining uncertainty, and inspect the proposal after `python3 -B loop.py --refresh`. Verify with the read-only checkpoint. Report what changed, why, what still holds and what would follow.
 
+## Choosing research
+
+When choosing or replenishing research, start from the project outcome before ranking leads. Include building or using the missing capability as an alternative. For an independent direction review, give the reviewer the objective and evidence before the proposed queue. Invite them to challenge the question itself.
+
+Ask **could the study succeed if the capability were absent?** Identify any help the coordinator supplies, such as finding the affected owner. Count the work of keeping ordinary tools current too. A narrow study is useful when its possible results would change a named design or operating decision. If both lead to the same action, take that action within scope or record the real blocker. A sentence in the existing plan or issue is enough. See the [pilot example](docs/iterations/84-coordination.md#where-the-pilot-supplied-the-answer).
+
 ## Discussion at intake and at the pause
 
 Run `python3 -B loop.py --discussion` at both boundaries. This separate read-only check uses an authenticated GitHub CLI. It compares the topic, comments and nested replies with `discussion_1` in work.json. If the CLI is unavailable or a page is incomplete, read the whole thread through GitHub. Record any coverage gap explicitly. The offline tests cannot establish that the thread is current.

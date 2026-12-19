@@ -511,17 +511,14 @@
       "title": "Prepare a blind comparison of release reviews",
       "source": "docs/design/omissions.md#what-to-compare",
       "after": ["omissions"],
-      "question": "Is the proposed discovery study worth preparing?",
       "brief": {
-        "kind": "later",
-        "summary": "The design is ready. No cases have been prepared and no reviewers have started.",
-        "context": "A release can pass every listed check and still break a promise nobody translated into a requirement. We want to know if deliberately looking for a counterexample helps.",
-        "example": "A contest accepts entries until 5 pm, but judges get a list at 4:30. A reviewer should look for a later import before declaring that entries were lost.",
-        "judgment": "The proposed comparison costs up to 120 reviewer-minutes plus setup and scoring. It would tell us whether a larger trial is worth considering. Two projects cannot establish general effectiveness.",
-        "recommendation": "Start by checking whether one fresh fictional case can be scored fairly before investing in the full comparison.",
-        "alternative": "Defer the pilot and rely on ordinary review while we gather more examples from everyday work."
+        "kind": "info",
+        "summary": "The proposed twelve fictional release reviews are on hold. No preparation or reviewer time is requested.",
+        "context": "An assigned review could test how a reader finds a missing requirement. It supplies the decision to start a review.",
+        "judgment": "The coordinator can first check whether this would resolve a concrete project choice.",
+        "revisit": "If a release decision turns on how reviewers search for an omitted condition."
       },
-      "wait": "Preparation can wait for review of the design and cost. Other experiments can proceed.",
+      "wait": "Set aside. Revisit only if a real coordination decision depends on the review method.",
       "finish": "If selected, prepare a new fictional case and independently challenge whether a fair answer can be derived from its records. Keep the answer separate. Stop before running any reviewer sessions."
     },
     {
@@ -529,7 +526,7 @@
       "title": "Do the two review questions change what an investigator does?",
       "source": "experiments/alignment/coverage.md#where-both-checks-go-quiet",
       "after": ["coverage"],
-      "wait": "Await an independent case from ordinary work. No action needed from Rob or delivery sessions.",
+      "wait": "Fold into a real handoff if choosing the questions could change what the recipient does. No separate study is queued.",
       "finish": "Compare the original handoff with the action after each question. Record missed failures, extra tests and effort. Recommend retaining, narrowing or dropping the questions before any adoption."
     }
   ]
