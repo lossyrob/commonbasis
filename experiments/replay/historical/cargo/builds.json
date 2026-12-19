@@ -1,0 +1,34 @@
+[
+  {
+    "binary": "before",
+    "log": "retry-build.log",
+    "source": "before",
+    "target": "build",
+    "sha256": "12c5422ade20a651781e22f5e9c97bb6b6dd07d64680da9f5206eda89d5fcb20",
+    "bytes": 43534128
+  },
+  {
+    "binary": "changed",
+    "log": "changed-build.log",
+    "source": "changed",
+    "target": "build",
+    "sha256": "12c5422ade20a651781e22f5e9c97bb6b6dd07d64680da9f5206eda89d5fcb20",
+    "bytes": 43534128
+  },
+  {
+    "binary": "independent",
+    "log": "isolated-build.log",
+    "source": "changed",
+    "target": "build-second",
+    "sha256": "fa1dc36d3e28109ea64c3040f32f1d05c907b363cf3055cc4bbaedc37a0be7bc",
+    "bytes": 43533808
+  },
+  {
+    "binary": "alternate",
+    "log": "alt-build.log",
+    "source": "alternate",
+    "target": "build-third",
+    "sha256": "00a7e168714dcc9883ef40ec70d1aebb51ce99214f9664e89341308378c744bb",
+    "bytes": 43543568
+  }
+]

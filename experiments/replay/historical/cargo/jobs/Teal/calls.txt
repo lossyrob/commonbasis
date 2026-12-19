@@ -1,0 +1,46 @@
+1797671548 1797671549 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml -F tool
+1797671550 1797671551 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml -F tool
+1797671551 1797671551 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml
+1797671551 1797671551 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml
+1797671551 1797671551 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_implicit/Cargo.toml -F tool
+1797671551 1797671552 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_implicit/Cargo.toml -F tool
+1797671552 1797671552 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/required_forced/Cargo.toml
+1797671552 1797671552 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/required_forced/Cargo.toml
+1797671552 1797671552 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml
+1797671552 1797671553 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml
+1797671553 1797671553 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml --target aarch64-apple-darwin
+1797671553 1797671553 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml --target aarch64-apple-darwin
+1797671553 1797671554 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_build_forced/Cargo.toml -F tool
+1797671554 1797671554 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_build_forced/Cargo.toml -F tool
+1797671578 1797671578 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml -F tool
+1797671578 1797671578 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml -F tool
+1797671579 1797671579 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml
+1797671579 1797671579 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml
+1797671579 1797671579 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_implicit/Cargo.toml -F tool
+1797671579 1797671579 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_implicit/Cargo.toml -F tool
+1797671579 1797671579 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/required_forced/Cargo.toml
+1797671579 1797671579 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/required_forced/Cargo.toml
+1797671579 1797671579 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml
+1797671579 1797671580 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml
+1797671580 1797671580 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml --target aarch64-apple-darwin
+1797671580 1797671580 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml --target aarch64-apple-darwin
+1797671580 1797671581 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_build_forced/Cargo.toml -F tool
+1797671581 1797671581 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_build_forced/Cargo.toml -F tool
+1797671581 1797671581 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/nested_optional/Cargo.toml
+1797671581 1797671581 101 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/nested_optional/Cargo.toml
+1797671604 1797671604 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml -F tool
+1797671604 1797671605 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml -F tool
+1797671605 1797671605 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml
+1797671605 1797671605 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_forced/Cargo.toml
+1797671605 1797671605 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_implicit/Cargo.toml -F tool
+1797671605 1797671605 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_implicit/Cargo.toml -F tool
+1797671605 1797671606 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/required_forced/Cargo.toml
+1797671606 1797671606 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/required_forced/Cargo.toml
+1797671606 1797671606 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml
+1797671606 1797671606 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml
+1797671606 1797671607 0 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml --target aarch64-apple-darwin
+1797671607 1797671607 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/inherited_build_target/Cargo.toml --target aarch64-apple-darwin
+1797671607 1797671607 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_build_forced/Cargo.toml -F tool
+1797671607 1797671608 0 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/optional_build_forced/Cargo.toml -F tool
+1797671608 1797671608 101 base build -v -Z bindeps --manifest-path ./scratch/artifact-probe/nested_optional/Cargo.toml
+1797671608 1797671608 101 proposal build -v -Z bindeps --manifest-path ./scratch/artifact-probe/nested_optional/Cargo.toml

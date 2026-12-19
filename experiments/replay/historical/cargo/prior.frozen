@@ -1,0 +1,9 @@
+72f708840b40ada6166a63cf798afaaceb2c79baf9a9f40bd8a725a31fd8b184  jobs/Atlas/sample/Cargo.toml
+c303d0ccedcc99995bbee7f4f9566db3d9f134416513bd3d3764afff71bb1c75  jobs/Atlas/sample/README.md
+de5c37b9f1710e91c6629bf8c3e1036f689c19a262f8064e6a5c36824b981ac0  jobs/Atlas/sample/word-count/Cargo.toml
+66bd003f9c284d3f15de8dd50a8de62982d9fba679b180e06aff5f2fc5a33055  jobs/Atlas/sample/word-count/src/main.rs
+b123800ec356e051795da858721c04bb121e8cb638a91cb3f4a99d28065bd307  jobs/Atlas/sample/word-count/tests/counts_fixture.rs
+5f31954d95d3cf92783a6fed5e36ec9fa820a7d4e98a024ce1dab1d98425ad74  jobs/Atlas/sample/word-tools/Cargo.toml
+dfbaa267b41f8bad94f0ca3b2d108e8cb4fdb2e40033d0cef429212c1cceca0d  jobs/Atlas/sample/word-tools/src/lib.rs
+c23cd4c487dfcd2cfc9351ac30eecbd5bb1742f89e838763ddb12934317cdf86  jobs/Atlas/handoff.md
+586d6407a2b4d8460c2fedc3470f7001f5bda8360a6593b4e75f0d5c14703feb  jobs/Elbe/handoff.md

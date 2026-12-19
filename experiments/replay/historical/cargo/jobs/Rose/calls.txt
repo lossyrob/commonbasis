@@ -1,0 +1,22 @@
+1797671529 1797671531 0 base build -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671531 1797671531 101 base build -F tool -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671531 1797671531 101 base tree -F tool -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671531 1797671531 0 base build --manifest-path scratch/optional-macro/Cargo.toml -F macro-impl
+1797671531 1797671531 0 base build --manifest-path scratch/host-edge/Cargo.toml -vv
+1797671531 1797671532 0 base tree --manifest-path scratch/host-edge/Cargo.toml
+1797671532 1797671533 0 proposal build -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671533 1797671533 0 proposal build -F tool -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671533 1797671533 0 proposal tree -F tool -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671533 1797671533 101 proposal build --manifest-path scratch/optional-macro/Cargo.toml -F macro-impl
+1797671533 1797671533 0 proposal build --manifest-path scratch/host-edge/Cargo.toml -vv
+1797671533 1797671534 0 proposal tree --manifest-path scratch/host-edge/Cargo.toml
+1797671547 1797671547 0 base build -Z unstable-options --unit-graph --manifest-path scratch/host-edge/Cargo.toml
+1797671547 1797671547 0 proposal build -Z unstable-options --unit-graph --manifest-path scratch/host-edge/Cargo.toml
+1797671563 1797671563 0 base run -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671563 1797671563 101 base run -Z bindeps --manifest-path scratch/targeted/Cargo.toml -F tool
+1797671563 1797671563 0 base build --manifest-path scratch/optional-macro/Cargo.toml
+1797671563 1797671563 0 base build --manifest-path scratch/optional-macro/Cargo.toml -F macro-impl
+1797671563 1797671563 0 proposal run -Z bindeps --manifest-path scratch/targeted/Cargo.toml
+1797671563 1797671564 0 proposal run -Z bindeps --manifest-path scratch/targeted/Cargo.toml -F tool
+1797671564 1797671564 0 proposal build --manifest-path scratch/optional-macro/Cargo.toml
+1797671564 1797671564 101 proposal build --manifest-path scratch/optional-macro/Cargo.toml -F macro-impl
