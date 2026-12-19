@@ -14,7 +14,7 @@ The [research factory](factory/README.md) describes who chooses the work, how a 
 
 Use the [existing opportunity in #84](https://github.com/lossyrob/simplex/issues/84#issuecomment-7865982405) if it arises. Otherwise check whether the [Django reports](factory/periods/01-django.md) can be encountered in an ordinary queue as it existed before the duplicate decision. A good comparison would catch a distinct regression without reopening unrelated work. The exact pending code remains unverified. If the only records we can present are the two related reports, drop this case for discovery and seek another dated overlap. Keep triage results separate from engineering changes.
 
-For this next period, ask what disagreement would change a decision before repeating a handoff. [Two repeats](factory/periods/01.md#factory-assessment) changed no action here. Keep independent verification.
+Try the [v1.1 dispatch question](factory/README.md#before-repeating-an-investigation) before repeating an investigation. Close the period with a [recommendation for the factory](factory/README.md#factory-recommendation).
 
 Record which action changed, how it was verified, and what the coordinator or reviewer had to do. Compare ordinary work with any proposed intervention at the same level of upkeep. Keep useful results in the relevant issue and [project assessment](../docs/design/project.md).
 
