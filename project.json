@@ -771,8 +771,8 @@
     },
     "archiveRules": {
       "source": "experiments/replay/.gitattributes",
-      "observed": "The intake records now have an LF rule alongside the earlier studies. New paths still need a check.",
-      "sha256": "92a671e695e2092db02e20b0d168d1dcac0ff0b1f5f0bdb36eb730149748d1c6"
+      "observed": "The intake and returning handoff records have LF checkout rules. Verify new paths and existing copies independently.",
+      "sha256": "299f36369a0bde4e86c729247b279e1c9ecbd6664ac969d5f0544fc55636e89c"
     },
     "windowPlans": {
       "source": "experiments/replay/first-use/assessment.md",
@@ -808,13 +808,39 @@
       "source": "experiments/replay/intake/records/proposals.tsv",
       "observed": "Of 38 dated proposals, 20 on main had a comparable snapshot. Eight touched the lockfile. One changed the Django pin.",
       "sha256": "13557168d2aa4052e732cf3b0bcc53b084d8ae4d90d4ccc91c636561a0e2973d"
+    },
+    "periodThree": {
+      "source": "experiments/factory/periods/03.md#project-decision",
+      "observed": "The engineering recheck recovered a limitation. The contributor had already named the planning requirement in an unavailable source. A planning successor’s action is unobserved.",
+      "sha256": "6d74fc64f68ff94fb10b3a5f6491b7f2fe36b0991e6b727270b3a489e41130b9"
+    },
+    "returningProject": {
+      "source": "experiments/replay/returning/records/events.json",
+      "observed": "The contributor recognized the planning connection in a local file. The Driver relayed it at event 5. The archive maps all five source locations to verified copies.",
+      "sha256": "2c6978a0f00b3c5c776fb9bf68db7e7a1e8d5ce4e62c4979ef79557ce7e2d8d2"
+    },
+    "returningCheck": {
+      "source": "experiments/replay/returning/replay.py",
+      "observed": "The optional replay pins the parsed manifests, resolves original source locations, checks submission builds and exercises historical reads separately from current views.",
+      "sha256": "7b59aaf81413c3cbb6293dad5729ef5f3b1735a4cc8a3b1588ab982a43643d5c"
+    },
+    "changedDuty": {
+      "source": "experiments/replay/returning/records/scope.json",
+      "observed": "At the staged Saleor handoff the title index and a fresh project view exposed Django #36419. No receipt after the last pre-assignment cut brought it back before merge.",
+      "sha256": "99fef35df80aee5a63052fa9267081024b590654cc8f8b51882a78708f893dde"
+    },
+    "reconciliation": {
+      "source": "docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan",
+      "observed": "Rob agreed to explore how project maintenance can connect a finding to other plans that depend on it. Preserve the intended outcome while deciding what needs repair. The mechanism and assignment of responsibility remain open.",
+      "sha256": "6171614f4df7b26daf176a2ce2ea11ca5f8d0a7ed452f58785bd177f53c6eb84"
     }
   },
   "commitments": {
     "coordination": {
       "goal": "Coordinate work across design, delivery and rollout",
-      "intent": "participation",
+      "intent": "reconciliation",
       "basis": [
+        "participation",
         "coordinationReview",
         "researchChoice",
         "pilotDirection",
@@ -830,6 +856,10 @@
         "receivingGuide",
         "triageWindow",
         "periodTwo",
+        "periodThree",
+        "returningProject",
+        "returningCheck",
+        "changedDuty",
         "pendingChallenge",
         "migrationCheck",
         "pendingSelection",
@@ -837,11 +867,11 @@
         "cliEvidence"
       ],
       "work": [],
-      "assessment": "The Driver supplied key connections in the earlier handoffs. A fresh CLI reader can see a linked challenge and verify retained or explicitly mapped evidence. Whether the affected owner notices in time remains open.",
-      "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
+      "assessment": "The coordinator relayed a finding to the planning thread. A new reader can see a linked challenge, recover retained evidence and verify explicitly mapped files on one host. We have yet to see the planner act on it.",
+      "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
-      "gap": "Will the affected owner notice a later finding before acting without someone handing them the receipt and cutoff? What does it cost to keep the same decision current in ordinary project tools?",
-      "step": "Save the owner’s current plan and deadline. Follow a new finding without naming the recipient for the contributor. Check what the owner can open and compare the action, unaffected work and upkeep with an ordinary issue or review."
+      "gap": "Can a new owner tell which checks to repeat without someone handing them the answer? What does each approach cost to keep current?",
+      "step": "Compare a maintained issue and plan with the same workflow using Simplex. Follow one validation decision from a new finding to the next owner’s action. Check what safely continued and count every reminder and manual connection."
     },
     "readers": {
       "goal": "Explain what works today",

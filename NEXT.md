@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Save the owner’s current plan and deadline. Follow a new finding without naming the recipient for the contributor. Check what the owner can open and compare the action, unaffected work and upkeep with an ordinary issue or review.
-  Will the affected owner notice a later finding before acting without someone handing them the receipt and cutoff? What does it cost to keep the same decision current in ordinary project tools?
+- **Coordinate work across design, delivery and rollout** Compare a maintained issue and plan with the same workflow using Simplex. Follow one validation decision from a new finding to the next owner’s action. Check what safely continued and count every reminder and manual connection.
+  Can a new owner tell which checks to repeat without someone handing them the answer? What does each approach cost to keep current?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,9 +23,9 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The Driver supplied key connections in the earlier handoffs. A fresh CLI reader can see a linked challenge and verify retained or explicitly mapped evidence. Whether the affected owner notices in time remains open.
+The coordinator relayed a finding to the planning thread. A new reader can see a linked challenge, recover retained evidence and verify explicitly mapped files on one host. We have yet to see the planner act on it.
 
-**Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
+**Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

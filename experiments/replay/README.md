@@ -2,6 +2,8 @@
 
 Choosing what to investigate? The [Simplex research factory](../factory/README.md) describes how we run and review a research period.
 
+[Does an earlier review still apply?](returning/README.md) tests a late qualification on another thread and [a new decision with no new ticket](returning/scope.md).
+
 [What arrived since the last read?](intake/README.md) follows an upstream report through a pending upgrade and a [handoff through the proposed CLI](intake/handoff.md).
 
 [What can a recipient use?](first-use/README.md) replays an update in existing checkouts and a controller switch with a retained file.

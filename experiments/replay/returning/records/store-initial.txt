@@ -1,0 +1,11 @@
+# Include the optional archived-handoff replay
+
+Include `replay.py` with the PR #94 intake fixture. It adds an end-to-end check from the exact archived locators and evidence bytes through the released CLI. The archive tests already check the saved records, and the native handoff tests already cover cursor behavior with their own data. The replay connects those two checks for one archived case and reports the tested build. Keep it outside the routine checkpoint.
+
+From the research workspace, run `python3 -B work/replay.py proposal/experiments/replay/intake ./simplex`. Provide a trusted local CLI binary and Python 3.9 or later. The check selects a fresh SQLite home, compares the original receipt lookup bytes before and after the challenge, and checks the saved continuation, fresh scan after the cutoff, and full scan against the archive. It translates historical event numbers to fresh receipt IDs. This covers one local format-1 sequence. Evidence for PostgreSQL, historical timestamps, writer decisions and timely discovery comes from other work.
+
+The draft and final replay both passed on clean main build `bf9150562847c0cb108d218737e5a454cbee4535`. All seven proposal intake tests passed. Five negative controls failed as expected. A changed payload, a changed locator directory, a dropped delta receipt, changed original lookup bytes and an incompatible output format each produced a specific failure. A run with deliberately unusable inherited Simplex settings left the supplied home untouched.
+
+I used the board assignment and PR snapshots, the supplied draft, the archive handoff and client record, the intake tests, and the CLI guide and native handoff tests. The broad initial listing truncated, so I narrowed it to the assignment and fixture paths. The draft passed as written but only compared parsed receipt objects and accepted unused locator aliases. No verification failed unexpectedly. I left the project CLI untouched because the wrapper writes its usage log outside `work/` and the assignment and archive supplied the needed evidence.
+
+Pending integration is to place the script with the intake fixture and link its invocation from the reproduction note in the proposed PR. Rerun it after staging the actual archive to catch any checkout-byte differences. No product change or commit is required for this sign-off.

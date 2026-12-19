@@ -1,0 +1,7 @@
+# Assembly check
+
+Keep the optional replay. Qualify the sign-off and PR instructions to say that the script checks behavior for the supplied fixture. To claim a replay of the historical locators, use the archive at PR #94 revision `6e1cf734bded5e5ba50eadff0510af354d683a95` or verify the staged copies against that revision. The regression script can stay reusable because the archive revision provides the independent reference for identity.
+
+The project inbox surfaced event 3, receipt `<receipt-3>`, corroborating the first replay and reporting that changing a source locator and its mapping together preserved the replay output. I opened the receipt. Its cited `work/acceptance.md` was absent, so I could not open it, verify its recorded digest or inspect its exact invocations. The inbox had no arrivals after event 3 at the check. I had not seen this finding on the first pass. My original locator test changed only the record and left the mapping alone.
+
+I independently compared the supplied client JSON and all three payloads byte for byte with their blobs at the proposal revision. On build `bf91505`, the supplied archive passed, a payload-only change failed at the digest check, and a locator-only change failed at the mapping check. Changing both the event-3 locator and its mapping key together, with the payload and digest intact, passed with byte-identical summary output. The replay takes both the submitted locator and its expected value from the selected fixture. I left the script and first sign-off unchanged.

@@ -1,0 +1,20 @@
+# First-use replay acceptance evidence
+
+Run from the proof directory using Apple silicon build bf9150562847c0cb108d218737e5a454cbee4535:
+`TMPDIR="$PWD/work" python3 -B drafts/playback/replay.py proposal/experiments/replay/intake ./simplex`.
+The script creates a fresh local SIMPLEX_HOME for each accepted fixture.
+
+Four invocations using the same binary and three separate fixture copies:
+
+| Input | Result |
+| --- | --- |
+| Supplied pending #94 archive | Exit 0. Page [1] and continuation [2] through 2, delta [3] and full [1,2,3] through 3. |
+| Appended a newline to records/metadata.jsonl only | Exit 1 with "source digest mismatch at event 3". |
+| Changed items[2].source from evidence/records/metadata.jsonl to other-team/records/metadata.jsonl only | Exit 1 with the missing locator as the error text. |
+| Made the same source change and moved the matching archive_paths key, keeping its value metadata.jsonl | Exit 0. stdout byte-identical to the supplied-archive run. |
+
+The last two copies differ only in records/client.json from the supplied archive. The fourth invocation shows that replay can check source bytes and round-trip receipt fields for a supplied fixture, while distinguishing a rewritten historical locator requires using the intended archive revision. Both load_case (lines 20–32) and submit (lines 43–56) derive their source identity from the same JSON. The comparison draft calls for testing each exact locator (decision.md line 5). The archive handoff itself documents a narrower directory-only test. No evidence changes the reported observed behavior on the supplied archive.
+
+The replay compares parsed original receipts at replay.py lines 77–79. That establishes equality of JSON content on the tested build. The earlier archived byte-for-byte observation is a separately scoped claim.
+
+First-use friction: the draft instructions name work/replay.py, while the supplied work-in-progress copy is drafts/playback/replay.py. Set TMPDIR when using the proof directory to keep temporary SQLite files under work/. An overly broad initial inventory clipped its output. A focused read located the drafts. The three negative-path variants were planned checks, with zero reruns or setup failures apart from the clipped inventory.

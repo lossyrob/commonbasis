@@ -1,0 +1,17 @@
+# Include as an optional archive replay
+
+Include [replay.py](replay.py) with the #94 intake archive in the research PR. The archive already supplies the three findings, exact locator translations and expected scans. This check adds a way to submit those same findings to a later build and compare the results. The existing [CLI contract](../repo/tests/handoff.rs) covers generic receipt immutability and paging. Leave the new check outside the regular checkpoint.
+
+From this workspace root, run:
+
+```sh
+python3 -B work/replay.py proposal/experiments/replay/intake ./simplex
+```
+
+Point it at a trusted local Simplex executable and a copy of the [intake archive](../proposal/experiments/replay/intake/handoff.md). Keep its three evidence files byte-identical. The script needs write access beside itself for a fresh SQLite home, which it removes at exit. It ignores inherited Simplex settings and runs separate CLI processes. It checks three source digests, three pending receipts and their finding content, the challenge link and the original receipt after the challenge, and four inbox scans. It compares parsed receipts and the recorded scan summaries. Receipt identifiers and timestamps are generated afresh.
+
+The supplied main build `bf91505` matched the four archived observations from `884eec3`: first page through 2 returned event 1, its continuation through 2 returned event 2, a later scan returned event 3, and the full scan returned all three. Five negative checks failed as expected. They covered altered payload bytes, a locator missing from the archive map, a path escaping the records directory, a wrapper changing the returned continuation cutoff, and a wrapper returning incompatible JSON. The configured external profile path was untouched. All seven archive tests passed. The predecessor's script used the system temp directory. The revised script puts the SQLite home under `work/` here.
+
+The archived handoff and client JSON supplied the expected behavior. The CLI guide and Rust contract established the supported commands and the overlap with existing coverage. Local shell and Python were sufficient. The comparison command exited 1 because the revised script differed from the draft. No verification run was blocked.
+
+Include the script beside the intake archive or document its final path when assembling the PR, then rerun the optional command from the assembled tree with a trusted current build. This checks one staged SQLite scenario. It cannot establish discovery by a working agent, old-store migration, PostgreSQL, or operational compatibility across platforms.
