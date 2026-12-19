@@ -127,7 +127,7 @@ def upkeep(root):
 def documents(root):
     # Keep the index deliberately scoped. Never walk arbitrary project or feedback files.
     paths = [root / name for name in ("README.md", "AGENTS.md", "REVIEW.md",
-                                       "feedback/discussion-1.md", "feedback/README.md")]
+                                       "feedback/discussion-1.md", "feedback/README.md", "experiments/README.md")]
     for folder in ("docs/design", "docs/intent", "docs/iterations", "experiments/replay", "experiments/alignment",
                    "experiments/catalog", "experiments/alignment/mechanisms", "experiments/alignment/paired"):
         paths.extend(sorted((root / folder).glob("*.md")))
