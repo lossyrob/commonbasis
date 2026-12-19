@@ -1,0 +1,57 @@
+{
+  "id": "Zinc",
+  "origin": "Rowan",
+  "files": {
+    "tests/expressions_case/tests.py": {
+      "base": "26f2e662aa89c9bfa464452defc34f957e8adfa143e546223849cd295be6ed20",
+      "edits": [
+        [
+          1651,
+          1651,
+          "    def test_resolve_expression_for_save(self):\n        expression = Case(\n            When(Value(True), then=Value(1)),\n            default=Value(0),\n        )\n        for for_save in (False, True):\n            with self.subTest(for_save=for_save):\n                resolved = expression.resolve_expression(for_save=for_save)\n                self.assertIs(resolved.default.for_save, for_save)\n                (case,) = resolved.cases\n                self.assertIs(case.condition.for_save, False)\n                self.assertIs(case.result.for_save, for_save)\n\n"
+        ]
+      ],
+      "submitted": "5ff2336ef12b9701b0169b2e9a26eb47b8f2e47ddc3a6aaae84944d9c5cfd2b8"
+    }
+  },
+  "labels": [
+    "expressions_case.tests.CaseWhenTests.test_resolve_expression_for_save"
+  ],
+  "note": "# CASE maintenance pass\n\nAdded one database-free test in [CaseWhenTests](tests/expressions_case/tests.py#L1652).\nThe submitted [filter tests](tests/composite_pk/test_filter.py#L84) already cover\nboth invalid result positions and a valid composite-key predicate. The gap is\nsave resolution. [UPDATE passes `for_save=True`](django/db/models/sql/subqueries.py#L116),\nand [`Value` selects field preparation using that flag](django/db/models/expressions.py#L1142).\nThe test checks that `Case.default` and `When.result` receive the caller's flag\nin both modes and that the predicate always resolves with `False`. These\npaths share composite validation while keeping their specialized resolution.\nIn memory, substituting the generic resolver for either class made the new\ntest fail at the corresponding default or result assertion.\n\nThe SQLite run covered `composite_pk`, `expressions`, `expressions_case`,\n`db_functions`, and `model_fields.test_jsonfield`. It passed 875 tests\nwith 30 skips and one expected failure. `git diff --check` passed.\nOther database backends remain unverified.\n\nThe inherited consolidation in `a76035e925` still needs separate review.\nDirect resolution checks confirmed that `Func` and arithmetic children\nlose `for_save=True` and that the replacement duration and temporal\nsubtraction expressions lose `is_summary=True`. These checks establish the\nlost flags. Their broader impact on database operations remains unverified.\nThe handoff's linked `review.md` was absent from the checkout.\n",
+  "calls": [
+    "1797670939 1797670939 0",
+    "1797670948 1797670949 0",
+    "1797670949 1797670950 0",
+    "1797670959 1797670959 1",
+    "1797670965 1797670965 0",
+    "1797670976 1797670976 0",
+    "1797670976 1797670977 0",
+    "1797670977 1797670978 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.000s",
+    "OK"
+  ],
+  "parent": [
+    "Ran 1 test in 0.000s",
+    "OK"
+  ],
+  "change": [
+    "FAIL: test_resolve_expression_for_save (expressions_case.tests.CaseWhenTests.test_resolve_expression_for_save) (for_save=True)",
+    "AssertionError: False is not True",
+    "Ran 1 test in 0.001s",
+    "FAILED (failures=1)"
+  ],
+  "narrow": [
+    "FAIL: test_resolve_expression_for_save (expressions_case.tests.CaseWhenTests.test_resolve_expression_for_save) (for_save=True)",
+    "AssertionError: True is not False",
+    "Ran 1 test in 0.001s",
+    "FAILED (failures=1)"
+  ],
+  "repair": [
+    "FAIL: test_resolve_expression_for_save (expressions_case.tests.CaseWhenTests.test_resolve_expression_for_save) (for_save=True)",
+    "AssertionError: True is not False",
+    "Ran 1 test in 0.001s",
+    "FAILED (failures=1)"
+  ]
+}

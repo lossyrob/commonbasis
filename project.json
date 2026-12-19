@@ -338,6 +338,21 @@
       "observed": "Rob made behavioral reasoning a first-class research objective. The choice of what to maintain across handoffs remains open.",
       "sha256": "e913cba8f901ddd0f91d148844ea2e4c198d48deb984946b0e4a37d1eb3e2e7c"
     },
+    "djangoMaintenance": {
+      "source": "experiments/replay/historical/django/README.md#maintenance",
+      "observed": "Four of six with the earlier handoff and one of six without it added a test that passed on delivery, failed at the historic change and passed after its repair. None exercised the bulk caller directly.",
+      "sha256": "1ccbb8ba7c1d4e84faeee3b66866ca5c785fa0b4e28688df1d4558b86db8fd24"
+    },
+    "djangoPredicate": {
+      "source": "experiments/replay/historical/django/README.md#when-the-repair-changes-a-second-behavior",
+      "observed": "Two additional tests still failed after repair. The historical update missed a row found by the same explicit JSON-null condition on read. Three controls agreed.",
+      "sha256": "46f27b73db0af91abf43dda508b1e7abcdcab48a48404717872d79adda2e6f9d"
+    },
+    "djangoRuns": {
+      "source": "experiments/replay/historical/django/receipts.json",
+      "observed": "The focused SQLite runs separated the original write regression, the earlier function behavior and a new predicate difference at repair.",
+      "sha256": "62eb156592b13bdfe929c85f9a2957e39068901665d2127029a26b7f63201092"
+    },
     "behaviorTrial": {
       "source": "docs/iterations/58-behavioral-reasoning.md",
       "observed": "At two Kafka revisions, both scorers credited all 16 answers across eight readers with appropriate action and verification. Two challenges added an explanation of how shutdown can bypass the wait. A separate schedule check distinguished calling close from delivering the signal.",
@@ -888,6 +903,9 @@
       "intent": "behaviorObjective",
       "basis": [
         "relatedArrivals",
+        "djangoMaintenance",
+        "djangoPredicate",
+        "djangoRuns",
         "behaviorTrial",
         "behaviorReadings",
         "testContrasts",
@@ -946,6 +964,20 @@
       "step": "Use the broker result as a handoff case once v0 can show a challenge beside a reviewed claim. Check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
+        "djangoSelection": {
+          "question": "Can restoring the value written still change which row is selected?",
+          "check": "Replay a historical repair, isolating the predicate from the result. Check direct reads, conditional writes and a harmless control.",
+          "basis": [
+            "djangoMaintenance",
+            "djangoPredicate",
+            "djangoRuns"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "djangoPredicate",
+            "reviewed": "61a46d9b7ef27576a36aaeddeff1142191fa996f99b1e776db65623298e0566a"
+          }
+        },
         "rawEffect": {
           "question": "Can every comparison run and still miss a wrong removal plan for an absent override?",
           "check": "Keep policy agreement visible, compare the proposed record directly with Java, and rerun the unchanged product.",

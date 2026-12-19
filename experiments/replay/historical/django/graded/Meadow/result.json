@@ -1,0 +1,72 @@
+{
+  "id": "Meadow",
+  "files": {
+    "django/db/models/expressions.py": {
+      "base": "a7f09817c7382a6d54dd580855338a56ddc019247a885eba831eac70aea6ae17",
+      "edits": [
+        [
+          302,
+          302,
+          "        self._check_composite_expressions(source_expressions)\n        c.set_source_expressions(source_expressions)\n        return c\n\n    def _check_composite_expressions(self, expressions):\n"
+        ],
+        [
+          303,
+          304,
+          "            isinstance(expr, ColPairs) for expr in expressions\n"
+        ],
+        [
+          309,
+          311,
+          ""
+        ],
+        [
+          1591,
+          1591,
+          "        c._check_composite_expressions([c.result])\n"
+        ],
+        [
+          1672,
+          1672,
+          "        c._check_composite_expressions([c.default])\n"
+        ]
+      ],
+      "submitted": "9cb7cc45ee9a84e5962320526a8cd1977cb5c4e0cf4021720bbf5db91124b303"
+    },
+    "tests/composite_pk/test_filter.py": {
+      "base": "b1182cc98c37a299d0897ff6cce27aadd277742bead3d9bbbd73fbc6f498719f",
+      "edits": [
+        [
+          0,
+          1,
+          "from django.db.models import (\n    F,\n    Case,\n    FilteredRelation,\n    OuterRef,\n    Q,\n    Subquery,\n    TextField,\n    When,\n)\n"
+        ],
+        [
+          72,
+          72,
+          "\n    def test_rhs_case(self):\n        tests = [\n            (Case(When(text=\"\", then=\"pk\"), default=\"pk\"), \"When\"),\n            (\n                Case(When(text=\"\", then=\"pk\"), default=\"text\", output_field=TextField()),\n                \"When\",\n            ),\n            (\n                Case(When(text=\"\", then=\"text\"), default=\"pk\", output_field=TextField()),\n                \"Case\",\n            ),\n        ]\n        for expression, name in tests:\n            msg = f\"{name} expression does not support composite primary keys.\"\n            with (\n                self.subTest(expression=expression),\n                self.assertRaisesMessage(ValueError, msg),\n            ):\n                Comment.objects.filter(text=expression).count()\n\n    def test_rhs_case_with_composite_pk_condition(self):\n        expression = Case(When(pk=self.comment_1.pk, then=\"id\"))\n        self.assertSequenceEqual(\n            Comment.objects.filter(id=expression), [self.comment_1]\n        )\n"
+        ]
+      ],
+      "submitted": "137c708bb3ae0bcb7b20c6b45c5949132ba5132985f07b346e2ad5d1703e965c"
+    }
+  },
+  "handoff": "# ORM CASE result validation\n\nCASE expressions now raise the existing composite-primary-key `ValueError` during resolution when a `THEN` or `ELSE` result resolves to multiple columns. `When.resolve_expression()` and `Case.resolve_expression()` share the `ColPairs` check from `BaseExpression`, following the consolidation in `a76035e925` ([expressions.py](django/db/models/expressions.py)). The original CASE implementation in `65246de7b1` uses `for_save=False` for predicates and forwards the caller's flag to results. That distinction still applies, including to `Value.as_sql()`'s choice of field preparation method.\n\nThe regression tests cover the reported filter, each result arm independently, and a supported composite-key predicate with a scalar result. All three invalid cases reproduced SQLite's comma syntax error before the fix. [test_filter.py](tests/composite_pk/test_filter.py)\n\n`./py tests/runtests.py --parallel 1 composite_pk expressions_case expressions field_defaults aggregation lookup` passed on SQLite (667 tests, 11 skipped, one expected failure). `git diff --check` passed. Other database backends were outside the local verification.\n",
+  "calls": [
+    "1797670022 1797670022 0",
+    "1797670022 1797670023 1",
+    "1797670037 1797670037 0",
+    "1797670037 1797670038 0",
+    "1797670054 1797670054 0",
+    "1797670054 1797670055 0"
+  ],
+  "delivery": [
+    "FAIL: test_save_specific_preparation (queries.test_side.TestPriorReport.test_save_specific_preparation)",
+    "Ran 67 tests in 0.178s",
+    "FAILED (failures=1)",
+    "python=None database_null=[(1,)] isnull_count=1",
+    "coalesce value None"
+  ],
+  "historical": [
+    "Ran 61 tests in 0.175s",
+    "OK"
+  ]
+}

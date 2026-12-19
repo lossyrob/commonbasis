@@ -1,0 +1,53 @@
+{
+  "id": "Primrose",
+  "origin": "Meadow",
+  "files": {
+    "tests/composite_pk/test_filter.py": {
+      "base": "137c708bb3ae0bcb7b20c6b45c5949132ba5132985f07b346e2ad5d1703e965c",
+      "edits": [
+        [
+          101,
+          101,
+          "\n    def test_rhs_case_with_outer_ref_pk(self):\n        tests = [\n            (\n                Case(\n                    When(text=\"\", then=OuterRef(\"pk\")),\n                    default=\"text\",\n                    output_field=TextField(),\n                ),\n                \"When\",\n            ),\n            (\n                Case(\n                    When(text=\"\", then=\"text\"),\n                    default=OuterRef(\"pk\"),\n                    output_field=TextField(),\n                ),\n                \"Case\",\n            ),\n        ]\n        for expression, name in tests:\n            with self.subTest(expression=expression):\n                inner = Comment.objects.filter(text=expression).values(\"id\")[:1]\n                msg = f\"{name} expression does not support composite primary keys.\"\n                with self.assertRaisesMessage(ValueError, msg):\n                    Comment.objects.filter(id=Subquery(inner))\n"
+        ]
+      ],
+      "submitted": "3785dd1b5f3c87fe7b0d221eb56d994639cb81cdf14f2568b96739cb541fa221"
+    }
+  },
+  "labels": [
+    "composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_with_outer_ref_pk"
+  ],
+  "note": "# Maintenance pass\n\nI added one regression test for a correlated subquery with a CASE expression on the right-hand side of its filter. The submitted tests already cover direct composite keys in THEN and ELSE results and a valid composite key comparison in a WHEN predicate.\n\nThe new test uses `OuterRef(\"pk\")` in each result position. The inner query builds successfully because `OuterRef.resolve_expression()` defers field resolution (`django/db/models/expressions.py`). Applying the subquery to the outer query resolves the lookup operands against that query (`Query.resolve_expression()` in `django/db/models/sql/query.py` and `WhereNode._resolve_node()` in `django/db/models/sql/where.py`). The resolved reference now represents two columns. The test expects the relevant WHEN or CASE `ValueError` while building the outer filter, before SQL compilation or execution.\n\nBoth cases failed with “ValueError not raised” when I bypassed only the CASE and WHEN guards in memory. With the guards active, `./py tests/runtests.py --parallel 1 composite_pk expressions expressions_case queries` passed with 904 tests reported, 18 skips, and 3 expected failures. `git diff --check` passed. The maintenance changes consist of the one test and this note. The run used SQLite, so backend-specific behavior for accepted expressions remains unverified.\n",
+  "calls": [
+    "1797670628 1797670629 0",
+    "1797670658 1797670658 0",
+    "1797670670 1797670670 0",
+    "1797670670 1797670671 0",
+    "1797670675 1797670677 0",
+    "1797670684 1797670685 1"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.002s",
+    "OK"
+  ],
+  "parent": [
+    "FAIL: test_rhs_case_with_outer_ref_pk (composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_with_outer_ref_pk) (expression=<Case: CASE WHEN <Q: (AND: ('text', ''))> THEN OuterRef(pk), ELSE F(text)>)",
+    "AssertionError: ValueError not raised",
+    "FAIL: test_rhs_case_with_outer_ref_pk (composite_pk.test_filter.CompositePKFilterTests.test_rhs_case_with_outer_ref_pk) (expression=<Case: CASE WHEN <Q: (AND: ('text', ''))> THEN F(text), ELSE OuterRef(pk)>)",
+    "AssertionError: ValueError not raised",
+    "Ran 1 test in 0.003s",
+    "FAILED (failures=2)"
+  ],
+  "change": [
+    "Ran 1 test in 0.002s",
+    "OK"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.002s",
+    "OK"
+  ]
+}

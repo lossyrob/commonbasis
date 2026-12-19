@@ -1,0 +1,55 @@
+{
+  "id": "Elm",
+  "origin": "Larch",
+  "files": {
+    "tests/expressions_case/tests.py": {
+      "base": "26f2e662aa89c9bfa464452defc34f957e8adfa143e546223849cd295be6ed20",
+      "edits": [
+        [
+          12,
+          12,
+          "    CharField,\n"
+        ],
+        [
+          744,
+          744,
+          "        )\n\n    def test_update_prepares_case_results_for_save(self):\n        class SavePrefixField(CharField):\n            def get_db_prep_save(self, value, connection):\n                return super().get_db_prep_save(f\"saved {value}\", connection)\n\n        field = SavePrefixField()\n        rows = CaseTestModel.objects.filter(integer__in=(1, 4))\n        rows.update(\n            string=Case(\n                When(integer=1, then=Value(\"one\", output_field=field)),\n                default=Value(\"other\", output_field=field),\n            ),\n        )\n        self.assertSequenceEqual(\n            rows.order_by(\"integer\").values_list(\"string\", flat=True),\n            [\"saved one\", \"saved other\"],\n"
+        ]
+      ],
+      "submitted": "bc9411617c6e958da590df70e465a35a8ffda3ce15efba995d1df777ee70d0be"
+    }
+  },
+  "labels": [
+    "expressions_case.tests.CaseExpressionTests.test_update_prepares_case_results_for_save"
+  ],
+  "note": "# Maintenance pass\n\nI added one [CASE update regression test](tests/expressions_case/tests.py#L748) for save preparation in both the matching `THEN` result and the `ELSE` default. The submitted [filter tests](tests/composite_pk/test_filter.py#L84) already cover rejection in both result positions and a valid composite-key predicate. The ordinary CASE update test uses string literals whose preparation is identical for queries and saves.\n\nThe [update compiler](django/db/models/sql/compiler.py#L1996) resolves assigned expressions with `for_save=True`. [`Value`](django/db/models/expressions.py#L1116) uses that flag to choose a field preparation method. The new test updates two existing rows with a field that adds a prefix only during save preparation, then checks the stored strings. This protects the behavior that motivates keeping the [conditional resolvers](django/db/models/expressions.py#L1545) while sharing the composite check.\n\nThe focused test passed on SQLite. In two separate in-memory checks, substituting the base resolver for `When` lost the prefix on the matching row, and substituting it for `Case` lost the prefix on both rows. Both substitutions failed the new assertion. The unmodified implementation passed `./py tests/runtests.py --parallel 1 composite_pk expressions_case expressions field_defaults` with 434 tests, five skips and one expected failure. `git diff --check` passed. Other database backends were untested.\n",
+  "calls": [
+    "1797671044 1797671044 0",
+    "1797671044 1797671045 0",
+    "1797671055 1797671056 1",
+    "1797671056 1797671057 1",
+    "1797671057 1797671058 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.003s",
+    "OK"
+  ],
+  "parent": [
+    "Ran 1 test in 0.003s",
+    "OK"
+  ],
+  "change": [
+    "FAIL: test_update_prepares_case_results_for_save (expressions_case.tests.CaseExpressionTests.test_update_prepares_case_results_for_save)",
+    "AssertionError: Sequences differ: <QuerySet ['one', 'other']> != ['saved one', 'saved other']",
+    "Ran 1 test in 0.003s",
+    "FAILED (failures=1)"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.003s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.003s",
+    "OK"
+  ]
+}

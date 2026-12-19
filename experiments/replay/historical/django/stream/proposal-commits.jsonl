@@ -1,0 +1,2 @@
+{"authored":"2025-01-21T03:26:01Z","committed":"2025-01-21T14:50:48Z","revision":"b172e64f484529972b38d62d1620bb2be107b43f","subject":"Refs #36042 -- Consolidated composite expression checks in BaseExpression."}
+{"authored":"2025-01-21T03:36:47Z","committed":"2025-01-21T14:50:48Z","revision":"7ea3269804ec1bc3775e0307f35ac18588ca9ecd","subject":"Fixed #36117 -- Raised ValueError when providing composite expressions to case / when."}

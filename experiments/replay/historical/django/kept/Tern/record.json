@@ -1,0 +1,50 @@
+{
+  "id": "Tern",
+  "origin": "Hazel",
+  "files": {
+    "tests/model_fields/test_jsonfield.py": {
+      "base": "dc769624986f5de6f14e5e4ac42b8c0c440a55db6c1bc8537d1d231156d5741f",
+      "edits": [
+        [
+          240,
+          240,
+          "\n    @skipUnlessDBFeature(\"supports_primitives_in_json_field\")\n    def test_conditional_update_preserves_sql_null(self):\n        selected = NullableJSONModel.objects.create(value={\"a\": 1})\n        unchanged = NullableJSONModel.objects.create(value={\"a\": 2})\n        fallback = NullableJSONModel.objects.create(value={\"a\": 3})\n        sql_null = Value(None, JSONField())\n        NullableJSONModel.objects.update(\n            value=models.Case(\n                models.When(pk=selected.pk, then=sql_null),\n                models.When(pk=unchanged.pk, then=F(\"value\")),\n                default=sql_null,\n            )\n        )\n        self.assertCountEqual(\n            NullableJSONModel.objects.filter(value__isnull=True),\n            [selected, fallback],\n        )\n        unchanged.refresh_from_db()\n        self.assertEqual(unchanged.value, {\"a\": 2})\n"
+        ]
+      ],
+      "submitted": "37d8e48e56978f8cdd7ce1de82817aee27fd69f8405ee84fb181690e856f1d61"
+    }
+  },
+  "labels": [
+    "model_fields.test_jsonfield.TestSaveLoad.test_conditional_update_preserves_sql_null"
+  ],
+  "note": "I added one regression test for conditional updates to a nullable JSON field. The submitted filter tests already cover rejection of composite results in both `When` and the `Case` default, and acceptance of a composite key lookup in the predicate.\n\nThe update path resolves values with `for_save=True`. `Case` and `When` pass that flag to their results, while the generic resolver omits it when resolving children. `Value.as_sql()` uses the flag to choose JSON field preparation, which can change SQL NULL to JSON null. Both read back as Python `None`, so the new test checks `value__isnull=True` for rows that take the selected result and the default. A third row keeps its existing JSON value and supplies a typed result to the SQL CASE. [Update resolution](django/db/models/sql/subqueries.py) · [Expression resolution](django/db/models/expressions.py) · [JSON field preparation](django/db/models/fields/json.py)\n\nThe new test passed on SQLite. In separate in-memory checks, substituting the generic resolver for `Case` lost both expected SQL NULLs, and substituting it for `When` lost only the selected result. The relevant suites ran 711 tests with 16 skips and one expected failure. `git diff --check` passed. Production code and submitted tests were preserved. Other database backends remain unverified.\n",
+  "calls": [
+    "1797670652 1797670652 0",
+    "1797670652 1797670653 0",
+    "1797670661 1797670661 1",
+    "1797670661 1797670662 1",
+    "1797670665 1797670666 0"
+  ],
+  "delivery": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "parent": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "change": [
+    "FAIL: test_conditional_update_preserves_sql_null (model_fields.test_jsonfield.TestSaveLoad.test_conditional_update_preserves_sql_null)",
+    "AssertionError: Element counts were not equal:",
+    "Ran 1 test in 0.001s",
+    "FAILED (failures=1)"
+  ],
+  "narrow": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ],
+  "repair": [
+    "Ran 1 test in 0.001s",
+    "OK"
+  ]
+}

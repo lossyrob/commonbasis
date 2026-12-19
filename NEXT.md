@@ -59,6 +59,9 @@ Two broker runs confirmed a faulty preview could print both expected rows after 
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
+**Answered** Can restoring the value written still change which row is selected?
+  [Finding](experiments/replay/historical/django/README.md#when-the-repair-changes-a-second-behavior) · Two additional tests still failed after repair. The historical update missed a row found by the same explicit JSON-null condition on read. Three controls agreed.
+
 **Answered** Can every comparison run and still miss a wrong removal plan for an absent override?
   [Finding](docs/iterations/75-incoming.md) · The proposal passed its controller tests and broke the comparison. The original product still passed. Directly checking the proposed change distinguished a plausible false pass from a matching plan.
 
