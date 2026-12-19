@@ -1,0 +1,62 @@
+"""Run the CLI handoff against a disposable, loopback-only PostgreSQL server."""
+
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import tempfile
+import time
+
+
+START = r"""
+set -eu
+cd "$(mktemp -d)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=SimplexTestCA \
+  -keyout ca.key -out /tmp/ca.pem 2>/dev/null
+openssl req -newkey rsa:2048 -nodes -subj /CN=localhost \
+  -keyout /tmp/server.key -out server.csr 2>/dev/null
+echo 'subjectAltName=DNS:localhost,DNS:simplex-pg,IP:127.0.0.1' > extensions
+openssl x509 -req -in server.csr -CA /tmp/ca.pem -CAkey ca.key -CAcreateserial \
+  -days 1 -extfile extensions -out /tmp/server.pem
+chown postgres:postgres /tmp/server.key
+chmod 600 /tmp/server.key
+cd /tmp
+exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.pem -c ssl_key_file=/tmp/server.key
+"""
+
+
+def main():
+    env = dict(os.environ, POSTGRES_PASSWORD=secrets.token_urlsafe(24))
+    container = subprocess.check_output([
+        "docker", "run", "--rm", "-d", "-e", "POSTGRES_PASSWORD",
+        "-p", "127.0.0.1::5432", "postgres:16", "sh", "-c", START,
+    ], text=True, env=env).strip()
+    try:
+        for _ in range(60):
+            if subprocess.run(["docker", "exec", container, "pg_isready", "-h", "127.0.0.1"],
+                              stdout=subprocess.DEVNULL).returncode == 0:
+                break
+            time.sleep(0.5)
+        else:
+            raise RuntimeError("Disposable PostgreSQL did not start")
+        port = subprocess.check_output(["docker", "port", container, "5432/tcp"],
+                                       text=True).strip().split(":")[-1]
+        with tempfile.TemporaryDirectory() as temp:
+            ca = Path(temp) / "ca.pem"
+            subprocess.run(["docker", "cp", f"{container}:/tmp/ca.pem", str(ca)], check=True)
+            env.update(SIMPLEX_TEST_PG_URL=f"postgresql://postgres@127.0.0.1:{port}/postgres",
+                       SIMPLEX_TEST_CA=str(ca), SIMPLEX_PG_PASSWORD=env.pop("POSTGRES_PASSWORD"))
+            subprocess.run(["cargo", "test", "--locked", "--test", "handoff", "--", "--include-ignored"],
+                           check=True, env=env)
+            count = subprocess.check_output([
+                "docker", "exec", container, "psql", "-U", "postgres", "-Atc",
+                "SELECT count(DISTINCT run_id) FROM simplex_receipt",
+            ], text=True)
+            if int(count) < 2:
+                raise RuntimeError("PostgreSQL handoff did not run")
+    finally:
+        subprocess.run(["docker", "stop", container], check=True, stdout=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    main()

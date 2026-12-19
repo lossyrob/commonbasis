@@ -5,3 +5,6 @@ __pycache__/
 
 # Local operator snapshot, generated from the checkout
 /simplex.html
+
+# Rust CLI build outputs
+/target/

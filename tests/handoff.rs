@@ -1,0 +1,276 @@
+use serde_json::Value;
+use std::{
+    env, fs,
+    path::Path,
+    process::{Command, Output},
+};
+use tempfile::TempDir;
+use uuid::Uuid;
+
+fn client(home: &Path) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_simplex"));
+    command
+        .env("SIMPLEX_HOME", home)
+        .env_remove("SIMPLEX_PROJECT")
+        .env_remove("SIMPLEX_BACKEND")
+        .env_remove("SIMPLEX_TEST_UNSET")
+        .env_remove("SIMPLEX_RUN");
+    command
+}
+
+fn result(output: Output) -> Value {
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let mut response: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(
+        response.as_object_mut().unwrap().remove("format"),
+        Some(1.into())
+    );
+    response
+}
+
+fn ok(home: &Path, args: &[&str]) -> Value {
+    result(client(home).args(args).output().unwrap())
+}
+
+fn rejected(home: &Path, args: &[&str], reason: &str) {
+    let output = client(home).args(args).output().unwrap();
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !output.status.success() && output.stdout.is_empty() && err.contains(reason),
+        "{output:?}"
+    );
+}
+
+fn race(homes: [&Path; 2], args: &[&str]) -> [Value; 2] {
+    let writers = homes.map(|home| {
+        client(home)
+            .args(args)
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap()
+    });
+    writers.map(|p| result(p.wait_with_output().unwrap()))
+}
+
+// Each invocation is a fresh process. No in-memory connection, session or
+// receipt cache can supply what the next participant sees.
+fn handoff(a: &Path, b: &Path) {
+    let name = format!("demo-{}", Uuid::new_v4());
+    let project = ok(a, &["project", "create", &name]);
+    let id = project["id"].as_str().unwrap();
+    assert_eq!(ok(b, &["project", "show", &name]), project);
+    rejected(b, &["project", "create", &name], "already exists");
+    let note = "Two jobs wrote to the same output file.";
+    let sent = client(a)
+        .args(["--project", id, "note", note, "--run", "A"])
+        .output()
+        .unwrap();
+    // Lose stdout. The key announced before submission suffices to recover.
+    let stderr = String::from_utf8(sent.stderr).unwrap();
+    let request = stderr.split("request=").nth(1).unwrap().trim();
+    let original = ok(a, &["--project", id, "receipt", "--request", request]);
+    assert_eq!(original["finding"]["note"], note);
+    assert_eq!(original["state"], "pending");
+    assert_eq!(original["run"], "A");
+    assert!(original["finding"]["relation"].is_null());
+    assert_eq!(
+        ok(a, &["--project", id, "note", note, "--request", request]),
+        original
+    );
+    rejected(
+        a,
+        &["--project", id, "note", "different", "--request", request],
+        "request_conflict",
+    );
+
+    let pending = ok(b, &["--project", id, "inbox"]);
+    assert_eq!(pending["receipts"], serde_json::json!([original]));
+    let first = pending["receipts"][0]["receipt"].as_str().unwrap();
+    let response = result(
+        client(b)
+            .env("SIMPLEX_PROJECT", &name)
+            .env("SIMPLEX_RUN", "B")
+            .args([
+                "note",
+                "They used different directories.",
+                "--challenges",
+                first,
+                "--source",
+                "jobs.conf",
+                "--revision",
+                "build-8",
+            ])
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(response["event"], 2);
+    assert_eq!(response["run"], "B");
+    assert_eq!(response["finding"]["relation"]["challenges"], first);
+    assert_eq!(response["finding"]["source_revision"], "build-8");
+    assert_eq!(
+        ok(a, &["--project", id, "inbox"])["receipts"],
+        serde_json::json!([original, response])
+    );
+    assert_eq!(ok(a, &["--project", id, "receipt", first]), original);
+
+    let other = ok(b, &["project", "create", &format!("{name}-other")]);
+    let other_id = other["id"].as_str().unwrap();
+    rejected(b, &["--project", other_id, "receipt", first], "not found");
+    rejected(
+        b,
+        &[
+            "--project",
+            other_id,
+            "note",
+            "correction",
+            "--corrects",
+            first,
+        ],
+        "not found",
+    );
+    assert_eq!(ok(b, &["--project", other_id, "inbox"])["through"], 0);
+
+    let page = ok(a, &["--project", id, "inbox", "--limit", "1"]);
+    assert_eq!(page["through"], 2);
+    let cursor = page["next_cursor"].as_str().unwrap();
+    rejected(
+        a,
+        &["--project", other_id, "inbox", "--cursor", cursor],
+        "different project",
+    );
+    let key = Uuid::new_v4().to_string();
+    let args = ["--project", id, "note", note, "--request", &key];
+    let [left, right] = race([a, b], &args);
+    assert_eq!(left, right);
+    assert_eq!(left["event"], 3);
+    assert_ne!(left["receipt"], first);
+    let last = ok(b, &["--project", id, "inbox", "--cursor", cursor]);
+    assert_eq!(last["receipts"], serde_json::json!([response]));
+    assert!(last["next_cursor"].is_null());
+    assert_eq!(
+        ok(a, &["--project", id, "inbox", "--after", "2"])["receipts"],
+        serde_json::json!([left])
+    );
+    assert_eq!(ok(a, &["--project", id, "inbox"])["through"], 3);
+
+    let mut events = race(
+        [a, b],
+        &[
+            "--project",
+            id,
+            "note",
+            "A separate report.",
+            "--corroborates",
+            first,
+        ],
+    )
+    .map(|row| row["event"].as_i64().unwrap());
+    events.sort();
+    assert_eq!(events, [4, 5]);
+    let correction = ok(
+        a,
+        &[
+            "--project",
+            id,
+            "note",
+            "Only the second job wrote it.",
+            "--corrects",
+            first,
+        ],
+    );
+    assert_eq!(correction["finding"]["relation"]["corrects"], first);
+    assert_eq!(ok(b, &["--project", id, "receipt", first]), original);
+}
+
+#[test]
+fn local_handoff() {
+    let dir = TempDir::new().unwrap();
+    let home = dir.path().join("a home #1");
+    rejected(&home, &["--project", "absent", "inbox"], "no local store");
+    assert!(!home.exists());
+    handoff(&home, &home);
+    ok(&home, &["migrate"]);
+    rejected(&home, &["--project", "absent", "inbox"], "unknown project");
+}
+
+#[test]
+fn profiles_are_explicit_and_offline_commands_ignore_them() {
+    let dir = TempDir::new().unwrap();
+    let home = dir.path();
+    rejected(
+        home,
+        &[
+            "backend",
+            "add",
+            "lab",
+            "--postgres",
+            "postgresql://user:secret@example.org/db",
+        ],
+        "without password",
+    );
+    assert!(!home.join("config.toml").exists());
+    let added = ok(
+        home,
+        &[
+            "backend",
+            "add",
+            "lab",
+            "--postgres",
+            "postgresql://user@example.org/db",
+            "--password-env",
+            "SIMPLEX_TEST_UNSET",
+        ],
+    );
+    assert_eq!(added["default"], "local");
+    ok(home, &["backend", "default", "lab"]);
+    rejected(home, &["project", "create", "demo"], "SIMPLEX_TEST_UNSET");
+    rejected(
+        home,
+        &["--backend", "no-such", "project", "create", "demo"],
+        "unknown backend",
+    );
+    assert!(!home.join("simplex.sqlite").exists());
+    ok(home, &["--backend", "local", "project", "create", "demo"]);
+    fs::write(home.join("config.toml"), "broken [").unwrap();
+    rejected(home, &["project", "show", "demo"], "invalid Simplex");
+    assert!(ok(home, &["version"])["build"].is_string());
+    let guide = client(home).arg("skill").output().unwrap();
+    assert!(guide.status.success());
+    let guide = String::from_utf8(guide.stdout).unwrap();
+    assert!(guide.contains("simplex note") && !guide.contains("## Maintainer"));
+}
+
+#[test]
+#[ignore = "requires disposable TLS PostgreSQL; run python tests/postgres.py"]
+fn postgres_handoff() {
+    let url = env::var("SIMPLEX_TEST_PG_URL").unwrap();
+    let ca = env::var("SIMPLEX_TEST_CA").unwrap();
+    let a = TempDir::new().unwrap();
+    let b = TempDir::new().unwrap();
+    for (home, name) in [(a.path(), "first"), (b.path(), "second")] {
+        ok(
+            home,
+            &["backend", "add", name, "--postgres", &url, "--ca-cert", &ca],
+        );
+        ok(home, &["backend", "default", name]);
+    }
+    ok(a.path(), &["migrate"]);
+    ok(a.path(), &["migrate"]);
+    let bad = TempDir::new().unwrap();
+    ok(
+        bad.path(),
+        &["backend", "add", "untrusted", "--postgres", &url],
+    );
+    rejected(
+        bad.path(),
+        &["--backend", "untrusted", "project", "show", "demo"],
+        "cannot connect",
+    );
+    handoff(a.path(), b.path());
+    assert!(!b.path().join("simplex.sqlite").exists());
+}

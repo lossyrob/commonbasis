@@ -1,0 +1,224 @@
+mod config;
+
+use anyhow::{Context, Result, ensure};
+use clap::{Args, Parser, Subcommand, ValueEnum};
+use config::{Backend, Config};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use simplex::store::{Finding, Relation, SCHEMA, Store};
+use std::{env, fs::File, io};
+use uuid::Uuid;
+
+#[derive(Parser)]
+#[command(version, about)]
+struct Cli {
+    #[arg(long, global = true, env = "SIMPLEX_BACKEND")]
+    backend: Option<String>,
+    #[arg(long, global = true, env = "SIMPLEX_PROJECT")]
+    project: Option<String>,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Print the embedded agent guide without opening a store.
+    Skill { audience: Option<Audience> },
+    /// Print build identity and supported schema as JSON.
+    Version,
+    /// Register or select a local connection profile.
+    Backend {
+        #[command(subcommand)]
+        action: Backend,
+    },
+    /// Initialize the selected database (maintainer only).
+    Migrate,
+    /// Create a project or check its identity.
+    Project {
+        #[command(subcommand)]
+        action: ProjectAction,
+    },
+    /// Leave an unreviewed finding. No target or source required.
+    Note(Note),
+    /// Read pending reports in event order, without marking them read.
+    Inbox {
+        /// Continue the previous page at the same project and event cutoff.
+        #[arg(long, conflicts_with = "after")]
+        cursor: Option<String>,
+        /// Start a new scan after this event.
+        #[arg(long)]
+        after: Option<i64>,
+        #[arg(long, default_value_t = 50, value_parser = clap::value_parser!(i64).range(1..=500))]
+        limit: i64,
+    },
+    /// Recover a receipt by ID or a previous submission's request key.
+    Receipt(ReceiptArgs),
+}
+
+#[derive(ValueEnum, Clone)]
+enum Audience {
+    Maintainer,
+}
+
+#[derive(Subcommand)]
+enum ProjectAction {
+    Create { name: String },
+    Show { selector: Option<String> },
+}
+
+#[derive(Args)]
+struct Note {
+    text: String,
+    /// A locator, not a file to upload.
+    #[arg(long)]
+    source: Option<String>,
+    #[arg(long, requires = "source")]
+    revision: Option<String>,
+    #[arg(long, group = "relation")]
+    challenges: Option<Uuid>,
+    #[arg(long, group = "relation")]
+    corroborates: Option<Uuid>,
+    #[arg(long, group = "relation")]
+    corrects: Option<Uuid>,
+    /// Retry a submission. Use the same text, source, relation and --project UUID.
+    #[arg(long)]
+    request: Option<Uuid>,
+    #[arg(long, env = "SIMPLEX_RUN")]
+    run: Option<String>,
+}
+
+#[derive(Args)]
+#[group(required = true, multiple = false)]
+struct ReceiptArgs {
+    id: Option<Uuid>,
+    #[arg(long)]
+    request: Option<Uuid>,
+}
+
+fn build_id() -> Result<String> {
+    let mut hash = Sha256::new();
+    io::copy(&mut File::open(env::current_exe()?)?, &mut hash)?;
+    Ok(format!("{:x}", hash.finalize()))
+}
+
+fn page(cursor: &str, project: &str) -> Result<(i64, i64)> {
+    let (id, events) = cursor.split_once(':').context("invalid inbox cursor")?;
+    ensure!(id == project, "cursor belongs to a different project");
+    let (after, through) = events.split_once(':').context("invalid inbox cursor")?;
+    Ok((after.parse()?, through.parse()?))
+}
+
+async fn run(cli: Cli) -> Result<Value> {
+    if matches!(cli.command, Command::Version) {
+        return Ok(json!({
+            "version": env!("CARGO_PKG_VERSION"), "commit": env!("SIMPLEX_REVISION"),
+            "tree": env!("SIMPLEX_TREE"), "target": env!("SIMPLEX_TARGET"),
+            "build": build_id()?, "schema": SCHEMA,
+        }));
+    }
+    let home = config::home()?;
+    let mut config = Config::load(&home)?;
+    if let Command::Backend { action } = cli.command {
+        return config.manage(&home, action);
+    }
+    let migrate = matches!(cli.command, Command::Migrate);
+    let create = matches!(
+        cli.command,
+        Command::Project {
+            action: ProjectAction::Create { .. }
+        }
+    );
+    let (url, initialize) = config.connection(&home, cli.backend.as_deref(), migrate, create)?;
+    let mut store = Store::open(&url, initialize).await?;
+    let mut selector = cli.project;
+    match cli.command {
+        Command::Migrate => return Ok(json!({"schema": SCHEMA})),
+        Command::Project {
+            action: ProjectAction::Create { ref name },
+        } => {
+            return Ok(json!(store.create(name).await?));
+        }
+        Command::Project {
+            action: ProjectAction::Show { selector: ref name },
+        } => {
+            selector = name.clone().or(selector);
+        }
+        _ => (),
+    }
+    let selector = selector.context("use --project NAME_OR_UUID or SIMPLEX_PROJECT")?;
+    let project = store.project(&selector).await?;
+    Ok(match cli.command {
+        Command::Project { .. } => json!(project),
+        Command::Note(n) => {
+            ensure!(
+                n.request.is_none() || Uuid::parse_str(&selector).is_ok(),
+                "use the original project UUID with --request to avoid retrying against a different store"
+            );
+            let request = n.request.unwrap_or_else(Uuid::new_v4);
+            let run = n.run.unwrap_or_else(|| Uuid::new_v4().to_string());
+            ensure!(!run.trim().is_empty(), "empty run label");
+            let finding = Finding {
+                note: n.text,
+                source: n.source,
+                source_revision: n.revision,
+                relation: n
+                    .challenges
+                    .map(Relation::Challenges)
+                    .or_else(|| n.corroborates.map(Relation::Corroborates))
+                    .or_else(|| n.corrects.map(Relation::Corrects)),
+            };
+            eprintln!("project={} request={request}", project.id);
+            json!(
+                store
+                    .submit(&project, finding, request, &run, &build_id()?)
+                    .await?
+            )
+        }
+        Command::Inbox {
+            after,
+            cursor,
+            limit,
+        } => {
+            let (after, through) = match cursor {
+                Some(cursor) => page(&cursor, &project.id)?,
+                None => (after.unwrap_or(0), project.last_event),
+            };
+            let receipts = store.inbox(&project, after, through, limit).await?;
+            let next = receipts
+                .last()
+                .filter(|r| r.event < through)
+                .map(|r| format!("{}:{}:{through}", project.id, r.event));
+            json!({"project":project.id, "through":through, "next_cursor":next, "receipts":receipts})
+        }
+        Command::Receipt(args) => match (args.id, args.request) {
+            (Some(id), None) => json!(store.receipt(&project, id).await?),
+            (None, Some(key)) => json!(store.request(&project, key).await?),
+            _ => unreachable!("clap requires exactly one identifier"),
+        },
+        _ => unreachable!("handled before selecting a project"),
+    })
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> std::process::ExitCode {
+    let cli = Cli::parse();
+    if let Command::Skill { audience } = cli.command {
+        let guide = include_str!("../SKILL.md");
+        let (basic, _) = guide
+            .split_once("## Maintainer")
+            .expect("embedded maintainer section");
+        print!("{}", if audience.is_some() { guide } else { basic });
+        return std::process::ExitCode::SUCCESS;
+    }
+    match run(cli).await {
+        Ok(mut data) => {
+            data["format"] = json!(1);
+            println!("{data}");
+            std::process::ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("{}", json!({"format":1, "error":format!("{error:#}")}));
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
