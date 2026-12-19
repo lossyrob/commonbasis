@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening separates a collaboration goal from a working local checkpoint.",
-      "sha256": "213fd32b6d051afe7d5646bccea6bdca5a66e0778dfa408bd68c0723afcb9345"
+      "observed": "The opening separates a collaboration goal from the local checkpoint. The Rust CLI records pending findings, not reviewed conclusions.",
+      "sha256": "87bb638cdf08f11fea59cda1148632b604307bc99b261b57efc99e8cb206653d"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -659,6 +659,16 @@
       "observed": "All four delivered. An old binary passed three fresh checks. A later addition revealed a false deletion warning, repaired and challenged with an actual removal.",
       "sha256": "8e09ac8d1e84e574942246f27c3561c57263e8590c869bc25a6f55d8648b00ff"
     },
+    "cliHandoff": {
+      "source": "docs/cli.md#first-result-and-limits",
+      "observed": "Two independent client builds on one host recovered a finding and its challenge over TLS. Neither needs the other's checkout. This is not a two-device result.",
+      "sha256": "404f8c4fac2aebc3fe0f1ed68305db888c82ee06b280003b027862f36bf3540c"
+    },
+    "cliContract": {
+      "source": "tests/handoff.rs",
+      "observed": "The command tests cover concurrent profile edits, UTC receipt timestamps and competing submissions. The separate PostgreSQL run also races first-time migrations.",
+      "sha256": "101af9ec309a958aaf3478be046a839e0c30140044567e1beeec8bb3cc171300"
+    },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
       "observed": "Four independent Kafka 3.6.0 notes. The tester named both rehearsals explicitly.",
@@ -967,6 +977,8 @@
         "instanceCandidate",
         "instanceTests",
         "instanceResult",
+        "cliHandoff",
+        "cliContract",
         "offsetNotes",
         "offsetViews",
         "offsetStudy",

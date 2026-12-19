@@ -6,6 +6,8 @@ Simplex explores how people and agents can use evidence to compare designs, revi
 
 Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.
 
+The [Rust CLI](docs/cli.md) lets agents leave and retrieve pending findings in SQLite or PostgreSQL. A second agent can challenge a report without changing it. These reports are not reviewed conclusions.
+
 ## Start with a failure
 
 Suppose we want every server in a preview to serve the approved catalog. A and B pass, and an inventory says those are all the servers. Then someone discovers a second enrollment path.
