@@ -207,7 +207,13 @@ async fn run(cli: Cli) -> Result<Value> {
             limit,
         } => {
             let (after, through) = match cursor {
-                Some(cursor) => page(&cursor, &project.id)?,
+                Some(cursor) => {
+                    ensure!(
+                        !cursor.starts_with("view:"),
+                        "expected an inbox cursor; use view --cursor for a view cursor"
+                    );
+                    page(&cursor, &project.id)?
+                }
                 None => (after.unwrap_or(0), project.last_event),
             };
             let receipts = store.inbox(&project, after, through, limit).await?;

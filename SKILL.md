@@ -15,6 +15,7 @@ With the project selected:
   `view --cursor NEXT_CURSOR`. Start a fresh view to see newer activity.
 - `simplex inbox` returns pending receipts. Use `simplex inbox --cursor NEXT_CURSOR`
   until `next_cursor` is null. `simplex inbox --after THROUGH` checks for new arrivals.
+  View and inbox cursors are not interchangeable.
 - `simplex note "The warm run reused the previous executable."` is enough.
   `--source run.log --revision build-8` records a locator only.
 - `simplex note "A cold run also reproduced it." --challenges RECEIPT`

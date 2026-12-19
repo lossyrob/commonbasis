@@ -211,6 +211,28 @@ fn late_challenge(writer: &Path, reader: &Path) {
     );
     let scan = ok(reader, &["--project", id, "inbox", "--limit", "1"]);
     let before = ok(reader, &["--project", id, "view", "--limit", "1"]);
+    rejected(
+        reader,
+        &[
+            "--project",
+            id,
+            "inbox",
+            "--cursor",
+            before["next_cursor"].as_str().unwrap(),
+        ],
+        "expected an inbox cursor",
+    );
+    rejected(
+        reader,
+        &[
+            "--project",
+            id,
+            "view",
+            "--cursor",
+            scan["next_cursor"].as_str().unwrap(),
+        ],
+        "expected a view cursor",
+    );
     assert_eq!(before["through"], 2);
     assert_eq!(before["unlinked_pending"], 2);
     let challenge = ok(

@@ -667,7 +667,7 @@
     "cliContract": {
       "source": "tests/handoff.rs",
       "observed": "On both stores a fresh project view groups a late challenge with the original, while the prior page and receipt stay unchanged. The separate PostgreSQL run also races first-time migrations.",
-      "sha256": "32e996cd7f6f688aed1ff6ec28badbcb13b21bae402c9f4031116fe5cbe91aba"
+      "sha256": "f910abfd8b26ec3d358141b92fe61ed34a1c17fa7e7308610444f2c7299c6c7a"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
