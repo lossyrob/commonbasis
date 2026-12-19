@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "periodOne",
-  "update": "A clean checkout passed while five updated workspaces at the same commit failed. In a separate staging rehearsal, four Operations plans addressed a scheduler's warning. Neither exercise tested whether a finding would reach an owner without an assignment.",
+  "update": "A fresh Simplex checkout passed, yet five workspaces updated to the same commit failed. In Django, maintainers linked a report to related work, closed it as a duplicate and later reopened it as a release blocker. In both cases the next owner needed to know exactly what the earlier evidence covered.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -737,7 +737,7 @@
     "periodOne": {
       "source": "experiments/factory/periods/01.md#project-decision",
       "observed": "Keep ordinary handoffs and distinguish what was verified at the destination from what a returning participant can use.",
-      "sha256": "7a6906f3ef708238458895818647942c4d7621fa27294649b4f14b85781ec7ef"
+      "sha256": "544a8db3310728d3c8cdf70022574bf29fd7003cdd84c0d766af687866d1a70c"
     },
     "updatedCopies": {
       "source": "experiments/replay/first-use/checkout.jsonl",
@@ -763,6 +763,11 @@
       "source": "experiments/replay/first-use/window/README.md",
       "observed": "The scheduled time and prior data prompted a specific request. All four Operations replies kept the build moving while protecting the display. The Driver supplied the owners and shared tracker.",
       "sha256": "3b848c3cbdf46156f49e8aeff10556eab2b0e8da80836c6b06ce486713d818fc"
+    },
+    "triageWindow": {
+      "source": "experiments/factory/periods/01-django.md",
+      "observed": "Django #36453 was first closed as a duplicate of #36445. The conditional update was fixed separately. The triage window is dated. The exact pending code remains unverified.",
+      "sha256": "7150058128e9e89fef712a2779f0232d0e565781afdbce80da173f4bb008db43"
     }
   },
   "commitments": {
@@ -782,14 +787,15 @@
         "windowPlans",
         "windowOwners",
         "archiveRules",
-        "receivingGuide"
+        "receivingGuide",
+        "triageWindow"
       ],
       "work": [],
-      "assessment": "A fresh checkpoint cleared one receiving workspace. In the separate staging exercise, Scheduler and Operations used an ordinary ticket to qualify an opening decision. We have no evidence of deployment or of better results from a shared service.",
+      "assessment": "Local checks cleared one workspace at a time. An assigned scheduler ticket carried a usable request. The Django history shows that finding related work can still lead to the wrong closure. The benefit of a shared service remains open.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
-      "gap": "The Driver assigned the receiving roles. Who discovers and reaches a decision owner during ordinary work, and what does it cost?",
-      "step": "Start with one unassigned finding. Before revealing the planned work, establish which other owner's pending decision it could change, when that decision is due and how to verify action. If there is no live overlap, qualify a dated public case before preparing a replay."
+      "gap": "Who connects a finding to an owner in time, keeps distinct obligations open and verifies the result? What did that cost?",
+      "step": "Prefer an unassigned finding that could change another owner's pending decision. If none is available, check whether the Django triage queue can be recovered before the duplicate decision. Drop it for discovery if the handoff must supply the link."
     },
     "readers": {
       "goal": "Explain what works today",

@@ -2,7 +2,7 @@
 
 ## What changed
 
-A clean checkout passed while five updated workspaces at the same commit failed. In a separate staging rehearsal, four Operations plans addressed a scheduler's warning. Neither exercise tested whether a finding would reach an owner without an assignment.
+A fresh Simplex checkout passed, yet five workspaces updated to the same commit failed. In Django, maintainers linked a report to related work, closed it as a duplicate and later reopened it as a release blocker. In both cases the next owner needed to know exactly what the earlier evidence covered.
 
 [Evidence and limits](experiments/factory/periods/01.md#project-decision) · [Research process](experiments/README.md#next-round)
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Start with one unassigned finding. Before revealing the planned work, establish which other owner's pending decision it could change, when that decision is due and how to verify action. If there is no live overlap, qualify a dated public case before preparing a replay.
-  The Driver assigned the receiving roles. Who discovers and reaches a decision owner during ordinary work, and what does it cost?
+- **Coordinate work across design, delivery and rollout** Prefer an unassigned finding that could change another owner's pending decision. If none is available, check whether the Django triage queue can be recovered before the duplicate decision. Drop it for discovery if the handoff must supply the link.
+  Who connects a finding to an owner in time, keeps distinct obligations open and verifies the result? What did that cost?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-A fresh checkpoint cleared one receiving workspace. In the separate staging exercise, Scheduler and Operations used an ordinary ticket to qualify an opening decision. We have no evidence of deployment or of better results from a shared service.
+Local checks cleared one workspace at a time. An assigned scheduler ticket carried a usable request. The Django history shows that finding related work can still lead to the wrong closure. The benefit of a shared service remains open.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
 
