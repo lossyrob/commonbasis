@@ -1,6 +1,6 @@
 # Simplex v0: should Git own project history?
 
-**Status: proposed, 18 December 2026.** This is a decision for review, not an adopted policy. It concerns the history of a running Simplex project, not how we review changes to Simplex itself.
+**Status: proposed, revised 19 December 2026.** This is a decision for review, not an adopted policy. It concerns the history of a running Simplex project, not how we review changes to Simplex itself.
 
 **Decision requested.** Where should the authoritative history live, and what must survive the loss of an agent's workspace? Choose the smallest design that lets agents contribute independently, adopt corrections deliberately and reconstruct earlier decisions. Git and GitHub are separate choices. Using Git need not mean opening an issue or pull request for every finding.
 
@@ -45,7 +45,7 @@ We have no measured contribution rate, history size or frequency of concurrent r
 
 Condition the remote update on the expected tip. If another arrival wins, refresh and revalidate. An unrelated arrival need not trigger renewed review, but even that arrival changes the tip. A local commit is not a shared acknowledgement. After a lost push response, look for the request key in the authoritative history before retrying. Protect that history from rewrites. This works without branches per contributor. Splitting references reduces contention but complicates consistent reads and adoption.
 
-**Relational store.** Order arrivals and adoption in short write transactions. An unrelated note can advance the inbox cutoff without moving R7. A direct correction also changes the version of the receipt used for review. Check that version and R7 together at publication. Writes can still contend, and Simplex must implement the same behavior in both engines.
+**Relational store.** Order arrivals and adoption in short write transactions. An unrelated note can advance the inbox cutoff without moving R7. A direct correction also changes the review version of the affected input, which can be one part of a receipt. Check that version and R7 together at publication. Writes can still contend, and Simplex must implement the same behavior in both engines.
 
 **Versioned database.** A native commit can identify the exact data a reviewer saw. It cannot say which reports the reviewer evaluated. Even a merge with no field conflicts can combine incompatible conclusions.
 
@@ -82,12 +82,15 @@ Use the same synthetic case on SQLite and PostgreSQL. Check what clients can ret
 | --- | --- |
 | Lose the reply to submission or adoption. | Make the request key recoverable before sending. Check the committed result before stale-state checks. Same key and input returns that result; changed input conflicts. Another key with identical wording is a new report, not proof of independent support. |
 | Interrupt adoption before or after commit. | Before commit, no part of the change is visible. After commit, the revision, evidence, links, dispositions, head and retry result are all visible. A retry creates no second revision. |
-| Correct a selected report before publication. | The correction gets its own receipt and atomically advances the original's review version even if its disposition stays pending. The old preview fails. An unrelated note does not invalidate it. |
-| Publish first, then correct. | R8 stays intact. A new reader can find the pending challenge from the affected conclusion through the selected receipt. Unlinked conflicting text stays discoverable in the inbox but cannot reliably invalidate a preview. |
-| Withdraw only the proposed remedy. | A preview relying on that remedy fails. A preview relying only on the independent observation remains valid. The remedy stays withdrawn. |
+| Read R7 through event 40, then add an unlinked note and a linked challenge. | At event 42 the default short read still shows R7, now with the challenge beside the affected claim and a separate unlinked count. Replaying the earlier view shows neither arrival. A reviewed-only read excludes both explicitly. |
+| Correct a selected report before publication. | The correction gets its own receipt and atomically advances the affected input's review version even if its disposition stays pending. The old preview fails. An unrelated note does not invalidate it. |
+| Publish first, then correct. | R8 stays intact. The ordinary view shows a pending challenge beside the affected conclusion. Unlinked conflicting text stays discoverable in the inbox but cannot reliably invalidate a preview. |
+| Withdraw only the proposed remedy. | Even within one note, distinguish the remedy from the observation before preparing separate previews. Only the preview using the remedy fails. The remedy stays withdrawn. |
 | Remove the maintainer's workspace after the explicit handoff. | A new client can recover the pending evidence and its limits without adoption. If the evidence is unavailable, say so; do not substitute current content or infer a negative result. |
 | Submit under R8 after reading R7. | Record the project UUID, R7 as the reported basis, R8 as the head at receipt and any later adoption separately. An omitted basis is unknown. A stale R7 publication cannot overwrite R8. |
-| Reconstruct the review. | Preserve the parent, author, reason, exact receipt versions and evidence evaluated, what still holds and what remains open. Neither the last revision seen nor the inbox cutoff proves evaluation. Processing a report does not verify its claim. |
+| Reconstruct the review. | Preserve the parent, author, reason, exact inputs evaluated, what still holds and what remains open. Mark unchanged assessments with their actual last review. Neither the last revision seen nor the inbox cutoff proves evaluation. Processing a report does not verify its claim. |
+| Narrow one assessment used by two consumers. | One needs a warm run; the other uses a separately verified cold run. Retrieve the changed assumption, both dependency paths, the remaining warm check and the independent cold evidence. An unrelated third task has no such link. |
+| Compare an old proposal and a deletion. | Supply each proposal's own base and tip in the fixture. Return absent at both, present then absent, and missing history as distinct observations. Do not attribute a later file to an older branch. No Git integration or inference about a merged system is required. |
 
 Correct an adopted mistake with a later revision, preserving earlier readings. Do not require branches, automatic merges, a PR service, persistent workspaces or a particular physical snapshot layout.
 

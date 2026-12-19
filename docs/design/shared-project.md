@@ -14,7 +14,8 @@ Start locally with SQLite. For agents on different devices, configure PostgreSQL
 | Backend | One SQLite file or one PostgreSQL store | Holds any number of separate projects. |
 | Profile | `lab` | A machine-local name and connection settings for a backend. Two machines can use different names for the same store. |
 | Project | `catalog` | A name unique within the store and a durable UUID assigned at creation. Each project has its own reviewed head, evidence and contribution history. |
-| Revision | R0 | An immutable reading within a particular project. A pin carries the project UUID and revision together. |
+| Revision | R7 | An immutable reviewed account. A revision pin identifies the project UUID and revision. |
+| View | R7 through event 42 | The reviewed account plus incoming material as of a particular cutoff. A view pin adds that cutoff to the revision pin. |
 
 `shared` has no special meaning. In `simplex backend add lab ...`, `add` registers a profile named `lab` on this machine. It does not create a project, transfer data or grant access. Two agents share a project when their connections reach the same store and project, not when they pick the same profile name.
 
@@ -79,11 +80,58 @@ Build locally on each machine from the agreed commit. No archive, file transfer 
 
 Configure an authorized connection once per machine. The PostgreSQL profile specifies the endpoint, database, TLS verification and a credential reference. Never put credentials in the project reference. The maintainer initializes the store, creates the project and loads the synthetic example once. The second device needs its own working connection and the project reference, not the seed, checkout or original conversation.
 
-**Assume one trusted identity across sessions.** Record the local user for SQLite or the database principal for PostgreSQL, plus a run label for provenance. Shared credentials mean shared powers, including the ability to read pending notes and publish. Run labels are not isolation or independent corroboration. Ordinary agents submit findings; only the designated maintainer should publish. That is a working agreement, not an enforced role boundary. Keep publication a separate explicit command. No automatic alerts or authority to change product intent.
+**Assume one trusted identity across sessions.** Record the local user for SQLite or the database principal for PostgreSQL, plus a run label for provenance. Shared credentials mean shared powers. Run labels are not isolation or independent corroboration. Many agents can investigate and prepare changes concurrently. The designated maintainer, a person or delegated agent, publishes one reviewed change at a time. This is a working agreement, not an enforced role boundary. No automatic alerts or authority to change product intent.
+
+## What a returning agent sees
+
+A [rebuilt summary once said no test was needed](../iterations/16-reopen.md) even though its source panel contained a correction. A new agent should not have to suspect a problem and search the inbox to learn that someone challenged the conclusion it is about to use.
+
+| Reading | What to return |
+| --- | --- |
+| Current with outstanding challenges (default) | Show the latest reviewed account with linked pending challenges beside the affected claims, even in a short result. Show the count of unlinked pending reports and a way to inspect them separately. |
+| Current reviewed only | Return the latest accepted account and its revision pin. Label the omission of incoming findings. |
+| Historical | Replay the reviewed revision alone for a revision pin. For a view pin also reconstruct receipt states and links through that cutoff, without later corrections or dispositions. |
+
+Capture the reviewed head and last committed event together in one consistent read. Keep the pin fixed across pages and evidence reads. An agent can compare two views of a record even if only the inbox changed. The cutoff says what was available, not what someone read or evaluated.
+
+### An illustrative interaction
+
+The spelling can change. A first client reads a project at R7 through event 40. It submits a sentence without finding a target. Another client finds it in the inbox and supplies a more precise challenge. Neither action changes R7.
+
+```sh
+simplex --project catalog note "One run used an older executable."
+```
+
+```json
+{"project":"J1","receipt":"F1","event":41,"state":"pending","target":null}
+```
+
+```sh
+simplex --project catalog inbox
+simplex --project catalog note "The warm run reused the binary." --challenges execution --scope "warm run" --source run.log
+simplex --project catalog browse
+```
+
+The last command illustrates a fresh client's ordinary starting point, without an ID or search term. Here is one result, with shortened identifiers:
+
+```json
+{
+  "view":{"project":"J1","revision":"R7","through":42},
+  "claim":{"id":"execution","reviewed":"The checks exercised this source.",
+           "scope":"warm and cold runs","last_reviewed":"R6","carried_forward":true,
+           "evidence":["E7"]},
+  "challenges":[{"receipt":"F2","event":42,"state":"pending","scope":"warm run",
+                 "report":"The warm run reused the binary.","source":"run.log"}],
+  "work":["demo"],"open_check":"Identify the binary used by the warm run.",
+  "unlinked_pending":{"count":1,"inspect":"inbox"}
+}
+```
+
+The check was already open at R7. F2 challenges one part of the assessment; it neither disproves the claim nor verifies the cold run. F1 remains unlinked until someone makes the connection. Following `execution` in either direction should recover its sources and dependent work. An unchanged claim carried from R6 is not a fresh review at R7.
 
 ## What must survive a handoff?
 
-Design discovery and contribution commands when we exercise them on real tasks. The following are outcomes, not a command list or a required record format.
+Keep the following outcomes independent of command names and storage layout.
 
 1. **Start without a search term.** A fresh client can find the project's intent, conditions, work and recorded gaps, including disconnected entries. It can follow links both ways to exact evidence, see scope, last review and coverage limits, and repeat the reading at the same pin. The reviewed revision and the cutoff for incoming findings are distinct. New arrivals must not rewrite old readings.
 2. **Leave a sentence.** "Two demo jobs wrote to the same output file." The contributor can stop there. No lookup, tagging or evidence package is required. Keep the original wording and return a durable receipt. A peer can find the unlinked lead while the maintainer is offline and add "Both jobs name out.txt; overlap unknown." Keep both reports, even if the same identity submitted them. See the [handoff protocol](agent-protocol.md#leave-a-note) and [sample receipts](../../experiments/alignment/contributions.ndjson).
@@ -97,12 +145,12 @@ The [project history proposal](project-history.md) compares Git, relational stor
 | Logical records | Contract |
 | --- | --- |
 | `project`, `request` | Stable project UUID, store-local unique name, head and last event. Store operation, canonical input digest and committed response by project, actor and request UUID. |
-| `receipt`, `event` | Stable receipt, original text, actor, run, client build, timestamp, reported basis revision if known, head at receipt and optional references. Append numbered events in commit order. Reading never consumes a finding. |
+| `receipt`, `event` | Stable receipt, original text, actor, run, client build, observed time if known, arrival time, reported basis pin if known, head at receipt and optional references. Append numbered events in commit order. Reading never consumes a finding. |
 | `revision` | Project, revision, parent, reviewer, publication event, candidate digest, exact receipt and evidence versions considered, grounds and explanation. An inbox cutoff is not a list of evaluated findings. |
 | `record`, `link` | Project, revision and stable ID; typed versioned body, label, scope, last review and evidence cutoff. Link endpoints exist in the same snapshot. Index both directions and text. Carrying a record forward does not refresh it. |
 | `evidence` | Project-scoped SHA-256 and exact bytes. Source records retain locator, revision, selector and availability. Missing or ambiguous is not absent. |
 
-Keep source, observation, evaluation, assessment, intent, condition, work and decision distinct. Link work to owners, prerequisites, waits and proof. Keep mentions separate from dependencies. Bind evaluations to exact inputs and [recheck](probes.md) when those inputs change.
+Keep source, observation, evaluation, assessment, intent, condition, work and decision distinct. A single revision can retain competing interpretations, their evidence and an open question. Record the scope a condition requires separately from the scope actually tested. Link work to owners, prerequisites, waits and proof. Keep mentions separate from dependencies. Bind evaluations to exact inputs and [recheck](probes.md) when those inputs change.
 
 Before fixing the link schema or hierarchy, revisit [when a relationship needs its own history](conditions.md#when-a-relationship-needs-its-own-history). The open question is whether a finding can challenge one guarantee on a dependency without challenging the others, not how many levels every component must have.
 
@@ -110,18 +158,21 @@ Before fixing the link schema or hierarchy, revisit [when a relationship needs i
 
 **Hand off.** Save a new discovery explicitly as a pending finding with permitted evidence or an immutable reference, source pin, rationale and open question. Do not require this detail from ordinary contributors or automatically save a maintainer's workspace.
 
-**Reconcile.** A finding or proposal starts pending. A maintainer can leave it awaiting evidence or close it with grounds for no change or incorporation. A correction gets its own receipt and advances the original's review version atomically. Before publication this invalidates a preview using that receipt; after publication it leaves a discoverable challenge to the affected conclusion. Withdrawing a remedy does not withdraw its supporting observation. Unlinked reports remain discoverable without blocking publication.
+**Reconcile.** A finding or proposal starts pending. A maintainer can leave it awaiting evidence or close it with grounds for no change or incorporation. If one note says "the binary was stale; disable caching", the maintainer can identify the observation and proposed remedy separately under the original receipt. A preview names the parts it relies on. A withdrawal of just the remedy invalidates only previews using it. If the parts have not been distinguished, recheck the whole receipt rather than guess.
 
-**Publish.** A preview is read-only. Bind its digest to the project, base revision, selected receipt versions, proposed edits and explicitly supplied passage bytes by hash. Never implicitly read a file or fetch a link. Verify again at publication. In one transaction check the expected head, receipt events, references and hashes; record new evidence, reviewed changes, explanations and dispositions; advance the head and save the retry result. On conflict require fresh review. Never silently rebase.
+**Correct.** A correction gets its own receipt and advances the affected input's review version atomically. Before publication it invalidates a preview using that input; after publication it appears alongside the affected conclusion. Unlinked reports remain discoverable without blocking publication.
+
+**Preview.** Keep the preview read-only. Bind its digest to the project, base revision, selected input versions, proposed edits and explicitly supplied passage bytes by hash. Never implicitly read a file or fetch a link.
+
+**Publish.** Serialize all project writes before checking current state: acquire the project row lock in PostgreSQL or start an immediate write transaction in SQLite. Allocate event numbers under that same lock. Check the retry key first, then verify the expected head, input versions, references and hashes. In that transaction record new evidence, reviewed changes, explanations and dispositions, advance the head and save the retry result. Enforce one successor per parent. On conflict require fresh review. Never silently rebase.
 
 ## First build and handback
 
-1. **Foundations.** Deliver locked native builds, local install, direct upgrade, rollback, CI and embedded guidance. Check a failed switch leaves the installed client usable.
-2. **SQLite.** Without a server, create two projects, store and retrieve a record, reopen the database and verify project isolation and stable IDs. Test selection and missing-project errors.
-3. **PostgreSQL immediately after.** Repeat the same cases on PostgreSQL before expanding the knowledge model. Verify two differently named profiles reach the same UUID on separate devices. Reject a same-name project with a mismatched pin.
-4. **Exploration.** Exercise the first handoff step above on both stores. Tie evidence and links to their revision and keep old reads stable as new work arrives. Use this experience to choose the read interface.
-5. **Maintenance.** Complete the handoff, including peer contributions, missing evidence, competing corrections and withdrawals. Exercise concurrent writers, lost acknowledgements, changed bytes after preview and a failed transaction. Require one winning revision, no duplicate retry and no partially visible evidence.
+1. **First shared handoff.** Start with a locked Rust build, basic CI, embedded guidance and schema versioning. On SQLite, create a project, leave a sentence and recover it after reopening. Immediately repeat against PostgreSQL: A submits an unlinked finding, B discovers it independently and adds contrary evidence, A recovers both. Use two devices with different profile names and verify the same project UUID. Do not wait for installer or graph work.
+2. **Reviewed history.** On both stores, reject mismatched projects, stale publications and changed evidence after preview. Verify recovery after lost replies, interrupted transactions and migration retries.
+3. **Use the knowledge.** Keep R7 fixed. Add a linked challenge and an unrelated note. A fresh client sees the challenge beside the claim and the unlinked count. The original view stays reproducible. After review, trace the narrower claim to affected work without changing an independent conclusion. Complete the [history cases](project-history.md#what-both-backends-must-demonstrate) on both stores, including the [Kafka distinction](../iterations/77-instance.md#when-the-record-grew) between missing history and deletion, using supplied observations rather than a Git integration.
+4. **Harden local use.** Complete installation, direct upgrades and rollback. Test a failed switch and an old pin after migration. A local database is not a replica; before relying on it for unique evidence, demonstrate backup and restore. Portable export can follow.
 
-Use synthetic records and compare observable results, not a particular agent's inference. Return the seed, build identities and short client transcripts. The [Kafka history](../iterations/77-instance.md#when-the-record-grew) is a useful counterexample for upstream review, not an acceptance gate. No source-code reasoning, Git integration or research campaign is required.
+Return the synthetic seed, build identities and short client transcripts. Note repeated investigation, evidence that could not be recovered, unresolved backlog and the effort of reconciliation. Use these observations to decide what deserves more structure. Discovering unrecorded dependencies and measuring better agent judgment remain research questions.
 
 **Deferred beyond v0.** Membership administration, granular database permissions, provisioning automation and payload redaction. Before retaining real material, decide what may be stored and how to handle removal across notes, evidence and copies. Keep provenance separate from availability so a later reader can tell when replay is limited.
