@@ -4,6 +4,8 @@ Iteration 1 design proposal · [Rob's question](../intent/design-review.md#resol
 
 **Start with the decision.** A condition states what would have to be true to accept an outcome for a particular purpose. Give it a stable reference when someone will need to find it again. A sentence under a heading can serve. A contributor can still leave [an ordinary finding](agent-protocol.md#leave-a-note) and move on.
 
+For the later question of how much detail to keep about a dependency, see [when a relationship needs its own history](#when-a-relationship-needs-its-own-history).
+
 ## Inventory example
 
 > If the [README draft](../../experiments/alignment/proposed.patch) advertises the live example, a reader running it at the target revision must see the inventory conflict while the result for A and B still holds in that same run.
@@ -45,3 +47,17 @@ Unexamined areas add no individual alerts. An unknown matters when it could chan
 For a decision, reconstruct the relevant sources and keep the outcome tied to the condition's wording, target and evidence used. Reuse the condition across alternative implementations. If the promise changes from “works here” to “worked at revision X,” record the new scope explicitly. The old assessment still answers its original question.
 
 See the [worked counterexample and proposed comparison](../../experiments/alignment/condition-review.md).
+
+## When a relationship needs its own history
+
+Design exploration, not a v0 requirement. [Rob's question about progressive resolution](../intent/design-review.md#progressive-resolution) applies even when neither component needs a more detailed description.
+
+Suppose the map says **a reader relies on the evidence store**. A new question changes how much we need to know: can a returning reader reconstruct a past decision? The dependency is on retrieving the passage used at review, not merely finding the latest document. A test that reads the passage before an edit supports retrieval but says nothing about replay after the edit. A test that retrieves the old bytes after replacement settles that case, not what happens after retention expires.
+
+Those are different claims about the same connection. Keep the route from reader to store easy to follow in either direction. When two guarantees can be challenged separately, let the investigator distinguish them, cite their evidence and revisit one without reopening the other. A short view should carry the relevant limit, not just say "retrieval verified."
+
+**When designing links.** Compare a simple edge, a link with its own identity and history, and a separate record about the interaction. Can a later finding refer to exactly the guarantee it challenges? Can one interaction involve several participants without losing the condition that only holds when they act together? Start with the simplest representation that preserves those distinctions. The choice is open.
+
+**When designing navigation.** A project map can show a component in several contexts. Keep the detail that took judgment to reconstruct, and point to the relevant code, deployment or design revision where the maintained account stops. A document can still witness an earlier decision after its description of the running system goes stale. Revisit the map if agents repeatedly reconstruct the same explanation or if a summary loses a qualification.
+
+**When shaping a later wave.** Consider distant outcomes before specifying distant tasks. A future replay feature might constrain whether today's store overwrites old content. Resolve that question before choosing the write behavior; wait for actual use before designing the history browser. Record why the rest is open and what would bring it back. A deliberately deferred plan and an overlooked obligation can both have no tasks.

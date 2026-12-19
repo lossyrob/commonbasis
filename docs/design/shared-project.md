@@ -104,6 +104,8 @@ The [project history proposal](project-history.md) compares Git, relational stor
 
 Keep source, observation, evaluation, assessment, intent, condition, work and decision distinct. Link work to owners, prerequisites, waits and proof. Keep mentions separate from dependencies. Bind evaluations to exact inputs and [recheck](probes.md) when those inputs change.
 
+Before fixing the link schema or hierarchy, revisit [when a relationship needs its own history](conditions.md#when-a-relationship-needs-its-own-history). The open question is whether a finding can challenge one guarantee on a dependency without challenging the others, not how many levels every component must have.
+
 **Retry.** Make the request UUID recoverable before sending a contribution or publishing a revision. Check for a committed retry before stale-state checks. Identical input returns the original result. Changed input with the same key fails. Exclude run labels, transport metadata and client build from the input digest. Different keys preserve separate reports even if text matches.
 
 **Hand off.** Save a new discovery explicitly as a pending finding with permitted evidence or an immutable reference, source pin, rationale and open question. Do not require this detail from ordinary contributors or automatically save a maintainer's workspace.
