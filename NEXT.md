@@ -4,7 +4,7 @@
 
 The scheduler owners fixed the problem after a coordinator found them and supplied the warning. How a factory notices that another team needs to act is still open. The research PRs are merged.
 
-[Evidence and limits](docs/iterations/84-coordination.md) · [How to resume](AGENTS.md#one-local-turn)
+[Evidence and limits](docs/iterations/84-coordination.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 

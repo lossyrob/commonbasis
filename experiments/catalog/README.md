@@ -71,7 +71,7 @@ python3 -B check.py
 python3 -B -m unittest -v
 ```
 
-On Windows, use `python` or `py -3` in place of `python3`. To compare the saved output without a shell pipeline, run the [local checkpoint](../../AGENTS.md#check-the-work) from the repository root.
+On Windows, use `python` or `py -3` in place of `python3`. To compare the saved output without a shell pipeline, run the [local checkpoint](../README.md#check-the-work) from the repository root.
 
 The [checker](check.py) enumerates truth assignments to at most 14 relevant propositions per check. Evidence must match the entire declared scope. Every check stands alone, including the hypothetical additions. The [tests](test_check.py) include rejected crossovers between design and evidence, conflicting premises, scope changes and useful versus redundant questions.
 

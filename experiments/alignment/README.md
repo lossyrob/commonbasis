@@ -20,7 +20,7 @@ The [current review](reviewed.json) records the opening, supporting sources and 
 
 ## Try a correction
 
-From the root, run `python3 -B loop.py --notes experiments/alignment/correction.ndjson` to see what needs review first. For the full assessment, use `python3 -B experiments/alignment/replay.py --notes experiments/alignment/correction.ndjson`. Add `--diff` to see the remaining draft. See [Windows launchers](../../AGENTS.md#check-the-work).
+From the root, run `python3 -B loop.py --notes experiments/alignment/correction.ndjson` to see what needs review first. For the full assessment, use `python3 -B experiments/alignment/replay.py --notes experiments/alignment/correction.ndjson`. Add `--diff` to see the remaining draft. See [Windows launchers](../README.md#check-the-work).
 
 The [extra note](correction.ndjson) challenges `c02`. Both dependent passages move to `review`. Each keeps its assessment on the same inputs without the challenge in `without_correction`. The affected edits are withheld, existing wording stays put and the catalog results are unchanged. The diff command names affected passages on stderr. The extra notes last for this invocation only. The [historical mechanism probe](mechanisms/) deliberately runs the old code.
 

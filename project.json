@@ -37,7 +37,7 @@
     "guide": {
       "source": "REVIEW.md",
       "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "45a7f200568f2984e17c2c2ae7096cc0a5e57a8f2d3e9db49eaa222c48c10cf3"
+      "sha256": "107334d6bf43f0a9d91e3fb9682d3d5761424edf6be9af25f102bf5b4be35648"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -60,19 +60,19 @@
       "sha256": "160483f77d52e7f1b9567f0ff2d14b911bc49e76e6b54dfd43bf667a9f5eae20"
     },
     "process": {
-      "observed": "The coordinator keeps independent work moving and stops at the outcome, budget, consequential choice or boundary. Merge is reserved to Rob by default.",
-      "source": "AGENTS.md#one-local-turn",
-      "sha256": "971f26cedec71867af373eb25226b52676c96437578285b3baaca8630ffde1ec"
+      "observed": "The research coordinator works within a delegated outcome and stops at the outcome, budget, consequential choice or boundary. Rob retains merge authority by default.",
+      "source": "experiments/README.md#one-local-turn",
+      "sha256": "8e88ecae07637db2e5208fb548c4b4388339edcc789efbed1f446231ddeb89ce"
     },
     "history": {
       "observed": "The private reader preserves saved handoffs and looks up the Git status of cited paths even outside its document index. It does not import those additional files.",
       "source": "observe.py",
-      "sha256": "a9b67864f0543a380c238357bbc18a708ee0a13b22801e3d1241d52b98edad1f"
+      "sha256": "7fff925b67ec32c2e7a6cfc015754edf286534b72452f58163116ebebadc4701"
     },
     "method": {
       "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout.",
       "source": "project.py",
-      "sha256": "c125419c60bc72bb1ffd694a6d8c89cf6981a472df9d057e21bd264b8eee0029"
+      "sha256": "c6ffa9262df582c4cb8dfdc2308e399a56ec90e3ed79f7ef2f0442bc5e88124d"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -97,7 +97,7 @@
     "launcher": {
       "observed": "The catalog guide already offers Windows launcher alternatives.",
       "source": "experiments/catalog/README.md#try-the-experiment",
-      "sha256": "682050fd8e4f11bc00d1cdd4db6efc8848d98b961af3e752336df25fa6220c55"
+      "sha256": "1d101f28e80b4fb50627bc00294956e04a3e49acfa81b1ea301feea0cae831d7"
     },
     "statusScope": {
       "observed": "Discussion #1 reports that matching version labels alone could not establish whether two observations covered the same instance and interval.",
@@ -710,9 +710,9 @@
       "sha256": "67b76676b84669580bcc4782fba5cd2837c37e99f73cff5247ee75934887a8d5"
     },
     "researchChoice": {
-      "source": "AGENTS.md#choosing-research",
-      "observed": "Compare an investigation with using or building the capability. Identify which part of the work the study supplies.",
-      "sha256": "a260fcbb6c4990d267d3ed335dbf1655a2b60788370202d71c129f684e8f5ae9"
+      "source": "experiments/README.md#choosing-research",
+      "observed": "Research reviews start from the project outcome and consider building or using the capability. A focused study should distinguish decisions and account for what the coordinator supplied.",
+      "sha256": "8d7017f1143452af363c83d20712ef6a8f360fbe9077352294aed45e1cb3dab1"
     },
     "pilotDirection": {
       "source": "experiments/replay/direction/README.md#where-this-pilot-changed-the-next-assignment",
@@ -728,6 +728,11 @@
       "source": "docs/design/shared-project.md#what-must-survive-a-handoff",
       "observed": "The design calls for recovering the original evidence, the challenge, the revised judgment and the work still open. It does not demonstrate delivery to another owner.",
       "sha256": "00bdfd4a2db4b68e13317bff1f0c6e4fd941f14f0575c0b82388df9219f98a83"
+    },
+    "evaluationCases": {
+      "source": "experiments/README.md#building-toward-repeatable-evaluations",
+      "observed": "Keep dated cases for future replay. Candidate measures cover timely verified actions, needless interruptions, latency and total upkeep. A general evaluation runner remains future work.",
+      "sha256": "9e2226d8cff75f1d748f361d38ff245b6d3d41cc6e247519a2724a049b8ddb9d"
     }
   },
   "commitments": {
@@ -740,7 +745,8 @@
         "pilotDirection",
         "schedulerReceipt",
         "sharedHandoff",
-        "trackers"
+        "trackers",
+        "evaluationCases"
       ],
       "work": [],
       "assessment": "The pilot demonstrated a repair after an explicit handoff. Finding the owner, deciding a review was needed and delivering the warning were manual steps.",
@@ -828,7 +834,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "9e9d3062f2ee0beb3f86ec04819fe3d988f8fd4ef7a0e0efd19b444e24a81ecc"
+            "reviewed": "68aa3dbf9bd29fdb29796f774a3900227b288f317b8872388cf357c0195f834a"
           }
         },
         "rolloutReading": {
