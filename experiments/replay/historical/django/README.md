@@ -66,3 +66,7 @@ The [independent check](condition.py) creates a JSON null, a SQL NULL and a JSON
 **Decision for the pilot.** Keep separate checks for what gets selected and what gets stored. Do not treat an upstream fix as the answer key for every assertion. Keep the cost of a second review and the simpler options of retaining an ordinary handoff or adding a direct test in the comparison. This result does not authorize a product change.
 
 See [how to check the evidence](REPLAY.md) for failed attempts, access limits and costs.
+
+## Further checks
+
+The [follow-up on maintenance cost](REPLAY.md#what-if-we-just-kept-the-tests) found seven additions applied unchanged on both sides of the repair. One assertion revealed a new result, while another was identical even after the behavior changed.

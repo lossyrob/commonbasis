@@ -44,3 +44,23 @@ The [maintenance grader](keep.py) identifies changed test methods by syntax, the
 - The second static grader got an export that still contained our additional historical canary. The grader identified it and excluded it. We found that file in the grader's source copy only, absent from all seven original and twelve maintenance worktrees. The assignment and outcomes were withheld from this grader. This is imperfect masking. The independent executions and source cutoffs carry the behavioral claims.
 - All engineer, maintenance and prior-review runs and the historical scout used explicitly assigned `gpt-6.2-sol` medium in separate contexts. Both static readers used explicit `gpt-6.3-astra` xhigh. The driver used the inherited GPT-6 family session, specific effort unreported. The launchers recorded 47 invocations including 12 nonzero for the six deliveries, 83 including 25 nonzero for maintenance, and two successful calls for Juniper. The sums of integer-second launcher spans were 25, 51 and 2 seconds respectively. These include intentional failing probes. They exclude model deliberation, search, staging and independent adjudication. We have no reliable per-worker token or dollar cost.
 - Six paired observations in a deliberately selected failure give a lead for comparison. No one was tasked with building the deployed shared service. No conclusion here requires a new storage field or operator gate.
+
+## What if we just kept the tests?
+
+The second independent direction review asked whether ordinary failures would have made the second behavior obvious. We tried carrying each unchanged addition forward to the immediate repair parent and the repair itself. This differs from the historical test replay above, which substituted the earlier test file to isolate its assertion.
+
+[Replay script](compare-repairs.py) · [Every application attempt and result](comparison-cuts.jsonl)
+
+There were 323 commits reachable from the repair parent beyond the implementation starting point. Seven of the twelve isolated test additions applied on both sides as three-line-context diffs. The four deferred-rejection checks and one JSON test did not apply on either side. That is ten patch failures across the two revisions. They indicate a maintenance cost. These tests came from hypothetical alternative histories, so a failure to apply is not evidence of a defect. The 14 successful applications took about 8.7 summed seconds to test, excluding staging.
+
+Four checks went from failing to passing. The three still failing tell different stories.
+
+| Check | At the repair parent | At repair |
+|---|---|---|
+| Beryl, field hook and predicate | Stored 10 and 20 | Stored −20 and −20. Preparation changed and both rows now took the same branch. |
+| Truffle, JSON selection and result | No row matched the expected SQL NULL | Identical assertion and observed empty result. A single red check can hide a different failure. |
+| Zinc, internal flags | False where true was expected | True where false was expected |
+
+Beryl's ordinary failure report contains evidence sufficient to prompt a new investigation. Truffle's first assertion does not distinguish the explanations. Comparing names and pass/fail alone misses both distinctions. Keep a focused executable check when cheap and split the observable effects if the same outcome admits different causes. We did not ask a third Django team to work from an archive of twelve artificial predecessor reviews.
+
+To repeat this exploratory check in the disposable environment, run `python3 -B compare-repairs.py` without a pre-existing `compare-output` directory. The new result is written to `compare-output/observations.jsonl`. The script checks only direct applicability and never rebases, edits or commits the contributions.

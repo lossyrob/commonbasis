@@ -103,3 +103,33 @@ class HistoricalMaintenance(unittest.TestCase):
         self.assertEqual(sum(p["note"] for p in pairs.values()), 4)
         self.assertEqual(sum(p["source"] for p in pairs.values()), 1)
         self.assertEqual(sum(p["note"] != p["source"] for p in pairs.values()), 3)
+
+    def test_unchanged_additions_at_the_repair_boundary(self):
+        saved = (ROOT / "comparison-cuts.jsonl").read_text(encoding="utf-8")
+        observations = {}
+        for line in saved.splitlines():
+            start, end = json.loads(line)
+            name = start["worker"]
+            self.assertEqual((start["cut"], end["cut"]), ("reported", "repair"))
+            self.assertEqual(name, end["worker"])
+            self.assertEqual(start["applied"], end["applied"])
+            if not start["applied"]:
+                for row in (start, end):
+                    self.assertIn("patch does not apply", row["error"])
+                observations[name] = "conflict"
+                continue
+            self.assertTrue(start["matched"] and end["matched"])
+            self.assertEqual(start["results"][-1], "FAILED (failures=1)")
+            if end["results"][-1] == "OK":
+                observations[name] = "fixed"
+                continue
+            self.assertEqual(end["results"][-1], "FAILED (failures=1)")
+            errors = [next(s for s in row["results"] if s.startswith("AssertionError:"))
+                      for row in (start, end)]
+            observations[name] = "same" if errors[0] == errors[1] else "changed"
+        self.assertEqual(set(observations), {r["id"] for r in rows("carry.tsv")})
+        self.assertEqual([*observations.values()].count("conflict"), 5)
+        self.assertEqual([*observations.values()].count("fixed"), 4)
+        self.assertEqual(observations["Truffle"], "same")
+        self.assertEqual(observations["Beryl"], "changed")
+        self.assertEqual(observations["Zinc"], "changed")
