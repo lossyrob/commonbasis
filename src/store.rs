@@ -44,6 +44,21 @@ pub struct Receipt {
     pub finding: Finding,
 }
 
+#[derive(Serialize)]
+pub struct Thread {
+    pub original: Receipt,
+    pub replies: Vec<Receipt>,
+}
+
+#[derive(Serialize)]
+pub struct View {
+    pub project: String,
+    pub through: i64,
+    pub unlinked_pending: i64,
+    pub threads: Vec<Thread>,
+    pub next_cursor: Option<String>,
+}
+
 impl Receipt {
     fn read(row: AnyRow) -> Result<Self> {
         Ok(Self {
@@ -274,6 +289,90 @@ impl Store {
         by_request(&mut self.db, &project.id, &self.actor, request)
             .await?
             .context("request not found for this actor and project")
+    }
+
+    pub async fn view(
+        &mut self,
+        project: &Project,
+        focus: Option<Uuid>,
+        offset: i64,
+        through: i64,
+        limit: i64,
+    ) -> Result<View> {
+        ensure!(
+            0 <= offset && offset <= through && through <= project.last_event,
+            "invalid view cutoff or offset"
+        );
+        ensure!(
+            (1..=500).contains(&limit),
+            "expected a page size from 1 to 500"
+        );
+        // Each receipt references at most one earlier receipt. Page whole threads
+        // at the captured cutoff so a late reply cannot hide on a later page.
+        let rows = query(
+            "WITH RECURSIVE members (id, root, event) AS (
+                SELECT id, id, event FROM simplex_receipt
+                WHERE project_id = $1 AND event <= $2 AND related_id IS NULL
+                UNION ALL
+                SELECT r.id, m.root, r.event FROM members m
+                JOIN simplex_receipt r ON r.related_id = m.id
+                WHERE r.project_id = $1 AND r.event <= $2 AND r.event > m.event
+             ), roots AS (
+                SELECT root, max(event) AS latest, count(*) AS items
+                FROM members GROUP BY root
+             ), page AS (
+                SELECT root, latest FROM roots
+                WHERE $3 = '' OR root = (SELECT root FROM members WHERE id = $3)
+                ORDER BY latest DESC LIMIT $4 OFFSET $5
+             )
+             SELECT r.*, page.root,
+                    (SELECT count(*) FROM roots WHERE items = 1) AS unlinked,
+                    (SELECT count(*) FROM roots) AS total
+             FROM page JOIN members m ON m.root = page.root
+             JOIN simplex_receipt r ON r.project_id = $1 AND r.id = m.id
+             ORDER BY page.latest DESC, r.event",
+        )
+        .bind(&project.id)
+        .bind(through)
+        .bind(focus.map(|id| id.to_string()).unwrap_or_default())
+        .bind(limit)
+        .bind(offset)
+        .fetch_all(&mut self.db)
+        .await?;
+        ensure!(
+            focus.is_none() || !rows.is_empty(),
+            "receipt not found in this project"
+        );
+        let (unlinked_pending, total) = match rows.first() {
+            Some(row) => (row.try_get("unlinked")?, row.try_get::<i64, _>("total")?),
+            None => (0, 0),
+        };
+        let mut threads: Vec<Thread> = Vec::new();
+        for row in rows {
+            let root: String = row.try_get("root")?;
+            let receipt = Receipt::read(row)?;
+            if receipt.receipt == root {
+                threads.push(Thread {
+                    original: receipt,
+                    replies: vec![],
+                });
+            } else {
+                let thread = threads
+                    .last_mut()
+                    .filter(|t| t.original.receipt == root)
+                    .context("missing original for reply")?;
+                thread.replies.push(receipt);
+            }
+        }
+        let next = offset + threads.len() as i64;
+        Ok(View {
+            project: project.id.clone(),
+            through,
+            unlinked_pending,
+            threads,
+            next_cursor: (focus.is_none() && next < total)
+                .then(|| format!("view:{}:{next}:{through}", project.id)),
+        })
     }
 
     pub async fn inbox(

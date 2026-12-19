@@ -14,7 +14,7 @@ simplex version
 simplex skill
 simplex project create playground
 simplex --project playground note "The inventory lists A and B."
-simplex --project playground inbox
+simplex --project playground view
 ```
 
 On first use without a profile, `project create` initializes a per-user SQLite database. Use `simplex project show playground` to recover the project UUID. For a throwaway store set `SIMPLEX_HOME` to an absolute, empty directory before starting. The default is `.simplex` under your home directory. Do not place this directory in a repository or sync it between machines.
@@ -45,7 +45,13 @@ simplex --backend team --project PROJECT inbox
 simplex --backend team --project PROJECT note "A second enrollment path also lists C." --challenges FIRST --source inventory.txt --revision demo-2 --run B
 ```
 
-**Back on A:** `simplex --backend lab --project PROJECT inbox` must show both receipts, in event order. B's `finding.relation.challenges` points to the first UUID. `--corroborates` and `--corrects` also point to earlier receipts in the same project. None of these links settles the issue.
+**Back on A:** `simplex --backend lab --project PROJECT` shows the original alongside B's challenge. B's `finding.relation.challenges` points to the first UUID. `--corroborates` and `--corrects` also point to earlier receipts in the same project. None of these links settles the issue.
+
+## Revisit a finding
+
+Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread, not one receipt. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts standalone reports across the project at that cutoff; inspect them in the view or inbox. Simplex does not infer relevance from text.
+
+For example, if a third report challenges the first and the second is unrelated, a fresh view shows events 1 and 3 together and leaves 2 separate. A scan started through event 2 still excludes 3. Continue a view with `view --cursor CURSOR`; start a new one to pick up later reports. The original `receipt ID` and a submission retry remain unchanged. Use `inbox` for the chronological record. View and inbox cursors are not interchangeable.
 
 - **Selection:** `--backend` overrides `SIMPLEX_BACKEND`, then the default set by `simplex backend default NAME`. Use `local` for SQLite. `simplex backend list` shows registered names. `--project` overrides `SIMPLEX_PROJECT`; a name is local to a store. Missing projects and unknown profiles fail instead of falling back. `SIMPLEX_RUN` supplies a label unless `--run` is set; otherwise the CLI generates one.
 - **Recovery:** after a lost reply use the original project UUID and `receipt --request KEY`. If needed repeat the identical `note` with `--request KEY` under the same actor and project UUID. The original receipt is returned even if the run label changes. Changed content conflicts. A new key is a separate report. `receipt FIRST` looks up a receipt directly.
