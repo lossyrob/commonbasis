@@ -192,6 +192,149 @@ fn handoff(a: &Path, b: &Path) {
     assert_eq!(ok(b, &["--project", id, "receipt", first]), original);
 }
 
+fn late_challenge(writer: &Path, reader: &Path) {
+    let project = ok(
+        writer,
+        &["project", "create", &format!("late-{}", Uuid::new_v4())],
+    );
+    let id = project["id"].as_str().unwrap();
+    assert_eq!(
+        ok(reader, &["--project", id])["threads"],
+        serde_json::json!([])
+    );
+    let note = "Test compatibility before the next patch.";
+    let original = ok(writer, &["--project", id, "note", note]);
+    let first = original["receipt"].as_str().unwrap();
+    let independent = ok(
+        writer,
+        &["--project", id, "note", "An independent check passed."],
+    );
+    let scan = ok(reader, &["--project", id, "inbox", "--limit", "1"]);
+    let before = ok(reader, &["--project", id, "view", "--limit", "1"]);
+    rejected(
+        reader,
+        &[
+            "--project",
+            id,
+            "inbox",
+            "--cursor",
+            before["next_cursor"].as_str().unwrap(),
+        ],
+        "expected an inbox cursor",
+    );
+    rejected(
+        reader,
+        &[
+            "--project",
+            id,
+            "view",
+            "--cursor",
+            scan["next_cursor"].as_str().unwrap(),
+        ],
+        "expected a view cursor",
+    );
+    assert_eq!(before["through"], 2);
+    assert_eq!(before["unlinked_pending"], 2);
+    let challenge = ok(
+        writer,
+        &[
+            "--project",
+            id,
+            "note",
+            "Check before the first migration.",
+            "--challenges",
+            first,
+        ],
+    );
+
+    // The cold invocation gets no record ID, hint or prior cursor.
+    let now = ok(reader, &["--project", id]);
+    assert_eq!(now["through"], 3);
+    assert_eq!(now["unlinked_pending"], 1);
+    assert_eq!(now["threads"][0]["original"], original);
+    assert_eq!(now["threads"][0]["replies"], serde_json::json!([challenge]));
+    assert_eq!(now["threads"][1]["original"], independent);
+    assert_eq!(now["threads"][1]["replies"], serde_json::json!([]));
+    let short = ok(reader, &["--project", id, "view", "--limit", "1"]);
+    assert_eq!(short["threads"][0], now["threads"][0]);
+    let old = ok(
+        reader,
+        &[
+            "--project",
+            id,
+            "view",
+            "--cursor",
+            before["next_cursor"].as_str().unwrap(),
+        ],
+    );
+    assert_eq!(old["threads"][0]["original"], original);
+    assert_eq!(old["threads"][0]["replies"], serde_json::json!([]));
+    assert_eq!(old["unlinked_pending"], 2);
+    let old_inbox = ok(
+        reader,
+        &[
+            "--project",
+            id,
+            "inbox",
+            "--cursor",
+            scan["next_cursor"].as_str().unwrap(),
+        ],
+    );
+    assert_eq!(old_inbox["receipts"], serde_json::json!([independent]));
+    assert_eq!(ok(reader, &["--project", id, "receipt", first]), original);
+    assert_eq!(
+        ok(
+            writer,
+            &[
+                "--project",
+                id,
+                "note",
+                note,
+                "--request",
+                original["request"].as_str().unwrap()
+            ]
+        ),
+        original
+    );
+    let second = challenge["receipt"].as_str().unwrap();
+    let correction = ok(
+        writer,
+        &[
+            "--project",
+            id,
+            "note",
+            "Only on the warm path.",
+            "--corrects",
+            second,
+        ],
+    );
+    for focus in [first, second] {
+        let thread = ok(reader, &["--project", id, "view", focus]);
+        assert_eq!(
+            thread["threads"][0]["replies"],
+            serde_json::json!([challenge, correction])
+        );
+        assert!(thread["next_cursor"].is_null());
+    }
+    let other = ok(
+        reader,
+        &["project", "create", &format!("other-{}", Uuid::new_v4())],
+    );
+    let other_id = other["id"].as_str().unwrap();
+    rejected(reader, &["--project", other_id, "view", first], "not found");
+    rejected(
+        reader,
+        &[
+            "--project",
+            other_id,
+            "view",
+            "--cursor",
+            short["next_cursor"].as_str().unwrap(),
+        ],
+        "different project",
+    );
+}
+
 #[test]
 fn local_handoff() {
     let dir = TempDir::new().unwrap();
@@ -199,6 +342,7 @@ fn local_handoff() {
     rejected(&home, &["--project", "absent", "inbox"], "no local store");
     assert!(!home.exists());
     handoff(&home, &home);
+    late_challenge(&home, &home);
     ok(&home, &["migrate"]);
     rejected(&home, &["--project", "absent", "inbox"], "unknown project");
 }
@@ -305,5 +449,6 @@ fn postgres_handoff() {
         "cannot connect",
     );
     handoff(a.path(), b.path());
+    late_challenge(a.path(), b.path());
     assert!(!b.path().join("simplex.sqlite").exists());
 }

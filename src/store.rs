@@ -2,6 +2,7 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
+use std::collections::HashMap;
 use uuid::Uuid;
 
 pub const SCHEMA: i64 = 1;
@@ -42,6 +43,21 @@ pub struct Receipt {
     pub received_at: String,
     pub state: &'static str,
     pub finding: Finding,
+}
+
+#[derive(Serialize)]
+pub struct Thread {
+    pub original: Receipt,
+    pub replies: Vec<Receipt>,
+}
+
+#[derive(Serialize)]
+pub struct View {
+    pub project: String,
+    pub through: i64,
+    pub unlinked_pending: i64,
+    pub threads: Vec<Thread>,
+    pub next_cursor: Option<String>,
 }
 
 impl Receipt {
@@ -276,6 +292,103 @@ impl Store {
             .context("request not found for this actor and project")
     }
 
+    pub async fn view(
+        &mut self,
+        project: &Project,
+        focus: Option<Uuid>,
+        offset: i64,
+        through: i64,
+        limit: i64,
+    ) -> Result<View> {
+        ensure!(
+            0 <= offset && offset <= through && through <= project.last_event,
+            "invalid view cutoff or offset"
+        );
+        ensure!(
+            (1..=500).contains(&limit),
+            "expected a page size from 1 to 500"
+        );
+        // Parents always precede replies. Assign even deeply nested replies in
+        // one metadata scan rather than recursively rescanning the project.
+        let rows = query(
+            "SELECT id, related_id, event FROM simplex_receipt
+             WHERE project_id = $1 AND event <= $2 ORDER BY event",
+        )
+        .bind(&project.id)
+        .bind(through)
+        .fetch_all(&mut self.db)
+        .await?;
+        let mut roots = HashMap::<String, usize>::new();
+        let mut groups = Vec::<Vec<i64>>::new();
+        for row in rows {
+            let group = match row.try_get::<Option<String>, _>("related_id")? {
+                Some(parent) => *roots.get(&parent).context("missing original for reply")?,
+                None => {
+                    groups.push(Vec::new());
+                    groups.len() - 1
+                }
+            };
+            roots.insert(row.try_get("id")?, group);
+            groups[group].push(row.try_get("event")?);
+        }
+        let unlinked_pending = groups.iter().filter(|group| group.len() == 1).count() as i64;
+        let total = groups.len() as i64;
+        let selected = if let Some(id) = focus {
+            let group = roots
+                .get(&id.to_string())
+                .context("receipt not found in this project")?;
+            vec![groups.swap_remove(*group)]
+        } else {
+            groups.sort_unstable_by_key(|group| std::cmp::Reverse(group.last().copied()));
+            groups
+                .into_iter()
+                .skip(offset as usize)
+                .take(limit as usize)
+                .collect()
+        };
+        // Only hydrate the page. Numbered placeholders work with both drivers;
+        // bound the batch even when one thread spans thousands of events.
+        let events: Vec<_> = selected.iter().flatten().copied().collect();
+        let mut receipts = HashMap::new();
+        for batch in events.chunks(500) {
+            let slots = (2..=batch.len() + 1)
+                .map(|i| format!("${i}"))
+                .collect::<Vec<_>>()
+                .join(",");
+            let sql = format!(
+                "SELECT * FROM simplex_receipt WHERE project_id = $1 AND event IN ({slots})"
+            );
+            let mut read = query(&sql).bind(&project.id);
+            for event in batch {
+                read = read.bind(*event);
+            }
+            for row in read.fetch_all(&mut self.db).await? {
+                let receipt = Receipt::read(row)?;
+                receipts.insert(receipt.event, receipt);
+            }
+        }
+        let mut threads = Vec::new();
+        for group in selected {
+            let mut items = group
+                .into_iter()
+                .map(|event| receipts.remove(&event).context("missing receipt in view"));
+            let original = items.next().context("empty thread")??;
+            threads.push(Thread {
+                original,
+                replies: items.collect::<Result<_>>()?,
+            });
+        }
+        let next = offset + threads.len() as i64;
+        Ok(View {
+            project: project.id.clone(),
+            through,
+            unlinked_pending,
+            threads,
+            next_cursor: (focus.is_none() && next < total)
+                .then(|| format!("view:{}:{next}:{through}", project.id)),
+        })
+    }
+
     pub async fn inbox(
         &mut self,
         project: &Project,
@@ -320,4 +433,40 @@ async fn by_request(
         .await?
         .map(Receipt::read)
         .transpose()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn one_deep_thread_survives_multiple_fetch_batches() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let project = store.create("nested").await?;
+        let mut parent = None;
+        for i in 0..502 {
+            let finding = Finding {
+                note: i.to_string(),
+                source: None,
+                source_revision: None,
+                relation: parent.map(Relation::Corrects),
+            };
+            let receipt = store
+                .submit(&project, finding, Uuid::new_v4(), "test", "test")
+                .await?;
+            parent = Some(receipt.receipt.parse()?);
+        }
+        let project = store.project("nested").await?;
+        let view = store
+            .view(&project, parent, 0, project.last_event, 1)
+            .await?;
+        assert_eq!(view.threads.len(), 1);
+        let thread = &view.threads[0];
+        assert_eq!(thread.original.event, 1);
+        assert_eq!(thread.replies.len(), 501);
+        for (i, reply) in thread.replies.iter().enumerate() {
+            assert_eq!(reply.event, i as i64 + 2);
+        }
+        Ok(())
+    }
 }

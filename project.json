@@ -666,8 +666,8 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "The command tests cover concurrent profile edits, UTC receipt timestamps and competing submissions. The separate PostgreSQL run also races first-time migrations.",
-      "sha256": "101af9ec309a958aaf3478be046a839e0c30140044567e1beeec8bb3cc171300"
+      "observed": "On both stores a fresh project view groups a late challenge with the original, while the prior page and receipt stay unchanged. The separate PostgreSQL run also races first-time migrations.",
+      "sha256": "f910abfd8b26ec3d358141b92fe61ed34a1c17fa7e7308610444f2c7299c6c7a"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",

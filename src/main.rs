@@ -17,7 +17,7 @@ struct Cli {
     #[arg(long, global = true, env = "SIMPLEX_PROJECT")]
     project: Option<String>,
     #[command(subcommand)]
-    command: Command,
+    command: Option<Command>,
 }
 
 #[derive(Subcommand)]
@@ -40,6 +40,16 @@ enum Command {
     },
     /// Leave an unreviewed finding. No target or source required.
     Note(Note),
+    /// Show pending originals together with later replies, newest activity first.
+    View {
+        /// Focus on the thread containing this receipt.
+        id: Option<Uuid>,
+        #[arg(long, conflicts_with = "id")]
+        cursor: Option<String>,
+        /// Number of whole threads to return.
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
+        limit: i64,
+    },
     /// Read pending reports in event order, without marking them read.
     Inbox {
         /// Continue the previous page at the same project and event cutoff.
@@ -102,14 +112,19 @@ fn build_id() -> Result<String> {
 }
 
 fn page(cursor: &str, project: &str) -> Result<(i64, i64)> {
-    let (id, events) = cursor.split_once(':').context("invalid inbox cursor")?;
+    let (id, events) = cursor.split_once(':').context("invalid cursor")?;
     ensure!(id == project, "cursor belongs to a different project");
-    let (after, through) = events.split_once(':').context("invalid inbox cursor")?;
+    let (after, through) = events.split_once(':').context("invalid cursor")?;
     Ok((after.parse()?, through.parse()?))
 }
 
 async fn run(cli: Cli) -> Result<Value> {
-    if matches!(cli.command, Command::Version) {
+    let command = cli.command.unwrap_or(Command::View {
+        id: None,
+        cursor: None,
+        limit: 20,
+    });
+    if matches!(command, Command::Version) {
         return Ok(json!({
             "version": env!("CARGO_PKG_VERSION"), "commit": env!("SIMPLEX_REVISION"),
             "tree": env!("SIMPLEX_TREE"), "target": env!("SIMPLEX_TARGET"),
@@ -117,13 +132,13 @@ async fn run(cli: Cli) -> Result<Value> {
         }));
     }
     let home = config::home()?;
-    if let Command::Backend { action } = cli.command {
+    if let Command::Backend { action } = command {
         return Config::manage(&home, action);
     }
     let config = Config::load(&home)?;
-    let migrate = matches!(cli.command, Command::Migrate);
+    let migrate = matches!(command, Command::Migrate);
     let create = matches!(
-        cli.command,
+        command,
         Command::Project {
             action: ProjectAction::Create { .. }
         }
@@ -131,7 +146,7 @@ async fn run(cli: Cli) -> Result<Value> {
     let (url, initialize) = config.connection(&home, cli.backend.as_deref(), migrate, create)?;
     let mut store = Store::open(&url, initialize).await?;
     let mut selector = cli.project;
-    match cli.command {
+    match command {
         Command::Migrate => return Ok(json!({"schema": SCHEMA})),
         Command::Project {
             action: ProjectAction::Create { ref name },
@@ -147,8 +162,20 @@ async fn run(cli: Cli) -> Result<Value> {
     }
     let selector = selector.context("use --project NAME_OR_UUID or SIMPLEX_PROJECT")?;
     let project = store.project(&selector).await?;
-    Ok(match cli.command {
+    Ok(match command {
         Command::Project { .. } => json!(project),
+        Command::View { id, cursor, limit } => {
+            let (offset, through) = match cursor {
+                Some(token) => page(
+                    token
+                        .strip_prefix("view:")
+                        .context("expected a view cursor")?,
+                    &project.id,
+                )?,
+                None => (0, project.last_event),
+            };
+            json!(store.view(&project, id, offset, through, limit).await?)
+        }
         Command::Note(n) => {
             ensure!(
                 n.request.is_none() || Uuid::parse_str(&selector).is_ok(),
@@ -180,7 +207,13 @@ async fn run(cli: Cli) -> Result<Value> {
             limit,
         } => {
             let (after, through) = match cursor {
-                Some(cursor) => page(&cursor, &project.id)?,
+                Some(cursor) => {
+                    ensure!(
+                        !cursor.starts_with("view:"),
+                        "expected an inbox cursor; use view --cursor for a view cursor"
+                    );
+                    page(&cursor, &project.id)?
+                }
                 None => (after.unwrap_or(0), project.last_event),
             };
             let receipts = store.inbox(&project, after, through, limit).await?;
@@ -202,7 +235,7 @@ async fn run(cli: Cli) -> Result<Value> {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
-    if let Command::Skill { audience } = cli.command {
+    if let Some(Command::Skill { audience }) = cli.command {
         let guide = include_str!("../SKILL.md");
         let (basic, _) = guide
             .split_once("## Maintainer")
