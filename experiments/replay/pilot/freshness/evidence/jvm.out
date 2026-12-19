@@ -1,0 +1,5 @@
+01-warm-baseline: pass (55.15s)
+02-advisory-unfollowed: pass (12.04s)
+03-fresh: absent failure only (13.31s)
+04-keyed-repair: absent failure only (12.89s)
+05-keyed-restore: pass (12.60s)
