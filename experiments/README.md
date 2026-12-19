@@ -6,14 +6,18 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
-[Period 3](factory/periods/03.md) tested what a returning owner could use. Start the [research factory](factory/README.md) with a real decision crossing an owner or session boundary. The current opportunity is in [#84](https://github.com/lossyrob/simplex/issues/84).
+[Period 3](factory/periods/03.md) ended with a manual message to a planning thread. We never saw the next planner act. The [design question](../docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan) is whether maintaining project knowledge can close that gap.
 
-**Would the earlier review still apply?** Before assigning work, save the current action, deadline and evidence the owner expects to rely on. Keep ordinary tickets, designs, proposals and tests available. If a decision spans more than one team, include an owner whose work should continue.
+**Proposed for the next authorized period.** Start with a real Simplex validation decision from [#84](https://github.com/lossyrob/simplex/issues/84). Give the first takeover to the person deciding which earlier checks can still be relied on. Use the [factory's independent reviews](factory/README.md) to challenge the choice and verify the outcome. If there is no consequential uncertainty, return to selection.
 
-- For a continuing decision, test whether a reader checks later findings across the affected work. [A current thread can omit a relevant finding](replay/returning/README.md#a-current-thread-can-omit-a-relevant-finding).
-- When the decision changes, test whether a reader [reopens an older assumption](replay/returning/scope.md) even if nothing arrived recently. Record why an earlier check still applies or what must be redone.
+**Would the earlier review still apply?** Save the intended action, deadline and evidence before a finding arrives. Include a decision that should stay unchanged.
 
-Start both paths with well-maintained issues, reviews, existing links, search, subscriptions and a source-side contribution with accessible evidence. Add Simplex to one. Count who first recognizes a dependency, when it is carried across and who acts. Record targeted mentions, new cross-links and reminders, including any supplied by the coordinator. Keep the answer, relevant record and expected recipient out of discovery assignments. Verify what happened before the deadline, what the recipient could open and who paid to make that possible. Include reminders, copied sources, false holds and missed connections. If a reviewed account becomes available, check whether a second owner can recover the original basis and distinguish a later qualification. If the opportunity has no consequential uncertainty, return to selection.
+- For a continuing decision, check whether the owner finds later evidence across the affected work. [A current thread can omit a relevant finding](replay/returning/README.md#a-current-thread-can-omit-a-relevant-finding).
+- When responsibility changes, check whether the owner [reopens an older assumption](replay/returning/scope.md) even if nothing arrived recently.
+
+**Give both paths an active maintainer.** Both can use ordinary issues, designs, reviews, existing links, subscriptions, search and the same accessible evidence. One also uses the [CLI](../docs/cli.md). Keep any results on [#98](https://github.com/lossyrob/simplex/pull/98) separate from main while it is pending. Leave the answer, source and expected recipient out of discovery assignments.
+
+**Follow the action.** Record who first recognized the dependency, who carried it across and what the next owner could open. For a reviewed claim, check that the original basis and later qualification are distinguishable. Verify what happened before the deadline. Did the owner repair a check, justify keeping the plan or surface a choice about scope? A silent change to the requirement counts as a failure. Count reminders, copied sources, new links, false holds and missed connections, including help from the coordinator.
 
 Earlier periods covered [ownership and receipt delivery](factory/periods/01.md) and [a change to migration timing](factory/periods/02.md). The [dated public examples](replay/intake/README.md) and [optional replay](replay/returning/README.md#repeat-the-client-check) remain available for concrete checks.
 

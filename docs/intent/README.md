@@ -17,6 +17,8 @@ This is an agent’s reading of Rob’s [first eleven messages](conversation.md)
 
 **Evaluation.** Rob wants [different models for coordination and implementation](design-review.md#models-in-maintenance-studies). The working agent still needs to identify consequential questions.
 
+**Project maintenance.** Rob agreed to explore [how a finding reaches other plans that rely on it](design-review.md#when-a-finding-changes-someone-elses-plan). The division of work between contributors, reviewers and maintainers remains open.
+
 ## What Simplex is trying to do
 
 Help people and agents work out what should change, decide how to change it and establish whether it worked. As intent, implementation and evidence evolve, reconsider the work that remains, including maintenance of previously delivered capabilities.

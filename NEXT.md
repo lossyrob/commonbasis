@@ -2,9 +2,9 @@
 
 ## What changed
 
-The project view now shows linked challenges beside reviewed claims. A contributor recognized a planning dependency that stayed in a local file. A manual relay reached the other thread. We still need to see how the dependent owner acts.
+A test passed after a historical source path and its lookup key changed together. We strengthened the test and kept the original requirement. Rob agreed to explore how project maintenance can bring such findings to people relying on the earlier result.
 
-[Evidence and limits](experiments/factory/periods/03.md#project-decision) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Follow the next owner of a validation or rollout decision. Save the action and deadline first. Compare a maintained issue with Simplex added, including who recognized the connection, who relayed it, what changed and what safely continued.
-  Does evidence reach a dependent owner in time to change a real decision, and who pays the cost of finding and relaying it?
+- **Coordinate work across design, delivery and rollout** Compare a maintained issue and plan with the same workflow using Simplex. Follow one validation decision from a new finding to the next owner’s action. Check what safely continued and count every reminder and manual connection.
+  Can a new owner tell which checks to repeat without someone handing them the answer? What does each approach cost to keep current?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,9 +23,9 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The CLI can show a linked challenge next to a reviewed claim. A contributor also recognized a dependency in a source the next owner could not open. A manual relay made it visible. An ordinary index recovered an older lead for a new assignment.
+A contributor named the affected plan in a file the engineers could not open. The coordinator relayed it to the planning thread. The CLI can show a linked challenge beside a reviewed claim. We have yet to see the planner act on it.
 
-**Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.
+**Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

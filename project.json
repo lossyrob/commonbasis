@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodThree",
-  "update": "The project view now shows linked challenges beside reviewed claims. A contributor recognized a planning dependency that stayed in a local file. A manual relay reached the other thread. We still need to see how the dependent owner acts.",
+  "record": "reconciliation",
+  "update": "A test passed after a historical source path and its lookup key changed together. We strengthened the test and kept the original requirement. Rob agreed to explore how project maintenance can bring such findings to people relying on the earlier result.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -664,6 +664,11 @@
       "observed": "Two independent client builds on one host recovered a finding and its challenge over TLS. Neither needs the other's checkout. This is not a two-device result.",
       "sha256": "404f8c4fac2aebc3fe0f1ed68305db888c82ee06b280003b027862f36bf3540c"
     },
+    "cliReview": {
+      "source": "docs/cli.md#reviewed-history-result",
+      "observed": "A linked challenge reached a fresh project view. On both stores an interrupted insert left the earlier reading intact and retry published once. No independent-device or owner-response result.",
+      "sha256": "89ef0241507ee0f435f6791065d5366502430aaae98e856b0d5235df9a2c519f"
+    },
     "cliContract": {
       "source": "tests/handoff.rs",
       "observed": "Fresh processes exercise prior views, competing publications, lost replies and corrections to earlier inputs after a reply-only review on SQLite and, in the separate TLS run, PostgreSQL. Local creation recovers an empty SQLite file.",
@@ -819,17 +824,18 @@
       "observed": "At the staged Saleor handoff the title index and a fresh project view exposed Django #36419. No receipt after the last pre-assignment cut brought it back before merge.",
       "sha256": "99fef35df80aee5a63052fa9267081024b590654cc8f8b51882a78708f893dde"
     },
-    "cliReview": {
-      "source": "docs/cli.md#reviewed-history-result",
-      "observed": "A linked challenge reached a fresh project view. On both stores an interrupted insert left the earlier reading intact and retry published once. No independent-device or owner-response result.",
-      "sha256": "89ef0241507ee0f435f6791065d5366502430aaae98e856b0d5235df9a2c519f"
+    "reconciliation": {
+      "source": "docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan",
+      "observed": "Rob agreed to explore how project maintenance can connect a finding to other plans that depend on it. Preserve the intended outcome while deciding what needs repair. The mechanism and assignment of responsibility remain open.",
+      "sha256": "6171614f4df7b26daf176a2ce2ea11ca5f8d0a7ed452f58785bd177f53c6eb84"
     }
   },
   "commitments": {
     "coordination": {
       "goal": "Coordinate work across design, delivery and rollout",
-      "intent": "participation",
+      "intent": "reconciliation",
       "basis": [
+        "participation",
         "coordinationReview",
         "researchChoice",
         "pilotDirection",
@@ -845,21 +851,21 @@
         "receivingGuide",
         "triageWindow",
         "periodTwo",
-        "pendingChallenge",
-        "migrationCheck",
-        "pendingSelection",
         "periodThree",
         "returningProject",
         "returningCheck",
         "changedDuty",
+        "pendingChallenge",
+        "migrationCheck",
+        "pendingSelection",
         "cliReview"
       ],
       "work": [],
-      "assessment": "The CLI can show a linked challenge next to a reviewed claim. A contributor also recognized a dependency in a source the next owner could not open. A manual relay made it visible. An ordinary index recovered an older lead for a new assignment.",
-      "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover what changed, what still holds and what remains unverified.",
+      "assessment": "A contributor named the affected plan in a file the engineers could not open. The coordinator relayed it to the planning thread. The CLI can show a linked challenge beside a reviewed claim. We have yet to see the planner act on it.",
+      "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
-      "gap": "Does evidence reach a dependent owner in time to change a real decision, and who pays the cost of finding and relaying it?",
-      "step": "Follow the next owner of a validation or rollout decision. Save the action and deadline first. Compare a maintained issue with Simplex added, including who recognized the connection, who relayed it, what changed and what safely continued."
+      "gap": "Can a new owner tell which checks to repeat without someone handing them the answer? What does each approach cost to keep current?",
+      "step": "Compare a maintained issue and plan with the same workflow using Simplex. Follow one validation decision from a new finding to the next owner’s action. Check what safely continued and count every reminder and manual connection."
     },
     "readers": {
       "goal": "Explain what works today",

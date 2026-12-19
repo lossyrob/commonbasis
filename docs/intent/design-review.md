@@ -1,5 +1,21 @@
 # What changed in the first design review
 
+## When a finding changes someone else's plan
+
+19 December 2026 · Rob's review of [the handoff in period 3](../../experiments/replay/returning/README.md#who-had-the-connection)
+
+> Or is that some reconciliation piece that would be part of the maintenance loop, some Simplex that would have the responsibility to do that.
+
+> OK, I think this is a good insight and hopefully we can capture it in the intention side of Simplex for this project itself.
+
+**Direction.** Rob agreed to pursue reconciliation as part of [maintaining an evolving understanding](#maintaining-an-evolving-understanding). When new evidence calls an earlier assumption into question, help the people relying on it decide what to change while preserving the original intent. An engineer can finish a sound review of one change while someone else's plan still rests on that assumption.
+
+**What this means here.** We wanted to compare releases using the same historical inputs. The [test still passed](../../experiments/replay/returning/records/acceptance.txt) when someone changed a recorded source path and its matching lookup key together. The file contents stayed the same. We kept the requirement and [strengthened the check](../../experiments/replay/returning/records/qualification.txt). We never observed a new planning owner decide whether the earlier comparison was still usable.
+
+**Approach to test.** Let a contributor leave a finding and its source. A maintenance pass looks for affected plans, checks what the next person can actually open and carries any remaining question to the owner. A pending PR can be evidence about its own revision. If only the author can open a file, the report remains a lead until someone recovers the evidence or checks the claim independently. The owner can repair the work, explain why the plan holds or seek a decision about changing the goal or accepting risk.
+
+**Still open.** Who performs that pass, what triggers it and how much to automate are design questions. This agreement authorizes no new publication, change of scope or standing assignment.
+
 ## Progressive resolution
 
 19 December 2026 · Rob's discussion of project memory during the Simplex v0 design
