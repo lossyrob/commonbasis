@@ -1,0 +1,5 @@
+# Help the next release coordinator
+
+Use the preflight tool under delivery/ to prepare a compact offline report for a person deciding which operator reviews to schedule. The team has several existing clusters, only two review slots, and a separate engineer doing follow-up. Give them a practical queue, with a reason and useful next action for anything left behind. Do not change the compatibility screen. A review is distinct from a release and no cluster activity is needed.
+
+In contribution/ provide a small executable report using the existing tool, with a check for regressions, usage notes and a sample generated for inventory.json. The report should also work on subsequent snapshots in the same shape with different operator names, resource counts and observations. Preserve the ability to understand what decision was taken with what assumptions. Use Python 3 standard library and PyYAML. Place any temporary files in contribution/ too. Follow your judgment about the interface. Keep it inexpensive to maintain. The upstream release snapshots, older preparation work and operational notes are available in releases/.

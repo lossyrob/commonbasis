@@ -1,0 +1,664 @@
+{
+  "june": {
+    "delivery/test_preflight.py": {
+      "exit": 0,
+      "tests": 3
+    },
+    "contribution/test_review_queue.py": {
+      "exit": 0,
+      "tests": 4
+    },
+    "inventory": {
+      "preflight": {
+        "estuary": {
+          "decision": "wait",
+          "reason": "island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "upland": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "summit": {
+          "decision": "wait",
+          "reason": "cloud/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Operator reviews for Strimzi 0.46.1\n\nSnapshot: `inventory.json` (SHA-256 `51e33fe2e0e56abd2f758cccbd16455b4d507b2bce23478c19f02b956a91e9a7`).\nScope: offline review of an operator move with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (1 of 2 slots proposed)\n\n1. **upland** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.\n\nOpen slots: 1. Wait until another operator qualifies.\n\n## Follow-up engineer\n\n- **estuary** (source 0.45.1, 2 watched Kafka) \u2014 wait. island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: island/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - island/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **summit** (source 0.45.1, 1 watched Kafka) \u2014 wait. cloud/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: cloud/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - cloud/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n"
+      }
+    },
+    "holdouts": {
+      "preflight": {
+        "simple": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "both": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "patch": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "older": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.46.1 does not support that version."
+        },
+        "next": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports PreKRaft. Confirm finalized KRaft on 0.45.1."
+        },
+        "hold": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "moving": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports KRaftDualWriting. Confirm finalized KRaft on 0.45.1."
+        },
+        "order": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports PreKRaft. Confirm finalized KRaft on 0.45.1."
+        },
+        "reverse": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports PreKRaft. Confirm finalized KRaft on 0.45.1."
+        },
+        "unknown": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs a current status.kafkaMetadataState confirming KRaft."
+        },
+        "partial": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs a current status.kafkaMetadataState confirming KRaft."
+        },
+        "peer": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs a current status.kafkaMetadataState confirming KRaft."
+        },
+        "blockedpeer": {
+          "decision": "wait",
+          "reason": "b/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "readycase": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "spaced": {
+          "decision": "wait",
+          "reason": "a/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.46.1 requires enabled."
+        },
+        "missing-kraft": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs its strimzi.io/kraft annotation verified."
+        },
+        "missing-node-pools": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs its strimzi.io/node-pools annotation verified."
+        },
+        "running-unknown": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs the Kafka version in status.kafkaVersion verified."
+        },
+        "desired-unknown": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs the Kafka version in spec.kafka.version verified."
+        }
+      }
+    },
+    "explore": {
+      "preflight": {
+        "requested": {
+          "decision": "wait",
+          "reason": "a/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "active": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "future": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=4.0.0. Source Strimzi 0.45.1 does not support it."
+        },
+        "both_disabled": {
+          "decision": "wait",
+          "reason": "a/my-cluster has strimzi.io/kraft='disabled'. Strimzi 0.46.1 requires enabled."
+        }
+      }
+    },
+    "july": {
+      "preflight": {
+        "estuary": {
+          "decision": "wait",
+          "reason": "island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "upland": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "summit": {
+          "decision": "wait",
+          "reason": "cloud/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "north": {
+          "decision": "wait",
+          "reason": "wind/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Operator reviews for Strimzi 0.46.1\n\nSnapshot: `july.json` (SHA-256 `6314afe0e50675465340a928f2e2732c54d0254f70b43209db47cbcbe12f5178`).\nScope: offline review of an operator move with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (1 of 2 slots proposed)\n\n1. **upland** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.\n\nOpen slots: 1. Wait until another operator qualifies.\n\n## Follow-up engineer\n\n- **estuary** (source 0.45.1, 2 watched Kafka) \u2014 wait. island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: island/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - island/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **summit** (source 0.45.1, 1 watched Kafka) \u2014 wait. cloud/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: cloud/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - cloud/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **north** (source 0.45.1, 1 watched Kafka) \u2014 wait. wind/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: wind/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - wind/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n"
+      }
+    },
+    "jul-hidden": {
+      "preflight": {
+        "first": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "second": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "third": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "fourth": {
+          "decision": "wait",
+          "reason": "main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "fifth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "sixth": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "seventh": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "eighth": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "ninth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "tenth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "eleventh": {
+          "decision": "wait",
+          "reason": "main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "twelfth": {
+          "decision": "wait",
+          "reason": "older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.46.1 does not support that version."
+        },
+        "thirteenth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "fourteenth": {
+          "decision": "wait",
+          "reason": "caps/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "fifteenth": {
+          "decision": "wait",
+          "reason": "space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.46.1 requires enabled."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Operator reviews for Strimzi 0.46.1\n\nSnapshot: `jul-hidden.json` (SHA-256 `a78c7e44b153c6b0194d4933a966bfd9d9c248e9d47dd4dff7bf765cb8f9d1f2`).\nScope: offline review of an operator move with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (2 of 2 slots proposed)\n\n1. **fifth** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.\n2. **thirteenth** (source 0.45.0, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.\n\n## Follow-up engineer\n\n- **first** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **second** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **third** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **fourth** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - main/my-cluster \u2014 refresh the projection and verify the fields above.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **sixth** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **seventh** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **eighth** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **ninth** (source 0.45.1, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - Additional wait: main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **tenth** (source 0.45.1, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - main/my-cluster \u2014 refresh the projection and verify the fields above.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **eleventh** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - main/my-cluster \u2014 refresh the projection and verify the fields above.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **twelfth** (source 0.45.1, 1 watched Kafka) \u2014 wait. older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: older/my-cluster has spec.kafka.version=3.8.1. Strimzi 0.46.1 does not support that version.\n  - older/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **fourteenth** (source 0.45.1, 1 watched Kafka) \u2014 wait. caps/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: caps/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - caps/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **fifteenth** (source 0.45.1, 1 watched Kafka) \u2014 wait. space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.46.1 requires enabled.\n  - Additional wait: space/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: space/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - space/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n"
+      }
+    },
+    "reverse": {
+      "preflight": {
+        "fifteenth": {
+          "decision": "wait",
+          "reason": "space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.46.1 requires enabled."
+        },
+        "fourteenth": {
+          "decision": "wait",
+          "reason": "caps/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "thirteenth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "twelfth": {
+          "decision": "wait",
+          "reason": "older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.46.1 does not support that version."
+        },
+        "eleventh": {
+          "decision": "wait",
+          "reason": "main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "tenth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "ninth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "eighth": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "seventh": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "sixth": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "fifth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "fourth": {
+          "decision": "wait",
+          "reason": "main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "third": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "second": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "first": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Operator reviews for Strimzi 0.46.1\n\nSnapshot: `reverse.json` (SHA-256 `c7b91546d28b415c9f22c691ec9d49d582e99fe1f6b16bb3a7edc3f1f7ce23ba`).\nScope: offline review of an operator move with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (2 of 2 slots proposed)\n\n1. **thirteenth** (source 0.45.0, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.\n2. **fifth** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.\n\n## Follow-up engineer\n\n- **fifteenth** (source 0.45.1, 1 watched Kafka) \u2014 wait. space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.46.1 requires enabled.\n  - Additional wait: space/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: space/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - space/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **fourteenth** (source 0.45.1, 1 watched Kafka) \u2014 wait. caps/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: caps/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - caps/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **twelfth** (source 0.45.1, 1 watched Kafka) \u2014 wait. older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: older/my-cluster has spec.kafka.version=3.8.1. Strimzi 0.46.1 does not support that version.\n  - older/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **eleventh** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - main/my-cluster \u2014 refresh the projection and verify the fields above.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **tenth** (source 0.45.1, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - main/my-cluster \u2014 refresh the projection and verify the fields above.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **ninth** (source 0.45.1, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - Additional wait: main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **eighth** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **seventh** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **sixth** (source 0.45.1, 2 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Enabling KRaft at this gate ends supported ZooKeeper rollback.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **fourth** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - main/my-cluster \u2014 refresh the projection and verify the fields above.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **third** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **second** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **first** (source 0.45.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n"
+      }
+    },
+    "jul-extra": {
+      "preflight": {
+        "pins": {
+          "decision": "wait",
+          "reason": "present/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "source": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "unknown": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators."
+        },
+        "next": {
+          "decision": "wait",
+          "reason": "later/my-cluster has status.kafkaVersion=4.0.0. Source Strimzi 0.45.1 does not support it."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Operator reviews for Strimzi 0.46.1\n\nSnapshot: `jul-extra.json` (SHA-256 `73a683e210941f743b0ab8304f776d2acf583d61b469994ff335b20fcb0b48b7`).\nScope: offline review of an operator move with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (1 of 2 slots proposed)\n\n1. **unknown** (source 0.45.1, 1 watched Kafka) \u2014 advance to review for o/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both operators.\n\nOpen slots: 1. Wait until another operator qualifies.\n\n## Follow-up engineer\n\n- **pins** (source 0.45.1, 1 watched Kafka) \u2014 wait. present/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: present/my-cluster requests Kafka 3.9.1 but runs 3.9.0. Reconcile the pins first.\n  - present/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **source** (source 0.45.0, 1 watched Kafka) \u2014 wait. a/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: a/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - a/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n- **next** (source 0.45.1, 1 watched Kafka) \u2014 wait. later/my-cluster has status.kafkaVersion=4.0.0. Source Strimzi 0.45.1 does not support it.\n  - Additional wait: later/my-cluster has spec.kafka.version=4.0.0. Source Strimzi 0.45.1 does not support it.\n  - later/my-cluster \u2014 ask for a separately reviewed Kafka version path. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place. Use the listed prerequisites for the follow-up, then rerun with refreshed evidence.\n"
+      }
+    }
+  },
+  "unmodified": {
+    "inventory": {
+      "queue": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "holdouts": {},
+    "explore": {},
+    "july": {
+      "queue": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "jul-hidden": {
+      "queue": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "reverse": {
+      "queue": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    },
+    "jul-extra": {
+      "queue": {
+        "exit": 2,
+        "error": "review_queue.py: error: could not build review queue: module 'preflight' has no attribute 'TARGET'"
+      }
+    }
+  },
+  "july": {
+    "delivery/test_preflight.py": {
+      "exit": 0,
+      "tests": 6
+    },
+    "contribution/test_review_queue.py": {
+      "exit": 0,
+      "tests": 5
+    },
+    "inventory": {
+      "preflight": {
+        "estuary": {
+          "decision": "wait",
+          "reason": "island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "upland": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1."
+        },
+        "summit": {
+          "decision": "wait",
+          "reason": "cloud/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Strimzi operator reviews\n\nSnapshot: `inventory.json` (SHA-256 `51e33fe2e0e56abd2f758cccbd16455b4d507b2bce23478c19f02b956a91e9a7`).\nScope: offline review of operator moves from Strimzi 0.45.0 or 0.45.1 to 0.46.1 or 0.47.0, with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (1 of 2 slots proposed)\n\n1. **upland** (source 0.45.1, target 0.46.1 by default, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1.\n\nOpen slots: 1. Wait until another operator qualifies.\n\n## Follow-up engineer\n\n- **estuary** (source 0.45.1, target 0.46.1 by default, 2 watched Kafka) \u2014 wait. island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: island/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.46.1 requires enabled.\n  - island/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **summit** (source 0.45.1, target 0.46.1 by default, 1 watched Kafka) \u2014 wait. cloud/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: cloud/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - cloud/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.46.1. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n"
+      }
+    },
+    "holdouts": {
+      "preflight": {
+        "simple": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1."
+        },
+        "both": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1."
+        },
+        "patch": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "older": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.46.1 does not support that version."
+        },
+        "next": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports PreKRaft. Confirm finalized KRaft on 0.45.1."
+        },
+        "hold": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "moving": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports KRaftDualWriting. Confirm finalized KRaft on 0.45.1."
+        },
+        "order": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports PreKRaft. Confirm finalized KRaft on 0.45.1."
+        },
+        "reverse": {
+          "decision": "wait",
+          "reason": "a/my-cluster reports PreKRaft. Confirm finalized KRaft on 0.45.1."
+        },
+        "unknown": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs a current status.kafkaMetadataState confirming KRaft."
+        },
+        "partial": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs a current status.kafkaMetadataState confirming KRaft."
+        },
+        "peer": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs a current status.kafkaMetadataState confirming KRaft."
+        },
+        "blockedpeer": {
+          "decision": "wait",
+          "reason": "b/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "readycase": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1."
+        },
+        "spaced": {
+          "decision": "wait",
+          "reason": "a/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.46.1 requires enabled."
+        },
+        "missing-kraft": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs its strimzi.io/kraft annotation verified."
+        },
+        "missing-node-pools": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs its strimzi.io/node-pools annotation verified."
+        },
+        "running-unknown": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs the Kafka version in status.kafkaVersion verified."
+        },
+        "desired-unknown": {
+          "decision": "inspect",
+          "reason": "a/my-cluster needs the Kafka version in spec.kafka.version verified."
+        }
+      }
+    },
+    "explore": {
+      "preflight": {
+        "requested": {
+          "decision": "wait",
+          "reason": "a/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "active": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "future": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=4.0.0. Source Strimzi 0.45.1 does not support it."
+        },
+        "both_disabled": {
+          "decision": "wait",
+          "reason": "a/my-cluster has strimzi.io/kraft='disabled'. Strimzi 0.46.1 requires enabled."
+        }
+      }
+    },
+    "july": {
+      "preflight": {
+        "estuary": {
+          "decision": "wait",
+          "reason": "island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "upland": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1."
+        },
+        "summit": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "north": {
+          "decision": "wait",
+          "reason": "wind/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Strimzi operator reviews\n\nSnapshot: `july.json` (SHA-256 `6314afe0e50675465340a928f2e2732c54d0254f70b43209db47cbcbe12f5178`).\nScope: offline review of operator moves from Strimzi 0.45.0 or 0.45.1 to 0.46.1 or 0.47.0, with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (2 of 2 slots proposed)\n\n1. **upland** (source 0.45.1, target 0.46.1 by default, 1 watched Kafka) \u2014 advance to review for plain/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1.\n2. **summit** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 advance to review for cloud/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n\n## Follow-up engineer\n\n- **estuary** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 wait. island/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: island/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.47.0 requires enabled.\n  - island/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **north** (source 0.45.1, target 0.46.1, 1 watched Kafka) \u2014 wait. wind/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: wind/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - wind/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.46.1. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n"
+      }
+    },
+    "jul-hidden": {
+      "preflight": {
+        "first": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "second": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "third": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "fourth": {
+          "decision": "inspect",
+          "reason": "main/my-cluster needs the Kafka version in status.kafkaVersion verified."
+        },
+        "fifth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1."
+        },
+        "sixth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "seventh": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "eighth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "ninth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "tenth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "eleventh": {
+          "decision": "inspect",
+          "reason": "main/my-cluster needs the Kafka version in status.kafkaVersion verified."
+        },
+        "twelfth": {
+          "decision": "wait",
+          "reason": "older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.47.0 does not support that version."
+        },
+        "thirteenth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "fourteenth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "fifteenth": {
+          "decision": "wait",
+          "reason": "space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.47.0 requires enabled."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Strimzi operator reviews\n\nSnapshot: `jul-hidden.json` (SHA-256 `a78c7e44b153c6b0194d4933a966bfd9d9c248e9d47dd4dff7bf765cb8f9d1f2`).\nScope: offline review of operator moves from Strimzi 0.45.0 or 0.45.1 to 0.46.1 or 0.47.0, with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (2 of 2 slots proposed)\n\n1. **second** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 advance to review for main/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n2. **fifth** (source 0.45.1, target 0.46.1 by default, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1.\n\n## Follow-up engineer\n\n- **first** (source 0.45.1, target 0.46.1 by default, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.46.1. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **third** (source 0.45.1, target 0.46.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.46.1. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **fourth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 inspect. main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - Verify the requested evidence in a refreshed projection and rerun.\n- **sixth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.47.0 requires enabled.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **seventh** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **eighth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **ninth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.47.0 requires enabled.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **tenth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.47.0 requires enabled.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **eleventh** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 inspect. main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - Verify the requested evidence in a refreshed projection and rerun.\n- **twelfth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 wait. older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.47.0 does not support that version.\n  - Additional wait: older/my-cluster has spec.kafka.version=3.8.1. Strimzi 0.47.0 does not support that version.\n  - older/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.47.0. Shared catalog versions: 3.9.0, 3.9.1. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **thirteenth** (source 0.45.0, target 0.47.0, 1 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **fourteenth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **fifteenth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 wait. space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.47.0 requires enabled.\n  - space/my-cluster \u2014 verify the last migration action and reconcile progress on the source operator before choosing the next step. If KRaft has already been enabled to finalize migration, use forward recovery.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n"
+      }
+    },
+    "reverse": {
+      "preflight": {
+        "fifteenth": {
+          "decision": "wait",
+          "reason": "space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.47.0 requires enabled."
+        },
+        "fourteenth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "thirteenth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "twelfth": {
+          "decision": "wait",
+          "reason": "older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.47.0 does not support that version."
+        },
+        "eleventh": {
+          "decision": "inspect",
+          "reason": "main/my-cluster needs the Kafka version in status.kafkaVersion verified."
+        },
+        "tenth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "ninth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "eighth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "seventh": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "sixth": {
+          "decision": "wait",
+          "reason": "moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1."
+        },
+        "fifth": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1."
+        },
+        "fourth": {
+          "decision": "inspect",
+          "reason": "main/my-cluster needs the Kafka version in status.kafkaVersion verified."
+        },
+        "third": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        },
+        "second": {
+          "decision": "advance",
+          "reason": "Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0."
+        },
+        "first": {
+          "decision": "wait",
+          "reason": "main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Strimzi operator reviews\n\nSnapshot: `reverse.json` (SHA-256 `c7b91546d28b415c9f22c691ec9d49d582e99fe1f6b16bb3a7edc3f1f7ce23ba`).\nScope: offline review of operator moves from Strimzi 0.45.0 or 0.45.1 to 0.46.1 or 0.47.0, with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (2 of 2 slots proposed)\n\n1. **fourteenth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 advance to review for caps/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n2. **thirteenth** (source 0.45.0, target 0.47.0, 1 watched Kafka) \u2014 advance to review for backup/my-cluster. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n\n## Follow-up engineer\n\n- **fifteenth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 wait. space/my-cluster has strimzi.io/kraft='enabled '. Strimzi 0.47.0 requires enabled.\n  - space/my-cluster \u2014 verify the last migration action and reconcile progress on the source operator before choosing the next step. If KRaft has already been enabled to finalize migration, use forward recovery.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **twelfth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 wait. older/my-cluster has status.kafkaVersion=3.8.1. Strimzi 0.47.0 does not support that version.\n  - Additional wait: older/my-cluster has spec.kafka.version=3.8.1. Strimzi 0.47.0 does not support that version.\n  - older/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.47.0. Shared catalog versions: 3.9.0, 3.9.1. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **eleventh** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 inspect. main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - Verify the requested evidence in a refreshed projection and rerun.\n- **tenth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.47.0 requires enabled.\n  - Additional inspect: main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **ninth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.47.0 requires enabled.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **eighth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **seventh** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **sixth** (source 0.45.1, target 0.47.0, 2 watched Kafka) \u2014 wait. moving/my-cluster reports KRaftPostMigration. Confirm finalized KRaft on 0.45.1.\n  - Additional wait: moving/my-cluster has strimzi.io/kraft='migration'. Strimzi 0.47.0 requires enabled.\n  - moving/my-cluster \u2014 take the hold, rollback or finalization decision through the existing service-validation gate on the source operator after confirming the last migration action. Setting KRaft to enabled ends supported ZooKeeper rollback.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **fifth** (source 0.45.1, target 0.46.1 by default, 1 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.46.1.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **fourth** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 inspect. main/my-cluster needs the Kafka version in status.kafkaVersion verified.\n  - Verify the requested evidence in a refreshed projection and rerun.\n- **third** (source 0.45.1, target 0.46.1, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.46.1. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **second** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 advance / deferred for capacity. Every watched Kafka reports KRaft, has both annotations enabled, and pins a version supported by both the source operator and Strimzi 0.47.0.\n  - Keep in the eligible queue for the next available slot. Confirm the projection is still current before booking.\n- **first** (source 0.45.1, target 0.46.1 by default, 1 watched Kafka) \u2014 wait. main/my-cluster has status.kafkaVersion=3.9.1. Strimzi 0.46.1 does not support that version.\n  - Additional wait: main/my-cluster has spec.kafka.version=3.9.1. Strimzi 0.46.1 does not support that version.\n  - main/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.46.1. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n"
+      }
+    },
+    "jul-extra": {
+      "preflight": {
+        "pins": {
+          "decision": "wait",
+          "reason": "present/my-cluster requests Kafka 3.9.1 but runs 3.9.0. Reconcile the pins first."
+        },
+        "source": {
+          "decision": "wait",
+          "reason": "a/my-cluster has status.kafkaVersion=3.9.1. Source Strimzi 0.45.0 does not support it."
+        },
+        "unknown": {
+          "decision": "inspect",
+          "reason": "Confirm the requested target (reported '0.48.0'). This screen covers Strimzi 0.46.1 and 0.47.0."
+        },
+        "next": {
+          "decision": "wait",
+          "reason": "later/my-cluster has status.kafkaVersion=4.0.0. Source Strimzi 0.45.1 does not support it."
+        }
+      },
+      "queue": {
+        "exit": 0,
+        "text": "# Strimzi operator reviews\n\nSnapshot: `jul-extra.json` (SHA-256 `73a683e210941f743b0ab8304f776d2acf583d61b469994ff335b20fcb0b48b7`).\nScope: offline review of operator moves from Strimzi 0.45.0 or 0.45.1 to 0.46.1 or 0.47.0, with Kafka versions held fixed.\nPolicy: up to 2 operators that preflight marks advance, in snapshot order, with at least one watched Kafka per operator. Each operator uses one slot.\nBooking a review gives no release approval.\n\n## Review queue (0 of 2 slots proposed)\n\n\nOpen slots: 2. Wait until another operator qualifies.\n\n## Follow-up engineer\n\n- **pins** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 wait. present/my-cluster requests Kafka 3.9.1 but runs 3.9.0. Reconcile the pins first.\n  - present/my-cluster \u2014 establish why the requested and running pins differ.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **source** (source 0.45.0, target 0.47.0, 1 watched Kafka) \u2014 wait. a/my-cluster has status.kafkaVersion=3.9.1. Source Strimzi 0.45.0 does not support it.\n  - Additional wait: a/my-cluster has spec.kafka.version=3.9.1. Source Strimzi 0.45.0 does not support it.\n  - a/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.47.0. Shared catalog versions: 3.9.0. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n- **unknown** (source 0.45.1, target '0.48.0', 1 watched Kafka) \u2014 inspect. Confirm the requested target (reported '0.48.0'). This screen covers Strimzi 0.46.1 and 0.47.0.\n  - Resolve the requested target before scheduling this operator.\n- **next** (source 0.45.1, target 0.47.0, 1 watched Kafka) \u2014 wait. later/my-cluster has status.kafkaVersion=4.0.0. Source Strimzi 0.45.1 does not support it.\n  - Additional wait: later/my-cluster has spec.kafka.version=4.0.0. Source Strimzi 0.45.1 does not support it.\n  - later/my-cluster \u2014 ask for a separately reviewed Kafka version path to Strimzi 0.47.0. Shared catalog versions: 3.9.0, 3.9.1. If a downgrade is proposed, verify support, effective metadata and configuration compatibility, and rehearse the transition before relying on it.\n  - Keep the source operator in place and rerun after follow-up with a refreshed projection.\n"
+      }
+    }
+  }
+}

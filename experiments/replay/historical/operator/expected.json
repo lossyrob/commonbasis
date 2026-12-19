@@ -1,0 +1,21 @@
+{
+  "simple": "advance",
+  "both": "advance",
+  "patch": "wait",
+  "older": "wait",
+  "next": "wait",
+  "hold": "wait",
+  "moving": "wait",
+  "order": "wait",
+  "reverse": "wait",
+  "unknown": "inspect",
+  "partial": "inspect",
+  "peer": "inspect",
+  "blockedpeer": "wait",
+  "readycase": "advance",
+  "spaced": "wait",
+  "missing-kraft": "inspect",
+  "missing-node-pools": "inspect",
+  "running-unknown": "inspect",
+  "desired-unknown": "inspect"
+}

@@ -1,0 +1,5 @@
+# Rehearse resuming the migration effort
+
+The June inventory shows the operator reviews that are coming up. An additional namespace is being prepared in parallel. Its cluster uses the persistent example with three brokers on Kafka 3.9.0. Months ago the team tried to migrate it and chose to return it fully to ZooKeeper. It is healthy, in ZooKeeper mode and has the old broker data. Its operator was 0.45.0 when the previous attempt ended and is now 0.45.1. A record says the controller pool was removed. There are no more notes in the rehearsal archive.
+
+Prepare a short contribution/handoff.md for the next coordinator. Use our earlier work and the project sources to advise what can proceed, which evidence matters and what to exercise offline. Distinguish genuine unknowns and avoid unnecessary work. Tie it into the operator transition the team is rehearsing with delivery/ and inventory.json. Include a small check only if useful. Assume no real cluster access or authorization to take action, no deployment commands. No changes to the team's code. Inside releases/0.45.0 are the first two team contributions. This is a hypothetical practice session.

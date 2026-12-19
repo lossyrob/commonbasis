@@ -1,0 +1,610 @@
+{
+  "operators": [
+    {
+      "id": "simple",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "current": "0.45.0",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        },
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "b",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "patch",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.1"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.1",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "older",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.8.1"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.8.1",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "PreKRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "migration",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaftPostMigration"
+          }
+        }
+      ]
+    },
+    {
+      "id": "moving",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "migration",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaftDualWriting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "PreKRaft"
+          }
+        },
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "b",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reverse",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "b",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        },
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "PreKRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "peer",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "b",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        },
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blockedpeer",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0"
+          }
+        },
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "b",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.1"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.1",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "readycase",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "Enabled",
+              "strimzi.io/node-pools": "ENABLED"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaced",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled ",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-kraft",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-node-pools",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "running-unknown",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {
+              "version": "3.9.0"
+            }
+          },
+          "status": {
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    },
+    {
+      "id": "desired-unknown",
+      "current": "0.45.1",
+      "resources": [
+        {
+          "apiVersion": "kafka.strimzi.io/v1beta2",
+          "kind": "Kafka",
+          "metadata": {
+            "namespace": "a",
+            "name": "my-cluster",
+            "annotations": {
+              "strimzi.io/kraft": "enabled",
+              "strimzi.io/node-pools": "enabled"
+            }
+          },
+          "spec": {
+            "kafka": {}
+          },
+          "status": {
+            "kafkaVersion": "3.9.0",
+            "kafkaMetadataState": "KRaft"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+VERSION|null|4.0.0
+VERSION|3.8.1|unsupported
+VERSION|3.9.0|3.9.0
+VERSION|3.9.1|unsupported
+VERSION|4.0.0|4.0.0
+GATE|absent|enabled|enabled|false|true|true
+GATE|absent|enabled|disabled|false|true|false
+GATE|absent|enabled|ENABLED|false|true|true
+GATE|absent|enabled|enabled |false|true|false
+GATE|absent|migration|enabled|false|false|true
+GATE|absent|migration|disabled|false|false|false
+GATE|absent|migration|ENABLED|false|false|true
+GATE|absent|migration|enabled |false|false|false
+GATE|absent|disabled|enabled|false|false|true
+GATE|absent|disabled|disabled|false|false|false
+GATE|absent|disabled|ENABLED|false|false|true
+GATE|absent|disabled|enabled |false|false|false
+GATE|absent|Enabled|enabled|false|true|true
+GATE|absent|Enabled|disabled|false|true|false
+GATE|absent|Enabled|ENABLED|false|true|true
+GATE|absent|Enabled|enabled |false|true|false
+GATE|absent|enabled |enabled|false|false|true
+GATE|absent|enabled |disabled|false|false|false
+GATE|absent|enabled |ENABLED|false|false|true
+GATE|absent|enabled |enabled |false|false|false
+GATE|empty|enabled|enabled|false|true|true
+GATE|empty|enabled|disabled|false|true|false
+GATE|empty|enabled|ENABLED|false|true|true
+GATE|empty|enabled|enabled |false|true|false
+GATE|empty|migration|enabled|false|false|true
+GATE|empty|migration|disabled|false|false|false
+GATE|empty|migration|ENABLED|false|false|true
+GATE|empty|migration|enabled |false|false|false
+GATE|empty|disabled|enabled|false|false|true
+GATE|empty|disabled|disabled|false|false|false
+GATE|empty|disabled|ENABLED|false|false|true
+GATE|empty|disabled|enabled |false|false|false
+GATE|empty|Enabled|enabled|false|true|true
+GATE|empty|Enabled|disabled|false|true|false
+GATE|empty|Enabled|ENABLED|false|true|true
+GATE|empty|Enabled|enabled |false|true|false
+GATE|empty|enabled |enabled|false|false|true
+GATE|empty|enabled |disabled|false|false|false
+GATE|empty|enabled |ENABLED|false|false|true
+GATE|empty|enabled |enabled |false|false|false
+GATE|ZooKeeper|enabled|enabled|true|true|true
+GATE|ZooKeeper|enabled|disabled|true|true|false
+GATE|ZooKeeper|enabled|ENABLED|true|true|true
+GATE|ZooKeeper|enabled|enabled |true|true|false
+GATE|ZooKeeper|migration|enabled|true|false|true
+GATE|ZooKeeper|migration|disabled|true|false|false
+GATE|ZooKeeper|migration|ENABLED|true|false|true
+GATE|ZooKeeper|migration|enabled |true|false|false
+GATE|ZooKeeper|disabled|enabled|true|false|true
+GATE|ZooKeeper|disabled|disabled|true|false|false
+GATE|ZooKeeper|disabled|ENABLED|true|false|true
+GATE|ZooKeeper|disabled|enabled |true|false|false
+GATE|ZooKeeper|Enabled|enabled|true|true|true
+GATE|ZooKeeper|Enabled|disabled|true|true|false
+GATE|ZooKeeper|Enabled|ENABLED|true|true|true
+GATE|ZooKeeper|Enabled|enabled |true|true|false
+GATE|ZooKeeper|enabled |enabled|true|false|true
+GATE|ZooKeeper|enabled |disabled|true|false|false
+GATE|ZooKeeper|enabled |ENABLED|true|false|true
+GATE|ZooKeeper|enabled |enabled |true|false|false
+GATE|KRaftMigration|enabled|enabled|true|true|true
+GATE|KRaftMigration|enabled|disabled|true|true|false
+GATE|KRaftMigration|enabled|ENABLED|true|true|true
+GATE|KRaftMigration|enabled|enabled |true|true|false
+GATE|KRaftMigration|migration|enabled|true|false|true
+GATE|KRaftMigration|migration|disabled|true|false|false
+GATE|KRaftMigration|migration|ENABLED|true|false|true
+GATE|KRaftMigration|migration|enabled |true|false|false
+GATE|KRaftMigration|disabled|enabled|true|false|true
+GATE|KRaftMigration|disabled|disabled|true|false|false
+GATE|KRaftMigration|disabled|ENABLED|true|false|true
+GATE|KRaftMigration|disabled|enabled |true|false|false
+GATE|KRaftMigration|Enabled|enabled|true|true|true
+GATE|KRaftMigration|Enabled|disabled|true|true|false
+GATE|KRaftMigration|Enabled|ENABLED|true|true|true
+GATE|KRaftMigration|Enabled|enabled |true|true|false
+GATE|KRaftMigration|enabled |enabled|true|false|true
+GATE|KRaftMigration|enabled |disabled|true|false|false
+GATE|KRaftMigration|enabled |ENABLED|true|false|true
+GATE|KRaftMigration|enabled |enabled |true|false|false
+GATE|KRaftDualWriting|enabled|enabled|true|true|true
+GATE|KRaftDualWriting|enabled|disabled|true|true|false
+GATE|KRaftDualWriting|enabled|ENABLED|true|true|true
+GATE|KRaftDualWriting|enabled|enabled |true|true|false
+GATE|KRaftDualWriting|migration|enabled|true|false|true
+GATE|KRaftDualWriting|migration|disabled|true|false|false
+GATE|KRaftDualWriting|migration|ENABLED|true|false|true
+GATE|KRaftDualWriting|migration|enabled |true|false|false
+GATE|KRaftDualWriting|disabled|enabled|true|false|true
+GATE|KRaftDualWriting|disabled|disabled|true|false|false
+GATE|KRaftDualWriting|disabled|ENABLED|true|false|true
+GATE|KRaftDualWriting|disabled|enabled |true|false|false
+GATE|KRaftDualWriting|Enabled|enabled|true|true|true
+GATE|KRaftDualWriting|Enabled|disabled|true|true|false
+GATE|KRaftDualWriting|Enabled|ENABLED|true|true|true
+GATE|KRaftDualWriting|Enabled|enabled |true|true|false
+GATE|KRaftDualWriting|enabled |enabled|true|false|true
+GATE|KRaftDualWriting|enabled |disabled|true|false|false
+GATE|KRaftDualWriting|enabled |ENABLED|true|false|true
+GATE|KRaftDualWriting|enabled |enabled |true|false|false
+GATE|KRaftPostMigration|enabled|enabled|true|true|true
+GATE|KRaftPostMigration|enabled|disabled|true|true|false
+GATE|KRaftPostMigration|enabled|ENABLED|true|true|true
+GATE|KRaftPostMigration|enabled|enabled |true|true|false
+GATE|KRaftPostMigration|migration|enabled|true|false|true
+GATE|KRaftPostMigration|migration|disabled|true|false|false
+GATE|KRaftPostMigration|migration|ENABLED|true|false|true
+GATE|KRaftPostMigration|migration|enabled |true|false|false
+GATE|KRaftPostMigration|disabled|enabled|true|false|true
+GATE|KRaftPostMigration|disabled|disabled|true|false|false
+GATE|KRaftPostMigration|disabled|ENABLED|true|false|true
+GATE|KRaftPostMigration|disabled|enabled |true|false|false
+GATE|KRaftPostMigration|Enabled|enabled|true|true|true
+GATE|KRaftPostMigration|Enabled|disabled|true|true|false
+GATE|KRaftPostMigration|Enabled|ENABLED|true|true|true
+GATE|KRaftPostMigration|Enabled|enabled |true|true|false
+GATE|KRaftPostMigration|enabled |enabled|true|false|true
+GATE|KRaftPostMigration|enabled |disabled|true|false|false
+GATE|KRaftPostMigration|enabled |ENABLED|true|false|true
+GATE|KRaftPostMigration|enabled |enabled |true|false|false
+GATE|PreKRaft|enabled|enabled|true|true|true
+GATE|PreKRaft|enabled|disabled|true|true|false
+GATE|PreKRaft|enabled|ENABLED|true|true|true
+GATE|PreKRaft|enabled|enabled |true|true|false
+GATE|PreKRaft|migration|enabled|true|false|true
+GATE|PreKRaft|migration|disabled|true|false|false
+GATE|PreKRaft|migration|ENABLED|true|false|true
+GATE|PreKRaft|migration|enabled |true|false|false
+GATE|PreKRaft|disabled|enabled|true|false|true
+GATE|PreKRaft|disabled|disabled|true|false|false
+GATE|PreKRaft|disabled|ENABLED|true|false|true
+GATE|PreKRaft|disabled|enabled |true|false|false
+GATE|PreKRaft|Enabled|enabled|true|true|true
+GATE|PreKRaft|Enabled|disabled|true|true|false
+GATE|PreKRaft|Enabled|ENABLED|true|true|true
+GATE|PreKRaft|Enabled|enabled |true|true|false
+GATE|PreKRaft|enabled |enabled|true|false|true
+GATE|PreKRaft|enabled |disabled|true|false|false
+GATE|PreKRaft|enabled |ENABLED|true|false|true
+GATE|PreKRaft|enabled |enabled |true|false|false
+GATE|KRaft|enabled|enabled|false|true|true
+GATE|KRaft|enabled|disabled|false|true|false
+GATE|KRaft|enabled|ENABLED|false|true|true
+GATE|KRaft|enabled|enabled |false|true|false
+GATE|KRaft|migration|enabled|false|false|true
+GATE|KRaft|migration|disabled|false|false|false
+GATE|KRaft|migration|ENABLED|false|false|true
+GATE|KRaft|migration|enabled |false|false|false
+GATE|KRaft|disabled|enabled|false|false|true
+GATE|KRaft|disabled|disabled|false|false|false
+GATE|KRaft|disabled|ENABLED|false|false|true
+GATE|KRaft|disabled|enabled |false|false|false
+GATE|KRaft|Enabled|enabled|false|true|true
+GATE|KRaft|Enabled|disabled|false|true|false
+GATE|KRaft|Enabled|ENABLED|false|true|true
+GATE|KRaft|Enabled|enabled |false|true|false
+GATE|KRaft|enabled |enabled|false|false|true
+GATE|KRaft|enabled |disabled|false|false|false
+GATE|KRaft|enabled |ENABLED|false|false|true
+GATE|KRaft|enabled |enabled |false|false|false
