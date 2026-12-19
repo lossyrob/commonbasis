@@ -1,0 +1,16 @@
+variant job step rows fresh0 old0 old1 exactRows verdict
+stock explicit --dry-run 2 null 80 30 true OK
+stock explicit --execute 2 50 50 30 true OK
+stock both implicit 2 null 80 30 true OK
+stock both --dry-run 2 null 80 30 true OK
+stock both --execute 2 50 50 30 true OK
+A explicit --dry-run 1 null 80 30 false DETECTED
+A both implicit 1 null 80 30 false DETECTED
+B explicit --dry-run 2 null 80 30 true OK
+B explicit --execute 2 50 50 30 true OK
+B both implicit 2 null 80 30 true OK
+B both --dry-run 2 null 80 30 true OK
+B both --execute 2 50 50 30 true OK
+C explicit --dry-run 2 null 80 30 true OK
+C explicit --execute 2 50 50 30 true OK
+C both implicit 2 50 50 30 true DETECTED

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "instanceResult",
-  "update": "All four Kafka engineers delivered standalone APPEND. Both with Simplex mentioned a neighboring review before coding. The ordinary engineers reached it by handoff. Carrying the new work forward exposed a false warning about an older branch. The reader now checks what that branch actually changed.",
+  "record": "offsetResult",
+  "update": "All six Kafka readers spotted the weak test. One required a check that would catch both injected failures. One more left it optional. A broker confirmed that a preview can show the right rows even when a faulty command writes both offsets.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -632,6 +632,51 @@
       "source": "docs/iterations/77-instance.md",
       "observed": "All four delivered. An old binary passed three fresh checks. A later addition revealed a false deletion warning, repaired and challenged with an actual removal.",
       "sha256": "8e09ac8d1e84e574942246f27c3561c57263e8590c869bc25a6f55d8648b00ff"
+    },
+    "offsetNotes": {
+      "source": "experiments/replay/kafka/offsets/investigations.json",
+      "observed": "Four independent Kafka 3.6.0 notes. The tester named both rehearsals explicitly.",
+      "sha256": "71005c855b97328a5da01bbd8c5f0abd880726aea67e148affc81658494708be"
+    },
+    "offsetViews": {
+      "source": "experiments/replay/kafka/offsets/handoffs.json",
+      "observed": "Twelve shared statements. The proposed test says each mode while other sentences name the modes.",
+      "sha256": "849e6548aa0efe801a167eaf408e8f84ae2a35cd538b487426344e5e5806d478"
+    },
+    "offsetStudy": {
+      "source": "experiments/replay/kafka/offsets/study.json",
+      "observed": "One job before seeing the edits. A missing group, an equivalent guard and an unintended write.",
+      "sha256": "dc06a14e8acca7b36ec766d5b30d653b2c3e473e268d63430643320481a54102"
+    },
+    "offsetAnswers": {
+      "source": "experiments/replay/kafka/offsets/readers.json",
+      "observed": "H required both rehearsals. V allowed either. The other four specified explicit rehearsal.",
+      "sha256": "9ea25e2e78f5f7016b472dc66b878f76886fd182a577b1fd2409266fcde4e4c5"
+    },
+    "offsetScores": {
+      "source": "experiments/replay/kafka/offsets/scores.md",
+      "observed": "A separate scorer assessed the first jobs before judging the responses to the three edits.",
+      "sha256": "e60b9da09c8fa32aeef552938c85338450cc41c69613e8718aed3d93087e81e2"
+    },
+    "offsetCommand": {
+      "source": "experiments/replay/kafka/offsets/broker.sh",
+      "observed": "The runner checks the Kafka CLI source and builds three independent variants against 4.0.0.",
+      "sha256": "5edb18224958ad586c82c73186c2361825e122bfa572c32a9773e904f37e0dda"
+    },
+    "offsetProbe": {
+      "source": "experiments/replay/kafka/offsets/Probe.java",
+      "observed": "The probe checks the rows and both groups’ independent offset maps after each CLI invocation.",
+      "sha256": "507341fbf3594b9908bee803403bd068d19eba34c65b8ea72c6d907dbec95228"
+    },
+    "offsetRuns": {
+      "source": "experiments/replay/kafka/offsets/broker.txt",
+      "observed": "The explicit pair passes C. With both flags omitted the expected rows appear but both commits have changed.",
+      "sha256": "3288470aaab22199dfb5b187127c14415cb5f34f5f19bc7e09200712be0720b8"
+    },
+    "offsetResult": {
+      "source": "docs/iterations/82-offsets.md",
+      "observed": "One required both checks. All six recognized both risks after seeing the edits. The wrapper flags were unspecified.",
+      "sha256": "ebe5a29130482707a005cc946b95a8653400de31377da8ea85fc788cdc95b4ea"
     }
   },
   "commitments": {
@@ -787,16 +832,23 @@
         "instanceUpdate",
         "instanceCandidate",
         "instanceTests",
-        "instanceResult"
+        "instanceResult",
+        "offsetNotes",
+        "offsetViews",
+        "offsetStudy",
+        "offsetAnswers",
+        "offsetScores",
+        "offsetRuns",
+        "offsetResult"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "The Kafka record directed both assisted workers to a neighboring command before editing. Ordinary workers reached the same decisions by handoff. Neither method blocked the harmless change.",
+      "assessment": "All six readers planned to check the new group. One required the no-flag rehearsal and one left it optional. All recognized the two risks when shown the edits. No clear advantage for either guide.",
       "reopen": "a real split changes what a consumer needs, a handoff loses a condition or an agent acts before the conditions hold.",
-      "gap": "The task mentioned a joint demo and a short queue. We have no evidence yet that noticing the risk earlier saves a build or changes what ships.",
-      "step": "Freeze the record before selecting a later public change. Compare which check a fresh worker spends a limited build allowance on first.",
+      "gap": "The job description never settled which flags the scheduler uses. An explicit rehearsal could be enough for a particular caller.",
+      "step": "Put the actual invocation in a caller. Compare ordinary guidance with one scoped challenge. Check for missed exposure and unnecessary stops on the explicit-only peer.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
     "behavior": {
@@ -848,13 +900,18 @@
         "incomingResult",
         "instanceSetup",
         "instanceReplay",
-        "instanceResult"
+        "instanceResult",
+        "offsetStudy",
+        "offsetCommand",
+        "offsetProbe",
+        "offsetRuns",
+        "offsetResult"
       ],
       "work": [],
-      "assessment": "All three JVM checks passed with an old Rust executable. Compiling the same changed source before the run caught exactly the extra removal.",
+      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences.",
       "reopen": "new evidence changes which sequence a test reaches, a warning survives a change to its cause or a worker misses an obligation.",
-      "gap": "The existing command checks the report but cannot connect an executable to its source. The demonstration exposed that limit in a simulated proposal.",
-      "step": "Compare the cost of a direct freshness check with maintaining the warning. Keep an unseen harmless change in the comparison.",
+      "gap": "The injected change affects one route. We have not shown that an agent can narrow the warning to the callers that use it. The earlier question about executable freshness also remains open.",
+      "step": "Use the broker result as a handoff case once v0 can show a challenge beside a reviewed claim. Check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
         "rawEffect": {
@@ -893,6 +950,22 @@
             "outcome": "Answered",
             "evidence": "instanceResult",
             "reviewed": "99dabd42baac8c74fa84810ffb42b27764695404ee641dda9edd05ba7850aa91"
+          }
+        },
+        "offsetPreview": {
+          "question": "Can the preview rows and an explicit dry run both look correct when omitting the flag writes data?",
+          "check": "Seed a stopped group and leave another new. Compare rows and independently read both groups with and without the flag on stock, each fault and the equivalent edit.",
+          "basis": [
+            "offsetStudy",
+            "offsetCommand",
+            "offsetProbe",
+            "offsetRuns",
+            "offsetResult"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "offsetRuns",
+            "reviewed": "0052c110ba825207f69f955d7e7df891f204e72a3fdcc5fc0244597105efe4a5"
           }
         }
       }
