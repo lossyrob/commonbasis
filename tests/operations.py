@@ -44,7 +44,16 @@ def installation(home, release, debug):
     a, b = [sha256(path.read_bytes()).hexdigest() for path in (release, debug)]
     assert a != b and installed("version")["build"] == a
     assert not run("install")["changed"]
+    # Simulate interruption after staging the launcher but before selection.
+    (launcher.parent.parent / "selection.json").unlink()
+    installed("version", error="missing installation selection")
+    assert run("install")["selection"] == first["selection"]
     installed("rollback", error="no previous build")
+    only = launcher.parent.parent / "versions" / a / release.name
+    only.unlink()
+    assert run("install")["changed"] and installed("version")["build"] == a
+    only.write_bytes(b"damaged")
+    assert run("install")["changed"] and installed("version")["build"] == a
     invalid = home / "invalid"
     invalid.write_bytes(b"not a program")
     installed("upgrade", "--from", invalid, error="cannot run staged")
@@ -55,6 +64,9 @@ def installation(home, release, debug):
     info = installed("version")
     assert info["build"] == info["install"]["current"] == b
     assert info["install"]["previous"] == a
+    if os.name == "nt":
+        for spelling in (launcher.with_name("SIMPLEX.EXE"), home / "Simplex-Install" / "BIN" / "Simplex.exe"):
+            assert client(home, spelling)("version")["build"] == b
     assert sha256(launcher.read_bytes()).hexdigest() == a
     assert not (home / "simplex.sqlite").exists()
     installed("rollback")
@@ -63,8 +75,12 @@ def installation(home, release, debug):
     selected = launcher.parent.parent / "versions" / b / release.name
     selected.unlink()
     installed("version", error="selected build unavailable")
-    installed("rollback")
+    installed("--backend", "local", "rollback")
     assert installed("version")["build"] == a
+    installed("upgrade", "--from", debug)
+    selected.write_bytes(b"damaged")
+    installed("version", error="selected build unavailable")
+    installed("rollback")
     installed("upgrade", "--from", debug)
     assert installed("version")["build"] == b
     installed("rollback")

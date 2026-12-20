@@ -50,6 +50,8 @@ The launcher stays in `simplex-install/bin`. `build` identifies the running exec
 2. Run `simplex version` and `simplex skill` before using the store. A failed probe leaves the previous selection active. An interrupted first install can be retried from the same standalone build.
 3. Use `simplex rollback` to select the previous verified build. The launcher can run this even if the selected file has disappeared. **Rollback does not undo a migration.** A client incompatible with the store must stop. Restore a compatible build before accessing it; do not delete schema records or edit checksums.
 
+If the only selected copy is missing or damaged, run `install` from the exact trusted standalone executable again. This repairs the copy without rotating the selection. After rolling back from a damaged build, `upgrade --from` with its trusted original can restore that version. Builds predating installation support are not upgrade candidates.
+
 ## Recover a store
 
 Back up the database separately from the executable and profile configuration. Keep backups private: they contain the original notes and retained evidence. A reference-only receipt still needs the external archive.
