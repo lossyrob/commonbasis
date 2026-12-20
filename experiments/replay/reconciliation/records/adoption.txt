@@ -1,0 +1,37 @@
+# Local #99 adoption decision
+
+**Use the supplied #99 pilot for the next isolated SQLite research comparison.** The exact candidate is clean `8bd92aa3e1274de58f189b19c6f6155d732f35e5`, schema 4, executable SHA-256 `7f787b03b69a2b6a12383a3a8ca6bf12e58622d2197b2c0917dc7c824e2bc7ee`. The adjacent baseline is clean `0ac234bbe97e12e1b98bb15b6c72c912fdabce43`, schema 3, executable SHA-256 `f85000d231e5ce507cada9c735f26da0e297bb91b089defd27995902eeb2d6c1`. Both tested builds target aarch64-apple-darwin. This decision covers the disposable study on this host.
+
+## Conditions for the next owner
+
+- For the cross-release **client check**, run the independently pinned historical replay with views from fresh SQLite stores against both verified binaries. Compare parsed observations after separating executable identity. Keep the exact historical locator, trusted archive map and original bytes anchored independently of the fixture being checked. Run one separate schema 3 to 4 smoke with the verified adjacent writer. Stop old writers first, save an independently readable pre-migration backup, and explicitly migrate a disposable copy. Check retained evidence bytes as well as views and history. Keep the existing native contract checks as separate evidence. Keep the completed schema 2 to 3 decision, the historical 5.2.4 control within its tested scope and the retirement of routine same-schema mixed-client repeats for the verified transitions.
+- Use #99's source lookup, reviewed dependency traversal and scoped withdrawal as a **retrieval control**. An older link revision asks for a check. Look at the surviving evidence before holding dependent work. Check at the same saved pin and account for uncovered history. If provenance, a migration invariant, or scoped retrieval fails, hold the affected claim, keep its evidence, and investigate. A failure to recover an input leaves it unknown. A failed upgrade check leaves an independently passing fresh-store comparison usable.
+- For **#84's owner-action comparison**, wait for a fresh, separately owned reversible decision with a real deadline. Record the intended action, qualifying change and unaffected control before the change is exposed. Both routes get the same ordinary maintained artifacts and equivalent usable sources. The assisted route adds the reviewed links at a saved cutoff. Hold the common workflow and data steady so a release/schema change cannot explain owner behavior. Record discovery, source access, verified action and the unaffected action separately. Count every relay, source copy, link creation/review/correction, recheck, false hold and missed deadline. A disclosed rescue relay is assistance. This adoption review used a pre-existing maintainer relay and supplies no independent owner-discovery evidence.
+
+## Verification
+
+- The supplied merge base matches local main and the merge of #97. The candidate reports the supplied head and its reported build matches the executable bytes. The head object is absent in the local clone, so this checks the supplied export/build pair within the handoff's trust boundary. The export comparison finds changes to the CLI, migrations, tests and docs, plus the coordination record/generated plan. The #97 factory files are byte-identical. The record and plan advance the navigation evidence while preserving the requirement to observe an owner act. The board's older availability and #97 status are superseded here. [Previous proposal](../../board/99.md) · [Candidate contract](../../proposal/docs/cli.md#follow-a-decision-in-both-directions)
+- The schema 3 to 4 smoke passed in 37 calls, 0.86 s (five expected refusals). It checked explicit repeatable migration, schema refusals, prior live state, both pins, history, receipt and request lookup, an unrelated project and a restored backup. It recovered old retained bytes on both the migrated and restored stores and recovered new bytes after the source was removed. A deliberately damaged copy kept its visible rows and failed byte retrieval. The earlier pin excluded the new receipt. [Fixture](upgrade.py)
+- The archived owner handoff replay passed in 22 calls on main and 28 on the candidate. The candidate found the reviewed plan source at event 6 only, among cutoffs 5, 6 and 9. This lookup follows the current evidence selected at a pin. Replay prior pins or read history for superseded readings. The existing migrated coordination project replayed revision 2/event 6 and returned all 5,128 retained bytes of the submitted plan with the original digest. [Handoff fixture](handoff.py)
+- The pinned fresh-store replay with views passed once per build, with identical parsed observations after removing `tested_build`. A coordinated change to the third locator and its matching map key kept the mapped bytes the same. The pinned input check rejected it before starting any CLI process. The candidate's synthetic navigation check passed in 41 calls, 0.74 s (five expected refusals). It rejected an invalid excerpt and stale overlap without changing the disjoint observation. Source lookup and both link directions recovered two consumers. The narrow result preserved independent cold evidence, the unrelated task stayed outside the trace, old pins replayed, and absent/removed/unavailable history stayed distinct. [Historical replay](../../repo/experiments/replay/returning/replay.py) · [Candidate fixture](adoption_nav.py)
+
+## Reproduction and limits
+
+From the copied workspace root, use `mkdir -p work/tmp` then prefix these Python commands with `env TMPDIR="$PWD/work/tmp"`.
+
+```sh
+python3 -B notes/period4/upgrade.py ./simplex ./pilot --from-schema 3
+python3 -B notes/period4/handoff.py ./simplex
+python3 -B notes/period4/handoff.py ./pilot --schema 4
+python3 -B notes/period4/adoption_nav.py ./pilot
+python3 -B repo/experiments/replay/returning/replay.py repo/experiments/replay/intake ./simplex --views
+python3 -B repo/experiments/replay/returning/replay.py repo/experiments/replay/intake ./pilot --views
+```
+
+Prior board verification includes CI and separate TLS PostgreSQL tests. This review ran the supplied local binaries from fresh processes on SQLite. PostgreSQL migration, simultaneous writers, multiple hosts, production, and recovery of post-backup writes remain unverified here. #99 remains pending. The local adoption does not grant release or merge authority.
+
+## Effort observed
+
+The supplied scripts and stored pins avoided a new build or project reconstruction. I started with the broad project view, then used both board issues, the working plan, the two build identities, the exported changes, the live retained receipt, and reruns of the documented fixtures. Case-specific upkeep comprises one small CLI navigation fixture, this evidence note, one plan pointer, and two board pointers. The shared project needs one retained finding, a refreshed coordination reading, and one linked decision. Count those as maintenance and treat the pre-existing relay as assistance.
+
+Two harness false starts cost one retry each. The first navigation harness correctly received an invalid-excerpt refusal, then its helper tried to inspect the absent success JSON. It stopped after six calls. The next run bypassed the success-only wrapper for expected refusals and completed. The other false start read an evidence digest at the wrong JSON level during a local assertion. The CLI had returned the bytes and the corrected assertion checked both returned and recomputed hashes from the existing captured response. No product failure was observed.

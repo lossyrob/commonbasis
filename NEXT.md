@@ -2,9 +2,9 @@
 
 ## What changed
 
-A reader recovered all three moved research files using their original locators, digests and the archive's explicit mapping. Both stores also returned retained bytes after the writer deleted the local file. The reader still needs access to the store or archive.
+A planning owner decided which tests to keep and updated the plan and issue. Simplex still showed a decision due. A reader would have asked again. A maintainer found the answer while checking the next proposal.
 
-[Evidence and limits](docs/cli.md#portable-evidence-result) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/04.md#project-decision) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Compare a maintained issue and plan with the same workflow using Simplex. Follow one validation decision from a new finding to the next owner’s action. Check what safely continued and count every reminder and manual connection.
-  Can a new owner tell which checks to repeat without someone handing them the answer? What does each approach cost to keep current?
+- **Coordinate work across design, delivery and rollout** Save an owner’s plan before new evidence arrives. Let two maintainers update ordinary tools independently, one with Simplex. Check what the next person actually does, what safely continues and how much help was needed.
+  What prompts someone to look for an answer before asking twice or acting on an old plan? Does the extra record justify the work of keeping it current?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,9 +23,12 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The coordinator relayed a finding to the planning thread. A new reader can see a linked challenge, recover retained evidence and verify explicitly mapped files on one host. We have yet to see the planner act on it.
+Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
+
+**Answered** Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?
+  [Finding](experiments/replay/reconciliation/README.md#which-source-should-we-recheck) · The owner answered outside the quoted recommendation. Checking that quotation alone missed the decision. The change from the last reviewed file also looks like a harmless edit until someone reads the difference.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

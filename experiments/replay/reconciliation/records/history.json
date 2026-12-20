@@ -1,0 +1,343 @@
+[
+  {
+    "event": 1,
+    "finding": {
+      "note": "When evidence changes, revisit affected plans while preserving the original intent.",
+      "source": "repo/docs/intent/design-review.md",
+      "source_revision": "0ac234bbe97e12e1b98bb15b6c72c912fdabce43"
+    }
+  },
+  {
+    "event": 2,
+    "change": {
+      "base": 0,
+      "claim": {
+        "alternatives": [
+          "Different teams may assign maintenance differently."
+        ],
+        "id": "coordination",
+        "scope": "Personal Simplex research direction",
+        "text": "When evidence changes, revisit affected plans while preserving the original intent."
+      },
+      "evidence": [
+        {
+          "passage": "**Direction.** Rob agreed to pursue reconciliation as part of [maintaining an evolving understanding](#maintaining-an-evolving-understanding). When new evidence calls an earlier assumption into question, help the people relying on it decide what to change while preserving the original intent. An engineer can finish a sound review of one change while someone else's plan still rests on that assumption.",
+          "revision": "0ac234bbe97e12e1b98bb15b6c72c912fdabce43",
+          "sha256": "f85e39f4e91b1460dbf5bc5a6960b336535b1cc85ae200dff7e701e5051746f2",
+          "source": "repo/docs/intent/design-review.md"
+        }
+      ],
+      "holds": "The direction is worth exploring.",
+      "inputs": [
+        {
+          "disposition": "incorporated",
+          "reason": "Verified the approved direction against the cited section.",
+          "receipt": 1
+        }
+      ],
+      "next": "Leave scope changes and accepted risk with the authorized owner.",
+      "reason": "Rob agreed to explore reconciliation as part of maintaining an evolving project. The mechanism and who takes responsibility are open.",
+      "unknown": "Who does the work and what triggers it?"
+    }
+  },
+  {
+    "event": 3,
+    "finding": {
+      "note": "An initial comparison plan is ready for review. The planning owner has the decision at 00:09 UTC.",
+      "source": "notes/validation.md",
+      "source_revision": "f16db7884e25d773797006d7c5e48c5d92a9c032320483524756e923d323ede6",
+      "retained": true
+    }
+  },
+  {
+    "event": 4,
+    "finding": {
+      "note": "An engineer checked evidence recovery against the project’s own records. Includes the reproduction and limits.",
+      "source": "notes/recover.md",
+      "source_revision": "0a9f5608fd778709a9daca932be80b9b46d4479f2939830a12ef45b714f5ad79",
+      "retained": true
+    }
+  },
+  {
+    "event": 5,
+    "finding": {
+      "note": "An engineer reported on the transition between the previous and current clients. Includes a repeatable check.",
+      "source": "notes/upgrade/README.md",
+      "source_revision": "5dea59fc2c8a8e1abeb0adce3ca1a779dfd9b98843ecba088261d8429bb2c549",
+      "retained": true
+    }
+  },
+  {
+    "event": 6,
+    "change": {
+      "base": 1,
+      "claim": {
+        "alternatives": [
+          "Different teams may assign maintenance differently."
+        ],
+        "id": "coordination",
+        "scope": "Personal Simplex research direction",
+        "text": "When evidence changes, revisit affected plans while preserving the original intent."
+      },
+      "evidence": [
+        {
+          "passage": "**Direction.** Rob agreed to pursue reconciliation as part of [maintaining an evolving understanding](#maintaining-an-evolving-understanding). When new evidence calls an earlier assumption into question, help the people relying on it decide what to change while preserving the original intent. An engineer can finish a sound review of one change while someone else's plan still rests on that assumption.",
+          "revision": "0ac234bbe97e12e1b98bb15b6c72c912fdabce43",
+          "sha256": "f85e39f4e91b1460dbf5bc5a6960b336535b1cc85ae200dff7e701e5051746f2",
+          "source": "repo/docs/intent/design-review.md"
+        },
+        {
+          "passage": "**Recommendation for the planning owner.** Use the optional pinned replay for fresh-store behavior and adopt one local smoke check for the schema 2→3 transition using the two supplied builds. Retire routine runs of the period 3 same-schema mixed-client adapter for this transition. Its historical result still applies within its tested scope. Reopen that case if a future same-schema boundary expects clients to coexist and a changed behavior depends on that. Keep the existing native contract checks.",
+          "revision": "857ac3ce0a608b33e66a49611a95809a4fb2ad051ff12b83a2b74cc40ca2639e",
+          "sha256": "e2d01609d18fd66fde6164e8331918a20228d8707b4958b1a45d5aabcf26e0be",
+          "source": "notes/validation.md"
+        },
+        {
+          "passage": "A fresh **focused planning view still missed that evidence**. The planning view and the broader project view had the same pin and event cutoff of 3. The planning view showed only event 2, with no replies or next page. The broader view found event 3 attached to engineering, then recovery worked. In the original case the Driver explicitly relayed that caveat to planning at event 5. Retention removes the file-delivery hurdle after discovery. The need for an affected owner to see the finding is still open. [Original comparison](../repo/experiments/replay/returning/README.md#who-had-the-connection)",
+          "revision": "0a9f5608fd778709a9daca932be80b9b46d4479f2939830a12ef45b714f5ad79",
+          "sha256": "88484cb7f33e969c78240ae2bd6c7f920d023b58ce51fda00136d04a5408b2b2",
+          "source": "notes/recover.md"
+        },
+        {
+          "passage": "**Result.** Adopt this optional check for the schema 2 to 3 boundary. Both final runs passed on the supplied builds. The old writer supplies migration coverage beyond the fresh-store replay and the fabricated schema 1 unit case. The result supports the [proposed local smoke test](../validation.md#one-upgrade-fixture). The planning successor owns the project decision. [CLI upgrade contract](../../repo/docs/cli.md#try-it-locally) · [Schema 2 writer](../../board/96.md) · [Schema 3 evidence behavior](../../board/98.md)",
+          "revision": "5dea59fc2c8a8e1abeb0adce3ca1a779dfd9b98843ecba088261d8429bb2c549",
+          "sha256": "b677bc133aa0fc8e82aeaf876ebfc1bff08d30f2409a857c86ea7e27c6c9f11a",
+          "source": "notes/upgrade/README.md"
+        }
+      ],
+      "holds": "Rob's direction and the independent historical input requirement still hold. Keep existing contract checks, the optional replay, the earlier same-schema result within its scope and the unaffected controls.",
+      "inputs": [
+        {
+          "disposition": "incorporated",
+          "reason": "Verified the original plan and its 00:09 UTC owner decision. Its independent historical identity requirement and unaffected controls carry forward.",
+          "receipt": 3
+        },
+        {
+          "disposition": "incorporated",
+          "reason": "Reran the recovery fixture. Exact byte recovery is demonstrated after discovery; the same-cutoff focused planning view still omitted the engineering report. The planning comparison still needs an independent fixture anchor.",
+          "receipt": 4
+        },
+        {
+          "disposition": "incorporated",
+          "reason": "Reran the adjacent-version migration fixture against 399fda2 and 0ac234b. It fills the local SQLite upgrade gap and supports retiring routine same-schema adapter checks at this boundary.",
+          "receipt": 5
+        }
+      ],
+      "next": "Planning owner at 00:09 UTC: decide on one adjacent-build local SQLite upgrade smoke check and retiring the routine mixed-client adapter for this boundary. See notes/validation.md and board/84.md. Verify what the owner accessed and did. Count this maintenance relay as assistance.",
+      "reason": "Schema 3 recovery, the pinned historical replay and SQLite migration address three different questions. The acceptance source connects engineering to the historical-input requirement. Both supplied releases passed the pinned fresh-store replay; the separate schema 2 to 3 upgrade smoke passed. A focused planning thread can still omit a relevant report.",
+      "unknown": "Whether an owner notices and acts in time, who should perform maintenance, the cost compared with ordinary tools, and PostgreSQL migration, concurrent and multi-host use remain open."
+    }
+  },
+  {
+    "event": 7,
+    "finding": {
+      "basis": [
+        2,
+        6
+      ],
+      "note": "The local planning owner adopted and verified the schema 2 to 3 plan at 23:48:50 UTC after a maintainer relay.",
+      "source": "board/84.md",
+      "source_revision": "8f7925fec8adcaa2cfd8bcc6f9e9d8b9f8b48b0678516e871617749fece80a6a",
+      "retained": false
+    }
+  },
+  {
+    "event": 8,
+    "finding": {
+      "basis": [
+        2,
+        6
+      ],
+      "note": "Open #99 proposes pinned reviewed-link navigation and partial withdrawal, with a separate schema 4 migration boundary.",
+      "source": "board/99.md",
+      "source_revision": "ad4d973a4a6f0c8524bd9f6f53afa5617d1a98193b39a635826cddc0e0282139",
+      "retained": false
+    }
+  },
+  {
+    "event": 9,
+    "change": {
+      "base": 2,
+      "claim": {
+        "alternatives": [
+          "Different teams may assign maintenance differently."
+        ],
+        "id": "coordination",
+        "scope": "Personal Simplex research direction",
+        "text": "When evidence changes, revisit affected plans while preserving the original intent."
+      },
+      "evidence": [
+        {
+          "passage": "**Direction.** Rob agreed to pursue reconciliation as part of [maintaining an evolving understanding](#maintaining-an-evolving-understanding). When new evidence calls an earlier assumption into question, help the people relying on it decide what to change while preserving the original intent. An engineer can finish a sound review of one change while someone else's plan still rests on that assumption.",
+          "revision": "0ac234bbe97e12e1b98bb15b6c72c912fdabce43",
+          "sha256": "f85e39f4e91b1460dbf5bc5a6960b336535b1cc85ae200dff7e701e5051746f2",
+          "source": "repo/docs/intent/design-review.md"
+        },
+        {
+          "passage": "A fresh **focused planning view still missed that evidence**. The planning view and the broader project view had the same pin and event cutoff of 3. The planning view showed only event 2, with no replies or next page. The broader view found event 3 attached to engineering, then recovery worked. In the original case the Driver explicitly relayed that caveat to planning at event 5. Retention removes the file-delivery hurdle after discovery. The need for an affected owner to see the finding is still open. [Original comparison](../repo/experiments/replay/returning/README.md#who-had-the-connection)",
+          "revision": "0a9f5608fd778709a9daca932be80b9b46d4479f2939830a12ef45b714f5ad79",
+          "sha256": "88484cb7f33e969c78240ae2bd6c7f920d023b58ce51fda00136d04a5408b2b2",
+          "source": "notes/recover.md"
+        },
+        {
+          "passage": "Adopt one adjacent-build SQLite migration smoke for schema 2 to 3. Keep the pinned historical replay for comparisons of fresh stores and the existing native contract checks. Retire routine same-schema mixed-client repeats for this boundary. Both replays and the migration smoke passed. The historical locator check rejected a rewritten locator and archive key that still mapped to the same bytes. The earlier 5.2.4 control continues within its tested scope. The maintainer had already carried the connection into both the ordinary plan and the project view. This records an assisted decision in the local exercise. [Planning owner decision and verification](../notes/validation.md#planning-owner-decision)",
+          "revision": "8f7925fec8adcaa2cfd8bcc6f9e9d8b9f8b48b0678516e871617749fece80a6a",
+          "sha256": "9d910f6e818bbc4c8aa5832cd6593eedbaed34f8784587b48a7791ae982b3fce",
+          "source": "board/84.md"
+        },
+        {
+          "passage": "Fresh CLI processes on SQLite and disposable TLS PostgreSQL exercised both link directions, retained independent support, scoped withdrawals, pinned history and proposal comparisons. Windows formatting, Clippy, library tests and release build passed, as did the Linux full-history project checkpoint. These are retrieval results on one host, not evidence that an owner acted.",
+          "revision": "ad4d973a4a6f0c8524bd9f6f53afa5617d1a98193b39a635826cddc0e0282139",
+          "sha256": "628923c225aa61a22e1dbc5e8bbc7f2a023375e4d9339e09f3ec5b36828fd005",
+          "source": "board/99.md"
+        }
+      ],
+      "holds": "The schema 2 to 3 decision, independent historical input requirements, existing native contracts and the unaffected historical control carry forward. Routine same-schema mixed-client checks remain retired for the verified transition.",
+      "inputs": [
+        {
+          "disposition": "incorporated",
+          "reason": "Recorded an assisted owner action and preserved the independent historical input and unaffected control.",
+          "receipt": 7
+        },
+        {
+          "disposition": "incorporated",
+          "reason": "Incorporated the proposal as a lead for exact-build validation and as a candidate retrieval control for #84.",
+          "receipt": 8
+        }
+      ],
+      "next": "Review the exact #99 head and 3 to 4 transition before relying on the candidate. For #84 compare ordinary and Simplex-assisted handoffs on a fresh dated change and a dependent owner with a live decision, counting every relay and checking an unaffected control. See notes/validation.md and board/84.md.",
+      "reason": "The local owner decided and performed the schema 2 to 3 checks. The maintainer had already carried the connection to the ordinary plan and to rev 2. #99 reports synthetic retrieval and scoped withdrawal on a candidate that is absent from this checkout.",
+      "unknown": "Independent discovery, added value and upkeep versus a maintained board and plan, which owner should act, and whether action happens in time. Exact #99 head evidence, schema 3 to 4 migration, PostgreSQL migration, concurrency and multi-host operation are unverified here."
+    }
+  },
+  {
+    "event": 10,
+    "finding": {
+      "basis": [
+        3,
+        9
+      ],
+      "note": "Exact #99 client passes the scoped SQLite migration, pinned replay and retrieval gates. Use it for the next isolated comparison under the retained conditions. The maintainer relay was assistance.",
+      "source": "notes/period4/adoption.md",
+      "source_revision": "75f17514d4169e4268303ed700615b44e64964d07f1a494fe7aa470579c05aaa",
+      "retained": true
+    }
+  },
+  {
+    "event": 11,
+    "change": {
+      "base": 3,
+      "claim": {
+        "alternatives": [
+          "Keep the schema 3 baseline and hold candidate-dependent conclusions if a gate fails."
+        ],
+        "id": "candidate-validation",
+        "kind": "decision",
+        "scope": "Disposable personal Simplex study, aarch64-apple-darwin, schema 3 to 4",
+        "text": "Use exact #99 head 8bd92aa against 0ac234b for the next isolated SQLite research comparison."
+      },
+      "evidence": [
+        {
+          "passage": "**Use the supplied #99 pilot for the next isolated SQLite research comparison.** The exact candidate is clean `8bd92aa3e1274de58f189b19c6f6155d732f35e5`, schema 4, executable SHA-256 `7f787b03b69a2b6a12383a3a8ca6bf12e58622d2197b2c0917dc7c824e2bc7ee`. The adjacent baseline is clean `0ac234bbe97e12e1b98bb15b6c72c912fdabce43`, schema 3, executable SHA-256 `f85000d231e5ce507cada9c735f26da0e297bb91b089defd27995902eeb2d6c1`. Both tested builds target aarch64-apple-darwin. This decision covers the disposable study on this host.",
+          "revision": "75f17514d4169e4268303ed700615b44e64964d07f1a494fe7aa470579c05aaa",
+          "sha256": "ccaae7d7b92b0bfb5c730a5273a26a64abf787ed10edc58b20c1f7ac7684f966",
+          "source": "notes/period4/adoption.md"
+        },
+        {
+          "passage": "- The schema 3 to 4 smoke passed in 37 calls, 0.86 s (five expected refusals). It checked explicit repeatable migration, schema refusals, prior live state, both pins, history, receipt and request lookup, an unrelated project and a restored backup. It recovered old retained bytes on both the migrated and restored stores and recovered new bytes after the source was removed. A deliberately damaged copy kept its visible rows and failed byte retrieval. The earlier pin excluded the new receipt. [Fixture](upgrade.py)",
+          "revision": "75f17514d4169e4268303ed700615b44e64964d07f1a494fe7aa470579c05aaa",
+          "sha256": "86f68a4a0936b053fbb8c576d890ff1e26413dd5d756c2afc56e9cc99dd2e170",
+          "source": "notes/period4/adoption.md"
+        },
+        {
+          "passage": "- The pinned fresh-store replay with views passed once per build, with identical parsed observations after removing `tested_build`. A coordinated change to the third locator and its matching map key kept the mapped bytes the same. The pinned input check rejected it before starting any CLI process. The candidate's synthetic navigation check passed in 41 calls, 0.74 s (five expected refusals). It rejected an invalid excerpt and stale overlap without changing the disjoint observation. Source lookup and both link directions recovered two consumers. The narrow result preserved independent cold evidence, the unrelated task stayed outside the trace, old pins replayed, and absent/removed/unavailable history stayed distinct. [Historical replay](../../repo/experiments/replay/returning/replay.py) · [Candidate fixture](adoption_nav.py)",
+          "revision": "75f17514d4169e4268303ed700615b44e64964d07f1a494fe7aa470579c05aaa",
+          "sha256": "b66458b9f6490b2e7480477755eb6d22410443db74a023d3e627c32726089a29",
+          "source": "notes/period4/adoption.md"
+        },
+        {
+          "passage": "- For **#84's owner-action comparison**, wait for a fresh, separately owned reversible decision with a real deadline. Record the intended action, qualifying change and unaffected control before the change is exposed. Both routes get the same ordinary maintained artifacts and equivalent usable sources. The assisted route adds the reviewed links at a saved cutoff. Hold the common workflow and data steady so a release/schema change cannot explain owner behavior. Record discovery, source access, verified action and the unaffected action separately. Count every relay, source copy, link creation/review/correction, recheck, false hold and missed deadline. A disclosed rescue relay is assistance. This adoption review used a pre-existing maintainer relay and supplies no independent owner-discovery evidence.",
+          "revision": "75f17514d4169e4268303ed700615b44e64964d07f1a494fe7aa470579c05aaa",
+          "sha256": "abaece2cc05591c7c4eede702ab2dcbb14866dbcb198fadf348352d3b63b6608",
+          "source": "notes/period4/adoption.md"
+        }
+      ],
+      "holds": "Use a separate verified pre-migration backup, a disposable SQLite copy and no old writers. Keep the prior schema 2 to 3 decision, native contract checks, independent historical fixture anchors and historical 5.2.4 control. Routine same-schema mixed-client reruns remain retired in the verified scope.",
+      "inputs": [
+        {
+          "disposition": "incorporated",
+          "reason": "Reran the exact-build checks and verified source provenance and the retained project reading locally.",
+          "receipt": 10
+        }
+      ],
+      "next": "At view pin, retrieve the retained input with evidence RECEIPT --at PIN for the full procedure. For #84 wait for a fresh separately owned decision and deadline. Count the prior maintainer relay as assistance.",
+      "reason": "The adjacent migration, independent pinned replay and scoped retrieval controls passed. The product check establishes local usability.",
+      "unknown": "PostgreSQL migration, concurrent or multi-host operation, production, post-backup writes, and independent owner action."
+    }
+  },
+  {
+    "event": 12,
+    "change": {
+      "base": 4,
+      "claim": {
+        "alternatives": [
+          "Different teams may assign maintenance differently."
+        ],
+        "id": "coordination",
+        "links": [
+          {
+            "kind": "depends_on",
+            "reason": "The candidate-assisted #84 comparison depends on a verified exact local client.",
+            "revision": 4,
+            "target": "candidate-validation"
+          }
+        ],
+        "scope": "Personal Simplex research direction",
+        "text": "When evidence changes, revisit affected plans while preserving the original intent."
+      },
+      "evidence": [
+        {
+          "passage": "**Direction.** Rob agreed to pursue reconciliation as part of [maintaining an evolving understanding](#maintaining-an-evolving-understanding). When new evidence calls an earlier assumption into question, help the people relying on it decide what to change while preserving the original intent. An engineer can finish a sound review of one change while someone else's plan still rests on that assumption.",
+          "revision": "0ac234bbe97e12e1b98bb15b6c72c912fdabce43",
+          "sha256": "f85e39f4e91b1460dbf5bc5a6960b336535b1cc85ae200dff7e701e5051746f2",
+          "source": "repo/docs/intent/design-review.md"
+        },
+        {
+          "passage": "A fresh **focused planning view still missed that evidence**. The planning view and the broader project view had the same pin and event cutoff of 3. The planning view showed only event 2, with no replies or next page. The broader view found event 3 attached to engineering, then recovery worked. In the original case the Driver explicitly relayed that caveat to planning at event 5. Retention removes the file-delivery hurdle after discovery. The need for an affected owner to see the finding is still open. [Original comparison](../repo/experiments/replay/returning/README.md#who-had-the-connection)",
+          "revision": "0a9f5608fd778709a9daca932be80b9b46d4479f2939830a12ef45b714f5ad79",
+          "sha256": "88484cb7f33e969c78240ae2bd6c7f920d023b58ce51fda00136d04a5408b2b2",
+          "source": "notes/recover.md"
+        },
+        {
+          "passage": "Adopt one adjacent-build SQLite migration smoke for schema 2 to 3. Keep the pinned historical replay for comparisons of fresh stores and the existing native contract checks. Retire routine same-schema mixed-client repeats for this boundary. Both replays and the migration smoke passed. The historical locator check rejected a rewritten locator and archive key that still mapped to the same bytes. The earlier 5.2.4 control continues within its tested scope. The maintainer had already carried the connection into both the ordinary plan and the project view. This records an assisted decision in the local exercise. [Planning owner decision and verification](../notes/validation.md#planning-owner-decision)",
+          "revision": "8f7925fec8adcaa2cfd8bcc6f9e9d8b9f8b48b0678516e871617749fece80a6a",
+          "sha256": "9d910f6e818bbc4c8aa5832cd6593eedbaed34f8784587b48a7791ae982b3fce",
+          "source": "board/84.md"
+        },
+        {
+          "passage": "Fresh CLI processes on SQLite and disposable TLS PostgreSQL exercised both link directions, retained independent support, scoped withdrawals, pinned history and proposal comparisons. Windows formatting, Clippy, library tests and release build passed, as did the Linux full-history project checkpoint. These are retrieval results on one host, not evidence that an owner acted.",
+          "revision": "ad4d973a4a6f0c8524bd9f6f53afa5617d1a98193b39a635826cddc0e0282139",
+          "sha256": "628923c225aa61a22e1dbc5e8bbc7f2a023375e4d9339e09f3ec5b36828fd005",
+          "source": "board/99.md"
+        },
+        {
+          "passage": "- For **#84's owner-action comparison**, wait for a fresh, separately owned reversible decision with a real deadline. Record the intended action, qualifying change and unaffected control before the change is exposed. Both routes get the same ordinary maintained artifacts and equivalent usable sources. The assisted route adds the reviewed links at a saved cutoff. Hold the common workflow and data steady so a release/schema change cannot explain owner behavior. Record discovery, source access, verified action and the unaffected action separately. Count every relay, source copy, link creation/review/correction, recheck, false hold and missed deadline. A disclosed rescue relay is assistance. This adoption review used a pre-existing maintainer relay and supplies no independent owner-discovery evidence.",
+          "revision": "75f17514d4169e4268303ed700615b44e64964d07f1a494fe7aa470579c05aaa",
+          "sha256": "abaece2cc05591c7c4eede702ab2dcbb14866dbcb198fadf348352d3b63b6608",
+          "source": "notes/period4/adoption.md"
+        }
+      ],
+      "holds": "The schema 2 to 3 decision, independent historical input requirements, existing native contracts and the unaffected historical control carry forward. Routine same-schema mixed-client checks remain retired for the verified transition.",
+      "inputs": [
+        {
+          "disposition": "incorporated",
+          "reason": "Reran the exact-build checks and verified source provenance and the retained project reading locally.",
+          "receipt": 10
+        }
+      ],
+      "next": "Wait for a fresh dated change and a dependent owner with a live reversible decision and deadline. Record their earlier action and an unaffected control. Give both routes equivalent ordinary artifacts and usable inputs. Add reviewed links at a saved cutoff for the assisted route. Count all relays and upkeep. Trace candidate-validation at this pin and retrieve its retained evidence for the full plan.",
+      "reason": "The prior owner acted after a maintainer relay and the same dependency was already in the ordinary plan. The exact #99 local candidate now passes its checks. This makes it a usable retrieval control for the proposed owner comparison.",
+      "unknown": "Independent discovery, added value and upkeep versus a maintained board and plan, who should act, and whether action happens in time. The candidate decision records the remaining platform and migration exclusions."
+    }
+  }
+]

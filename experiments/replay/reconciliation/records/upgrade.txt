@@ -1,0 +1,29 @@
+# Local SQLite upgrade check
+
+**Result.** Adopt this optional check for the schema 2 to 3 boundary. Both final runs passed on the supplied builds. The old writer supplies migration coverage beyond the fresh-store replay and the fabricated schema 1 unit case. The result supports the [proposed local smoke test](../validation.md#one-upgrade-fixture). The planning successor owns the project decision. [CLI upgrade contract](../../repo/docs/cli.md#try-it-locally) · [Schema 2 writer](../../board/96.md) · [Schema 3 evidence behavior](../../board/98.md)
+
+Run from the handed-off workspace with Python 3 and the supplied executables:
+
+```sh
+python3 -B notes/upgrade/check.py
+```
+
+The [check](check.py) uses the standard library. Each run creates an isolated directory under `work/`, selects the local backend explicitly, and removes the fixture afterward. It starts each CLI call as a separate process with scratch `SIMPLEX_HOME`, `HOME` and `TMPDIR`. It prints both build identities, expected refusals, results by stage and elapsed time. A mismatch exits nonzero. A later schema boundary needs the proper adjacent binaries and expectations for that pair.
+
+## Observed on 2026-12-19 at 23:44 UTC
+
+Both clients reported a clean tree, CLI version `0.1.0-dev`, JSON format 1 and target `aarch64-apple-darwin`.
+
+| Binary | Schema | Commit | Reported build ID |
+| --- | --- | --- | --- |
+| `./previous` | 2 | `399fda22a96130835ef83ecc4770c7549c922da8` | `f54d3c0088a7baa527561a09a14ae3b8003d986a53579450f60768a2fc0d7cd7` |
+| `./simplex` | 3 | `0ac234bbe97e12e1b98bb15b6c72c912fdabce43` | `f85000d231e5ce507cada9c735f26da0e297bb91b089defd27995902eeb2d6c1` |
+
+- The old client wrote receipt event 1, published the review at event 2 and wrote a second project's independent event 1. The SQLite backup API made a separate recovery copy and a copy to migrate.
+- The candidate refused both a read and `project create` on the schema 2 copy. Schema versions, checksums and the logical SQLite dump matched the original after each refusal. Explicit migration appended version 3 and preserved prior checksums. The second migrate left the logical dump identical.
+- The candidate preserved the live view, both old view pins, published history, direct receipt lookup, fixed-request lookup and the control inbox. Comparisons preserved every observed old JSON field and list order while permitting new object fields.
+- The older client refused to read the migrated copy and recovered the view and history from the separate pre-migration backup. The candidate appended event 3 and recovered all 13 retained bytes and their digest after the check deleted the source. The saved pin still replayed its original view and refused access to event 3.
+
+The two final runs took 0.33 and 0.34 seconds, with 30 CLI calls each and four expected refusals per run. The second used invalid inherited `SIMPLEX_*` settings to verify process isolation. Scratch cleanup and the local clone's clean working tree were checked afterward. Setup, implementation, debugging, reruns and write-up took about two minutes of elapsed session time. An initial two-call version probe passed. Full-fixture attempt 1 stopped after 21 calls because the comparator used a top-level note result, which includes a format marker, against an inbox entry. The script now compares old and new inbox results. Attempt 2 stopped after 26 calls because `--retain` requires a revision. Adding the revision produced a 29-call pass in 0.31 seconds. The final script added the live-view comparison.
+
+This exercised one small synthetic fixture on one host with writers stopped between calls. PostgreSQL migration, mixed-client concurrency, large or damaged databases, interrupted migration, and recovery of writes after the backup remain unverified. The repository's native contract tests and historical replay were outside this check. [Validation plan](../validation.md) · [Native handoff tests](../../repo/tests/handoff.rs)

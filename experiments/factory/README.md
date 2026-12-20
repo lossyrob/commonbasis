@@ -8,7 +8,7 @@ Four independent reviews redirected the [pilot](https://github.com/lossyrob/simp
 
 **What v1 should change.** Before the Driver commits effort, a reviewer who hasn't seen the queue challenges the question itself. At the end, check whether that challenge changed a consequential choice and what it cost.
 
-[Period 3 · Returning to a decision](periods/03.md) · [Period 2 · Later evidence](periods/02.md) · [Period 1 · First review](periods/01.md) · [A change across owners](coordination.md)
+[Period 4 · The owner decision](periods/04.md) · [Period 3 · Returning to a decision](periods/03.md) · [Period 2 · Later evidence](periods/02.md) · [Period 1 · First review](periods/01.md) · [A change across owners](coordination.md)
 
 ## Who decides and who checks
 
@@ -71,7 +71,9 @@ At the [retrospective](#factory-recommendation), trace one repeat we considered 
 
 [Period 2](periods/02.md#did-the-dispatch-question-earn-its-place) and [period 3](periods/03.md#did-the-dispatch-question-help) each redirected a repeat. Time saved and missed disagreements are unknown. The second exercise reached the engineers twice. We did not see the dependent planner take over.
 
-**Next trial, one authorized period with a real handoff.** Reserve the first available takeover for an owner whose decision depends on someone else's work. Choose the responsibility from the work already underway, before a new finding identifies the answer. If capacity is tight, this can displace a same-role comparison. Keep independent verification. Record who recognized the connection, who carried it across and who acted before the deadline. At close check the [cost and reversal criteria](periods/03.md#factory-recommendation).
+[Period 4](periods/04.md#did-the-dispatch-question-help) reserved the first takeover for a dependent planning owner. Both owners acted in time. The contributors had already named the connection, and the original author had proposed the action. We saw verification and a stale question. We could not tell whether either owner changed course.
+
+**Next trial, one authorized period with a real handoff.** Keep the dependent owner. Before qualifying evidence arrives, save the action that owner is already planning, with a dated issue, review or other ordinary source if possible. An earlier author's proposal alone leaves the owner's baseline unknown. Avoid asking a leading question to get it. Follow the answer to the next session. Preserve independent verification. Compare with the [prediction and costs](periods/04.md#factory-recommendation) at close.
 
 ### 3. Verify, replenish and reconsider
 

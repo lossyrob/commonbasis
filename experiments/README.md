@@ -6,20 +6,15 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
-[Period 3](factory/periods/03.md) ended with a manual message to a planning thread. We never saw the next planner act. The [design question](../docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan) is whether maintaining project knowledge can close that gap.
+[Period 4](factory/periods/04.md) reached the planning owners. Both made the same decision on time. One answered in the plan and issue while Simplex [still asked for an answer](replay/reconciliation/README.md#what-happened-to-the-decision). A maintainer happened to return for a different proposal. The [design question](../docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan) remains open.
 
-**Proposed for the next authorized period.** Start with a real Simplex validation decision from [#84](https://github.com/lossyrob/simplex/issues/84). Give the first takeover to the person deciding which earlier checks can still be relied on. Use the [factory's independent reviews](factory/README.md) to challenge the choice and verify the outcome. If there is no consequential uncertainty, return to selection.
+**Proposed for the next authorized period.** Find a decision where new evidence could actually change what another owner does. For example, a validation result might narrow which clients can be used together. Save the original action, who can revise it, the normal place to record it and the deadline. Include another action that should safely continue. Use the [independent review](factory/README.md) to challenge the choice. If no live decision qualifies, stop this comparison.
 
-**Would the earlier review still apply?** Save the intended action, deadline and evidence before a finding arrives. Include a decision that should stay unchanged.
+Give both paths maintained issues, plans, ordinary notifications, search, reviews and accessible evidence. Give one maintainer a local [CLI project](../docs/cli.md) as well. Let the two maintainers make different updates. Leave the dependency and expected answer out of the assignments. The next owner can work through ordinary tools and answer once. Count any introductions, copies or reminders. Record what prompts anyone to return to the owner's work. If a session would ask twice or act on the old plan, test the smallest repair separately. Would looking for the owner's latest answer at that moment be enough?
 
-- For a continuing decision, check whether the owner finds later evidence across the affected work. [A current thread can omit a relevant finding](replay/returning/README.md#a-current-thread-can-omit-a-relevant-finding).
-- When responsibility changes, check whether the owner [reopens an older assumption](replay/returning/scope.md) even if nothing arrived recently.
+Verify the next action by the deadline, including the scope of what still holds. Count duplicate requests proposed and sent separately, unnecessary delays, time to correction and work to keep each view current. Stop expanding the comparison if ordinary tools repeatedly suffice at lower cost. A [changed source](replay/reconciliation/README.md#which-source-should-we-recheck) alone cannot establish whether a decision changed.
 
-**Give both paths an active maintainer.** Both can use ordinary issues, designs, reviews, existing links, subscriptions, search and the same accessible evidence. One also uses the [CLI](../docs/cli.md). With [#98](https://github.com/lossyrob/simplex/pull/98) merged, check whether the recipient can [recover the evidence](../docs/cli.md#portable-evidence-result) independently. Leave the answer, source and expected recipient out of discovery assignments.
-
-**Follow the action.** Record who first recognized the dependency, who carried it across and what the next owner could open. For a reviewed claim, check that the original basis and later qualification are distinguishable. Verify what happened before the deadline. Did the owner repair a check, justify keeping the plan or surface a choice about scope? A silent change to the requirement counts as a failure. Count reminders, copied sources, new links, false holds and missed connections, including help from the coordinator.
-
-Earlier periods covered [ownership and receipt delivery](factory/periods/01.md) and [a change to migration timing](factory/periods/02.md). The [dated public examples](replay/intake/README.md) and [optional replay](replay/returning/README.md#repeat-the-client-check) remain available for concrete checks.
+Earlier periods covered [ownership and receipt delivery](factory/periods/01.md), [a change to migration timing](factory/periods/02.md) and [a qualification on a different thread](factory/periods/03.md). The [dated public cases](replay/intake/README.md), [earlier replay](replay/returning/README.md#repeat-the-client-check) and [upgrade check](replay/reconciliation/README.md#repeat-the-upgrade) remain available.
 
 ## Choosing research
 
