@@ -37,6 +37,16 @@ def client(home, exe, backend="local", password=None):
 
 
 def installation(home, release, debug):
+    if os.name != "nt":
+        original_mode = home.stat().st_mode
+        private = home / "fresh"
+        env = dict(os.environ, SIMPLEX_HOME=str(private))
+        subprocess.run([release, "install"], cwd=home, env=env, check=True,
+                       stdout=subprocess.DEVNULL, timeout=45, umask=0o022)
+        assert home.stat().st_mode == original_mode
+        for path in [private, *private.rglob("*")]:
+            if path.is_dir():
+                assert path.stat().st_mode & 0o777 == 0o700, path
     run = client(home, release)
     first = run("install")
     launcher = Path(first["bin"]) / release.name

@@ -96,6 +96,17 @@ pub fn home() -> Result<PathBuf> {
     }
 }
 
+pub fn create_private_dirs(path: &Path) -> Result<()> {
+    let mut dirs = fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        dirs.mode(0o700);
+    }
+    dirs.recursive(true).create(path)?;
+    Ok(())
+}
+
 impl Config {
     pub fn load(home: &Path) -> Result<Self> {
         let path = home.join("config.toml");
@@ -119,7 +130,7 @@ impl Config {
         if matches!(command, Backend::List) {
             return Ok(Self::load(home)?.list());
         }
-        fs::create_dir_all(home)?;
+        create_private_dirs(home)?;
         // config.toml is replaced on each save; lock a stable sibling instead.
         let lock = fs::File::options()
             .read(true)
@@ -183,7 +194,7 @@ impl Config {
         let path = home.join("simplex.sqlite");
         let initialize = mode != SchemaMode::Check;
         if initialize {
-            fs::create_dir_all(home)?;
+            create_private_dirs(home)?;
         } else {
             ensure!(path.is_file(), "no local store; create a project first");
         }

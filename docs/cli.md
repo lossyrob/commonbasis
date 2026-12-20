@@ -27,7 +27,7 @@ New receipts record `received_at` at insertion in UTC, for example `2026-12-19T2
 
 ## Install and switch local builds
 
-Use a private, per-user Simplex home and **only executables you trust**. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy, not who built it. There is no download or update service.
+Use a private, per-user Simplex home and **only executables you trust**. On Unix, Simplex creates missing directories with owner-only access. It does not change existing permissions. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy, not who built it. There is no download or update service.
 
 After `cargo build --release --locked`, run the new executable. Add the returned `bin` directory to the front of your shell's PATH. These examples affect the current shell only; the installer does not edit startup files or system settings.
 

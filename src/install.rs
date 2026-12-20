@@ -1,11 +1,12 @@
 //! Local builds only. A running launcher is never replaced during a switch.
+use super::config::create_private_dirs;
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::env;
-use std::fs::{self, File};
+use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -314,14 +315,14 @@ fn probe(root: &Path, path: &Path, id: &str) -> Result<()> {
 
 fn copy_executable(source: &Path, dest: &Path, id: &str, repair: bool) -> Result<()> {
     let parent = dest.parent().context("missing executable directory")?;
-    fs::create_dir_all(parent).context("cannot create executable directory")?;
+    create_private_dirs(parent).context("cannot create executable directory")?;
     let mut tmp = tempfile::NamedTempFile::new_in(parent).context("cannot stage executable")?;
     io::copy(&mut File::open(source)?, &mut tmp).context("cannot copy executable")?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         tmp.as_file()
-            .set_permissions(fs::Permissions::from_mode(0o700))?;
+            .set_permissions(std::fs::Permissions::from_mode(0o700))?;
     }
     tmp.as_file().sync_all().context("cannot sync executable")?;
     checked(tmp.path(), id)?;
@@ -346,7 +347,7 @@ fn stage(root: &Path, source: &Path) -> Result<String> {
         // The selector can already point at a damaged destination. Probe a
         // private sibling first so a failed check never makes it runnable.
         let versions = root.join("versions");
-        fs::create_dir_all(&versions).context("cannot create build directory")?;
+        create_private_dirs(&versions).context("cannot create build directory")?;
         let staging = tempfile::tempdir_in(versions).context("cannot stage build")?;
         let candidate = staging.path().join(name());
         copy_executable(source, &candidate, &id, false)?;
@@ -372,7 +373,7 @@ pub fn switch(action: Action) -> Result<Value> {
     let bin_name = bin.to_str().context("installation path must be UTF-8")?;
     let launcher = bin.join(name());
     if matches!(action, Action::Install) {
-        fs::create_dir_all(&bin).context("cannot create launcher directory")?;
+        create_private_dirs(&bin).context("cannot create launcher directory")?;
     }
     let lock = File::options()
         .read(true)
