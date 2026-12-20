@@ -12,7 +12,9 @@ Imagine a queue service replacing its worker. The release owner has written this
 
 The required behavior is committed. Friday is conditional. The build result is an observation. Whether the test crossed a restart is a question. A merged implementation PR would settle none of those distinctions by itself.
 
-After [selecting the project](cli.md#try-it-locally), an investigator can leave a finding without knowing which plans depend on it.
+[Creating a project](cli.md#try-it-locally) does not select it. In each session, use the same backend and set `SIMPLEX_PROJECT` to the project name or UUID, or pass `--project NAME_OR_UUID` before each command.
+
+An investigator can leave a finding without knowing which plans depend on it.
 
 ```sh
 simplex note "Retry returned the original order." --source ci/retry --revision 41
@@ -34,7 +36,7 @@ Call these the **requirement receipt** and **plan receipt**. Each [publication](
 | Revision | Claim and kind | Input receipt | Scope and relationship |
 | --- | --- | --- | --- |
 | 1 | `retry` · condition | Requirement | Q-17 requires the original order across a restart. Cite the owner's requirement. |
-| 2 | `run` · proof | Test | Build 41 returned the same order on retry. Restart coverage unknown. Link `checks` to `retry` at 1. |
+| 2 | `run` · proof | Test | Build 41 returned the same order on retry. Restart coverage unknown. Cite the log with `source: "ci/retry"` and `revision: "41"` in the proof’s evidence. Link `checks` to `retry` at 1. |
 | 3 | `cutover` · work | Plan | The release owner plans Friday, waiting for restart proof. Cite the owner’s plan. Link `depends_on` to `run` at 2 and explain why it matters. |
 
 The proof describes what the test actually observed. Link a claim to a test it relies on. Select the test receipt as an input only when evaluating that receipt for this claim.
@@ -53,17 +55,17 @@ A different session finds that both attempts ran on the same worker. It can repl
 simplex note "Both attempts ran in the same worker process." --challenges RECEIPT --source ci/worker-log --revision 41
 ```
 
-Use the pin returned by `find` as `PIN` for both the trace and the challenged view. A fresh view could include intervening activity. The inbox has a separate event cutoff. Use `simplex inbox` for a first scan. On later scans, substitute the last completed scan's `through` value for `THROUGH`.
+Run `simplex find --source ci/retry` and check that `ids` includes `run`. This search matches the exact source in the reviewed evidence. If `run` is missing, check what the proof cites. The receipt’s locator alone won’t make it a match. Even an empty search returns a pin that can trace a known ID.
+
+Use that search pin as `PIN` for both commands so the two readings cover the same events.
 
 ```sh
-simplex find --source ci/retry
 simplex trace run --at PIN
 simplex view --at PIN
-simplex inbox --after THROUGH
 ```
 
 - The trace reaches `retry` and `cutover`. Check the challenge on `run` even if the dependent work has no challenge of its own and the reviewed revision is unchanged.
-- Search covers current reviewed records. Follow inbox pages with `simplex inbox --cursor NEXT_CURSOR` for incoming reports, including ones with no link. Advance the saved cutoff after accounting for the whole scan.
+- Check incoming reports, including unlinked ones, with `simplex inbox`. Follow `simplex inbox --cursor NEXT_CURSOR` until `next_cursor` is null. Save `through` only after processing the whole scan. Use `simplex inbox --after THROUGH` for the next scan.
 - Look outside Simplex. Check newer issue comments, open PRs and the owner's latest plan. Another team may rely on this test without a recorded link. The CLI has no watcher. A person, scheduled job or agent workflow supplies the return visit.
 
 Here the log narrows what build 41 demonstrated. Keep the successful retry result and the original requirement. A failed application retry would be a different finding. If newer evidence already covers the restart, bring that answer back before asking anyone to run the test again.
