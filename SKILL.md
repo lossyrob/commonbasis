@@ -7,16 +7,17 @@ for the examples below, or pass `--backend NAME --project UUID` on each call.
 ## Read
 
 - `simplex view` shows reviewed claims, outstanding challenges and recent threads.
-  `--limit` bounds threads. `simplex view --at PIN` replays a saved view.
+  `--limit` bounds threads. Continue with `simplex view --cursor NEXT_CURSOR`.
+  `simplex view RECEIPT` shows one thread. `simplex view --at PIN` replays a saved view.
 - `simplex history` shows the publishing account (`reviewer`). A receipt’s `actor` is the
   submitting account. People and agents can share both. A review records
   an interpretation and does not establish who authorized an action.
 - `simplex find TEXT` searches reviewed claims only. `simplex trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
-- `simplex inbox --after THROUGH` lists arrivals since an event cutoff.
-  `simplex view RECEIPT` shows the thread and later responses.
-  Continue with `simplex inbox --cursor NEXT_CURSOR` or
-  `simplex view --cursor NEXT_CURSOR` using that command's cursor.
+- Start with `simplex inbox`. Follow `simplex inbox --cursor NEXT_CURSOR`
+  until `next_cursor` is null. Only then save `through` for the next scan
+  with `simplex inbox --after THROUGH`. Earlier pages can report a cutoff
+  beyond the last receipt shown.
 
 ## Contribute
 
