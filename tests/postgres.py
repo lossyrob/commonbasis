@@ -1,5 +1,6 @@
 """Run the CLI handoff against a disposable, loopback-only PostgreSQL server."""
 
+import argparse
 import os
 from pathlib import Path
 import secrets
@@ -26,6 +27,11 @@ exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.pem -c
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--postgres-only", action="store_true",
+                        help="Skip the ordinary handoff tests already run by cargo test.")
+    args = parser.parse_args()
+    selection = "--ignored" if args.postgres_only else "--include-ignored"
     env = dict(os.environ, POSTGRES_PASSWORD=secrets.token_urlsafe(24))
     container = subprocess.check_output([
         "docker", "run", "--rm", "-d", "-e", "POSTGRES_PASSWORD",
@@ -51,7 +57,7 @@ def main():
             subprocess.run(["docker", "cp", f"{container}:/tmp/ca.pem", str(ca)], check=True)
             env.update(SIMPLEX_TEST_PG_URL=f"postgresql://postgres@127.0.0.1:{port}/postgres",
                        SIMPLEX_TEST_CA=str(ca), SIMPLEX_PG_PASSWORD=env.pop("POSTGRES_PASSWORD"))
-            subprocess.run(["cargo", "test", "--locked", "--test", "handoff", "--", "--include-ignored"],
+            subprocess.run(["cargo", "test", "--locked", "--test", "handoff", "--", selection],
                            check=True, env=env)
             count = subprocess.check_output([
                 "docker", "exec", container, "psql", "-U", "postgres", "-Atc",
