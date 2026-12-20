@@ -18,7 +18,10 @@ def replay(root, baseline, candidate, claims):
     old = client(original, baseline)
     new = client(restored, candidate)
     start, end = old("version"), new("version")
-    if start["schema"] != 4 or start["install"] or end["install"]:
+    # Schema 4 predates the installer. Only the baseline may omit its status.
+    if "install" not in end:
+        raise ValueError("candidate version must report the install field")
+    if start["schema"] != 4 or start.get("install") is not None or end["install"] is not None:
         raise ValueError("use standalone builds and a schema 4 baseline")
 
     keys = seed(old, original, claims)
@@ -51,7 +54,9 @@ def replay(root, baseline, candidate, claims):
     assert new("--project", project, "view", "--at", page["pin"], "--limit", "1") == page
     assert snapshot(old, *keys) == expected
 
-    return {"schema": [start["schema"], end["schema"]], "builds": [start["build"], end["build"]],
+    builds = [start["build"], end["build"]]
+    comparison = "same-build-control" if builds[0] == builds[1] else "different-builds"
+    return {"comparison": comparison, "schema": [start["schema"], end["schema"]], "builds": builds,
             "claims": claims, "before": before["pin"], "challenged": page["pin"],
             "stdout_bytes": sizes}
 

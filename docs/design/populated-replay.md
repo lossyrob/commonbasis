@@ -6,11 +6,13 @@ The release owner needs two passing checks from build 8. A later note says the w
 
 ## Run against a candidate
 
-Build two trusted standalone executables in separate target directories with `cargo build --release --locked`. The baseline must support schema 4. Use the candidate you want to test. From the repository root run
+Build two trusted standalone executables in separate target directories with `cargo build --release --locked`. The baseline must report schema 4. Older baselines can omit the `install` field in `simplex version`. The candidate must report `install: null`. From the repository root run
 
 ```sh
 python3 -B tests/replay_upgrade.py /path/to/baseline/simplex /path/to/candidate/simplex --claims 100
 ```
+
+Read `comparison` and `schema` together. Identical executable digests yield `same-build-control`, even at different paths. This checks recovery and replay with one build. Distinct digests yield `different-builds`. A schema pair of `[4, 4]` means the stored schema stayed the same in either case.
 
 This creates a disposable local SQLite project, takes a backup and runs the candidate's `migrate` twice **on the copy**. It checks each reported schema against the on-disk version and the candidate, compares both readings after each migration, writes a new note, checks the next event and replays the pre-write view. The original is checked again with the old build. It never points an old binary at a newly upgraded store.
 
