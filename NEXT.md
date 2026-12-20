@@ -2,9 +2,9 @@
 
 ## What changed
 
-A reader recovered all three moved research files using their original locators, digests and the archive's explicit mapping. Both stores also returned retained bytes after the writer deleted the local file. The reader still needs access to the store or archive.
+A reader followed a narrower test result to two plans. The warm run still needed a fresh build. The cold run had separate proof. A third task did not rely on this claim. These are supplied links, not automatic discovery.
 
-[Evidence and limits](docs/cli.md#portable-evidence-result) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/cli.md#navigation-result) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The coordinator relayed a finding to the planning thread. A new reader can see a linked challenge, recover retained evidence and verify explicitly mapped files on one host. We have yet to see the planner act on it.
+The coordinator relayed a finding to planning. In a separate synthetic case a reader followed a recorded dependency to the original intent and checked independent evidence for keeping another plan. We have yet to see the planner act on the finding.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
 

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "cliEvidence",
-  "update": "A reader recovered all three moved research files using their original locators, digests and the archive's explicit mapping. Both stores also returned retained bytes after the writer deleted the local file. The reader still needs access to the store or archive.",
+  "record": "cliTrace",
+  "update": "A reader followed a narrower test result to two plans. The warm run still needed a fresh build. The cold run had separate proof. A third task did not rely on this claim. These are supplied links, not automatic discovery.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -676,8 +676,13 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "Fresh processes exercise prior views, competing publications, corrections to earlier inputs, retained bytes and failed archive lookups on SQLite and, in the separate TLS run, PostgreSQL.",
-      "sha256": "7fb76e9609c261242af37c05863eaa7223764c6f23896a1894416c7d8c6eb5f1"
+      "observed": "Fresh processes exercise publication, corrections, evidence lookup and the navigation example on SQLite and, in the separate TLS run, PostgreSQL.",
+      "sha256": "9e7d96a63c4cc66af22dda4377395c843165a59dc3ce269bc4a6fd525a6a3be4"
+    },
+    "cliTrace": {
+      "source": "docs/cli.md#navigation-result",
+      "observed": "A reader can recover both consumers of a narrowed claim, independent proof and the original intent. The synthetic case does not establish owner response.",
+      "sha256": "f0cd0d675eefd0280b1c2d8bfde4d9f4d1e75a0d2e5eb6d0fba8a5e97d127cfb"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
@@ -864,10 +869,11 @@
         "migrationCheck",
         "pendingSelection",
         "cliReview",
-        "cliEvidence"
+        "cliEvidence",
+        "cliTrace"
       ],
       "work": [],
-      "assessment": "The coordinator relayed a finding to the planning thread. A new reader can see a linked challenge, recover retained evidence and verify explicitly mapped files on one host. We have yet to see the planner act on it.",
+      "assessment": "The coordinator relayed a finding to planning. In a separate synthetic case a reader followed a recorded dependency to the original intent and checked independent evidence for keeping another plan. We have yet to see the planner act on the finding.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can a new owner tell which checks to repeat without someone handing them the answer? What does each approach cost to keep current?",
