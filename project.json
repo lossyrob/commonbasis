@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "periodFive",
-  "update": "Two fresh operators changed builds after reading an updated handoff. In a separate exercise, one reader would have skipped a required restore after mistaking an agent’s reviewed note for the operator’s decision. No handoff occurred in that exercise.",
+  "update": "A fresh session recovered two pending findings from a shared project and spotted that issue #84 still pointed to the previous round. After the planned update, another reader found the same next action from the issue alone. Both sessions ran on one machine.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -917,7 +917,7 @@
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
       "observed": "Two operators changed their planned executable after the ordinary handoffs and owner proof changed. The extra project corroborated a decision. The independent cost and benefit of automatic routing remain unknown.",
-      "sha256": "bb27faf57fb0b2ed8a5488b73da3bfc00666c24cd98737c7fa01f44558d98109"
+      "sha256": "302d068e15d99e9dae6a0f6b96fc0b3fd613bddfdc7ec169b69083f451a7f91d"
     },
     "maintenancePass": {
       "source": "experiments/factory/maintenance.md",
@@ -948,6 +948,11 @@
       "source": "experiments/replay/maintenance/exception.py",
       "observed": "A pending note, a reviewed note and independent confirmation in an exercise record distinguish an account label from an authorized decision.",
       "sha256": "9c5d6d914efb09bb963c9615237e8afafb7ad028dadcf923e24e7b5855326725"
+    },
+    "researchReturn": {
+      "source": "experiments/factory/periods/05.md#a-real-research-handoff",
+      "observed": "A fresh session on the same machine verified two pending public references and flagged the old issue. A reader starting from the revised issue recovered the same next action. The coordinator supplied access and already intended the update.",
+      "sha256": "8d79fa9f2de30e5f98f3b93faa6419788d7f8dc78396091f603bdf277ffad037"
     }
   },
   "commitments": {
@@ -985,6 +990,7 @@
         "linkExercise",
         "accountAuthority",
         "authorityFixture",
+        "researchReturn",
         "readerChoices",
         "decisionReturn",
         "decisionHistory",
@@ -1002,7 +1008,7 @@
         "cliTrace"
       ],
       "work": [],
-      "assessment": "Both teams kept independent work moving and used the engineer’s local recovery proof. The extra project preserved history. A shared login obscured who made a decision in a simulation. Links identified a consumer but did not settle the impact of a challenge.",
+      "assessment": "Both operators changed builds using updated ordinary handoffs. The project helped recover the research later. In a fictional exercise one reader would have skipped a required restore after mistaking an agent’s review for a human decision. No real check was waived.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
@@ -1044,7 +1050,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "a0a0da498f231c8be3ece545ed14d2571e0055c745a1e92f254c99080ffd4cf7"
+            "reviewed": "0374a6e297f104fc358d960176238de7e5a7b428b9b4c58ec98d273abc59caca"
           }
         },
         "unassistedRouting": {
@@ -1052,6 +1058,7 @@
           "check": "Find an existing dated plan at risk. Start from the arriving evidence and ordinary project access. Keep the owner and expected answer out of the assignment. Count any manual introduction, unneeded interruption or missed action.",
           "basis": [
             "periodFive",
+            "researchReturn",
             "linkExercise",
             "maintenancePass",
             "handoffSafety"

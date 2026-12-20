@@ -2,7 +2,7 @@
 
 ## What changed
 
-Two fresh operators changed builds after reading an updated handoff. In a separate exercise, one reader would have skipped a required restore after mistaking an agent’s reviewed note for the operator’s decision. No handoff occurred in that exercise.
+A fresh session recovered two pending findings from a shared project and spotted that issue #84 still pointed to the previous round. After the planned update, another reader found the same next action from the issue alone. Both sessions ran on one machine.
 
 [Evidence and limits](experiments/factory/periods/05.md) · [Research process](experiments/README.md#next-round)
 
