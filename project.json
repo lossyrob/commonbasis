@@ -676,8 +676,8 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "Fresh processes exercise prior views, competing publications, corrections to earlier inputs, retained bytes and failed archive lookups on SQLite and, in the separate TLS run, PostgreSQL.",
-      "sha256": "7fb76e9609c261242af37c05863eaa7223764c6f23896a1894416c7d8c6eb5f1"
+      "observed": "Fresh processes exercise publication, corrections, evidence lookup and the navigation example on SQLite and, in the separate TLS run, PostgreSQL.",
+      "sha256": "9e7d96a63c4cc66af22dda4377395c843165a59dc3ce269bc4a6fd525a6a3be4"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
@@ -868,6 +868,11 @@
       "source": "experiments/replay/reconciliation/README.md#what-happened-to-the-decision",
       "observed": "A reader using the earlier project would ask for the decision again. Another with the owner’s issue and plan skipped that request. A third using the revised project asked only about the next upgrade. No request was sent.",
       "sha256": "da90b2af7a24cd216ed3a3a616b30fbfa4c2c2f1e41320e95753c6ec0044166e"
+    },
+    "cliTrace": {
+      "source": "docs/cli.md#navigation-result",
+      "observed": "A reader can recover both consumers of a narrowed claim, independent proof and the original intent. The synthetic case does not establish owner response.",
+      "sha256": "f0cd0d675eefd0280b1c2d8bfde4d9f4d1e75a0d2e5eb6d0fba8a5e97d127cfb"
     }
   },
   "commitments": {
@@ -906,10 +911,11 @@
         "migrationCheck",
         "pendingSelection",
         "cliReview",
-        "cliEvidence"
+        "cliEvidence",
+        "cliTrace"
       ],
       "work": [],
-      "assessment": "Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project.",
+      "assessment": "Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project. In the separate navigation example, a reader traced two supplied dependencies and kept the plan that had independent evidence.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "What prompts someone to look for an answer before asking twice or acting on an old plan? Does the extra record justify the work of keeping it current?",

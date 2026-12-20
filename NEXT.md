@@ -23,7 +23,7 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project.
+Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project. In the separate navigation example, a reader traced two supplied dependencies and kept the plan that had independent evidence.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
 

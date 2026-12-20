@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
@@ -6,11 +6,13 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 pub mod evidence;
+pub mod navigation;
 pub mod review;
-pub const SCHEMA: i64 = 3;
+pub const SCHEMA: i64 = 4;
 const INTAKE: &str = include_str!("../migrations/001-intake.sql");
 const REVIEW: &str = include_str!("../migrations/002-review.sql");
 const EVIDENCE: &str = include_str!("../migrations/003-evidence.sql");
+const PARTS: &str = include_str!("../migrations/004-parts.sql");
 
 #[derive(Serialize)]
 pub struct Project {
@@ -25,6 +27,7 @@ pub enum Relation {
     Challenges(Uuid),
     Corroborates(Uuid),
     Corrects(Uuid),
+    Withdraws(Uuid),
 }
 
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
@@ -37,6 +40,8 @@ pub struct Finding {
     pub basis: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence: Option<evidence::Attachment>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<String>,
 }
 
 #[derive(Clone, Serialize)]
@@ -147,7 +152,7 @@ impl Store {
     async fn check_schema(&mut self, mode: SchemaMode) -> Result<()> {
         let initialize =
             mode == SchemaMode::Migrate || (!self.postgres && mode == SchemaMode::CreateLocal);
-        let migrations = [INTAKE, REVIEW, EVIDENCE];
+        let migrations = [INTAKE, REVIEW, EVIDENCE, PARTS];
         let checksums =
             migrations.map(|sql| format!("{:x}", Sha256::digest(sql.replace("\r\n", "\n"))));
         let mut tx = self.db.begin_with(self.begin_statement(initialize)).await?;
@@ -302,18 +307,34 @@ impl Store {
             review::cutoff(&mut tx, project, pin, true).await?;
         }
         let related = finding.relation.as_ref().map(|relation| match relation {
-            Relation::Challenges(id) | Relation::Corroborates(id) | Relation::Corrects(id) => {
-                id.to_string()
-            }
+            Relation::Challenges(id)
+            | Relation::Corroborates(id)
+            | Relation::Corrects(id)
+            | Relation::Withdraws(id) => id.to_string(),
         });
+        ensure!(
+            finding.part.is_none() || related.is_some(),
+            "a part needs a related receipt"
+        );
         if let Some(id) = &related {
-            let found = query("SELECT id FROM simplex_receipt WHERE project_id = $1 AND id = $2")
-                .bind(&project.id)
-                .bind(id)
-                .fetch_optional(&mut *tx)
-                .await?;
-            if found.is_none() {
-                bail!("related receipt not found in this project: {id}");
+            let found = query(
+                "SELECT actor, finding FROM simplex_receipt WHERE project_id = $1 AND id = $2",
+            )
+            .bind(&project.id)
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await?;
+            let row = found
+                .with_context(|| format!("related receipt not found in this project: {id}"))?;
+            if matches!(finding.relation, Some(Relation::Withdraws(_))) {
+                ensure!(
+                    row.try_get::<&str, _>("actor")? == self.actor,
+                    "only the original actor can withdraw a finding; use --challenges instead"
+                );
+            }
+            if let Some(part) = &finding.part {
+                let parent: Finding = serde_json::from_str(row.try_get("finding")?)?;
+                review::span(&parent.note, part)?;
             }
         }
         if let (Some(attachment), Some(bytes)) = (&finding.evidence, content) {
@@ -540,6 +561,33 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    async fn a_different_actor_can_challenge_but_not_withdraw() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let project = store.create("actors").await?;
+        let mut report: Finding = serde_json::from_str(r#"{"note":"Keep the cache."}"#)?;
+        let receipt = store
+            .submit(&project, report.clone(), Uuid::new_v4(), "one", "test")
+            .await?;
+        let id = receipt.receipt.parse()?;
+        store.actor.push_str("-peer");
+        report.note = "Recheck the cache.".into();
+        report.relation = Some(Relation::Withdraws(id));
+        let result = store
+            .submit(&project, report.clone(), Uuid::new_v4(), "two", "test")
+            .await;
+        assert!(result.is_err_and(|e| e.to_string().contains("original actor")));
+        report.relation = Some(Relation::Challenges(id));
+        assert_eq!(
+            store
+                .submit(&project, report, Uuid::new_v4(), "two", "test")
+                .await?
+                .event,
+            2
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn receipt_failure_rolls_back_retained_bytes_and_allows_retry() -> Result<()> {
         let mut store = Store::open("sqlite::memory:", true).await?;
         let project = store.create("interrupted").await?;
@@ -552,6 +600,7 @@ mod tests {
             relation: None,
             basis: None,
             evidence: Some(evidence::Attachment::from_bytes(bytes)),
+            part: None,
         };
         query(
             "CREATE TRIGGER interrupt AFTER INSERT ON simplex_receipt
@@ -598,7 +647,7 @@ mod tests {
         let mut store = Store::open("sqlite::memory:", true).await?;
         let p = store.create("legacy").await?;
         sqlx::raw_sql(
-            "DROP TABLE simplex_evidence; DROP TABLE simplex_claim_input; DROP TABLE simplex_revision; DROP INDEX simplex_related;
+            "DROP TABLE simplex_claim_part; DROP TABLE simplex_evidence; DROP TABLE simplex_claim_input; DROP TABLE simplex_revision; DROP INDEX simplex_related;
                        ALTER TABLE simplex_receipt DROP COLUMN received_under;
                        DELETE FROM simplex_schema WHERE version>1;",
         )
@@ -644,6 +693,7 @@ mod tests {
                 relation: parent.map(Relation::Corrects),
                 basis: None,
                 evidence: None,
+                part: None,
             };
             let receipt = store
                 .submit(&project, finding, Uuid::new_v4(), "test", "test")
