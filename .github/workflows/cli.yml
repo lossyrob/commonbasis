@@ -3,24 +3,71 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: cli-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      native: ${{ steps.scope.outputs.native }}
+      platforms: ${{ steps.scope.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test coverage policy
+        run: python3 -B -m unittest discover -s .github
+      - name: Select native platforms
+        id: scope
+        run: python3 -B .github/ci.py
+      - name: Check research, saved outputs and plan
+        run: python3 -B loop.py
+
   native:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     strategy:
+      fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: ${{ fromJSON(needs.changes.outputs.platforms) }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo build --release --locked
       - name: Test independent clients over TLS
         if: runner.os == 'Linux'
-        run: python3 -B tests/postgres.py
+        run: python3 -B tests/postgres.py --postgres-only
+
+  verify:
+    needs: [changes, native]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the selected native jobs
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          REQUIRED: ${{ needs.changes.outputs.native }}
+          NATIVE: ${{ needs.native.result }}
+        run: |
+          case "$CHANGES:$REQUIRED:$NATIVE" in
+            success:true:success|success:false:skipped) ;;
+            *) echo "::error::Changes: $CHANGES, native required: $REQUIRED, result: $NATIVE"; exit 1 ;;
+          esac
