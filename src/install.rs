@@ -67,7 +67,7 @@ enum Role {
 
 fn executable() -> Result<PathBuf> {
     let exe = env::current_exe()?;
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     let exe = exe
         .canonicalize()
         .context("cannot resolve executable path")?;
@@ -122,8 +122,8 @@ fn version(root: &Path, id: &str) -> PathBuf {
 
 fn checked(path: &Path, id: &str) -> Result<()> {
     ensure!(
-        digest(path)? == id,
-        "build digest mismatch: {}",
+        path.symlink_metadata()?.is_file() && digest(path)? == id,
+        "expected a regular file with the recorded build digest: {}",
         path.display()
     );
     Ok(())
@@ -133,10 +133,14 @@ fn needs_repair(path: &Path, id: &str) -> Result<bool> {
     if !path.try_exists()? {
         return Ok(true);
     }
+    let metadata = path.symlink_metadata()?;
+    if !metadata.is_file() {
+        return Ok(true);
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        if path.metadata()?.permissions().mode() & 0o100 == 0 {
+        if metadata.permissions().mode() & 0o100 == 0 {
             return Ok(true);
         }
     }
@@ -393,9 +397,13 @@ pub fn switch(action: Action) -> Result<Value> {
                     choice.current == id || restored_launcher,
                     "already installed; use upgrade --from instead"
                 );
-                let path = version(&root, &id);
-                let repair = choice.current == id && needs_repair(&path, &id)?;
+                let path = version(&root, &choice.current);
+                let repair = needs_repair(&path, &choice.current)?;
                 if repair {
+                    ensure!(
+                        choice.current == id,
+                        "launcher restored but selected build unavailable; reinstall from the matching selected build or use rollback"
+                    );
                     stage(&root, &source)?;
                 }
                 return Ok(
@@ -404,7 +412,10 @@ pub fn switch(action: Action) -> Result<Value> {
             }
             let current = stage(&root, &source)?;
             if launcher.try_exists()? {
-                checked(&launcher, &id).context("refusing to overwrite existing launcher")?;
+                ensure!(
+                    !needs_repair(&launcher, &id)?,
+                    "refusing to overwrite existing launcher; move it aside and retry install"
+                );
             } else {
                 copy_executable(&version(&root, &current), &launcher, &id, false)?;
             }

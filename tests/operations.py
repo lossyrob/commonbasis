@@ -48,6 +48,10 @@ def installation(home, release, debug):
     # Simulate interruption after staging the launcher but before selection.
     (launcher.parent.parent / "selection.json").unlink()
     installed("version", error="missing installation selection")
+    if os.name != "nt":
+        launcher.chmod(0o600)
+        run("install", error="move it aside")
+        launcher.chmod(0o700)
     assert run("install")["selection"] == first["selection"]
     installed("rollback", error="no previous build")
     only = launcher.parent.parent / "versions" / a / release.name
@@ -81,6 +85,10 @@ def installation(home, release, debug):
     if os.name == "nt":
         for spelling in (launcher.with_name("SIMPLEX.EXE"), home / "Simplex-Install" / "BIN" / "Simplex.exe"):
             assert client(home, spelling)("version")["build"] == b
+    else:
+        alias = home / "shortcut"
+        alias.symlink_to(launcher)
+        assert client(home, alias)("version") == info
     assert sha256(launcher.read_bytes()).hexdigest() == a
     assert not (home / "simplex.sqlite").exists()
     installed("rollback")
@@ -88,6 +96,8 @@ def installation(home, release, debug):
     installed("upgrade", "--from", debug)
     selected = launcher.parent.parent / "versions" / b / release.name
     selected.unlink()
+    launcher.unlink()
+    run("install", error="launcher restored but selected build unavailable")
     installed("version", error="selected build unavailable")
     installed("--backend", "local", "rollback")
     assert installed("version")["build"] == a
