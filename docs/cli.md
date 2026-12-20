@@ -52,6 +52,8 @@ The launcher stays in `simplex-install/bin`. `build` identifies the running exec
 
 If the only selected copy is missing or damaged, run `install` from the exact trusted standalone executable again. This repairs the copy without rotating the selection. After rolling back from a damaged build, `upgrade --from` with its trusted original can restore that version. Builds predating installation support are not upgrade candidates.
 
+If the launcher itself is missing, run `install` from the original launcher build. This preserves the current and previous selections, even after upgrades. Move a damaged launcher aside first; the installer will not replace it.
+
 ## Recover a store
 
 Back up the database separately from the executable and profile configuration. Keep backups private: they contain the original notes and retained evidence. A reference-only receipt still needs the external archive.

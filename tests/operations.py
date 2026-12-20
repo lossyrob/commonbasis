@@ -54,6 +54,9 @@ def installation(home, release, debug):
     assert run("install")["changed"] and installed("version")["build"] == a
     only.write_bytes(b"damaged")
     assert run("install")["changed"] and installed("version")["build"] == a
+    if os.name != "nt":
+        only.chmod(0o600)
+        assert run("install")["changed"] and installed("version")["build"] == a
     invalid = home / "invalid"
     invalid.write_bytes(b"not a program")
     installed("upgrade", "--from", invalid, error="cannot run staged")
@@ -64,6 +67,16 @@ def installation(home, release, debug):
     info = installed("version")
     assert info["build"] == info["install"]["current"] == b
     assert info["install"]["previous"] == a
+    standalone = launcher.with_name("simplex-debug" + release.suffix)
+    shutil.copy2(release, standalone)
+    standalone_info = client(home, standalone)("version")
+    assert standalone_info["build"] == a and standalone_info["install"] is None
+    launcher.write_bytes(b"damaged")
+    run("install", error="move any damaged launcher aside")
+    assert launcher.read_bytes() == b"damaged"
+    launcher.unlink()
+    assert run("install")["selection"] == info["install"]
+    assert installed("version") == info
     if os.name == "nt":
         for spelling in (launcher.with_name("SIMPLEX.EXE"), home / "Simplex-Install" / "BIN" / "Simplex.exe"):
             assert client(home, spelling)("version")["build"] == b

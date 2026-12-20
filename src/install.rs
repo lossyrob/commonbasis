@@ -1,12 +1,12 @@
 //! Local builds only. A running launcher is never replaced during a switch.
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::env;
 use std::fs::{self, File};
-use std::io::{self, Read, Seek, Write};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -85,6 +85,9 @@ fn named(path: &Path, name: &str) -> bool {
 }
 
 fn location(exe: &Path) -> Option<(&Path, Role)> {
+    if !named(exe, &name()) {
+        return None;
+    }
     let parent = exe.parent()?;
     if named(parent, "bin") && named(parent.parent()?, DIRECTORY) {
         return Some((parent.parent()?, Role::Launcher));
@@ -126,6 +129,20 @@ fn checked(path: &Path, id: &str) -> Result<()> {
     Ok(())
 }
 
+fn needs_repair(path: &Path, id: &str) -> Result<bool> {
+    if !path.try_exists()? {
+        return Ok(true);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if path.metadata()?.permissions().mode() & 0o100 == 0 {
+            return Ok(true);
+        }
+    }
+    Ok(digest(path)? != id)
+}
+
 pub fn dispatch() -> Result<()> {
     let exe = executable()?;
     let Some((root, Role::Launcher)) = location(&exe) else {
@@ -152,6 +169,54 @@ pub fn dispatch() -> Result<()> {
     std::process::exit(command.status()?.code().unwrap_or(1))
 }
 
+fn probe_output(command: &mut Command, arg: &str) -> Result<Vec<u8>> {
+    const LIMIT: usize = 1024 * 1024;
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .with_context(|| format!("cannot run staged {arg}"))?;
+    let stdout = child.stdout.take().expect("probe stdout is piped");
+    // Bound both output and runtime, including a child that closes stdout
+    // early or keeps writing after crossing the limit.
+    let reader = std::thread::spawn(move || -> io::Result<Vec<u8>> {
+        let mut bytes = Vec::new();
+        stdout.take(LIMIT as u64 + 1).read_to_end(&mut bytes)?;
+        Ok(bytes)
+    });
+    let start = Instant::now();
+    let pause = || -> Result<()> {
+        ensure!(
+            start.elapsed() < Duration::from_secs(15),
+            "staged {arg} timed out"
+        );
+        std::thread::sleep(Duration::from_millis(25));
+        Ok(())
+    };
+    let result = (|| {
+        while !reader.is_finished() {
+            pause()?;
+        }
+        let bytes = reader
+            .join()
+            .map_err(|_| anyhow::anyhow!("staged {arg} reader failed"))??;
+        ensure!(bytes.len() <= LIMIT, "oversized staged {arg} output");
+        loop {
+            if let Some(status) = child.try_wait()? {
+                ensure!(status.success(), "staged {arg} failed ({status})");
+                return Ok(bytes);
+            }
+            pause()?;
+        }
+    })();
+    if result.is_err() && child.try_wait()?.is_none() {
+        child.kill()?;
+        child.wait()?;
+    }
+    result
+}
+
 fn probe(root: &Path, path: &Path, id: &str) -> Result<()> {
     checked(path, id)?;
     // Avoid a Windows loader dialog or a Unix shell fallback on malformed input.
@@ -176,36 +241,14 @@ fn probe(root: &Path, path: &Path, id: &str) -> Result<()> {
         );
     }
     let home = tempfile::tempdir()?;
-    let run = |arg: &str| -> Result<Vec<u8>> {
-        // A stalled candidate must not hold the switch lock indefinitely.
-        let mut output = tempfile::tempfile()?;
-        let mut child = Command::new(path)
-            .arg(arg)
-            .env("SIMPLEX_HOME", home.path())
-            .current_dir(home.path())
-            .stdin(Stdio::null())
-            .stdout(output.try_clone()?)
-            .stderr(Stdio::null())
-            .spawn()
-            .with_context(|| format!("cannot run staged {arg}"))?;
-        let start = Instant::now();
-        loop {
-            if let Some(status) = child.try_wait()? {
-                ensure!(status.success(), "staged {arg} failed ({status})");
-                break;
-            }
-            if start.elapsed() >= Duration::from_secs(15) {
-                child.kill()?;
-                child.wait()?;
-                bail!("staged {arg} timed out");
-            }
-            std::thread::sleep(Duration::from_millis(25));
-        }
-        output.rewind()?;
-        let mut bytes = Vec::new();
-        output.take(1024 * 1024 + 1).read_to_end(&mut bytes)?;
-        ensure!(bytes.len() <= 1024 * 1024, "oversized staged {arg} output");
-        Ok(bytes)
+    let run = |arg: &str| {
+        probe_output(
+            Command::new(path)
+                .arg(arg)
+                .env("SIMPLEX_HOME", home.path())
+                .current_dir(home.path()),
+            arg,
+        )
     };
     let info: Value = serde_json::from_slice(&run("version")?).context("invalid staged version")?;
     ensure!(
@@ -254,7 +297,7 @@ fn stage(root: &Path, source: &Path) -> Result<String> {
     let id = digest(source)?;
     let dest = version(root, &id);
     let exists = dest.try_exists()?;
-    if !exists || digest(&dest)? != id {
+    if needs_repair(&dest, &id)? {
         copy_executable(source, &dest, &id, exists)?;
     }
     // Probe in place: Windows can hold an executable's directory open after
@@ -285,8 +328,20 @@ pub fn switch(action: Action) -> Result<Value> {
         .context("installation unavailable; run install first")?;
     lock.lock().context("cannot lock installation")?;
     let old = load(&root)?;
+    let mut restored_launcher = false;
     if let Some(choice) = &old {
-        checked(&launcher, &choice.launcher).context("launcher integrity check failed")?;
+        if matches!(action, Action::Install) && !launcher.try_exists()? {
+            let source = executable()?;
+            checked(&source, &choice.launcher)
+                .context("recreate the launcher from its original trusted standalone build")?;
+            copy_executable(&source, &launcher, &choice.launcher, false)?;
+            restored_launcher = true;
+        } else {
+            ensure!(
+                !needs_repair(&launcher, &choice.launcher)?,
+                "launcher missing or damaged; move any damaged launcher aside and reinstall from the original trusted build"
+            );
+        }
     }
     let next = match action {
         Action::Install => {
@@ -294,15 +349,17 @@ pub fn switch(action: Action) -> Result<Value> {
             let id = digest(&source)?;
             if let Some(choice) = old {
                 ensure!(
-                    choice.current == id,
+                    choice.current == id || restored_launcher,
                     "already installed; use upgrade --from instead"
                 );
                 let path = version(&root, &id);
-                let repair = !path.try_exists()? || digest(&path)? != id;
+                let repair = choice.current == id && needs_repair(&path, &id)?;
                 if repair {
                     stage(&root, &source)?;
                 }
-                return Ok(json!({"selection":choice,"bin":bin,"changed":repair}));
+                return Ok(
+                    json!({"selection":choice,"bin":bin,"changed":repair || restored_launcher}),
+                );
             }
             let current = stage(&root, &source)?;
             if launcher.try_exists()? {
@@ -348,4 +405,27 @@ pub fn switch(action: Action) -> Result<Value> {
     tmp.persist(root.join("selection.json"))
         .context("cannot switch the selected build")?;
     Ok(json!({"selection":next,"bin":bin,"changed":true}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn oversized_probe_is_stopped_before_timeout() -> Result<()> {
+        const WRITER: &str = "SIMPLEX_TEST_NOISY_PROBE";
+        if env::var_os(WRITER).is_some() {
+            io::stdout().write_all(&vec![b'x'; 1024 * 1024 + 1])?;
+            io::stdout().flush()?;
+            std::thread::sleep(Duration::from_secs(30));
+            return Ok(());
+        }
+        let mut command = Command::new(env::current_exe()?);
+        command
+            .env(WRITER, "1")
+            .args(["--nocapture", "oversized_probe_is_stopped_before_timeout"]);
+        let error = probe_output(&mut command, "version").unwrap_err();
+        assert!(error.to_string().contains("oversized staged version"));
+        Ok(())
+    }
 }
