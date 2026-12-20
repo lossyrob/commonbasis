@@ -34,7 +34,7 @@ Revisit when work diverges from a shared decision, someone has to relay an impli
 
 ### Explain what works today
 
-The root and catalog guides in this checkout offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing covers earlier revisions.
+The CLI guide distinguishes Windows Credential Manager profiles from environment-backed automation. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.
 
 **Condition** A reader can follow the documented launch instructions for this checkout.
 

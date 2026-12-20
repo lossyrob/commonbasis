@@ -65,9 +65,41 @@ Back up the database separately from the executable and profile configuration. K
 
 Before switching readers, compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. A successful restore says nothing about events after the backup. Keep the original store until the comparison and any recovery decision are complete.
 
+## Pick a PostgreSQL profile
+
+`--backend NAME` overrides `SIMPLEX_BACKEND`, then `simplex backend default NAME`, then local SQLite. Set `SIMPLEX_BACKEND` to a **name**, never a password or connection string. `simplex backend list` shows names and the saved default without reading credentials. Selecting a missing or unusable profile fails; it never connects to a different database.
+
+### Windows Credential Manager
+
+Pass **one full URI** from a trusted password manager or a masked prompt through redirected stdin. Use `postgresql://USER:PASSWORD@HOST:PORT/DATABASE`, percent-encoding reserved characters in the username and password. Do not put the actual URI in a command argument, script, environment variable or file. For example, in PowerShell 7.1 or later:
+
+```powershell
+Read-Host 'Lab PostgreSQL URI' -MaskInput | simplex backend add lab --credential-stdin
+Read-Host 'Team PostgreSQL URI' -MaskInput | simplex backend add team --credential-stdin
+simplex backend default lab
+simplex project show catalog
+simplex --backend team project show catalog
+```
+
+For a private CA, include `--ca-cert PATH` when adding the profile. The CLI enforces `sslmode=verify-full`. The only accepted URI option is that exact setting. Input must be UTF-8 with at most one final line ending. Windows limits the credential to 2,560 bytes, or 1,280 UTF-16 code units. Setup validates the URI, not server reachability; check the expected project UUID before writing.
+
+The profile stores a random reference and optional CA path. The URI is a local, non-roaming generic credential for the Windows user, scoped to the Simplex home and exact profile name. Programs running as that user can access it. Copying a config, moving a home or restoring a project database does not transfer the credential. Keep the home private. To change the URI or re-enter it after restoring the profile, use:
+
+```powershell
+Read-Host 'Replacement URI' -MaskInput | simplex backend rotate lab --credential-stdin
+```
+
+Rotation preserves the default and CA path. Invalid input leaves the old credential alone. A valid but incorrect URI must be corrected with another rotation. `simplex backend forget-credential lab` deletes only that profile's Windows credential. It keeps the profile selected if it was the default, so future connections fail explicitly until you rotate it or choose another backend. Forget the credential before retiring its home.
+
+### Automation and existing profiles
+
+Keep the password-free `--postgres` endpoint and name a separate `--password-env` for each backend. For example, `simplex backend add ci --postgres postgresql://runner@db.example.org/catalog --password-env CI_CATALOG_PASSWORD`. Existing profiles still use their configured variable, including `SIMPLEX_PG_PASSWORD` when no other name was specified. The Windows option never reads those variables. To switch an existing setup to Credential Manager, add a new named profile, check its project and explicitly change the default.
+
+Older CLI builds cannot parse a config containing a Windows credential reference. Upgrade the clients sharing that home before adding one. Keep a separate home for older builds. This does not change the database schema.
+
 ## Two clients, one project
 
-Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. Supply the password through `SIMPLEX_PG_PASSWORD` or name a different environment variable with `--password-env`. The URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.
+Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. The example below uses environment-backed profiles. With `--postgres`, the URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.
 
 **Maintainer on A:** `migrate` creates the tables in the current schema and checks the embedded migrations on subsequent runs. It does not provision a server, database or users.
 
@@ -268,3 +300,9 @@ In the [synthetic handoff](../tests/navigation/mod.rs), a reader started with `r
 The [operations check](../tests/operations.py) switched between two native builds of the same source on Windows. An invalid candidate left the selection unchanged. Two concurrent upgrades selected one copy, and rollback worked even after that copy was removed. A forced failure during the schema 3 to 4 migration left version 3 and no partial table; retry preserved the earlier pin. The test constructs the earlier schema with a compatible synthetic project, not a production backup.
 
 In separate restores, the SQLite backup API and a [disposable PostgreSQL dump](../tests/postgres.py) preserved the project ID, reviewed history, earlier reading, pending challenge and retained bytes. These results cover one host and synthetic material. Hosted deployment, recovery procedures for real data and access across two physical devices remain unverified.
+
+### Windows profile result
+
+The [opt-in profile check](../tests/windows_profiles.py) used two disposable TLS PostgreSQL servers with different passwords and CAs. Fresh processes reached different UUIDs for the same project name using `lab` and `LAB`. A wrong password, a missing credential and an untrusted CA each failed without redirecting the client. The other profile and the environment-backed route kept working. The test checked output, configuration and database dumps for the synthetic secrets.
+
+Run `cargo build --locked` and then `python -B tests\windows_profiles.py` on Windows with Docker. This test writes temporary generic credentials for the current Windows user and removes them before returning. It uses private temporary homes, not your configured profiles. It does not test another device, macOS Keychain or Entra.

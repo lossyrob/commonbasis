@@ -1,4 +1,5 @@
 mod config;
+mod credentials;
 mod install;
 
 use anyhow::{Context, Result, ensure};
@@ -252,6 +253,7 @@ async fn run(cli: Cli) -> Result<Value> {
     };
     let url = config.connection(&home, cli.backend.as_deref(), mode)?;
     let mut store = Store::open_with(&url, mode).await?;
+    drop(url);
     let mut selector = cli.project;
     match command {
         Command::Migrate => return Ok(json!({"schema": SCHEMA})),
