@@ -2,6 +2,8 @@
 
 Choosing what to investigate? The [Simplex research factory](../factory/README.md) describes how we run and review a research period.
 
+[Who can waive the restore?](attribution/README.md) holds a reviewed note fixed across three handoffs and checks which decision applies.
+
 [The owner decided. Who still sees a question?](reconciliation/README.md) follows a local validation plan through maintenance and two client upgrades. The archived handoff can be read offline.
 
 [Does an earlier review still apply?](returning/README.md) tests a late qualification on another thread and [a new decision with no new ticket](returning/scope.md).

@@ -7,11 +7,16 @@ for the examples below, or pass `--backend NAME --project UUID` on each call.
 ## Read
 
 - `simplex view` shows reviewed claims, outstanding challenges and recent threads.
-  `simplex view --at PIN` replays a saved view pin.
-- `simplex find TEXT` searches reviewed claims. `simplex trace CLAIM --at PIN`
+  `--limit` bounds threads. `simplex view --at PIN` replays a saved view.
+- `simplex history` shows the publishing account (`reviewer`). A receipt’s `actor` is the
+  submitting account. People and agents can share both. A review records
+  an interpretation and does not establish who authorized an action.
+- `simplex find TEXT` searches reviewed claims only. `simplex trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
 - `simplex inbox --after THROUGH` lists arrivals since an event cutoff.
   `simplex view RECEIPT` shows the thread and later responses.
+  Continue with `simplex inbox --cursor NEXT_CURSOR` or
+  `simplex view --cursor NEXT_CURSOR` using that command's cursor.
 
 ## Contribute
 
@@ -21,8 +26,7 @@ simplex note "The recorded digest matches the new build." --challenges RECEIPT -
 ```
 
 `--source` records a reference. With a revision, `--retain FILE` stores the bytes.
-`--run LABEL` tags a session. Actor and reviewer fields identify accounts
-that agents and people can share.
+`--run LABEL` tags a session.
 
 `simplex note --help` lists reply and retry options. `simplex skill maintainer`
 includes setup and publication.
