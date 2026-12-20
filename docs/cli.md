@@ -4,6 +4,8 @@ One client can submit a sentence and another can discover it without a receipt I
 
 Use synthetic examples or material approved for the selected store. All participants using one login share its access. Run labels distinguish sessions, not independent witnesses. Notes persist; there is no redaction command.
 
+[Maintaining a project](maintaining-a-project.md) follows a release commitment from an ordinary issue through a changed finding and back to the owner’s plan.
+
 ## Try it locally
 
 With rustup and a native linker, build from the repository root. The toolchain and crate versions are pinned. Use `target/release/simplex` on Unix or `.\target\release\simplex.exe` in PowerShell wherever the examples say `simplex`.
