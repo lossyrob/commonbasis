@@ -23,15 +23,18 @@ def binary(profile):
 def client(home, exe, backend="local", password=None):
     env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND=backend)
     env.pop("SIMPLEX_PROJECT", None)
+    env.pop("SIMPLEX_RUN", None)
     if password is not None:
         env["SIMPLEX_PG_PASSWORD"] = password
 
-    def run(*args, error=None):
+    def run(*args, error=None, measure=None):
         p = subprocess.run([exe, *args], env=env, cwd=home, capture_output=True, timeout=45)
         if error:
             assert p.returncode and not p.stdout and error.encode() in p.stderr, (args, p.stderr)
             return
         assert p.returncode == 0, (args, p.stderr)
+        if measure is not None:
+            measure(len(p.stdout))
         return json.loads(p.stdout)
 
     return run
@@ -166,39 +169,108 @@ def installation(home, release, debug):
     return launcher
 
 
-def seed(run, home):
+def seed(run, home, claims=2):
+    """A proof and its consumer, then a late challenge hidden by a newer thread."""
+    assert claims >= 2
     project = run("project", "create", "restore-case")["id"]
     args = ["--project", project]
+    change = home / "review.json"
+
+    receipts = []
+
+    def submit(*fields):
+        result = run(*args, "note", *fields)
+        # The CLI adds format to the outer response only. Nested receipts omit it.
+        version = result.pop("format")
+        assert version == 1
+        receipts.append(result)
+        return result["receipt"]
+
+    def publish(base, claim, receipt, source, revision, passage):
+        candidate = {
+            "project": project, "base": base, "claim": claim,
+            "inputs": [{"receipt": receipt, "disposition": "incorporated", "reason": "Matches record"}],
+            "evidence": [{"source": source, "revision": revision, "passage": passage,
+                          "sha256": sha256(passage.encode()).hexdigest()}],
+            "reason": "Read the record", "holds": claim["text"],
+            "unknown": "Fresh binary?", "next": "Verify the executable",
+        }
+        change.write_text(json.dumps(candidate), encoding="utf-8")
+        preview = run(*args, "preview", change)
+        assert preview["candidate"] == candidate and not preview["challenges"]
+        result = run(*args, "publish", change, "--digest", preview["digest"])
+        assert result["revision"] == base + 1
+
     source = home / "results.txt"
     data = b"warm passed\r\ncold passed"
     source.write_bytes(data)
-    note = run(*args, "note", "Two checks passed.", "--source", "results", "--revision", "8", "--retain", source)
+    note = submit("Two checks passed.", "--source", "results", "--revision", "8", "--retain", source)
     source.unlink()
-    change = home / "review.json"
-    change.write_text(json.dumps({
-        "project": project, "base": 0,
-        "inputs": [{"receipt": note["receipt"], "disposition": "incorporated", "reason": "Matches log"}],
-        "claim": {"id": "run", "text": "Two checks passed.", "scope": "build 8"},
-        "evidence": [{"source": "results", "revision": "8", "passage": data.decode(),
-                      "sha256": sha256(data).hexdigest()}],
-        "reason": "Read log", "holds": "Two results", "unknown": "Fresh binary?", "next": "Rebuild",
-    }), encoding="utf-8")
-    preview = run(*args, "preview", change)
-    run(*args, "publish", change, "--digest", preview["digest"])
+    publish(0, {"id": "run", "text": "Two checks passed.", "scope": "build 8", "kind": "proof"},
+            note, "results", "8", data.decode())
+
+    work = "Use both build 8 results for the handoff."
+    plan = submit(work, "--source", "plan", "--revision", "2")
+    publish(1, {"id": "handoff", "text": work, "scope": "build 8", "kind": "work", "owner": "release",
+                "links": [{"kind": "depends_on", "target": "run", "revision": 1,
+                           "reason": "The handoff relies on both checks."}]},
+            plan, "plan", "2", work)
+    for i in range(2, claims):
+        text = f"Archive {i} checked."
+        other = submit(text, "--source", "archive", "--revision", str(i))
+        publish(i, {"id": f"archive-{i}", "text": text, "scope": "inventory"},
+                other, "archive", str(i), text)
     change.unlink()
-    pin = run(*args)["pin"]
-    run(*args, "note", "Warm build was cached.", "--challenges", note["receipt"], "--basis", pin)
-    return project, note["receipt"], pin
+
+    before = run(*args, "view", "--limit", "1")
+    submit("Warm build was cached.", "--challenges", note, "--basis", before["pin"])
+    submit("Printer queue is empty.")
+    return project, before, receipts
 
 
-def snapshot(run, project, receipt, pin):
-    args = ["--project", project]
-    view = run(*args)
-    old = run(*args, "view", "--at", pin)
-    assert view["revision"] == 1 and len(view["claims"]["run"]["challenges"]) == 1
-    assert not old["claims"]["run"]["challenges"]
-    return (run("project", "show", project), view, old, run(*args, "history"),
-            run(*args, "evidence", receipt, "--at", pin))
+def snapshot(run, project, before, receipts):
+    """Check semantics as well as equality across migration and recovery."""
+    def read(*args):
+        return run("--project", project, *args)
+
+    receipt = receipts[0]["receipt"]
+    challenge, separate = receipts[-2:]
+    old = read("view", "--at", before["pin"], "--limit", "1")
+    assert old == before and not old["claims"]["run"]["challenges"]
+    page = read("view", "--limit", "1")
+    assert page["revision"] == old["revision"] and page["pin"] != old["pin"]
+    assert page["threads"] == [{"original": separate, "replies": []}]
+    assert page["unlinked_pending"] == 1 and page["next_cursor"]
+    assert page["claims"]["run"]["challenges"] == [challenge]
+    assert not page["claims"]["handoff"]["challenges"]
+    older = read("view", "--cursor", page["next_cursor"])
+    assert older["pin"] == page["pin"]
+    assert older["threads"][0]["original"]["receipt"] == receipt
+    assert older["threads"][0]["replies"] == [challenge]
+    assert read("inbox", "--after", str(old["through"]))["receipts"] == [challenge, separate]
+    assert not read("find", "Printer", "--at", page["pin"])["ids"]
+    # An old, changed receipt can fall outside both displayed thread pages.
+    batch = read("inbox", "--limit", "2")
+    index = 0
+    while True:
+        assert batch["through"] == page["through"]
+        records = batch["receipts"]
+        assert records and records == receipts[index:index + len(records)], f"receipt mismatch at {index}"
+        index += len(records)
+        if not batch["next_cursor"]:
+            break
+        batch = read("inbox", "--cursor", batch["next_cursor"])
+    assert index == len(receipts)
+    match = read("find", "--source", "results", "--at", page["pin"])
+    assert match["ids"] == ["run"]
+    trace = read("trace", "run", "--at", match["pin"])
+    assert trace["records"]["run"]["challenges"] == [challenge]
+    assert trace["incoming"][0]["from"] == "handoff"
+    assert not trace["incoming"][0]["target_changed"]
+    evidence = read("evidence", receipt, "--at", old["pin"])
+    assert evidence["content"] == "warm passed\r\ncold passed"
+    return {"project": run("project", "show", project), "view": page, "prior": old,
+            "continued": older, "trace": trace, "history": read("history"), "evidence": evidence}
 
 
 def cancel_blocked_writer(home, launcher, project):

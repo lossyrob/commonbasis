@@ -67,6 +67,8 @@ Back up the database separately from the executable and profile configuration. K
 
 Before switching readers, compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. A successful restore says nothing about events after the backup. Keep the original store until the comparison and any recovery decision are complete.
 
+For a repeatable check before changing the schema, [replay a populated store](design/populated-replay.md) with a baseline client and a candidate.
+
 ## Pick a PostgreSQL profile
 
 `--backend NAME` overrides `SIMPLEX_BACKEND`, then `simplex backend default NAME`, then local SQLite. Set `SIMPLEX_BACKEND` to a **name**, never a password or connection string. `simplex backend list` shows names and the saved default without reading credentials. Selecting a missing or unusable profile fails; it never connects to a different database.
