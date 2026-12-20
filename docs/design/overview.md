@@ -22,7 +22,35 @@ For a particular decision, maintaining correctness means keeping the conclusion 
 
 The useful thing to carry forward might be the question about overlap and when to ask it again. A way to test that idea is to see whether a later agent recognizes when the answer needs revisiting and leaves unrelated work alone. How to choose which questions to retain is open.
 
+## Three responsibilities
+
+[Rob's design direction](../intent/design-review.md#the-store-the-maintenance-engine-and-software-factories) distinguishes what the system does from [how a particular factory participates](#how-factories-could-participate). The same team may take on several responsibilities.
+
+| Responsibility | What it contributes | Example from the [build 8 discussion](https://github.com/lossyrob/simplex/discussions/3#discussioncomment-20397582) |
+|---|---|---|
+| Knowledge store | Preserve intent, observations, decisions, sources, scope and earlier readings so another session can reconstruct them. | Build 8 can read its own files. Can build 7 read a file saved by 8 after rollback? |
+| Maintenance engine | Detect relevant changes, investigate dependencies and contradictions, update what is known and get consequences to the work that relies on it. | A new rollback requirement makes the unanswered question urgent for the rollout plan. The original test still stands. |
+| Participating software factories | Design, execute and verify work through their own processes. Return evidence and decisions in the tools they already use. | A testing workflow runs the missing compatibility check. A separate rollout workflow revises its plan in response. |
+
+The [CLI](../cli.md) can preserve and retrieve contributions. [Period 4](../../experiments/replay/reconciliation/README.md#what-happened-to-the-decision) used an explicitly dispatched maintainer. A continuously running engine that discovers these consequences is still a design goal.
+
+## Asking a participating session
+
+A source can change without anyone knowing who relies on it. A session can also start relying on an old claim without any source changing. Both can create a reason to investigate.
+
+Suppose a rollout session has recorded “rollback covered” with no detail. First look for the basis in normal project artifacts and any assumptions the session has already shared. If the answer would change an imminent action, a maintainer could ask one narrow question.
+
+> If we revert to build 7, do you expect it to open files written by build 8? Which check are you relying on?
+
+“I assumed the round-trip test covered it” is evidence of a dependency. The test may only exercise build 8. Keep that result, flag the missing compatibility check for the affected plan and leave unrelated testing alone. If the session instead identifies an existing cross-version test, verify it before asking anyone to repeat work.
+
+This is a candidate interaction. A directory might help locate a participant. Reachability alone grants no permission to ask or share. A transport such as Telex could carry a scoped question or warning. Preserve only the relevant answer, source, scope and time when authorized. A timeout leaves the dependency unknown. A reply can become stale, and a warning delivered does not establish that the plan changed.
+
+An initial evaluation could use a local queue. Measure what the exchange added beyond ordinary sources, the cost of interruptions and whether the receiving workflow responded before the decision. [Research plan](../../experiments/README.md#next-round)
+
 ## How factories could participate
+
+The [three responsibilities](#three-responsibilities) describe the system. A particular factory decides what to participate in. For example, a maintainer might [ask the factory about an assumption](#asking-a-participating-session) without taking over its work.
 
 Rob [described three ways to use Simplex](../intent/design-review.md#one-project-and-many-software-factories). Here is how they might coexist during the same release. A test passed on build 7. The team is considering build 8.
 

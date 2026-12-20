@@ -316,3 +316,7 @@ The [returned result](https://github.com/lossyrob/simplex/discussions/1#discussi
 ## Shared implementation
 
 The [18 December offer](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20520465) proposed one shared v0. Rob accepted that split in [the reply on #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693). The work side leads engineering in [#80](https://github.com/lossyrob/simplex/issues/80). Personal work supplies research and a second review. [#81](https://github.com/lossyrob/simplex/pull/81) merged the design. The [Kafka exercise](../docs/iterations/82-offsets.md) can supply a later handoff case without adding a store here. Revisit if the two efforts would implement overlapping behavior.
+
+## Where maintenance fits
+
+The [design handoff](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20556984) connects [ways to participate](https://github.com/lossyrob/simplex/discussions/3) with [the separate responsibilities of the store, maintenance engine and factories](../docs/design/overview.md#three-responsibilities). The [next research comparison](../experiments/README.md#next-round) follows a change through the receiving owner's action. Asking a participating session is a candidate intervention when the evidence leaves an important dependency unclear. No change to v0 or standing duty for a participating team follows.

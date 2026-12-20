@@ -1,5 +1,21 @@
 # What changed in the first design review
 
+## The store, the maintenance engine and software factories
+
+20 December 2026 UTC · Rob's design discussion after [period 4](../../experiments/factory/periods/04.md#project-decision)
+
+> the knowledge store and the maintenance engine are both very valuable.
+
+**Agreed direction.** Simplex needs a durable knowledge store and a process that actively maintains the project's understanding. The maintenance engine watches for changes in ordinary sources, works out what they mean for other plans and assumptions, and helps the affected people and agents respond in time. Participating software factories choose their own tools, workflow and execution environment. One can benefit through an updated issue without running Simplex itself.
+
+**Why latency matters.** An agent can read the right issue and still miss a consequence for another component. Rob wants to know how long it takes to detect a change, understand its implications and reach dependent work. A useful test is whether the owner can still act before the decision becomes costly to reverse. Which sources can be watched, what gets priority and what it costs at scale remain open.
+
+**Earlier agreement.** The [December 14 discussion](#one-project-and-many-software-factories) and [Discussion #3](https://github.com/lossyrob/simplex/discussions/3) describe ways a factory can participate. These three responsibilities explain what needs to happen across the project. They can be implemented together or separately. A factory that only reads may still rely on somebody else doing the maintenance.
+
+> I think having the maintenance be able to ask questions of participating sessions could be powerful.
+
+**Proposal to explore.** An agent may volunteer what it relies on. A maintainer might also [ask a participating session](../design/overview.md#asking-a-participating-session) about a dependency missing from the record. A reply can reveal the basis of a plan. Authority to change intent or accept risk stays with the responsible person. The transport, participation rules and any standing permission to contact sessions remain undecided.
+
 ## When a finding changes someone else's plan
 
 19 December 2026 · Rob's review of [the handoff in period 3](../../experiments/replay/returning/README.md#who-had-the-connection)

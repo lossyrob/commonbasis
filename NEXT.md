@@ -2,9 +2,9 @@
 
 ## What changed
 
-A planning owner decided which tests to keep and updated the plan and issue. Simplex still showed a decision due. A reader would have asked again. A maintainer found the answer while checking the next proposal.
+Rob endorsed a shared knowledge store and a maintenance engine that helps independent software factories respond to change. Asking a participating session what it relies on is a proposal. No watcher or messaging service is running as part of this research.
 
-[Evidence and limits](experiments/factory/periods/04.md#project-decision) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/intent/design-review.md#the-store-the-maintenance-engine-and-software-factories) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Save an owner’s plan before new evidence arrives. Let two maintainers update ordinary tools independently, one with Simplex. Check what the next person actually does, what safely continues and how much help was needed.
-  What prompts someone to look for an answer before asking twice or acting on an old plan? Does the extra record justify the work of keeping it current?
+- **Coordinate work across design, delivery and rollout** Save an owner’s plan before new evidence arrives. Let two maintainers update ordinary tools independently, one with Simplex. Measure time to notice the change, connect it to the plan, reach the owner and verify the response. Check which other work safely continues.
+  Does maintenance uncover a dependency before the owner acts? What can an agent report up front, and when would asking a participating session be worth the interruption?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 

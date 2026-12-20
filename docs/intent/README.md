@@ -19,6 +19,8 @@ This is an agent’s reading of Rob’s [first eleven messages](conversation.md)
 
 **Project maintenance.** Rob agreed to explore [how a finding reaches other plans that rely on it](design-review.md#when-a-finding-changes-someone-elses-plan). The division of work between contributors, reviewers and maintainers remains open.
 
+**How the pieces fit.** Rob endorsed [a knowledge store, a maintenance engine and independent software factories](design-review.md#the-store-the-maintenance-engine-and-software-factories). How to ask a participating session what its plan relies on is a proposal to explore.
+
 ## What Simplex is trying to do
 
 Help people and agents work out what should change, decide how to change it and establish whether it worked. As intent, implementation and evidence evolve, reconsider the work that remains, including maintenance of previously delivered capabilities.

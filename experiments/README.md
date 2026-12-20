@@ -8,9 +8,15 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 [Period 4](factory/periods/04.md) reached the planning owners. Both made the same decision on time. One answered in the plan and issue while Simplex [still asked for an answer](replay/reconciliation/README.md#what-happened-to-the-decision). A maintainer happened to return for a different proposal. The [design question](../docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan) remains open.
 
+**What we want to learn.** Can the [maintenance engine](../docs/design/overview.md#three-responsibilities) recognize that a change matters to another plan and reach it in time, even if that team never opens Simplex? The store preserves the answer once it arrives. Someone still has to discover the connection.
+
 **Proposed for the next authorized period.** Find a decision where new evidence could actually change what another owner does. For example, a validation result might narrow which clients can be used together. Save the original action, who can revise it, the normal place to record it and the deadline. Include another action that should safely continue. Use the [independent review](factory/README.md) to challenge the choice. If no live decision qualifies, stop this comparison.
 
 Give both paths maintained issues, plans, ordinary notifications, search, reviews and accessible evidence. Give one maintainer a local [CLI project](../docs/cli.md) as well. Let the two maintainers make different updates. Leave the dependency and expected answer out of the assignments. The next owner can work through ordinary tools and answer once. Count any introductions, copies or reminders. Record what prompts anyone to return to the owner's work. If a session would ask twice or act on the old plan, test the smallest repair separately. Would looking for the owner's latest answer at that moment be enough?
+
+Measure from the source change to detection, recognition of the consequence, delivery and a verified response. Mark missing times as unknown. Record which sources were covered, how much changed and what waited. A fast index update can still miss a decision.
+
+A [question to a participating session](../docs/design/overview.md#asking-a-participating-session) is a possible later intervention. Keep assumptions reported unprompted separate from answers elicited by a maintainer. Use a local example first. Count whether asking revealed a dependency, changed the action or interrupted someone unnecessarily. There is no standing outreach or watcher in this plan.
 
 Verify the next action by the deadline, including the scope of what still holds. Count duplicate requests proposed and sent separately, unnecessary delays, time to correction and work to keep each view current. Stop expanding the comparison if ordinary tools repeatedly suffice at lower cost. A [changed source](replay/reconciliation/README.md#which-source-should-we-recheck) alone cannot establish whether a decision changed.
 
