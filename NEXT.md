@@ -2,9 +2,9 @@
 
 ## What changed
 
-Rob described where documents, issue hierarchies and dedicated orchestrators lost important context. The goal is reliable coordination at sustainable cost. A shared store has to earn its place, especially when a new session relies on its advice.
+Two fresh operators changed builds after reading an updated handoff. In a separate exercise, one reader would have skipped a required restore after mistaking an agent’s reviewed note for the operator’s decision. No handoff occurred in that exercise.
 
-[Evidence and limits](docs/intent/coordination.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/05.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Save the intended checks before the next handoff. Compare two active maintainers, one with Simplex. For each skipped check, look for evidence covering the same risk or an explicit decision to retire it. Compare with a redundant check and verify the actions by the deadline.
+- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. Find an existing dated plan at risk. Start from the arriving evidence and ordinary project access. Keep the owner and expected answer out of the assignment. Count any manual introduction, unneeded interruption or missed action.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -29,8 +29,12 @@ Previous assessment withheld until the evidence is reviewed.
 **Answered** Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?
   [Finding](experiments/replay/reconciliation/README.md#which-source-should-we-recheck) · The owner answered outside the quoted recommendation. Checking that quotation alone missed the decision. The change from the last reviewed file also looks like a harmless edit until someone reads the difference.
 
-**Open** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
-  Save the intended checks before the next handoff. Compare two active maintainers, one with Simplex. For each skipped check, look for evidence covering the same risk or an explicit decision to retire it. Compare with a redundant check and verify the actions by the deadline.
+**Gap** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
+  [Finding](experiments/replay/maintenance/authority.md) · In a simulation one reader would have omitted a required restore on the strength of an agent-authored review. A second reader of the same record kept it. No one performed the handoff.
+  Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
+
+**Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
+  Find an existing dated plan at risk. Start from the arriving evidence and ordinary project access. Keep the owner and expected answer out of the assignment. Count any manual introduction, unneeded interruption or missed action.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

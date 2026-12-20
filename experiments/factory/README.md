@@ -8,7 +8,7 @@ Four independent reviews redirected the [pilot](https://github.com/lossyrob/simp
 
 **What v1 should change.** Before the Driver commits effort, a reviewer who hasn't seen the queue challenges the question itself. At the end, check whether that challenge changed a consequential choice and what it cost.
 
-[Period 4 · The owner decision](periods/04.md) · [Period 3 · Returning to a decision](periods/03.md) · [Period 2 · Later evidence](periods/02.md) · [Period 1 · First review](periods/01.md) · [A change across owners](coordination.md)
+[Period 5 · Changing clients](periods/05.md) · [Maintenance experiment](maintenance.md) · [Period 4 · The owner decision](periods/04.md) · [Period 3 · Returning to a decision](periods/03.md) · [Period 2 · Later evidence](periods/02.md) · [Period 1 · First review](periods/01.md) · [A change across owners](coordination.md)
 
 ## Who decides and who checks
 
@@ -73,7 +73,9 @@ At the [retrospective](#factory-recommendation), trace one repeat we considered 
 
 [Period 4](periods/04.md#did-the-dispatch-question-help) reserved the first takeover for a dependent planning owner. Both owners acted in time. The contributors had already named the connection, and the original author had proposed the action. We saw verification and a stale question. We could not tell whether either owner changed course.
 
-**Next trial, one authorized period with a real handoff.** Keep the dependent owner. Before qualifying evidence arrives, save the action that owner is already planning, with a dated issue, review or other ordinary source if possible. An earlier author's proposal alone leaves the owner's baseline unknown. Avoid asking a leading question to get it. Follow the answer to the next session. Preserve independent verification. Compare with the [prediction and costs](periods/04.md#factory-recommendation) at close.
+**Trial proposed for period 5.** Keep the dependent owner. Before qualifying evidence arrives, save the action that owner is already planning, with a dated issue, review or other ordinary source if possible. An earlier author's proposal alone leaves the owner's baseline unknown. Avoid asking a leading question to get it. Follow the answer to the next session. Preserve independent verification. Compare with the [prediction and costs](periods/04.md#factory-recommendation) at close.
+
+[Period 5](periods/05.md#limits-and-factory-recommendation) captured two intended actions before the operators read the latest advice and verified what both actually ran. The Driver still supplied the route to the records. The [maintenance procedure](maintenance.md) remains experimental.
 
 ### 3. Verify, replenish and reconsider
 
