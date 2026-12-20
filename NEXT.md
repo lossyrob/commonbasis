@@ -2,9 +2,9 @@
 
 ## What changed
 
-A reader followed a narrower test result to two plans. The warm run still needed a fresh build. The cold run had separate proof. A third task did not rely on this claim. These are supplied links, not automatic discovery.
+Rob endorsed a shared knowledge store and a maintenance engine that helps independent software factories respond to change. Asking a participating session what it relies on is a proposal. No watcher or messaging service is running as part of this research.
 
-[Evidence and limits](docs/cli.md#navigation-result) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/intent/design-review.md#the-store-the-maintenance-engine-and-software-factories) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,8 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Compare a maintained issue and plan with the same workflow using Simplex. Follow one validation decision from a new finding to the next owner’s action. Check what safely continued and count every reminder and manual connection.
-  Can a new owner tell which checks to repeat without someone handing them the answer? What does each approach cost to keep current?
+- **Coordinate work across design, delivery and rollout** Save an owner’s plan before new evidence arrives. Let two maintainers update ordinary tools independently, one with Simplex. Measure time to notice the change, connect it to the plan, reach the owner and verify the response. Check which other work safely continues.
+  Does maintenance uncover a dependency before the owner acts? What can an agent report up front, and when would asking a participating session be worth the interruption?
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,9 +23,12 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-The coordinator relayed a finding to planning. In a separate synthetic case a reader followed a recorded dependency to the original intent and checked independent evidence for keeping another plan. We have yet to see the planner act on the finding.
+Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project. In the separate navigation example, a reader traced two supplied dependencies and kept the plan that had independent evidence.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
+
+**Answered** Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?
+  [Finding](experiments/replay/reconciliation/README.md#which-source-should-we-recheck) · The owner answered outside the quoted recommendation. Checking that quotation alone missed the decision. The change from the last reviewed file also looks like a harmless edit until someone reads the difference.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

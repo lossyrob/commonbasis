@@ -1,6 +1,6 @@
 # What a change means for the next owner
 
-[Period 1](periods/01.md) · [Reviewing the right condition](../../docs/design/conditions.md) · [One project, many factories](../../docs/intent/design-review.md#one-project-and-many-software-factories)
+[Period 4](periods/04.md) · [Period 1](periods/01.md) · [Reviewing the right condition](../../docs/design/conditions.md) · [One project, many factories](../../docs/intent/design-review.md#one-project-and-many-software-factories)
 
 A project can be ready for one action while a different owner still has to verify another. **Name the next decision before describing the project as ready.** Keep the resulting instruction in the place that owner already uses. Use the project record to explain its scope, supporting evidence and what would change it.
 
@@ -37,3 +37,13 @@ For a consequential change, ask **what might a recipient still see if the next s
 The [v0 handoff design](../../docs/design/shared-project.md#what-must-survive-a-handoff) can give a maintainer the earlier assertion, a challenge, exact evidence and the reason for revising the decision. A report can be processed while the action it recommends is still outstanding. Our evidence supports retaining that distinction. We have no demonstrated need for a new record type, a global hold or more fields for the original contributor.
 
 The unresolved work is finding the relevant decision when a finding arrives **without a named owner or assigned review**. Record who made that connection, whether the receiving plan changed before its deadline, and what actually happened. Without that observation a successful handoff says little about automatic discovery.
+
+## Can the answer get back?
+
+An open question in Simplex tells us what was still owed **when someone checked**. The owner may since have acted in the issue, a review or a rollout record. In [one handoff](../replay/reconciliation/README.md#what-happened-to-the-decision) the owner's decision left every quoted passage intact. Someone relying only on the reviewed project would ask again.
+
+A candidate check before repeating a request or relying on a consequential answer is to follow the question to the place the owner would normally respond. Look for a decision, who made it, the scope and the evidence. Preserve the earlier recommendation. If the source is inaccessible, distinguish “I can't check the answer” from “the owner hasn't answered.”
+
+For example, the planning owner accepted an extra test for one upgrade. That settled the old request. Whether a **different** client could use the same test was still open. A maintainer recorded both points and a fresh reader asked about the new client only.
+
+We still need to learn what prompts that check in ordinary work, whether it earns its cost, and when the next reader can rely on it. No standing requirement for owners to enter a decision twice follows from this case.
