@@ -64,7 +64,11 @@ def installation(home, release, debug):
         assert run("install")["changed"] and installed("version")["build"] == a
     invalid = home / "invalid"
     invalid.write_bytes(b"not a program")
+    selector = launcher.parent.parent / "selection.json"
+    before = selector.read_bytes()
     installed("upgrade", "--from", invalid, error="cannot run staged")
+    assert selector.read_bytes() == before
+    assert not (launcher.parent.parent / "versions" / sha256(invalid.read_bytes()).hexdigest()).exists()
     assert installed("version")["build"] == a
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(lambda _: installed("upgrade", "--from", debug), range(2)))

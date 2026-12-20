@@ -343,11 +343,20 @@ fn stage(root: &Path, source: &Path) -> Result<String> {
     let dest = version(root, &id);
     let exists = dest.try_exists()?;
     if needs_repair(&dest, &id)? {
-        copy_executable(source, &dest, &id, exists)?;
+        // The selector can already point at a damaged destination. Probe a
+        // private sibling first so a failed check never makes it runnable.
+        let versions = root.join("versions");
+        fs::create_dir_all(&versions).context("cannot create build directory")?;
+        let staging = tempfile::tempdir_in(versions).context("cannot stage build")?;
+        let candidate = staging.path().join(name());
+        copy_executable(source, &candidate, &id, false)?;
+        probe(root, &candidate, &id)?;
+        // Windows can hold the probe directory open. Copy the verified bytes
+        // rather than moving a directory that just contained a running image.
+        copy_executable(&candidate, &dest, &id, exists)?;
+    } else {
+        probe(root, &dest, &id)?;
     }
-    // Probe in place: Windows can hold an executable's directory open after
-    // process exit. Only the selector needs to move after verification.
-    probe(root, &dest, &id)?;
     Ok(id)
 }
 
@@ -360,6 +369,7 @@ pub enum Action {
 pub fn switch(action: Action) -> Result<Value> {
     let root = root()?;
     let bin = root.join("bin");
+    let bin_name = bin.to_str().context("installation path must be UTF-8")?;
     let launcher = bin.join(name());
     if matches!(action, Action::Install) {
         fs::create_dir_all(&bin).context("cannot create launcher directory")?;
@@ -407,7 +417,7 @@ pub fn switch(action: Action) -> Result<Value> {
                     stage(&root, &source)?;
                 }
                 return Ok(
-                    json!({"selection":choice,"bin":bin,"changed":repair || restored_launcher}),
+                    json!({"selection":choice,"bin":bin_name,"changed":repair || restored_launcher}),
                 );
             }
             let current = stage(&root, &source)?;
@@ -432,7 +442,7 @@ pub fn switch(action: Action) -> Result<Value> {
             )?;
             let current = stage(&root, &source)?;
             if current == choice.current {
-                return Ok(json!({"selection":choice,"bin":bin,"changed":false}));
+                return Ok(json!({"selection":choice,"bin":bin_name,"changed":false}));
             }
             Selection {
                 launcher: choice.launcher,
@@ -451,12 +461,13 @@ pub fn switch(action: Action) -> Result<Value> {
             }
         }
     };
+    let response = json!({"selection":next,"bin":bin_name,"changed":true});
     let mut tmp = tempfile::NamedTempFile::new_in(&root)?;
     tmp.write_all(&serde_json::to_vec(&next)?)?;
     tmp.as_file().sync_all()?;
     tmp.persist(root.join("selection.json"))
         .context("cannot switch the selected build")?;
-    Ok(json!({"selection":next,"bin":bin,"changed":true}))
+    Ok(response)
 }
 
 #[cfg(test)]
