@@ -2,6 +2,7 @@
 use super::config::create_private_dirs;
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
+use command_group::CommandGroup;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -221,9 +222,9 @@ fn probe_output(command: &mut Command, arg: &str) -> Result<Vec<u8>> {
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
-        .spawn()
+        .group_spawn()
         .with_context(|| format!("cannot run staged {arg}"))?;
-    let stdout = child.stdout.take().expect("probe stdout is piped");
+    let stdout = child.inner().stdout.take().expect("probe stdout is piped");
     // Bound both output and runtime, including a child that closes stdout
     // early or keeps writing after crossing the limit.
     let reader = std::thread::spawn(move || -> io::Result<Vec<u8>> {
@@ -249,16 +250,24 @@ fn probe_output(command: &mut Command, arg: &str) -> Result<Vec<u8>> {
             .map_err(|_| anyhow::anyhow!("staged {arg} reader failed"))??;
         ensure!(bytes.len() <= LIMIT, "oversized staged {arg} output");
         loop {
-            if let Some(status) = child.try_wait()? {
+            if let Some(status) = child.inner().try_wait()? {
                 ensure!(status.success(), "staged {arg} failed ({status})");
                 return Ok(bytes);
             }
             pause()?;
         }
     })();
-    if result.is_err() && child.try_wait()?.is_none() {
-        child.kill()?;
-        child.wait()?;
+    if result.is_err() {
+        // A descendant can hold the pipe open after the probe exits. Kill
+        // the private group before reaping its leader, not just the leader.
+        if let Err(err) = child.kill()
+            && child.inner().try_wait()?.is_none()
+        {
+            child.inner().kill()?;
+            child.inner().wait()?;
+            return Err(err).context("cannot stop staged probe group");
+        }
+        child.inner().wait()?;
     }
     result
 }
@@ -342,7 +351,11 @@ fn stage(root: &Path, source: &Path) -> Result<String> {
     ensure!(source.is_file(), "supply a trusted local executable");
     let id = digest(source)?;
     let dest = version(root, &id);
-    let exists = dest.try_exists()?;
+    let exists = match dest.symlink_metadata() {
+        Ok(_) => true,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => false,
+        Err(err) => return Err(err).context("cannot inspect cached build"),
+    };
     if needs_repair(&dest, &id)? {
         // The selector can already point at a damaged destination. Probe a
         // private sibling first so a failed check never makes it runnable.
@@ -438,9 +451,10 @@ pub fn switch(action: Action) -> Result<Value> {
         }
         Action::Upgrade(source) => {
             let choice = old.context("run install first")?;
-            checked(&version(&root, &choice.current), &choice.current).context(
-                "use rollback or install from the matching trusted standalone build first",
-            )?;
+            ensure!(
+                !needs_repair(&version(&root, &choice.current), &choice.current)?,
+                "use rollback or install from the matching trusted standalone build first"
+            );
             let current = stage(&root, &source)?;
             if current == choice.current {
                 return Ok(json!({"selection":choice,"bin":bin_name,"changed":false}));
@@ -478,18 +492,37 @@ mod tests {
     #[test]
     fn oversized_probe_is_stopped_before_timeout() -> Result<()> {
         const WRITER: &str = "SIMPLEX_TEST_NOISY_PROBE";
-        if env::var_os(WRITER).is_some() {
+        let mut command = Command::new(env::current_exe()?);
+        command.args(["--nocapture", "oversized_probe_is_stopped_before_timeout"]);
+        if let Some(role) = env::var_os(WRITER) {
+            if role == "leader" {
+                // Leave stdout open in a helper after the direct probe exits.
+                let _helper = command.env(WRITER, "helper").spawn()?;
+                std::process::exit(0);
+            }
+            let lock = File::options().write(true).open("helper.lock")?;
+            lock.lock()?;
             io::stdout().write_all(&vec![b'x'; 1024 * 1024 + 1])?;
             io::stdout().flush()?;
             std::thread::sleep(Duration::from_secs(30));
             return Ok(());
         }
-        let mut command = Command::new(env::current_exe()?);
-        command
-            .env(WRITER, "1")
-            .args(["--nocapture", "oversized_probe_is_stopped_before_timeout"]);
-        let error = probe_output(&mut command, "version").unwrap_err();
-        assert!(error.to_string().contains("oversized staged version"));
+        let home = tempfile::tempdir()?;
+        let lock = File::create(home.path().join("helper.lock"))?;
+        command.current_dir(home.path());
+        for role in ["writer", "leader"] {
+            let error = probe_output(command.env(WRITER, role), "version").unwrap_err();
+            assert!(error.to_string().contains("oversized staged version"));
+            let start = Instant::now();
+            while lock.try_lock().is_err() {
+                ensure!(
+                    start.elapsed() < Duration::from_secs(3),
+                    "probe helper survived"
+                );
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            lock.unlock()?;
+        }
         Ok(())
     }
 }

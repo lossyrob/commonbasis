@@ -71,7 +71,12 @@ def installation(home, release, debug):
     assert run("install")["changed"] and installed("version")["build"] == a
     if os.name != "nt":
         only.chmod(0o600)
+        run("upgrade", "--from", debug, error="matching trusted standalone")
         assert run("install")["changed"] and installed("version")["build"] == a
+        only.unlink()
+        only.symlink_to(home / "missing-target")
+        assert run("install")["changed"] and not only.is_symlink()
+        assert installed("version")["build"] == a
     invalid = home / "invalid"
     invalid.write_bytes(b"not a program")
     selector = launcher.parent.parent / "selection.json"
