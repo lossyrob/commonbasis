@@ -143,6 +143,45 @@ fn needs_repair(path: &Path, id: &str) -> Result<bool> {
     Ok(digest(path)? != id)
 }
 
+#[cfg(windows)]
+fn bind_launcher_lifetime() -> Result<()> {
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
+        SetInformationJobObject,
+    };
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+
+    // Join before spawning so even immediate cancellation cannot orphan a
+    // writer. Children inherit membership, but not the launcher's job handle.
+    let raw = unsafe { CreateJobObjectW(std::ptr::null(), std::ptr::null()) };
+    if raw.is_null() {
+        return Err(io::Error::last_os_error()).context("cannot create launcher job");
+    }
+    // SAFETY: creation returned a new, non-null handle owned by this process.
+    let job = unsafe { OwnedHandle::from_raw_handle(raw) };
+    let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    // SAFETY: the handle and correctly sized limits remain live for both calls.
+    unsafe {
+        if SetInformationJobObject(
+            job.as_raw_handle(),
+            JobObjectExtendedLimitInformation,
+            std::ptr::from_ref(&limits).cast(),
+            std::mem::size_of_val(&limits) as u32,
+        ) == 0
+            || AssignProcessToJobObject(job.as_raw_handle(), GetCurrentProcess()) == 0
+        {
+            return Err(io::Error::last_os_error())
+                .context("cannot bind the selected build to launcher lifetime");
+        }
+    }
+    // Closing the handle kills this process too. Let Windows close it on exit.
+    std::mem::forget(job);
+    Ok(())
+}
+
 pub fn dispatch() -> Result<()> {
     let exe = executable()?;
     let Some((root, Role::Launcher)) = location(&exe) else {
@@ -160,6 +199,8 @@ pub fn dispatch() -> Result<()> {
     checked(&path, &choice.current).context("selected build unavailable; use simplex rollback or reinstall the matching standalone build")?;
     let mut command = Command::new(path);
     command.args(env::args_os().skip(1));
+    #[cfg(windows)]
+    bind_launcher_lifetime()?;
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;

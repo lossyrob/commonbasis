@@ -136,10 +136,32 @@ def snapshot(run, project, receipt, pin):
             run(*args, "evidence", receipt, "--at", pin))
 
 
+def cancel_blocked_writer(home, launcher, project):
+    env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND="local")
+    with closing(sqlite3.connect(home / "simplex.sqlite")) as db:
+        db.execute("BEGIN IMMEDIATE")
+        writer = subprocess.Popen([launcher, "--project", project, "note", "Blocked write"],
+                                  env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        with writer, ThreadPoolExecutor(1) as pool:
+            announcement = pool.submit(writer.stderr.readline).result(timeout=20)
+            assert b"request=" in announcement, announcement
+            if os.name == "nt":
+                subprocess.run(["pwsh", "-NoProfile", "-Command",
+                                f"Stop-Process -Id {writer.pid} -ErrorAction Stop"], check=True, timeout=10)
+            else:
+                writer.terminate()
+            assert writer.wait(timeout=10) != 0
+            db.rollback()
+            output, _ = writer.communicate(timeout=10)
+            assert not output, "a writer survived cancellation of the launcher"
+
+
 def local_recovery(home, launcher):
     run = client(home, launcher)
     keys = seed(run, home)
     expected = snapshot(run, *keys)
+    cancel_blocked_writer(home, launcher, keys[0])
+    assert snapshot(run, *keys) == expected
     path = home / "simplex.sqlite"
     # This disposable seed uses no excerpt inputs, so it also fits schema 3.
     with closing(sqlite3.connect(path)) as db:
