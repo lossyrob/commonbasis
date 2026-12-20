@@ -1,5 +1,21 @@
 # What changed in the first design review
 
+## The store, the maintenance engine and software factories
+
+20 December 2026 UTC · Rob's design discussion after [period 4](../../experiments/factory/periods/04.md#project-decision)
+
+> the knowledge store and the maintenance engine are both very valuable.
+
+**Agreed direction.** Simplex needs a durable knowledge store and a process that actively maintains the project's understanding. The maintenance engine watches for changes in ordinary sources, works out what they mean for other plans and assumptions, and helps the affected people and agents respond in time. Participating software factories choose their own tools, workflow and execution environment. One can benefit through an updated issue without running Simplex itself.
+
+**Why latency matters.** An agent can read the right issue and still miss a consequence for another component. Rob wants to know how long it takes to detect a change, understand its implications and reach dependent work. A useful test is whether the owner can still act before the decision becomes costly to reverse. Which sources can be watched, what gets priority and what it costs at scale remain open.
+
+**Earlier agreement.** The [December 14 discussion](#one-project-and-many-software-factories) and [Discussion #3](https://github.com/lossyrob/simplex/discussions/3) describe ways a factory can participate. These three responsibilities explain what needs to happen across the project. They can be implemented together or separately. A factory that only reads may still rely on somebody else doing the maintenance.
+
+> I think having the maintenance be able to ask questions of participating sessions could be powerful.
+
+**Proposal to explore.** An agent may volunteer what it relies on. A maintainer might also [ask a participating session](../design/overview.md#asking-a-participating-session) about a dependency missing from the record. A reply can reveal the basis of a plan. Authority to change intent or accept risk stays with the responsible person. The transport, participation rules and any standing permission to contact sessions remain undecided.
+
 ## When a finding changes someone else's plan
 
 19 December 2026 · Rob's review of [the handoff in period 3](../../experiments/replay/returning/README.md#who-had-the-connection)
@@ -10,11 +26,13 @@
 
 **Direction.** Rob agreed to pursue reconciliation as part of [maintaining an evolving understanding](#maintaining-an-evolving-understanding). When new evidence calls an earlier assumption into question, help the people relying on it decide what to change while preserving the original intent. An engineer can finish a sound review of one change while someone else's plan still rests on that assumption.
 
-**What this means here.** We wanted to compare releases using the same historical inputs. The [test still passed](../../experiments/replay/returning/records/acceptance.txt) when someone changed a recorded source path and its matching lookup key together. The file contents stayed the same. We kept the requirement and [strengthened the check](../../experiments/replay/returning/records/qualification.txt). We never observed a new planning owner decide whether the earlier comparison was still usable.
+**What this means here.** We wanted to compare releases using the same historical inputs. The [test still passed](../../experiments/replay/returning/records/acceptance.txt) when someone changed a recorded source path and its matching lookup key together. The file contents stayed the same. We kept the requirement and [strengthened the check](../../experiments/replay/returning/records/qualification.txt). In period 3 we never observed a new planning owner decide whether the earlier comparison was still usable.
 
 **Approach to test.** Let a contributor leave a finding and its source. A maintenance pass looks for affected plans, checks what the next person can actually open and carries any remaining question to the owner. A pending PR can be evidence about its own revision. If only the author can open a file, the report remains a lead until someone recovers the evidence or checks the claim independently. The owner can repair the work, explain why the plan holds or seek a decision about changing the goal or accepting risk.
 
 **Still open.** Who performs that pass, what triggers it and how much to automate are design questions. This agreement authorizes no new publication, change of scope or standing assignment.
+
+**Later evidence, December 20.** In [period 4](../../experiments/factory/periods/04.md#project-decision) both owners verified which checks to keep. One owner answered in the plan and issue while [the shared project still requested a decision](../../experiments/replay/reconciliation/README.md#what-happened-to-the-decision). A maintainer found the answer while checking the next proposal.
 
 ## Progressive resolution
 
