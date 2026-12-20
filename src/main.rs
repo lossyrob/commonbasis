@@ -1,17 +1,18 @@
 mod config;
+mod credentials;
+mod install;
 
 use anyhow::{Context, Result, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use config::{Backend, Config};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use simplex::store::evidence::{Attachment, read_bytes};
 use simplex::store::navigation::Search;
 use simplex::store::review::Change;
 use simplex::store::{Finding, Relation, SCHEMA, SchemaMode, Store};
 use std::path::PathBuf;
-use std::{env, fs::File, io};
+use std::{env, fs::File};
 use uuid::Uuid;
 
 #[derive(Parser)]
@@ -31,6 +32,15 @@ enum Command {
     Skill { audience: Option<Audience> },
     /// Print build identity and supported schema as JSON.
     Version,
+    /// Install this trusted build in the per-user Simplex home.
+    Install,
+    /// Verify and select a trusted local build, without changing any store.
+    Upgrade {
+        #[arg(long)]
+        from: PathBuf,
+    },
+    /// Switch to the previous verified build without rolling back data.
+    Rollback,
     /// Register or select a local connection profile.
     Backend {
         #[command(subcommand)]
@@ -198,9 +208,7 @@ async fn reading(
 }
 
 fn build_id() -> Result<String> {
-    let mut hash = Sha256::new();
-    io::copy(&mut File::open(env::current_exe()?)?, &mut hash)?;
-    Ok(format!("{:x}", hash.finalize()))
+    install::digest(&env::current_exe()?)
 }
 
 fn page(cursor: &str, project: &str) -> Result<(i64, i64)> {
@@ -222,8 +230,14 @@ async fn run(cli: Cli) -> Result<Value> {
         return Ok(json!({
             "version": env!("CARGO_PKG_VERSION"), "commit": env!("SIMPLEX_REVISION"),
             "tree": env!("SIMPLEX_TREE"), "target": env!("SIMPLEX_TARGET"),
-            "build": build_id()?, "schema": SCHEMA,
+            "build": build_id()?, "schema": SCHEMA, "install": install::status()?,
         }));
+    }
+    match command {
+        Command::Install => return install::switch(install::Action::Install),
+        Command::Upgrade { from } => return install::switch(install::Action::Upgrade(from)),
+        Command::Rollback => return install::switch(install::Action::Rollback),
+        _ => (),
     }
     let home = config::home()?;
     if let Command::Backend { action } = command {
@@ -239,6 +253,7 @@ async fn run(cli: Cli) -> Result<Value> {
     };
     let url = config.connection(&home, cli.backend.as_deref(), mode)?;
     let mut store = Store::open_with(&url, mode).await?;
+    drop(url);
     let mut selector = cli.project;
     match command {
         Command::Migrate => return Ok(json!({"schema": SCHEMA})),
@@ -413,6 +428,10 @@ fn read_change(file: &std::path::Path) -> Result<Change> {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> std::process::ExitCode {
+    if let Err(error) = install::dispatch() {
+        eprintln!("{}", json!({"format":1, "error":format!("{error:#}")}));
+        return std::process::ExitCode::FAILURE;
+    }
     let cli = Cli::parse();
     if let Some(Command::Skill { audience }) = cli.command {
         let guide = include_str!("../SKILL.md");

@@ -1,8 +1,10 @@
 # What can the next agent learn without the original investigator?
 
-Simplex v0 engineering design for [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693) and [issue #80](https://github.com/lossyrob/simplex/issues/80). The [current CLI](../cli.md) handles projects, findings, portable evidence, publication of one scoped claim at a time and navigation of recorded links. The installer below remains a proposal.
+Simplex v0 engineering design for [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20522693) and [issue #80](https://github.com/lossyrob/simplex/issues/80). The [current CLI](../cli.md) handles projects, findings, portable evidence, publication of one scoped claim at a time, navigation of recorded links and local build switching. See [installation and recovery](../cli.md#install-and-switch-local-builds) for the tested procedure and limits.
 
 **A project is the unit of shared understanding.** It connects what people intend, what the evidence supports and what work remains. A project can span repositories, and the same repository can matter to several projects. Neither a checkout nor an agent session owns the project.
+
+The [maintenance handoff](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20556984) distinguishes the store from the work of keeping it current. A restored store can faithfully reproduce a question that someone already answered in an issue. Checking for that answer belongs to maintenance. Installing the CLI does not start a watcher or assign anyone that responsibility.
 
 Start locally with SQLite. For agents on different devices, configure PostgreSQL and give them the same project reference. With the investigator offline, each should be able to find the same reviewed account, inspect the evidence and leave a finding. After review, a third agent should be able to explain both readings without a transcript.
 

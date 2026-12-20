@@ -25,9 +25,81 @@ Commands return JSON (`format: 1`) except for help and the embedded guides. Stor
 
 New receipts record `received_at` at insertion in UTC, for example `2026-12-19T20:31:29.648Z`. Earlier development builds used database-specific timestamps. Retrying a submission returns its original timestamp. Use `event`, not wall-clock time, to order findings within a project.
 
+## Install and switch local builds
+
+Use a private, per-user Simplex home and **only executables you trust**. On Unix, Simplex creates missing directories with owner-only access. It does not change existing permissions. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy, not who built it. There is no download or update service.
+
+After `cargo build --release --locked`, run the new executable. Add the returned `bin` directory to the front of your shell's PATH. These examples affect the current shell only; the installer does not edit startup files or system settings.
+
+```powershell
+$install = .\target\release\simplex.exe install | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Install failed' }
+$env:Path = "$($install.bin);$env:Path"
+simplex version
+```
+
+```sh
+./target/release/simplex install
+export PATH="${SIMPLEX_HOME:-$HOME/.simplex}/simplex-install/bin:$PATH"
+simplex version
+```
+
+The launcher stays in `simplex-install/bin`. `build` identifies the running executable; `install.current` identifies the selection for new invocations. A standalone build has `install: null`. The launcher checks the selected copy before running it. Local profiles and databases remain outside `simplex-install`. Changing `SIMPLEX_HOME` changes the data location, not the installation reached through that launcher.
+
+1. Build the next revision locally. Run `simplex upgrade --from PATH_TO_TRUSTED_EXECUTABLE`. The client stages a copy under its SHA-256, checks `version`, target and `skill`, and atomically replaces the selection under a lock. Repeating the same build does not rotate the previous selection. Keep the trusted standalone build until the new version works.
+2. Run `simplex version` and `simplex skill` before using the store. A failed probe leaves the previous selection active. An interrupted first install can be retried from the same standalone build.
+3. Use `simplex rollback` to select the previous verified build. The launcher can run this even if the selected file has disappeared. **Rollback does not undo a migration.** A client incompatible with the store must stop. Restore a compatible build before accessing it; do not delete schema records or edit checksums.
+
+If the only selected copy is missing or damaged, run `install` from the exact trusted standalone executable again. This repairs the copy without rotating the selection. After rolling back from a damaged build, `upgrade --from` with its trusted original can restore that version. Builds predating installation support are not upgrade candidates.
+
+If the launcher itself is missing, run `install` from the original launcher build. This preserves the current and previous selections, even after upgrades. Move a damaged launcher aside first; the installer will not replace it.
+
+On Unix the selected build replaces the launcher process. During an installation probe, Ctrl-C or `SIGTERM` stops the probe group and leaves the previous selection in place. On Windows the launcher uses a job object so terminating the launcher also stops the selected build. If the host forbids that binding, startup fails before a writer can run. Cancellation cannot undo a committed transaction: recover the announced request key before retrying.
+
+## Recover a store
+
+Back up the database separately from the executable and profile configuration. Keep backups private: they contain the original notes and retained evidence. A reference-only receipt still needs the external archive.
+
+- **SQLite:** stop writers. Use the SQLite backup API, for example `sqlite3 simplex.sqlite ".backup 'saved.sqlite'"` in the data directory. Restore to a new, empty `SIMPLEX_HOME` as `simplex.sqlite`. Do not copy over an active database.
+- **PostgreSQL:** use `pg_dump -Fc` with an approved connection, then `pg_restore --exit-on-error` into a new empty database with the required roles. Register the restored database as a separate profile. Do not put passwords on command lines.
+
+Before switching readers, compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. A successful restore says nothing about events after the backup. Keep the original store until the comparison and any recovery decision are complete.
+
+## Pick a PostgreSQL profile
+
+`--backend NAME` overrides `SIMPLEX_BACKEND`, then `simplex backend default NAME`, then local SQLite. Set `SIMPLEX_BACKEND` to a **name**, never a password or connection string. `simplex backend list` shows names and the saved default without reading credentials. Selecting a missing or unusable profile fails; it never connects to a different database.
+
+### Windows Credential Manager
+
+Pass **one full URI** from a trusted password manager or a masked prompt through redirected stdin. Use `postgresql://USER:PASSWORD@HOST:PORT/DATABASE`, percent-encoding reserved characters in the username and password. Do not put the actual URI in a command argument, script, environment variable or file. For example, in PowerShell 7.1 or later:
+
+```powershell
+Read-Host 'Lab PostgreSQL URI' -MaskInput | simplex backend add lab --credential-stdin
+Read-Host 'Team PostgreSQL URI' -MaskInput | simplex backend add team --credential-stdin
+simplex backend default lab
+simplex project show catalog
+simplex --backend team project show catalog
+```
+
+For a private CA, include `--ca-cert PATH` when adding the profile. The CLI enforces `sslmode=verify-full`. The only accepted URI option is that exact setting. Input must be UTF-8 with at most one final line ending. Windows limits the credential to 2,560 bytes, or 1,280 UTF-16 code units. Setup validates the URI, not server reachability; check the expected project UUID before writing.
+
+The profile stores a random reference and optional CA path. The URI is a local, non-roaming generic credential for the Windows user, scoped to the Simplex home and exact profile name. Programs running as that user can access it. Copying a config, moving a home or restoring a project database does not transfer the credential. Keep the home private. To change the URI or re-enter it after restoring the profile, use:
+
+```powershell
+Read-Host 'Replacement URI' -MaskInput | simplex backend rotate lab --credential-stdin
+```
+
+Rotation preserves the default and CA path. Invalid input leaves the old credential alone. A valid but incorrect URI must be corrected with another rotation. `simplex backend forget-credential lab` deletes only that profile's Windows credential. It keeps the profile selected if it was the default, so future connections fail explicitly until you rotate it or choose another backend. Forget the credential before retiring its home.
+
+### Automation and existing profiles
+
+Keep the password-free `--postgres` endpoint and name a separate `--password-env` for each backend. For example, `simplex backend add ci --postgres postgresql://runner@db.example.org/catalog --password-env CI_CATALOG_PASSWORD`. Existing profiles still use their configured variable, including `SIMPLEX_PG_PASSWORD` when no other name was specified. The Windows option never reads those variables. To switch an existing setup to Credential Manager, add a new named profile, check its project and explicitly change the default.
+
+Older CLI builds cannot parse a config containing a Windows credential reference. Upgrade the clients sharing that home before adding one. Keep a separate home for older builds. This does not change the database schema.
+
 ## Two clients, one project
 
-Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. Supply the password through `SIMPLEX_PG_PASSWORD` or name a different environment variable with `--password-env`. The URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.
+Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. The example below uses environment-backed profiles. With `--postgres`, the URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.
 
 **Maintainer on A:** `migrate` creates the tables in the current schema and checks the embedded migrations on subsequent runs. It does not provision a server, database or users.
 
@@ -197,7 +269,7 @@ Here `comparison_result` is `absent_at_both`, not `deleted`. A `present` base an
 
 ## Check the handoff
 
-`cargo test --locked` runs the local command tests. With Python 3 and Docker, `python3 -B tests/postgres.py` (Windows: `python -B tests\postgres.py`) runs the contract against SQLite and a disposable TLS PostgreSQL 16 container. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed.
+`cargo test --locked` runs the local command tests. After building both debug and release binaries, `python3 -B tests/operations.py` exercises the launcher and SQLite recovery in a temporary home. With Python 3 and Docker, `python3 -B tests/postgres.py` runs the contract against SQLite and a disposable TLS PostgreSQL 16 container, including a dump and restore. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed. On Windows use `python -B tests\operations.py` and `python -B tests\postgres.py`.
 
 ### First result and limits
 
@@ -222,3 +294,15 @@ On SQLite and disposable TLS PostgreSQL, a new process recovered retained binary
 ### Navigation result
 
 In the [synthetic handoff](../tests/navigation/mod.rs), a reader started with `run.log` and followed the narrowed claim to two consumers. The warm task still needed a fresh build. The cold task kept its separate proof, the original intent was unchanged, and the unrelated task did not appear. A prior pin replayed the broad claim. Withdrawing only the remedy stopped that preview while the observation remained usable. The same SQLite and TLS PostgreSQL cases distinguished an older proposal, a deletion and missing history using supplied observations. This tests what a reader can retrieve, not what an owner would decide.
+
+### Local recovery result
+
+The [operations check](../tests/operations.py) switched between two native builds of the same source on Windows. An invalid candidate left the selection unchanged. Two concurrent upgrades selected one copy, and rollback worked even after that copy was removed. A forced failure during the schema 3 to 4 migration left version 3 and no partial table; retry preserved the earlier pin. The test constructs the earlier schema with a compatible synthetic project, not a production backup.
+
+In separate restores, the SQLite backup API and a [disposable PostgreSQL dump](../tests/postgres.py) preserved the project ID, reviewed history, earlier reading, pending challenge and retained bytes. These results cover one host and synthetic material. Hosted deployment, recovery procedures for real data and access across two physical devices remain unverified.
+
+### Windows profile result
+
+The [opt-in profile check](../tests/windows_profiles.py) used two disposable TLS PostgreSQL servers with different passwords and CAs. Fresh processes reached different UUIDs for the same project name using `lab` and `LAB`. A wrong password, a missing credential and an untrusted CA each failed without redirecting the client. The other profile and the environment-backed route kept working. The test checked output, configuration and database dumps for the synthetic secrets.
+
+Run `cargo build --locked` and then `python -B tests\windows_profiles.py` on Windows with Docker. This test writes temporary generic credentials for the current Windows user and removes them before returning. It uses private temporary homes, not your configured profiles. It does not test another device, macOS Keychain or Entra.

@@ -120,9 +120,26 @@ impl Store {
 
     pub async fn open_with(url: &str, mode: SchemaMode) -> Result<Self> {
         sqlx::any::install_default_drivers();
-        let mut db = AnyConnection::connect(url)
-            .await
-            .context("cannot connect to the selected store")?;
+        // PostgreSQL driver errors can include connection details. Do not
+        // propagate them through the CLI's full error-chain formatter.
+        let mut db = AnyConnection::connect(url).await.map_err(|err| {
+            if url.starts_with("sqlite:") {
+                anyhow::Error::new(err).context("cannot connect to the selected store")
+            } else {
+                let reason = match &err {
+                    sqlx::Error::Tls(_) => "TLS verification failed",
+                    sqlx::Error::Configuration(_) => "invalid connection settings",
+                    sqlx::Error::Io(_) => "connection or TLS failure",
+                    sqlx::Error::Database(db) => match db.code().as_deref() {
+                        Some("28P01" | "28000") => "authentication failed",
+                        Some("3D000") => "database not found",
+                        _ => "server rejected the connection",
+                    },
+                    _ => "check connection settings and TLS",
+                };
+                anyhow::anyhow!("cannot connect to the selected PostgreSQL store: {reason}")
+            }
+        })?;
         let postgres = db.backend_name() == "PostgreSQL";
         let actor = if postgres {
             query_scalar("SELECT CAST(session_user AS TEXT)")
@@ -183,9 +200,13 @@ impl Store {
         let rows = query("SELECT version, checksum FROM simplex_schema ORDER BY version")
             .fetch_all(&mut *tx)
             .await?;
+        let version: i64 = rows
+            .last()
+            .context("missing store schema version")?
+            .try_get("version")?;
         ensure!(
-            !rows.is_empty() && rows.len() <= checksums.len(),
-            "incompatible store schema; this client requires version {SCHEMA}; contact the maintainer"
+            version <= SCHEMA && rows.len() <= checksums.len(),
+            "incompatible store schema: found {version}; this client requires version {SCHEMA}; contact the maintainer"
         );
         for (i, row) in rows.iter().enumerate() {
             ensure!(

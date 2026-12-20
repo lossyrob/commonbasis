@@ -8,6 +8,14 @@ Design precedents for [Simplex v0](shared-project.md#what-identifies-a-project).
 
 Borrow that selection order. A profile is a local route, not a project identifier or sharing switch. Simplex should create a project only on explicit request. Losing a connection must not start a second history.
 
+## Resolve credentials only after selection
+
+The [Windows option](../cli.md#windows-credential-manager) stores the full password-bearing URI in Credential Manager. A profile holds only a local reference and optional CA path. The alternative for automation pairs a password-free endpoint with the name of an environment variable. These are mutually exclusive. Neither registration nor selection opens a database; only the selected profile resolves credentials for a connection.
+
+Windows folds credential target names. Simplex scopes each random reference to the canonical home and exact profile spelling, so two profiles differing only by case remain independent. Configuration writers share the existing lock. An ordinary config-save failure removes only the new credential. Windows and the config file do not share a transaction: a process interrupted between writes can leave an unreferenced credential. Never enumerate or delete unrelated entries to reconcile it.
+
+Keep the platform boundary separate from authentication. A future macOS Keychain provider can store a URI under a Mac-specific reference. Entra would instead resolve an identity and acquire a short-lived PostgreSQL token at connection time. Neither a token nor a token-bearing URI belongs in the saved profile or credential store. Neither integration is part of this change.
+
 ## MLflow: select the store separately from the work
 
 [MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/tracking-api/#setup-configuration) separates the tracking URI from the active experiment. Its [backend stores](https://mlflow.org/docs/latest/self-hosting/architecture/backend-store/) include SQLite and PostgreSQL. Many experiments can use one store.

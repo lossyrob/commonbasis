@@ -1,4 +1,5 @@
-use anyhow::{Context, Result, ensure};
+use crate::credentials::Credential;
+use anyhow::{Context, Result, bail, ensure};
 use clap::Subcommand;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::{Deserialize, Serialize};
@@ -7,10 +8,12 @@ use simplex::store::SchemaMode;
 use std::{
     collections::BTreeMap,
     env, fs,
-    io::Write,
+    io::{self, IsTerminal, Read, Write},
     path::{Path, PathBuf},
 };
 use url::Url;
+use uuid::Uuid;
+use zeroize::Zeroizing;
 
 #[derive(Subcommand)]
 pub enum Backend {
@@ -18,14 +21,30 @@ pub enum Backend {
     Add {
         name: String,
         /// postgresql://user@host:port/database (no password or query string).
+        #[arg(
+            long,
+            required_unless_present = "credential_stdin",
+            conflicts_with = "credential_stdin"
+        )]
+        postgres: Option<String>,
+        /// Environment variable for a password-free endpoint (default SIMPLEX_PG_PASSWORD).
+        #[arg(long, requires = "postgres", conflicts_with = "credential_stdin")]
+        password_env: Option<String>,
+        /// Store one full PostgreSQL URI from redirected stdin in Windows Credential Manager.
         #[arg(long)]
-        postgres: String,
-        #[arg(long, default_value = "SIMPLEX_PG_PASSWORD")]
-        password_env: String,
+        credential_stdin: bool,
         /// PEM certificate authority for a privately issued server certificate.
         #[arg(long)]
         ca_cert: Option<PathBuf>,
     },
+    /// Replace a Windows profile's URI without changing its name, CA or default.
+    Rotate {
+        name: String,
+        #[arg(long, required = true)]
+        credential_stdin: bool,
+    },
+    /// Delete only this Windows profile's credential. Retain the profile and default.
+    ForgetCredential { name: String },
     /// Select a registered profile or the built-in "local" SQLite store.
     Default { name: String },
     /// Show the machine's profiles and default without opening a connection.
@@ -33,47 +52,143 @@ pub enum Backend {
 }
 
 #[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Profile {
-    postgres: String,
-    password_env: String,
-    ca_cert: Option<PathBuf>,
+#[serde(untagged, deny_unknown_fields)]
+enum Profile {
+    Environment {
+        postgres: String,
+        password_env: String,
+        ca_cert: Option<PathBuf>,
+    },
+    Windows {
+        windows_credential: Uuid,
+        ca_cert: Option<PathBuf>,
+    },
+}
+
+fn endpoint(raw: &str, managed: bool) -> Result<Url> {
+    let mut url = Url::parse(raw).map_err(|_| anyhow::anyhow!("invalid PostgreSQL URI"))?;
+    ensure!(
+        matches!(url.scheme(), "postgres" | "postgresql")
+            && url.host_str().is_some_and(|h| !h.contains('%'))
+            && !url.username().is_empty()
+            && !url.path().trim_matches('/').is_empty()
+            && url.fragment().is_none(),
+        "expected a PostgreSQL URI with user, host and database"
+    );
+    if managed {
+        ensure!(
+            url.password().is_some_and(|value| !value.is_empty())
+                && matches!(url.query(), None | Some("sslmode=verify-full"))
+                && !raw.contains(|c: char| c.is_control() || c.is_whitespace()),
+            "provide a PostgreSQL password in URI userinfo; only sslmode=verify-full is supported"
+        );
+        for component in [
+            url.username(),
+            url.password().context("missing profile password")?,
+            url.path(),
+        ] {
+            ensure!(
+                component.split('%').skip(1).all(|s| s
+                    .as_bytes()
+                    .get(..2)
+                    .is_some_and(|pair| pair.iter().all(u8::is_ascii_hexdigit)))
+                    && percent_encoding::percent_decode_str(component)
+                        .decode_utf8()
+                        .is_ok_and(|v| !v.contains('\0')),
+                "invalid PostgreSQL URI encoding"
+            );
+        }
+        url.set_query(None);
+    } else {
+        ensure!(
+            url.password().is_none() && url.query().is_none(),
+            "use postgresql://user@host:port/database without password or options"
+        );
+    }
+    Ok(url)
+}
+
+fn read_uri() -> Result<Zeroizing<String>> {
+    ensure!(
+        cfg!(windows),
+        "this option requires Windows Credential Manager"
+    );
+    let stdin = io::stdin();
+    ensure!(
+        !stdin.is_terminal(),
+        "redirect a single UTF-8 URI to stdin; do not type secrets at the terminal"
+    );
+    // UTF-8 uses at most three bytes per UTF-16 code unit, plus an optional CRLF.
+    let mut raw = Zeroizing::new(String::new());
+    stdin
+        .lock()
+        .take(1280 * 3 + 3)
+        .read_to_string(&mut raw)
+        .map_err(|_| anyhow::anyhow!("could not read a UTF-8 profile URI"))?;
+    if raw.ends_with('\n') {
+        raw.pop();
+        if raw.ends_with('\r') {
+            raw.pop();
+        }
+    }
+    ensure!(
+        raw.encode_utf16().count() <= 1280,
+        "profile URI exceeds the Windows limit of 1280 UTF-16 code units"
+    );
+    endpoint(&raw, true)?;
+    Ok(raw)
 }
 
 impl Profile {
-    fn endpoint(&self) -> Result<Url> {
-        let url = Url::parse(&self.postgres).context("invalid PostgreSQL URL")?;
-        ensure!(
-            matches!(url.scheme(), "postgres" | "postgresql")
-                && url.host_str().is_some_and(|h| !h.contains('%'))
-                && !url.username().is_empty()
-                && !url.path().trim_matches('/').is_empty()
-                && url.password().is_none()
-                && url.query().is_none()
-                && url.fragment().is_none(),
-            "use postgresql://user@host:port/database without password or options"
-        );
-        ensure!(
-            !self.password_env.is_empty() && !self.password_env.contains(['=', '\0']),
-            "invalid password environment variable name"
-        );
-        Ok(url)
+    fn credential(&self, home: &Path, name: &str) -> Result<Credential> {
+        match self {
+            Self::Windows {
+                windows_credential, ..
+            } => Credential::for_profile(home, name, *windows_credential),
+            Self::Environment { .. } => {
+                bail!("profile uses an environment variable, not Windows Credential Manager")
+            }
+        }
     }
 
-    fn connection_url(&self) -> Result<String> {
-        let mut url = self.endpoint()?;
-        let password = env::var(&self.password_env)
-            .with_context(|| format!("set {} for this PostgreSQL profile", self.password_env))?;
-        ensure!(!password.is_empty(), "empty PostgreSQL password");
-        url.query_pairs_mut()
-            .append_pair("sslmode", "verify-full")
-            .append_pair("password", &password);
-        if let Some(path) = &self.ca_cert {
+    fn connection_url(&self, home: &Path, name: &str) -> Result<Zeroizing<String>> {
+        let (mut url, ca_cert) = match self {
+            Self::Environment {
+                postgres,
+                password_env,
+                ca_cert,
+            } => {
+                let mut url = endpoint(postgres, false)?;
+                validate_env_name(password_env)?;
+                let password = Zeroizing::new(env::var(password_env).map_err(|_| {
+                    anyhow::anyhow!(
+                        "set {password_env} to a UTF-8 password for this PostgreSQL profile"
+                    )
+                })?);
+                ensure!(!password.is_empty(), "empty PostgreSQL password");
+                url.query_pairs_mut().append_pair("password", &password);
+                (url, ca_cert)
+            }
+            Self::Windows { ca_cert, .. } => {
+                let secret = self.credential(home, name)?.read()?;
+                (endpoint(&secret, true)?, ca_cert)
+            }
+        };
+        url.query_pairs_mut().append_pair("sslmode", "verify-full");
+        if let Some(path) = ca_cert {
             url.query_pairs_mut()
                 .append_pair("sslrootcert", path.to_str().context("invalid CA path")?);
         }
-        Ok(url.into())
+        Ok(Zeroizing::new(url.into()))
     }
+}
+
+fn validate_env_name(name: &str) -> Result<()> {
+    ensure!(
+        !name.is_empty() && !name.contains(['=', '\0']) && !name.contains("://"),
+        "invalid password environment variable name"
+    );
+    Ok(())
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -94,6 +209,17 @@ pub fn home() -> Result<PathBuf> {
             .context("set SIMPLEX_HOME")?
             .join(".simplex")),
     }
+}
+
+pub fn create_private_dirs(path: &Path) -> Result<()> {
+    let mut dirs = fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        dirs.mode(0o700);
+    }
+    dirs.recursive(true).create(path)?;
+    Ok(())
 }
 
 impl Config {
@@ -119,7 +245,18 @@ impl Config {
         if matches!(command, Backend::List) {
             return Ok(Self::load(home)?.list());
         }
-        fs::create_dir_all(home)?;
+        let secret = match &command {
+            Backend::Add {
+                credential_stdin: true,
+                ..
+            }
+            | Backend::Rotate {
+                credential_stdin: true,
+                ..
+            } => Some(read_uri()?),
+            _ => None,
+        };
+        create_private_dirs(home)?;
         // config.toml is replaced on each save; lock a stable sibling instead.
         let lock = fs::File::options()
             .read(true)
@@ -130,10 +267,20 @@ impl Config {
         lock.lock()
             .context("cannot lock the Simplex configuration")?;
         let mut config = Self::load(home)?;
+        let mut created = None;
         match command {
             Backend::List => unreachable!("handled without a writer lock"),
+            Backend::Rotate { name, .. } => {
+                let uri = secret.context("rotation requires --credential-stdin")?;
+                config.credential(home, &name)?.write(&uri, true)?;
+                return Ok(config.list());
+            }
+            Backend::ForgetCredential { name } => {
+                config.credential(home, &name)?.forget()?;
+                return Ok(config.list());
+            }
             Backend::Default { name } => {
-                config.profile(Some(&name))?;
+                config.profile(&name)?;
                 config.default = Some(name);
             }
             Backend::Add {
@@ -141,49 +288,89 @@ impl Config {
                 postgres,
                 password_env,
                 ca_cert,
+                ..
             } => {
                 ensure!(
-                    !name.trim().is_empty() && name == name.trim() && name != "local",
+                    !name.trim().is_empty()
+                        && name == name.trim()
+                        && name != "local"
+                        && !name.contains("://"),
                     "choose a profile name other than local"
                 );
                 ensure!(
                     !config.profiles.contains_key(&name),
-                    "backend already exists: {name}"
+                    "backend already exists"
                 );
-                let profile = Profile {
-                    postgres,
-                    password_env,
-                    ca_cert: ca_cert.map(std::path::absolute).transpose()?,
+                let ca_cert = ca_cert.map(std::path::absolute).transpose()?;
+                let profile = if let Some(uri) = secret {
+                    let id = Uuid::new_v4();
+                    let entry = Credential::for_profile(home, &name, id)?;
+                    entry.write(&uri, false)?;
+                    created = Some(entry);
+                    Profile::Windows {
+                        windows_credential: id,
+                        ca_cert,
+                    }
+                } else {
+                    let postgres = postgres.context("missing PostgreSQL endpoint")?;
+                    let password_env =
+                        password_env.unwrap_or_else(|| "SIMPLEX_PG_PASSWORD".to_owned());
+                    validate_env_name(&password_env)?;
+                    endpoint(&postgres, false)?;
+                    Profile::Environment {
+                        postgres,
+                        password_env,
+                        ca_cert,
+                    }
                 };
-                profile.endpoint()?;
                 config.profiles.insert(name, profile);
             }
         }
-        let mut tmp = tempfile::NamedTempFile::new_in(home)?;
-        tmp.write_all(toml::to_string(&config)?.as_bytes())?;
-        tmp.persist(home.join("config.toml"))?;
+        if let Err(error) = config.save(home) {
+            if let Some(entry) = created {
+                entry
+                    .forget()
+                    .context("profile save and new credential cleanup both failed")?;
+            }
+            return Err(error);
+        }
         Ok(config.list())
     }
 
-    fn profile(&self, name: Option<&str>) -> Result<Option<&Profile>> {
-        match name.or(self.default.as_deref()) {
-            Some("local") | None => Ok(None),
-            Some(name) => self
-                .profiles
-                .get(name)
-                .map(Some)
-                .with_context(|| format!("unknown backend: {name}")),
+    fn save(&self, home: &Path) -> Result<()> {
+        let mut tmp = tempfile::NamedTempFile::new_in(home)?;
+        tmp.write_all(toml::to_string(self)?.as_bytes())?;
+        tmp.persist(home.join("config.toml"))?;
+        Ok(())
+    }
+
+    fn profile(&self, name: &str) -> Result<Option<&Profile>> {
+        match name {
+            "local" => Ok(None),
+            _ => self.profiles.get(name).map(Some).context("unknown backend"),
         }
     }
 
-    pub fn connection(&self, home: &Path, name: Option<&str>, mode: SchemaMode) -> Result<String> {
+    fn credential(&self, home: &Path, name: &str) -> Result<Credential> {
+        self.profile(name)?
+            .context("local SQLite does not use a credential")?
+            .credential(home, name)
+    }
+
+    pub fn connection(
+        &self,
+        home: &Path,
+        name: Option<&str>,
+        mode: SchemaMode,
+    ) -> Result<Zeroizing<String>> {
+        let name = name.or(self.default.as_deref()).unwrap_or("local");
         if let Some(profile) = self.profile(name)? {
-            return profile.connection_url();
+            return profile.connection_url(home, name);
         }
         let path = home.join("simplex.sqlite");
         let initialize = mode != SchemaMode::Check;
         if initialize {
-            fs::create_dir_all(home)?;
+            create_private_dirs(home)?;
         } else {
             ensure!(path.is_file(), "no local store; create a project first");
         }
@@ -192,6 +379,64 @@ impl Config {
             path.to_str().context("invalid SQLite path")?,
             NON_ALPHANUMERIC,
         );
-        Ok(format!("sqlite:{name}?mode={mode}"))
+        Ok(Zeroizing::new(format!("sqlite:{name}?mode={mode}")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn managed_uri_does_not_allow_alternate_connection_options() {
+        let valid = "postgresql://user:p%40ss%3A%23@example.org/db";
+        assert!(endpoint(valid, true).is_ok());
+        assert!(endpoint(&format!("{valid}?sslmode=verify-full"), true).is_ok());
+        for bad in [
+            "?sslmode=prefer",
+            "?sslmode=verify-full&sslmode=disable",
+            "?host=other",
+            "?password=other",
+            "#fragment",
+            "%00",
+            "%GG",
+            "%FF",
+            "\nsecond line",
+        ] {
+            let input = format!("{valid}{bad}");
+            let Err(error) = endpoint(&input, true) else {
+                panic!("invalid URI was accepted");
+            };
+            assert!(!format!("{error:#}").contains("p%40ss"));
+        }
+        assert!(endpoint("postgres://user@example.org/db", true).is_err());
+    }
+
+    #[test]
+    fn profile_sources_are_mutually_exclusive() {
+        let environment =
+            "postgres = 'postgresql://user@example.org/db'\npassword_env = 'TEST_PASSWORD'";
+        let vault = format!("windows_credential = '{}'", Uuid::new_v4());
+        assert!(toml::from_str::<Profile>(environment).is_ok());
+        assert!(toml::from_str::<Profile>(&vault).is_ok());
+        assert!(toml::from_str::<Profile>(&format!("{environment}\n{vault}")).is_err());
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn windows_profile_never_resolves_to_another_provider() -> Result<()> {
+        let home = tempfile::tempdir()?;
+        let config: Config = toml::from_str(&format!(
+            "default = 'team'\n[profiles.team]\nwindows_credential = '{}'",
+            Uuid::new_v4()
+        ))?;
+        assert_eq!(config.list()["default"], "team");
+        assert!(
+            config
+                .connection(home.path(), None, SchemaMode::CreateLocal)
+                .is_err_and(|err| err.to_string().contains("Windows Credential Manager"))
+        );
+        assert!(!home.path().join("simplex.sqlite").exists());
+        Ok(())
     }
 }

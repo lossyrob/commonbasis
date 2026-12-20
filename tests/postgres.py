@@ -1,11 +1,15 @@
 """Run the CLI handoff against a disposable, loopback-only PostgreSQL server."""
 
+import argparse
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import secrets
 import subprocess
 import tempfile
 import time
+
+from operations import postgres_recovery
 
 
 START = r"""
@@ -25,7 +29,8 @@ exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.pem -c
 """
 
 
-def main():
+@contextmanager
+def disposable_server():
     env = dict(os.environ, POSTGRES_PASSWORD=secrets.token_urlsafe(24))
     container = subprocess.check_output([
         "docker", "run", "--rm", "-d", "-e", "POSTGRES_PASSWORD",
@@ -51,16 +56,27 @@ def main():
             subprocess.run(["docker", "cp", f"{container}:/tmp/ca.pem", str(ca)], check=True)
             env.update(SIMPLEX_TEST_PG_URL=f"postgresql://postgres@127.0.0.1:{port}/postgres",
                        SIMPLEX_TEST_CA=str(ca), SIMPLEX_PG_PASSWORD=env.pop("POSTGRES_PASSWORD"))
-            subprocess.run(["cargo", "test", "--locked", "--test", "handoff", "--", "--include-ignored"],
-                           check=True, env=env)
-            count = subprocess.check_output([
-                "docker", "exec", container, "psql", "-U", "postgres", "-Atc",
-                "SELECT count(DISTINCT run_id) FROM simplex_receipt",
-            ], text=True)
-            if int(count) < 2:
-                raise RuntimeError("PostgreSQL handoff did not run")
+            yield container, env, ca
     finally:
         subprocess.run(["docker", "stop", container], check=True, stdout=subprocess.DEVNULL)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--postgres-only", action="store_true",
+                        help="Skip the ordinary handoff tests already run by cargo test.")
+    args = parser.parse_args()
+    selection = "--ignored" if args.postgres_only else "--include-ignored"
+    with disposable_server() as (container, env, ca):
+        subprocess.run(["cargo", "test", "--locked", "--test", "handoff", "--", selection],
+                       check=True, env=env)
+        count = subprocess.check_output([
+            "docker", "exec", container, "psql", "-U", "postgres", "-Atc",
+            "SELECT count(DISTINCT run_id) FROM simplex_receipt",
+        ], text=True)
+        if int(count) < 2:
+            raise RuntimeError("PostgreSQL handoff did not run")
+        postgres_recovery(container, env["SIMPLEX_TEST_PG_URL"], ca, env["SIMPLEX_PG_PASSWORD"])
 
 
 if __name__ == "__main__":
