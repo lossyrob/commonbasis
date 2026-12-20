@@ -122,16 +122,25 @@ pub fn dispatch() -> Result<()> {
 
 fn probe(path: &Path, id: &str) -> Result<()> {
     checked(path, id)?;
-    // Reject non-executables before Windows can open a loader dialog.
-    #[cfg(windows)]
+    // Avoid a Windows loader dialog or a Unix shell fallback on malformed input.
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
     {
-        let mut magic = [0; 2];
+        let mut magic = [0; 4];
         File::open(path)?
             .read_exact(&mut magic)
             .context("cannot run staged executable")?;
+        #[cfg(windows)]
+        let native = magic.starts_with(b"MZ");
+        #[cfg(target_os = "linux")]
+        let native = &magic == b"\x7fELF";
+        #[cfg(target_os = "macos")]
+        let native = matches!(
+            u32::from_be_bytes(magic),
+            0xcffaedfe | 0xcafebabe | 0xcafebabf
+        );
         ensure!(
-            &magic == b"MZ",
-            "cannot run staged executable: not a Windows binary"
+            native,
+            "cannot run staged executable: expected a native binary"
         );
     }
     let home = tempfile::tempdir()?;
@@ -182,22 +191,34 @@ fn probe(path: &Path, id: &str) -> Result<()> {
     checked(path, id)
 }
 
+fn copy_executable(source: &Path, dest: &Path, id: &str) -> Result<()> {
+    let parent = dest.parent().context("missing executable directory")?;
+    fs::create_dir_all(parent).context("cannot create executable directory")?;
+    let mut tmp = tempfile::NamedTempFile::new_in(parent).context("cannot stage executable")?;
+    io::copy(&mut File::open(source)?, &mut tmp).context("cannot copy executable")?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        tmp.as_file()
+            .set_permissions(fs::Permissions::from_mode(0o700))?;
+    }
+    tmp.as_file().sync_all().context("cannot sync executable")?;
+    checked(tmp.path(), id)?;
+    tmp.persist_noclobber(dest)
+        .with_context(|| format!("cannot install {}", dest.display()))?;
+    Ok(())
+}
+
 fn stage(root: &Path, source: &Path) -> Result<String> {
     ensure!(source.is_file(), "supply a trusted local executable");
     let id = digest(source)?;
     let dest = version(root, &id);
-    if dest.try_exists()? {
-        probe(&dest, &id)?;
-        return Ok(id);
+    if !dest.try_exists()? {
+        copy_executable(source, &dest, &id)?;
     }
-    let versions = root.join("versions");
-    fs::create_dir_all(&versions)?;
-    let staging = tempfile::tempdir_in(versions)?;
-    let path = staging.path().join(name());
-    fs::copy(source, &path)?;
-    File::options().write(true).open(&path)?.sync_all()?;
-    probe(&path, &id)?;
-    fs::rename(staging.path(), root.join("versions").join(&id))?;
+    // Probe in place: Windows can hold an executable's directory open after
+    // process exit. Only the selector needs to move after verification.
+    probe(&dest, &id)?;
     Ok(id)
 }
 
@@ -212,7 +233,7 @@ pub fn switch(action: Action) -> Result<Value> {
     let bin = root.join("bin");
     let launcher = bin.join(name());
     if matches!(action, Action::Install) {
-        fs::create_dir_all(&bin)?;
+        fs::create_dir_all(&bin).context("cannot create launcher directory")?;
     }
     let lock = File::options()
         .read(true)
@@ -242,11 +263,7 @@ pub fn switch(action: Action) -> Result<Value> {
             if launcher.try_exists()? {
                 checked(&launcher, &id).context("refusing to overwrite existing launcher")?;
             } else {
-                let tmp = tempfile::NamedTempFile::new_in(&bin)?;
-                fs::copy(version(&root, &current), tmp.path())?;
-                tmp.as_file().sync_all()?;
-                checked(tmp.path(), &id)?;
-                tmp.persist_noclobber(&launcher)?;
+                copy_executable(&version(&root, &current), &launcher, &id)?;
             }
             Selection {
                 launcher: id,

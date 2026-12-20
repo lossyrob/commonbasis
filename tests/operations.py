@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 import subprocess
 import tempfile
@@ -38,6 +39,7 @@ def installation(home, release, debug):
     run = client(home, release)
     first = run("install")
     launcher = Path(first["bin"]) / release.name
+    assert Path(shutil.which("simplex", path=first["bin"])).samefile(launcher)
     installed = client(home, launcher)
     a, b = [sha256(path.read_bytes()).hexdigest() for path in (release, debug)]
     assert a != b and installed("version")["build"] == a
@@ -63,6 +65,9 @@ def installation(home, release, debug):
     installed("version", error="selected build unavailable")
     installed("rollback")
     assert installed("version")["build"] == a
+    installed("upgrade", "--from", debug)
+    assert installed("version")["build"] == b
+    installed("rollback")
     assert not (home / "simplex.sqlite").exists()
     return launcher
 
