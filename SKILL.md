@@ -58,6 +58,10 @@ postgresql://user@host/database`, supply `SIMPLEX_PG_PASSWORD` in the environmen
 and use `simplex --backend lab migrate` before creating the project there.
 Do not put passwords in the URL. Reserve migration for the designated maintainer.
 Back up existing stores and stop old clients before migrating to schema 4.
+`simplex version` reports the running `build` and, for an installed binary,
+`install.current`. Only use `install` or `upgrade --from FILE` with explicitly
+trusted local builds. `rollback` changes the selected build, not the database.
+Stop on a schema mismatch. See `docs/cli.md` for backup and restore checks.
 Only the designated maintainer should publish. Use `simplex preview change.json`
 to inspect the scoped claim, retained passages, grounds, selected receipts and
 other challenges. See `docs/cli.md` for the change format. Use `simplex publish

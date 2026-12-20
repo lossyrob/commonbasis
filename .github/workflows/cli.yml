@@ -21,6 +21,8 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo build --release --locked
+      - name: Test native installation and SQLite recovery
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B tests/operations.py
       - name: Test independent clients over TLS
         if: runner.os == 'Linux'
         run: python3 -B tests/postgres.py

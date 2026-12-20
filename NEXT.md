@@ -2,9 +2,9 @@
 
 ## What changed
 
-A reader followed a narrower test result to two plans. The warm run still needed a fresh build. The cold run had separate proof. A third task did not rely on this claim. These are supplied links, not automatic discovery.
+A local launcher switched between two builds and recovered the previous one. Restoring each synthetic store preserved the earlier reading, the later challenge and the evidence bytes. This was a one-host check.
 
-[Evidence and limits](docs/cli.md#navigation-result) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/cli.md#local-recovery-result) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -39,7 +39,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.
+A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
