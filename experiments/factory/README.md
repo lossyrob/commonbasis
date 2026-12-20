@@ -35,7 +35,7 @@ Assign these roles as needed. Keep one contact for Rob and let workers choose ho
 
 ### 1. Start from the outcome before ranking the queue
 
-Confirm the authorized objective, time or effort budget, allowed sources, concurrency and stop conditions. Reserve time for verification and review. The Driver follows the [research checklist](../README.md#one-local-turn) and records a provisional choice while a fresh reviewer works independently.
+Confirm the authorized objective, time or effort budget, allowed sources, concurrency and stop conditions. Reserve time for verification and review. Use [Rob's design challenges](../../docs/intent/coordination.md#design-challenges-to-test) to identify the failure at stake. Give the independent reviewer the problem and primary sources before the proposed solution. The Driver follows the [research checklist](../README.md#one-local-turn) and records a provisional choice while a fresh reviewer works independently.
 
 **First pass.** Give the reviewer the operator's intent and access to primary evidence, including open changes and ordinary work artifacts. Withhold the Driver's shortlist, rankings and proposed next assignment. Let the reviewer look beyond the supplied links. In this repo, [source references](../../docs/design/project.md#start-from-a-question) can help. The sources themselves may still reveal the plan.
 

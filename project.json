@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "maintenanceRoles",
-  "update": "Rob endorsed a shared knowledge store and a maintenance engine that helps independent software factories respond to change. Asking a participating session what it relies on is a proposal. No watcher or messaging service is running as part of this research.",
+  "record": "coordinationRationale",
+  "update": "Rob described where documents, issue hierarchies and dedicated orchestrators lost important context. The goal is reliable coordination at sustainable cost. A shared store has to earn its place, especially when a new session relies on its advice.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening distinguishes pending findings from a claim the maintainer publishes with evidence. A challenge does not rewrite the prior view.",
-      "sha256": "845d2a4191090bf791971e4ec53e602f3c8a4c47f3fd62c9d2109f041cc7c00a"
+      "observed": "The approved opening is intact. The README links to the coordination rationale and identifies how the CLI preserves findings and reviewed claims.",
+      "sha256": "b5aa0523190c6354a7a7fbb41dbce5d9a1a570779dc0159cbddfd1280741faa8"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -36,8 +36,8 @@
     },
     "guide": {
       "source": "REVIEW.md",
-      "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "107334d6bf43f0a9d91e3fb9682d3d5761424edf6be9af25f102bf5b4be35648"
+      "observed": "The review guide links to Rob’s experience, design challenges and alternatives. It still identifies the two pending catalog edits.",
+      "sha256": "12cadf2f9d7215f3f2cc62d6f19f7fd69fb06ca6668143e76a7fc807e2257580"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -731,8 +731,8 @@
     },
     "researchChoice": {
       "source": "experiments/README.md#choosing-research",
-      "observed": "Research reviews start from the project outcome and consider building or using the capability. A focused study should distinguish decisions and account for what the coordinator supplied.",
-      "sha256": "8d7017f1143452af363c83d20712ef6a8f360fbe9077352294aed45e1cb3dab1"
+      "observed": "Choose a decision exposed by a coordination failure. Separate the effect of adding maintenance from the effect of changing the store. Record handoffs and model changes.",
+      "sha256": "0e6a9a91db5ce06ae91ff963bcb854a1bdce5ffbb8b0d57712cc9945a46cea70"
     },
     "pilotDirection": {
       "source": "experiments/replay/direction/README.md#where-this-pilot-changed-the-next-assignment",
@@ -751,8 +751,8 @@
     },
     "evaluationCases": {
       "source": "experiments/README.md#building-toward-repeatable-evaluations",
-      "observed": "Keep dated cases for future replay. Candidate measures cover timely verified actions, needless interruptions, latency and total upkeep. A general evaluation runner remains future work.",
-      "sha256": "9e2226d8cff75f1d748f361d38ff245b6d3d41cc6e247519a2724a049b8ddb9d"
+      "observed": "Record the earlier plan, contrary evidence, advice used and actual actions. Distinguish harmful suggestions from actions taken and track time, interruptions and upkeep.",
+      "sha256": "d0cffda838219b709c3484c02359209cd852a3ad1c050b94ad084bec9cfc4461"
     },
     "periodOne": {
       "source": "experiments/factory/periods/01.md#project-decision",
@@ -888,6 +888,16 @@
       "source": "docs/design/overview.md#asking-a-participating-session",
       "observed": "A maintainer could ask which check a session is relying on. An answer can reveal an assumption. Verify the cited evidence separately. Silence leaves the dependency unknown. No transport or contact policy was selected.",
       "sha256": "db4efce978a269711a9ca9472daea41597482e86accbdea3055693392e7d40c5"
+    },
+    "coordinationRationale": {
+      "source": "docs/intent/coordination.md",
+      "observed": "Rob reports persistent coordination failures even with dedicated orchestrators. The eight design challenges guide work. The value of a shared graph over maintained ordinary tools remains an open question.",
+      "sha256": "3ac64f5e68188d758e1dddf6091deb54d9cfebe5adad2a3ee45d6dd726407b57"
+    },
+    "handoffSafety": {
+      "source": "experiments/README.md#next-round",
+      "observed": "A new owner should be able to act safely through ordinary tools. Record whether maintained advice helped or misled, follow corrections and verify unrelated work could continue.",
+      "sha256": "31bd109ee72f6c08cccd1646a735d58c7511db00418f9923039606b551134fe9"
     }
   },
   "commitments": {
@@ -896,10 +906,12 @@
       "intent": "reconciliation",
       "basis": [
         "participation",
+        "coordinationRationale",
         "maintenanceRoles",
         "maintenanceExample",
         "sessionQuestions",
         "coordinationReview",
+        "handoffSafety",
         "researchChoice",
         "pilotDirection",
         "schedulerReceipt",
@@ -955,6 +967,18 @@
             "evidence": "decisionReturn",
             "reviewed": "34e6584651057a0e9763df55504a5d03d0fa91a4687ff4a1a1db17e89f87cd10"
           }
+        },
+        "misleadingGuidance": {
+          "question": "Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?",
+          "check": "At the next real handoff, save the owner’s intended action. Compare two active maintainers, one with Simplex. Track advice through the deadline, verify the affected and unaffected actions and record any intervention.",
+          "basis": [
+            "coordinationRationale",
+            "maintenanceRoles",
+            "handoffSafety",
+            "evaluationCases",
+            "readerChoices",
+            "decisionReturn"
+          ]
         }
       }
     },

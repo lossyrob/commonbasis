@@ -2,9 +2,9 @@
 
 ## What changed
 
-Rob endorsed a shared knowledge store and a maintenance engine that helps independent software factories respond to change. Asking a participating session what it relies on is a proposal. No watcher or messaging service is running as part of this research.
+Rob described where documents, issue hierarchies and dedicated orchestrators lost important context. The goal is reliable coordination at sustainable cost. A shared store has to earn its place, especially when a new session relies on its advice.
 
-[Evidence and limits](docs/intent/design-review.md#the-store-the-maintenance-engine-and-software-factories) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/intent/coordination.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,8 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Save an owner’s plan before new evidence arrives. Let two maintainers update ordinary tools independently, one with Simplex. Measure time to notice the change, connect it to the plan, reach the owner and verify the response. Check which other work safely continues.
-  Does maintenance uncover a dependency before the owner acts? What can an agent report up front, and when would asking a participating session be worth the interruption?
+- **Coordinate work across design, delivery and rollout** At the next real handoff, save the owner’s intended action. Compare two active maintainers, one with Simplex. Track advice through the deadline, verify the affected and unaffected actions and record any intervention.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -23,12 +22,15 @@ See the [project record](project.json) or run `python3 -B loop.py --plan` for th
 
 ### Coordinate work across design, delivery and rollout
 
-Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project. In the separate navigation example, a reader traced two supplied dependencies and kept the plan that had independent evidence.
+Previous assessment withheld until the evidence is reviewed.
 
 **Condition** A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.
 
 **Answered** Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?
   [Finding](experiments/replay/reconciliation/README.md#which-source-should-we-recheck) · The owner answered outside the quoted recommendation. Checking that quotation alone missed the decision. The change from the last reviewed file also looks like a harmless edit until someone reads the difference.
+
+**Open** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
+  At the next real handoff, save the owner’s intended action. Compare two active maintainers, one with Simplex. Track advice through the deadline, verify the affected and unaffected actions and record any intervention.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

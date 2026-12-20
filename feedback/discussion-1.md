@@ -320,3 +320,5 @@ The [18 December offer](https://github.com/lossyrob/simplex/discussions/1#discus
 ## Where maintenance fits
 
 The [design handoff](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20556984) connects [ways to participate](https://github.com/lossyrob/simplex/discussions/3) with [the separate responsibilities of the store, maintenance engine and factories](../docs/design/overview.md#three-responsibilities). The [next research comparison](../experiments/README.md#next-round) follows a change through the receiving owner's action. Asking a participating session is a candidate intervention when the evidence leaves an important dependency unclear. No change to v0 or standing duty for a participating team follows.
+
+The [rationale shared on December 20](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20557845) explains why a dedicated maintainer alone can struggle when work is distributed. Use the [design challenges](../docs/intent/coordination.md#design-challenges-to-test) to choose comparisons. The next handoff checks whether timely guidance could make a decision worse. A simpler alternative remains viable.

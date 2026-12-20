@@ -10,6 +10,8 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 **What we want to learn.** Can the [maintenance engine](../docs/design/overview.md#three-responsibilities) recognize that a change matters to another plan and reach it in time, even if that team never opens Simplex? The store preserves the answer once it arrives. Someone still has to discover the connection.
 
+**Watch for harmful guidance.** Preserve what the owner intended before consulting shared knowledge. At the deadline, compare the advice, the sources available at that time and what the owner actually did. If an answer would steer work wrong, keep the original reading, challenge the affected conclusion and follow any correction to the people relying on it. Record who intervened. Do not let a preventable mistake proceed to score a test.
+
 **Proposed for the next authorized period.** Find a decision where new evidence could actually change what another owner does. For example, a validation result might narrow which clients can be used together. Save the original action, who can revise it, the normal place to record it and the deadline. Include another action that should safely continue. Use the [independent review](factory/README.md) to challenge the choice. If no live decision qualifies, stop this comparison.
 
 Give both paths maintained issues, plans, ordinary notifications, search, reviews and accessible evidence. Give one maintainer a local [CLI project](../docs/cli.md) as well. Let the two maintainers make different updates. Leave the dependency and expected answer out of the assignments. The next owner can work through ordinary tools and answer once. Count any introductions, copies or reminders. Record what prompts anyone to return to the owner's work. If a session would ask twice or act on the old plan, test the smallest repair separately. Would looking for the owner's latest answer at that moment be enough?
@@ -24,6 +26,10 @@ Earlier periods covered [ownership and receipt delivery](factory/periods/01.md),
 
 ## Choosing research
 
+Start with one [coordination failure](../docs/intent/coordination.md#design-challenges-to-test) and a decision it could affect. A short replay can isolate a mechanism. To study accumulated context, preserve successive versions, handoffs and changes in how work is grouped. Record what the new session could recover after the earlier one was gone. Keep the model and date with each observation.
+
+Separate two questions. Does dedicated maintenance improve on the team's usual workflow? Given comparable maintenance, does a shared store help more than actively maintained documents, issues and watchers? Choose the comparison that could change the decision. If the only difference is the store, the value of dedicated maintenance itself remains open.
+
 Start each direction review from the project outcome. Before showing the queue, ask an independent reviewer what is missing and whether the current question is worth pursuing.
 
 **Could the study succeed even if the capability were absent?** Name any step the evaluator performs for the team. A focused experiment earns its place when plausible results lead to different design or operating decisions. Otherwise take the useful action within scope or record the blocker. Reconsider a line of work after two follow-ups. Keep that judgment with the coordinator.
@@ -37,6 +43,7 @@ For a future comparison, give both teams ordinary issues, designs, open changes 
 | Question | Candidate measurements |
 | --- | --- |
 | Did the team act in time? | Verified correct actions before the deadline out of affected decisions. Report misses, late actions and unscorable cases separately. |
+| Did guidance make a decision worse? | Preserve the earlier plan, the advice used and the evidence that contradicts it. Separate a misleading answer, a proposed mistake, an intercepted action and an actual wrong action. Mark uncertain attribution. |
 | Did it disturb unrelated work? | Unnecessary holds or rechecks out of unaffected decisions. |
 | How long did coordination take? | Time from evidence becoming available to discovery, owner action and verification. Keep unresolved cases visible. |
 | What did each approach cost? | Human minutes, agent usage, repeated investigation, maintenance and rework across the same period. Include setup and manual routing. |
