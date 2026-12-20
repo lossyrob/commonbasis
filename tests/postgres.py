@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import time
 
+from operations import postgres_recovery
+
 
 START = r"""
 set -eu
@@ -65,6 +67,7 @@ def main():
             ], text=True)
             if int(count) < 2:
                 raise RuntimeError("PostgreSQL handoff did not run")
+            postgres_recovery(container, env["SIMPLEX_TEST_PG_URL"], ca, env["SIMPLEX_PG_PASSWORD"])
     finally:
         subprocess.run(["docker", "stop", container], check=True, stdout=subprocess.DEVNULL)
 

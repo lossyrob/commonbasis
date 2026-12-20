@@ -679,6 +679,11 @@
       "observed": "Fresh processes exercise publication, corrections, evidence lookup and the navigation example on SQLite and, in the separate TLS run, PostgreSQL.",
       "sha256": "9e7d96a63c4cc66af22dda4377395c843165a59dc3ce269bc4a6fd525a6a3be4"
     },
+    "cliRecovery": {
+      "source": "docs/cli.md#local-recovery-result",
+      "observed": "A failed switch preserved the installed selection. A repeated migration and clean restores preserved synthetic history and evidence on one host. No deployed store was tested.",
+      "sha256": "61773f7f62c0829c45d5f07159b356ede0d02a0a1cbb50ada9587f3d559ecf8c"
+    },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
       "observed": "Four independent Kafka 3.6.0 notes. The tester named both rehearsals explicitly.",
@@ -982,6 +987,7 @@
       "goal": "Resume work from the evidence",
       "intent": "direction",
       "basis": [
+        "cliRecovery",
         "start",
         "overview",
         "merge",
@@ -1020,7 +1026,7 @@
       "work": [
         "placement"
       ],
-      "assessment": "Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
+      "assessment": "A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {

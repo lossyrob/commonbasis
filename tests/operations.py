@@ -1,0 +1,294 @@
+"""Exercise native builds and recover a synthetic project in a clean store."""
+
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import sqlite3
+import subprocess
+import tempfile
+import time
+
+
+def binary(profile):
+    metadata = subprocess.check_output(["cargo", "metadata", "--locked", "--no-deps", "--format-version=1"])
+    name = "simplex.exe" if os.name == "nt" else "simplex"
+    return Path(json.loads(metadata)["target_directory"]) / profile / name
+
+
+def client(home, exe, backend="local", password=None):
+    env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND=backend)
+    env.pop("SIMPLEX_PROJECT", None)
+    if password is not None:
+        env["SIMPLEX_PG_PASSWORD"] = password
+
+    def run(*args, error=None):
+        p = subprocess.run([exe, *args], env=env, cwd=home, capture_output=True, timeout=45)
+        if error:
+            assert p.returncode and not p.stdout and error.encode() in p.stderr, (args, p.stderr)
+            return
+        assert p.returncode == 0, (args, p.stderr)
+        return json.loads(p.stdout)
+
+    return run
+
+
+def interrupt_probe(home, launcher, selector):
+    candidate = home / "stalled-probe"
+    fixture = Path(__file__).parent / "fixtures" / "stalled_probe.rs"
+    subprocess.run(["rustc", fixture, "-o", candidate], check=True, timeout=60)
+    before = selector.read_bytes()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        marker = home / f"probe-{sig.name}"
+        env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_TEST_PROBE_PID=str(marker))
+        switch = subprocess.Popen([launcher, "upgrade", "--from", candidate], cwd=home,
+                                  env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 10
+            while not marker.exists() or not marker.stat().st_size:
+                if switch.poll() is not None or time.monotonic() >= deadline:
+                    raise AssertionError("probe did not start")
+                time.sleep(0.025)
+            pid = int(marker.read_text(encoding="ascii"))
+            switch.send_signal(sig)
+            out, err = switch.communicate(timeout=5)
+            assert switch.returncode and not out and b"installation interrupted" in err, err
+            assert selector.read_bytes() == before
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                continue
+            raise AssertionError(f"probe {pid} survived {sig.name}")
+        finally:
+            if switch.poll() is None:
+                switch.kill()
+                switch.wait(timeout=5)
+
+
+def installation(home, release, debug):
+    if os.name != "nt":
+        original_mode = home.stat().st_mode
+        private = home / "fresh"
+        env = dict(os.environ, SIMPLEX_HOME=str(private))
+        subprocess.run([release, "install"], cwd=home, env=env, check=True,
+                       stdout=subprocess.DEVNULL, timeout=45, umask=0o022)
+        assert home.stat().st_mode == original_mode
+        for path in [private, *private.rglob("*")]:
+            if path.is_dir():
+                assert path.stat().st_mode & 0o777 == 0o700, path
+    run = client(home, release)
+    first = run("install")
+    launcher = Path(first["bin"]) / release.name
+    assert Path(shutil.which("simplex", path=first["bin"])).samefile(launcher)
+    installed = client(home, launcher)
+    a, b = [sha256(path.read_bytes()).hexdigest() for path in (release, debug)]
+    assert a != b and installed("version")["build"] == a
+    assert not run("install")["changed"]
+    # Simulate interruption after staging the launcher but before selection.
+    (launcher.parent.parent / "selection.json").unlink()
+    installed("version", error="missing installation selection")
+    if os.name != "nt":
+        launcher.chmod(0o600)
+        run("install", error="move it aside")
+        launcher.chmod(0o700)
+    assert run("install")["selection"] == first["selection"]
+    installed("rollback", error="no previous build")
+    only = launcher.parent.parent / "versions" / a / release.name
+    only.unlink()
+    assert run("install")["changed"] and installed("version")["build"] == a
+    only.write_bytes(b"damaged")
+    assert run("install")["changed"] and installed("version")["build"] == a
+    if os.name != "nt":
+        only.chmod(0o600)
+        run("upgrade", "--from", debug, error="matching trusted standalone")
+        assert run("install")["changed"] and installed("version")["build"] == a
+        only.unlink()
+        only.symlink_to(home / "missing-target")
+        assert run("install")["changed"] and not only.is_symlink()
+        assert installed("version")["build"] == a
+    invalid = home / "invalid"
+    invalid.write_bytes(b"not a program")
+    selector = launcher.parent.parent / "selection.json"
+    if os.name != "nt":
+        interrupt_probe(home, launcher, selector)
+    before = selector.read_bytes()
+    installed("upgrade", "--from", invalid, error="cannot run staged")
+    assert selector.read_bytes() == before
+    assert not (launcher.parent.parent / "versions" / sha256(invalid.read_bytes()).hexdigest()).exists()
+    assert installed("version")["build"] == a
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: installed("upgrade", "--from", debug), range(2)))
+    assert sorted(r["changed"] for r in results) == [False, True]
+    info = installed("version")
+    assert info["build"] == info["install"]["current"] == b
+    assert info["install"]["previous"] == a
+    standalone = launcher.with_name("simplex-debug" + release.suffix)
+    shutil.copy2(release, standalone)
+    standalone_info = client(home, standalone)("version")
+    assert standalone_info["build"] == a and standalone_info["install"] is None
+    launcher.write_bytes(b"damaged")
+    run("install", error="move any damaged launcher aside")
+    assert launcher.read_bytes() == b"damaged"
+    launcher.unlink()
+    assert run("install")["selection"] == info["install"]
+    assert installed("version") == info
+    if os.name == "nt":
+        for spelling in (launcher.with_name("SIMPLEX.EXE"), home / "Simplex-Install" / "BIN" / "Simplex.exe"):
+            assert client(home, spelling)("version")["build"] == b
+    else:
+        alias = home / "shortcut"
+        alias.symlink_to(launcher)
+        assert client(home, alias)("version") == info
+    assert sha256(launcher.read_bytes()).hexdigest() == a
+    assert not (home / "simplex.sqlite").exists()
+    installed("rollback")
+    assert installed("version")["build"] == a
+    installed("upgrade", "--from", debug)
+    selected = launcher.parent.parent / "versions" / b / release.name
+    selected.unlink()
+    launcher.unlink()
+    run("install", error="launcher restored but selected build unavailable")
+    installed("version", error="selected build unavailable")
+    installed("--backend", "local", "rollback")
+    assert installed("version")["build"] == a
+    installed("upgrade", "--from", debug)
+    selected.write_bytes(b"damaged")
+    installed("version", error="selected build unavailable")
+    installed("rollback")
+    installed("upgrade", "--from", debug)
+    assert installed("version")["build"] == b
+    installed("rollback")
+    assert not (home / "simplex.sqlite").exists()
+    return launcher
+
+
+def seed(run, home):
+    project = run("project", "create", "restore-case")["id"]
+    args = ["--project", project]
+    source = home / "results.txt"
+    data = b"warm passed\r\ncold passed"
+    source.write_bytes(data)
+    note = run(*args, "note", "Two checks passed.", "--source", "results", "--revision", "8", "--retain", source)
+    source.unlink()
+    change = home / "review.json"
+    change.write_text(json.dumps({
+        "project": project, "base": 0,
+        "inputs": [{"receipt": note["receipt"], "disposition": "incorporated", "reason": "Matches log"}],
+        "claim": {"id": "run", "text": "Two checks passed.", "scope": "build 8"},
+        "evidence": [{"source": "results", "revision": "8", "passage": data.decode(),
+                      "sha256": sha256(data).hexdigest()}],
+        "reason": "Read log", "holds": "Two results", "unknown": "Fresh binary?", "next": "Rebuild",
+    }), encoding="utf-8")
+    preview = run(*args, "preview", change)
+    run(*args, "publish", change, "--digest", preview["digest"])
+    change.unlink()
+    pin = run(*args)["pin"]
+    run(*args, "note", "Warm build was cached.", "--challenges", note["receipt"], "--basis", pin)
+    return project, note["receipt"], pin
+
+
+def snapshot(run, project, receipt, pin):
+    args = ["--project", project]
+    view = run(*args)
+    old = run(*args, "view", "--at", pin)
+    assert view["revision"] == 1 and len(view["claims"]["run"]["challenges"]) == 1
+    assert not old["claims"]["run"]["challenges"]
+    return (run("project", "show", project), view, old, run(*args, "history"),
+            run(*args, "evidence", receipt, "--at", pin))
+
+
+def cancel_blocked_writer(home, launcher, project):
+    env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND="local")
+    log = home / "blocked-writer.log"
+    with closing(sqlite3.connect(home / "simplex.sqlite")) as db, log.open("wb") as stderr:
+        db.execute("BEGIN IMMEDIATE")
+        writer = subprocess.Popen([launcher, "--project", project, "note", "Blocked write"],
+                                  env=env, stdout=subprocess.PIPE, stderr=stderr)
+        with closing(writer.stdout):
+            try:
+                deadline = time.monotonic() + 20
+                while b"request=" not in log.read_bytes():
+                    if writer.poll() is not None or time.monotonic() >= deadline:
+                        raise AssertionError(f"Missing request announcement: {log.read_bytes()!r}")
+                    time.sleep(0.025)
+                assert writer.poll() is None, "writer exited before cancellation"
+            finally:
+                if writer.poll() is None:
+                    if os.name == "nt":
+                        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                                        f"Stop-Process -Id {writer.pid} -ErrorAction Stop"], check=True, timeout=10)
+                    else:
+                        writer.terminate()
+                status = writer.wait(timeout=10)
+            assert status != 0
+            db.rollback()
+            output, _ = writer.communicate(timeout=10)
+            assert not output, "a writer survived cancellation of the launcher"
+
+
+def local_recovery(home, launcher):
+    run = client(home, launcher)
+    keys = seed(run, home)
+    expected = snapshot(run, *keys)
+    cancel_blocked_writer(home, launcher, keys[0])
+    assert snapshot(run, *keys) == expected
+    path = home / "simplex.sqlite"
+    # This disposable seed uses no excerpt inputs, so it also fits schema 3.
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript("""
+            DROP TABLE simplex_claim_part;
+            DELETE FROM simplex_schema WHERE version=4;
+            CREATE TRIGGER interrupt AFTER INSERT ON simplex_schema WHEN NEW.version=4
+            BEGIN SELECT RAISE(ABORT, 'interrupted migration'); END;
+        """)
+        run("project", "show", keys[0], error="store schema 3")
+        run("migrate", error="interrupted migration")
+        assert db.execute("SELECT max(version) FROM simplex_schema").fetchone() == (3,)
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='simplex_claim_part'").fetchone()
+        db.execute("DROP TRIGGER interrupt")
+    run("migrate")
+    run("migrate")
+    assert snapshot(run, *keys) == expected
+    restored = home / "restored"
+    restored.mkdir()
+    with closing(sqlite3.connect(path)) as db, closing(sqlite3.connect(restored / "simplex.sqlite")) as copy:
+        db.backup(copy)
+    assert snapshot(client(restored, launcher), *keys) == expected
+    with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
+        db.execute("INSERT INTO simplex_schema VALUES(5,'future')")
+        db.commit()
+    other = client(restored, launcher)
+    other("project", "show", keys[0], error="found 5")
+    assert other("version")["schema"] == 4
+    print("Verified native switches, migration recovery and SQLite restore")
+
+
+def postgres_recovery(container, url, ca, password):
+    exe = binary("debug")
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        setup = client(home, exe)
+        setup("backend", "add", "original", "--postgres", url, "--ca-cert", ca)
+        setup("backend", "add", "restored", "--postgres", url.rsplit("/", 1)[0] + "/restored", "--ca-cert", ca)
+        original = client(home, exe, "original", password)
+        restored = client(home, exe, "restored", password)
+        keys = seed(original, home)
+        expected = snapshot(original, *keys)
+        subprocess.run(["docker", "exec", container, "sh", "-ec", """
+            pg_dump -U postgres -Fc -f /tmp/project.dump postgres
+            createdb -U postgres restored
+            pg_restore --exit-on-error -U postgres -d restored /tmp/project.dump
+        """], check=True)
+        assert snapshot(restored, *keys) == expected
+    print("Verified PostgreSQL restore over TLS")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="simplex test ") as temp:
+        root = Path(temp)
+        installed = installation(root, binary("release"), binary("debug"))
+        local_recovery(root, installed)

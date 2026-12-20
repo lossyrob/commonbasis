@@ -25,6 +25,46 @@ Commands return JSON (`format: 1`) except for help and the embedded guides. Stor
 
 New receipts record `received_at` at insertion in UTC, for example `2026-12-19T20:31:29.648Z`. Earlier development builds used database-specific timestamps. Retrying a submission returns its original timestamp. Use `event`, not wall-clock time, to order findings within a project.
 
+## Install and switch local builds
+
+Use a private, per-user Simplex home and **only executables you trust**. On Unix, Simplex creates missing directories with owner-only access. It does not change existing permissions. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy, not who built it. There is no download or update service.
+
+After `cargo build --release --locked`, run the new executable. Add the returned `bin` directory to the front of your shell's PATH. These examples affect the current shell only; the installer does not edit startup files or system settings.
+
+```powershell
+$install = .\target\release\simplex.exe install | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Install failed' }
+$env:Path = "$($install.bin);$env:Path"
+simplex version
+```
+
+```sh
+./target/release/simplex install
+export PATH="${SIMPLEX_HOME:-$HOME/.simplex}/simplex-install/bin:$PATH"
+simplex version
+```
+
+The launcher stays in `simplex-install/bin`. `build` identifies the running executable; `install.current` identifies the selection for new invocations. A standalone build has `install: null`. The launcher checks the selected copy before running it. Local profiles and databases remain outside `simplex-install`. Changing `SIMPLEX_HOME` changes the data location, not the installation reached through that launcher.
+
+1. Build the next revision locally. Run `simplex upgrade --from PATH_TO_TRUSTED_EXECUTABLE`. The client stages a copy under its SHA-256, checks `version`, target and `skill`, and atomically replaces the selection under a lock. Repeating the same build does not rotate the previous selection. Keep the trusted standalone build until the new version works.
+2. Run `simplex version` and `simplex skill` before using the store. A failed probe leaves the previous selection active. An interrupted first install can be retried from the same standalone build.
+3. Use `simplex rollback` to select the previous verified build. The launcher can run this even if the selected file has disappeared. **Rollback does not undo a migration.** A client incompatible with the store must stop. Restore a compatible build before accessing it; do not delete schema records or edit checksums.
+
+If the only selected copy is missing or damaged, run `install` from the exact trusted standalone executable again. This repairs the copy without rotating the selection. After rolling back from a damaged build, `upgrade --from` with its trusted original can restore that version. Builds predating installation support are not upgrade candidates.
+
+If the launcher itself is missing, run `install` from the original launcher build. This preserves the current and previous selections, even after upgrades. Move a damaged launcher aside first; the installer will not replace it.
+
+On Unix the selected build replaces the launcher process. During an installation probe, Ctrl-C or `SIGTERM` stops the probe group and leaves the previous selection in place. On Windows the launcher uses a job object so terminating the launcher also stops the selected build. If the host forbids that binding, startup fails before a writer can run. Cancellation cannot undo a committed transaction: recover the announced request key before retrying.
+
+## Recover a store
+
+Back up the database separately from the executable and profile configuration. Keep backups private: they contain the original notes and retained evidence. A reference-only receipt still needs the external archive.
+
+- **SQLite:** stop writers. Use the SQLite backup API, for example `sqlite3 simplex.sqlite ".backup 'saved.sqlite'"` in the data directory. Restore to a new, empty `SIMPLEX_HOME` as `simplex.sqlite`. Do not copy over an active database.
+- **PostgreSQL:** use `pg_dump -Fc` with an approved connection, then `pg_restore --exit-on-error` into a new empty database with the required roles. Register the restored database as a separate profile. Do not put passwords on command lines.
+
+Before switching readers, compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. A successful restore says nothing about events after the backup. Keep the original store until the comparison and any recovery decision are complete.
+
 ## Two clients, one project
 
 Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. Supply the password through `SIMPLEX_PG_PASSWORD` or name a different environment variable with `--password-env`. The URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.
@@ -197,7 +237,7 @@ Here `comparison_result` is `absent_at_both`, not `deleted`. A `present` base an
 
 ## Check the handoff
 
-`cargo test --locked` runs the local command tests. With Python 3 and Docker, `python3 -B tests/postgres.py` (Windows: `python -B tests\postgres.py`) runs the contract against SQLite and a disposable TLS PostgreSQL 16 container. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed.
+`cargo test --locked` runs the local command tests. After building both debug and release binaries, `python3 -B tests/operations.py` exercises the launcher and SQLite recovery in a temporary home. With Python 3 and Docker, `python3 -B tests/postgres.py` runs the contract against SQLite and a disposable TLS PostgreSQL 16 container, including a dump and restore. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed. On Windows use `python -B tests\operations.py` and `python -B tests\postgres.py`.
 
 ### First result and limits
 
@@ -222,3 +262,9 @@ On SQLite and disposable TLS PostgreSQL, a new process recovered retained binary
 ### Navigation result
 
 In the [synthetic handoff](../tests/navigation/mod.rs), a reader started with `run.log` and followed the narrowed claim to two consumers. The warm task still needed a fresh build. The cold task kept its separate proof, the original intent was unchanged, and the unrelated task did not appear. A prior pin replayed the broad claim. Withdrawing only the remedy stopped that preview while the observation remained usable. The same SQLite and TLS PostgreSQL cases distinguished an older proposal, a deletion and missing history using supplied observations. This tests what a reader can retrieve, not what an owner would decide.
+
+### Local recovery result
+
+The [operations check](../tests/operations.py) switched between two native builds of the same source on Windows. An invalid candidate left the selection unchanged. Two concurrent upgrades selected one copy, and rollback worked even after that copy was removed. A forced failure during the schema 3 to 4 migration left version 3 and no partial table; retry preserved the earlier pin. The test constructs the earlier schema with a compatible synthetic project, not a production backup.
+
+In separate restores, the SQLite backup API and a [disposable PostgreSQL dump](../tests/postgres.py) preserved the project ID, reviewed history, earlier reading, pending challenge and retained bytes. These results cover one host and synthetic material. Hosted deployment, recovery procedures for real data and access across two physical devices remain unverified.

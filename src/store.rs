@@ -183,9 +183,13 @@ impl Store {
         let rows = query("SELECT version, checksum FROM simplex_schema ORDER BY version")
             .fetch_all(&mut *tx)
             .await?;
+        let version: i64 = rows
+            .last()
+            .context("missing store schema version")?
+            .try_get("version")?;
         ensure!(
-            !rows.is_empty() && rows.len() <= checksums.len(),
-            "incompatible store schema; this client requires version {SCHEMA}; contact the maintainer"
+            version <= SCHEMA && rows.len() <= checksums.len(),
+            "incompatible store schema: found {version}; this client requires version {SCHEMA}; contact the maintainer"
         );
         for (i, row) in rows.iter().enumerate() {
             ensure!(
