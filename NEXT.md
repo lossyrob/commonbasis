@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** At the next real handoff, save the owner’s intended action. Compare two active maintainers, one with Simplex. Track advice through the deadline, verify the affected and unaffected actions and record any intervention.
+- **Coordinate work across design, delivery and rollout** Save the intended checks before the next handoff. Compare two active maintainers, one with Simplex. For each skipped check, look for evidence covering the same risk or an explicit decision to retire it. Compare with a redundant check and verify the actions by the deadline.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -30,7 +30,7 @@ Previous assessment withheld until the evidence is reviewed.
   [Finding](experiments/replay/reconciliation/README.md#which-source-should-we-recheck) · The owner answered outside the quoted recommendation. Checking that quotation alone missed the decision. The change from the last reviewed file also looks like a harmless edit until someone reads the difference.
 
 **Open** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
-  At the next real handoff, save the owner’s intended action. Compare two active maintainers, one with Simplex. Track advice through the deadline, verify the affected and unaffected actions and record any intervention.
+  Save the intended checks before the next handoff. Compare two active maintainers, one with Simplex. For each skipped check, look for evidence covering the same risk or an explicit decision to retire it. Compare with a redundant check and verify the actions by the deadline.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

@@ -39,6 +39,6 @@ The [store, maintenance engine and participating factories](../design/overview.m
 
 ## What would change our minds?
 
-Try the cheapest credible alternative for the failure at hand. Rob reported that a watcher was involved when [a design point crossed sessions](https://github.com/lossyrob/simplex/commit/6d13f10971cd49b81fc4fbf7f356e9e16799772c) through a [known discussion](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20556984). That leaves discovery outside a known channel open.
+Try the cheapest credible alternative for the failure at hand. In [one observed handoff](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20557903), a watch on an existing discussion delivered a post. A project agent connected it to the affected plan. Another session [recorded the correction](https://github.com/lossyrob/simplex/commit/6d13f10971cd49b81fc4fbf7f356e9e16799772c). How anyone would have discovered the issue outside that route and whether later engineering work changed remain unknown.
 
 [Compare maintenance and storage separately](../../experiments/README.md#choosing-research). If maintained Markdown and ordinary tools repeatedly support equally sound, timely decisions with less total work, use them. Keep the source links, decision history, unresolved questions and lessons about maintenance. A team can take that route without waiting for a verdict on the graph.

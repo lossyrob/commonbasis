@@ -892,12 +892,12 @@
     "coordinationRationale": {
       "source": "docs/intent/coordination.md",
       "observed": "Rob reports persistent coordination failures even with dedicated orchestrators. The eight design challenges guide work. The value of a shared graph over maintained ordinary tools remains an open question.",
-      "sha256": "3ac64f5e68188d758e1dddf6091deb54d9cfebe5adad2a3ee45d6dd726407b57"
+      "sha256": "c7704b6e6fef95472dda18a69ebd568c9cfd25cd563e57bc508cc46b694b2ca2"
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "A new owner should be able to act safely through ordinary tools. Record whether maintained advice helped or misled, follow corrections and verify unrelated work could continue.",
-      "sha256": "31bd109ee72f6c08cccd1646a735d58c7511db00418f9923039606b551134fe9"
+      "observed": "If a receiver skips a check, verify the exact condition is covered or the owner retired the requirement. Compare against a truly redundant check and follow any correction.",
+      "sha256": "b8747d4737b40bdebcad66157d38541017cb1287aaeef13d7e8bb413ec8cd583"
     }
   },
   "commitments": {
@@ -970,7 +970,7 @@
         },
         "misleadingGuidance": {
           "question": "Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?",
-          "check": "At the next real handoff, save the owner’s intended action. Compare two active maintainers, one with Simplex. Track advice through the deadline, verify the affected and unaffected actions and record any intervention.",
+          "check": "Save the intended checks before the next handoff. Compare two active maintainers, one with Simplex. For each skipped check, look for evidence covering the same risk or an explicit decision to retire it. Compare with a redundant check and verify the actions by the deadline.",
           "basis": [
             "coordinationRationale",
             "maintenanceRoles",
