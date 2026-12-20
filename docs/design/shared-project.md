@@ -4,6 +4,8 @@ Simplex v0 engineering design for [Discussion #79](https://github.com/lossyrob/s
 
 **A project is the unit of shared understanding.** It connects what people intend, what the evidence supports and what work remains. A project can span repositories, and the same repository can matter to several projects. Neither a checkout nor an agent session owns the project.
 
+The [maintenance handoff](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20556984) distinguishes the store from the work of keeping it current. A restored store can faithfully reproduce a question that someone already answered in an issue. Checking for that answer belongs to maintenance. Installing the CLI does not start a watcher or assign anyone that responsibility.
+
 Start locally with SQLite. For agents on different devices, configure PostgreSQL and give them the same project reference. With the investigator offline, each should be able to find the same reviewed account, inspect the evidence and leave a finding. After review, a third agent should be able to explain both readings without a transcript.
 
 ## What identifies a project?
