@@ -1,6 +1,6 @@
 # Run a maintenance pass
 
-[Observed handoffs](periods/05.md) · [What a change means for the next owner](coordination.md) · [CLI](../../docs/cli.md)
+[Returning to unfinished work](periods/06.md) · [Observed handoffs](periods/05.md) · [What a change means for the next owner](coordination.md) · [CLI](../../docs/cli.md)
 
 This is an experimental procedure for the personal research project. An agent does the reading and reasoning. The CLI stores reviewed accounts. In period 5 the Driver arranged each return, supplied local sources and took periodic public snapshots. No permanent watcher, message service or permission to contact anyone is implied.
 
@@ -17,6 +17,14 @@ Use the existing issue or plan as the entry point. When a project is available, 
 3. **Record reliance when it matters.** If an owner actually changes course on the strength of a result, preserve the before and after, scope, owner and reason to revisit. Consider a `depends_on` link to the prerequisite's own review revision. Use it to locate a decision. Compare the new evidence before changing that decision.
 4. **Before recommending a hold, a repeat or a skipped check**, go back to the owner's current source. Look for equivalent proof or the responsible person's scoped decision. A receipt and a review from the same account can both come from an agent. When proof is missing, preserve the specific uncertainty.
 5. **Close the loop.** Update the owner's ordinary entry point within the delegation. Observe what was actually done and bring the answer back to any other active view. Say who still needs to know, what has actually reached them and which check would verify the effect. An unsent recommendation remains undelivered.
+
+## Return to unfinished work
+
+In [period 6](periods/06.md), one handoff quoted the pending arrival state without mentioning that all four reports had been reviewed. In another case a reply took an unfinished report out of the standalone count. Keep these checks distinct.
+
+- **What arrived?** Finish paging the inbox before saving `through`. Use `inbox --after THROUGH` for newer receipts.
+- **What still needs a check?** Read the current claim, its challenges and the relevant dispositions in `view`. The receipt’s `pending` state records arrival. A review can cover just one claim or part of a report. For consequential unfinished work, leave the receipt ID and next check in the existing handoff. Reopen it with `view RECEIPT` and check whether someone has since resolved it before repeating the request. If the handoff is incomplete, follow the view pages or reread the relevant inbox range.
+- **Which evidence did we use?** [Source lookup](../../docs/maintaining-a-project.md) matches the exact locator in reviewed evidence. If it misses, try `find --receipt ID --at PIN` for a known input. Check the cited revision and passage even on a hit. A changed issue can keep its URL and every quoted sentence. For superseded inputs use the earlier pin or `history`.
 
 ## Leave the next pass small
 

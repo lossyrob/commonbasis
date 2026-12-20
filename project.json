@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodFive",
-  "update": "A fresh session recovered two pending findings from a shared project and spotted that issue #84 still pointed to the previous round. After the planned update, another reader found the same next action from the issue alone. Both sessions ran on one machine.",
+  "record": "periodSix",
+  "update": "A handoff quoted four pending arrivals without saying all four had been reviewed. In a separate rehearsal an unfinished report dropped out of the standalone count when someone replied. Keep the remaining check with the receipt ID. Both maintainers found the affected plan from a supplied pair. Independent discovery is still open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -911,8 +911,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Check current owner evidence and authority before suggesting an omission. Follow the action through the deadline and measure maintenance and interventions.",
-      "sha256": "3edb7651483f76655e852c6fec70ad6f3919e6bf43e2ea9349d2abcd66465c6d"
+      "observed": "Carry open checks and verify source versions on return. Recheck current evidence and authority before suggesting an omission. Track the owner’s action and the cost of maintenance.",
+      "sha256": "220196a82675a8184630832fd0b0bed5e0f767e10322e6d539dad968bf546f0c"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -921,8 +921,8 @@
     },
     "maintenancePass": {
       "source": "experiments/factory/maintenance.md",
-      "observed": "Experimental procedure for an agent with ordinary sources, a scoped decision and an optional project. The Driver scheduled returns and supplied the routes.",
-      "sha256": "825f41829a6b90b2e1094a39307ce15dd71251002b936227f1629603e811aadc"
+      "observed": "The research procedure separates new arrivals from unfinished work. Try a receipt when a locator misses, then compare the cited version with the current source.",
+      "sha256": "87bfc5aed5c23a380ecb57a8ba04768108bb874d260483c84ac809fee871f0ff"
     },
     "profileCheck": {
       "source": "experiments/replay/maintenance/README.md",
@@ -953,6 +953,21 @@
       "source": "experiments/factory/periods/05.md#a-real-research-handoff",
       "observed": "A fresh session on the same machine verified two pending public references and flagged the old issue. A reader starting from the revised issue recovered the same next action. The coordinator supplied access and already intended the update.",
       "sha256": "8d79fa9f2de30e5f98f3b93faa6419788d7f8dc78396091f603bdf277ffad037"
+    },
+    "periodSix": {
+      "source": "experiments/factory/periods/06.md",
+      "observed": "Both dispatchers identified the return plan from the same supplied pair. The owner used the ordinary recommendation. Two successors identified a new report without reassigning four completed reviews.",
+      "sha256": "0fc27796b1cf6bf6fb35cb62918b6ee8012797150559c2c78377f22afeeed922"
+    },
+    "returnReplay": {
+      "source": "experiments/replay/maintenance/return.py",
+      "observed": "After a complete inbox scan a replied-to report can remain unevaluated with zero standalone reports. Its receipt still recovers the thread. A direct challenge reaches the affected claim.",
+      "sha256": "67a5fae936514674bb5efdd7feec1f259ae79ad71a2385c7d8b9e7fdb37471d9"
+    },
+    "sourceReturn": {
+      "source": "experiments/factory/periods/06.md#a-source-match-can-mislead-in-either-direction",
+      "observed": "Receipt lookup recovered a review whose evidence used a different URL. The same issue URL and three accurate quotes later missed a new instruction.",
+      "sha256": "4fc72720ebf25cade01cdb2b7392ed276a39849f927b3046377d8dede08eb82b"
     }
   },
   "commitments": {
@@ -991,6 +1006,9 @@
         "accountAuthority",
         "authorityFixture",
         "researchReturn",
+        "periodSix",
+        "returnReplay",
+        "sourceReturn",
         "readerChoices",
         "decisionReturn",
         "decisionHistory",
@@ -1008,11 +1026,11 @@
         "cliTrace"
       ],
       "work": [],
-      "assessment": "Both operators changed builds using updated ordinary handoffs. The project helped recover the research later. In a fictional exercise one reader would have skipped a required restore after mistaking an agent’s review for a human decision. No real check was waived.",
+      "assessment": "A maintained issue and a shared project led to the same research choice. A real return plan gained a check for unfinished reports through an ordinary handoff. The coordinator supplied the candidate plans and delivered the message. A review still cannot establish authority to waive a check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-      "step": "On the next change with an unnamed consumer, compare ordinary monitoring with a maintained project. Record who finds the connection and verify the action. Check the owner’s latest answer and the authority for any exception before recommending a skip.",
+      "step": "Carry unfinished reports and verify the source revision. On an arriving change with an unnamed consumer, compare ordinary monitoring with a maintained project. Verify the owner’s action and authority for any exception.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",
@@ -1050,18 +1068,21 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "0374a6e297f104fc358d960176238de7e5a7b428b9b4c58ec98d273abc59caca"
+            "reviewed": "82c0a40b0f866a441f1ab39e5f172c5618e3a0b1c67b5b80c447bf4337a7a2e8"
           }
         },
         "unassistedRouting": {
           "question": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-          "check": "Find an existing dated plan at risk. Start from the arriving evidence and ordinary project access. Keep the owner and expected answer out of the assignment. Count any manual introduction, unneeded interruption or missed action.",
+          "check": "On return, carry open checks and verify the source version. For a dated plan at risk, compare ordinary monitoring with the same access plus the project. Withhold the shortlist, owner and expected answer. Verify the action and count interventions and upkeep.",
           "basis": [
             "periodFive",
             "researchReturn",
             "linkExercise",
             "maintenancePass",
-            "handoffSafety"
+            "handoffSafety",
+            "periodSix",
+            "returnReplay",
+            "sourceReturn"
           ]
         }
       }
