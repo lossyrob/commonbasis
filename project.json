@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "maintenanceRoles",
-  "update": "Rob endorsed a shared knowledge store and a maintenance engine that helps independent software factories respond to change. Asking a participating session what it relies on is a proposal. No watcher or messaging service is running as part of this research.",
+  "record": "periodFive",
+  "update": "A fresh session recovered two pending findings from a shared project and spotted that issue #84 still pointed to the previous round. After the planned update, another reader found the same next action from the issue alone. Both sessions ran on one machine.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening distinguishes pending findings from a claim the maintainer publishes with evidence. A challenge does not rewrite the prior view.",
-      "sha256": "845d2a4191090bf791971e4ec53e602f3c8a4c47f3fd62c9d2109f041cc7c00a"
+      "observed": "The approved opening is intact. The README links to the coordination rationale and identifies how the CLI preserves findings and reviewed claims.",
+      "sha256": "b5aa0523190c6354a7a7fbb41dbce5d9a1a570779dc0159cbddfd1280741faa8"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -36,8 +36,8 @@
     },
     "guide": {
       "source": "REVIEW.md",
-      "observed": "The review guide identifies which edits remain pending.",
-      "sha256": "107334d6bf43f0a9d91e3fb9682d3d5761424edf6be9af25f102bf5b4be35648"
+      "observed": "The review guide links to Rob’s experience, design challenges and alternatives. It still identifies the two pending catalog edits.",
+      "sha256": "12cadf2f9d7215f3f2cc62d6f19f7fd69fb06ca6668143e76a7fc807e2257580"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -746,8 +746,8 @@
     },
     "researchChoice": {
       "source": "experiments/README.md#choosing-research",
-      "observed": "Research reviews start from the project outcome and consider building or using the capability. A focused study should distinguish decisions and account for what the coordinator supplied.",
-      "sha256": "8d7017f1143452af363c83d20712ef6a8f360fbe9077352294aed45e1cb3dab1"
+      "observed": "Choose a decision exposed by a coordination failure. Separate the effect of adding maintenance from the effect of changing the store. Record handoffs and model changes.",
+      "sha256": "0e6a9a91db5ce06ae91ff963bcb854a1bdce5ffbb8b0d57712cc9945a46cea70"
     },
     "pilotDirection": {
       "source": "experiments/replay/direction/README.md#where-this-pilot-changed-the-next-assignment",
@@ -766,8 +766,8 @@
     },
     "evaluationCases": {
       "source": "experiments/README.md#building-toward-repeatable-evaluations",
-      "observed": "Keep dated cases for future replay. Candidate measures cover timely verified actions, needless interruptions, latency and total upkeep. A general evaluation runner remains future work.",
-      "sha256": "9e2226d8cff75f1d748f361d38ff245b6d3d41cc6e247519a2724a049b8ddb9d"
+      "observed": "Record the earlier plan, contrary evidence, advice used and actual actions. Distinguish harmful suggestions from actions taken and track time, interruptions and upkeep.",
+      "sha256": "d0cffda838219b709c3484c02359209cd852a3ad1c050b94ad084bec9cfc4461"
     },
     "periodOne": {
       "source": "experiments/factory/periods/01.md#project-decision",
@@ -903,6 +903,56 @@
       "source": "docs/design/overview.md#asking-a-participating-session",
       "observed": "A maintainer could ask which check a session is relying on. An answer can reveal an assumption. Verify the cited evidence separately. Silence leaves the dependency unknown. No transport or contact policy was selected.",
       "sha256": "db4efce978a269711a9ca9472daea41597482e86accbdea3055693392e7d40c5"
+    },
+    "coordinationRationale": {
+      "source": "docs/intent/coordination.md",
+      "observed": "Rob reports persistent coordination failures even with dedicated orchestrators. The eight design challenges guide work. The value of a shared graph over maintained ordinary tools remains an open question.",
+      "sha256": "c7704b6e6fef95472dda18a69ebd568c9cfd25cd563e57bc508cc46b694b2ca2"
+    },
+    "handoffSafety": {
+      "source": "experiments/README.md#next-round",
+      "observed": "Check current owner evidence and authority before suggesting an omission. Follow the action through the deadline and measure maintenance and interventions.",
+      "sha256": "3edb7651483f76655e852c6fec70ad6f3919e6bf43e2ea9349d2abcd66465c6d"
+    },
+    "periodFive": {
+      "source": "experiments/factory/periods/05.md",
+      "observed": "Two operators changed their planned executable after the ordinary handoffs and owner proof changed. The extra project corroborated a decision. The independent cost and benefit of automatic routing remain unknown.",
+      "sha256": "302d068e15d99e9dae6a0f6b96fc0b3fd613bddfdc7ec169b69083f451a7f91d"
+    },
+    "maintenancePass": {
+      "source": "experiments/factory/maintenance.md",
+      "observed": "Experimental procedure for an agent with ordinary sources, a scoped decision and an optional project. The Driver scheduled returns and supplied the routes.",
+      "sha256": "825f41829a6b90b2e1094a39307ce15dd71251002b936227f1629603e811aadc"
+    },
+    "profileCheck": {
+      "source": "experiments/replay/maintenance/README.md",
+      "observed": "An unselected Windows profile blocked the old local read after rollback. New and old builds recovered checked data in dedicated profile-free SQLite homes.",
+      "sha256": "17cc835d956fdc7e627585f3ad9af6440ff399d69ee33cc6ec84c59a280f3993"
+    },
+    "profileReplay": {
+      "source": "experiments/replay/maintenance/switched.py",
+      "observed": "Two temporary homes isolate the unselected-reference effect on explicit local reads. This replay uses no native credential provider.",
+      "sha256": "343ea1c5dc08da2ef6f032d26e8ce9976d5e0a7efb619b24f44cc91f0bb054b1"
+    },
+    "linkExercise": {
+      "source": "experiments/factory/periods/05.md#what-the-link-bought",
+      "observed": "One explicit reliance enabled reverse navigation. A pending challenge and a newer review need separate interpretation. Four readers reached the same scoped decisions with or without the link.",
+      "sha256": "41acc98ec0b2aff37d91a84e131bd0c40514c4721244051404ae9cc3d12ee7d3"
+    },
+    "accountAuthority": {
+      "source": "experiments/replay/maintenance/authority.md",
+      "observed": "In a simulation one reader would have omitted a required restore on the strength of an agent-authored review. A second reader of the same record kept it. No one performed the handoff.",
+      "sha256": "4c8c44f5d8ae99335a2695b84a66ee150b58e095c194f5552876d167a00a2c0c"
+    },
+    "authorityFixture": {
+      "source": "experiments/replay/maintenance/exception.py",
+      "observed": "A pending note, a reviewed note and independent confirmation in an exercise record distinguish an account label from an authorized decision.",
+      "sha256": "9c5d6d914efb09bb963c9615237e8afafb7ad028dadcf923e24e7b5855326725"
+    },
+    "researchReturn": {
+      "source": "experiments/factory/periods/05.md#a-real-research-handoff",
+      "observed": "A fresh session on the same machine verified two pending public references and flagged the old issue. A reader starting from the revised issue recovered the same next action. The coordinator supplied access and already intended the update.",
+      "sha256": "8d79fa9f2de30e5f98f3b93faa6419788d7f8dc78396091f603bdf277ffad037"
     }
   },
   "commitments": {
@@ -911,10 +961,12 @@
       "intent": "reconciliation",
       "basis": [
         "participation",
+        "coordinationRationale",
         "maintenanceRoles",
         "maintenanceExample",
         "sessionQuestions",
         "coordinationReview",
+        "handoffSafety",
         "researchChoice",
         "pilotDirection",
         "schedulerReceipt",
@@ -931,6 +983,14 @@
         "periodTwo",
         "periodThree",
         "periodFour",
+        "periodFive",
+        "maintenancePass",
+        "profileCheck",
+        "profileReplay",
+        "linkExercise",
+        "accountAuthority",
+        "authorityFixture",
+        "researchReturn",
         "readerChoices",
         "decisionReturn",
         "decisionHistory",
@@ -948,11 +1008,11 @@
         "cliTrace"
       ],
       "work": [],
-      "assessment": "Both owners chose the same checks in time. One owner answered in the plan and issue. A later maintenance pass cleared the open question in Simplex. A fresh reader recovered the limits of a separate trial from the updated project. In the separate navigation example, a reader traced two supplied dependencies and kept the plan that had independent evidence.",
+      "assessment": "Both operators changed builds using updated ordinary handoffs. The project helped recover the research later. In a fictional exercise one reader would have skipped a required restore after mistaking an agent’s review for a human decision. No real check was waived.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
-      "gap": "Does maintenance uncover a dependency before the owner acts? What can an agent report up front, and when would asking a participating session be worth the interruption?",
-      "step": "Save an owner’s plan before new evidence arrives. Let two maintainers update ordinary tools independently, one with Simplex. Measure time to notice the change, connect it to the plan, reach the owner and verify the response. Check which other work safely continues.",
+      "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
+      "step": "On the next change with an unnamed consumer, compare ordinary monitoring with a maintained project. Record who finds the connection and verify the action. Check the owner’s latest answer and the authority for any exception before recommending a skip.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",
@@ -970,6 +1030,39 @@
             "evidence": "decisionReturn",
             "reviewed": "34e6584651057a0e9763df55504a5d03d0fa91a4687ff4a1a1db17e89f87cd10"
           }
+        },
+        "misleadingGuidance": {
+          "question": "Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?",
+          "check": "Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.",
+          "basis": [
+            "coordinationRationale",
+            "maintenanceRoles",
+            "handoffSafety",
+            "evaluationCases",
+            "readerChoices",
+            "decisionReturn",
+            "periodFive",
+            "profileCheck",
+            "profileReplay",
+            "accountAuthority",
+            "authorityFixture"
+          ],
+          "finding": {
+            "outcome": "Gap",
+            "evidence": "accountAuthority",
+            "reviewed": "0374a6e297f104fc358d960176238de7e5a7b428b9b4c58ec98d273abc59caca"
+          }
+        },
+        "unassistedRouting": {
+          "question": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
+          "check": "Find an existing dated plan at risk. Start from the arriving evidence and ordinary project access. Keep the owner and expected answer out of the assignment. Count any manual introduction, unneeded interruption or missed action.",
+          "basis": [
+            "periodFive",
+            "researchReturn",
+            "linkExercise",
+            "maintenancePass",
+            "handoffSafety"
+          ]
         }
       }
     },

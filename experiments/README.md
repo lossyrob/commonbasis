@@ -6,23 +6,21 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
-[Period 4](factory/periods/04.md) reached the planning owners. Both made the same decision on time. One answered in the plan and issue while Simplex [still asked for an answer](replay/reconciliation/README.md#what-happened-to-the-decision). A maintainer happened to return for a different proposal. The [design question](../docs/intent/design-review.md#when-a-finding-changes-someone-elses-plan) remains open.
+[Period 5](factory/periods/05.md) verified two changed choices. Both operators used current ordinary plans and checked the decision source. The extra coordination record supplied history and corroboration. Its value in finding affected work is still open. See the [experimental maintenance pass](factory/maintenance.md).
 
-**What we want to learn.** Can the [maintenance engine](../docs/design/overview.md#three-responsibilities) recognize that a change matters to another plan and reach it in time, even if that team never opens Simplex? The store preserves the answer once it arrives. Someone still has to discover the connection.
+**Next opportunity.** Start with a dated plan the owner is already using. Follow an incoming change where the source does not name the affected person. Can maintenance discover the consumer before that person acts? Let the ordinary watcher and the maintainer work from the same accessible sources. Withhold the dependency and the intended answer. Record any introduction, reminder or special access the Driver supplies. If no such choice is available, preserve the observation and wait for a better case.
 
-**Proposed for the next authorized period.** Find a decision where new evidence could actually change what another owner does. For example, a validation result might narrow which clients can be used together. Save the original action, who can revise it, the normal place to record it and the deadline. Include another action that should safely continue. Use the [independent review](factory/README.md) to challenge the choice. If no live decision qualifies, stop this comparison.
+Capture the owner's intended action before offering advice. Check the current source immediately before suggesting a repeat, delay or omission. If someone [drops a check](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20557903), look for evidence covering the same risk or an explicit decision by the responsible person. Check [who actually authorized an exception](replay/maintenance/authority.md). Verify what the owner did by the deadline and what independent work could still proceed. Do not let a preventable mistake proceed to score a test.
 
-Give both paths maintained issues, plans, ordinary notifications, search, reviews and accessible evidence. Give one maintainer a local [CLI project](../docs/cli.md) as well. Let the two maintainers make different updates. Leave the dependency and expected answer out of the assignments. The next owner can work through ordinary tools and answer once. Count any introductions, copies or reminders. Record what prompts anyone to return to the owner's work. If a session would ask twice or act on the old plan, test the smallest repair separately. Would looking for the owner's latest answer at that moment be enough?
+Measure separately when a change appeared, was captured, was understood, reached an owner and led to verified action. Score stale advice, proposed duplicate requests, actual requests and harm separately. Track upkeep on both paths. A [question to a participating session](../docs/design/overview.md#asking-a-participating-session) remains a possible later intervention. No standing outreach or watcher runs here.
 
-Measure from the source change to detection, recognition of the consequence, delivery and a verified response. Mark missing times as unknown. Record which sources were covered, how much changed and what waited. A fast index update can still miss a decision.
-
-A [question to a participating session](../docs/design/overview.md#asking-a-participating-session) is a possible later intervention. Keep assumptions reported unprompted separate from answers elicited by a maintainer. Use a local example first. Count whether asking revealed a dependency, changed the action or interrupted someone unnecessarily. There is no standing outreach or watcher in this plan.
-
-Verify the next action by the deadline, including the scope of what still holds. Count duplicate requests proposed and sent separately, unnecessary delays, time to correction and work to keep each view current. Stop expanding the comparison if ordinary tools repeatedly suffice at lower cost. A [changed source](replay/reconciliation/README.md#which-source-should-we-recheck) alone cannot establish whether a decision changed.
-
-Earlier periods covered [ownership and receipt delivery](factory/periods/01.md), [a change to migration timing](factory/periods/02.md) and [a qualification on a different thread](factory/periods/03.md). The [dated public cases](replay/intake/README.md), [earlier replay](replay/returning/README.md#repeat-the-client-check) and [upgrade check](replay/reconciliation/README.md#repeat-the-upgrade) remain available.
+Earlier periods covered [ownership](factory/periods/01.md), [timing](factory/periods/02.md), [a different thread](factory/periods/03.md) and [an answer outside the original plan excerpt](factory/periods/04.md).
 
 ## Choosing research
+
+Start with one [coordination failure](../docs/intent/coordination.md#design-challenges-to-test) and a decision it could affect. A short replay can isolate a mechanism. To study accumulated context, preserve successive versions, handoffs and changes in how work is grouped. Record what the new session could recover after the earlier one was gone. Keep the model and date with each observation.
+
+Separate two questions. Does dedicated maintenance improve on the team's usual workflow? Given comparable maintenance, does a shared store help more than actively maintained documents, issues and watchers? Choose the comparison that could change the decision. If the only difference is the store, the value of dedicated maintenance itself remains open.
 
 Start each direction review from the project outcome. Before showing the queue, ask an independent reviewer what is missing and whether the current question is worth pursuing.
 
@@ -37,6 +35,7 @@ For a future comparison, give both teams ordinary issues, designs, open changes 
 | Question | Candidate measurements |
 | --- | --- |
 | Did the team act in time? | Verified correct actions before the deadline out of affected decisions. Report misses, late actions and unscorable cases separately. |
+| Did guidance make a decision worse? | Preserve the earlier plan, the advice used and the evidence that contradicts it. Separate a misleading answer, a proposed mistake, an intercepted action and an actual wrong action. Mark uncertain attribution. |
 | Did it disturb unrelated work? | Unnecessary holds or rechecks out of unaffected decisions. |
 | How long did coordination take? | Time from evidence becoming available to discovery, owner action and verification. Keep unresolved cases visible. |
 | What did each approach cost? | Human minutes, agent usage, repeated investigation, maintenance and rework across the same period. Include setup and manual routing. |

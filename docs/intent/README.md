@@ -1,5 +1,7 @@
 # Where the design intent stands
 
+For the current rationale, start with [why coordination got hard and what Simplex still has to prove](coordination.md). Rob endorsed the problem and the design challenges. The choice of a shared graph remains open to evidence.
+
 **Draft interpretation · 13 December 2026**  
 This is an agent’s reading of Rob’s [first eleven messages](conversation.md). It records the reasoning behind a possible design. Only the scope of assent visible in the conversation is attributed to Rob. No priorities, permissions or implementation decisions arise from this document itself.
 

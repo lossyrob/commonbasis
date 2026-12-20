@@ -8,6 +8,8 @@ Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked 
 
 With the [Rust CLI](docs/cli.md), agents can leave findings and a maintainer can publish a reviewed claim with its evidence in SQLite or PostgreSQL. A later linked challenge appears beside the claim without rewriting the earlier view.
 
+**[Why try a shared store when we have Markdown and issues?](docs/intent/coordination.md)** Read what broke down across workstreams, what a simpler approach could still solve and how to tell if shared knowledge steers an agent wrong.
+
 ## Start with a failure
 
 Suppose we want every server in a preview to serve the approved catalog. A and B pass, and an inventory says those are all the servers. Then someone discovers a second enrollment path.

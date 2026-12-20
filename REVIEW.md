@@ -10,6 +10,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 
 | Question | Where to look |
 |---|---|
+| Why go beyond documents, watchers and issue hierarchies? | [What Rob tried](docs/intent/coordination.md#what-became-hard), [eight design challenges](docs/intent/coordination.md#design-challenges-to-test), [when to use a simpler approach](docs/intent/coordination.md#what-would-change-our-minds) |
 | When did evidence actually change the next assignment? | [The personal research pilot, ordinary handoffs and a changing release forecast](experiments/replay/direction/README.md) |
 | Does showing a passage change the next action? | [Fourteen dispatch readings and the cost of widening a source lookup](docs/iterations/40-reading-budget.md) |
 | What could a reader have known at a particular time? | [Historical records and reconstruction](docs/iterations/38-replay.md), [pending changes and what fits on the first page](docs/iterations/39-handoff-replay.md), [run the example](experiments/replay/README.md) |
