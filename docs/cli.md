@@ -54,7 +54,7 @@ If the only selected copy is missing or damaged, run `install` from the exact tr
 
 If the launcher itself is missing, run `install` from the original launcher build. This preserves the current and previous selections, even after upgrades. Move a damaged launcher aside first; the installer will not replace it.
 
-On Unix the selected build replaces the launcher process. On Windows the launcher uses a job object so terminating the launcher also stops the selected build. If the host forbids that binding, startup fails before a writer can run. Cancellation cannot undo a committed transaction: recover the announced request key before retrying.
+On Unix the selected build replaces the launcher process. During an installation probe, Ctrl-C or `SIGTERM` stops the probe group and leaves the previous selection in place. On Windows the launcher uses a job object so terminating the launcher also stops the selected build. If the host forbids that binding, startup fails before a writer can run. Cancellation cannot undo a committed transaction: recover the announced request key before retrying.
 
 ## Recover a store
 

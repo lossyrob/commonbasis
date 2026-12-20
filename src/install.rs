@@ -11,9 +11,26 @@ use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+#[cfg(unix)]
+use std::sync::{
+    Arc, LazyLock,
+    atomic::{AtomicBool, Ordering},
+};
 use std::time::{Duration, Instant};
 
 const DIRECTORY: &str = "simplex-install";
+
+#[cfg(unix)]
+static INTERRUPTED: LazyLock<Arc<AtomicBool>> = LazyLock::new(Arc::default);
+
+fn check_interruption() -> Result<()> {
+    #[cfg(unix)]
+    ensure!(
+        !INTERRUPTED.load(Ordering::Relaxed),
+        "installation interrupted"
+    );
+    Ok(())
+}
 
 fn name() -> String {
     format!("simplex{}", env::consts::EXE_SUFFIX)
@@ -218,6 +235,7 @@ pub fn dispatch() -> Result<()> {
 
 fn probe_output(command: &mut Command, arg: &str) -> Result<Vec<u8>> {
     const LIMIT: usize = 1024 * 1024;
+    check_interruption()?;
     let mut child = command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -234,6 +252,7 @@ fn probe_output(command: &mut Command, arg: &str) -> Result<Vec<u8>> {
     });
     let start = Instant::now();
     let pause = || -> Result<()> {
+        check_interruption()?;
         ensure!(
             start.elapsed() < Duration::from_secs(15),
             "staged {arg} timed out"
@@ -250,6 +269,7 @@ fn probe_output(command: &mut Command, arg: &str) -> Result<Vec<u8>> {
             .map_err(|_| anyhow::anyhow!("staged {arg} reader failed"))??;
         ensure!(bytes.len() <= LIMIT, "oversized staged {arg} output");
         loop {
+            check_interruption()?;
             if let Some(status) = child.inner().try_wait()? {
                 ensure!(status.success(), "staged {arg} failed ({status})");
                 return Ok(bytes);
@@ -365,6 +385,7 @@ fn stage(root: &Path, source: &Path) -> Result<String> {
         let candidate = staging.path().join(name());
         copy_executable(source, &candidate, &id, false)?;
         probe(root, &candidate, &id)?;
+        check_interruption()?;
         // Windows can hold the probe directory open. Copy the verified bytes
         // rather than moving a directory that just contained a running image.
         copy_executable(&candidate, &dest, &id, exists)?;
@@ -396,6 +417,13 @@ pub fn switch(action: Action) -> Result<Value> {
         .open(root.join("switch.lock"))
         .context("installation unavailable; run install first")?;
     lock.lock().context("cannot lock installation")?;
+    // The probe is outside the terminal's process group. Keep this one-shot
+    // installer alive to stop and reap it through the normal failure path.
+    #[cfg(unix)]
+    for signal in [signal_hook::consts::SIGINT, signal_hook::consts::SIGTERM] {
+        signal_hook::flag::register(signal, Arc::clone(&INTERRUPTED))
+            .context("cannot monitor installation signals")?;
+    }
     let old = load(&root)?;
     let mut restored_launcher = false;
     if let Some(choice) = &old {
@@ -480,6 +508,7 @@ pub fn switch(action: Action) -> Result<Value> {
     let mut tmp = tempfile::NamedTempFile::new_in(&root)?;
     tmp.write_all(&serde_json::to_vec(&next)?)?;
     tmp.as_file().sync_all()?;
+    check_interruption()?;
     tmp.persist(root.join("selection.json"))
         .context("cannot switch the selected build")?;
     Ok(response)

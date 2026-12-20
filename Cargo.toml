@@ -24,5 +24,8 @@ url = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
 whoami = "1"
 
+[target.'cfg(unix)'.dependencies]
+signal-hook = { version = "0.3", default-features = false }
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import sqlite3
 import subprocess
 import tempfile
@@ -34,6 +35,38 @@ def client(home, exe, backend="local", password=None):
         return json.loads(p.stdout)
 
     return run
+
+
+def interrupt_probe(home, launcher, selector):
+    candidate = home / "stalled-probe"
+    fixture = Path(__file__).parent / "fixtures" / "stalled_probe.rs"
+    subprocess.run(["rustc", fixture, "-o", candidate], check=True, timeout=60)
+    before = selector.read_bytes()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        marker = home / f"probe-{sig.name}"
+        env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_TEST_PROBE_PID=str(marker))
+        switch = subprocess.Popen([launcher, "upgrade", "--from", candidate], cwd=home,
+                                  env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 10
+            while not marker.exists() or not marker.stat().st_size:
+                if switch.poll() is not None or time.monotonic() >= deadline:
+                    raise AssertionError("probe did not start")
+                time.sleep(0.025)
+            pid = int(marker.read_text(encoding="ascii"))
+            switch.send_signal(sig)
+            out, err = switch.communicate(timeout=5)
+            assert switch.returncode and not out and b"installation interrupted" in err, err
+            assert selector.read_bytes() == before
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                continue
+            raise AssertionError(f"probe {pid} survived {sig.name}")
+        finally:
+            if switch.poll() is None:
+                switch.kill()
+                switch.wait(timeout=5)
 
 
 def installation(home, release, debug):
@@ -80,6 +113,8 @@ def installation(home, release, debug):
     invalid = home / "invalid"
     invalid.write_bytes(b"not a program")
     selector = launcher.parent.parent / "selection.json"
+    if os.name != "nt":
+        interrupt_probe(home, launcher, selector)
     before = selector.read_bytes()
     installed("upgrade", "--from", invalid, error="cannot run staged")
     assert selector.read_bytes() == before
