@@ -684,6 +684,11 @@
       "observed": "A failed switch preserved the installed selection. A repeated migration and clean restores preserved synthetic history and evidence on one host. No deployed store was tested.",
       "sha256": "61773f7f62c0829c45d5f07159b356ede0d02a0a1cbb50ada9587f3d559ecf8c"
     },
+    "cliProfiles": {
+      "source": "docs/cli.md#windows-profile-result",
+      "observed": "Two Windows profiles reached independent TLS stores. A missing or invalid credential did not select another store. The environment-backed path still works. This used synthetic credentials, not Entra.",
+      "sha256": "b6ab94686d6131c136c8460ecad38ecc1a6ff1b9af55a57de7ee384186b8bdd0"
+    },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
       "observed": "Four independent Kafka 3.6.0 notes. The tester named both rehearsals explicitly.",
@@ -967,6 +972,7 @@
       "goal": "Explain what works today",
       "intent": "purpose",
       "basis": [
+        "cliProfiles",
         "opening",
         "adoption",
         "overview",
@@ -979,7 +985,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The root and catalog guides in this checkout offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing covers earlier revisions.",
+      "assessment": "The CLI guide distinguishes Windows Credential Manager profiles from environment-backed automation. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },

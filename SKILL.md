@@ -52,11 +52,16 @@ project or incompatible store to its maintainer rather than creating a substitut
 
 ## Maintainer
 
-`simplex project create NAME` initializes local SQLite if needed. For an existing
-PostgreSQL database, register a profile with `simplex backend add lab --postgres
-postgresql://user@host/database`, supply `SIMPLEX_PG_PASSWORD` in the environment,
-and use `simplex --backend lab migrate` before creating the project there.
-Do not put passwords in the URL. Reserve migration for the designated maintainer.
+`simplex project create NAME` initializes local SQLite if needed. For PostgreSQL,
+use a profile name, never a secret, with `--backend`, `SIMPLEX_BACKEND` or
+`simplex backend default NAME`. On Windows, pipe one approved full PostgreSQL URI
+from a password manager into `simplex backend add lab --credential-stdin`.
+Use `backend rotate lab --credential-stdin` to replace it. Never put the URI in
+arguments, chat or logs. For automation use `backend add lab --postgres
+postgresql://user@host/database --password-env LAB_PASSWORD` with a password-free
+endpoint. Existing profiles keep their environment settings. Both paths verify
+TLS; supply `--ca-cert PATH` at setup for a private CA. Check the target UUID.
+Reserve `simplex --backend lab migrate` for the designated maintainer.
 Back up existing stores and stop old clients before migrating to schema 4.
 `simplex version` reports the running `build` and, for an installed binary,
 `install.current`. Only use `install` or `upgrade --from FILE` with explicitly
