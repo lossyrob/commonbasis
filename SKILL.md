@@ -54,8 +54,9 @@ project or incompatible store to its maintainer rather than creating a substitut
 
 `simplex project create NAME` initializes local SQLite if needed. For PostgreSQL,
 use a profile name, never a secret, with `--backend`, `SIMPLEX_BACKEND` or
-`simplex backend default NAME`. On Windows, pipe one approved full PostgreSQL URI
-from a password manager into `simplex backend add lab --credential-stdin`.
+`simplex backend default NAME`. On macOS or Windows, pipe one approved full
+PostgreSQL URI from a password manager into `simplex backend add lab
+--credential-stdin`. This uses macOS Keychain or Windows Credential Manager.
 Use `backend rotate lab --credential-stdin` to replace it. Never put the URI in
 arguments, chat or logs. For automation use `backend add lab --postgres
 postgresql://user@host/database --password-env LAB_PASSWORD` with a password-free

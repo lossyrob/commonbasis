@@ -684,6 +684,11 @@
       "observed": "A failed switch preserved the installed selection. A repeated migration and clean restores preserved synthetic history and evidence on one host. No deployed store was tested.",
       "sha256": "61773f7f62c0829c45d5f07159b356ede0d02a0a1cbb50ada9587f3d559ecf8c"
     },
+    "cliKeychain": {
+      "source": "docs/cli.md#macos-keychain-profile-result",
+      "observed": "On macOS two Keychain profiles selected separate TLS stores. Rotation, removal, copied-home isolation and redaction passed with synthetic credentials. Locked keychains and denied prompts remain untested.",
+      "sha256": "182119c1b0a0d5a744587ec679e6acbcd24e622b593f3f2b6a0a7f4ce9338b82"
+    },
     "cliProfiles": {
       "source": "docs/cli.md#windows-profile-result",
       "observed": "Two Windows profiles reached independent TLS stores. A missing or invalid credential did not select another store. The environment-backed path still works. This used synthetic credentials, not Entra.",
@@ -972,6 +977,7 @@
       "goal": "Explain what works today",
       "intent": "purpose",
       "basis": [
+        "cliKeychain",
         "cliProfiles",
         "opening",
         "adoption",
@@ -985,7 +991,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The CLI guide distinguishes Windows Credential Manager profiles from environment-backed automation. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
+      "assessment": "The CLI guide covers macOS Keychain, Windows Credential Manager and environment-backed automation. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },

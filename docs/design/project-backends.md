@@ -10,11 +10,15 @@ Borrow that selection order. A profile is a local route, not a project identifie
 
 ## Resolve credentials only after selection
 
-The [Windows option](../cli.md#windows-credential-manager) stores the full password-bearing URI in Credential Manager. A profile holds only a local reference and optional CA path. The alternative for automation pairs a password-free endpoint with the name of an environment variable. These are mutually exclusive. Neither registration nor selection opens a database; only the selected profile resolves credentials for a connection.
+The [managed options](../cli.md#managed-credentials) store the full password-bearing URI in macOS Keychain or Windows Credential Manager. A profile holds only a local reference and optional CA path. The alternative for automation pairs a password-free endpoint with the name of an environment variable. These are mutually exclusive. Neither registration nor selection opens a database; only the selected profile resolves credentials for a connection.
 
-Windows folds credential target names. Simplex scopes each random reference to the canonical home and exact profile spelling, so two profiles differing only by case remain independent. Configuration writers share the existing lock. An ordinary config-save failure removes only the new credential. Windows and the config file do not share a transaction: a process interrupted between writes can leave an unreferenced credential. Never enumerate or delete unrelated entries to reconcile it.
+Simplex scopes each random reference to the canonical home and exact profile spelling, so two profiles differing only by case remain independent even when the store folds case. The config field (`macos_credential` or `windows_credential`) identifies the required provider. Reject a foreign reference before looking up any credential.
 
-Keep the platform boundary separate from authentication. A future macOS Keychain provider can store a URI under a Mac-specific reference. Entra would instead resolve an identity and acquire a short-lived PostgreSQL token at connection time. Neither a token nor a token-bearing URI belongs in the saved profile or credential store. Neither integration is part of this change.
+On macOS, pin operations to the user's [default file-based keychain](https://developer.apple.com/documentation/technotes/tn3137-on-mac-keychains). A lookup uses a fixed service and an account derived from the reference and scope. Only an explicit item-missing result allows rotation to create a new item. Update or delete the matched item directly and check the result.
+
+Configuration writers share the existing lock. An ordinary config-save failure removes only the new credential. The credential store and config file do not share a transaction. An interruption between writes can leave an unreferenced credential. Never enumerate or delete unrelated entries to reconcile it.
+
+Keep the platform boundary separate from authentication. A future Entra integration would resolve an identity and acquire a short-lived PostgreSQL token at connection time. Neither a token nor a token-bearing URI belongs in the saved profile or credential store.
 
 ## MLflow: select the store separately from the work
 

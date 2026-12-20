@@ -30,20 +30,20 @@ pub enum Backend {
         /// Environment variable for a password-free endpoint (default SIMPLEX_PG_PASSWORD).
         #[arg(long, requires = "postgres", conflicts_with = "credential_stdin")]
         password_env: Option<String>,
-        /// Store one full PostgreSQL URI from redirected stdin in Windows Credential Manager.
+        /// Store one full PostgreSQL URI from redirected stdin in macOS Keychain or Windows Credential Manager.
         #[arg(long)]
         credential_stdin: bool,
         /// PEM certificate authority for a privately issued server certificate.
         #[arg(long)]
         ca_cert: Option<PathBuf>,
     },
-    /// Replace a Windows profile's URI without changing its name, CA or default.
+    /// Replace a managed profile's URI without changing its name, CA or default.
     Rotate {
         name: String,
         #[arg(long, required = true)]
         credential_stdin: bool,
     },
-    /// Delete only this Windows profile's credential. Retain the profile and default.
+    /// Delete only this managed profile's credential. Retain the profile and default.
     ForgetCredential { name: String },
     /// Select a registered profile or the built-in "local" SQLite store.
     Default { name: String },
@@ -57,6 +57,10 @@ enum Profile {
     Environment {
         postgres: String,
         password_env: String,
+        ca_cert: Option<PathBuf>,
+    },
+    MacOS {
+        macos_credential: Uuid,
         ca_cert: Option<PathBuf>,
     },
     Windows {
@@ -110,8 +114,8 @@ fn endpoint(raw: &str, managed: bool) -> Result<Url> {
 
 fn read_uri() -> Result<Zeroizing<String>> {
     ensure!(
-        cfg!(windows),
-        "this option requires Windows Credential Manager"
+        cfg!(any(windows, target_os = "macos")),
+        "this option requires Windows Credential Manager or macOS Keychain"
     );
     let stdin = io::stdin();
     ensure!(
@@ -133,20 +137,50 @@ fn read_uri() -> Result<Zeroizing<String>> {
     }
     ensure!(
         raw.encode_utf16().count() <= 1280,
-        "profile URI exceeds the Windows limit of 1280 UTF-16 code units"
+        "profile URI exceeds the managed profile limit of 1280 UTF-16 code units"
     );
     endpoint(&raw, true)?;
     Ok(raw)
 }
 
 impl Profile {
+    fn managed(ca_cert: Option<PathBuf>) -> Self {
+        let id = Uuid::new_v4();
+        if cfg!(target_os = "macos") {
+            Self::MacOS {
+                macos_credential: id,
+                ca_cert,
+            }
+        } else {
+            Self::Windows {
+                windows_credential: id,
+                ca_cert,
+            }
+        }
+    }
+
     fn credential(&self, home: &Path, name: &str) -> Result<Credential> {
         match self {
             Self::Windows {
                 windows_credential, ..
-            } => Credential::for_profile(home, name, *windows_credential),
+            } => {
+                ensure!(
+                    cfg!(windows),
+                    "this profile requires Windows Credential Manager"
+                );
+                Credential::for_profile(home, name, *windows_credential)
+            }
+            Self::MacOS {
+                macos_credential, ..
+            } => {
+                ensure!(
+                    cfg!(target_os = "macos"),
+                    "this profile requires macOS Keychain"
+                );
+                Credential::for_profile(home, name, *macos_credential)
+            }
             Self::Environment { .. } => {
-                bail!("profile uses an environment variable, not Windows Credential Manager")
+                bail!("profile uses an environment variable")
             }
         }
     }
@@ -169,7 +203,7 @@ impl Profile {
                 url.query_pairs_mut().append_pair("password", &password);
                 (url, ca_cert)
             }
-            Self::Windows { ca_cert, .. } => {
+            Self::Windows { ca_cert, .. } | Self::MacOS { ca_cert, .. } => {
                 let secret = self.credential(home, name)?.read()?;
                 (endpoint(&secret, true)?, ca_cert)
             }
@@ -303,14 +337,11 @@ impl Config {
                 );
                 let ca_cert = ca_cert.map(std::path::absolute).transpose()?;
                 let profile = if let Some(uri) = secret {
-                    let id = Uuid::new_v4();
-                    let entry = Credential::for_profile(home, &name, id)?;
+                    let profile = Profile::managed(ca_cert);
+                    let entry = profile.credential(home, &name)?;
                     entry.write(&uri, false)?;
                     created = Some(entry);
-                    Profile::Windows {
-                        windows_credential: id,
-                        ca_cert,
-                    }
+                    profile
                 } else {
                     let postgres = postgres.context("missing PostgreSQL endpoint")?;
                     let password_env =
@@ -416,26 +447,50 @@ mod tests {
     fn profile_sources_are_mutually_exclusive() {
         let environment =
             "postgres = 'postgresql://user@example.org/db'\npassword_env = 'TEST_PASSWORD'";
-        let vault = format!("windows_credential = '{}'", Uuid::new_v4());
-        assert!(toml::from_str::<Profile>(environment).is_ok());
-        assert!(toml::from_str::<Profile>(&vault).is_ok());
-        assert!(toml::from_str::<Profile>(&format!("{environment}\n{vault}")).is_err());
+        let windows = format!("windows_credential = '{}'", Uuid::new_v4());
+        let macos = format!("macos_credential = '{}'", Uuid::new_v4());
+        for source in [environment, &windows, &macos] {
+            assert!(toml::from_str::<Profile>(source).is_ok());
+        }
+        for (first, second) in [
+            (environment, &windows),
+            (environment, &macos),
+            (&windows, &macos),
+        ] {
+            assert!(toml::from_str::<Profile>(&format!("{first}\n{second}")).is_err());
+        }
     }
 
-    #[cfg(not(windows))]
     #[test]
-    fn windows_profile_never_resolves_to_another_provider() -> Result<()> {
+    fn foreign_profiles_round_trip_but_never_resolve_to_another_provider() -> Result<()> {
         let home = tempfile::tempdir()?;
-        let config: Config = toml::from_str(&format!(
-            "default = 'team'\n[profiles.team]\nwindows_credential = '{}'",
+        let mut config: Config = toml::from_str(&format!(
+            "[profiles.win]\nwindows_credential = '{}'\n[profiles.mac]\nmacos_credential = '{}'",
+            Uuid::new_v4(),
             Uuid::new_v4()
         ))?;
-        assert_eq!(config.list()["default"], "team");
-        assert!(
-            config
-                .connection(home.path(), None, SchemaMode::CreateLocal)
-                .is_err_and(|err| err.to_string().contains("Windows Credential Manager"))
-        );
+        config.save(home.path())?;
+        config = Config::load(home.path())?;
+        assert_eq!(config.list()["postgres"], json!(["mac", "win"]));
+        for (name, supported, provider) in [
+            ("win", cfg!(windows), "Windows Credential Manager"),
+            ("mac", cfg!(target_os = "macos"), "macOS Keychain"),
+        ] {
+            if supported {
+                continue;
+            }
+            config.default = Some(name.to_owned());
+            assert!(
+                config
+                    .connection(home.path(), None, SchemaMode::CreateLocal)
+                    .is_err_and(|err| err.to_string().contains(provider))
+            );
+            assert!(
+                config
+                    .credential(home.path(), name)
+                    .is_err_and(|err| err.to_string().contains(provider))
+            );
+        }
         assert!(!home.path().join("simplex.sqlite").exists());
         Ok(())
     }

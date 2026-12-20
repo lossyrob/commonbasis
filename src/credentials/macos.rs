@@ -1,0 +1,93 @@
+//! Bind every operation to the same default keychain, never the search list.
+use super::*;
+use anyhow::{Context, ensure};
+use core_foundation::base::TCFType;
+use security_framework::os::macos::{
+    keychain::SecKeychain, keychain_item::SecKeychainItem, passwords::SecKeychainItemPassword,
+};
+use security_framework_sys::{base::errSecItemNotFound, keychain_item::SecKeychainItemDelete};
+use sha2::{Digest, Sha256};
+use std::os::unix::ffi::OsStrExt;
+
+const SERVICE: &str = "Simplex PostgreSQL URI v1";
+
+pub struct Credential {
+    keychain: SecKeychain,
+    account: String,
+}
+
+fn account(home: &Path, name: &str, id: Uuid) -> Result<String> {
+    let scope = Sha256::new()
+        .chain_update(home.canonicalize()?.as_os_str().as_bytes())
+        .chain_update([0])
+        .chain_update(name.as_bytes())
+        .finalize();
+    Ok(format!("{id}:{scope:x}"))
+}
+
+impl Credential {
+    pub fn for_profile(home: &Path, name: &str, id: Uuid) -> Result<Self> {
+        Ok(Self {
+            account: account(home, name, id)?,
+            keychain: SecKeychain::default().context("cannot open the default macOS Keychain")?,
+        })
+    }
+
+    fn entry(&self) -> Result<Option<(SecKeychainItemPassword, SecKeychainItem)>> {
+        match self.keychain.find_generic_password(SERVICE, &self.account) {
+            Ok(entry) => Ok(Some(entry)),
+            Err(error) if error.code() == errSecItemNotFound => Ok(None),
+            Err(error) => Err(error).context("macOS Keychain lookup failed"),
+        }
+    }
+
+    pub fn read(&self) -> Result<Zeroizing<String>> {
+        let (value, _) = self
+            .entry()?
+            .context("profile credential missing; use backend rotate")?;
+        let uri = std::str::from_utf8(&value).context("invalid macOS profile credential")?;
+        Ok(Zeroizing::new(uri.to_owned()))
+    }
+
+    pub fn write(&self, uri: &str, replace: bool) -> Result<()> {
+        if replace && let Some((_, mut item)) = self.entry()? {
+            return item
+                .set_password(uri.as_bytes())
+                .context("macOS Keychain update failed");
+        }
+        // Add only. A collision must never overwrite an existing credential.
+        self.keychain
+            .add_generic_password(SERVICE, &self.account, uri.as_bytes())
+            .context("macOS Keychain creation failed")
+    }
+
+    pub fn forget(&self) -> Result<()> {
+        let (_, item) = self.entry()?.context("profile credential missing")?;
+        // The safe delete wrapper discards the status. Report failed cleanup.
+        // SAFETY: item owns this exact reference for the duration of the call.
+        let status = unsafe { SecKeychainItemDelete(item.as_concrete_TypeRef()) };
+        ensure!(
+            status == 0,
+            "macOS Keychain deletion failed (status {status})"
+        );
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn account_binds_the_reference_to_exact_name_and_canonical_home() -> Result<()> {
+        let home = tempfile::tempdir()?;
+        let other = tempfile::tempdir()?;
+        let id = Uuid::new_v4();
+        let key = account(home.path(), "lab", id)?;
+        assert_eq!(key, account(&home.path().join("."), "lab", id)?);
+        assert_ne!(key, account(home.path(), "LAB", id)?);
+        assert_ne!(key, account(other.path(), "lab", id)?);
+        assert_ne!(key, account(home.path(), "lab", Uuid::new_v4())?);
+        Ok(())
+    }
+}
