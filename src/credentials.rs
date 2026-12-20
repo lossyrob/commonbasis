@@ -5,28 +5,32 @@ use std::path::Path;
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::Credential;
 #[cfg(windows)]
 pub use windows::Credential;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub struct Credential;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 impl Credential {
     pub fn for_profile(_: &Path, _: &str, _: Uuid) -> Result<Self> {
-        anyhow::bail!("this profile requires Windows Credential Manager")
+        anyhow::bail!("native credentials require Windows Credential Manager or macOS Keychain")
     }
 
     pub fn read(&self) -> Result<Zeroizing<String>> {
-        anyhow::bail!("this profile requires Windows Credential Manager")
+        anyhow::bail!("native credentials require Windows Credential Manager or macOS Keychain")
     }
 
     pub fn write(&self, _: &str, _: bool) -> Result<()> {
-        anyhow::bail!("this profile requires Windows Credential Manager")
+        anyhow::bail!("native credentials require Windows Credential Manager or macOS Keychain")
     }
 
     pub fn forget(&self) -> Result<()> {
-        anyhow::bail!("this profile requires Windows Credential Manager")
+        anyhow::bail!("native credentials require Windows Credential Manager or macOS Keychain")
     }
 }
 
