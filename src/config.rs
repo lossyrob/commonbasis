@@ -30,6 +30,9 @@ pub enum Backend {
         /// Environment variable for a password-free endpoint (default SIMPLEX_PG_PASSWORD).
         #[arg(long, requires = "postgres", conflicts_with = "credential_stdin")]
         password_env: Option<String>,
+        /// Use the signed-in Azure CLI identity for PostgreSQL, without storing a token.
+        #[arg(long, requires = "postgres", conflicts_with_all = ["password_env", "credential_stdin"])]
+        entra: bool,
         /// Store one full PostgreSQL URI from redirected stdin in macOS Keychain or Windows Credential Manager.
         #[arg(long)]
         credential_stdin: bool,
@@ -52,8 +55,19 @@ pub enum Backend {
 }
 
 #[derive(Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum TokenProvider {
+    EntraCli,
+}
+
+#[derive(Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
 enum Profile {
+    Token {
+        postgres: String,
+        auth: TokenProvider,
+        ca_cert: Option<PathBuf>,
+    },
     Environment {
         postgres: String,
         password_env: String,
@@ -161,6 +175,9 @@ impl Profile {
 
     fn credential(&self, home: &Path, name: &str) -> Result<Credential> {
         match self {
+            Self::Token { .. } => {
+                bail!("Entra profiles use the signed-in Azure CLI, not a stored credential")
+            }
             Self::Windows {
                 windows_credential, ..
             } => {
@@ -187,6 +204,16 @@ impl Profile {
 
     fn connection_url(&self, home: &Path, name: &str) -> Result<Zeroizing<String>> {
         let (mut url, ca_cert) = match self {
+            Self::Token {
+                postgres,
+                auth: TokenProvider::EntraCli,
+                ca_cert,
+            } => {
+                let mut url = endpoint(postgres, false)?;
+                let token = crate::credentials::entra::access_token()?;
+                url.query_pairs_mut().append_pair("password", &token);
+                (url, ca_cert)
+            }
             Self::Environment {
                 postgres,
                 password_env,
@@ -321,6 +348,7 @@ impl Config {
                 name,
                 postgres,
                 password_env,
+                entra,
                 ca_cert,
                 ..
             } => {
@@ -344,14 +372,22 @@ impl Config {
                     profile
                 } else {
                     let postgres = postgres.context("missing PostgreSQL endpoint")?;
-                    let password_env =
-                        password_env.unwrap_or_else(|| "SIMPLEX_PG_PASSWORD".to_owned());
-                    validate_env_name(&password_env)?;
                     endpoint(&postgres, false)?;
-                    Profile::Environment {
-                        postgres,
-                        password_env,
-                        ca_cert,
+                    if entra {
+                        Profile::Token {
+                            postgres,
+                            auth: TokenProvider::EntraCli,
+                            ca_cert,
+                        }
+                    } else {
+                        let password_env =
+                            password_env.unwrap_or_else(|| "SIMPLEX_PG_PASSWORD".to_owned());
+                        validate_env_name(&password_env)?;
+                        Profile::Environment {
+                            postgres,
+                            password_env,
+                            ca_cert,
+                        }
                     }
                 };
                 config.profiles.insert(name, profile);
@@ -447,18 +483,23 @@ mod tests {
     fn profile_sources_are_mutually_exclusive() {
         let environment =
             "postgres = 'postgresql://user@example.org/db'\npassword_env = 'TEST_PASSWORD'";
+        let entra = "postgres = 'postgresql://user@example.org/db'\nauth = 'entra-cli'";
         let windows = format!("windows_credential = '{}'", Uuid::new_v4());
         let macos = format!("macos_credential = '{}'", Uuid::new_v4());
-        for source in [environment, &windows, &macos] {
+        for source in [environment, entra, &windows, &macos] {
             assert!(toml::from_str::<Profile>(source).is_ok());
         }
         for (first, second) in [
+            (entra, "password_env = 'TEST_PASSWORD'"),
             (environment, &windows),
             (environment, &macos),
+            (entra, &windows),
+            (entra, &macos),
             (&windows, &macos),
         ] {
             assert!(toml::from_str::<Profile>(&format!("{first}\n{second}")).is_err());
         }
+        assert!(toml::from_str::<Profile>(&entra.replace("entra-cli", "auto")).is_err());
     }
 
     #[test]

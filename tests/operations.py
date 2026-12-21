@@ -6,10 +6,12 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import signal
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -72,6 +74,65 @@ def interrupt_probe(home, launcher, selector):
                 switch.wait(timeout=5)
 
 
+def interrupt_entra(home, exe):
+    import fcntl
+
+    tools = home / "fake tools"
+    tools.mkdir()
+    provider = tools / "az"
+    provider.write_text(f"""#!/bin/sh
+exec {shlex.quote(sys.executable)} -c '
+import fcntl, os, time
+if os.fork() == 0:
+    with open("helper.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with open("ready", "w") as marker:
+            marker.write(str(os.getppid()))
+        time.sleep(30)
+else:
+    os.wait()
+'
+""", encoding="utf-8")
+    provider.chmod(0o700)
+    env = dict(PATH=str(tools), SIMPLEX_HOME=str(home), AZURE_CONFIG_DIR=str(home / "unused"))
+    subprocess.run([exe, "backend", "add", "test", "--postgres", "postgresql://user@localhost/db",
+                    "--entra"], env=env, cwd=home, check=True, stdout=subprocess.DEVNULL, timeout=10)
+    marker = home / "ready"
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        marker.unlink(missing_ok=True)
+        client = subprocess.Popen([exe, "--backend", "test", "project", "show", "example"],
+                                  env=env, cwd=home, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 10
+            while not marker.exists() or not marker.stat().st_size:
+                if client.poll() is not None or time.monotonic() >= deadline:
+                    raise AssertionError("synthetic Azure CLI did not start")
+                time.sleep(0.025)
+            pid = int(marker.read_text(encoding="ascii"))
+            client.send_signal(sig)
+            out, err = client.communicate(timeout=5)
+            assert client.returncode and not out and b"Azure CLI request interrupted" in err
+            with (home / "helper.lock").open() as lock:
+                deadline = time.monotonic() + 2
+                while True:
+                    try:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        break
+                    except BlockingIOError:
+                        if time.monotonic() >= deadline:
+                            raise AssertionError(f"Azure CLI helper survived {sig.name}")
+                        time.sleep(0.025)
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                continue
+            raise AssertionError(f"Azure CLI survived {sig.name}")
+        finally:
+            if client.poll() is None:
+                client.kill()
+                client.wait(timeout=5)
+
+
 def installation(home, release, debug):
     if os.name != "nt":
         original_mode = home.stat().st_mode
@@ -118,6 +179,8 @@ def installation(home, release, debug):
     selector = launcher.parent.parent / "selection.json"
     if os.name != "nt":
         interrupt_probe(home, launcher, selector)
+        with tempfile.TemporaryDirectory(prefix="simplex-interrupt-") as tmp:
+            interrupt_entra(Path(tmp), launcher)
     before = selector.read_bytes()
     installed("upgrade", "--from", invalid, error="cannot run staged")
     assert selector.read_bytes() == before

@@ -3,6 +3,8 @@
 `simplex backend list` shows local profiles. `simplex --backend NAME project show PROJECT`
 resolves a project name or UUID. Set `SIMPLEX_BACKEND` and `SIMPLEX_PROJECT`
 for the examples below, or pass `--backend NAME --project UUID` on each call.
+An Entra profile uses the current Azure CLI sign-in. If that fails, stop and
+report it. Do not log in, switch accounts or fall back to another store.
 
 ## Read
 
@@ -14,10 +16,13 @@ for the examples below, or pass `--backend NAME --project UUID` on each call.
   an interpretation and does not establish who authorized an action.
 - `simplex find TEXT` searches reviewed claims only. `simplex trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
-- Start with `simplex inbox`. Follow `simplex inbox --cursor NEXT_CURSOR`
-  until `next_cursor` is null. Only then save `through` for the next scan
-  with `simplex inbox --after THROUGH`. Earlier pages can report a cutoff
-  beyond the last receipt shown.
+- `simplex reports --pending` finds reports without a whole review or with
+  `open_challenges`, even after replies. Continue with `simplex reports --cursor NEXT_CURSOR`.
+  `simplex reports RECEIPT --at PIN` shows coverage, claims and reasons.
+  A whole review for one claim need not settle another.
+- `simplex inbox` records arrivals, not reviews. Follow `simplex inbox --cursor NEXT_CURSOR`
+  until `next_cursor` is null. Only then save `through` for `simplex inbox --after THROUGH`.
+  An empty scan does not mean every report was evaluated.
 
 ## Contribute
 
@@ -37,6 +42,10 @@ includes setup and publication.
 - `simplex backend add --help` covers PostgreSQL profiles. `simplex migrate`
   applies schema changes to the selected store.
   `simplex project create NAME` creates a project.
+- For Entra, use `simplex backend add NAME --postgres ENDPOINT --entra` with a
+  password-free URI and an existing Azure CLI sign-in. Check the account and
+  confirm the project UUID before writing. Never paste a token or switch
+  identities to work around a failure.
 - `simplex preview change.json` returns the proposed claim, inputs and digest.
   `simplex publish change.json --digest DIGEST` commits that preview.
   `simplex history` shows revisions and their grounds.

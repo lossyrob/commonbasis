@@ -676,8 +676,13 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "Fresh processes exercise publication, corrections, evidence lookup and the navigation example on SQLite and, in the separate TLS run, PostgreSQL.",
-      "sha256": "9e7d96a63c4cc66af22dda4377395c843165a59dc3ce269bc4a6fd525a6a3be4"
+      "observed": "Fresh processes exercise publication, corrections, evidence lookup, navigation and report review on SQLite and, in the separate TLS run, PostgreSQL.",
+      "sha256": "c30d3245325a41ca47d33a5fbce12cd01fd741305fa5c3e42a77c8e0a9cd2274"
+    },
+    "cliReports": {
+      "source": "docs/cli.md#report-review-result",
+      "observed": "On both stores a reader found an unanswered original after a reply was reviewed, recovered its prior coverage and saw a challenge left open by a review for another claim.",
+      "sha256": "16a8ae65d5c5d91a5fe92103816a1f629320eee3118a8c791178f786fccc1c96"
     },
     "cliRecovery": {
       "source": "docs/cli.md#local-recovery-result",
@@ -693,6 +698,11 @@
       "source": "docs/cli.md#windows-profile-result",
       "observed": "Two Windows profiles reached independent TLS stores. A missing or invalid credential did not select another store. The environment-backed path still works. This used synthetic credentials, not Entra.",
       "sha256": "b6ab94686d6131c136c8460ecad38ecc1a6ff1b9af55a57de7ee384186b8bdd0"
+    },
+    "cliEntra": {
+      "source": "docs/cli.md#entra-profile-rehearsal",
+      "observed": "On Windows a synthetic Azure CLI supplied credentials for each connection to disposable PostgreSQL. A wrong hostname and failed acquisition stopped the client. No live Entra identity or Azure role was tested.",
+      "sha256": "84cc40aad4d7a70903e4ebc2f259b76053d748df8c2529e0abf6d2cbfa665743"
     },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
@@ -1093,6 +1103,7 @@
       "basis": [
         "cliKeychain",
         "cliProfiles",
+        "cliEntra",
         "opening",
         "adoption",
         "overview",
@@ -1105,7 +1116,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The CLI guide covers macOS Keychain, Windows Credential Manager and environment-backed automation. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
+      "assessment": "The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },
@@ -1113,6 +1124,7 @@
       "goal": "Resume work from the evidence",
       "intent": "direction",
       "basis": [
+        "cliReports",
         "cliRecovery",
         "start",
         "overview",
@@ -1152,7 +1164,7 @@
       "work": [
         "placement"
       ],
-      "assessment": "A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
+      "assessment": "A returning reader can find reports that still need evaluation even when the inbox has no new arrivals. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {

@@ -73,6 +73,25 @@ For a repeatable check before changing the schema, [replay a populated store](de
 
 `--backend NAME` overrides `SIMPLEX_BACKEND`, then `simplex backend default NAME`, then local SQLite. Set `SIMPLEX_BACKEND` to a **name**, never a password or connection string. `simplex backend list` shows names and the saved default without reading credentials. Selecting a missing or unusable profile fails; it never connects to a different database.
 
+### Microsoft Entra with Azure CLI
+
+Use this option for an Azure Database for PostgreSQL role you are authorized to use. Start with a trusted Azure CLI on PATH and an existing sign-in. Confirm the active account, tenant, database role and server with the operator. Simplex does not sign you in or change accounts. Use a separate `SIMPLEX_HOME` if older clients still need the existing configuration: they cannot parse the new profile type.
+
+```powershell
+simplex backend add lab --postgres 'postgresql://ROLE@HOST:5432/DATABASE' --entra
+simplex --backend lab project show PROJECT_UUID
+simplex --backend lab --project PROJECT_UUID view
+```
+
+Replace `ROLE` with the mapped PostgreSQL role, not a token. Percent-encode reserved characters in it, for example `reader%40example.org` for a sign-in name containing `@`. Use the full server hostname that matches its certificate. The endpoint takes no password, query or fragment. TLS always verifies the server name and certificate chain; add `--ca-cert PATH` at setup if a private CA is needed.
+
+Registration saves the endpoint and `auth = "entra-cli"` locally. It neither connects nor changes the default. The profile selects a store, not a project or a particular Azure account. Check the name and UUID returned by `project show` before writing. A missing project is not permission to initialize a database or create a substitute.
+
+Each connection asks the signed-in Azure CLI for a short-lived [PostgreSQL access token](https://learn.microsoft.com/azure/postgresql/security/security-entra-configure) using `account get-access-token --resource-type oss-rdbms`. Simplex passes it to the database driver in memory, not through arguments, a saved URI or a password environment variable. Do not paste a token into the terminal, a profile, notes or diagnostics.
+
+- Do not combine `--entra` with `--password-env` or `--credential-stdin`. Rotation and forgetting stored passwords do not apply.
+- If `az` is missing, sign-in is unavailable, or acquisition times out, stop and ask the operator to check the CLI and active account. No alternate provider is tried. After successful token acquisition, an authentication failure can still mean the account is not mapped to the requested database role.
+
 ### Managed credentials
 
 On macOS and Windows, pass **one full URI** from a trusted password manager or masked prompt through redirected stdin. Use `postgresql://USER:PASSWORD@HOST:PORT/DATABASE`, percent-encoding reserved characters in the username and password. Keep the actual URI out of command arguments, scripts, environment variables and files.
@@ -151,13 +170,31 @@ simplex --backend team --project PROJECT note "A second enrollment path also lis
 
 ## Revisit a finding
 
-Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread and all reviewed claims. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts standalone reports not yet evaluated across the project at that cutoff; inspect them in the view or inbox. Simplex does not infer relevance from text.
+Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread and all reviewed claims. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts only standalone reports without a whole review at that cutoff. A reply takes its parent out of that count without evaluating it. Simplex does not infer relevance from text.
 
 For example, if a third report challenges the first and the second is unrelated, a fresh view shows events 1 and 3 together and leaves 2 separate. A scan started through event 2 still excludes 3. Continue a view with `view --cursor CURSOR`; start a new one to pick up later reports. The original `receipt ID` and a submission retry remain unchanged. Use `inbox` for the chronological record. View and inbox cursors are not interchangeable.
 
 - **Selection:** `--backend` overrides `SIMPLEX_BACKEND`, then the default set by `simplex backend default NAME`. Use `local` for SQLite. `simplex backend list` shows registered names. `--project` overrides `SIMPLEX_PROJECT`; a name is local to a store. Missing projects and unknown profiles fail instead of falling back. `SIMPLEX_RUN` supplies a label unless `--run` is set; otherwise the CLI generates one.
 - **Recovery:** after a lost reply use the original project UUID and `receipt --request KEY`. If needed repeat the identical `note` with `--request KEY` under the same actor and project UUID. The original receipt is returned even if the run label changes. Changed content conflicts. A new key is a separate report. `receipt FIRST` looks up a receipt directly.
 - **Paging:** `inbox --limit 10` returns a `through` cutoff and a `next_cursor`. Pass the cursor to `inbox --cursor CURSOR` until it is null. To find later submissions, start another scan with `inbox --after THROUGH`. Keep the same project UUID throughout.
+
+### What still needs evaluation?
+
+An empty inbox scan means no new arrivals in that range. To find unfinished reports, including older ones with replies, run:
+
+```sh
+simplex reports --pending
+simplex reports --cursor NEXT_CURSOR
+simplex reports RECEIPT --at PIN
+```
+
+Follow `next_cursor` until null. It keeps the project, filter and cutoff. `--limit` counts matching reports in arrival order, not threads. Omit `--pending` for all reports. Use `arrival.receipt` to inspect one report, even after review. The returned `pin` works with `view`, `reports` and `history`. Use a view pin, not a reviewed-only revision, for `reports --at`.
+
+Each entry keeps the original `arrival` (including `state: pending`) separate from review at the pin:
+
+- `coverage` is `none` if no publication selected this receipt, `partial` if reviews selected only excerpts, or `whole` if at least one selected the entire receipt. A review of a corroborating reply covers only that reply.
+- `evaluations` lists each selected input in revision order with its claim, disposition, reason and optional `part`. Both `incorporated` and `no_change` are evaluations. A later excerpt does not erase a whole review.
+- `open_challenges` lists the claims this receipt still challenges. A whole review for one claim does not settle another. `--pending` includes reports with less than whole coverage **or** any open challenge. It does not decide whether an action is authorized or a claim is true.
 
 ## Hand off evidence before review
 
@@ -313,6 +350,10 @@ With the schema 2 CLI on one host, [fresh client processes](../tests/handoff.rs)
 
 In a separate fault check on both stores, a temporary trigger aborted the inventory example after the revision insert. The prior view and event number were unchanged and history was empty. Removing the trigger and retrying the same key published once. After deleting the change file, a new process could still read the passage. This checks transactional failure, not recovery from loss of the database or access from another physical machine.
 
+### Report review result
+
+On one host, [fresh clients](../tests/navigation/mod.rs) on SQLite and disposable TLS PostgreSQL recovered an older report after its corroborating reply received a `no_change` review. The inbox had no later arrivals and `unlinked_pending` was zero. The original stayed visible through an excerpt review. A whole review removed it from `reports --pending`, while the earlier pin and cursor still returned the previous reading. [A separate case](../tests/handoff.rs) kept a challenge visible after a different claim reviewed it.
+
 ### Portable evidence result
 
 The [earlier handoff](../experiments/replay/intake/handoff.md#can-the-next-checkout-open-the-sources) had three locators that no longer opened from a fresh checkout. In a disposable SQLite project we submitted those original locators and digests as new references. From an empty working directory, a reader with the project and [archive manifest](../experiments/replay/intake/records/client.json) recovered all three files byte for byte. The archive supplied the mapping; Simplex did not discover it or change the original receipts.
@@ -340,3 +381,7 @@ Run `cargo build --locked` and then `python -B tests\windows_profiles.py` on Win
 The [shared profile check](../tests/managed_profiles.py) ran on macOS with two disposable TLS PostgreSQL servers. Fresh processes selected `lab` and `LAB` independently. An incorrect password, wrong CA, forgotten credential or copied home failed without fallback. Rotation restored access. Environment-backed profiles still worked. The check found no synthetic secrets in output, profile files or database dumps and verified removal of the test credentials.
 
 Run `cargo build --locked` and then `python3 -B tests/managed_profiles.py` with Docker running. This opt-in check creates and removes synthetic generic passwords in your default keychain using temporary Simplex homes. The ordinary test suite does not write Keychain items. The check does not exercise a locked keychain, a denied prompt or access from a different build.
+
+### Entra profile rehearsal
+
+After `cargo build --release --locked`, run `python -B tests\entra.py` on Windows with Docker. The [cold-client check](../tests/entra.py) uses a synthetic Azure CLI and an isolated TLS PostgreSQL server. Fresh processes recovered the same project UUID and requested credentials on each connection. Missing or failed token acquisition, invalid output, an incorrect password, an untrusted certificate and a hostname mismatch failed without fallback. This proves the client handoff, not a real Entra sign-in, role mapping or Azure deployment.

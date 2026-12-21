@@ -66,6 +66,7 @@ simplex view --at PIN
 
 - The trace reaches `retry` and `cutover`. Check the challenge on `run` even if the dependent work has no challenge of its own and the reviewed revision is unchanged.
 - Check incoming reports, including unlinked ones, with `simplex inbox`. Follow `simplex inbox --cursor NEXT_CURSOR` until `next_cursor` is null. Save `through` only after processing the whole scan. Use `simplex inbox --after THROUGH` for the next scan.
+- Check [unfinished reviews](cli.md#what-still-needs-evaluation) with `simplex reports --pending`. Follow `simplex reports --cursor NEXT_CURSOR` until `next_cursor` is null. Use `simplex reports RECEIPT --at PIN` to see which claims and excerpts were evaluated and why. A reply alone does not evaluate the original.
 - Look outside Simplex. Check newer issue comments, open PRs and the owner's latest plan. Another team may rely on this test without a recorded link. The CLI has no watcher. A person, scheduled job or agent workflow supplies the return visit.
 
 Here the log narrows what build 41 demonstrated. Keep the successful retry result and the original requirement. A failed application retry would be a different finding. If newer evidence already covers the restart, bring that answer back before asking anyone to run the test again.
