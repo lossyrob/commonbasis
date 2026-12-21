@@ -141,6 +141,7 @@ def checkpoint(notes=None):
     for suite in [("discover", "-s", "experiments/catalog"),
                   ("discover", "-s", "experiments/alignment"),
                   ("discover", "-s", "experiments/replay"),
+                  ("discover", "-s", "experiments/factory/ongoing"),
                   ("test_loop", "test_observe", "test_project")]:
         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
                        cwd=ROOT, check=True)

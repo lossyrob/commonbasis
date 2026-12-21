@@ -197,7 +197,7 @@
     "baseRead": {
       "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication.",
       "source": "loop.py",
-      "sha256": "6bbbe6fb984eafe13857da97348c89bf1bef6e16e24fe6d74239d0d3dedbb1a2"
+      "sha256": "9a9326ae935f56f0da0bce17080711e647f0e3383f98f6674f1093a3692b75da"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -1172,7 +1172,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "68aa3dbf9bd29fdb29796f774a3900227b288f317b8872388cf357c0195f834a"
+            "reviewed": "5e9ed049becca176371afd3494b6016667b1a37ff989195792b533c13f567198"
           }
         },
         "rolloutReading": {

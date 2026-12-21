@@ -127,19 +127,25 @@ def compare(prior, current, repo, baseline, reading, repository):
     return next_snapshot, report
 
 
+def content(snapshot):
+    """Keep capture time for freshness checks, not as evidence of activity."""
+    return None if snapshot is None else {k: v for k, v in snapshot.items() if k != "checked"}
+
+
 def scan(root, base, snapshot, report):
     path = root / "candidate.json"
-    reviewed = base.get("snapshot")
+    reviewed = content(base.get("snapshot"))
+    incoming = content(snapshot)
     if path.exists():
         prior = read(path)
-        if prior["base"] == base.get("token") and prior["snapshot"] != reviewed:
+        if prior["base"] == base.get("token") and content(prior["snapshot"]) != reviewed:
             return dict(prior["report"], token=prior["token"], changed=True,
-                        rescan_after_review=prior["snapshot"] != snapshot)
+                        rescan_after_review=content(prior["snapshot"]) != incoming)
     token = hashlib.sha256(json.dumps([base, snapshot, report], sort_keys=True).encode()).hexdigest()
     pending = dict(token=token, base=base.get("token"), snapshot=snapshot,
                    captured=stamp(), report=report)
     save(path, pending)
-    return dict(report, token=token, changed=reviewed != snapshot, rescan_after_review=False)
+    return dict(report, token=token, changed=reviewed != incoming, rescan_after_review=False)
 
 
 def record(root, token, summary, keep, close, sweep=False):

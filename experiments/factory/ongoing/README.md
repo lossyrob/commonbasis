@@ -48,6 +48,8 @@ python3 -B experiments/factory/ongoing/intake.py --state "$PRIVATE" status
 python3 -B -m unittest discover -s experiments/factory/ongoing
 ```
 
+The checkpoint (`python3 -B loop.py`) also runs this suite. A later capture time alone leaves the queue quiet. It still matters when checking the order of snapshots.
+
 The first scan inventories metadata and traces main from the supplied commit. Later scans start at the last disposition. Review the returned batch before using its token. If `rescan_after_review` is true, finish that batch and scan again. Record a broader check with `--sweep`. Close an item with `--close ID "evidence"`. The helper keeps the last 30 dispositions and all open items. Preserve durable findings with the work they affect.
 
 GitHub blob paths with a single-segment ref and issue URLs can suggest where to look. Versions, scope, authority, semantic relevance and coverage still require review. Missing history or inconsistent inputs require reconciliation before advancing. Starting without a view is supported. Omitting a previously used view stops the scan.

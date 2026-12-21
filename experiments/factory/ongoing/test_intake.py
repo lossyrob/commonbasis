@@ -95,6 +95,26 @@ class Trial(unittest.TestCase):
         intake.record(self.state, quiet["token"], "checked", {}, {"action": ISSUE})
         self.assertEqual(self.scan(current)["still_owed"], {})
 
+    def test_later_quiet_poll_does_not_mask_activity(self):
+        first = self.scan(self.observation())
+        intake.record(self.state, first["token"], "seen", {}, {})
+        for day in (2, 3):
+            quiet = self.scan(self.observation(day))
+            self.assertFalse(quiet["changed"])
+            self.assertFalse(quiet["rescan_after_review"])
+
+        comment = {"comment " + ISSUE + "#reply": ["new"]}
+        changed = self.scan(self.observation(4, **comment))
+        self.assertTrue(changed["changed"])
+        self.assertEqual(changed["metadata"], list(comment))
+        self.assertFalse(changed["rescan_after_review"])
+        repeated = self.scan(self.observation(5, **comment))
+        self.assertEqual(repeated["token"], changed["token"])
+        self.assertFalse(repeated["rescan_after_review"])
+        later = self.scan(self.observation(6))
+        self.assertEqual(later["token"], changed["token"])
+        self.assertTrue(later["rescan_after_review"])
+
     def test_missing_or_inconsistent_evidence(self):
         initial = self.scan(self.observation(2))
         intake.record(self.state, initial["token"], "read", {}, {})
