@@ -170,13 +170,31 @@ simplex --backend team --project PROJECT note "A second enrollment path also lis
 
 ## Revisit a finding
 
-Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread and all reviewed claims. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts standalone reports not yet evaluated across the project at that cutoff; inspect them in the view or inbox. Simplex does not infer relevance from text.
+Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread and all reviewed claims. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts only standalone reports without a whole review at that cutoff. A reply takes its parent out of that count without evaluating it. Simplex does not infer relevance from text.
 
 For example, if a third report challenges the first and the second is unrelated, a fresh view shows events 1 and 3 together and leaves 2 separate. A scan started through event 2 still excludes 3. Continue a view with `view --cursor CURSOR`; start a new one to pick up later reports. The original `receipt ID` and a submission retry remain unchanged. Use `inbox` for the chronological record. View and inbox cursors are not interchangeable.
 
 - **Selection:** `--backend` overrides `SIMPLEX_BACKEND`, then the default set by `simplex backend default NAME`. Use `local` for SQLite. `simplex backend list` shows registered names. `--project` overrides `SIMPLEX_PROJECT`; a name is local to a store. Missing projects and unknown profiles fail instead of falling back. `SIMPLEX_RUN` supplies a label unless `--run` is set; otherwise the CLI generates one.
 - **Recovery:** after a lost reply use the original project UUID and `receipt --request KEY`. If needed repeat the identical `note` with `--request KEY` under the same actor and project UUID. The original receipt is returned even if the run label changes. Changed content conflicts. A new key is a separate report. `receipt FIRST` looks up a receipt directly.
 - **Paging:** `inbox --limit 10` returns a `through` cutoff and a `next_cursor`. Pass the cursor to `inbox --cursor CURSOR` until it is null. To find later submissions, start another scan with `inbox --after THROUGH`. Keep the same project UUID throughout.
+
+### What still needs evaluation?
+
+An empty inbox scan means no new arrivals in that range. To find unfinished reports, including older ones with replies, run:
+
+```sh
+simplex reports --pending
+simplex reports --cursor NEXT_CURSOR
+simplex reports RECEIPT --at PIN
+```
+
+Follow `next_cursor` until null. It keeps the project, filter and cutoff. `--limit` counts matching reports in arrival order, not threads. Omit `--pending` for all reports. Use `arrival.receipt` to inspect one report, even after review. The returned `pin` works with `view`, `reports` and `history`. Use a view pin, not a reviewed-only revision, for `reports --at`.
+
+Each entry keeps the original `arrival` (including `state: pending`) separate from review at the pin:
+
+- `coverage` is `none` if no publication selected this receipt, `partial` if reviews selected only excerpts, or `whole` if at least one selected the entire receipt. A review of a corroborating reply covers only that reply.
+- `evaluations` lists each selected input in revision order with its claim, disposition, reason and optional `part`. Both `incorporated` and `no_change` are evaluations. A later excerpt does not erase a whole review.
+- `open_challenges` lists the claims this receipt still challenges. A whole review for one claim does not settle another. `--pending` includes reports with less than whole coverage **or** any open challenge. It does not decide whether an action is authorized or a claim is true.
 
 ## Hand off evidence before review
 
@@ -331,6 +349,10 @@ The [earlier collaboration proposal](https://github.com/lossyrob/simplex/discuss
 With the schema 2 CLI on one host, [fresh client processes](../tests/handoff.rs) on SQLite and disposable TLS PostgreSQL recovered the reviewed count and an outstanding challenge using only the project UUID and their configured store. A correction before publication invalidated the preview. After a second review, the new count was two and the first view still showed three. Retrying one request returned the same revision; competing requests against one base produced only one successor.
 
 In a separate fault check on both stores, a temporary trigger aborted the inventory example after the revision insert. The prior view and event number were unchanged and history was empty. Removing the trigger and retrying the same key published once. After deleting the change file, a new process could still read the passage. This checks transactional failure, not recovery from loss of the database or access from another physical machine.
+
+### Report review result
+
+On one host, [fresh clients](../tests/navigation/mod.rs) on SQLite and disposable TLS PostgreSQL recovered an older report after its corroborating reply received a `no_change` review. The inbox had no later arrivals and `unlinked_pending` was zero. The original stayed visible through an excerpt review. A whole review removed it from `reports --pending`, while the earlier pin and cursor still returned the previous reading. [A separate case](../tests/handoff.rs) kept a challenge visible after a different claim reviewed it.
 
 ### Portable evidence result
 

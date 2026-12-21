@@ -467,27 +467,8 @@ impl Store {
                 .take(limit as usize)
                 .collect()
         };
-        // Only hydrate the page. Numbered placeholders work with both drivers;
-        // bound the batch even when one thread spans thousands of events.
         let events: Vec<_> = selected.iter().flatten().copied().collect();
-        let mut receipts = HashMap::new();
-        for batch in events.chunks(500) {
-            let slots = (2..=batch.len() + 1)
-                .map(|i| format!("${i}"))
-                .collect::<Vec<_>>()
-                .join(",");
-            let sql = format!(
-                "SELECT * FROM simplex_receipt WHERE project_id = $1 AND event IN ({slots})"
-            );
-            let mut read = query(&sql).bind(&project.id);
-            for event in batch {
-                read = read.bind(*event);
-            }
-            for row in read.fetch_all(&mut self.db).await? {
-                let receipt = Receipt::read(row)?;
-                receipts.insert(receipt.event, receipt);
-            }
-        }
+        let mut receipts = self.receipts_at(project, &events).await?;
         let mut threads = Vec::new();
         for group in selected {
             let mut items = group
@@ -509,6 +490,34 @@ impl Store {
             next_cursor: (focus.is_none() && next < total)
                 .then(|| format!("view:{}:{next}:{through}", project.id)),
         })
+    }
+
+    async fn receipts_at(
+        &mut self,
+        project: &Project,
+        events: &[i64],
+    ) -> Result<HashMap<i64, Receipt>> {
+        // Numbered placeholders work with both drivers. Bound the batch even
+        // when one thread spans thousands of events.
+        let mut receipts = HashMap::new();
+        for batch in events.chunks(500) {
+            let slots = (2..=batch.len() + 1)
+                .map(|i| format!("${i}"))
+                .collect::<Vec<_>>()
+                .join(",");
+            let sql = format!(
+                "SELECT * FROM simplex_receipt WHERE project_id = $1 AND event IN ({slots})"
+            );
+            let mut read = query(&sql).bind(&project.id);
+            for event in batch {
+                read = read.bind(*event);
+            }
+            for row in read.fetch_all(&mut self.db).await? {
+                let receipt = Receipt::read(row)?;
+                receipts.insert(receipt.event, receipt);
+            }
+        }
+        Ok(receipts)
     }
 
     pub async fn inbox_page(

@@ -197,6 +197,12 @@ pub fn exercise(writer: &Path, reader: &Path) {
     publish(&narrow);
     let current = read(&[]);
     assert_eq!(current["claims"]["run"]["challenges"], json!([correction]));
+    let pending = read(&["reports", "--pending"]);
+    assert_eq!(pending["reports"][0]["arrival"], note);
+    assert_eq!(pending["reports"][0]["coverage"], "partial");
+    assert_eq!(pending["reports"][1]["arrival"], withdrawn);
+    assert_eq!(pending["reports"][2]["arrival"], correction);
+    assert_eq!(pending["reports"][2]["open_challenges"], json!(["run"]));
     assert_eq!(read(&["find", "identity confirmed"])["ids"], json!(["run"]));
     let now = current["pin"].as_str().unwrap();
     let from_source = read(&["find", "--source", "run.log", "--at", now]);
@@ -269,4 +275,163 @@ pub fn exercise(writer: &Path, reader: &Path) {
         "missing_history"
     );
     assert_eq!(read(&["trace", "run", "--at", now]), trace);
+}
+
+pub fn reports(writer: &Path, reader: &Path) {
+    let project = ok(
+        writer,
+        &["project", "create", &format!("reports-{}", Uuid::new_v4())],
+    );
+    let id = project["id"].as_str().unwrap();
+    let read = |args: &[&str]| {
+        result(
+            client(reader)
+                .args(["--project", id])
+                .args(args)
+                .output()
+                .unwrap(),
+        )
+    };
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("review.json");
+    let path = file.to_str().unwrap();
+    let publish = |change: &Value| {
+        fs::write(&file, serde_json::to_vec(change).unwrap()).unwrap();
+        let preview = ok(writer, &["--project", id, "preview", path]);
+        ok(
+            writer,
+            &[
+                "--project",
+                id,
+                "publish",
+                path,
+                "--digest",
+                preview["digest"].as_str().unwrap(),
+            ],
+        )
+    };
+    // Start a new reading with no receipt IDs. A reply is not a review of its parent.
+    let original = read(&["note", "East replayed a recording. Check the log."]);
+    let lead = original["receipt"].as_str().unwrap();
+    let reply = read(&["note", "Replay confirmed.", "--corroborates", lead]);
+    let followup = read(&["note", "Check the timestamp.", "--challenges", lead]);
+    let unrelated = read(&["note", "West completed a live run."]);
+    let mut review = json!({
+        "project":id, "base":0,
+        "claim":{"id":"restore","text":"Only west ran live.","scope":"build 8"},
+        "inputs":[
+            {"receipt":reply["receipt"],"disposition":"no_change","reason":"The log already records replay."},
+            {"receipt":unrelated["receipt"],"disposition":"incorporated","reason":"Verified west"}
+        ],
+        "evidence":[{"source":"run.log","revision":"8","passage":"east replay; west live",
+                     "sha256":format!("{:x}",Sha256::digest("east replay; west live"))}],
+        "reason":"Checked the log","holds":"West ran live",
+        "unknown":"Timestamp","next":"Check the clock"
+    });
+    publish(&review);
+    let short = read(&["view", "--limit", "1"]);
+    assert_eq!(short["unlinked_pending"], 0);
+    assert_eq!(short["threads"][0]["original"], unrelated);
+    let page = read(&["reports", "--pending", "--limit", "1"]);
+    let cutoff = page["pin"].as_str().unwrap();
+    let cursor = page["next_cursor"].as_str().unwrap();
+    assert_eq!(short["pin"], cutoff);
+    assert_eq!(page["reports"][0]["arrival"], original);
+    assert_eq!(page["reports"][0]["coverage"], "none");
+    assert_eq!(page["reports"][0]["evaluations"], json!([]));
+    let inspected = read(&[
+        "reports",
+        reply["receipt"].as_str().unwrap(),
+        "--at",
+        cutoff,
+    ]);
+    assert_eq!(inspected["reports"][0]["coverage"], "whole");
+    assert_eq!(
+        inspected["reports"][0]["evaluations"][0]["reason"],
+        review["inputs"][0]["reason"]
+    );
+    assert_eq!(inspected["reports"][0]["arrival"], reply);
+    assert!(
+        read(&["inbox", "--after", &page["through"].to_string()])["receipts"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+
+    review["base"] = 1.into();
+    review["inputs"] = json!([{"receipt":lead,"part":"East replayed a recording.",
+                               "disposition":"incorporated","reason":"Matches run.log"}]);
+    publish(&review);
+    let partial = read(&["reports", lead]);
+    assert_eq!(partial["reports"][0]["coverage"], "partial");
+    assert_eq!(
+        partial["reports"][0]["evaluations"][0]["part"],
+        "East replayed a recording."
+    );
+    assert_eq!(
+        read(&["reports", "--pending"])["reports"][0],
+        partial["reports"][0]
+    );
+    review["base"] = 2.into();
+    review["inputs"][0].as_object_mut().unwrap().remove("part");
+    publish(&review);
+    let later = read(&["note", "Archive copied."]);
+    let whole = read(&["reports", lead]);
+    assert_eq!(whole["reports"][0]["coverage"], "whole");
+    assert_eq!(whole["reports"][0]["evaluations"][0]["revision"], 2);
+    assert_eq!(whole["reports"][0]["evaluations"][1]["revision"], 3);
+    assert_eq!(whole["reports"][0]["arrival"], original);
+    assert_eq!(read(&["receipt", lead]), original);
+    assert_eq!(
+        read(&[
+            "note",
+            original["finding"]["note"].as_str().unwrap(),
+            "--request",
+            original["request"].as_str().unwrap()
+        ]),
+        original
+    );
+    assert_eq!(
+        read(&["reports", "--pending"])["reports"][0]["arrival"],
+        followup
+    );
+    assert_eq!(
+        read(&["reports", "--pending", "--at", cutoff, "--limit", "1"]),
+        page
+    );
+    let rest = read(&["reports", "--cursor", cursor]);
+    assert_eq!(rest["pin"], cutoff);
+    assert!(rest["next_cursor"].is_null());
+    assert_eq!(rest["reports"].as_array().unwrap().len(), 1);
+    assert_eq!(rest["reports"][0]["arrival"], followup);
+    assert_eq!(rest["reports"][0]["open_challenges"], json!([]));
+    assert_eq!(
+        read(&["reports", "--pending"])["reports"][0]["open_challenges"],
+        json!(["restore"])
+    );
+    rejected(
+        reader,
+        &[
+            "--project",
+            id,
+            "reports",
+            later["receipt"].as_str().unwrap(),
+            "--at",
+            cutoff,
+        ],
+        "not available",
+    );
+    let all = read(&["reports", "--at", cutoff, "--limit", "1"]);
+    let next = all["next_cursor"].as_str().unwrap();
+    assert_eq!(read(&["reports", "--cursor", next])["pin"], cutoff);
+    rejected(
+        reader,
+        &["--project", id, "reports", "--pending", "--cursor", next],
+        "filter",
+    );
+    rejected(
+        reader,
+        &["--project", id, "inbox", "--cursor", cursor],
+        "different project",
+    );
 }
