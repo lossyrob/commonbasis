@@ -7,6 +7,7 @@ use security_framework::os::macos::{
 };
 use security_framework_sys::{base::errSecItemNotFound, keychain_item::SecKeychainItemDelete};
 use sha2::{Digest, Sha256};
+use std::fmt;
 use std::os::unix::ffi::OsStrExt;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::Duration;
@@ -18,9 +19,34 @@ pub struct Credential {
     account: String,
 }
 
+// Preserve fixed profile diagnostics without forwarding the error chain.
+#[derive(Debug)]
+enum ProfileProblem {
+    Home,
+    Missing,
+    Invalid,
+}
+
+impl fmt::Display for ProfileProblem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Home => "cannot resolve the Simplex home",
+            Self::Missing => "profile credential missing; use backend rotate",
+            Self::Invalid => "invalid macOS profile credential",
+        })
+    }
+}
+
+fn decode(value: Option<&[u8]>) -> Result<Zeroizing<String>> {
+    let bytes = value.context(ProfileProblem::Missing)?;
+    let uri = std::str::from_utf8(bytes).context(ProfileProblem::Invalid)?;
+    Ok(Zeroizing::new(uri.to_owned()))
+}
+
 fn account(home: &Path, name: &str, id: Uuid) -> Result<String> {
+    let home = home.canonicalize().context(ProfileProblem::Home)?;
     let scope = Sha256::new()
-        .chain_update(home.canonicalize()?.as_os_str().as_bytes())
+        .chain_update(home.as_os_str().as_bytes())
         .chain_update([0])
         .chain_update(name.as_bytes())
         .finalize();
@@ -53,15 +79,20 @@ fn bounded_read(
     })?;
     match receive.recv_timeout(timeout) {
         Ok(Ok(secret)) => Ok(secret),
-        // Include the native status without calling back into Security.framework
-        // to format an error after the deadline, or exposing the credential.
-        Ok(Err(error)) => match error.downcast_ref::<security_framework::base::Error>() {
-            Some(status) => anyhow::bail!(
-                "macOS Keychain unavailable without interaction (status {})",
-                status.code()
-            ),
-            None => anyhow::bail!("macOS Keychain unavailable without interaction"),
-        },
+        // Never format an arbitrary error chain or call Security.framework
+        // for an error description after the deadline.
+        Ok(Err(error)) => {
+            if let Some(problem) = error.downcast_ref::<ProfileProblem>() {
+                anyhow::bail!("{problem}");
+            }
+            if let Some(status) = error.downcast_ref::<security_framework::base::Error>() {
+                anyhow::bail!(
+                    "macOS Keychain unavailable without interaction (status {})",
+                    status.code()
+                );
+            }
+            anyhow::bail!("macOS Keychain read failed")
+        }
         Err(RecvTimeoutError::Timeout) => anyhow::bail!("macOS Keychain read timed out"),
         Err(RecvTimeoutError::Disconnected) => anyhow::bail!("macOS Keychain reader stopped"),
     }
@@ -92,11 +123,8 @@ impl Credential {
     }
 
     pub fn read(&self) -> Result<Zeroizing<String>> {
-        let (value, _) = self
-            .entry()?
-            .context("profile credential missing; use backend rotate")?;
-        let uri = std::str::from_utf8(&value).context("invalid macOS profile credential")?;
-        Ok(Zeroizing::new(uri.to_owned()))
+        let entry = self.entry()?;
+        decode(entry.as_ref().map(|(value, _)| value.as_ref()))
     }
 
     pub fn write(&self, uri: &str, replace: bool) -> Result<()> {
@@ -140,6 +168,27 @@ mod tests {
         assert_eq!(*secret, "synthetic");
         assert_eq!(SecKeychain::user_interaction_allowed()?, before);
 
+        for (value, expected) in [
+            (None, "profile credential missing; use backend rotate"),
+            (
+                Some(b"synthetic\xff".as_slice()),
+                "invalid macOS profile credential",
+            ),
+        ] {
+            let error =
+                bounded_read(timeout, move || decode(value).context("synthetic")).unwrap_err();
+            assert_eq!(format!("{error:#}"), expected);
+        }
+        let home = tempfile::tempdir()?;
+        let missing = home.path().join("synthetic");
+        let error = bounded_read(timeout, move || {
+            account(&missing, "lab", Uuid::new_v4()).map(Zeroizing::new)
+        })
+        .unwrap_err();
+        assert_eq!(format!("{error:#}"), "cannot resolve the Simplex home");
+        let error = bounded_read(timeout, || anyhow::bail!("synthetic")).unwrap_err();
+        assert_eq!(format!("{error:#}"), "macOS Keychain read failed");
+
         // errSecAuthFailed, errSecInteractionNotAllowed, errSecUserCanceled
         for code in [-25293, -25308, -128] {
             let error = bounded_read(timeout, move || {
@@ -147,8 +196,10 @@ mod tests {
                 Err(security_framework::base::Error::from_code(code)).context("synthetic")
             })
             .unwrap_err();
-            assert!(error.to_string().contains(&code.to_string()));
-            assert!(!format!("{error:#}").contains("synthetic"));
+            assert_eq!(
+                format!("{error:#}"),
+                format!("macOS Keychain unavailable without interaction (status {code})")
+            );
             assert_eq!(SecKeychain::user_interaction_allowed()?, before);
         }
 

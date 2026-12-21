@@ -691,8 +691,8 @@
     },
     "cliKeychain": {
       "source": "docs/cli.md#macos-keychain-profile-result",
-      "observed": "On macOS two Keychain profiles selected separate TLS stores. Rotation, removal, copied-home isolation and redaction passed with synthetic credentials. The unattended check disabled the native UI during simulated lookups. Persistent access, real denial and locked keychains remain unverified.",
-      "sha256": "f075e5a17ba2a3f8e6870599c2dbd61f2dd723471fd8b6849b39992428f98c71"
+      "observed": "On macOS two Keychain profiles selected separate TLS stores. Rotation, removal, copied-home isolation and redaction passed with synthetic credentials. The unattended check disabled the native UI and distinguished missing or invalid credentials from denied access in simulated lookups. Persistent access, real denial and locked keychains remain unverified.",
+      "sha256": "a67a8e2f90c845755433ac131a0d112a31d9d15a3720072b30b9fe535ce3ffa3"
     },
     "cliProfiles": {
       "source": "docs/cli.md#windows-profile-result",
