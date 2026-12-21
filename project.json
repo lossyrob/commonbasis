@@ -197,7 +197,7 @@
     "baseRead": {
       "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication.",
       "source": "loop.py",
-      "sha256": "6bbbe6fb984eafe13857da97348c89bf1bef6e16e24fe6d74239d0d3dedbb1a2"
+      "sha256": "9a9326ae935f56f0da0bce17080711e647f0e3383f98f6674f1093a3692b75da"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -909,6 +909,16 @@
       "observed": "A passing test can remain correct while a rollback requirement exposes a separate gap. Someone must identify the dependency and reach the plan that relies on it.",
       "sha256": "ac3656d37bf01c94cfd77641b6cb78be33b6057ddd0c1c3b57f3e28dfc605b21"
     },
+    "maintenanceProposal": {
+      "source": "docs/design/overview.md#what-a-maintainer-inherits",
+      "observed": "Io proposed preserving how a maintainer discovers sources, coverage gaps and the reason to check again. A replaceable default and discovery of open ideas from affected work remain proposals.",
+      "sha256": "143af14a33bcfe6a0391e46c16f8cd3700a6c86fd7db08ceca2bca29a74c1135"
+    },
+    "ongoingTrial": {
+      "source": "experiments/factory/ongoing/README.md#what-changed-in-the-first-pass",
+      "observed": "Pending reviews and outstanding owner actions differ. The guide proposal now checks both. The Entra cancellation test leaves the populated upgrade question open. Io supplied the link to the design question.",
+      "sha256": "586c5409b2e431d02fde6793b4005f21453ef27cc5727fa686c7a3ffb10f907f"
+    },
     "sessionQuestions": {
       "source": "docs/design/overview.md#asking-a-participating-session",
       "observed": "A maintainer could ask which check a session is relying on. An answer can reveal an assumption. Verify the cited evidence separately. Silence leaves the dependency unknown. No transport or contact policy was selected.",
@@ -989,6 +999,8 @@
         "coordinationRationale",
         "maintenanceRoles",
         "maintenanceExample",
+        "maintenanceProposal",
+        "ongoingTrial",
         "sessionQuestions",
         "coordinationReview",
         "handoffSafety",
@@ -1181,7 +1193,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "68aa3dbf9bd29fdb29796f774a3900227b288f317b8872388cf357c0195f834a"
+            "reviewed": "5e9ed049becca176371afd3494b6016667b1a37ff989195792b533c13f567198"
           }
         },
         "rolloutReading": {

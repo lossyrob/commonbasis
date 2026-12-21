@@ -34,6 +34,18 @@ The useful thing to carry forward might be the question about overlap and when t
 
 The [CLI](../cli.md) can preserve and retrieve contributions. [Period 4](../../experiments/replay/reconciliation/README.md#what-happened-to-the-decision) used an explicitly dispatched maintainer. A continuously running engine that discovers these consequences is still a design goal.
 
+## What a maintainer inherits
+
+**Design proposal, 21 December 2026.** [Io asked](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20587994) how a later session could recover an idea that nobody has decided yet. The [maintenance responsibility](#three-responsibilities) and [learning from missed questions](../intent/design-review.md#learning-how-to-reason) are established directions. The following choices remain open.
+
+Imagine adding a new source of code reviews. A previous integration read the review summary and missed a reply on a line of code. The old review and its conclusion have stayed put. **The proposed integration is the new evidence of potential reliance.** Someone starting from the integration should find that failure mode, check whether this source also separates replies and decide whether another query earns its cost. If the feed already includes every reply, copying the old procedure would waste effort.
+
+- **Keep the reason for a check.** In the [maintenance trial](../../experiments/factory/ongoing/README.md), carry how to find the source, which changes are visible, an example of what could escape the check and the next thing to verify. A successful poll says little about missing sources. Search outside known links as well.
+- **Could the procedure be replaced?** When changing source integrations or maintainer guidance, try handing off the coverage history, gaps and next check without the old runner. If maintainers keep rediscovering the same gaps, a shared default could help. If they keep bypassing it, a smaller example may suffice. No factory or default has been selected.
+- **Can a reader find an open idea from the work?** Link the tradeoff from the affected guide. On a future change, start from the component alone. Can someone recover the rationale, name the evidence that would reverse it and recognize who can decide? Supplying the link in the assignment would only test interpretation.
+
+For source lookup, keep the locator, observed revision and supporting passage distinguishable. [Two cases in #110](https://github.com/lossyrob/simplex/pull/110) show why. Two URLs can identify the same version, while a valid quote at an unchanged URL can omit a new obligation. How to represent these relationships is open.
+
 ## Asking a participating session
 
 A source can change without anyone knowing who relies on it. A session can also start relying on an old claim without any source changing. Both can create a reason to investigate.

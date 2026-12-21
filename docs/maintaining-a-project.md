@@ -95,3 +95,5 @@ If the owner instead defers the restart requirement for one rollout, preserve th
 Leave the owner’s issue useful to someone who never runs Simplex. A returning maintainer should be able to recover the older plan, the evidence that changed it, which work could continue, and what remains unverified. Check that the owner actually received the update and distinguish a changed plan from a completed action.
 
 For the next pass, record the sources and cutoffs checked, any inaccessible source, and the next decision at risk. If measuring the cost of maintenance, count repeated investigations, human interruptions and time from the new evidence to a verified change of action. Expand coverage where a missed consequence or repeated lookup justifies it.
+
+If you are changing a source integration, look for earlier gaps in how that source was checked. [What a maintainer inherits](design/overview.md#what-a-maintainer-inherits) gives an example involving inline replies. It also explains which ideas are still open.

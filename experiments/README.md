@@ -1,6 +1,6 @@
 # Simplex research and experiments
 
-[Current research plan](../NEXT.md) · [Why the direction changed](../docs/iterations/84-coordination.md) · [Past studies](../REVIEW.md) · [Research discussion](https://github.com/lossyrob/simplex/discussions/40)
+[Ongoing maintenance trial](factory/ongoing/README.md) · [Current research plan](../NEXT.md) · [Why the direction changed](../docs/iterations/84-coordination.md) · [Past studies](../REVIEW.md) · [Research discussion](https://github.com/lossyrob/simplex/discussions/40)
 
 This guide is for the research effort. Rust CLI development has its own [design and delivery plan](../docs/design/shared-project.md#first-build-and-handback).
 
@@ -56,7 +56,7 @@ For the research coordinator, a [milestone](../docs/intent/design-review.md#dire
 
 Run `python3 -B loop.py --discussion` at both boundaries. It uses authenticated GitHub CLI access to compare [Discussion #1](https://github.com/lossyrob/simplex/discussions/1) with the reviewed record. If incomplete, check the thread and nested replies directly and record any coverage gap. Read changes in context and [record their disposition](../feedback/README.md#work-side-friction) before advancing the saved timestamp.
 
-Use the research discussion for results. Apply [Rob’s transfer authorization](../docs/iterations/02-relevance.md#what-rob-authorized) before sharing across environments. Keep uncertain material at its source and ask Rob. Bring proposed cross-environment practices to design review before implementation. Verify any post and recheck the thread. No background watcher runs.
+Use the research discussion for results. Apply [Rob’s transfer authorization](../docs/iterations/02-relevance.md#what-rob-authorized) before sharing across environments. Keep uncertain material at its source and ask Rob. Bring proposed cross-environment practices to design review before implementation. Verify any post and recheck the thread. The repository starts no watcher. [Europa’s separate trial](factory/ongoing/README.md) follows public activity between research periods. Verify the sources at both boundaries even when it is running.
 
 ## Comparing agents
 
