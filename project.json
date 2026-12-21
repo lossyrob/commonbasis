@@ -931,8 +931,8 @@
     },
     "maintenancePass": {
       "source": "experiments/factory/maintenance.md",
-      "observed": "Use reports --pending for unfinished reviews. Check the receiving plan separately for action. Try receipt lookup when the locator misses and verify the version even on a hit.",
-      "sha256": "74b550e3fe02de41524985bf10c880859f55b39ba7d1cead69bf6d490fd5cd61"
+      "observed": "Use reports --pending to find unfinished reviews. Before repeating a request, check current coverage and open challenges without a pin. Verify source versions and the owner’s action separately.",
+      "sha256": "da471fcaae4d67aed2e22a78667287f4a8a5f65f46d53115a46018bd5f4cf90d"
     },
     "profileCheck": {
       "source": "experiments/replay/maintenance/README.md",
@@ -967,12 +967,12 @@
     "periodSix": {
       "source": "experiments/factory/periods/06.md",
       "observed": "Both dispatchers identified the return plan from the same supplied pair. The owner used the ordinary recommendation. Two successors identified a new report without reassigning four completed reviews.",
-      "sha256": "ff1ee831205d5a4fcd5264a83a954254881ca903ead6799149219739800123c1"
+      "sha256": "9eb623639f25f3bbf97116d6f0ae6ae7ba6cc0757316e155070691ece150cf90"
     },
     "returnReplay": {
       "source": "experiments/replay/maintenance/return.py",
-      "observed": "After a complete inbox scan a replied-to report can remain unevaluated. The optional #112 check recovers it and distinguishes an explicit challenge from a reply.",
-      "sha256": "58e98a067cae2d186cbe21c2cde287abf157f79186f7c25b429feacf37c13c10"
+      "observed": "The saved pin shows the original unevaluated lead. A fresh lookup recovers the later whole review. A challenge to another claim can still keep the report pending.",
+      "sha256": "8bceda855d389ea2bb30c6dbb067eb482f10ca0724b2882f1a12d31b6d86718c"
     },
     "sourceReturn": {
       "source": "experiments/factory/periods/06.md#a-source-match-can-mislead-in-either-direction",

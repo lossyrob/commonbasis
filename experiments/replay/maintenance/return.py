@@ -12,10 +12,15 @@ import subprocess
 import tempfile
 
 
-def run(binary, home, mode, count, reports=False):
-    home.mkdir(mode=0o700)
+def local_env(home):
     env = {k: v for k, v in os.environ.items() if not k.startswith('SIMPLEX_')}
     env['SIMPLEX_HOME'] = str(home)
+    return env
+
+
+def run(binary, home, mode, count, reports=False):
+    home.mkdir(mode=0o700)
+    env = local_env(home)
 
     def cli(*args):
         cmd = [binary, '--backend', 'local', '--project', 'handoff', *args]
@@ -113,6 +118,16 @@ def run(binary, home, mode, count, reports=False):
         assert pending[0]['open_challenges'] == (['east'] if mode == 'linked' else [])
         selected = cli('reports', lead, '--at', state['pin'])
         assert selected['reports'] == pending[:1]
+
+        # A review between shifts can settle the report while leaving east challenged.
+        publish(3, 'east-replay', [lead], 'worker.log', 'No live restore ran for build 8 in east.')
+        assert cli('reports', lead, '--at', state['pin']) == selected
+        current = cli('reports', lead)['reports'][0]
+        assert current['coverage'] == 'whole'
+        assert current['open_challenges'] == (['east'] if mode == 'linked' else [])
+        remaining = cli('reports', '--pending')['reports']
+        assert [r['arrival']['receipt'] for r in remaining] == (
+            unresolved if mode == 'linked' else unresolved[1:])
     # New work after the scan must still reach the next shift. The pin stays historical.
     later = cli('note', 'The inventory archive has been copied.')
     delta = cli('inbox', '--after', str(through))
@@ -132,7 +147,14 @@ if __name__ == '__main__':
     if not __debug__ or opt.count < 20:
         arg.error('Use assertions and at least 20 inventory reports.')
     binary = opt.binary.resolve(strict=True)
+    if any(part.casefold() == 'simplex-install' for part in binary.parts):
+        arg.error('Use a standalone build outside simplex-install.')
     with tempfile.TemporaryDirectory() as parent:
+        version = json.loads(subprocess.check_output(
+            [binary, 'version'], cwd=parent, env=local_env(parent), timeout=30))
+        if version['install'] is not None:
+            arg.error('Use a standalone build.')
+        build = {key: version[key] for key in ('commit', 'tree', 'schema')}
         for case in ('single', 'replied', 'linked'):
             result = run(binary, Path(parent) / case, case, opt.count, opt.reports)
-            print(json.dumps(result), flush=True)
+            print(json.dumps(dict(result, **build, reports=opt.reports)), flush=True)
