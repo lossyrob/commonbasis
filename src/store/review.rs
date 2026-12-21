@@ -218,7 +218,10 @@ pub(super) async fn cutoff(
         .context("expected a project and revision")?;
     ensure!(id == project.id, "pin belongs to a different project");
     if kind == "rev" {
-        ensure!(reviewed_only, "use --reviewed-only with a revision pin");
+        ensure!(
+            reviewed_only,
+            "expected a view pin from 'simplex view'; a revision pin omits arrivals"
+        );
         let revision = rest.parse::<i64>()?;
         if revision == 0 {
             return Ok(0);

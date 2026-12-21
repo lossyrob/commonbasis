@@ -458,6 +458,10 @@ async fn run(cli: Cli) -> Result<Value> {
                         !cursor.starts_with("view:"),
                         "expected an inbox cursor; use view --cursor for a view cursor"
                     );
+                    ensure!(
+                        !cursor.starts_with("reports:") && !cursor.starts_with("pending:"),
+                        "expected an inbox cursor; use reports --cursor for a reports cursor"
+                    );
                     page(&cursor, &project.id)?
                 }
                 None => (after.unwrap_or(0), project.last_event),

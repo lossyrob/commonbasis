@@ -429,9 +429,18 @@ pub fn reports(writer: &Path, reader: &Path) {
         &["--project", id, "reports", "--pending", "--cursor", next],
         "filter",
     );
+    for token in [cursor, next] {
+        rejected(
+            reader,
+            &["--project", id, "inbox", "--cursor", token],
+            "use reports --cursor",
+        );
+    }
+    let reviewed = read(&["view", "--reviewed-only"]);
+    let revision = reviewed["account"]["pin"].as_str().unwrap();
     rejected(
         reader,
-        &["--project", id, "inbox", "--cursor", cursor],
-        "different project",
+        &["--project", id, "reports", "--at", revision],
+        "expected a view pin from 'simplex view'",
     );
 }
