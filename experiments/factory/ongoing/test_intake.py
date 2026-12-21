@@ -116,6 +116,22 @@ class Trial(unittest.TestCase):
         self.assertEqual(later["token"], changed["token"])
         self.assertTrue(later["rescan_after_review"])
 
+    def test_quiet_polls_still_enforce_capture_order(self):
+        first = self.scan(self.observation())
+        intake.record(self.state, first["token"], "read", {}, {})
+        self.assertFalse(self.scan(self.observation(4))["changed"])
+        comment = {"comment " + ISSUE + "#reply": ["new"]}
+        with self.assertRaisesRegex(ValueError, "Older"):
+            self.scan(self.observation(3, **comment))
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            self.scan(self.observation(4, **comment))
+        pending = self.scan(self.observation(5, **comment))
+        self.assertEqual(self.scan(self.observation(8, **comment))["token"], pending["token"])
+        intake.record(self.state, pending["token"], "read comment", {}, {})
+        with self.assertRaisesRegex(ValueError, "Older"):
+            self.scan(self.observation(7))
+        self.assertTrue(self.scan(self.observation(9))["changed"])
+
     def test_missing_or_inconsistent_evidence(self):
         initial = self.scan(self.observation(2))
         intake.record(self.state, initial["token"], "read", {}, {})

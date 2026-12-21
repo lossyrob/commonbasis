@@ -142,8 +142,10 @@ def scan(root, base, current, repo, baseline, reading, repository):
     path = root / "candidate.json"
     reviewed = base.get("snapshot")
     queue = []
+    latest_checked = None
     if path.exists():
         prior = read(path)
+        latest_checked = prior.get("latest_checked", prior["snapshot"]["checked"])
         # record() advances reviewed.json atomically. The candidate can still
         # contain that just-recorded batch followed by newer observations.
         if prior["token"] == base.get("token"):
@@ -156,6 +158,9 @@ def scan(root, base, current, repo, baseline, reading, repository):
             raise ValueError("Candidate and reviewed state disagree. Reconcile before scanning.")
 
     last = queue[-1]["snapshot"] if queue else reviewed
+    if last and latest_checked:
+        # Quiet observations advance the clock without creating work.
+        last = dict(last, checked=latest_checked)
     snapshot, report = compare(last, current, repo, baseline, reading, repository)
     if not queue or content(last) != content(snapshot):
         queue.append(dict(snapshot=snapshot, captured=stamp(), report=report))
@@ -164,7 +169,8 @@ def scan(root, base, current, repo, baseline, reading, repository):
                   last_assessed=base.get("assessed"), last_sweep=base.get("sweep"))
     token = first.get("token") or hashlib.sha256(
         json.dumps([base, first["snapshot"], report], sort_keys=True).encode()).hexdigest()
-    save(path, dict(first, token=token, base=base.get("token"), report=report, later=later))
+    save(path, dict(first, token=token, base=base.get("token"), report=report,
+                    latest_checked=snapshot["checked"], later=later))
     return dict(report, token=token, changed=content(reviewed) != content(first["snapshot"]),
                 rescan_after_review=bool(later))
 
