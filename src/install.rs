@@ -2,7 +2,6 @@
 use super::config::create_private_dirs;
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
-use command_group::CommandGroup;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -10,13 +9,12 @@ use std::env;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 #[cfg(unix)]
 use std::sync::{
     Arc, LazyLock,
     atomic::{AtomicBool, Ordering},
 };
-use std::time::{Duration, Instant};
 
 const DIRECTORY: &str = "simplex-install";
 
@@ -233,63 +231,8 @@ pub fn dispatch() -> Result<()> {
     std::process::exit(command.status()?.code().unwrap_or(1))
 }
 
-fn probe_output(command: &mut Command, arg: &str) -> Result<Vec<u8>> {
-    const LIMIT: usize = 1024 * 1024;
-    check_interruption()?;
-    let mut child = command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .group_spawn()
-        .with_context(|| format!("cannot run staged {arg}"))?;
-    let stdout = child.inner().stdout.take().expect("probe stdout is piped");
-    // Bound both output and runtime, including a child that closes stdout
-    // early or keeps writing after crossing the limit.
-    let reader = std::thread::spawn(move || -> io::Result<Vec<u8>> {
-        let mut bytes = Vec::new();
-        stdout.take(LIMIT as u64 + 1).read_to_end(&mut bytes)?;
-        Ok(bytes)
-    });
-    let start = Instant::now();
-    let pause = || -> Result<()> {
-        check_interruption()?;
-        ensure!(
-            start.elapsed() < Duration::from_secs(15),
-            "staged {arg} timed out"
-        );
-        std::thread::sleep(Duration::from_millis(25));
-        Ok(())
-    };
-    let result = (|| {
-        while !reader.is_finished() {
-            pause()?;
-        }
-        let bytes = reader
-            .join()
-            .map_err(|_| anyhow::anyhow!("staged {arg} reader failed"))??;
-        ensure!(bytes.len() <= LIMIT, "oversized staged {arg} output");
-        loop {
-            check_interruption()?;
-            if let Some(status) = child.inner().try_wait()? {
-                ensure!(status.success(), "staged {arg} failed ({status})");
-                return Ok(bytes);
-            }
-            pause()?;
-        }
-    })();
-    if result.is_err() {
-        // A descendant can hold the pipe open after the probe exits. Kill
-        // the private group before reaping its leader, not just the leader.
-        if let Err(err) = child.kill()
-            && child.inner().try_wait()?.is_none()
-        {
-            child.inner().kill()?;
-            child.inner().wait()?;
-            return Err(err).context("cannot stop staged probe group");
-        }
-        child.inner().wait()?;
-    }
-    result
+fn probe_output(command: &mut Command, arg: &str) -> Result<zeroize::Zeroizing<Vec<u8>>> {
+    crate::process::capture(command, &format!("staged {arg}"), check_interruption)
 }
 
 fn probe(root: &Path, path: &Path, id: &str) -> Result<()> {
@@ -517,6 +460,7 @@ pub fn switch(action: Action) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::{Duration, Instant};
 
     #[test]
     fn oversized_probe_is_stopped_before_timeout() -> Result<()> {

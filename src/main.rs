@@ -1,6 +1,7 @@
 mod config;
 mod credentials;
 mod install;
+mod process;
 
 use anyhow::{Context, Result, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
