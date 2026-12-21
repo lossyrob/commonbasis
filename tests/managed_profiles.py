@@ -70,6 +70,9 @@ def exercise(home, first, second):
         assert projects[0] != projects[1]
         invoke("backend", "default", "lab")
         assert show() == projects[0]
+        if sys.platform == "darwin":
+            for _ in range(2):
+                assert invoke("--unattended-keychain", "project", "show", "same-name")["id"] == projects[0]
         assert show(SIMPLEX_BACKEND="LAB") == projects[1]
         assert invoke("--backend", "lab", "project", "show", "same-name",
                       SIMPLEX_BACKEND="LAB")["id"] == projects[0]
@@ -98,6 +101,9 @@ def exercise(home, first, second):
         invoke("project", "show", "same-name", error="cannot connect", SIMPLEX_PG_PASSWORD=passwords[0])
         assert show(SIMPLEX_BACKEND="LAB") == projects[1]
         invoke("backend", "forget-credential", "lab")
+        if sys.platform == "darwin":
+            invoke("--unattended-keychain", "project", "show", "same-name",
+                   error="credential missing", SIMPLEX_PG_PASSWORD=passwords[0])
         invoke("project", "show", "same-name", error="credential missing", SIMPLEX_PG_PASSWORD=passwords[0])
         assert show(SIMPLEX_BACKEND="LAB") == projects[1]
         encoded = uris[0].replace(passwords[0], f"%{ord(passwords[0][0]):02X}" + passwords[0][1:])
@@ -112,6 +118,9 @@ def exercise(home, first, second):
         copy = home / "copied"
         copy.mkdir()
         shutil.copyfile(config, copy / "config.toml")
+        if sys.platform == "darwin":
+            invoke("--unattended-keychain", "project", "show", "same-name",
+                   root=copy, error="credential missing")
         invoke("project", "show", "same-name", root=copy, error="credential missing")
         invoke("backend", "forget-credential", "lab", root=copy, error="credential missing")
         assert show() == projects[0]

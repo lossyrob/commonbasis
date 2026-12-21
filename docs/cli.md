@@ -116,6 +116,22 @@ Simplex stores a generic password under `Simplex PostgreSQL URI v1` in the curre
 (read -rs 'uri?Replacement URI: ' && print -r -- "$uri") | simplex backend rotate lab --credential-stdin
 ```
 
+##### Unattended Keychain reads
+
+Use `--unattended-keychain` on **every** scheduled store command. It requires a macOS Keychain profile, disables [Keychain interaction](https://developer.apple.com/documentation/security/keychains) before looking up the credential and waits at most 15 seconds for that lookup. Give the whole command a separate deadline for launch and network delays. A missing item, denied access, required interaction or timeout stops the command with a nonzero exit. Simplex never tries another provider. Keep profile management interactive.
+
+For a first check, substitute a known project UUID. Use the same trusted executable, macOS user, Simplex home and default keychain as the job.
+
+```sh
+simplex version
+simplex --backend lab --unattended-keychain project show PROJECT_UUID
+```
+
+- For `profile credential missing` or `invalid macOS profile credential`, first check the intended Simplex home, profile name and default keychain. A copied home points to a different item. If the credential really is missing or invalid, the operator can restore it with [backend rotate](#macos-keychain) before retrying. If the home cannot be resolved, check its path and permissions first.
+- For `macOS Keychain unavailable without interaction`, check access before changing any credentials. If approval is needed, the operator can unlock the keychain and run `simplex --backend lab project show PROJECT_UUID` in the foreground. Verify the requesting application and item before approving. [Allow Once and Always Allow](https://support.apple.com/guide/mac-help/kychn002/mac) have different effects. Choose Always Allow only if you trust future invocations of this client under this account to retrieve that credential. Never allow all applications.
+- Repeat the flagged check in two fresh processes from the actual job context. Confirm the expected UUID both times. Keep using that verified build. The installed launcher runs the selected executable under `simplex-install/versions/BUILD/simplex`. Its [code identity](https://developer.apple.com/library/archive/technotes/tn2206/) can change even if the launcher path stays the same. Recheck after every upgrade and rollback. If an older build rejects the flag, leave polling paused.
+- On failure, keep the last verified reading with its date and cursor. Have the caller queue one retry and wait for the operator to address the cause. Continue independent local and GitHub work. Never drop the flag on retry or put the URI in the scheduler.
+
 #### Windows Credential Manager
 
 The URI is a local, non-roaming generic credential for the Windows user. Programs running as that user can access it. In PowerShell 7.1 or later, add two profiles and switch between them.
@@ -383,7 +399,11 @@ Run `cargo build --locked` and then `python -B tests\windows_profiles.py` on Win
 
 The [shared profile check](../tests/managed_profiles.py) ran on macOS with two disposable TLS PostgreSQL servers. Fresh processes selected `lab` and `LAB` independently. An incorrect password, wrong CA, forgotten credential or copied home failed without fallback. Rotation restored access. Environment-backed profiles still worked. The check found no synthetic secrets in output, profile files or database dumps and verified removal of the test credentials.
 
-Run `cargo build --locked` and then `python3 -B tests/managed_profiles.py` with Docker running. This opt-in check creates and removes synthetic generic passwords in your default keychain using temporary Simplex homes. The ordinary test suite does not write Keychain items. The check does not exercise a locked keychain, a denied prompt or access from a different build.
+For [#113](https://github.com/lossyrob/simplex/issues/113), `cargo test --locked --bin simplex unattended_reads` checked the native UI switch with simulated success, missing and invalid credentials, denial, interaction required, cancellation and a stall. No credential was read. In a temporary installation, two fresh invocations per stage rejected a local store with `--unattended-keychain`. The standalone release, its installed copy and rollback reported the same build digest and hash-based designated requirement. Upgrading to the debug build changed both. Compare `simplex version` with `codesign -d -r- PATH_TO_RUNNING_BUILD` to check your own builds. These results do not explain the reported prompts or demonstrate persistent access.
+
+**Opt-in live check.** In a disposable macOS account with Docker running, run `cargo build --locked` then `python3 -B tests/managed_profiles.py`. This creates and removes synthetic passwords in that account’s default keychain. The new checks repeat a flagged read and expect a missing credential after removal or copying the home, even with an environment password available. They have yet to run against Keychain.
+
+For a supervised comparison, use a separate disposable profile and the [unattended check](#unattended-keychain-reads) twice per stage. Compare the standalone build, its installed copy, a different trusted build after upgrade, then rollback. Record only build identity, launch context, operator choice, keychain lock state, prompt count, elapsed time and whether the expected UUID matched. Test denial and a locked keychain separately in that isolated account. A flagged call requiring interaction must fail without a dialog. These live cases remain open.
 
 ### Entra profile rehearsal
 

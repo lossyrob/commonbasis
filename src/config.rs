@@ -203,7 +203,7 @@ impl Profile {
     }
 
     fn connection_url(&self, home: &Path, name: &str) -> Result<Zeroizing<String>> {
-        let (mut url, ca_cert) = match self {
+        let (url, ca_cert) = match self {
             Self::Token {
                 postgres,
                 auth: TokenProvider::EntraCli,
@@ -235,13 +235,17 @@ impl Profile {
                 (endpoint(&secret, true)?, ca_cert)
             }
         };
-        url.query_pairs_mut().append_pair("sslmode", "verify-full");
-        if let Some(path) = ca_cert {
-            url.query_pairs_mut()
-                .append_pair("sslrootcert", path.to_str().context("invalid CA path")?);
-        }
-        Ok(Zeroizing::new(url.into()))
+        secure_url(url, ca_cert)
     }
+}
+
+fn secure_url(mut url: Url, ca_cert: &Option<PathBuf>) -> Result<Zeroizing<String>> {
+    url.query_pairs_mut().append_pair("sslmode", "verify-full");
+    if let Some(path) = ca_cert {
+        url.query_pairs_mut()
+            .append_pair("sslrootcert", path.to_str().context("invalid CA path")?);
+    }
+    Ok(Zeroizing::new(url.into()))
 }
 
 fn validate_env_name(name: &str) -> Result<()> {
@@ -429,9 +433,23 @@ impl Config {
         home: &Path,
         name: Option<&str>,
         mode: SchemaMode,
+        unattended_keychain: bool,
     ) -> Result<Zeroizing<String>> {
         let name = name.or(self.default.as_deref()).unwrap_or("local");
-        if let Some(profile) = self.profile(name)? {
+        let profile = self.profile(name)?;
+        if unattended_keychain {
+            #[cfg(target_os = "macos")]
+            if let Some(Profile::MacOS {
+                macos_credential,
+                ca_cert,
+            }) = profile
+            {
+                let secret = Credential::read_unattended(home, name, *macos_credential)?;
+                return secure_url(endpoint(&secret, true)?, ca_cert);
+            }
+            bail!("--unattended-keychain requires a macOS Keychain profile on macOS");
+        }
+        if let Some(profile) = profile {
             return profile.connection_url(home, name);
         }
         let path = home.join("simplex.sqlite");
@@ -523,7 +541,7 @@ mod tests {
             config.default = Some(name.to_owned());
             assert!(
                 config
-                    .connection(home.path(), None, SchemaMode::CreateLocal)
+                    .connection(home.path(), None, SchemaMode::CreateLocal, false)
                     .is_err_and(|err| err.to_string().contains(provider))
             );
             assert!(

@@ -23,6 +23,9 @@ struct Cli {
     backend: Option<String>,
     #[arg(long, global = true, env = "SIMPLEX_PROJECT")]
     project: Option<String>,
+    /// Require a macOS Keychain profile and read it without prompting (15s timeout).
+    #[arg(long, global = true)]
+    unattended_keychain: bool,
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -259,6 +262,10 @@ async fn run(cli: Cli) -> Result<Value> {
     }
     let home = config::home()?;
     if let Command::Backend { action } = command {
+        ensure!(
+            !cli.unattended_keychain,
+            "--unattended-keychain is for store connections, not profile management"
+        );
         return Config::manage(&home, action);
     }
     let config = Config::load(&home)?;
@@ -269,7 +276,7 @@ async fn run(cli: Cli) -> Result<Value> {
         } => SchemaMode::CreateLocal,
         _ => SchemaMode::Check,
     };
-    let url = config.connection(&home, cli.backend.as_deref(), mode)?;
+    let url = config.connection(&home, cli.backend.as_deref(), mode, cli.unattended_keychain)?;
     let mut store = Store::open_with(&url, mode).await?;
     drop(url);
     let mut selector = cli.project;

@@ -151,6 +151,16 @@ def installation(home, release, debug):
     installed = client(home, launcher)
     a, b = [sha256(path.read_bytes()).hexdigest() for path in (release, debug)]
     assert a != b and installed("version")["build"] == a
+
+    def require_keychain(invoke):
+        # Reject the local store before creation. Do not open a real Keychain.
+        invoke("--unattended-keychain", "project", "create", "wrong-store",
+               error="requires a macOS Keychain profile")
+        invoke("backend", "forget-credential", "lab", "--unattended-keychain",
+               error="for store connections")
+
+    require_keychain(run)
+    require_keychain(installed)
     assert not run("install")["changed"]
     # Simulate interruption after staging the launcher but before selection.
     (launcher.parent.parent / "selection.json").unlink()
@@ -192,6 +202,7 @@ def installation(home, release, debug):
     info = installed("version")
     assert info["build"] == info["install"]["current"] == b
     assert info["install"]["previous"] == a
+    require_keychain(installed)
     standalone = launcher.with_name("simplex-debug" + release.suffix)
     shutil.copy2(release, standalone)
     standalone_info = client(home, standalone)("version")
@@ -228,6 +239,7 @@ def installation(home, release, debug):
     installed("upgrade", "--from", debug)
     assert installed("version")["build"] == b
     installed("rollback")
+    require_keychain(installed)
     assert not (home / "simplex.sqlite").exists()
     return launcher
 
