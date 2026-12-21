@@ -18,7 +18,8 @@ report it. Do not log in, switch accounts or fall back to another store.
   follows links in both directions using the pin from the search.
 - `simplex reports --pending` finds reports without a whole review or with
   `open_challenges`, even after replies. Continue with `simplex reports --cursor NEXT_CURSOR`.
-  `simplex reports RECEIPT --at PIN` shows coverage, claims and reasons.
+  Before repeating a request, check current coverage and open challenges with
+  `simplex reports RECEIPT`. Add `--at PIN` to reconstruct the earlier review.
   A whole review for one claim need not settle another.
 - `simplex inbox` records arrivals, not reviews. Follow `simplex inbox --cursor NEXT_CURSOR`
   until `next_cursor` is null. Only then save `through` for `simplex inbox --after THROUGH`.
