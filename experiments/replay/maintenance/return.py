@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 
 
-def run(binary, home, mode, count):
+def run(binary, home, mode, count, reports=False):
     home.mkdir(mode=0o700)
     env = {k: v for k, v in os.environ.items() if not k.startswith('SIMPLEX_')}
     env['SIMPLEX_HOME'] = str(home)
@@ -99,6 +99,20 @@ def run(binary, home, mode, count):
     assert recovered
     focused = cli('view', lead, '--at', state['pin'])
     assert focused['pin'] == state['pin'] and contains(focused)
+    if reports:
+        page = cli('reports', '--pending', '--limit', '1', '--at', state['pin'])
+        pending = []
+        while True:
+            assert page['pin'] == state['pin']
+            pending.extend(page['reports'])
+            if not page['next_cursor']:
+                break
+            page = cli('reports', '--cursor', page['next_cursor'])
+        assert [r['arrival']['receipt'] for r in pending] == unresolved
+        assert all(r['coverage'] == 'none' for r in pending)
+        assert pending[0]['open_challenges'] == (['east'] if mode == 'linked' else [])
+        selected = cli('reports', lead, '--at', state['pin'])
+        assert selected['reports'] == pending[:1]
     # New work after the scan must still reach the next shift. The pin stays historical.
     later = cli('note', 'The inventory archive has been copied.')
     delta = cli('inbox', '--after', str(through))
@@ -113,11 +127,12 @@ if __name__ == '__main__':
     arg = argparse.ArgumentParser(description=__doc__)
     arg.add_argument('binary', type=Path)
     arg.add_argument('--count', type=int, default=20)
+    arg.add_argument('--reports', action='store_true', help='Also check #112 report discovery')
     opt = arg.parse_args()
     if not __debug__ or opt.count < 20:
         arg.error('Use assertions and at least 20 inventory reports.')
     binary = opt.binary.resolve(strict=True)
     with tempfile.TemporaryDirectory() as parent:
         for case in ('single', 'replied', 'linked'):
-            result = run(binary, Path(parent) / case, case, opt.count)
+            result = run(binary, Path(parent) / case, case, opt.count, opt.reports)
             print(json.dumps(result), flush=True)

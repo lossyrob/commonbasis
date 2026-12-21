@@ -931,8 +931,8 @@
     },
     "maintenancePass": {
       "source": "experiments/factory/maintenance.md",
-      "observed": "The research procedure separates new arrivals from unfinished work. Try a receipt when a locator misses, then compare the cited version with the current source.",
-      "sha256": "87bfc5aed5c23a380ecb57a8ba04768108bb874d260483c84ac809fee871f0ff"
+      "observed": "Use reports --pending for unfinished reviews. Check the receiving plan separately for action. Try receipt lookup when the locator misses and verify the version even on a hit.",
+      "sha256": "74b550e3fe02de41524985bf10c880859f55b39ba7d1cead69bf6d490fd5cd61"
     },
     "profileCheck": {
       "source": "experiments/replay/maintenance/README.md",
@@ -967,12 +967,12 @@
     "periodSix": {
       "source": "experiments/factory/periods/06.md",
       "observed": "Both dispatchers identified the return plan from the same supplied pair. The owner used the ordinary recommendation. Two successors identified a new report without reassigning four completed reviews.",
-      "sha256": "0fc27796b1cf6bf6fb35cb62918b6ee8012797150559c2c78377f22afeeed922"
+      "sha256": "ff1ee831205d5a4fcd5264a83a954254881ca903ead6799149219739800123c1"
     },
     "returnReplay": {
       "source": "experiments/replay/maintenance/return.py",
-      "observed": "After a complete inbox scan a replied-to report can remain unevaluated with zero standalone reports. Its receipt still recovers the thread. A direct challenge reaches the affected claim.",
-      "sha256": "67a5fae936514674bb5efdd7feec1f259ae79ad71a2385c7d8b9e7fdb37471d9"
+      "observed": "After a complete inbox scan a replied-to report can remain unevaluated. The optional #112 check recovers it and distinguishes an explicit challenge from a reply.",
+      "sha256": "58e98a067cae2d186cbe21c2cde287abf157f79186f7c25b429feacf37c13c10"
     },
     "sourceReturn": {
       "source": "experiments/factory/periods/06.md#a-source-match-can-mislead-in-either-direction",
