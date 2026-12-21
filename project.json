@@ -909,6 +909,16 @@
       "observed": "A passing test can remain correct while a rollback requirement exposes a separate gap. Someone must identify the dependency and reach the plan that relies on it.",
       "sha256": "ac3656d37bf01c94cfd77641b6cb78be33b6057ddd0c1c3b57f3e28dfc605b21"
     },
+    "maintenanceProposal": {
+      "source": "docs/design/overview.md#what-a-maintainer-inherits",
+      "observed": "Io proposed preserving how a maintainer discovers sources, coverage gaps and the reason to check again. A replaceable default and discovery of open ideas from affected work remain proposals.",
+      "sha256": "143af14a33bcfe6a0391e46c16f8cd3700a6c86fd7db08ceca2bca29a74c1135"
+    },
+    "ongoingTrial": {
+      "source": "experiments/factory/ongoing/README.md#what-changed-in-the-first-pass",
+      "observed": "Pending reviews and outstanding owner actions differ. The guide proposal now checks both. The Entra cancellation test leaves the populated upgrade question open. Io supplied the link to the design question.",
+      "sha256": "586c5409b2e431d02fde6793b4005f21453ef27cc5727fa686c7a3ffb10f907f"
+    },
     "sessionQuestions": {
       "source": "docs/design/overview.md#asking-a-participating-session",
       "observed": "A maintainer could ask which check a session is relying on. An answer can reveal an assumption. Verify the cited evidence separately. Silence leaves the dependency unknown. No transport or contact policy was selected.",
@@ -974,6 +984,8 @@
         "coordinationRationale",
         "maintenanceRoles",
         "maintenanceExample",
+        "maintenanceProposal",
+        "ongoingTrial",
         "sessionQuestions",
         "coordinationReview",
         "handoffSafety",

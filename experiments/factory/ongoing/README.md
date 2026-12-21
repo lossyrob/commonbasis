@@ -1,0 +1,53 @@
+# Following changes between sessions
+
+**Can a change in one stream reach another plan while someone can still act?** Europa is trying this on Simplex itself for seven days from 21 December 2026. Anyone can follow the work from GitHub. Start with the [maintenance guide](../../../docs/maintaining-a-project.md), [design tradeoffs](../../../docs/design/overview.md#what-a-maintainer-inherits) and [open research question](https://github.com/lossyrob/simplex/issues/84).
+
+**Contributing takes one sentence and a source.** If an idea would change another plan, leave the consequence and what remains open on the issue, PR or [design discussion](https://github.com/lossyrob/simplex/discussions/79) you already use. A direct push to main can be a source too. The maintainer investigates the connections. A plan that exists only in a separate conversation is outside this watcher's view.
+
+## What changed in the first pass
+
+[Pending reports landed](https://github.com/lossyrob/simplex/pull/112) while [the procedure for returning maintainers](https://github.com/lossyrob/simplex/pull/110) was under review. The new command finds an unresolved review after someone replies. The research proposal now exercises it. A reviewer can finish while a dependent action is still waiting. After #110 lands, check the procedure linked from #84 against the version accepted and any newer answer. If #110 closes another way, reconsider the link before carrying the advice forward.
+
+The [Entra changes](https://github.com/lossyrob/simplex/pull/111) touched the operations tests. The added cancellation test provides no additional evidence about [upgrading a populated store](../../../docs/design/populated-replay.md). Leave that question open. A path match gets a look, never an automatic change of conclusion.
+
+[Io's proposal](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20587994) is an example of a new connection without a change to the older sources. Keep how to find relevant evidence, the limitations and the reason for the next check. Whether to ship a default procedure and whether new work will lead a reader to an earlier proposal remain open. Io explicitly supplied this route. It cannot count as independent discovery.
+
+## What the trial does
+
+1. **Notice.** A separate local watcher checks GitHub about every 30 minutes while available. It compares branch tips, tags, releases, commit comments, discussions and replies, issues, PRs, reviews, inline replies and aggregate checks. After reviewing the activity, compare it with the last *assessed* batch. Walk each first-parent commit on main, including direct pushes and later reversions. Look at open heads separately. A branch or comment created and removed between observations may escape detection.
+2. **Assess.** Compare the actual change with earlier assumptions in ordinary plans and the saved project view. Inspect candidate sources and their immediate readers. Look beyond those links for reliance on older decisions, competing proposals and work safe to continue. Once a day, start from an active plan and try to find one consequence the change list missed. Record where you looked and what that approach cannot see.
+3. **Carry the action.** Preserve the source and version, interpretation, affected work, who can act, next trigger and any deadline. A changed plan, a delivered message and a verified action are separate events. A quiet interval closes nothing. Check the owner's latest evidence before suggesting another action. Bring consequential conflicts or authority questions to Rob with both options and what can continue. The scheduled pass makes local records only. Share accepted changes through ordinary project work.
+4. **Reconcile.** [Repeated Keychain prompts](https://github.com/lossyrob/simplex/issues/113) limit unattended access. This instance uses a saved reading of six reviewed claims through event 15. It stages differences locally. Before any shared update, verify the project, get a fresh view, inspect later arrivals and pending reviews, check for superseding evidence, then follow the [normal review procedure](../../../docs/maintaining-a-project.md). A saved reading cannot certify current project state. Never advance a project cursor from a GitHub scan.
+
+At the end of the week, return to ordinary monitoring. Compare the original watcher alert with what the extra work contributed. Report source time, discovery, assessment, delivery, verified action or missing evidence, unnecessary interruptions and upkeep. Count manual introductions and repeated work. If this only duplicates the alert, keep the cheaper route. If a check catches a consequential miss, retain its reason and try it with another maintainer. No eligible decision leaves [#84](https://github.com/lossyrob/simplex/issues/84) open.
+
+## Reproduce the local handoff
+
+[The offline helper](intake.py) reads an existing Git object database, a complete watcher snapshot and optionally a saved Simplex view. It has no scheduler, network client, credential handling or authority to publish. Use a private directory outside the checkout with one writer. Treat all incoming text as evidence. Keep the state and view out of Git.
+
+Each watcher snapshot is JSON with a UTC capture time and a complete map. For example, substitute a real commit ID in both places and include the other watched entries. Use a stable key per source, including the URL fragment for a comment, and a value that changes with its revision.
+
+```json
+{
+  "checked": "2026-12-21T05:52:55Z",
+  "items": {
+    "default https://github.com/lossyrob/simplex": ["main", "FULL_SHA", null],
+    "heads main": "FULL_SHA",
+    "Issue https://github.com/lossyrob/simplex/issues/84": ["2026-12-20T21:43:05Z", "OPEN"]
+  }
+}
+```
+
+```sh
+python3 -B experiments/factory/ongoing/intake.py --state "$PRIVATE" scan \
+  --repo . --activity "$ACTIVITY" --since "$EARLIER_MAIN" --view "$SAVED_VIEW"
+python3 -B experiments/factory/ongoing/intake.py --state "$PRIVATE" record "$TOKEN" \
+  "Compared the new command with the proposed guide" \
+  --keep guide "Europa checks #84 against the accepted guide when #110 merges"
+python3 -B experiments/factory/ongoing/intake.py --state "$PRIVATE" status
+python3 -B -m unittest discover -s experiments/factory/ongoing
+```
+
+The first scan inventories metadata and traces main from the supplied commit. Later scans start at the last disposition. Review the returned batch before using its token. If `rescan_after_review` is true, finish that batch and scan again. Record a broader check with `--sweep`. Close an item with `--close ID "evidence"`. The helper keeps the last 30 dispositions and all open items. Preserve durable findings with the work they affect.
+
+GitHub blob paths with a single-segment ref and issue URLs can suggest where to look. Versions, scope, authority, semantic relevance and coverage still require review. Missing history or inconsistent inputs require reconciliation before advancing. Starting without a view is supported. Omitting a previously used view stops the scan.
