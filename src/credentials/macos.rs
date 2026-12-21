@@ -8,6 +8,8 @@ use security_framework::os::macos::{
 use security_framework_sys::{base::errSecItemNotFound, keychain_item::SecKeychainItemDelete};
 use sha2::{Digest, Sha256};
 use std::os::unix::ffi::OsStrExt;
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::time::Duration;
 
 const SERVICE: &str = "Simplex PostgreSQL URI v1";
 
@@ -25,7 +27,55 @@ fn account(home: &Path, name: &str, id: Uuid) -> Result<String> {
     Ok(format!("{id}:{scope:x}"))
 }
 
+// One CLI process makes one credential read before connecting. Suppress UI
+// before even opening the default keychain. The guard re-enables UI on drop,
+// so don't create one if interaction was already disabled.
+fn without_prompt(read: impl FnOnce() -> Result<Zeroizing<String>>) -> Result<Zeroizing<String>> {
+    let _guard = SecKeychain::user_interaction_allowed()?
+        .then(SecKeychain::disable_user_interaction)
+        .transpose()?;
+    ensure!(
+        !SecKeychain::user_interaction_allowed()?,
+        "cannot disable macOS Keychain prompts"
+    );
+    read()
+}
+
+fn bounded_read(
+    timeout: Duration,
+    read: impl FnOnce() -> Result<Zeroizing<String>> + Send + 'static,
+) -> Result<Zeroizing<String>> {
+    // Security.framework is synchronous. Never wait for a blocked worker on
+    // timeout. This read-only worker dies with the failing CLI process.
+    let (send, receive) = mpsc::channel();
+    std::thread::Builder::new().spawn(move || {
+        let _ = send.send(without_prompt(read));
+    })?;
+    match receive.recv_timeout(timeout) {
+        Ok(Ok(secret)) => Ok(secret),
+        // Include the native status without calling back into Security.framework
+        // to format an error after the deadline, or exposing the credential.
+        Ok(Err(error)) => match error.downcast_ref::<security_framework::base::Error>() {
+            Some(status) => anyhow::bail!(
+                "macOS Keychain unavailable without interaction (status {})",
+                status.code()
+            ),
+            None => anyhow::bail!("macOS Keychain unavailable without interaction"),
+        },
+        Err(RecvTimeoutError::Timeout) => anyhow::bail!("macOS Keychain read timed out"),
+        Err(RecvTimeoutError::Disconnected) => anyhow::bail!("macOS Keychain reader stopped"),
+    }
+}
+
 impl Credential {
+    pub fn read_unattended(home: &Path, name: &str, id: Uuid) -> Result<Zeroizing<String>> {
+        let home = home.to_owned();
+        let name = name.to_owned();
+        bounded_read(Duration::from_secs(15), move || {
+            Self::for_profile(&home, &name, id)?.read()
+        })
+    }
+
     pub fn for_profile(home: &Path, name: &str, id: Uuid) -> Result<Self> {
         Ok(Self {
             account: account(home, name, id)?,
@@ -77,6 +127,46 @@ impl Credential {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unattended_reads_suppress_ui_and_stop_on_denial_or_a_stall() -> Result<()> {
+        // Only exercise the process UI switch. Stand-ins replace every lookup.
+        let before = SecKeychain::user_interaction_allowed()?;
+        let timeout = Duration::from_secs(5);
+        let secret = bounded_read(timeout, || {
+            assert!(!SecKeychain::user_interaction_allowed()?);
+            Ok(Zeroizing::new("synthetic".into()))
+        })?;
+        assert_eq!(*secret, "synthetic");
+        assert_eq!(SecKeychain::user_interaction_allowed()?, before);
+
+        // errSecAuthFailed, errSecInteractionNotAllowed, errSecUserCanceled
+        for code in [-25293, -25308, -128] {
+            let error = bounded_read(timeout, move || {
+                assert!(!SecKeychain::user_interaction_allowed()?);
+                Err(security_framework::base::Error::from_code(code)).context("synthetic")
+            })
+            .unwrap_err();
+            assert!(error.to_string().contains(&code.to_string()));
+            assert!(!format!("{error:#}").contains("synthetic"));
+            assert_eq!(SecKeychain::user_interaction_allowed()?, before);
+        }
+
+        // A blocked worker must not hold up the caller. Release it after
+        // timeout so the test leaves the process UI switch as it found it.
+        let (release, wait) = mpsc::channel();
+        let (done, finished) = mpsc::channel();
+        let error = bounded_read(Duration::from_millis(50), move || {
+            wait.recv_timeout(timeout)?;
+            done.send(())?;
+            Ok(Zeroizing::new("late".into()))
+        })
+        .unwrap_err();
+        assert!(error.to_string().contains("timed out"));
+        release.send(())?;
+        finished.recv_timeout(timeout)?;
+        Ok(())
+    }
 
     #[test]
     fn account_binds_the_reference_to_exact_name_and_canonical_home() -> Result<()> {

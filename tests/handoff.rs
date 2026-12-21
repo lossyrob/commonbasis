@@ -421,6 +421,11 @@ fn profiles_are_explicit_and_offline_commands_ignore_them() {
     rejected(home, &["project", "create", "demo"], "SIMPLEX_TEST_UNSET");
     rejected(
         home,
+        &["--unattended-keychain", "project", "create", "demo"],
+        "requires a macOS Keychain profile",
+    );
+    rejected(
+        home,
         &["--backend", "no-such", "project", "create", "demo"],
         "unknown backend",
     );

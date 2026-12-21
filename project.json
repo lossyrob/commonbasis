@@ -677,7 +677,7 @@
     "cliContract": {
       "source": "tests/handoff.rs",
       "observed": "Fresh processes exercise publication, corrections, evidence lookup, navigation and report review on SQLite and, in the separate TLS run, PostgreSQL.",
-      "sha256": "c30d3245325a41ca47d33a5fbce12cd01fd741305fa5c3e42a77c8e0a9cd2274"
+      "sha256": "be1c747207b1058177f748635f009261f66389a756d7f519fce594a816eda71f"
     },
     "cliReports": {
       "source": "docs/cli.md#report-review-result",
@@ -691,8 +691,8 @@
     },
     "cliKeychain": {
       "source": "docs/cli.md#macos-keychain-profile-result",
-      "observed": "On macOS two Keychain profiles selected separate TLS stores. Rotation, removal, copied-home isolation and redaction passed with synthetic credentials. Locked keychains and denied prompts remain untested.",
-      "sha256": "182119c1b0a0d5a744587ec679e6acbcd24e622b593f3f2b6a0a7f4ce9338b82"
+      "observed": "On macOS two Keychain profiles selected separate TLS stores. Rotation, removal, copied-home isolation and redaction passed with synthetic credentials. The unattended check disabled the native UI during simulated lookups. Persistent access, real denial and locked keychains remain unverified.",
+      "sha256": "f075e5a17ba2a3f8e6870599c2dbd61f2dd723471fd8b6849b39992428f98c71"
     },
     "cliProfiles": {
       "source": "docs/cli.md#windows-profile-result",
@@ -1128,7 +1128,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
+      "assessment": "The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. Unattended Keychain reads still need a live check before polling resumes. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },
