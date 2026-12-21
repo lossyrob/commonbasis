@@ -71,12 +71,12 @@ Start CI on Windows and macOS, using the actual target architectures of the firs
 ### Install, upgrade and go back
 
 1. **First install.** Run the trusted local binary's `install` command. Place a stable launcher on the user's PATH and keep the executable in a per-user directory keyed by build ID. The same binary can act as launcher. Keep connection settings outside version directories. No database or repository access is needed.
-2. **Upgrade.** Run `simplex upgrade --from <locally-built-executable>`. Stage into a new directory, check the digest, target, `version` and `skill`, then atomically switch the launcher's current pointer. Serialize switches. Never replace a running executable. Reinstalling identical bytes is a no-op. On failure keep the previous selection.
+2. **Upgrade.** Run `simplex upgrade --from <trusted-executable>`. Stage into a new directory, check the digest, target, `version` and `skill`, then atomically switch the launcher's current pointer. Serialize switches. Never replace a running executable. Reinstalling identical bytes is a no-op. On failure keep the previous selection.
 3. **Rollback.** `simplex rollback` selects the previous verified build for new invocations. `simplex version` distinguishes the running build from the selected one. A binary switch does **not** roll back data. An incompatible client must refuse project operations and explain which versions are needed; offline diagnostics and rollback still work.
 
 Separate database changes from binary installation. `simplex migrate` explicitly applies embedded migrations under a database lock, verifying checksums and recording the schema revision transactionally. Never migrate on read. Prefer additive changes that keep the previous client usable. Before an incompatible change, document backup, migration order, minimum client and recovery; do not promise binary rollback across that boundary. Test interrupted and repeated upgrades and replay a prior pin after migration.
 
-Build locally on each machine from the agreed commit. No archive, file transfer or publishing workflow is required. If distribution becomes necessary, start with [Telex's release checks](https://github.com/lossyrob/telex/blob/23a3acb8a9abbb010f36144b3fa57b26bdc8bfca/.github/workflows/release.yml).
+Build locally on each machine from the agreed commit, or [verify a signed Mac build](../macos-signing.md) from a manually approved run on main. The installer's digest identifies the final executable bytes. Keychain authorization across builds is a separate check on the selected executable.
 
 ## Open a project on a second device
 
