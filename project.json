@@ -694,6 +694,11 @@
       "observed": "Two Windows profiles reached independent TLS stores. A missing or invalid credential did not select another store. The environment-backed path still works. This used synthetic credentials, not Entra.",
       "sha256": "b6ab94686d6131c136c8460ecad38ecc1a6ff1b9af55a57de7ee384186b8bdd0"
     },
+    "cliEntra": {
+      "source": "docs/cli.md#entra-profile-rehearsal",
+      "observed": "On Windows a synthetic Azure CLI supplied credentials for each connection to disposable PostgreSQL. A wrong hostname and failed acquisition stopped the client. No live Entra identity or Azure role was tested.",
+      "sha256": "84cc40aad4d7a70903e4ebc2f259b76053d748df8c2529e0abf6d2cbfa665743"
+    },
     "offsetNotes": {
       "source": "experiments/replay/kafka/offsets/investigations.json",
       "observed": "Four independent Kafka 3.6.0 notes. The tester named both rehearsals explicitly.",
@@ -1072,6 +1077,7 @@
       "basis": [
         "cliKeychain",
         "cliProfiles",
+        "cliEntra",
         "opening",
         "adoption",
         "overview",
@@ -1084,7 +1090,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The CLI guide covers macOS Keychain, Windows Credential Manager and environment-backed automation. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
+      "assessment": "The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },

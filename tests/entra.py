@@ -39,7 +39,8 @@ esac
 
 def exercise(exe, root, server):
     _, settings, ca = server
-    url = settings["SIMPLEX_TEST_PG_URL"]
+    ip_url = settings["SIMPLEX_TEST_PG_URL"]
+    url = ip_url.replace("127.0.0.1", "localhost")
     value = settings["SIMPLEX_PG_PASSWORD"]
     tools = root / "fake cli"
     tools.mkdir()
@@ -63,6 +64,7 @@ def exercise(exe, root, server):
     run("backend", "add", "lab", "--postgres", url, "--entra", "--ca-cert", ca)
     run("backend", "default", "lab")
     run("backend", "add", "untrusted", "--postgres", url, "--entra")
+    run("backend", "add", "wrong-host", "--postgres", ip_url, "--entra", "--ca-cert", ca)
     run("backend", "add", "legacy", "--postgres", url, "--ca-cert", ca)
     run("backend", "add", "bad", "--postgres", url, "--entra", "--password-env", "TEST",
         error="cannot be used")
@@ -76,15 +78,17 @@ def exercise(exe, root, server):
     assert not log.exists()
     run("migrate", PROBE_MODE="fail", SIMPLEX_PG_PASSWORD=value, error="sign-in")
     run("migrate", PROBE_MODE="bad", error="invalid Entra token")
+    run("migrate", PROBE_VALUE="", error="malformed Entra token")
     run("migrate")
     project = run("project", "create", "cold")
     assert run("project", "show", project["id"]) == project
     run("--backend", "untrusted", "project", "show", project["id"], error="cannot connect")
+    run("--backend", "wrong-host", "project", "show", project["id"], error="cannot connect")
     run("project", "show", project["id"], PROBE_VALUE="wrong", SIMPLEX_PG_PASSWORD=value,
         error="cannot connect")
     assert run("project", "show", project["id"], SIMPLEX_BACKEND="legacy", SIMPLEX_PG_PASSWORD=value) == project
     assert run("--backend", "lab", "--project", project["id"], "view", SIMPLEX_BACKEND="legacy")["project"] == project["id"]
-    assert len(log.read_text().splitlines()) == 8
+    assert len(log.read_text().splitlines()) == 10
     assert not (root / "simplex.sqlite").exists()
     for file in root.rglob("*"):
         if file.is_file():
@@ -92,6 +96,6 @@ def exercise(exe, root, server):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="simplex-entra-") as tmp, disposable_server() as server:
+    with tempfile.TemporaryDirectory(prefix="simplex-entra-") as tmp, disposable_server(dns_only=True) as server:
         exercise(binary("release"), Path(tmp), server)
     print("Verified synthetic Azure CLI selection, TLS, cold reads, redaction and failure isolation")
