@@ -16,10 +16,13 @@ report it. Do not log in, switch accounts or fall back to another store.
   an interpretation and does not establish who authorized an action.
 - `simplex find TEXT` searches reviewed claims only. `simplex trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
-- Start with `simplex inbox`. Follow `simplex inbox --cursor NEXT_CURSOR`
-  until `next_cursor` is null. Only then save `through` for the next scan
-  with `simplex inbox --after THROUGH`. Earlier pages can report a cutoff
-  beyond the last receipt shown.
+- `simplex reports --pending` finds reports without a whole review or with
+  `open_challenges`, even after replies. Continue with `simplex reports --cursor NEXT_CURSOR`.
+  `simplex reports RECEIPT --at PIN` shows coverage, claims and reasons.
+  A whole review for one claim need not settle another.
+- `simplex inbox` records arrivals, not reviews. Follow `simplex inbox --cursor NEXT_CURSOR`
+  until `next_cursor` is null. Only then save `through` for `simplex inbox --after THROUGH`.
+  An empty scan does not mean every report was evaluated.
 
 ## Contribute
 

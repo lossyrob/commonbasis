@@ -10,7 +10,7 @@ use config::{Backend, Config};
 use serde_json::{Value, json};
 use simplex::store::evidence::{Attachment, read_bytes};
 use simplex::store::navigation::Search;
-use simplex::store::review::Change;
+use simplex::store::review::{Change, ReportFilter};
 use simplex::store::{Finding, Relation, SCHEMA, SchemaMode, Store};
 use std::path::PathBuf;
 use std::{env, fs::File};
@@ -79,7 +79,7 @@ enum Command {
         #[arg(long)]
         at: Option<String>,
     },
-    /// Show pending originals together with later replies, newest activity first.
+    /// Show originals together with later replies, newest activity first.
     View {
         /// Focus on the thread containing this receipt.
         id: Option<Uuid>,
@@ -111,7 +111,7 @@ enum Command {
         #[arg(long)]
         request: Option<Uuid>,
     },
-    /// Read pending reports in event order, without marking them read.
+    /// Read arrivals in event order, regardless of subsequent review.
     Inbox {
         /// Continue the previous page at the same project and event cutoff.
         #[arg(long, conflicts_with = "after")]
@@ -119,6 +119,23 @@ enum Command {
         /// Start a new scan after this event.
         #[arg(long)]
         after: Option<i64>,
+        #[arg(long, default_value_t = 50, value_parser = clap::value_parser!(i64).range(1..=500))]
+        limit: i64,
+    },
+    /// Inspect reports, their review reasons and open challenges in arrival order.
+    Reports {
+        /// Inspect just this receipt, not its thread.
+        #[arg(conflicts_with_all = ["pending", "cursor", "limit"])]
+        id: Option<Uuid>,
+        /// Include only reports without a whole review or still challenging a claim.
+        #[arg(long)]
+        pending: bool,
+        /// Replay a view pin, including the arrivals available then.
+        #[arg(long, conflicts_with = "cursor")]
+        at: Option<String>,
+        /// Continue the previous report page at the same pin and filter.
+        #[arg(long)]
+        cursor: Option<String>,
         #[arg(long, default_value_t = 50, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },
@@ -395,6 +412,41 @@ async fn run(cli: Cli) -> Result<Value> {
                     .await?
             )
         }
+        Command::Reports {
+            id,
+            pending,
+            at,
+            cursor,
+            limit,
+        } => {
+            let (filter, after, through) = if let Some(token) = cursor {
+                let (mode, rest) = token.split_once(':').context("expected a reports cursor")?;
+                let filter = match mode {
+                    "pending" => ReportFilter::Pending,
+                    "reports" if !pending => ReportFilter::All,
+                    "reports" => anyhow::bail!("cannot change the reports filter during a scan"),
+                    _ => anyhow::bail!("expected a reports cursor"),
+                };
+                let (after, through) = page(rest, &project.id)?;
+                (filter, after, through)
+            } else {
+                let filter = match id {
+                    Some(id) => ReportFilter::One(id),
+                    None if pending => ReportFilter::Pending,
+                    None => ReportFilter::All,
+                };
+                let through = match at {
+                    Some(pin) => store.cutoff(&project, &pin, false).await?,
+                    None => project.last_event,
+                };
+                (filter, 0, through)
+            };
+            json!(
+                store
+                    .reports(&project, filter, after, through, limit)
+                    .await?
+            )
+        }
         Command::Inbox {
             after,
             cursor,
@@ -405,6 +457,10 @@ async fn run(cli: Cli) -> Result<Value> {
                     ensure!(
                         !cursor.starts_with("view:"),
                         "expected an inbox cursor; use view --cursor for a view cursor"
+                    );
+                    ensure!(
+                        !cursor.starts_with("reports:") && !cursor.starts_with("pending:"),
+                        "expected an inbox cursor; use reports --cursor for a reports cursor"
                     );
                     page(&cursor, &project.id)?
                 }

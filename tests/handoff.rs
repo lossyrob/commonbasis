@@ -356,6 +356,7 @@ fn local_handoff() {
     reviewed_history(&home, &home);
     portable_evidence(&home, &home);
     navigation::exercise(&home, &home);
+    navigation::reports(&home, &home);
     ok(&home, &["migrate"]);
     rejected(&home, &["--project", "absent", "inbox"], "unknown project");
 }
@@ -466,6 +467,7 @@ fn postgres_handoff() {
     reviewed_history(a.path(), b.path());
     portable_evidence(a.path(), b.path());
     navigation::exercise(a.path(), b.path());
+    navigation::reports(a.path(), b.path());
     assert!(!b.path().join("simplex.sqlite").exists());
 }
 
@@ -926,5 +928,35 @@ fn reviewed_history(writer: &Path, reader: &Path) {
             ]
         ),
         unrelated
+    );
+
+    // A whole disposition for another claim does not close run's challenge.
+    change["base"] = 3.into();
+    change["inputs"][0]["receipt"] = later["receipt"].clone();
+    let disposition = preview(&change);
+    ok(
+        writer,
+        &[
+            "--project",
+            id,
+            "publish",
+            path,
+            "--digest",
+            disposition["digest"].as_str().unwrap(),
+        ],
+    );
+    let open = ok(reader, &["--project", id, "reports", "--pending"]);
+    assert_eq!(open["reports"].as_array().unwrap().len(), 1);
+    let report = &open["reports"][0];
+    assert_eq!(report["arrival"], later);
+    assert_eq!(report["coverage"], "whole");
+    assert_eq!(report["open_challenges"], serde_json::json!(["run"]));
+    assert_eq!(report["evaluations"][0]["claim"], "other");
+    assert_eq!(report["evaluations"][0]["disposition"], "no_change");
+    assert_eq!(report["evaluations"][0]["reason"], "Different executable");
+    assert_eq!(report["evaluations"][0]["revision"], 4);
+    assert_eq!(
+        view(&[])["claims"]["run"]["challenges"],
+        serde_json::json!([later])
     );
 }

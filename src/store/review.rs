@@ -143,6 +143,58 @@ pub struct Evaluation {
     pub reason: String,
 }
 
+pub enum ReportFilter {
+    All,
+    Pending,
+    One(Uuid),
+}
+
+#[derive(Serialize)]
+pub struct ReportPage {
+    pub project: String,
+    pub through: i64,
+    pub pin: String,
+    pub reports: Vec<Report>,
+    pub next_cursor: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct Report {
+    pub arrival: Receipt,
+    #[serde(flatten)]
+    review: ReportReview,
+}
+
+#[derive(Default, Serialize)]
+struct ReportReview {
+    coverage: Coverage,
+    evaluations: Vec<Judgment>,
+    open_challenges: Vec<String>,
+}
+
+impl ReportReview {
+    fn pending(&self) -> bool {
+        self.coverage != Coverage::Whole || !self.open_challenges.is_empty()
+    }
+}
+
+#[derive(Default, Serialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+enum Coverage {
+    #[default]
+    None,
+    Partial,
+    Whole,
+}
+
+#[derive(Serialize)]
+struct Judgment {
+    revision: i64,
+    claim: String,
+    #[serde(flatten)]
+    input: Input,
+}
+
 pub(super) async fn head(db: &mut AnyConnection, project: &str, through: i64) -> Result<i64> {
     Ok(query_scalar(
         "SELECT COALESCE(max(revision),CAST(0 AS BIGINT)) FROM simplex_revision
@@ -166,7 +218,10 @@ pub(super) async fn cutoff(
         .context("expected a project and revision")?;
     ensure!(id == project.id, "pin belongs to a different project");
     if kind == "rev" {
-        ensure!(reviewed_only, "use --reviewed-only with a revision pin");
+        ensure!(
+            reviewed_only,
+            "expected a view pin from 'simplex view'; a revision pin omits arrivals"
+        );
         let revision = rest.parse::<i64>()?;
         if revision == 0 {
             return Ok(0);
@@ -580,6 +635,147 @@ impl Store {
         .collect()
     }
 
+    async fn claim_challenges(
+        &mut self,
+        project: &Project,
+        revision: i64,
+        through: i64,
+    ) -> Result<BTreeMap<String, Vec<Receipt>>> {
+        let watched = claim_inputs(&mut self.db, &project.id, revision, None).await?;
+        let selected: Vec<_> = watched
+            .values()
+            .flat_map(|scopes| scopes.keys().copied())
+            .collect();
+        let linked = related(&mut self.db, &project.id, through, &selected).await?;
+        watched
+            .into_iter()
+            .map(|(id, prior)| Ok((id, linked.challenges(prior)?)))
+            .collect()
+    }
+
+    async fn pending_page(
+        &mut self,
+        project: &Project,
+        reviews: &HashMap<String, ReportReview>,
+        after: i64,
+        through: i64,
+        limit: i64,
+    ) -> Result<(Vec<Receipt>, Option<String>)> {
+        // Count matching reports, not arrivals. Only load the bodies on this page.
+        let rows = query(
+            "SELECT id, event FROM simplex_receipt
+             WHERE project_id=$1 AND event > $2 AND event <= $3 ORDER BY event",
+        )
+        .bind(&project.id)
+        .bind(after)
+        .bind(through)
+        .fetch_all(&mut self.db)
+        .await?;
+        let mut events = Vec::new();
+        for row in rows {
+            let id: &str = row.try_get("id")?;
+            if reviews.get(id).is_none_or(ReportReview::pending) {
+                events.push(row.try_get("event")?);
+                if events.len() > limit as usize {
+                    break;
+                }
+            }
+        }
+        let more = events.len() > limit as usize;
+        events.truncate(limit as usize);
+        let next = events
+            .last()
+            .filter(|_| more)
+            .map(|event| format!("pending:{}:{event}:{through}", project.id));
+        let mut receipts = self.receipts_at(project, &events).await?;
+        let page = events
+            .into_iter()
+            .map(|event| {
+                receipts
+                    .remove(&event)
+                    .context("missing receipt in reports")
+            })
+            .collect::<Result<_>>()?;
+        Ok((page, next))
+    }
+
+    pub async fn reports(
+        &mut self,
+        project: &Project,
+        filter: ReportFilter,
+        after: i64,
+        through: i64,
+        limit: i64,
+    ) -> Result<ReportPage> {
+        ensure!(
+            0 <= after && after <= through && through <= project.last_event,
+            "invalid report cutoff or offset"
+        );
+        ensure!(
+            (1..=500).contains(&limit),
+            "expected a page size from 1 to 500"
+        );
+        let history = self.history(project, through).await?;
+        let revision = history.last().map_or(0, |r| r.revision);
+        let mut reviews = HashMap::<String, ReportReview>::new();
+        for item in history {
+            for input in item.change.inputs {
+                let review = reviews.entry(input.receipt.to_string()).or_default();
+                if input.part.is_none() {
+                    review.coverage = Coverage::Whole;
+                } else if review.coverage == Coverage::None {
+                    review.coverage = Coverage::Partial;
+                }
+                review.evaluations.push(Judgment {
+                    revision: item.revision,
+                    claim: item.change.claim.id.clone(),
+                    input,
+                });
+            }
+        }
+        for (claim, challenges) in self.claim_challenges(project, revision, through).await? {
+            for challenge in challenges {
+                reviews
+                    .entry(challenge.receipt)
+                    .or_default()
+                    .open_challenges
+                    .push(claim.clone());
+            }
+        }
+        let (arrivals, next_cursor) = match filter {
+            ReportFilter::One(id) => {
+                let receipt = self.receipt(project, id).await?;
+                ensure!(
+                    receipt.event <= through,
+                    "receipt not available at this pin"
+                );
+                (vec![receipt], None)
+            }
+            ReportFilter::All => {
+                let (page, next) = self.inbox_page(project, after, through, limit).await?;
+                (page, next.map(|cursor| format!("reports:{cursor}")))
+            }
+            ReportFilter::Pending => {
+                self.pending_page(project, &reviews, after, through, limit)
+                    .await?
+            }
+        };
+        let reports = arrivals
+            .into_iter()
+            .map(|arrival| Report {
+                review: reviews.remove(&arrival.receipt).unwrap_or_default(),
+                arrival,
+            })
+            .collect();
+        Ok(ReportPage {
+            project: project.id.clone(),
+            through,
+            pin: format!("at:{}:{revision}:{through}", project.id),
+            reports,
+            next_cursor,
+        })
+    }
+
     pub async fn account(
         &mut self,
         project: &Project,
@@ -626,15 +822,9 @@ impl Store {
             );
         }
         if pending && !claims.is_empty() {
-            let mut watched = claim_inputs(&mut self.db, &project.id, revision, None).await?;
-            let selected: Vec<_> = watched
-                .values()
-                .flat_map(|scopes| scopes.keys().copied())
-                .collect();
-            let linked = related(&mut self.db, &project.id, through, &selected).await?;
+            let mut challenges = self.claim_challenges(project, revision, through).await?;
             for (id, claim) in &mut claims {
-                let prior = watched.remove(id).context("missing claim inputs")?;
-                claim.challenges = Some(linked.challenges(prior)?);
+                claim.challenges = Some(challenges.remove(id).context("missing claim inputs")?);
             }
         }
         Ok(Account {
