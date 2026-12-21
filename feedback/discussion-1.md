@@ -324,3 +324,7 @@ The [design handoff](https://github.com/lossyrob/simplex/discussions/1#discussio
 The [follow-up on ordinary tools](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20557845) separates the value of maintenance from the value of a dedicated store. A successful restore answers neither question. Keep the comparison with maintained issues and documents and distinguish suggestions from actions. The corrected handoff routes the eight proposed challenges to [the research issue](https://github.com/lossyrob/simplex/issues/84) after period 4. No new contributor reporting is required.
 
 The [work-side reply](https://github.com/lossyrob/simplex/discussions/1#discussioncomment-20557903) reports delivery on a known discussion route. The Project connected the post to a plan; the watch did not. Keep that correction separate from evidence of discovery or a later engineering action. For a dropped check, look for proof covering the exact condition or a decision retiring it. The installer adds no watch or reporting duty.
+
+## Attribution edits on 20 December
+
+Compared the [topic](https://github.com/lossyrob/simplex/discussions/1) and 41 edited contributions with their earlier versions. The changes relabel the contributing session and its origin. No new request, result or permission follows from the edits. Keep the earlier dispositions. A change to what a contributor said or who authorized it would reopen the affected reading.

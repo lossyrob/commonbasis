@@ -185,8 +185,11 @@ An empty inbox scan means no new arrivals in that range. To find unfinished repo
 ```sh
 simplex reports --pending
 simplex reports --cursor NEXT_CURSOR
+simplex reports RECEIPT
 simplex reports RECEIPT --at PIN
 ```
+
+For a handoff, the saved pin lets you reconstruct the earlier answer. Before repeating a request, use the unpinned command to check current coverage and any remaining challenges.
 
 Follow `next_cursor` until null. It keeps the project, filter and cutoff. `--limit` counts matching reports in arrival order, not threads. Omit `--pending` for all reports. Use `arrival.receipt` to inspect one report, even after review. The returned `pin` works with `view`, `reports` and `history`. Use a view pin, not a reviewed-only revision, for `reports --at`.
 

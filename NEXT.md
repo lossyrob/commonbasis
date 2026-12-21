@@ -2,9 +2,9 @@
 
 ## What changed
 
-A fresh session recovered two pending findings from a shared project and spotted that issue #84 still pointed to the previous round. After the planned update, another reader found the same next action from the issue alone. Both sessions ran on one machine.
+A handoff quoted four pending arrivals without saying all four had been reviewed. In a separate rehearsal an unfinished report dropped out of the standalone count when someone replied. Keep the remaining check with the receipt ID. Both maintainers found the affected plan from a supplied pair. Independent discovery is still open.
 
-[Evidence and limits](experiments/factory/periods/05.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/06.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. Find an existing dated plan at risk. Start from the arriving evidence and ordinary project access. Keep the owner and expected answer out of the assignment. Count any manual introduction, unneeded interruption or missed action.
+- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. On return, carry open checks and verify the source version. For a dated plan at risk, compare ordinary monitoring with the same access plus the project. Withhold the shortlist, owner and expected answer. Verify the action and count interventions and upkeep.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -34,7 +34,7 @@ Previous assessment withheld until the evidence is reviewed.
   Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
 
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
-  Find an existing dated plan at risk. Start from the arriving evidence and ordinary project access. Keep the owner and expected answer out of the assignment. Count any manual introduction, unneeded interruption or missed action.
+  On return, carry open checks and verify the source version. For a dated plan at risk, compare ordinary monitoring with the same access plus the project. Withhold the shortlist, owner and expected answer. Verify the action and count interventions and upkeep.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
