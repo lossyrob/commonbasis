@@ -1,12 +1,16 @@
 # Sign the macOS CLI
 
-Use [Sign macOS CLI](../.github/workflows/sign-macos.yml) to get a trusted build of `main` between releases. A maintainer chooses Apple Silicon or Intel. The workflow produces a downloadable artifact without creating a tag, publishing a release or changing an installation. [Local builds](cli.md#install-and-switch-local-builds) still work.
+Use [Sign macOS CLI](../.github/workflows/sign-macos.yml) to get a trusted build of `main` between releases. The release owner chooses Apple Silicon or Intel. The workflow produces a downloadable artifact without creating a tag, publishing a release or changing an installation. [Local builds](cli.md#install-and-switch-local-builds) still work.
 
 The macOS launcher runs the selected executable. That executable opens Keychain. The signer gives it the fixed identifier `com.lossyrob.simplex.cli` under one Developer ID team. A [compatible identity](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/) across upgrades may preserve access. Test that separately from signature verification.
 
 ## Set up the signing environment once
 
-In `lossyrob/simplex`, restrict the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) `macos-signing` to the **branch** `main`. Require the release owner's approval and disable administrator bypass. Set the environment's configuration variable `APPLE_TEAM_ID` to the ten-character team ID verified against the Developer ID Application certificate. Keep signing credentials scoped to this environment.
+In `lossyrob/simplex`, restrict the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) `macos-signing` to the **branch** `main`. Configure the release owner's GitHub account as the required reviewer and disable administrator bypass. Set the environment's configuration variable `APPLE_TEAM_ID` to the ten-character team ID verified against the Developer ID Application certificate. Keep signing credentials scoped to this environment.
+
+**Decide who can sign before adding credentials.** With one owner dispatching and reviewing the same run, self-review is enabled. GitHub checks the account. An automated session with the same identity and sufficient permissions can also [approve a deployment through the API](https://docs.github.com/en/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run). A green PR, a merge or access to the account grants no permission to sign.
+
+In the shared-account procedure, only the release owner personally dispatches, retries and approves a signing run. Agents may prepare and review the change and report results. This relies on operator practice. For enforced separation, keep the owner's credentials away from automation, use a separate restricted identity without deployment approval or environment administration rights, and verify those restrictions before adding secrets. Leave the environment empty until the owner accepts the chosen arrangement.
 
 On a trusted Mac, use the password-protected PKCS#12 export of the Developer ID Application identity, including its private key and intermediate. Set `P12_PATH` to the file outside the checkout. In an interactive shell with tracing off, supply the certificate by pipe and the other values at the prompts. Use a dedicated [Apple app-specific password](https://support.apple.com/en-us/102654) for notarization. Never paste credentials into an issue, chat or workflow input.
 
@@ -19,6 +23,8 @@ gh secret set APPLE_APP_PASSWORD -R lossyrob/simplex -e macos-signing
 ```
 
 ## Request a build
+
+The release owner runs this command personally after reviewing the intended revision.
 
 ```sh
 gh workflow run sign-macos.yml -R lossyrob/simplex --ref main -f target=aarch64-apple-darwin
