@@ -38,11 +38,19 @@ def save(path, data):
     os.replace(out.name, path)
 
 
+def git_env():
+    """Use the named repository only, even when launched from a Git hook."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0")
+    return env
+
+
 def commits(repo, start, end):
     """Include direct pushes and intermediate changes, even if later reverted."""
     def git(*args):
         return subprocess.check_output(["git", "-C", str(repo), *args],
-                                       env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+                                       env=git_env(), stderr=subprocess.PIPE)
 
     for oid in (start, end):
         check(re.fullmatch("[0-9a-f]{40}", oid), "Expected full Git object IDs")
@@ -90,13 +98,12 @@ def candidates(view, paths, locators, repository):
     return result
 
 
-def compare(prior, current, repo, baseline, reading, repository):
+def compare(old, current, repo, baseline, reading, repository):
     captured = datetime.fromisoformat(current["checked"].replace("Z", "+00:00"))
     check(captured.tzinfo, "Watcher time requires an offset")
     items = current["items"]
     branch, head, _ = items["default " + repository]
     check(items["heads " + branch] == head, "Inconsistent default head. Rescan.")
-    old = prior.get("snapshot")
     if old:
         check(old["branch"] == branch, "Default branch changed")
         previous = datetime.fromisoformat(old["checked"])
@@ -121,9 +128,7 @@ def compare(prior, current, repo, baseline, reading, repository):
     report = {"activity_at": current["checked"], "from": baseline, "to": head, "commits": trail, "metadata": changed,
               "initial_inventory_only": old is None, "saved_reading_only": pin,
               "evidence_candidates": candidates(reading, paths, locators, repository),
-              "view_changed": bool(old and pin != old["pin"]),
-              "still_owed": prior.get("followups", {}),
-              "last_assessed": prior.get("assessed"), "last_sweep": prior.get("sweep")}
+              "view_changed": bool(old and pin != old["pin"])}
     return next_snapshot, report
 
 
@@ -132,20 +137,36 @@ def content(snapshot):
     return None if snapshot is None else {k: v for k, v in snapshot.items() if k != "checked"}
 
 
-def scan(root, base, snapshot, report):
+def scan(root, base, current, repo, baseline, reading, repository):
+    """Keep observed changes in order even when the watcher advances mid-review."""
     path = root / "candidate.json"
-    reviewed = content(base.get("snapshot"))
-    incoming = content(snapshot)
+    reviewed = base.get("snapshot")
+    queue = []
     if path.exists():
         prior = read(path)
-        if prior["base"] == base.get("token") and content(prior["snapshot"]) != reviewed:
-            return dict(prior["report"], token=prior["token"], changed=True,
-                        rescan_after_review=content(prior["snapshot"]) != incoming)
-    token = hashlib.sha256(json.dumps([base, snapshot, report], sort_keys=True).encode()).hexdigest()
-    pending = dict(token=token, base=base.get("token"), snapshot=snapshot,
-                   captured=stamp(), report=report)
-    save(path, pending)
-    return dict(report, token=token, changed=reviewed != incoming, rescan_after_review=False)
+        # record() advances reviewed.json atomically. The candidate can still
+        # contain that just-recorded batch followed by newer observations.
+        if prior["token"] == base.get("token"):
+            queue = prior.get("later", [])
+        elif prior["base"] == base.get("token"):
+            if content(prior["snapshot"]) != content(reviewed):
+                later = prior.pop("later", [])
+                queue = [prior, *later]
+        else:
+            raise ValueError("Candidate and reviewed state disagree. Reconcile before scanning.")
+
+    last = queue[-1]["snapshot"] if queue else reviewed
+    snapshot, report = compare(last, current, repo, baseline, reading, repository)
+    if not queue or content(last) != content(snapshot):
+        queue.append(dict(snapshot=snapshot, captured=stamp(), report=report))
+    first, *later = queue
+    report = dict(first["report"], still_owed=base.get("followups", {}),
+                  last_assessed=base.get("assessed"), last_sweep=base.get("sweep"))
+    token = first.get("token") or hashlib.sha256(
+        json.dumps([base, first["snapshot"], report], sort_keys=True).encode()).hexdigest()
+    save(path, dict(first, token=token, base=base.get("token"), report=report, later=later))
+    return dict(report, token=token, changed=content(reviewed) != content(first["snapshot"]),
+                rescan_after_review=bool(later))
 
 
 def record(root, token, summary, keep, close, sweep=False):
@@ -201,11 +222,12 @@ def main():
             output = {k: v for k, v in state.items() if k != "snapshot"}
         else:
             reading = read(args.view) if args.view else None
-            snapshot, report = compare(state, read(args.activity), args.repo, args.since,
-                                       reading, args.repository)
-            output = scan(root, state, snapshot, report)
+            output = scan(root, state, read(args.activity), args.repo, args.since,
+                          reading, args.repository)
         print(json.dumps(output, indent=2))
-    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as exc:
+    except subprocess.CalledProcessError as exc:
+        parser.error(f"Cannot read local Git history. Check the cache and requested commits. {exc}")
+    except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.error(str(exc))
 
 

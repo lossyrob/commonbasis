@@ -1,10 +1,12 @@
 """Exercise the watcher handoff without GitHub, a CLI profile or a deployment."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import intake
 
@@ -36,7 +38,7 @@ class Trial(unittest.TestCase):
         return subprocess.check_output(["git", "-C", str(self.root), "-c", "user.name=Test",
                                         "-c", "user.email=test@example.invalid",
                                         "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
-                                        *args]).decode().strip()
+                                        *args], env=intake.git_env()).decode().strip()
 
     def commit(self, text):
         (self.root / "PLAN.md").write_text(text)
@@ -52,8 +54,7 @@ class Trial(unittest.TestCase):
     def scan(self, current):
         path = self.state / "reviewed.json"
         old = intake.read(path) if path.exists() else {}
-        return intake.scan(self.state, old, *intake.compare(
-            old, current, self.root, self.start, self.view, URL))
+        return intake.scan(self.state, old, current, self.root, self.start, self.view, URL)
 
     def test_direct_push_and_reversion(self):
         first = self.commit("new scope")
@@ -128,6 +129,59 @@ class Trial(unittest.TestCase):
         self.view = None
         with self.assertRaisesRegex(ValueError, "Missing"):
             self.scan(self.observation(3))
+
+    def test_observed_comment_survives_removal_before_rescan(self):
+        first = self.scan(self.observation())
+        comment = "comment " + ISSUE + "#reply"
+        transient = self.scan(self.observation(2, **{comment: ["new"]}))
+        self.assertTrue(transient["rescan_after_review"])
+        intake.record(self.state, first["token"], "read", {"check": ISSUE}, {})
+        # The watcher has already replaced its input when the next process starts.
+        back = self.observation(3)
+        added = self.scan(back)
+        self.assertEqual(added["activity_at"], self.observation(2)["checked"])
+        self.assertEqual(added["metadata"], [comment])
+        self.assertEqual(added["still_owed"], {"check": ISSUE})
+        self.assertTrue(added["rescan_after_review"])
+        intake.record(self.state, added["token"], "saw reply", {}, {})
+        removed = self.scan(back)
+        self.assertEqual(removed["metadata"], [comment])
+        self.assertEqual(removed["activity_at"], back["checked"])
+        self.assertFalse(removed["rescan_after_review"])
+        intake.record(self.state, removed["token"], "saw removal", {}, {})
+        self.assertFalse(self.scan(back)["changed"])
+
+    def test_git_isolated_from_callers_staged_files(self):
+        (self.root / "staged.txt").write_text("preserve me")
+        self.git("add", "staged.txt")
+        def state():
+            return (self.git("symbolic-ref", "HEAD"), self.git("rev-parse", "HEAD"),
+                    self.git("ls-files", "--stage"))
+
+        before = state()
+        env = {"GIT_DIR": str(self.root / ".git"), "GIT_WORK_TREE": str(self.root),
+               "GIT_INDEX_FILE": str(self.root / ".git" / "index")}
+        with patch.dict(os.environ, env):
+            nested = Trial("test_without_a_project_view")
+            try:
+                nested.setUp()
+                nested.test_without_a_project_view()
+            finally:
+                nested.doCleanups()
+        self.assertEqual(state(), before)
+
+    def test_missing_promisor_object_stays_missing(self):
+        with tempfile.TemporaryDirectory() as d:
+            # Only a disposable file remote can supply this commit. No network.
+            self.git("-C", d, "init", "-q")
+            self.git("-C", d, "remote", "add", "origin", self.root.as_uri())
+            self.git("-C", d, "config", "remote.origin.promisor", "true")
+            self.git("-C", d, "config", "remote.origin.partialclonefilter", "blob:none")
+            before = self.git("-C", d, "count-objects", "-v")
+            with self.assertRaises(subprocess.CalledProcessError):
+                intake.commits(Path(d), self.start, self.start)
+            self.assertEqual(self.git("-C", d, "count-objects", "-v"), before)
+            self.assertEqual(intake.git_env()["GIT_ALLOW_PROTOCOL"], "")
 
     def test_diverged_history(self):
         self.commit("on main")
