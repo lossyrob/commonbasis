@@ -18,7 +18,7 @@ On macOS, pin operations to the user's [default file-based keychain](https://dev
 
 Configuration writers share the existing lock. An ordinary config-save failure removes only the new credential. The credential store and config file do not share a transaction. An interruption between writes can leave an unreferenced credential. Never enumerate or delete unrelated entries to reconcile it.
 
-Keep the platform boundary separate from authentication. A future Entra integration would resolve an identity and acquire a short-lived PostgreSQL token at connection time. Neither a token nor a token-bearing URI belongs in the saved profile or credential store.
+Keep the platform boundary separate from authentication. The [Entra profile](../cli.md#microsoft-entra-with-azure-cli) uses a password-free endpoint and an explicit Azure CLI provider. Like [Telex's CLI credential mode](https://github.com/lossyrob/telex/blob/7aa4ee0b911e4269e076d3ed33477c149c90791e/src/credential.rs), it uses an existing sign-in and suppresses new console windows on Windows. It does not try other identities. Neither a token nor a token-bearing URI belongs in a saved profile or credential store.
 
 ## MLflow: select the store separately from the work
 

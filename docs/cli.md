@@ -73,6 +73,25 @@ For a repeatable check before changing the schema, [replay a populated store](de
 
 `--backend NAME` overrides `SIMPLEX_BACKEND`, then `simplex backend default NAME`, then local SQLite. Set `SIMPLEX_BACKEND` to a **name**, never a password or connection string. `simplex backend list` shows names and the saved default without reading credentials. Selecting a missing or unusable profile fails; it never connects to a different database.
 
+### Microsoft Entra with Azure CLI
+
+Use this option for an Azure Database for PostgreSQL role you are authorized to use. Start with a trusted Azure CLI on PATH and an existing sign-in. Confirm the active account, tenant, database role and server with the operator. Simplex does not sign you in or change accounts. Use a separate `SIMPLEX_HOME` if older clients still need the existing configuration: they cannot parse the new profile type.
+
+```powershell
+simplex backend add lab --postgres 'postgresql://ROLE@HOST:5432/DATABASE' --entra
+simplex --backend lab project show PROJECT_UUID
+simplex --backend lab --project PROJECT_UUID view
+```
+
+Replace `ROLE` with the mapped PostgreSQL role, not a token. Percent-encode reserved characters in it, for example `reader%40example.org` for a sign-in name containing `@`. Use the full server hostname that matches its certificate. The endpoint takes no password, query or fragment. TLS always verifies the server name and certificate chain; add `--ca-cert PATH` at setup if a private CA is needed.
+
+Registration saves the endpoint and `auth = "entra-cli"` locally. It neither connects nor changes the default. The profile selects a store, not a project or a particular Azure account. Check the name and UUID returned by `project show` before writing. A missing project is not permission to initialize a database or create a substitute.
+
+Each connection asks the signed-in Azure CLI for a short-lived [PostgreSQL access token](https://learn.microsoft.com/azure/postgresql/security/security-entra-configure) using `account get-access-token --resource-type oss-rdbms`. Simplex passes it to the database driver in memory, not through arguments, a saved URI or a password environment variable. Do not paste a token into the terminal, a profile, notes or diagnostics.
+
+- Do not combine `--entra` with `--password-env` or `--credential-stdin`. Rotation and forgetting stored passwords do not apply.
+- If `az` is missing, sign-in is unavailable, or acquisition times out, stop and ask the operator to check the CLI and active account. No alternate provider is tried. After successful token acquisition, an authentication failure can still mean the account is not mapped to the requested database role.
+
 ### Managed credentials
 
 On macOS and Windows, pass **one full URI** from a trusted password manager or masked prompt through redirected stdin. Use `postgresql://USER:PASSWORD@HOST:PORT/DATABASE`, percent-encoding reserved characters in the username and password. Keep the actual URI out of command arguments, scripts, environment variables and files.
@@ -340,3 +359,7 @@ Run `cargo build --locked` and then `python -B tests\windows_profiles.py` on Win
 The [shared profile check](../tests/managed_profiles.py) ran on macOS with two disposable TLS PostgreSQL servers. Fresh processes selected `lab` and `LAB` independently. An incorrect password, wrong CA, forgotten credential or copied home failed without fallback. Rotation restored access. Environment-backed profiles still worked. The check found no synthetic secrets in output, profile files or database dumps and verified removal of the test credentials.
 
 Run `cargo build --locked` and then `python3 -B tests/managed_profiles.py` with Docker running. This opt-in check creates and removes synthetic generic passwords in your default keychain using temporary Simplex homes. The ordinary test suite does not write Keychain items. The check does not exercise a locked keychain, a denied prompt or access from a different build.
+
+### Entra profile rehearsal
+
+After `cargo build --release --locked`, run `python -B tests\entra.py` on Windows with Docker. The [cold-client check](../tests/entra.py) uses a synthetic Azure CLI and an isolated TLS PostgreSQL server. Fresh processes recovered the same project UUID and requested credentials on each connection. Missing or failed token acquisition, invalid output, an incorrect password, an untrusted certificate and a hostname mismatch failed without fallback. This proves the client handoff, not a real Entra sign-in, role mapping or Azure deployment.

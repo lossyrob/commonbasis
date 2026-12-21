@@ -19,7 +19,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=SimplexTestCA \
   -keyout ca.key -out /tmp/ca.pem 2>/dev/null
 openssl req -newkey rsa:2048 -nodes -subj /CN=localhost \
   -keyout /tmp/server.key -out server.csr 2>/dev/null
-echo 'subjectAltName=DNS:localhost,DNS:simplex-pg,IP:127.0.0.1' > extensions
+echo "subjectAltName=$SIMPLEX_TEST_SAN" > extensions
 openssl x509 -req -in server.csr -CA /tmp/ca.pem -CAkey ca.key -CAcreateserial \
   -days 1 -extfile extensions -out /tmp/server.pem
 chown postgres:postgres /tmp/server.key
@@ -30,10 +30,11 @@ exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.pem -c
 
 
 @contextmanager
-def disposable_server():
+def disposable_server(*, dns_only=False):
     env = dict(os.environ, POSTGRES_PASSWORD=secrets.token_urlsafe(24))
+    env["SIMPLEX_TEST_SAN"] = "DNS:localhost" if dns_only else "DNS:localhost,DNS:simplex-pg,IP:127.0.0.1"
     container = subprocess.check_output([
-        "docker", "run", "--rm", "-d", "-e", "POSTGRES_PASSWORD",
+        "docker", "run", "--rm", "-d", "-e", "POSTGRES_PASSWORD", "-e", "SIMPLEX_TEST_SAN",
         "-p", "127.0.0.1::5432", "postgres:16", "sh", "-c", START,
     ], text=True, env=env).strip()
     try:
