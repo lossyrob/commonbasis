@@ -9,7 +9,7 @@ use zeroize::Zeroizing;
 pub fn capture(
     command: &mut Command,
     label: &str,
-    check: fn() -> Result<()>,
+    check: impl Fn() -> Result<()>,
 ) -> Result<Zeroizing<Vec<u8>>> {
     const LIMIT: usize = 1024 * 1024;
     check()?;

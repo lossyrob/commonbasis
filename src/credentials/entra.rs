@@ -18,6 +18,43 @@ fn azure_cli() -> Result<PathBuf> {
         .context("Entra authentication requires Azure CLI (az) on PATH")
 }
 
+#[cfg(unix)]
+fn token_output(command: &mut Command) -> Result<Zeroizing<Vec<u8>>> {
+    use signal_hook::{
+        consts::{SIGINT, SIGTERM},
+        flag,
+    };
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+
+    // The CLI makes one connection. Defer termination only while its private
+    // child group needs cleanup, not during subsequent database operations.
+    let interrupted = Arc::new(AtomicBool::new(false));
+    let finished = Arc::new(AtomicBool::new(false));
+    for signal in [SIGINT, SIGTERM] {
+        flag::register(signal, Arc::clone(&interrupted))?;
+        flag::register_conditional_default(signal, Arc::clone(&finished))?;
+    }
+    let check = || {
+        ensure!(
+            !interrupted.load(Ordering::SeqCst),
+            "Azure CLI request interrupted"
+        );
+        Ok(())
+    };
+    let output = crate::process::capture(command, "Azure CLI", check);
+    finished.store(true, Ordering::SeqCst);
+    check()?;
+    output
+}
+
+#[cfg(not(unix))]
+fn token_output(command: &mut Command) -> Result<Zeroizing<Vec<u8>>> {
+    crate::process::capture(command, "Azure CLI", || Ok(()))
+}
+
 pub fn access_token() -> Result<Zeroizing<String>> {
     let mut command = Command::new(azure_cli()?);
     command.args([
@@ -31,7 +68,7 @@ pub fn access_token() -> Result<Zeroizing<String>> {
         "json",
         "--only-show-errors",
     ]);
-    let output = crate::process::capture(&mut command, "Azure CLI", || Ok(()))
+    let output = token_output(&mut command)
         .context("cannot acquire an Entra token; check the Azure CLI sign-in and active account outside Simplex")?;
     let token = Zeroizing::new(
         serde_json::from_slice::<String>(&output)
