@@ -691,8 +691,8 @@
     },
     "cliKeychain": {
       "source": "docs/cli.md#macos-keychain-profile-result",
-      "observed": "On macOS two Keychain profiles selected separate TLS stores. Rotation, removal, copied-home isolation and redaction passed with synthetic credentials. The unattended check disabled the native UI and distinguished missing or invalid credentials from denied access in simulated lookups. Persistent access, real denial and locked keychains remain unverified.",
-      "sha256": "a67a8e2f90c845755433ac131a0d112a31d9d15a3720072b30b9fe535ce3ffa3"
+      "observed": "After a foreground read, two new unattended processes reached the expected project. In an ad hoc release comparison on the same Mac, two reads passed, two failed after switching builds and two passed after rollback. Signed upgrades, actual lock and explicit refusal remain unverified.",
+      "sha256": "60facf85991e694be281ae6bb3762ea11f53e3180106232950b963bed64a9913"
     },
     "cliProfiles": {
       "source": "docs/cli.md#windows-profile-result",
@@ -1128,7 +1128,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. Unattended Keychain reads still need a live check before polling resumes. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
+      "assessment": "The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },
