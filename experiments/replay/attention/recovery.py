@@ -192,7 +192,9 @@ def questions(claims, changed, pending, archive):
         if not ids and key not in changed and key not in outdated:
             continue
         paths = routes.get(key, [])
-        if not ids and key not in changed:
+        # Without an open challenge, prioritize only consumers still behind.
+        # Keep the publications themselves visible in the interval and below.
+        if not ids:
             paths = [path for path in paths if path[0]["used"] != path[0]["current"]]
         tasks.append({"claim_id": key, "challenges": ids, "paths": paths})
     tasks.sort(key=lambda t: (not t["challenges"], not t["paths"], t["claim_id"]))

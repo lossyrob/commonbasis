@@ -346,5 +346,39 @@ class PickRechecks(unittest.TestCase):
         self.assertEqual([row["id"] for row in front["statements"]], ["plan", "proof"])
         self.assertEqual(front["remaining"], 1)
 
+    def test_resolved_dependency_yields_to_pending_report_in_same_interval(self):
+        design = publication(2, 1, "design", "Earlier version")
+        plan = publication(4, 2, "plan", "Use earlier contract")
+        plan["change"]["claim"].update(kind="work", links=[
+            {"kind": "depends_on", "target": "design", "revision": 1}])
+        before = view(4, 2, {"design": reading(design), "plan": reading(plan)})
+        revised = publication(5, 3, "design", "Revised version")
+        adopted = publication(6, 4, "plan", "Adopt revised contract")
+        adopted["change"]["claim"].update(kind="work", links=[
+            {"kind": "depends_on", "target": "design", "revision": 3}])
+
+        for moved in (True, False):
+            with self.subTest(moved=moved):
+                versions = [design, plan, revised] + ([adopted] if moved else [])
+                last = versions[-1]
+                new = arrival(last["event"] + 1)
+                after = view(new["event"], last["revision"], {
+                    "design": reading(revised), "plan": reading(adopted if moved else plan)})
+                read = Mock(side_effect=[after, history(*versions), inbox(new["event"], None, new),
+                                         pending(after, None, report(new))])
+                result = recover(read, before, budget=1)
+                self.assertEqual(set(result["affected_claims"]),
+                                 {"design", "plan"} if moved else {"design"})
+                self.assertEqual(result["pending"], [report(new)])
+                front = result["focus"]
+                item, = front["inspect"]
+                if moved:
+                    self.assertEqual(item, {"receipt": new["receipt"]})
+                    self.assertEqual(front["remaining"], 2)
+                else:
+                    self.assertEqual(item["claim_id"], "design")
+                    self.assertEqual(front["earlier"][0]["revision"], 1)
+                    self.assertEqual(front["remaining"], 1)
+
 if __name__ == "__main__":
     unittest.main()
