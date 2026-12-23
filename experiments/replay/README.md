@@ -2,6 +2,8 @@
 
 Choosing what to investigate? The [Simplex research factory](../factory/README.md) describes how we run and review a research period.
 
+[Can a clean merge still block an upgrade?](combination/README.md) follows two Saleor proposals from concurrent work to a deployment choice.
+
 [Who can waive the restore?](attribution/README.md) holds a reviewed note fixed across three handoffs and checks which decision applies.
 
 [The owner decided. Who still sees a question?](reconciliation/README.md) follows a local validation plan through maintenance and two client upgrades. The archived handoff can be read offline.
