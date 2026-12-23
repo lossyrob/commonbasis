@@ -64,7 +64,8 @@ Use the `destination` value recorded on the known-good connection, **not**
 one copied blindly from the target. It binds the UUID to the SQLite file
 location or PostgreSQL endpoint, database, schema and project table. It
 does not authenticate a person or detect every replacement at the same
-location. Reconfirm after a move or restore. Omitting the flag skips the check.
+location. Reconfirm after a move or restore. Sets require the flag. For
+other project commands, omitting it skips the check.
 
 For practice only, set `SIMPLEX_HOME` to an empty private absolute directory
 and run `simplex --backend local project create practice`. Use the returned
@@ -137,10 +138,38 @@ preview's top-level `digest` for `DIGEST`, not a passage hash. Verify the
 returned revision, request, digest and change in `history`. Compare a fresh
 view with `view --at PIN`. Check `coverage` and `open_challenges` separately.
 
+### Publish related claims together
+
+Use a set only when you can review the whole sequence. Put 1 to 64 complete
+change objects like the one above in a JSON array, with the same project
+UUID and distinct claim IDs. Start at the current `revision` and increment
+`base` by one per change. For example, starting at 3, a proof with `base: 3`
+becomes revision 4. A plan with `base: 4` can link to that proof at 4.
+
+```sh
+simplex --expect-destination FINGERPRINT preview-set changes.json
+simplex --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
+simplex --expect-destination FINGERPRINT history --at PIN
+```
+
+Read every entry in `changes`, including its selected receipts and challenges.
+Save the file and preview, including the ordered `requests`. Use the top-level
+`digest` only after review. Both commands require the trusted fingerprint.
+Publication commits all members or none. Check every returned revision and
+request against `history` at the returned `pin`. Check a fresh view for later
+arrivals; nothing else was evaluated just because it arrived.
+
+If interrupted, first check the original destination. Repeat **the same**
+`publish-set` with the same file, account, fingerprint and set digest.
+It returns the committed result or rechecks the entire set before writing.
+Do not resume with a suffix or use member keys separately. On a conflict,
+inspect history and review again rather than accepting a new digest blindly.
+
 ### Recover without duplicating work
 
-- After a lost reply, use the project UUID, original destination and same
-  account. Both writes print `request` to stderr. Check `receipt --request KEY`
+- For a single `note` or `publish` with a lost reply, use the project UUID,
+  original destination and same account. Both commands print `request` to
+  stderr. Check `receipt --request KEY`
   for a note, or `history` for a publication. Retry the identical command
   with `--request KEY`, including the original digest for publication.
   `request_conflict` means stop and recover the original input.

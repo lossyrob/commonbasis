@@ -111,6 +111,14 @@ enum Command {
     },
     /// Inspect a change without publishing. Use "sha256": "auto" to hash a passage.
     Preview { file: PathBuf },
+    /// Inspect an ordered JSON array of changes. Requires --expect-destination.
+    PreviewSet { file: PathBuf },
+    /// Commit or recover the reviewed array. Requires --expect-destination and the preview-set digest.
+    PublishSet {
+        file: PathBuf,
+        #[arg(long)]
+        digest: String,
+    },
     /// Atomically publish the exact change and inputs from a preview.
     Publish {
         file: PathBuf,
@@ -317,14 +325,32 @@ async fn run(cli: Cli) -> Result<Value> {
     }
     let selector = selector.context("use --project NAME_OR_UUID or SIMPLEX_PROJECT")?;
     let project = store.project(&selector).await?;
-    if cli.expect_destination.is_some() || matches!(command, Command::Destination) {
-        let destination = store.destination(&project).await?;
-        if let Some(expected) = cli.expect_destination {
-            ensure!(
-                expected == destination,
-                "destination_mismatch: check the approved store and project before continuing"
-            );
+    if let Command::PreviewSet { file } | Command::PublishSet { file, .. } = &command {
+        let expected = cli
+            .expect_destination
+            .as_deref()
+            .context("change sets require --expect-destination")?;
+        let mut changes: Vec<Change> =
+            serde_json::from_reader(File::open(file).context("cannot read change set")?)
+                .context("invalid change set")?;
+        for change in &mut changes {
+            change.fill_evidence_digests();
         }
+        return if let Command::PublishSet { digest, .. } = &command {
+            Ok(json!(
+                store
+                    .publish_set(&project, changes, expected, digest)
+                    .await?
+            ))
+        } else {
+            Ok(json!(store.preview_set(&project, changes, expected).await?))
+        };
+    }
+    if cli.expect_destination.is_some() || matches!(command, Command::Destination) {
+        let destination = match cli.expect_destination {
+            Some(expected) => store.check_destination(&project, &expected).await?,
+            None => store.destination(&project).await?,
+        };
         if matches!(command, Command::Destination) {
             return Ok(json!({"project":project.id, "destination":destination}));
         }

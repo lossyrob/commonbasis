@@ -88,7 +88,7 @@ simplex --backend NAME --project UUID --expect-destination FINGERPRINT preview c
 simplex --backend NAME --project UUID --expect-destination FINGERPRINT publish change.json --digest DIGEST
 ```
 
-The CLI compares the fingerprint on the connection it will use, before submitting anything. On `destination_mismatch`, stop. Check the profile, project, route and authorized destination. Do not substitute the value returned by an unverified target. Omitting the flag preserves existing behavior. This check is for existing projects, not provisioning, profile changes or migration.
+The CLI compares the fingerprint on the connection it will use, before submitting anything. On `destination_mismatch`, stop. Check the profile, project, route and authorized destination. Do not substitute the value returned by an unverified target. The flag is required for [change sets](#publish-a-reviewed-set) and optional for ordinary project commands. This check is for existing projects, not provisioning, profile changes or migration.
 
 The fingerprint includes the project UUID and either the canonical SQLite file location or the PostgreSQL host, port, connected database, schema and project table ID. It excludes profile names, credentials and login identity. Two profiles using the same route can agree. A move, restore, new hostname or table recreation can require a new trusted reading. This is a location check, not proof of server identity, authorization or data freshness. It cannot distinguish every replacement at the same location. Use SQLite fingerprints only on the original machine.
 
@@ -305,6 +305,30 @@ Inspect the preview before using its top-level `digest` in place of `DIGEST`. It
 
 Each publication records one claim. Reuse its ID to revise it. List only receipts evaluated for this reading, each with a reason and `incorporated` or `no_change`. A receipt left out of the review is not evaluated just because it was visible. `considered` shows the latest disposition by receipt; `history` keeps earlier judgments. The immutable receipt still says `pending` at arrival. `last_reviewed` distinguishes a fresh judgment from a claim carried forward. Use `alternatives` for competing interpretations.
 
+## Publish a reviewed set
+
+Use a set when a proof and the plan that depends on it should change together. For independently reviewable work, keep using `preview` and `publish`. Neither path automatically adopts arrivals or edits other claims.
+
+Save `changes.json` as an ordered JSON array of 1 to 64 [complete changes](#publish-a-reviewed-claim) for one project, each with a distinct claim ID. Each change needs its own inputs, dispositions, evidence and grounds. Use the current reviewed revision as the first `base`, then increment by one. Links can reference prior history or earlier members, never a future member. For example, starting at revision 3:
+
+| Claim | `base` | New revision | Link |
+| --- | --- | --- | --- |
+| `run` | 3 | 4 | `checks` the condition `retry` at 1 |
+| `cutover` | 4 | 5 | `depends_on` the new proof `run` at 4 |
+
+With the backend and project selected, use the [independently verified fingerprint](#verify-a-project-destination) on both calls:
+
+```sh
+simplex --expect-destination FINGERPRINT preview-set changes.json
+simplex --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
+```
+
+**Review before publishing.** Preview reads one event cutoff (`through`) without writing. Inspect each `changes` entry as a single preview, including `candidate`, `inputs` and `challenges`. Save the file and preview privately. The top-level `digest` binds the destination, reviewer and ordered member digests. Only use that value for `SET_DIGEST`. The ordered `requests` are stable member UUIDs, not additional approvals.
+
+**Verify the result.** Publication takes one project write lock and rechecks the entire sequence before inserting anything into history. A changed member, stale base or new relevant correction stops the set. Unrelated arrivals do not invalidate it and are not selected. Each member gets an ordinary revision and event; they become visible together. Compare `revisions` with the preview's requests, digests and candidates and with `history --at PIN` using the returned `pin` on the guarded destination. A historical member revision shows a logical step, not a separately committed prefix. Use a fresh `view` and `reports --pending` for subsequent arrivals and unresolved challenges.
+
+**Recover a lost response.** No response means the outcome is unknown. Check the original store for the saved requests. Under the same account and with the same project, fingerprint, file and set digest, repeat `publish-set`. A committed retry returns the original revisions and pin even after newer activity. Otherwise it revalidates and commits all or none. Never submit a suffix, reuse a member key independently or infer success from a matching prefix. On `request_conflict`, inspect history. On `review_changed` or `stale_base`, reassess the inputs and affected work before previewing again. After a restore, follow the [recovery procedure](#recover-a-store) first.
+
 ## Replay a reading
 
 Save the `pin` from `view`. Then run `simplex --project PROJECT note "C also enrolled." --challenges FIRST --basis PIN`, substituting the saved pin. A fresh default view shows the challenge under `claims.inventory.challenges`, even if the thread is off the first page. A new review can address the challenge by including its receipt among the inputs. Simplex keeps following corrections and challenges to all receipts ever evaluated for that claim through the selected revision. Reviewing just the reply neither re-evaluates the original nor hides later challenges to it. A disposition for one claim does not resolve another claim's challenge.
@@ -377,6 +401,14 @@ Here `comparison_result` is `absent_at_both`, not `deleted`. A `present` base an
 ## Check the handoff
 
 `cargo test --locked` runs the local command tests. After building both debug and release binaries, `python3 -B tests/operations.py` exercises the launcher and SQLite recovery in a temporary home. With Python 3 and Docker, `python3 -B tests/postgres.py` runs the contract against SQLite and a disposable TLS PostgreSQL 16 container, including a dump and restore. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed. On Windows use `python -B tests\operations.py` and `python -B tests\postgres.py`.
+
+### Reviewed set result
+
+The [operations check](../tests/operations.py) interrupted the second revision on SQLite and disposable TLS PostgreSQL. Neither revision nor the event reservation survived. Two fresh clients then submitted the same reviewed set and recovered one pair of revisions. After a later publication and challenge, retry returned the original result. A changed passage, new correction, wrong restore, mismatched request prefix and stale base each stopped publication.
+
+For eight linked claims, the set used two CLI invocations instead of sixteen. Each invocation opened one connection. Publication reserved events once and checked both request namespaces in two reads, rather than two per member. Input and evidence checks still run for each claim. One larger transaction holds the project lock until the entire set commits or rolls back.
+
+In a local comparison, median elapsed time for preview and publication was 864 ms for singles versus 133 ms for the set on SQLite, and 2,124 ms versus 303 ms on loopback TLS PostgreSQL. These were five runs per path in alternating order on one Windows host, with release builds of `14c25d5` for singles and the candidate for sets. Each run started a new project with eight receipts and one auto-hashed passage per claim. Each claim after the first linked to its predecessor. Every call used a fresh process and a destination guard. Setup, human review and the final history comparison were outside the timer. These observations do not predict hosted latency, concurrent writer throughput or review effort.
 
 ### Standalone maintainer result
 

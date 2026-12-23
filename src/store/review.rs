@@ -8,6 +8,9 @@ use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use uuid::Uuid;
 
+mod sets;
+pub use sets::{SetPreview, SetPublication};
+
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Claim {
@@ -474,13 +477,20 @@ async fn prepare(
     project: &Project,
     candidate: Change,
     through: i64,
+    earlier: &[Preview],
 ) -> Result<Preview> {
     ensure!(
         candidate.project.to_string() == project.id,
         "change belongs to a different project"
     );
+    // A set starts at one committed head. Distinct claims may link to earlier
+    // members, but no preview may consult publications after this cutoff.
+    let base = match earlier.first() {
+        None => head(db, &project.id, through).await?,
+        Some(first) => first.candidate.base,
+    };
     ensure!(
-        head(db, &project.id, through).await? == candidate.base,
+        base.checked_add(earlier.len() as i64) == Some(candidate.base),
         "stale_base: review the current revision"
     );
     let claim = &candidate.claim;
@@ -506,9 +516,7 @@ async fn prepare(
         "empty alternative"
     );
     candidate.verify_evidence()?;
-    claim
-        .validate_links(db, &project.id, candidate.base)
-        .await?;
+    claim.validate_links(db, &project.id, base, earlier).await?;
     let selected: Vec<_> = candidate.selected().collect();
     ensure!(
         !selected.is_empty()
@@ -519,7 +527,7 @@ async fn prepare(
                 .all(|input| !input.reason.trim().is_empty()),
         "select distinct input receipts and explain each disposition"
     );
-    let mut prior = claim_inputs(db, &project.id, candidate.base, Some(&claim.id)).await?;
+    let mut prior = claim_inputs(db, &project.id, base, Some(&claim.id)).await?;
     let mut watched = prior.remove(&claim.id).unwrap_or_default();
     for input in &candidate.inputs {
         watched
@@ -558,7 +566,7 @@ impl Store {
     }
 
     pub async fn preview(&mut self, project: &Project, candidate: Change) -> Result<Preview> {
-        prepare(&mut self.db, project, candidate, project.last_event).await
+        prepare(&mut self.db, project, candidate, project.last_event, &[]).await
     }
 
     pub async fn publish(
@@ -590,45 +598,57 @@ impl Store {
                 .is_none(),
             "request_conflict: key used for submission"
         );
-        let preview = prepare(&mut tx, project, change, event - 1).await?;
+        let preview = prepare(&mut tx, project, change, event - 1, &[]).await?;
         ensure!(
             preview.digest == digest,
             "review_changed: candidate or inputs changed; preview again"
         );
+        let result = Self::record(&mut tx, &self.actor, preview, event, key).await?;
+        tx.commit().await?;
+        Ok(result)
+    }
+
+    async fn record(
+        db: &mut AnyConnection,
+        actor: &str,
+        preview: Preview,
+        event: i64,
+        key: Uuid,
+    ) -> Result<Publication> {
+        let project = preview.candidate.project.to_string();
         let row = query(
             "INSERT INTO simplex_revision
              (project_id, revision, event, actor, request_id, digest, change_json)
              VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *",
         )
-        .bind(&project.id)
+        .bind(&project)
         .bind(preview.candidate.base + 1)
         .bind(event)
-        .bind(&self.actor)
+        .bind(actor)
         .bind(key.to_string())
-        .bind(digest)
+        .bind(&preview.digest)
         .bind(serde_json::to_string(&preview.candidate)?)
-        .fetch_one(&mut *tx)
+        .fetch_one(&mut *db)
         .await?;
         let result = Publication::read(row)?;
         for input in &result.change.inputs {
             if let Some(part) = &input.part {
                 query("INSERT INTO simplex_claim_part (project_id,claim_id,receipt_id,revision,part) VALUES ($1,$2,$3,$4,$5)")
-                    .bind(&project.id).bind(&result.change.claim.id).bind(input.receipt.to_string())
-                    .bind(result.revision).bind(part).execute(&mut *tx).await?;
+                    .bind(&project).bind(&result.change.claim.id).bind(input.receipt.to_string())
+                    .bind(result.revision).bind(part).execute(&mut *db).await?;
                 continue;
             }
             query(
                 "INSERT INTO simplex_claim_input (project_id, claim_id, receipt_id, first_revision)
                  VALUES ($1,$2,$3,$4) ON CONFLICT (project_id, claim_id, receipt_id) DO NOTHING",
             )
-            .bind(&project.id)
+            .bind(&project)
             .bind(&result.change.claim.id)
             .bind(input.receipt.to_string())
             .bind(result.revision)
-            .execute(&mut *tx)
+            .execute(&mut *db)
             .await?;
         }
-        tx.commit().await?;
         Ok(result)
     }
 
