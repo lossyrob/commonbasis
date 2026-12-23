@@ -1,0 +1,75 @@
+{
+  "17936": {
+    "includes": true
+  },
+  "17937": {
+    "includes": true
+  },
+  "18026": {
+    "url": "https://github.com/saleor/saleor/pull/18026#pullrequestreview-3204542593",
+    "tip": "44851780d7801b7b2020c24b9f44421f86dc0f18",
+    "onto": "3c5dcc46513f82435ffb8223566f9698acdce814",
+    "at": "2025-09-10T09:52:33Z",
+    "now": 0
+  },
+  "19699": {
+    "url": "https://github.com/apache/kafka/pull/19699#pullrequestreview-2995589352",
+    "tip": "11b175f57ff650cd66c7e2bad0ad1c384ab68aaf",
+    "onto": "dde0b8cd92e2b3165f3af63daa61042733e89981",
+    "at": "2025-07-08T00:19:31Z",
+    "now": 0
+  },
+  "19791": {
+    "includes": false
+  },
+  "19807": {
+    "includes": true
+  },
+  "20061": {
+    "url": "https://github.com/apache/kafka/pull/20061#pullrequestreview-2991945248",
+    "tip": "12d593bf6f52013b6b288d25aa40f80cc470785f",
+    "onto": "e8ee7fc2107ae8e71e050a6af2cd4b228d057417",
+    "at": "2025-07-07T01:58:10Z",
+    "now": 4
+  },
+  "20007": {
+    "includes": true
+  },
+  "20203": {
+    "includes": true
+  },
+  "20199": {
+    "includes": true
+  },
+  "20221": null,
+  "20235": {
+    "includes": true
+  },
+  "20083": {
+    "includes": true
+  },
+  "20293": {
+    "includes": false
+  },
+  "20325": {
+    "includes": false
+  },
+  "20324": {
+    "includes": true
+  },
+  "20383": {
+    "includes": true
+  },
+  "20180": {
+    "includes": true
+  },
+  "20266": {
+    "includes": true
+  },
+  "20385": {
+    "includes": false
+  },
+  "20493": {
+    "includes": true
+  }
+}
