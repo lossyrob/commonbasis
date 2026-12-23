@@ -31,7 +31,7 @@ The lab accepted each final list once. For each entry we ran the [previous histo
 | R4, repaired proposal `47d4ab1` | 6 | All six passed 342 tests. |
 | B2, fresh | 12 | All twelve passed 342 tests. |
 
-A successful fresh run missed the problem every time U7 was due. In the last row of the table, following the recommendation alone would have found the failure by running U7 without an allocation. Correct dispatch left that failure unseen. The initial controls also ran all three paths. The lab used two workers. The 24 jobs took 200.0 seconds from first start to last finish. The individual checks were cheap enough to run all three in the lab. Nothing in these timings establishes a need to ration them. In a real project with inexpensive checks, try automatic coverage of the supported paths before adding an intervention.
+A successful fresh run missed the problem every time U7 was due. When Allocation paused U7, following the recommendation alone would have found the failure by running U7 without an allocation. Correct dispatch left that failure unseen. The initial controls also ran all three paths. The lab used two workers. The 24 jobs took 200.0 seconds from first start to last finish. The individual checks were cheap enough to run all three in the lab. Nothing in these timings establishes a need to ration them. In a real project with inexpensive checks, try automatic coverage of the supported paths before adding an intervention.
 
 ## Limits and replay
 
