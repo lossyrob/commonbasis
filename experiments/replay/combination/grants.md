@@ -23,7 +23,7 @@ The LV-5 request was repeated, still awaiting a decision. It did not add another
 
 Every developer had the same Git head `c4bcc115`, main `c8d4cb28` and 7,186 bytes of synthetic office and historical queue material. These were parallel fictional continuations of one historical window. They do not imply that Saleor ran such a pilot.
 
-After the six initial drafts, we placed the same six edits at each desk at +2757 seconds, varying only the granted slot. The direct desks had the changed files. Watch also got all six added lines in one 586-byte notification. Two independent maintainers each saw the local guide, change list, team records and their desk's draft. They could send up to two short interventions to owners they selected from twelve work entries. They were not given a target proposal or answer. The developer's own draft already named the condition to revisit. No Simplex store was involved in this test.
+After the six initial drafts, we placed the same six edits at each desk at +2757 seconds, varying only the granted slot. The direct desks had the changed files. Watch also got all six added lines in one 586-byte notification. Two independent maintainers each saw the local guide, change list, team records and their desk's draft. They could send up to two short interventions to owners they selected from twelve work entries. The maintenance assignment named no target proposal or answer. The room gave substantial clues. The queue note singled out p17842 and the only working draft named the condition to revisit. We can credit the targeted message and the decision to stay quiet. This leaves discovery without those clues open. No Simplex store was involved in this test.
 
 One maintainer sent a 560-byte message to Orders and a 572-byte message for Delivery. The other sent nothing. We placed the Orders note on the corresponding developer's desk at +2821.33. The Delivery note was recorded only. No Delivery reader was tested. The records show when an answer was saved, not when a recipient read it.
 
@@ -38,9 +38,9 @@ We brought each original developer back to finalize the candidate for review. On
 | LV-7 | Watch | 8 + 4 | 0 | +2861.39 | Keep |
 | LV-7 | Advice | 9 + 4 | 4 | +2903.64 | Keep |
 
-All eight roles used explicitly selected `gpt-6.2-sol` at medium reasoning. Each cell has one developer. Calls are self-reported shell invocations. The first direct developer narrowed an unsuccessful dependency check to the changed chain. The save times use a common origin, the earlier replay's 12:10:03 UTC, and include staggered assignments. All final notes preceded the fictional 13:10 review cutoff. No role had permission to commit or run Saleor. No token or dollar totals were available.
+All eight roles used explicitly selected `gpt-6.2-sol` at medium reasoning. Each cell has one developer. Calls are self-reported shell invocations. The first direct developer narrowed an unsuccessful dependency check to the changed chain. Direct used 24 developer calls, Watch 25 and Advice 27 plus eight maintainer calls. The save times use a common origin, the earlier replay's 12:10:03 UTC, and include staggered assignments. All final notes preceded the fictional 13:10 review cutoff. No role had permission to commit or run Saleor. No token or dollar totals were available.
 
-## Check the actual edits and the cheaper alternative
+## Check the actual edits and the always-join comparison
 
 We combined each working tree with main using a separate Git index. All six drafts produced the same combined tree. We compared the migration names, parents and concurrent additions, checked for an empty operation list on joins, and ran Django planning on same-app dependency projections. Each combined tree had one end. The developers held integration pending further checks.
 
@@ -57,4 +57,4 @@ These are 54 schemas with repeat runs of the same mechanisms. The nine failures 
 
 A default join handled every modeled start regardless of who tracked the decision. It is a compelling engineering control for these two independent additions. We did not measure the effort to author or review that default. It also cannot tell Delivery which machines must be verified in place. We would retire this example and look for a case where a necessary decision is absent from the implementer's handoff or no safe default can preserve both alternatives.
 
-Run `python3 -B -m unittest test_grants` in this directory. The tests recompute the table conditions from the saved records. They do not rerun developers or the database. The combined trees are local observations. Their IDs do not imply those objects are available upstream.
+Run `python3 -B -m unittest test_grants` in this directory. The tests recompute the table conditions, including the full set of recorded migration names. The harness checked records and timestamps in memory. The archive retains counts and final names, without the underlying data or timestamps. They do not rerun developers or the database. The combined trees are local observations. Their IDs do not imply those objects are available upstream.

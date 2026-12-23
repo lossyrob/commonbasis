@@ -63,6 +63,15 @@ class Grants(unittest.TestCase):
             failure = case["base"] == "status" and case["kind"] == "rekey"
             self.assertEqual(case["why"], ["status_index_exists" if failure else None] * 2)
             self.assertEqual(case["end"] in case["applied"], not failure)
+            previous = "0213_auto_20250618_1246"
+            status = "0214_order_order_status_idx"
+            event = "0214_orderevent_order_orderevent_date_idx"
+            expected = [previous, event]
+            if case["kind"] == "join" or failure:
+                expected.append(status)
+            if not failure:
+                expected.append(case["end"])
+            self.assertCountEqual(case["applied"], expected)
             self.assertTrue(case["no_retry_change"])
             self.assertEqual(case["rows"], 4)
             self.assertEqual(case["kept"], 1 if case["base"] == "start" else 2)
