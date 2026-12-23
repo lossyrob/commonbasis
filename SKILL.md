@@ -1,12 +1,16 @@
-# Simplex
+# CommonBasis
 
-`simplex backend list` shows local profiles. `simplex --backend NAME project show PROJECT`
+Use `commonbasis` for new work. `simplex` is the compatibility command:
+`simplex note` and `commonbasis note` use the same project and request keys.
+Keep the existing `SIMPLEX_HOME`, profiles and original source locators.
+
+`commonbasis backend list` shows local profiles. `commonbasis --backend NAME project show PROJECT`
 resolves a project name or UUID. Set `SIMPLEX_BACKEND` and `SIMPLEX_PROJECT`
 for the examples below, or pass `--backend NAME --project UUID` on each call.
 An Entra profile uses the current Azure CLI sign-in. If that fails, stop and
 report it. Do not log in, switch accounts or fall back to another store.
 
-For a verified handoff, compare `simplex destination` with the expected
+For a verified handoff, compare `commonbasis destination` with the expected
 project UUID and fingerprint from a trusted source. Pass `--expect-destination FINGERPRINT`
 on every project command, especially `note` and retries. A copied store can
 have the same UUID. Stop on a mismatch; never adopt the unexpected value.
@@ -15,53 +19,62 @@ absolute path on another machine can match and allow a guarded write.
 
 ## Read
 
-- `simplex view` shows reviewed claims, outstanding challenges and recent threads.
-  `--limit` bounds threads. Continue with `simplex view --cursor NEXT_CURSOR`.
-  `simplex view RECEIPT` shows one thread. `simplex view --at PIN` replays a saved view.
-- `simplex history` shows the publishing account (`reviewer`). A receipt’s `actor` is the
+- `commonbasis view` shows reviewed claims, outstanding challenges and recent threads.
+  `--limit` bounds threads. Continue with `commonbasis view --cursor NEXT_CURSOR`.
+  `commonbasis view RECEIPT` shows one thread. `commonbasis view --at PIN` replays a saved view.
+- `commonbasis history` shows the publishing account (`reviewer`). A receipt’s `actor` is the
   submitting account. People and agents can share both. A review records
   an interpretation and does not establish who authorized an action.
-- For a bounded return, use `simplex history --after-revision R --limit 50`,
-  then `simplex inbox --after E --at PIN` with its `pin`. R and E are the
+- For a bounded return, use `commonbasis history --after-revision R --limit 50`,
+  then `commonbasis inbox --after E --at PIN` with its `pin`. R and E are the
   last assessed revision and event. Finish each scan with its own `--cursor`;
   an empty inbox can still span publications.
-- `simplex find TEXT` searches reviewed claims only. `simplex trace CLAIM --at PIN`
+- `commonbasis find TEXT` searches reviewed claims only. `commonbasis trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
-- `simplex reports --pending` finds reports without a whole review or with
-  `open_challenges`, even after replies. Continue with `simplex reports --cursor NEXT_CURSOR`.
+- `commonbasis reports --pending` finds reports without a whole review or with
+  `open_challenges`, even after replies. Continue with `commonbasis reports --cursor NEXT_CURSOR`.
   Before repeating a request, check current coverage and open challenges with
-  `simplex reports RECEIPT`. Add `--at PIN` to reconstruct the earlier review.
+  `commonbasis reports RECEIPT`. Add `--at PIN` to reconstruct the earlier review.
   A whole review for one claim need not settle another.
-- `simplex inbox` records arrivals, not reviews. Follow `simplex inbox --cursor NEXT_CURSOR`
-  until `next_cursor` is null. Only then save `through` for `simplex inbox --after THROUGH`.
+- `commonbasis inbox` records arrivals, not reviews. Follow `commonbasis inbox --cursor NEXT_CURSOR`
+  until `next_cursor` is null. Only then save `through` for `commonbasis inbox --after THROUGH`.
   An empty scan does not mean every report was evaluated.
 
 ## Contribute
 
 ```sh
-simplex note "The run used the previous build."
-simplex note "The recorded digest matches the new build." --challenges RECEIPT --source run.log --revision build-9
+commonbasis note "The run used the previous build."
+commonbasis note "The recorded digest matches the new build." --challenges RECEIPT --source run.log --revision build-9
 ```
 
 `--source` records a reference. With a revision, `--retain FILE` stores the bytes.
 `--run LABEL` tags a session.
 
-`simplex note --help` lists reply and retry options. `simplex skill maintainer`
+`commonbasis note --help` lists reply and retry options. `commonbasis skill maintainer`
 includes setup and publication.
 
 ## Maintainer
 
+### Install or upgrade
+
+For a fresh install run the trusted `commonbasis install` and add the
+returned `bin` to PATH. Both names use one selection. For an older managed
+installation, run the existing `simplex upgrade --from PATH_TO_COMMONBASIS`
+then `simplex install` through that same launcher to add the new command.
+Verify both `version` results agree on `build` and `install`. Never replace
+a standalone executable pinned by path and digest.
+
 ### Check the destination first
 
-Use a trusted build (`simplex version`). Confirm the approved store, project
+Use a trusted build (`commonbasis version`). Confirm the approved store, project
 and material independently. A missing project is not permission to create one.
 Profiles are local routes; `--backend` overrides `SIMPLEX_BACKEND`, then the
 saved default, then `local`. `--project` overrides `SIMPLEX_PROJECT`.
 
 ```sh
-simplex --backend NAME project show PROJECT
-simplex --backend NAME --project UUID destination
-simplex --backend NAME --project UUID --expect-destination FINGERPRINT view
+commonbasis --backend NAME project show PROJECT
+commonbasis --backend NAME --project UUID destination
+commonbasis --backend NAME --project UUID --expect-destination FINGERPRINT view
 ```
 
 Use the `destination` value recorded on the known-good connection, **not**
@@ -72,7 +85,7 @@ location. Reconfirm after a move or restore. Sets require the flag. For
 other project commands, omitting it skips the check.
 
 For practice only, set `SIMPLEX_HOME` to an empty private absolute directory
-and run `simplex --backend local project create practice`. Use the returned
+and run `commonbasis --backend local project create practice`. Use the returned
 `id` and this known local store to obtain the fingerprint. For the example,
 set `SIMPLEX_BACKEND` and `SIMPLEX_PROJECT` to that backend and UUID, or pass
 both explicitly. Replace `FINGERPRINT` below. Do not use live project data.
@@ -80,8 +93,8 @@ both explicitly. Replace `FINGERPRINT` below. Do not use live project data.
 ### Review one claim
 
 ```sh
-simplex --expect-destination FINGERPRINT note "Retry returned the same order." --source ci/retry --revision 41
-simplex --expect-destination FINGERPRINT view
+commonbasis --expect-destination FINGERPRINT note "Retry returned the same order." --source ci/retry --revision 41
+commonbasis --expect-destination FINGERPRINT view
 ```
 
 Save the view `pin`. Inspect the receipt, replies and actual source. Assume
@@ -130,10 +143,10 @@ the synthetic log contains the passage below. Save this UTF-8 JSON as
   match. This checks bytes, not the source or what the passage proves.
 
 ```sh
-simplex --expect-destination FINGERPRINT preview change.json
-simplex --expect-destination FINGERPRINT publish change.json --digest DIGEST
-simplex --expect-destination FINGERPRINT history
-simplex --expect-destination FINGERPRINT reports RECEIPT
+commonbasis --expect-destination FINGERPRINT preview change.json
+commonbasis --expect-destination FINGERPRINT publish change.json --digest DIGEST
+commonbasis --expect-destination FINGERPRINT history
+commonbasis --expect-destination FINGERPRINT reports RECEIPT
 ```
 
 Before publishing, inspect `candidate` (including computed hashes), `inputs`
@@ -151,9 +164,9 @@ UUID and distinct claim IDs. Start at the current `revision` and increment
 becomes revision 4. A plan with `base: 4` can link to that proof at 4.
 
 ```sh
-simplex --expect-destination FINGERPRINT preview-set changes.json
-simplex --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
-simplex --expect-destination FINGERPRINT history --at PIN
+commonbasis --expect-destination FINGERPRINT preview-set changes.json
+commonbasis --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
+commonbasis --expect-destination FINGERPRINT history --at PIN
 ```
 
 Read every entry in `changes`, including its selected receipts and challenges.
@@ -182,7 +195,7 @@ inspect history and review again rather than accepting a new digest blindly.
   `request_conflict` means stop and recover the original input.
 - For `stale_base` or `review_changed`, reread the view and replies. Check
   the evidence, revise the change and preview again. Never just bump `base`.
-- For setup, `simplex backend add --help` covers PostgreSQL. Use an existing
+- For setup, `commonbasis backend add --help` covers PostgreSQL. Use an existing
   sign-in with `--postgres ENDPOINT --entra` and a password-free endpoint.
   Never paste a token. `migrate` and `project create` are separate admin
   actions, not guarded project writes. Verify their backend independently.
@@ -201,9 +214,9 @@ project, not the last page seen. Use zero for both if starting from scratch.
 Save the history page's `pin`, `revision` and `through` as **observed**.
 
 ```sh
-simplex --expect-destination FINGERPRINT history --after-revision R --limit 50
-simplex --expect-destination FINGERPRINT inbox --after E --at PIN
-simplex --expect-destination FINGERPRINT reports --pending --at PIN
+commonbasis --expect-destination FINGERPRINT history --after-revision R --limit 50
+commonbasis --expect-destination FINGERPRINT inbox --after E --at PIN
+commonbasis --expect-destination FINGERPRINT reports --pending --at PIN
 ```
 
 Continue each command separately with `--cursor NEXT_CURSOR` and the same

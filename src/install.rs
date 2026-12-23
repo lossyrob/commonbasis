@@ -30,8 +30,13 @@ fn check_interruption() -> Result<()> {
     Ok(())
 }
 
-fn name() -> String {
+// Existing launchers and rollback builds always look for this payload name.
+fn legacy_name() -> String {
     format!("simplex{}", env::consts::EXE_SUFFIX)
+}
+
+fn primary_name() -> String {
+    format!("commonbasis{}", env::consts::EXE_SUFFIX)
 }
 
 pub fn digest(path: &Path) -> Result<String> {
@@ -102,15 +107,18 @@ fn named(path: &Path, name: &str) -> bool {
 }
 
 fn location(exe: &Path) -> Option<(&Path, Role)> {
-    if !named(exe, &name()) {
-        return None;
-    }
     let parent = exe.parent()?;
-    if named(parent, "bin") && named(parent.parent()?, DIRECTORY) {
+    if named(parent, "bin")
+        && named(parent.parent()?, DIRECTORY)
+        && (named(exe, &legacy_name()) || named(exe, &primary_name()))
+    {
         return Some((parent.parent()?, Role::Launcher));
     }
     let versions = parent.parent()?;
-    if named(versions, "versions") && named(versions.parent()?, DIRECTORY) {
+    if named(exe, &legacy_name())
+        && named(versions, "versions")
+        && named(versions.parent()?, DIRECTORY)
+    {
         return Some((versions.parent()?, Role::Build));
     }
     None
@@ -134,7 +142,7 @@ pub fn status() -> Result<Value> {
 }
 
 fn version(root: &Path, id: &str) -> PathBuf {
-    root.join("versions").join(id).join(name())
+    root.join("versions").join(id).join(legacy_name())
 }
 
 fn checked(path: &Path, id: &str) -> Result<()> {
@@ -325,7 +333,7 @@ fn stage(root: &Path, source: &Path) -> Result<String> {
         let versions = root.join("versions");
         create_private_dirs(&versions).context("cannot create build directory")?;
         let staging = tempfile::tempdir_in(versions).context("cannot stage build")?;
-        let candidate = staging.path().join(name());
+        let candidate = staging.path().join(legacy_name());
         copy_executable(source, &candidate, &id, false)?;
         probe(root, &candidate, &id)?;
         check_interruption()?;
@@ -338,6 +346,32 @@ fn stage(root: &Path, source: &Path) -> Result<String> {
     Ok(id)
 }
 
+// An original Simplex launcher cannot recognize a second filename. Install a
+// dual-aware launcher from the trusted installer, not from the legacy launcher.
+// Its checksum stays outside selection.json: older readers reject new fields.
+fn install_primary(root: &Path, source: &Path, id: &str) -> Result<bool> {
+    let launcher = root.join("bin").join(primary_name());
+    let checksum = root.join("commonbasis-launcher.sha256");
+    if launcher.try_exists()? {
+        let recorded = std::fs::read_to_string(&checksum)
+            .context("unrecognized commonbasis launcher; move it aside and retry install")?;
+        ensure!(
+            !needs_repair(&launcher, &recorded)?,
+            "refusing to overwrite existing commonbasis launcher; move it aside and retry install"
+        );
+        return Ok(false);
+    }
+    // Write the checksum first: interruption before the no-clobber copy
+    // leaves a missing launcher which a subsequent install can still repair.
+    let mut tmp = tempfile::NamedTempFile::new_in(root)?;
+    tmp.write_all(id.as_bytes())?;
+    tmp.as_file().sync_all()?;
+    tmp.persist(checksum)
+        .context("cannot record CommonBasis launcher checksum")?;
+    copy_executable(source, &launcher, id, false)?;
+    Ok(true)
+}
+
 pub enum Action {
     Install,
     Upgrade(PathBuf),
@@ -348,7 +382,7 @@ pub fn switch(action: Action) -> Result<Value> {
     let root = root()?;
     let bin = root.join("bin");
     let bin_name = bin.to_str().context("installation path must be UTF-8")?;
-    let launcher = bin.join(name());
+    let launcher = bin.join(legacy_name());
     if matches!(action, Action::Install) {
         create_private_dirs(&bin).context("cannot create launcher directory")?;
     }
@@ -401,17 +435,21 @@ pub fn switch(action: Action) -> Result<Value> {
                     );
                     stage(&root, &source)?;
                 }
+                let added = install_primary(&root, &source, &id)?;
                 return Ok(
-                    json!({"selection":choice,"bin":bin_name,"changed":repair || restored_launcher}),
+                    json!({"selection":choice,"bin":bin_name,"changed":repair || restored_launcher || added}),
                 );
             }
             let current = stage(&root, &source)?;
-            if launcher.try_exists()? {
+            let installed = launcher.try_exists()?;
+            if installed {
                 ensure!(
                     !needs_repair(&launcher, &id)?,
                     "refusing to overwrite existing launcher; move it aside and retry install"
                 );
-            } else {
+            }
+            install_primary(&root, &version(&root, &current), &current)?;
+            if !installed {
                 copy_executable(&version(&root, &current), &launcher, &id, false)?;
             }
             Selection {
