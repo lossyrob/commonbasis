@@ -64,3 +64,5 @@ python3 -B check.py kafka --mirror /path/to/kafka.git
 ```
 
 This checks the selected pairs, parent order, dates, overlaps and conflict counts, including the assumption about added paths. It does not recreate historical GitHub search, validate selection independently or reproduce the timing harness. A next test should ask when a perfectly clean combination invalidates a plan that depends on behavior elsewhere.
+
+[Follow-up on later reviews](later.md) checks whether a newer submission points to an older proposal.
