@@ -1,6 +1,6 @@
 # What if the old plan runs unless an owner changes it?
 
-**Fewer owners were interrupted. Counting maintainers too, each targeted office needed one more visit.** In a small timed simulation, giving two different maintenance teams a chance to intervene saved four owner visits each over asking every owner before every batch. It also added five maintenance visits each, including setup and one check on delivery.
+**All four desks participated. Targeted maintenance reduced owner visits from twelve to eight.** It also added five maintainer visits, including setup and one check on delivery. Counting both roles, each targeted group needed one more visit than asking every owner before every batch.
 
 | Method | Owner visits | Maintainer visits | Owner shell calls | Maintainer shell calls |
 | --- | ---: | ---: | ---: | ---: |
@@ -12,7 +12,7 @@ These are agent visits and self-reported shell calls. One shell call can include
 
 ## What the messages changed
 
-In each targeted group, five delivered messages reached reservations that still needed work. The correct owner edited the plan after each one. Two other messages interrupted owners whose plans were already correct. Both were stale instructions when delivered. The owners kept the right choices. The eighth message was an unsuccessful attempt, recovered on the later receipt visit. We can verify the sequence. The simulation determined who returned to work, so we cannot infer that those people would have missed the change on a real project.
+In each targeted group, five delivered messages reached reservations that still needed work. The correct owner edited the plan after each one. Two other messages interrupted owners whose plans were already correct. Both were stale instructions when delivered. The owners kept the right choices. The seventh send, to Opal, failed. The eighth was the successful retry on the later receipt visit. We can verify the sequence. The simulation determined who returned to work, so we cannot infer that those people would have missed the change on a real project.
 
 **The useful distinction is between a promise to send and the receiving plan.** Both maintainers saw the failed delivery and the unchanged reservation. They each tried again once, without repeating the request that had succeeded. One group had a written handoff. One had a local Simplex account and pending notes. Both also had access to the same transport history and current board. Neither discovered the need to run the receipt check on its own.
 

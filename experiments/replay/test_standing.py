@@ -70,6 +70,11 @@ class Standing(unittest.TestCase):
                                          (r["who"], r["stage"], "delivered"))
                         opens.add(key)
             self.assertEqual(submitted.keys(), receipts.keys())
+            if arm != "Quartz":
+                self.assertEqual(len(submitted), 8)
+                self.assertEqual(list(submitted)[-2:], ["third-Opal", "receipts-Opal"])
+                self.assertEqual([receipts[k]["outcome"] for k in submitted],
+                                 ["delivered"] * 6 + ["failed", "delivered"])
             self.assertEqual(opens, {k for k, r in receipts.items() if r["outcome"] == "delivered"})
 
     def test_bookings_and_lab(self):
@@ -123,6 +128,9 @@ class Standing(unittest.TestCase):
             self.assertEqual(sum(v for v in records if isinstance(v, int)), maint)
             groups = [v for v in records if isinstance(v, dict)]
             self.assertEqual(sum(len(v) for v in groups), visits)
+            desks = Counter(desk for group in groups for desk in group)
+            counts = [3, 3, 3, 3] if name == "Quartz" else [2, 1, 3, 2]
+            self.assertEqual(desks, dict(zip(("Mica", "Cove", "Opal", "Bay"), counts)))
             self.assertEqual(sum(sum(v.values()) for v in groups), owners)
             cuts = [r for r in self.events if r["op"] == "cut" and r["arm"] == name]
             for r in cuts:
