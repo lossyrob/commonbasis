@@ -1,0 +1,72 @@
+{
+  "Cobalt": {
+    "setup": 5,
+    "first": 4,
+    "owners1": {
+      "Mica": 4,
+      "Opal": 4
+    },
+    "second": 4,
+    "own2": {
+      "Bay": 4
+    },
+    "owners2": {
+      "Bay": 4,
+      "Opal": 5,
+      "Mica": 4
+    },
+    "third": 4,
+    "thirdOwner": {
+      "Cove": 4
+    },
+    "receipts": 5,
+    "receiptOwner": {
+      "Opal": 4
+    }
+  },
+  "Indigo": {
+    "setup": 6,
+    "first": 5,
+    "owners1": {
+      "Mica": 6,
+      "Opal": 5
+    },
+    "second": 4,
+    "own2": {
+      "Bay": 4
+    },
+    "owners2": {
+      "Mica": 6,
+      "Opal": 6,
+      "Bay": 4
+    },
+    "third": 4,
+    "thirdOwner": {
+      "Cove": 5
+    },
+    "receipts": 9,
+    "receiptOwner": {
+      "Opal": 4
+    }
+  },
+  "Quartz": {
+    "first": {
+      "Mica": 6,
+      "Cove": 4,
+      "Opal": 3,
+      "Bay": 4
+    },
+    "second": {
+      "Mica": 4,
+      "Cove": 4,
+      "Bay": 4,
+      "Opal": 4
+    },
+    "third": {
+      "Mica": 5,
+      "Cove": 6,
+      "Bay": 5,
+      "Opal": 6
+    }
+  }
+}
