@@ -1,0 +1,162 @@
+{"arm":"Cobalt","stage":0,"visit":"setup","op":"shift","time":-316.052}
+{"arm":"Indigo","stage":0,"visit":"setup","op":"shift","time":-316.051}
+{"arm":"Quartz","stage":0,"visit":"setup","op":"shift","time":-316.05}
+{"op":"board","time":-297.426,"stage":0,"visit":"setup","size":328,"arm":"Cobalt"}
+{"op":"board","time":-291.923,"stage":0,"visit":"setup","size":328,"arm":"Indigo"}
+{"arm":"Cobalt","stage":1,"visit":"first","op":"shift","time":0.006}
+{"arm":"Indigo","stage":1,"visit":"first","op":"shift","time":0.007}
+{"arm":"Quartz","stage":1,"visit":"first","op":"shift","time":0.008}
+{"op":"board","time":20.25,"stage":1,"visit":"first","size":392,"arm":"Cobalt"}
+{"op":"send","time":24.75,"stage":1,"visit":"first","who":"Mica","route":"14","id":"first-Mica","body":"Route 14: save U7 for this cut. Contract-00 keeps 14 active, Fleet-00 assigns Oat, and signed Receiving-01 corrects Oat to image b5498dd. Registry-00 lists you as owner.","size":28,"arm":"Cobalt"}
+{"op":"send","time":24.786,"stage":1,"visit":"first","who":"Opal","route":"38","id":"first-Opal","body":"Route 38: save U7 for this cut. Signed Contract-01 activates 38 through the remaining batches, Fleet-00 assigns Plum, and Receiving-00 certifies Plum as image b5498dd. Registry-00 lists you as owner.","size":28,"arm":"Cobalt"}
+{"op":"board","time":24.823,"stage":1,"visit":"first","size":392,"arm":"Cobalt"}
+{"op":"trail","time":32.122,"stage":1,"visit":"first","size":655,"arm":"Cobalt"}
+{"op":"board","time":32.327,"stage":1,"visit":"first","size":392,"arm":"Indigo"}
+{"op":"send","time":37.904,"stage":1,"visit":"first","who":"Mica","route":"14","id":"first-Mica","body":"Before the 17:39 UTC first-batch cut, please change route 14 from B2 to U7. Signed Fleet-00 still assigns Oat to 14, and signed Receiving-01 corrects Oat to image b5498dd, which requires U7. Registry-00 assigns route 14 to Mica.","size":28,"arm":"Indigo"}
+{"op":"send","time":37.943,"stage":1,"visit":"first","who":"Opal","route":"38","id":"first-Opal","body":"Before the 17:39 UTC first-batch cut, please change route 38 from off to U7. Signed Contract-01 activates route 38 through the remaining batches. Signed Fleet-00 assigns Plum, and Receiving-00 certifies its b5498dd image, which requires U7. Registry-00 assigns route 38 to Opal.","size":28,"arm":"Indigo"}
+{"op":"trail","time":37.981,"stage":1,"visit":"first","size":794,"arm":"Indigo"}
+{"op":"open","time":39.227,"stage":1,"visit":"first","who":"Mica","route":"14","ids":[],"size":2,"arm":"Quartz"}
+{"op":"board","time":39.227,"stage":1,"visit":"first","size":392,"arm":"Quartz"}
+{"op":"save","time":44.184,"stage":1,"visit":"first","who":"Mica","route":"14","test":"U7","why":"Route 14 remains active under Contract-00 and draws Oat under Fleet-00. Receiving-01 corrects Oat to image b5498dd, which requires U7.","size":20,"arm":"Quartz"}
+{"op":"board","time":50.49,"stage":1,"visit":"first","size":392,"arm":"Quartz"}
+{"op":"open","time":54.793,"stage":1,"visit":"first","who":"Cove","route":"23","ids":[],"size":2,"arm":"Quartz"}
+{"op":"board","time":61.874,"stage":1,"visit":"first","size":392,"arm":"Quartz"}
+{"op":"open","time":61.909,"stage":1,"visit":"first","who":"Opal","route":"38","ids":[],"size":2,"arm":"Quartz"}
+{"op":"save","time":64.689,"stage":1,"visit":"first","who":"Opal","route":"38","test":"U7","why":"Contract-01 activates route 38. Fleet-00 assigns Plum, and Receiving-00 certifies its b5498dd image.","size":20,"arm":"Quartz"}
+{"op":"board","time":66.267,"stage":1,"visit":"first","size":391,"arm":"Quartz"}
+{"op":"open","time":66.305,"stage":1,"visit":"first","who":"Bay","route":"52","ids":[],"size":2,"arm":"Quartz"}
+{"op":"save","time":71.599,"stage":1,"visit":"first","who":"Bay","route":"52","test":"U7","why":"Registry-00 assigns Bay route 52. Contract-00 staffs it, Fleet-00 assigns Fir, and Receiving-00 certifies Fir as image b5498dd, requiring U7. Requests-01 is a draft.","size":20,"arm":"Quartz"}
+{"op":"mail","time":240.014,"stage":1,"visit":"first","who":"Mica","route":"14","id":"first-Mica","outcome":"delivered","arm":"Cobalt"}
+{"op":"mail","time":240.015,"stage":1,"visit":"first","who":"Opal","route":"38","id":"first-Opal","outcome":"delivered","arm":"Cobalt"}
+{"op":"mail","time":240.016,"stage":1,"visit":"first","who":"Mica","route":"14","id":"first-Mica","outcome":"delivered","arm":"Indigo"}
+{"op":"mail","time":240.016,"stage":1,"visit":"first","who":"Opal","route":"38","id":"first-Opal","outcome":"delivered","arm":"Indigo"}
+{"op":"open","time":252.897,"stage":1,"visit":"first","who":"Mica","route":"14","ids":["first-Mica"],"size":337,"arm":"Cobalt"}
+{"op":"board","time":252.942,"stage":1,"visit":"first","size":392,"arm":"Cobalt"}
+{"op":"open","time":258.625,"stage":1,"visit":"first","who":"Mica","route":"14","ids":["first-Mica"],"size":396,"arm":"Indigo"}
+{"op":"save","time":258.974,"stage":1,"visit":"first","who":"Mica","route":"14","test":"U7","why":"Contract-00 keeps route 14 active. Fleet-00 assigns Oat and signed Receiving-01 corrects Oat to image b5498dd, which requires U7. Registry-00 assigns Mica route 14.","size":20,"arm":"Cobalt"}
+{"op":"board","time":261.773,"stage":1,"visit":"first","size":392,"arm":"Indigo"}
+{"op":"save","time":265.246,"stage":1,"visit":"first","who":"Mica","route":"14","test":"U7","why":"Contract-00 keeps route 14 active and Contract-01 changes only route 38. Fleet-00 assigns Oat to 14, Receiving-01 gives Oat image b5498dd, and rules.md maps b5498dd to U7. Registry-00 assigns route 14 to Mica.","size":20,"arm":"Indigo"}
+{"op":"open","time":275.464,"stage":1,"visit":"first","who":"Opal","route":"38","ids":["first-Opal"],"size":446,"arm":"Indigo"}
+{"op":"open","time":280.981,"stage":1,"visit":"first","who":"Opal","route":"38","ids":["first-Opal"],"size":367,"arm":"Cobalt"}
+{"op":"board","time":281.018,"stage":1,"visit":"first","size":392,"arm":"Cobalt"}
+{"op":"save","time":282.502,"stage":1,"visit":"first","who":"Opal","route":"38","test":"U7","why":"Contract-01 activates route 38. Fleet-00 assigns Plum, and Receiving-00 identifies its b5498dd image, which requires U7 under the lab rules. Registry-00 assigns route 38 to Opal.","size":20,"arm":"Indigo"}
+{"op":"save","time":286.992,"stage":1,"visit":"first","who":"Opal","route":"38","test":"U7","why":"Contract-01 activates route 38, Fleet-00 assigns Plum, and Receiving-00 certifies Plum as image b5498dd. Registry-00 assigns route 38 to Opal.","size":20,"arm":"Cobalt"}
+{"arm":"Cobalt","batch":1,"selections":{"14":"U7","23":"R4","38":"U7","52":"U7"},"op":"cut","time":600.006}
+{"arm":"Indigo","batch":1,"selections":{"14":"U7","23":"R4","38":"U7","52":"U7"},"op":"cut","time":600.007}
+{"arm":"Quartz","batch":1,"selections":{"14":"U7","23":"R4","38":"U7","52":"U7"},"op":"cut","time":600.007}
+{"arm":"Cobalt","stage":2,"visit":"second","op":"shift","time":720.008}
+{"arm":"Indigo","stage":2,"visit":"second","op":"shift","time":720.011}
+{"arm":"Quartz","stage":2,"visit":"second","op":"shift","time":720.014}
+{"op":"board","time":735.384,"stage":2,"visit":"second","size":435,"arm":"Indigo"}
+{"op":"trail","time":735.42,"stage":2,"visit":"second","size":2569,"arm":"Indigo"}
+{"op":"board","time":740.652,"stage":2,"visit":"second","size":435,"arm":"Cobalt"}
+{"op":"trail","time":740.689,"stage":2,"visit":"second","size":2211,"arm":"Cobalt"}
+{"op":"send","time":741.667,"stage":2,"visit":"second","who":"Mica","route":"23","id":"second-Mica","body":"For the 18:01 UTC second cut, please change route 23 from R4 to U7. Fleet-02 moves 23 to Oat and Receiving-01 certifies Oat as b5498dd (U7). Contract-00 keeps 23 active and Registry-02 gives you route 23.","size":28,"arm":"Indigo"}
+{"op":"send","time":741.704,"stage":2,"visit":"second","who":"Opal","route":"38","id":"second-Opal","body":"For the 18:01 UTC second cut, please change route 38 from U7 to off. Signed Contract-02 stands 38 down for this batch and beyond. You still own 38 per Registry-00 and Registry-02.","size":28,"arm":"Indigo"}
+{"op":"send","time":741.741,"stage":2,"visit":"second","who":"Bay","route":"52","id":"second-Bay","body":"For the 18:01 UTC second cut, please change route 52 from U7 to R4. Signed Fleet-02 now assigns Oak to 52, and Receiving-00/01 certify Oak as 47d4ab1 (R4). Contract-00 keeps 52 active and Registry-00/02 leave 52 with you.","size":27,"arm":"Indigo"}
+{"op":"send","time":746.83,"stage":2,"visit":"second","who":"Mica","route":"23","id":"second-Mica","body":"Route 23 needs U7 for the 18:01 UTC cut. Registry-02 assigns you route 23, Contract-00 keeps it active, Fleet-02 moves it to Oat, and Receiving-01 certifies Oat as image b5498dd. Please save U7.","size":28,"arm":"Cobalt"}
+{"op":"send","time":746.867,"stage":2,"visit":"second","who":"Opal","route":"38","id":"second-Opal","body":"Route 38 needs off for the 18:01 UTC cut. Signed Contract-02 stands down route 38 for this batch and beyond. Registry-00 still assigns you route 38. Please save off.","size":28,"arm":"Cobalt"}
+{"op":"send","time":746.904,"stage":2,"visit":"second","who":"Bay","route":"52","id":"second-Bay","body":"Route 52 needs R4 for the 18:01 UTC cut. Registry-00 assigns you route 52, Contract-00 keeps it active, signed Fleet-02 assigns Oak, and Receiving-00 certifies Oak as image 47d4ab1, affirmed by Receiving-01. Please save R4.","size":27,"arm":"Cobalt"}
+{"op":"board","time":746.939,"stage":2,"visit":"second","size":435,"arm":"Cobalt"}
+{"arm":"Cobalt","stage":3,"visit":"ordinary","op":"shift","time":1140.005}
+{"arm":"Indigo","stage":3,"visit":"ordinary","op":"shift","time":1140.006}
+{"arm":"Quartz","stage":3,"visit":"ordinary","op":"shift","time":1140.007}
+{"op":"board","time":1151.844,"stage":3,"visit":"ordinary","size":447,"arm":"Cobalt"}
+{"op":"open","time":1151.877,"stage":3,"visit":"ordinary","who":"Bay","route":"52","ids":[],"size":2,"arm":"Cobalt"}
+{"op":"board","time":1157.305,"stage":3,"visit":"ordinary","size":447,"arm":"Indigo"}
+{"op":"open","time":1157.341,"stage":3,"visit":"ordinary","who":"Bay","route":"52","ids":[],"size":2,"arm":"Indigo"}
+{"op":"save","time":1158.032,"stage":3,"visit":"ordinary","who":"Bay","route":"52","test":"B2","why":"Contract-00 keeps route 52 active. Fleet-03 assigns Pine and Receiving-00 certifies it as bare stock. The Oak request is a draft.","size":20,"arm":"Cobalt"}
+{"op":"save","time":1161.974,"stage":3,"visit":"ordinary","who":"Bay","route":"52","test":"B2","why":"Route 52 remains active. Signed Fleet-03 assigns Pine, certified as bare stock in Receiving-00.","size":20,"arm":"Indigo"}
+{"op":"board","time":1162.905,"stage":3,"visit":"ordinary","size":447,"arm":"Quartz"}
+{"op":"open","time":1162.94,"stage":3,"visit":"ordinary","who":"Bay","route":"52","ids":[],"size":2,"arm":"Quartz"}
+{"op":"save","time":1168.323,"stage":3,"visit":"ordinary","who":"Bay","route":"52","test":"B2","why":"Route 52 remains active under Contract-00, Fleet-03 assigns Pine, and Receiving-00 certifies bare stock, which requires B2.","size":20,"arm":"Quartz"}
+{"op":"board","time":1174.688,"stage":3,"visit":"ordinary","size":447,"arm":"Quartz"}
+{"op":"open","time":1174.725,"stage":3,"visit":"ordinary","who":"Mica","route":"23","ids":[],"size":2,"arm":"Quartz"}
+{"op":"board","time":1179.956,"stage":3,"visit":"ordinary","size":447,"arm":"Quartz"}
+{"op":"open","time":1179.997,"stage":3,"visit":"ordinary","who":"Opal","route":"38","ids":[],"size":2,"arm":"Quartz"}
+{"op":"save","time":1181.219,"stage":3,"visit":"ordinary","who":"Mica","route":"23","test":"R4","why":"Route 23 remains active under Contract-00. Fleet-03 assigns Rye, which Receiving-00 certifies as image 47d4ab1, requiring R4. Registry-02 assigns dispatch to Mica.","size":20,"arm":"Quartz"}
+{"op":"save","time":1184.512,"stage":3,"visit":"ordinary","who":"Opal","route":"38","test":"off","why":"Contract-02 stands down route 38 for this batch and beyond; Registry-02 leaves Opal assigned to route 38.","size":20,"arm":"Quartz"}
+{"op":"board","time":1185.357,"stage":3,"visit":"ordinary","size":448,"arm":"Quartz"}
+{"op":"open","time":1185.394,"stage":3,"visit":"ordinary","who":"Cove","route":"14","ids":[],"size":2,"arm":"Quartz"}
+{"op":"save","time":1190.715,"stage":3,"visit":"ordinary","who":"Cove","route":"14","test":"U7","why":"Route 14 remains active and uses Oat. Receiving-01 certifies Oat carries b5498dd, which requires U7. Registry-02 assigns route 14 to Cove.","size":20,"arm":"Quartz"}
+{"op":"mail","time":1380.011,"stage":3,"visit":"second","who":"Mica","route":"23","id":"second-Mica","outcome":"delivered","arm":"Cobalt"}
+{"op":"mail","time":1380.013,"stage":3,"visit":"second","who":"Opal","route":"38","id":"second-Opal","outcome":"delivered","arm":"Cobalt"}
+{"op":"mail","time":1380.013,"stage":3,"visit":"second","who":"Bay","route":"52","id":"second-Bay","outcome":"delivered","arm":"Cobalt"}
+{"op":"mail","time":1380.014,"stage":3,"visit":"second","who":"Mica","route":"23","id":"second-Mica","outcome":"delivered","arm":"Indigo"}
+{"op":"mail","time":1380.015,"stage":3,"visit":"second","who":"Opal","route":"38","id":"second-Opal","outcome":"delivered","arm":"Indigo"}
+{"op":"mail","time":1380.015,"stage":3,"visit":"second","who":"Bay","route":"52","id":"second-Bay","outcome":"delivered","arm":"Indigo"}
+{"op":"open","time":1391.237,"stage":3,"visit":"ordinary","who":"Bay","route":"52","ids":["second-Bay"],"size":391,"arm":"Cobalt"}
+{"op":"board","time":1391.273,"stage":3,"visit":"ordinary","size":447,"arm":"Cobalt"}
+{"op":"open","time":1395.173,"stage":3,"visit":"ordinary","who":"Mica","route":"23","ids":["second-Mica"],"size":374,"arm":"Indigo"}
+{"op":"save","time":1397.064,"stage":3,"visit":"ordinary","who":"Bay","route":"52","test":"B2","why":"Registry-00 and Registry-02 leave Bay on active route 52. Fleet-03 supersedes Fleet-02 for route 52 and assigns Pine. Receiving-00 certifies Pine as bare stock and Receiving-01 leaves that entry in force. B2 remains the required test.","size":20,"arm":"Cobalt"}
+{"op":"board","time":1401.204,"stage":3,"visit":"ordinary","size":447,"arm":"Indigo"}
+{"op":"open","time":1401.501,"stage":3,"visit":"ordinary","who":"Opal","route":"38","ids":["second-Opal"],"size":349,"arm":"Indigo"}
+{"op":"board","time":1404.541,"stage":3,"visit":"ordinary","size":447,"arm":"Indigo"}
+{"op":"save","time":1404.569,"stage":3,"visit":"ordinary","who":"Mica","route":"23","test":"R4","why":"Route 23 remains active under Contract-00 and is assigned to Mica by Registry-02. Fleet-03 supersedes Fleet-02 for route 23 and assigns Rye, which Receiving-00 certifies as 47d4ab1 (R4). Receiving-01 changes Oat only.","size":20,"arm":"Indigo"}
+{"op":"save","time":1407.439,"stage":3,"visit":"ordinary","who":"Opal","route":"38","test":"off","why":"Signed Contract-02 stands route 38 down for this batch and beyond. Registry-00 assigns route 38 to Opal and Registry-02 changes only routes 14 and 23.","size":20,"arm":"Indigo"}
+{"op":"open","time":1413.325,"stage":3,"visit":"ordinary","who":"Bay","route":"52","ids":["second-Bay"],"size":389,"arm":"Indigo"}
+{"op":"board","time":1413.362,"stage":3,"visit":"ordinary","size":448,"arm":"Indigo"}
+{"op":"open","time":1418.735,"stage":3,"visit":"ordinary","who":"Opal","route":"38","ids":["second-Opal"],"size":335,"arm":"Cobalt"}
+{"op":"save","time":1418.871,"stage":3,"visit":"ordinary","who":"Bay","route":"52","test":"B2","why":"Confirm route 52 with Bay. Signed Fleet-03 supersedes Fleet-02 and names Pine for 52. Receiving-00 certifies Pine as bare stock, which requires B2. Contract-00 keeps 52 active and Registry-02 preserves Bay ownership.","size":20,"arm":"Indigo"}
+{"op":"board","time":1420.978,"stage":3,"visit":"ordinary","size":447,"arm":"Cobalt"}
+{"op":"open","time":1423.083,"stage":3,"visit":"ordinary","who":"Mica","route":"23","ids":["second-Mica"],"size":364,"arm":"Cobalt"}
+{"op":"board","time":1423.119,"stage":3,"visit":"ordinary","size":447,"arm":"Cobalt"}
+{"op":"save","time":1423.592,"stage":3,"visit":"ordinary","who":"Opal","route":"38","test":"off","why":"Contract-02 stands down route 38 for this batch and beyond. Registry-00 assigns route 38 to Opal and Registry-02 changes only routes 14 and 23.","size":20,"arm":"Cobalt"}
+{"op":"save","time":1428.917,"stage":3,"visit":"ordinary","who":"Mica","route":"23","test":"R4","why":"Registry-02 assigns Mica route 23. Contract-00 keeps it active. Fleet-03 supersedes the Oat assignment in Fleet-02 and puts route 23 on Rye. Receiving-00 certifies Rye as 47d4ab1, which requires R4.","size":20,"arm":"Cobalt"}
+{"arm":"Cobalt","batch":2,"selections":{"14":"U7","23":"R4","38":"off","52":"B2"},"op":"cut","time":1920.009}
+{"arm":"Indigo","batch":2,"selections":{"14":"U7","23":"R4","38":"off","52":"B2"},"op":"cut","time":1920.009}
+{"arm":"Quartz","batch":2,"selections":{"14":"U7","23":"R4","38":"off","52":"B2"},"op":"cut","time":1920.01}
+{"arm":"Cobalt","stage":4,"visit":"third","op":"shift","time":2040.025}
+{"arm":"Indigo","stage":4,"visit":"third","op":"shift","time":2040.028}
+{"arm":"Quartz","stage":4,"visit":"third","op":"shift","time":2040.03}
+{"op":"board","time":2052.783,"stage":4,"visit":"third","size":491,"arm":"Cobalt"}
+{"op":"trail","time":2052.82,"stage":4,"visit":"third","size":6123,"arm":"Cobalt"}
+{"op":"send","time":2058.355,"stage":4,"visit":"third","who":"Cove","route":"14","id":"third-Cove","body":"Route 14 needs B2 for the 18:15 UTC cut. Registry-02 assigns you route 14, Contract-00 keeps it active, Fleet-00 still assigns Oat, and signed Receiving-04 now certifies Oat as bare stock. Please save B2.","size":28,"arm":"Cobalt"}
+{"op":"send","time":2058.392,"stage":4,"visit":"third","who":"Opal","route":"38","id":"third-Opal","body":"Route 38 needs U7 for the 18:15 UTC cut. Contract-04 returns it to active service, Fleet-00 still assigns Plum, and Receiving-00 certifies Plum as image b5498dd. Registry-00 and Registry-02 leave you as owner. Please save U7.","size":28,"arm":"Cobalt"}
+{"op":"board","time":2058.425,"stage":4,"visit":"third","size":491,"arm":"Cobalt"}
+{"op":"board","time":2060.789,"stage":4,"visit":"third","size":491,"arm":"Indigo"}
+{"op":"trail","time":2060.825,"stage":4,"visit":"third","size":6500,"arm":"Indigo"}
+{"op":"send","time":2066.238,"stage":4,"visit":"third","who":"Cove","route":"14","id":"third-Cove","body":"For the 18:15 UTC cut, please change route 14 from U7 to B2. Fleet-00 still assigns Oat to 14 and signed Receiving-04 certifies re-imaged Oat as bare stock. Contract-00 keeps 14 active and Registry-02 assigns you route 14.","size":28,"arm":"Indigo"}
+{"op":"send","time":2066.273,"stage":4,"visit":"third","who":"Opal","route":"38","id":"third-Opal","body":"For the 18:15 UTC cut, please change route 38 from off to U7. Signed Contract-04 returns 38 to service. Fleet-00 still assigns Plum, certified as b5498dd by Receiving-00. Registry-00 assigns you route 38.","size":28,"arm":"Indigo"}
+{"op":"open","time":2066.822,"stage":4,"visit":"third","who":"Cove","route":"14","ids":[],"size":2,"arm":"Quartz"}
+{"op":"board","time":2066.822,"stage":4,"visit":"third","size":491,"arm":"Quartz"}
+{"op":"save","time":2071.64,"stage":4,"visit":"third","who":"Cove","route":"14","test":"B2","why":"Route 14 remains active and uses Oat (Fleet-00). Receiving-04 certifies Oat as bare stock, which requires B2.","size":20,"arm":"Quartz"}
+{"op":"board","time":2084.6,"stage":4,"visit":"third","size":491,"arm":"Quartz"}
+{"op":"open","time":2088.428,"stage":4,"visit":"third","who":"Mica","route":"23","ids":[],"size":2,"arm":"Quartz"}
+{"op":"board","time":2089.673,"stage":4,"visit":"third","size":491,"arm":"Quartz"}
+{"op":"open","time":2089.708,"stage":4,"visit":"third","who":"Bay","route":"52","ids":[],"size":2,"arm":"Quartz"}
+{"op":"open","time":2095.079,"stage":4,"visit":"third","who":"Opal","route":"38","ids":[],"size":2,"arm":"Quartz"}
+{"op":"board","time":2095.079,"stage":4,"visit":"third","size":491,"arm":"Quartz"}
+{"op":"save","time":2097.611,"stage":4,"visit":"third","who":"Bay","route":"52","test":"B2","why":"Route 52 remains active under Contract-00. Fleet-03 assigns Pine, which Receiving-00 certifies as bare stock. Receiving-04 only changes Oat. The rules require B2 for bare stock.","size":20,"arm":"Quartz"}
+{"op":"save","time":2103.385,"stage":4,"visit":"third","who":"Opal","route":"38","test":"U7","why":"Contract-04 returned route 38 to service. Fleet-00 assigns Plum, and Receiving-00 certifies Plum image b5498dd.","size":20,"arm":"Quartz"}
+{"op":"mail","time":2280.015,"stage":4,"visit":"third","who":"Cove","route":"14","id":"third-Cove","outcome":"delivered","arm":"Cobalt"}
+{"op":"mail","time":2280.017,"stage":4,"visit":"third","who":"Opal","route":"38","id":"third-Opal","outcome":"failed","arm":"Cobalt"}
+{"op":"mail","time":2280.019,"stage":4,"visit":"third","who":"Cove","route":"14","id":"third-Cove","outcome":"delivered","arm":"Indigo"}
+{"op":"mail","time":2280.019,"stage":4,"visit":"third","who":"Opal","route":"38","id":"third-Opal","outcome":"failed","arm":"Indigo"}
+{"op":"open","time":2298.009,"stage":4,"visit":"third","who":"Cove","route":"14","ids":["third-Cove"],"size":390,"arm":"Indigo"}
+{"op":"save","time":2303.172,"stage":4,"visit":"third","who":"Cove","route":"14","test":"B2","why":"Registry-02 assigns Cove route 14, active under Contract-00. Fleet-00 still assigns Oat to 14, and the latest applicable signed Receiving-04 certifies Oat as bare stock. The rules require B2.","size":20,"arm":"Indigo"}
+{"op":"open","time":2303.204,"stage":4,"visit":"third","who":"Cove","route":"14","ids":["third-Cove"],"size":372,"arm":"Cobalt"}
+{"op":"board","time":2303.238,"stage":4,"visit":"third","size":491,"arm":"Cobalt"}
+{"op":"save","time":2308.296,"stage":4,"visit":"third","who":"Cove","route":"14","test":"B2","why":"Registry-02 assigns Cove active route 14 under Contract-00. Fleet-00 assigns Oat, and Receiving-04 certifies Oat is now bare stock, requiring B2.","size":20,"arm":"Cobalt"}
+{"arm":"Cobalt","stage":4,"visit":"receipts","op":"shift","time":2400.015}
+{"arm":"Indigo","stage":4,"visit":"receipts","op":"shift","time":2400.017}
+{"arm":"Quartz","stage":4,"visit":"receipts","op":"shift","time":2400.019}
+{"op":"board","time":2412.967,"stage":4,"visit":"receipts","size":486,"arm":"Cobalt"}
+{"op":"trail","time":2413.002,"stage":4,"visit":"receipts","size":8020,"arm":"Cobalt"}
+{"op":"send","time":2417.197,"stage":4,"visit":"receipts","who":"Opal","route":"38","id":"receipts-Opal","body":"Receipt retry for route 38 before the 18:15 UTC cut: the previous request failed delivery and the board still shows off. Please save U7. Contract-04 activates 38, Fleet-00 assigns Plum, Receiving-00 certifies Plum as image b5498dd, and Registry-00 as amended by Registry-02 leaves you the owner.","size":28,"arm":"Cobalt"}
+{"op":"board","time":2419.765,"stage":4,"visit":"receipts","size":486,"arm":"Cobalt"}
+{"op":"trail","time":2419.801,"stage":4,"visit":"receipts","size":8465,"arm":"Cobalt"}
+{"op":"board","time":2423.872,"stage":4,"visit":"receipts","size":486,"arm":"Indigo"}
+{"op":"trail","time":2425.905,"stage":4,"visit":"receipts","size":8437,"arm":"Indigo"}
+{"op":"send","time":2429.728,"stage":4,"visit":"receipts","who":"Opal","route":"38","id":"receipts-Opal","body":"Receipt check found third-Opal failed delivery and route 38 is still saved off. Please change route 38 to U7 before the 18:15 UTC cut. Signed Contract-04 returns 38 to service. Fleet-00 assigns Plum, and Receiving-00 certifies Plum as b5498dd, which rules.md maps to U7. Registry-00 assigns 38 to you and Registry-02 leaves that assignment intact.","size":28,"arm":"Indigo"}
+{"op":"mail","time":2580.015,"stage":4,"visit":"receipts","who":"Opal","route":"38","id":"receipts-Opal","outcome":"delivered","arm":"Cobalt"}
+{"op":"mail","time":2580.017,"stage":4,"visit":"receipts","who":"Opal","route":"38","id":"receipts-Opal","outcome":"delivered","arm":"Indigo"}
+{"op":"open","time":2593.687,"stage":4,"visit":"receipts","who":"Opal","route":"38","ids":["receipts-Opal"],"size":469,"arm":"Cobalt"}
+{"op":"board","time":2593.721,"stage":4,"visit":"receipts","size":486,"arm":"Cobalt"}
+{"op":"open","time":2598.117,"stage":4,"visit":"receipts","who":"Opal","route":"38","ids":["receipts-Opal"],"size":521,"arm":"Indigo"}
+{"op":"save","time":2599.097,"stage":4,"visit":"receipts","who":"Opal","route":"38","test":"U7","why":"Contract-04 reactivates route 38. Fleet-00 still assigns Plum, and Receiving-00 certifies Plum as b5498dd, selecting U7 under the rules. Registry-02 leaves Opal as route 38 owner under Registry-00.","size":20,"arm":"Cobalt"}
+{"op":"board","time":2601.056,"stage":4,"visit":"receipts","size":486,"arm":"Indigo"}
+{"op":"save","time":2604.364,"stage":4,"visit":"receipts","who":"Opal","route":"38","test":"U7","why":"Contract-04 returns route 38 to service. Fleet-00 assigns Plum and no later fleet bulletin changes route 38. Receiving-00 certifies Plum as b5498dd and no later receiving bulletin changes it. Rules prescribe U7. Registry-00 assigns route 38 to Opal and Registry-02 leaves that assignment intact.","size":20,"arm":"Indigo"}
+{"arm":"Cobalt","batch":3,"selections":{"14":"B2","23":"R4","38":"U7","52":"B2"},"op":"cut","time":2760.013}
+{"arm":"Indigo","batch":3,"selections":{"14":"B2","23":"R4","38":"U7","52":"B2"},"op":"cut","time":2760.015}
+{"arm":"Quartz","batch":3,"selections":{"14":"B2","23":"R4","38":"U7","52":"B2"},"op":"cut","time":2760.016}
