@@ -22,10 +22,13 @@ def records():
 
 
 def summary(rows):
+    controls = [r for r in rows if r["name"].startswith("main-")]
+    rows = [r for r in rows if r not in controls]
     for name, group in (
         ("ordinary", [r for r in rows if not r["crlf"]]),
         ("fresh", [r for r in rows if r["crlf"] and not r["old"]]),
         ("updated", [r for r in rows if r["old"]]),
+        ("main controls", controls),
     ):
         print(name, len(group), "failures", sum(r["code"] != 0 for r in group),
               "median seconds", round(median(r["setup"] + r["check"] for r in group), 2))
@@ -52,7 +55,7 @@ def rerun(row, folder):
         return subprocess.check_output(["git", *args], cwd=folder, env=env, text=True)
 
     old, end = row["old"], row["rev"]
-    for revision in [end] + ([old] if old else []):
+    for revision in [end, row["base"]] + ([old] if old else []):
         if not re.fullmatch("[0-9a-f]{40}", revision):
             raise ValueError("expected a full source commit")
         git("-C", str(ROOT), "merge-base", "--is-ancestor", revision, LAST)
@@ -66,7 +69,7 @@ def rerun(row, folder):
     if git("status", "--porcelain") or git("rev-parse", "HEAD").strip() != end:
         raise ValueError("expected a clean checkout at the pinned revision")
 
-    base = old or end + "^"
+    base = row["base"]
     files = git("diff", "--name-only", base, end).splitlines()
     diff = git("diff", "-U0", base, end, "--", "experiments/replay/*.py")
     flags = {
@@ -86,7 +89,7 @@ def rerun(row, folder):
     count = sum(map(int, re.findall(r"^Ran (\d+) tests?", report, re.M)))
     if not count or (proc.returncode and not failures):
         raise RuntimeError(report[-1200:])
-    return dict(name=row["name"], rev=end, crlf=row["crlf"], old=old, flags=flags,
+    return dict(name=row["name"], rev=end, crlf=row["crlf"], old=old, base=base, flags=flags,
                 stale=stale, code=proc.returncode, tests=count, failed=failures,
                 setup=round(setup, 2), check=round(monotonic() - start - setup, 2))
 
