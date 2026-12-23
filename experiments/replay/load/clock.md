@@ -2,7 +2,7 @@
 
 [Earlier untimed exercise](shifts.md) · [Desk records](clock.jsonl) · [Checks](test_clock.py)
 
-**Yes, on all three desks. All three successors also caught a later loss of access.** The extra maintenance pass found the two initial problems and recommended the right orders. The unaided lead found both within five seconds. In this small, directed exercise we saw no decision that required the additional advisory.
+**Yes, on all three desks. All three successors also caught a later loss of access.** The extra maintenance pass found the two initial problems and recommended two copies, allowing a remap if dispatch required one. On every desk dispatch rejected the R29 copy and the lead then requested the indicated remap. The unaided lead found both within five seconds. In this small, directed exercise we saw no decision that required the additional advisory.
 
 I would keep the check at the point of use. When the decision depends on being able to recover evidence, open it from the receiving environment. A dispatch receipt, an applied repair and an earlier successful read can all be accurate when the next reader still has to hold a job.
 
@@ -27,6 +27,8 @@ The field pack lacked the mapping for Lift's R23. Ring's R29 pointed at bytes th
 | R13 applied | 116.7 | 115.6 | 146.5 |
 | Last complete field check started before sweep | 208.2 | 205.0 | 223.6 |
 | Handoff recorded | 236.3 | 227.1 | 228.6 |
+
+The deadline left considerable room. To take effect by +240, the final order needed to arrive by about +220. All three arrived with at least 93 seconds to spare. This measures the response here and leaves performance under a tight deadline open.
 
 At the sweep, all 14 pins resolved on every desk. No healthy or out-of-scope record was repaired. Six other broken mappings per desk remained outside the jobs' requirements. The watch and advice leads each read the board and checked the pins once more after handoff and sweep. No order or handoff changed. Each first lead used all 24 desk calls including those reads where applicable.
 
