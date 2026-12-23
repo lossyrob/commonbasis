@@ -6,6 +6,8 @@
 
 The decision turns on a commitment. An unused proposal can often change shape cheaply. A pilot with retained data may need both histories preserved. A reviewer with only Git history cannot settle which population is in scope.
 
+The [follow-up](grants.md) tests what happens when the deployment promise changes after the developers prepare their fixes.
+
 ## One real sequence
 
 All times UTC on 20 June 2025. [Saleor #17842](https://github.com/saleor/saleor/pull/17842) added status ordering. [#17844](https://github.com/saleor/saleor/pull/17844) added an event filter. Each included a separate concurrent index migration under `saleor/order`.
@@ -50,7 +52,7 @@ The [twelve desk records](desks.jsonl) preserve the responses including line end
 
 - **At +0**, one second after the event change landed, triage saw 29 open candidates with 14 dated branch witnesses. Nobody was told which to warn about. All three identified #17842 and the migration problem before the first approval. Counts of textual conflicts stayed the same for all 14. Three branches already had conflicts. Overlap gave a lead, including the order model, without identifying the migration problem. The two migration files have different paths.
 - **After +947**, we explicitly directed developers to #17842. They had a detached checkout, the approval and permission to edit locally. All three held the approved version for new checks. All renamed the status migration and chained it after event. They also corrected sorting hints. Ordinary and Advice incorporated the main change locally. Watch required combining with main to supply the new parent, as its handoff indicated. A first attempt to check that tree alone failed for the missing parent. We checked each combination with main separately.
-- **After +1781**, fresh release leads saw a second approval, the working files, developer note and a fictional charter. It required preserving ongoing pilot data and allowed rebuilding tagged disposable pilots. It did not say who had run what. All three withheld release and sought the population split. Ordinary explicitly predicted the duplicate index. Advice asked about the original status migration and actual installed indexes. Watch asked generally about preservation and flagged a separate page cursor issue. The charter supplied the reason to ask. These observations say little about finding a completely unmentioned pilot.
+- **After +1781**, fresh release leads saw a second approval, the working files, developer note and a fictional charter. It required preserving ongoing pilot data and allowed rebuilding tagged disposable pilots. It did not say who had run what. All three withheld release and sought the population split. Ordinary explicitly predicted the duplicate index. Advice asked about the original status migration and actual installed indexes. The Watch release lead asked generally about preservation and narrowed the developer’s page cursor concern to a particular sort. The charter supplied the reason to ask. These observations say little about finding a completely unmentioned pilot.
 
 The ordinary triage note actually qualified a possible repair on the status migration being unapplied. That note was **withheld** from the ordinary developer. We cannot credit that desk's later recognition to the note, or claim a maintainer's warning reached someone simply because it existed.
 
@@ -73,7 +75,7 @@ The queue was 1,380 bytes, the final feed 463, the report 674, the guide 5,701, 
 
 ## A different kind of state can outlive a deployment
 
-Watch's release lead pointed to `CREATION_DATE`. A client can ask one process for a page of orders and give its bookmark to another process to continue. That bookmark contains the values used for sorting. A new process can understand the request yet be unable to read an old bookmark.
+Watch's developer first asked whether changing sort keys would require clients to restart pagination. Its release lead then pointed to `CREATION_DATE`. A client can ask one process for a page of orders and give its bookmark to another process to continue. That bookmark contains the values used for sorting. A new process can understand the request yet be unable to read an old bookmark.
 
 We followed the [order query](https://github.com/saleor/saleor/blob/c4bcc1159582f4ddda9601775ce5c0fa1cd96acf/saleor/graphql/order/schema.py#L210-L233) into the [connection reader](https://github.com/saleor/saleor/blob/c4bcc1159582f4ddda9601775ce5c0fa1cd96acf/saleor/graphql/core/connection.py#L247-L292). We compared the eight existing explicit sort lists [before](https://github.com/saleor/saleor/blob/d38c5f7025a2776a87e4444fcb8e10cdc1abb49e/saleor/graphql/order/sorters.py#L9-L20) and [after](https://github.com/saleor/saleor/blob/5a6f954424f373ac18074f53c511c0855caf5b5c/saleor/graphql/order/sorters.py#L9-L21). They still had the latter shape after the migration join. We projected the length check and [changed key types](https://github.com/saleor/saleor/blob/c4bcc1159582f4ddda9601775ce5c0fa1cd96acf/saleor/order/models.py#L110-L111) separately.
 
