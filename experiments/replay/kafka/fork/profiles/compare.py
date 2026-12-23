@@ -1,6 +1,6 @@
 """Reproduce the comparison in scratch space. Requires Git and rustc."""
 from pathlib import Path
-from subprocess import check_output, run
+from subprocess import run
 from tempfile import TemporaryDirectory
 
 
@@ -29,10 +29,36 @@ def read_oracle(path):
     return rows
 
 
+def check_trace(trace, default, stored):
+    value = default if stored == "null" else stored
+    expected = f"{default}\t{stored}\tcompact\t{value}\n".encode()
+    if trace != expected:
+        raise ValueError(f"unexpected planner inputs {trace!r}, expected {expected!r}")
+
+
+def instrument(source, op):
+    # Trace the effective value in a second scratch build. Keep the submitted build intact.
+    marker = "    let base = stored_override.unwrap_or(schema_default);"
+    if source.count(marker) != 1:
+        raise ValueError("check how the repaired candidate chooses its input")
+    trace = ('    eprintln!("{}\\t{}\\t{}\\t{}", schema_default, '
+             'stored_override.unwrap_or("null"), ' + op.upper() + '_OPERAND, base);')
+    return source.replace(marker, marker + "\n" + trace)
+
+
+def build(work, path, name):
+    run(["rustc", "--edition=2021", "-Dwarnings", path, "-o", name],
+        cwd=work, check=True)
+
+
 def measure(work, rows, explicit):
     for op in OPS:
-        run(["rustc", "--edition=2021", "-Dwarnings", f"product/{op}.rs", "-o", op],
-            cwd=work, check=True)
+        path = work / "product" / (op + ".rs")
+        build(work, path, op)
+        if explicit:
+            traced = work / (op + "_inputs.rs")
+            traced.write_text(instrument(path.read_text(), op), encoding="utf-8")
+            build(work, traced, op + "_inputs")
     scores = {}
     for profile in PROFILES:
         hits = 0
@@ -41,7 +67,12 @@ def measure(work, rows, explicit):
             flags = ["--default", default] if explicit and profile != "standard" else []
             args = flags + ([] if stored == "null" else [stored])
             for op, target in zip(OPS, expected):
-                observed = check_output([str(work / op), *args])
+                observed = run([work / op, *args], capture_output=True, check=True).stdout
+                if explicit:
+                    trace = run([work / (op + "_inputs"), *args], capture_output=True, check=True)
+                    check_trace(trace.stderr, default, stored)
+                    if trace.stdout != observed:
+                        raise ValueError("input trace changed the candidate")
                 match = observed == (target + "\n").encode("utf-8")
                 print(op, args, "JVM", profile, repr(target), "Rust", repr(observed), match)
                 hits += match
@@ -59,6 +90,7 @@ def main():
         (product / "append.rs").write_bytes(archived_source(original))
         (product / "subtract.rs").write_bytes(archived_source(HERE / "subtract.rs"))
         before = measure(work, rows, False)
+        run(["git", "init", "--quiet"], cwd=work, check=True)
         run(["git", "apply", "-"], input=archived_source(HERE / "explicit.patch"),
             cwd=work, check=True)
         after = measure(work, rows, True)

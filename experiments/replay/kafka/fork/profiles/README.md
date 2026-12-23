@@ -33,7 +33,11 @@ All participant launches used GPT-6.2 Sol medium. The coordinator and independen
 
 ## Reproduce the engineering check
 
-From the Simplex root, Git, Python 3.9+ and Rust 2021 can reproduce the Rust measurements against the saved [Java results](oracle.tsv). Use the [SDK setting](../histories/README.md) if needed. The recorded source hashes and builds use LF. The replay restores CRLF pairs to LF in scratch space so an existing checkout of the older APPEND example also works. The script compiles trusted local fixtures in temporary space and applies the experimental patch only there.
+The Python checkpoint checks the archived evidence. It does not build Rust or Java. These steps repeat the engineering comparison only. To test new readers, construct an unexposed case and withhold this repository, which reveals the answer.
+
+From the Simplex root, Git, Python 3.9+ and Rust 2021 can reproduce the Rust measurements against the saved [Java results](oracle.tsv). Use the [SDK setting](../histories/README.md) if needed. The recorded source hashes and builds use LF. The replay restores CRLF pairs to LF in scratch space so an existing checkout of the older APPEND example also works. The script compiles trusted local fixtures in temporary space and applies the experimental patch only there. It initializes an isolated Git repository so a temporary directory inside another checkout also works.
+
+A reviewer removed the default argument for the selected profile alone. Every output still matched, even with the diagnostic present. The replay now also builds a traced copy of the repaired candidate and checks the schema default, override state, operand and effective input inside each Rust operation against the JVM fixture. It requires the traced and original builds to agree. The additional trace applies to these fixtures only.
 
 ```sh
 p="$PWD/experiments/replay/kafka/fork/profiles"

@@ -34,6 +34,15 @@ class ProfileEvidence(unittest.TestCase):
         source.read_bytes.return_value = b"one \r\ntwo\nthree\r"
         self.assertEqual(compare.archived_source(source), b"one \ntwo\nthree\r")
 
+    def test_selected_pair_can_match_even_if_the_runner_omits_the_default(self):
+        selected = "delete,compact"
+        compare.check_trace(b"delete,compact\tnull\tcompact\tdelete,compact\n", selected, "null")
+        for trace in (b"delete\tnull\tcompact\tdelete\n",
+                      b"delete,compact\tdelete,compact\tcompact\tdelete,compact\n",
+                      b"delete,compact\tnull\tcompact\tdelete\n"):
+            with self.assertRaisesRegex(ValueError, "planner inputs"):
+                compare.check_trace(trace, selected, "null")
+
     def test_held_out_default_distinguishes_both_absent_cases_only(self):
         oracle = compare.read_oracle(compare.HERE / "oracle.tsv")
         for current in ("null", "compact"):

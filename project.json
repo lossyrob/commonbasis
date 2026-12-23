@@ -1007,7 +1007,7 @@
     "profileChange": {
       "source": "experiments/replay/kafka/fork/profiles/README.md",
       "observed": "Two maintainers and three receiving engineers accepted a joint preview. An independent engineer caught the mismatched defaults. Changing only the default to compact distinguished both absent cases and left the stored cases intact.",
-      "sha256": "a75e856e9fb1399c1764b02613c30bcff05cb836b4ffa61d61a376304c23bab4"
+      "sha256": "58dd581eb80086bdac7412b21dcfd96ec88fbe4adb74cfdc735497521baadfb7"
     }
   },
   "commitments": {
