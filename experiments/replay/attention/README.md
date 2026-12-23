@@ -1,6 +1,6 @@
 # Choosing what a maintainer checks next
 
-[Period 7 findings](../../factory/periods/07.md) · [Maintenance practice](../../../docs/maintenance-practice.md) · [Earlier migration study](../intake/README.md)
+[Check for later objections](../recheck/README.md) · [Period 7 findings](../../factory/periods/07.md) · [Maintenance practice](../../../docs/maintenance-practice.md) · [Earlier migration study](../intake/README.md)
 
 These offline exercises separate recovering the record, choosing an investigation and checking whether it matters. Each can succeed while the next one fails. Run from `experiments/replay` with Python 3.9 or later.
 
@@ -13,6 +13,8 @@ python3 -B -m unittest test_attention test_attention_recovery
 The tests check the archived observations. They don't launch agents, a CLI, databases or a watcher.
 
 The [follow-up with 19 bookings](../load/shifts.md) counts the decisions inside an inspection and checks what the next shift actually ordered.
+
+[How much history should a returning maintainer read?](return_cost/README.md) measures calls, bytes and time for two recovery strategies and two batch sizes.
 
 ## Which proposal would get an inspection?
 
