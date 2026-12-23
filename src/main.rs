@@ -17,7 +17,7 @@ use std::{env, fs::File};
 use uuid::Uuid;
 
 #[derive(Parser)]
-#[command(version, about)]
+#[command(name = "commonbasis", version, about)]
 struct Cli {
     #[arg(long, global = true, env = "SIMPLEX_BACKEND")]
     backend: Option<String>,
@@ -39,7 +39,7 @@ enum Command {
     Skill { audience: Option<Audience> },
     /// Print build identity and supported schema as JSON.
     Version,
-    /// Install this trusted build in the per-user Simplex home.
+    /// Install both CommonBasis commands in the existing per-user home.
     Install,
     /// Verify and select a trusted local build, without changing any store.
     Upgrade {

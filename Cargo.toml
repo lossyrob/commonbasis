@@ -1,10 +1,15 @@
 [package]
 name = "simplex"
+default-run = "commonbasis"
 version = "0.1.0-dev"
 edition = "2024"
 rust-version = "1.95"
 publish = false
-description = "Share project findings across independent agent sessions"
+description = "CommonBasis: share project findings across independent agent sessions"
+
+[[bin]]
+name = "commonbasis"
+path = "src/commonbasis.rs"
 
 [dependencies]
 anyhow = "1"
