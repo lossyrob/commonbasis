@@ -65,14 +65,34 @@ def cases(name):
         raise ValueError("missing observations")
 
 
-def verify(name, directory):
+
+def comparison(name):
+    """Reconstruct the first submission after excluding reply-only threads."""
+    for row in cases(name):
+        if not row.get("reply_only"):
+            yield row
+            continue
+        reason, at, tip, now = row["timeline"]
+        if not stamp(row["at"]) < stamp(at) <= stamp(row["when"]) + WEEK:
+            raise ValueError("invalid replacement time")
+        replacement = {k: row[k] for k in ("repo", "pr", "start", "head", "base", "paths", "when")}
+        replacement.update(exit=reason, at=at)
+        if reason == "review":
+            replacement.update(row["comparison"], tip=oid(tip), now=now)
+            oid(replacement["onto"])
+            if stamp(replacement["committed"]) > stamp(at):
+                raise ValueError("postdated replacement")
+        yield replacement
+
+
+def verify(name, directory, selection=cases):
     mirror = Mirror(directory)
     # Keep first-parent order even when timestamps are not monotone.
     history = mirror.run("log", "--first-parent", "--format=%H %ct",
                          "--since=2025-06-15T00:00:00Z", ANCHORS[name])
     steps = [(h, int(t)) for h, t in (s.split() for s in history)]
     checked = 0
-    for r in cases(name):
+    for r in selection(name):
         if r["exit"] != "review":
             continue
         at = next(h for h, t in steps if t <= stamp(r["at"]))
@@ -94,13 +114,19 @@ def main():
     p.add_argument("--git", type=Path, help="Disposable bare clone with the cited objects")
     args = p.parse_args()
     for group in ("entry", "alert"):
+        filtered = [r for r in comparison(args.name) if r["start"] == group]
+        print("Without bare replies", group, dict(Counter(r["exit"] for r in filtered)),
+              "conflicts", sum(bool(r.get("now")) for r in filtered))
+    print("All submission records including replies")
+    for group in ("entry", "alert"):
         group_rows = [r for r in cases(args.name) if r["start"] == group]
         print(group, dict(Counter(r["exit"] for r in group_rows)))
         print("original conflict, same proposal, review conflict")
         print(Counter((bool(r["paths"]), r["head"] == r["tip"], bool(r["now"]))
                       for r in group_rows if r["exit"] == "review"))
     if args.git:
-        print("Review observations verified", verify(args.name, args.git))
+        print("All submissions checked", verify(args.name, args.git))
+        print("Without reply-only records", verify(args.name, args.git, comparison))
 
 
 if __name__ == "__main__":

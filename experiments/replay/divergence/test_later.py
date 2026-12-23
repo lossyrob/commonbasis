@@ -3,8 +3,10 @@ from collections import Counter
 import unittest
 
 if __package__:
+    from .at_review import cases, comparison
     from .later import alternatives, followups, windows
 else:
+    from at_review import cases, comparison
     from later import alternatives, followups, windows
 
 
@@ -49,3 +51,26 @@ class LaterReviews(unittest.TestCase):
         self.assertEqual(Counter((has, bool(row["now"])) for row, _, has in rows
                                  if has is not None),
                          {(True, False): 13, (False, False): 2, (False, True): 2})
+
+    def test_submissions_are_replies(self):
+        for others in (False, True):
+            data = [r for name in ("kafka", "saleor")
+                    for r in alternatives(name, others=others)]
+            self.assertTrue(all(r["reply_only"] for r in data))
+            self.assertEqual(len({r["review"] for r in data}), 10 if others else 25)
+            self.assertTrue(all(r["thread_original"] == r["tip"] for r in data
+                                if r["order"] != "later"))
+
+    def test_first_after_excluding_replies(self):
+        names = ("kafka", "saleor")
+        raw = [r for name in names for r in cases(name)]
+        self.assertEqual(sum(bool(r.get("reply_only")) for r in raw), 41)
+        self.assertTrue(all(bool(r.get("reply_only")) == ("timeline" in r) for r in raw))
+        filtered = [r for name in names for r in comparison(name)]
+        self.assertEqual(len(filtered), len(raw))
+        alerts = [r for r in filtered if r["start"] == "alert"]
+        self.assertEqual(Counter(r["exit"] for r in alerts),
+                         {"review": 19, "window": 31, "closed": 5})
+        observed = [r for r in alerts if r["exit"] == "review"]
+        self.assertTrue(all(r["tip"] != r["head"] for r in observed))
+        self.assertEqual([r["pr"] for r in observed if r["now"]], [20385])

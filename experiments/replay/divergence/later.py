@@ -58,6 +58,10 @@ def alternatives(name, mirror=None, *, others=False):
                     mirror.conflicts(base, tip, count)
                 yield dict(pr=pr, head=head, tip=tip, base=base, order=row["relation"],
                            author=row["author"], state=row["state"],
+                           reply_only=(row["comments"] == row["replies"] == 1
+                                       and not row["opens"] and not row["summary"]
+                                       and row["state"] == "COMMENTED"),
+                           thread_original=row["original"],
                            original=actual, substitute=count, review=row["review"])
     if archive:
         raise ValueError("substitution outside original sample")
@@ -101,6 +105,7 @@ def main():
     mirror = Mirror(args.git) if args.git else None
     rows = list(alternatives(args.name, mirror))
     pairs = {(r["head"], r["tip"]): r["order"] for r in rows}
+    print("Non-reply substitutions", sum(not r["reply_only"] for r in rows))
     print("Distinct ordered pairs", Counter(pairs.values()))
     print("Substitutions", len(rows))
     print("Changes by PR, previous conflict, new conflict")
