@@ -1,6 +1,6 @@
 # Choosing what a maintainer checks next
 
-[Period 7 findings](../../factory/periods/07.md) · [Maintenance practice](../../../docs/maintenance-practice.md) · [Earlier migration study](../intake/README.md)
+[Check for later objections](../recheck/README.md) · [Period 7 findings](../../factory/periods/07.md) · [Maintenance practice](../../../docs/maintenance-practice.md) · [Earlier migration study](../intake/README.md)
 
 These offline exercises separate recovering the record, choosing an investigation and checking whether it matters. Each can succeed while the next one fails. Run from `experiments/replay` with Python 3.9 or later.
 
