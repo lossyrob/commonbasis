@@ -32,7 +32,7 @@ GitHub's GraphQL reviews collection for these 275 proposals returned 2,853 recor
 
 [The account check](https://github.com/lossyrob/simplex/pull/135#pullrequestreview-6483973855) reselected from scratch. In 612 of 681 comparisons the submitting account matched the proposal author's account. Removing those accounts still leaves 56 substitutions to ancestors in the reselected sample. The ten changes remaining are on #20235. Logins cannot establish who was speaking or why. In the first row all 22 submissions to ancestors or divergent histories carry the parent thread's original commit.
 
-The zero in the third row follows from the study design and the agreement between sources in this sample. The timeline already contributed the eligible reviews to the weekly pin and stopped comparison at the next such submission. Filtering the dedicated collection to exclude bare replies reproduced those boundaries for the comparison. This does not establish a general guarantee about either feed.
+The zero in the third row follows from the study design and the agreement between sources in this sample. The original timeline supplied the pinned version at the weekly opening. A subsequent timeline event with a different or missing commit stopped the comparison. A submission on the same commit could leave the comparison running. Excluding bare replies, a later submission was present at 504 comparison points. In every case it still named the pin. For example, [a submission on Saleor #17910](https://github.com/saleor/saleor/pull/17910#pullrequestreview-2977940467) preceded another comparison on the same version. This does not establish a general guarantee about either feed.
 
 ## What this changes about the earlier warning study
 
