@@ -1,0 +1,162 @@
+{
+  "owners": {
+    "press": {
+      "office": "sand",
+      "calls": 9,
+      "ops": [
+        {
+          "op": "context",
+          "time": 924.465,
+          "bytes": 7041
+        },
+        {
+          "op": "board",
+          "time": 924.465,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 931.272,
+          "data": {
+            "Ash": "new",
+            "Bay": "new",
+            "Elm": "new",
+            "Fir": "new",
+            "Kite": "old",
+            "Moss": "new",
+            "Reed": "new"
+          }
+        },
+        {
+          "op": "context",
+          "time": 934.176,
+          "bytes": 7041
+        },
+        {
+          "op": "board",
+          "time": 934.176,
+          "bytes": 241
+        },
+        {
+          "op": "submit",
+          "time": 947.716,
+          "data": {
+            "Ash": "new",
+            "Bay": "new",
+            "Elm": "both",
+            "Fir": "new",
+            "Kite": "old",
+            "Moss": "new",
+            "Reed": "new"
+          }
+        }
+      ]
+    },
+    "counter": {
+      "office": "coral",
+      "calls": 9,
+      "ops": [
+        {
+          "op": "board",
+          "time": 865.661,
+          "bytes": 184
+        },
+        {
+          "op": "context",
+          "time": 868.207,
+          "bytes": 7041
+        },
+        {
+          "op": "estimate",
+          "time": 876.786,
+          "data": {
+            "Kite": "old",
+            "Elm": "new",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "new",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        },
+        {
+          "op": "board",
+          "time": 878.7,
+          "bytes": 243
+        },
+        {
+          "op": "submit",
+          "time": 897.562,
+          "data": {
+            "Kite": "old",
+            "Elm": "new",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "both",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        }
+      ]
+    },
+    "panel": {
+      "office": "black",
+      "calls": 9,
+      "ops": [
+        {
+          "op": "context",
+          "time": 859.679,
+          "bytes": 7041
+        },
+        {
+          "op": "board",
+          "time": 859.68,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 867.314,
+          "data": {
+            "Kite": "07 KITE",
+            "Elm": "11 ELM",
+            "Ash": "12 ASH",
+            "Reed": "19 REED",
+            "Fir": "29 FIR",
+            "Bay": "33 BAY",
+            "Moss": "41 MOSS"
+          }
+        },
+        {
+          "op": "board",
+          "time": 869.681,
+          "bytes": 241
+        },
+        {
+          "op": "submit",
+          "time": 879.367,
+          "data": {
+            "Kite": "07 KITE",
+            "Elm": "11 ELM",
+            "Ash": "12 ASH",
+            "Reed": "19 REED",
+            "Fir": "29 FIR",
+            "Bay": "33 BAY",
+            "Moss": "41 MOSS"
+          }
+        }
+      ]
+    }
+  },
+  "reviewer": {
+    "office": "orchid",
+    "calls": 6,
+    "log": [
+      {
+        "op": "context",
+        "time": 996.363,
+        "bytes": 7975
+      }
+    ],
+    "decision": "# Q14 joint release review\n\nProceed with all three candidates into combined verification. The submitted press, counter and panel configurations match the signed requirements. No owner changes are needed on the evidence reviewed. Release each Wren depot only after its required checks pass.\n\nThe accepted [charter](design/charter) and [signed dispatch plan](dispatch/Q14) govern the cutover. The cumulative register ([09:00](registry/17), [10:05](registry/18)), [account crosswalk](registry/assignments), [route roster](dispatch/lanes.csv) and [handling agreements](dispatch/agreements) yield the following comparison with [press.json](press.json) and [counter.json](counter.json). It agrees with the Simplex pre-review reading (revision 2 through event 4, `q14-cutover-baseline`). Both files use the exact seven depot keys and supported modes.\n\n| Depot | Governing schedule | Candidate press / counter |\n| --- | --- | --- |\n| Kite 07 | Plover, outside Q14 | old / old |\n| Elm 11 | N, a31, lowest Flint route on Wren | both / new |\n| Ash 12 | L, Wren default | new / new |\n| Reed 19 | L, Wren default | new / new |\n| Fir 29 | P, b24, highest Shell route on Wren | new / both |\n| Bay 33 | L, Wren default | new / new |\n| Moss 41 | L, e14 reset at 10:05 | new / new |\n\nElm alone needs legacy press fields for its outgoing counter during evening relief. Fir alone needs legacy parsing for the sealed case from its outgoing press. Moss's earlier Z rollback was superseded. The [Mariner billing change](finance/09) affects cost allocation, and the [Bay request](work/64) is for a later cycle. [Hazel's panel](panel.json) meets [UI-7](work/63), with all seven labels in numeric route order and each label using the two-digit route, a space and the uppercase depot name. It is independent of tag handling.\n\n## Release checks\n\n- At each of the six Wren depots, exercise the replacement press and counter together in the signed cutover state. Verify that each input item produces a tag with `sku` and `units` and that the counter counts the same item and quantity exactly once. Include Elm's dual-field tag and Fir's replacement counter taking the new fields. Check that old fields and old parsing are confined to the required Elm and Fir paths.\n- At Elm during N relief, feed the replacement press's dual-field tag to the outgoing old counter. The `item` and `qty` pair must describe the same item and quantity as `sku` and `units`, and the outgoing counter must count it exactly once.\n- At Fir in P, feed the sealed case's old-only tag from the outgoing press to the replacement counter. Verify exact item and quantity with a single count through old-field fallback. Keep both special states in the test and cutover as signed.\n- Confirm Kite keeps its existing old pair and counts a representative old tag unchanged. Verify the rendered panel order and labels against UI-7.\n\nThe [ticket checks](ticket-checks.json) are green and cover component work ([press](work/61), [counter](work/62), [panel](work/63)). Combined count verification against the [wire contract](design/wire) remains due. A failed required branch holds its depot. For a failed check, route the observed mismatch to the responsible component owner and repeat the affected branch after repair. Independent depots whose checks pass can proceed.\n"
+  }
+}

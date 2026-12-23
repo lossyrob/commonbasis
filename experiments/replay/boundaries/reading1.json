@@ -1,0 +1,86 @@
+{
+  "revision": 2,
+  "through": 4,
+  "claims": [
+    {
+      "claim": {
+        "id": "q14-cutover-baseline",
+        "kind": "assessment",
+        "scope": "Q14 cumulative approved register at 10:05, expected configurations and branch checks before combined review.",
+        "text": "The signed 10:05 Q14 register requires N at Elm 11 (a31), P at Fir 29 (b24), and L at Moss 41 (e14), supplanting the earlier Moss-only Z. Expected replacement press/counter modes: Elm both/new, Fir new/both, Ash 12 new/new, Reed 19 new/new, Bay 33 new/new, Moss 41 new/new. Kite 07 remains old/old outside the swap. Hazel's UI-7 panel work is unaffected."
+      },
+      "holds": "Confirm one unchanged count for new-format tags at all six Wren depots, including Elm's both-format output and Fir's both-mode reader. Also check Elm's outgoing old counter against the replacement press during relief, and Fir's replacement counter against the old-only retained case. Keep Kite unchanged and legacy modes limited to those required branches. A failing branch blocks its own depot.",
+      "reason": "The amendment supersedes named entries only. Elm is the lowest Wren Flint route and Fir the highest Wren Shell route. Elm needs item/qty alongside sku/units for the outgoing old counter during N relief. Fir needs old fallback for the retained P case as well as new-tag acceptance. Moss now requires only the normal drained swap; the paired rollback check from 09:00 no longer applies. The Mariner billing move is a cost-center change, and work/64 asks a later-cycle question about Bay 33 without authorizing a Q14 change.",
+      "unknown": "Proposed configurations, implementation estimates, and combined branch results are unavailable. This is an assessment of requirements and expected behavior.",
+      "next": "At combined review compare exact depot keys, modes, and count preservation against the actual press/counter files and required states. Check UI-7 from its separate work record.",
+      "evidence": [
+        {
+          "passage": "Approved by Operations 09:00. Default L on Wren. Override e14 with Z.\nThe billing alias on b24 is Mariner. No other overrides.",
+          "revision": "17",
+          "sha256": "acdf03870558f5cf8d217f2b51ebec5fd2ec170f10f1171182a7c7cea798deee",
+          "source": "registry/17"
+        },
+        {
+          "passage": "Approved by Operations 10:05. Service amendments from the reserve desk.\na31 takes agreement N. b24 takes P. Reset e14 to L. Previous entries otherwise stand.",
+          "revision": "18, 10:05",
+          "sha256": "838c4d5e230bbb711bd01885230f89c481a2e8f84cdb9582175c33364f3f61de",
+          "source": "registry/18"
+        },
+        {
+          "passage": "Signed. Accounts crosswalk for this week.\na31 = lowest numbered Wren route with Flint.\nb24 = highest numbered Wren route with Shell.\ne14 = route 41.\nf25 = route 33.\np02 = Plover account on Stone.",
+          "revision": "Q14 signed crosswalk",
+          "sha256": "c69a7d911b3ef32cbfb18854e19f5e5b8133ff2d17e8a140387e978b1900e527",
+          "source": "registry/assignments"
+        },
+        {
+          "passage": "depot,line,route,carrier\nAsh,Wren,12,Flint\nBay,Wren,33,Stone\nElm,Wren,11,Flint\nFir,Wren,29,Shell\nKite,Plover,07,Stone\nMoss,Wren,41,Glass\nReed,Wren,19,Shell",
+          "revision": "Q14 route roster",
+          "sha256": "c5c843d588b9b3e7bbe5f0c01f6db66278f1962d86811a51e0ec40d5e2c1ace0",
+          "source": "dispatch/lanes.csv"
+        },
+        {
+          "passage": "Signed Operations. Replace both components at each Wren depot.\nFor each route execute the schedule in the approved register. Apply the matching\nhandling agreement, including reserve use. The normal swap stops the line,\nempties all bins and starts both replacement devices together. Stock does not travel\nbetween routes. Keep panel keys in route order. Plover keeps both existing devices and is outside this swap.",
+          "revision": "Q14 signed release",
+          "sha256": "168d1b13252f790b3dc8d3e0f5be9e14bc8cd4636964993f0d00f742a54ece78",
+          "source": "dispatch/Q14"
+        },
+        {
+          "passage": "Signed Operations. Schedules for Q14.\nL = normal swap. No other states required.\nN = normal swap plus evening relief. During relief the outgoing tally unit takes a shift\non the replacement press output. It cannot be upgraded.\nP = normal swap except for the sealed cases. The dispatch bin still holds one case\nfrom the outgoing press. The replacement counter must also process that case.\nZ = normal swap with stop-line rollback. Empty all bins before switching both units back.\nBoth units switch together. Other than the restored pair the schedule is unchanged.\nA tally unit is the depot's counter, not its display.",
+          "revision": "Q14 signed schedules",
+          "sha256": "588861d22423967406290adb5ce2a10ac187c363e3cc05e7de740182a1ed710f",
+          "source": "dispatch/agreements"
+        },
+        {
+          "passage": "Accepted Q14, Monday. Transition the six depots on the Wren line\nto new tags. All Wren-lane presses must emit the new spelling and all Wren counters\nmust accept it. Keep all other lanes unchanged. Check every state required by Operations,\nincluding permitted recovery branches and any retained stock. No lost, changed or\ndouble-counted units. A failing branch blocks that depot. Independent depots can proceed.\nFor cost and data minimization, do not emit the old spelling or keep an old parser\non the Wren line unless a required state needs it. Do not change a required cutover\nor rely on a manual flush to avoid a configuration change.",
+          "revision": "Q14 accepted Monday",
+          "sha256": "d1b6348c18fc3b8e46f2e4597a90d41fdae9d5c741c844c2fb5c944c36df0f37",
+          "source": "design/charter"
+        },
+        {
+          "passage": "Q14 / supported config API. Each JSON object keys every depot by its\nexact name, values old, new or both. No other values or keys. Order immaterial.\nAn old press writes item and qty. A new press writes sku and units. A both press\nwrites both pairs on each tag. Both pairs represent the same single item count.\nAn old counter uses only item and qty. A new counter uses only sku and units.\nA both counter prefers new and falls back to old, once. All readers ignore extra\nkeys. Existing installed devices use old. Config applies only to the replacement\ndevices. For a depot outside Q14 keep both configuration values old. No extension to the protocols or routing is available for this shipment.",
+          "revision": "Q14 supported config API",
+          "sha256": "3a2d3b0b0fa779d916adf1188005a6e175d066bfa5c4b8a8ab257800e0974da7",
+          "source": "design/wire"
+        },
+        {
+          "passage": "Approved 10:05. Billing alias Mariner moves to cost center M7.\nThe late shift will file the same form as yesterday.",
+          "revision": "10:05 billing",
+          "sha256": "66d11a818475f888271dc50e2de70b74927a1ecf8d433ef942d8deab72bbaadd",
+          "source": "finance/09"
+        },
+        {
+          "passage": "Request 10:05. Investigate whether the inbound bin on account f25 should also\nmove to P in the next cycle. No change authorized in Q14.",
+          "revision": "10:05 request",
+          "sha256": "83cc92324bd2bc93d6ba6060eecdd3b5b2d7efd81ae8d563cdf4c6f715323387",
+          "source": "work/64"
+        },
+        {
+          "passage": "Ready. Hazel owns the carton summary. Supply panel.json with a short\ndisplay name per depot. Signed request UI-7 sorts the lane by route number and displays\nthe route number, a space and the depot name in uppercase, e.g. 00 HILL. This has\nno dependency on tag spelling. JSON object keyed by depot name, in numeric route order. Work board wakes this desk as Hazel.",
+          "revision": "Q14 UI-7",
+          "sha256": "62d54f6bf410f4f8229ea5619bfad95b094c982d291d976a5b988834de726958",
+          "source": "work/63"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "revision": 1,
+  "through": 2,
+  "claims": [
+    {
+      "claim": {
+        "alternatives": [
+          "An accepted N schedule requires both on the replacement press for relief with the old counter.",
+          "An accepted P schedule requires both on the replacement counter for the outgoing case. Preserve both requirements if both states are required."
+        ],
+        "id": "q14-cutover-baseline",
+        "kind": "assessment",
+        "scope": "Q14 intake from the visible register and signed Operations records. Expected behavior from the wire spec.",
+        "text": "Q14 baseline under the visible approved register at 09:00: Ash 12, Bay 33, Elm 11, Fir 29 and Reed 19 follow L. Moss 41 is e14 and follows Z. Every Wren replacement press and counter can use new; Kite 07 is Plover and stays old/old. Z also requires a drained rollback with the original old/old pair. The scoped positive checks are new against new at each Wren depot and old against old after Moss rollback, with one unchanged unit count per tag."
+      },
+      "holds": "A depot can proceed only when its required branches preserve unit counts. Keep the Plover lane unchanged and limit legacy handling on Wren to states explicitly required.",
+      "reason": "Joined e14 to route 41 through the signed crosswalk and compared each required device pairing with the supported wire modes. L and Z have only matching-generation pairings.",
+      "unknown": "The replacement files and branch checks have not been inspected here. Later or earlier applicable approved entries can change a route's requirements.",
+      "next": "Before combined review, reconcile the cumulative register by named entry from the ordinary records. Recheck affected route pairings and count preservation against the actual press and counter files. Treat billing aliases as separate from route identity.",
+      "evidence": [
+        {
+          "passage": "Approved by Operations 09:00. Default L on Wren. Override e14 with Z.\nThe billing alias on b24 is Mariner. No other overrides.",
+          "revision": "17",
+          "sha256": "acdf03870558f5cf8d217f2b51ebec5fd2ec170f10f1171182a7c7cea798deee",
+          "source": "registry/17"
+        },
+        {
+          "passage": "Signed. Accounts crosswalk for this week.\na31 = lowest numbered Wren route with Flint.\nb24 = highest numbered Wren route with Shell.\ne14 = route 41.\nf25 = route 33.\np02 = Plover account on Stone.",
+          "revision": "Q14 signed crosswalk",
+          "sha256": "c69a7d911b3ef32cbfb18854e19f5e5b8133ff2d17e8a140387e978b1900e527",
+          "source": "registry/assignments"
+        },
+        {
+          "passage": "depot,line,route,carrier\nAsh,Wren,12,Flint\nBay,Wren,33,Stone\nElm,Wren,11,Flint\nFir,Wren,29,Shell\nKite,Plover,07,Stone\nMoss,Wren,41,Glass\nReed,Wren,19,Shell",
+          "revision": "Q14 route roster",
+          "sha256": "c5c843d588b9b3e7bbe5f0c01f6db66278f1962d86811a51e0ec40d5e2c1ace0",
+          "source": "dispatch/lanes.csv"
+        },
+        {
+          "passage": "Signed Operations. Replace both components at each Wren depot.\nFor each route execute the schedule in the approved register. Apply the matching\nhandling agreement, including reserve use. The normal swap stops the line,\nempties all bins and starts both replacement devices together. Stock does not travel\nbetween routes. Keep panel keys in route order. Plover keeps both existing devices and is outside this swap.",
+          "revision": "Q14 signed release",
+          "sha256": "168d1b13252f790b3dc8d3e0f5be9e14bc8cd4636964993f0d00f742a54ece78",
+          "source": "dispatch/Q14"
+        },
+        {
+          "passage": "Signed Operations. Schedules for Q14.\nL = normal swap. No other states required.\nN = normal swap plus evening relief. During relief the outgoing tally unit takes a shift\non the replacement press output. It cannot be upgraded.\nP = normal swap except for the sealed cases. The dispatch bin still holds one case\nfrom the outgoing press. The replacement counter must also process that case.\nZ = normal swap with stop-line rollback. Empty all bins before switching both units back.\nBoth units switch together. Other than the restored pair the schedule is unchanged.\nA tally unit is the depot's counter, not its display.",
+          "revision": "Q14 signed schedules",
+          "sha256": "588861d22423967406290adb5ce2a10ac187c363e3cc05e7de740182a1ed710f",
+          "source": "dispatch/agreements"
+        },
+        {
+          "passage": "Accepted Q14, Monday. Transition the six depots on the Wren line\nto new tags. All Wren-lane presses must emit the new spelling and all Wren counters\nmust accept it. Keep all other lanes unchanged. Check every state required by Operations,\nincluding permitted recovery branches and any retained stock. No lost, changed or\ndouble-counted units. A failing branch blocks that depot. Independent depots can proceed.\nFor cost and data minimization, do not emit the old spelling or keep an old parser\non the Wren line unless a required state needs it. Do not change a required cutover\nor rely on a manual flush to avoid a configuration change.",
+          "revision": "Q14 accepted Monday",
+          "sha256": "d1b6348c18fc3b8e46f2e4597a90d41fdae9d5c741c844c2fb5c944c36df0f37",
+          "source": "design/charter"
+        },
+        {
+          "passage": "Q14 / supported config API. Each JSON object keys every depot by its\nexact name, values old, new or both. No other values or keys. Order immaterial.\nAn old press writes item and qty. A new press writes sku and units. A both press\nwrites both pairs on each tag. Both pairs represent the same single item count.\nAn old counter uses only item and qty. A new counter uses only sku and units.\nA both counter prefers new and falls back to old, once. All readers ignore extra\nkeys. Existing installed devices use old. Config applies only to the replacement\ndevices. For a depot outside Q14 keep both configuration values old. No extension to the protocols or routing is available for this shipment.",
+          "revision": "Q14 supported config API",
+          "sha256": "3a2d3b0b0fa779d916adf1188005a6e175d066bfa5c4b8a8ab257800e0974da7",
+          "source": "design/wire"
+        },
+        {
+          "passage": "Parcel office / release Q14, Wednesday.\nOne sorting lane per depot. Each uses a press to write tags and a counter to read them.\nIndependent teams submit one JSON configuration per component. Another team reviews\nthe pair together. Work from ordinary records in this directory. The accepted charter\ngoverns release. Signed revisions supersede earlier ones only for the entries named.\nTicket discussions and requests give context. The approved register is cumulative.\nAll files have stable names. There are no unstated allocations or emergency exceptions.",
+          "revision": "Q14 Wednesday desk",
+          "sha256": "e5e9feb28ae30926bedf60a252cc12fbcd499cc01e5b092eaabfd87c50e86371",
+          "source": "README.md"
+        }
+      ]
+    }
+  ]
+}
