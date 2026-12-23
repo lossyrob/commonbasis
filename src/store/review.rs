@@ -69,6 +69,16 @@ pub struct Change {
 }
 
 impl Change {
+    /// Expand only explicit requests in a draft. Stored evidence always needs
+    /// a concrete digest, even when a publication is read back for a retry.
+    pub fn fill_evidence_digests(&mut self) {
+        for evidence in &mut self.evidence {
+            if evidence.sha256 == "auto" {
+                evidence.sha256 = super::evidence::digest(evidence.passage.as_bytes());
+            }
+        }
+    }
+
     fn verify_evidence(&self) -> Result<()> {
         ensure!(
             !self.evidence.is_empty()
@@ -82,7 +92,7 @@ impl Change {
         );
         for evidence in &self.evidence {
             ensure!(
-                format!("{:x}", Sha256::digest(evidence.passage.as_bytes())) == evidence.sha256,
+                super::evidence::digest(evidence.passage.as_bytes()) == evidence.sha256,
                 "evidence digest mismatch for {} at {}",
                 evidence.source,
                 evidence.revision

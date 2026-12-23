@@ -18,7 +18,7 @@ pub struct Attachment {
     pub retained: bool,
 }
 
-fn digest(bytes: &[u8]) -> String {
+pub(super) fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 

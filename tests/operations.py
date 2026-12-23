@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 
 def binary(profile):
@@ -31,6 +32,8 @@ def client(home, exe, backend="local", password=None):
 
     def run(*args, error=None, measure=None):
         p = subprocess.run([exe, *args], env=env, cwd=home, capture_output=True, timeout=45)
+        if password and password.encode() in p.stdout + p.stderr:
+            raise AssertionError("synthetic PostgreSQL credential exposed")
         if error:
             assert p.returncode and not p.stdout and error.encode() in p.stderr, (args, p.stderr)
             return
@@ -377,8 +380,81 @@ def cancel_blocked_writer(home, launcher, project):
             assert not output, "a writer survived cancellation of the launcher"
 
 
+def check_destination(home, original, restored, keys, expected):
+    """A restore has the same UUID, history, inputs and valid preview digest."""
+    project = keys[0]
+    args = ["--project", project]
+    trusted = original(*args, "destination")
+    guard = ["--expect-destination", trusted["destination"]]
+    copy = restored(*args, "destination")
+    assert copy["project"] == trusted["project"] == project
+    assert copy["destination"] != trusted["destination"]
+    assert original(*args, *guard, "project", "show") == expected["project"]
+    change = expected["history"]["revisions"][0]["change"].copy()
+    change["base"] = expected["view"]["revision"]
+    path = home / "guard.json"
+    path.write_text(json.dumps(change), encoding="utf-8")
+    digest = original(*args, *guard, "preview", path)["digest"]
+    assert restored(*args, "preview", path)["digest"] == digest
+    for command in (["note", "Wrong copy"], ["preview", path], ["publish", path, "--digest", digest]):
+        restored(*args, *guard, *command, error="destination_mismatch")
+    assert snapshot(restored, *keys) == expected
+    other = original("project", "create", "different-project")["id"]
+    original("--project", other, *guard, "note", "Wrong project", error="destination_mismatch")
+    assert original("project", "show", other)["last_event"] == 0
+
+
+def standalone_maintainer(home, exe, run):
+    """Exercise the actual guide, without a checkout, external hash tool or existing reading."""
+    guide = subprocess.check_output([exe, "skill", "maintainer"], cwd=home,
+                                    env=dict(os.environ, SIMPLEX_HOME=str(home)), timeout=30)
+    draft = json.loads(guide.decode().split("```json", 1)[1].split("```", 1)[0])
+    project = run("project", "create", "practice")["id"]
+    token = run("--project", project, "destination")["destination"]
+    args = ["--project", project, "--expect-destination", token]
+    note = run(*args, "note", "Retry returned the same order.", "--source", "ci/retry", "--revision", "41")
+    before = run(*args, "view")
+    draft["project"] = project
+    draft["inputs"][0]["receipt"] = note["receipt"]
+    assert draft["base"] == before["revision"]
+    path = home / "change.json"
+    path.write_text(json.dumps(draft), encoding="utf-8")
+    sample = run(*args, "preview", path)["candidate"]
+    assert sample["evidence"][0]["sha256"] == sha256(b"create: 17\nretry: 17").hexdigest()
+    extra = {"source": "worker.log", "revision": "41", "passage": "r\u00e9try\r\n", "sha256": "auto"}
+    draft["evidence"].append(extra)
+    original = json.dumps(draft)
+    path.write_text(original, encoding="utf-8")
+    preview = run(*args, "preview", path)
+    candidate = preview["candidate"]
+    for entry in candidate["evidence"]:
+        assert entry["sha256"] == sha256(entry["passage"].encode()).hexdigest()
+    assert json.loads(path.read_bytes()) == draft
+    publish = [*args, "publish", path, "--digest", preview["digest"], "--request", str(uuid.uuid4())]
+    extra["passage"] += "changed"
+    path.write_text(json.dumps(draft), encoding="utf-8")
+    run(*publish, error="review_changed")
+    extra["sha256"] = candidate["evidence"][1]["sha256"]
+    path.write_text(json.dumps(draft), encoding="utf-8")
+    run(*args, "preview", path, error="evidence digest mismatch")
+    assert run(*args, "view") == before
+    path.write_text(json.dumps(candidate), encoding="utf-8")
+    assert run(*args, "preview", path) == preview
+    path.write_text(original, encoding="utf-8")
+    published = run(*publish)
+    assert published["change"] == candidate and published["revision"] == 1
+    assert run(*publish) == published
+    assert published.pop("format") == 1
+    assert run(*args, "history")["revisions"] == [published]
+    assert run(*args, "reports", note["receipt"])["reports"][0]["coverage"] == "whole"
+    assert run(*args, "view", "--at", before["pin"]) == before
+
+
 def local_recovery(home, launcher):
     run = client(home, launcher)
+    for command in (["project", "create", "wrong"], ["migrate"]):
+        run("--expect-destination", "unverified", *command, error="requires an existing project")
+    assert not (home / "simplex.sqlite").exists()
     keys = seed(run, home)
     expected = snapshot(run, *keys)
     cancel_blocked_writer(home, launcher, keys[0])
@@ -404,11 +480,13 @@ def local_recovery(home, launcher):
     restored.mkdir()
     with closing(sqlite3.connect(path)) as db, closing(sqlite3.connect(restored / "simplex.sqlite")) as copy:
         db.backup(copy)
-    assert snapshot(client(restored, launcher), *keys) == expected
+    other = client(restored, launcher)
+    assert snapshot(other, *keys) == expected
+    check_destination(home, run, other, keys, expected)
+    standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
         db.execute("INSERT INTO simplex_schema VALUES(5,'future')")
         db.commit()
-    other = client(restored, launcher)
     other("project", "show", keys[0], error="found 5")
     assert other("version")["schema"] == 4
     print("Verified native switches, migration recovery and SQLite restore")
@@ -431,6 +509,12 @@ def postgres_recovery(container, url, ca, password):
             pg_restore --exit-on-error -U postgres -d restored /tmp/project.dump
         """], check=True)
         assert snapshot(restored, *keys) == expected
+        check_destination(home, original, restored, keys, expected)
+        setup("backend", "add", "alias", "--postgres", url, "--ca-cert", ca)
+        alias = client(home, exe, "alias", password)
+        args = ["--project", keys[0], "destination"]
+        assert original(*args) == alias(*args)
+        standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")
 
 

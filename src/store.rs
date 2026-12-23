@@ -98,7 +98,7 @@ impl Receipt {
 pub struct Store {
     db: AnyConnection,
     actor: String,
-    postgres: bool,
+    postgres_endpoint: Option<(String, u16)>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -140,18 +140,29 @@ impl Store {
                 anyhow::anyhow!("cannot connect to the selected PostgreSQL store: {reason}")
             }
         })?;
-        let postgres = db.backend_name() == "PostgreSQL";
-        let actor = if postgres {
-            query_scalar("SELECT CAST(session_user AS TEXT)")
+        let (actor, postgres_endpoint) = if db.backend_name() == "PostgreSQL" {
+            let actor = query_scalar("SELECT CAST(session_user AS TEXT)")
                 .fetch_one(&mut db)
-                .await?
+                .await?;
+            // Use the driver's port defaults, including PGPORT. Never keep
+            // userinfo, credentials or connection parameters in the fingerprint.
+            let options = url
+                .parse::<sqlx::postgres::PgConnectOptions>()
+                .map_err(|_| anyhow::anyhow!("invalid PostgreSQL endpoint"))?;
+            (
+                actor,
+                Some((options.get_host().to_owned(), options.get_port())),
+            )
         } else {
-            whoami::fallible::username().context("cannot identify the local user")?
+            (
+                whoami::fallible::username().context("cannot identify the local user")?,
+                None,
+            )
         };
         let mut store = Self {
             db,
             actor,
-            postgres,
+            postgres_endpoint,
         };
         store.check_schema(mode).await?;
         Ok(store)
@@ -159,7 +170,7 @@ impl Store {
 
     fn begin_statement(&self, write: bool) -> &'static str {
         // After a lock wait, the next query must see the previous writer's commit.
-        match (self.postgres, write) {
+        match (self.postgres_endpoint.is_some(), write) {
             (true, _) => "BEGIN ISOLATION LEVEL READ COMMITTED",
             (false, true) => "BEGIN IMMEDIATE",
             (false, false) => "BEGIN",
@@ -167,18 +178,19 @@ impl Store {
     }
 
     async fn check_schema(&mut self, mode: SchemaMode) -> Result<()> {
+        let postgres = self.postgres_endpoint.is_some();
         let initialize =
-            mode == SchemaMode::Migrate || (!self.postgres && mode == SchemaMode::CreateLocal);
+            mode == SchemaMode::Migrate || (!postgres && mode == SchemaMode::CreateLocal);
         let migrations = [INTAKE, REVIEW, EVIDENCE, PARTS];
         let checksums =
             migrations.map(|sql| format!("{:x}", Sha256::digest(sql.replace("\r\n", "\n"))));
         let mut tx = self.db.begin_with(self.begin_statement(initialize)).await?;
-        if self.postgres && initialize {
+        if postgres && initialize {
             query("SELECT pg_advisory_xact_lock(hashtext('simplex_schema'))")
                 .execute(&mut *tx)
                 .await?;
         }
-        let exists = if self.postgres {
+        let exists = if postgres {
             "SELECT count(*) FROM information_schema.tables
              WHERE table_schema = current_schema() AND table_name = 'simplex_schema'"
         } else {
@@ -274,6 +286,32 @@ impl Store {
         })
     }
 
+    /// Recheck the connected location, not a profile name or a UUID that a
+    /// backup also contains. This is a route guard, not proof of provenance.
+    pub async fn destination(&mut self, project: &Project) -> Result<String> {
+        let identity = if let Some(endpoint) = &self.postgres_endpoint {
+            let row = query(
+                "SELECT current_database()::text, current_schema()::text,
+                        'simplex_project'::regclass::oid::bigint",
+            )
+            .fetch_one(&mut self.db)
+            .await?;
+            let database: String = row.try_get(0)?;
+            let schema: String = row.try_get(1)?;
+            let table: i64 = row.try_get(2)?;
+            serde_json::to_vec(&("postgres", endpoint, database, schema, table, &project.id))?
+        } else {
+            let file: String =
+                query_scalar("SELECT file FROM pragma_database_list WHERE name='main'")
+                    .fetch_one(&mut self.db)
+                    .await?;
+            ensure!(!file.is_empty(), "expected a file-backed SQLite store");
+            let path = std::fs::canonicalize(file).context("cannot identify SQLite store")?;
+            serde_json::to_vec(&("sqlite", path, &project.id))?
+        };
+        Ok(format!("v1:{}", evidence::digest(&identity)))
+    }
+
     pub async fn submit(
         &mut self,
         project: &Project,
@@ -363,7 +401,7 @@ impl Store {
         }
         // Override the v1 default without changing the migration checksum.
         // PostgreSQL's CURRENT_TIMESTAMP is fixed before waiting for the lock.
-        let received_at = if self.postgres {
+        let received_at = if self.postgres_endpoint.is_some() {
             r#"to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')"#
         } else {
             "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"

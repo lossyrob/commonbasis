@@ -65,9 +65,32 @@ Back up the database separately from the executable and profile configuration. K
 - **SQLite:** stop writers. Use the SQLite backup API, for example `sqlite3 simplex.sqlite ".backup 'saved.sqlite'"` in the data directory. Restore to a new, empty `SIMPLEX_HOME` as `simplex.sqlite`. Do not copy over an active database.
 - **PostgreSQL:** use `pg_dump -Fc` with an approved connection, then `pg_restore --exit-on-error` into a new empty database with the required roles. Register the restored database as a separate profile. Do not put passwords on command lines.
 
-Before switching readers, compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. A successful restore says nothing about events after the backup. Keep the original store until the comparison and any recovery decision are complete.
+Compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. Matching reads do not authorize a switch. A request missing on the restore may have committed on the original after the backup.
+
+Before switching readers or retrying a lost write, check the original authoritative store for post-backup events and the request (`receipt --request KEY` for a note, `history` for a publication). If you cannot account for them, stop and flag the gap. Keep the original until the recovery decision is complete. After an authorized switch, [verify the new destination independently](#verify-a-project-destination) before writing.
 
 For a repeatable check before changing the schema, [replay a populated store](design/populated-replay.md) with a baseline client and a candidate.
+
+### Verify a project destination
+
+A restore can have the same project UUID, receipts and preview digest as the original. To guard against writing to the wrong copy, first confirm the intended store and project independently. On that **known-good connection**, record the `project` and `destination` returned by:
+
+```sh
+simplex --backend NAME --project UUID destination
+```
+
+Pass the trusted `destination` as `FINGERPRINT` on each project operation, including retries. For example:
+
+```sh
+simplex --backend NAME --project UUID --expect-destination FINGERPRINT view
+simplex --backend NAME --project UUID --expect-destination FINGERPRINT note "Recheck the run."
+simplex --backend NAME --project UUID --expect-destination FINGERPRINT preview change.json
+simplex --backend NAME --project UUID --expect-destination FINGERPRINT publish change.json --digest DIGEST
+```
+
+The CLI compares the fingerprint on the connection it will use, before submitting anything. On `destination_mismatch`, stop. Check the profile, project, route and authorized destination. Do not substitute the value returned by an unverified target. Omitting the flag preserves existing behavior. This check is for existing projects, not provisioning, profile changes or migration.
+
+The fingerprint includes the project UUID and either the canonical SQLite file location or the PostgreSQL host, port, connected database, schema and project table ID. It excludes profile names, credentials and login identity. Two profiles using the same route can agree. A move, restore, new hostname or table recreation can require a new trusted reading. This is a location check, not proof of server identity, authorization or data freshness. It cannot distinguish every replacement at the same location. Use SQLite fingerprints only on the original machine.
 
 ## Pick a PostgreSQL profile
 
@@ -85,7 +108,7 @@ simplex --backend lab --project PROJECT_UUID view
 
 Replace `ROLE` with the mapped PostgreSQL role, not a token. Percent-encode reserved characters in it, for example `reader%40example.org` for a sign-in name containing `@`. Use the full server hostname that matches its certificate. The endpoint takes no password, query or fragment. TLS always verifies the server name and certificate chain; add `--ca-cert PATH` at setup if a private CA is needed.
 
-Registration saves the endpoint and `auth = "entra-cli"` locally. It neither connects nor changes the default. The profile selects a store, not a project or a particular Azure account. Check the name and UUID returned by `project show` before writing. A missing project is not permission to initialize a database or create a substitute.
+Registration saves the endpoint and `auth = "entra-cli"` locally. It neither connects nor changes the default. The profile selects a store, not a project or a particular Azure account. Check the name and UUID returned by `project show` and [verify the destination](#verify-a-project-destination) before writing. A missing project is not permission to initialize a database or create a substitute.
 
 Each connection asks the signed-in Azure CLI for a short-lived [PostgreSQL access token](https://learn.microsoft.com/azure/postgresql/security/security-entra-configure) using `account get-access-token --resource-type oss-rdbms`. Simplex passes it to the database driver in memory, not through arguments, a saved URI or a password environment variable. Do not paste a token into the terminal, a profile, notes or diagnostics.
 
@@ -261,7 +284,7 @@ Only the designated maintainer should publish. This is a working agreement, not 
     "source": "inventory.txt",
     "revision": "build-8",
     "passage": "A and B",
-    "sha256": "f8b5b1bf921d6288f2182d961c878c8957c9ba27afb5eb39579852a8f54b16b2"
+    "sha256": "auto"
   }],
   "reason": "Compared the finding with the inventory.",
   "holds": "Both names are listed.",
@@ -270,7 +293,7 @@ Only the designated maintainer should publish. This is a working agreement, not 
 }
 ```
 
-Supply only passages approved for retention. The hash covers the exact UTF-8 bytes of the decoded `passage`, here without a final newline. The CLI checks the hash on preview, publication and retrieval. It does not open `source` or verify the passage against the original. A lead without evidence can stay in the inbox.
+Supply only passages approved for retention. `"sha256": "auto"` asks the CLI to hash the exact UTF-8 bytes of each decoded `passage`, here without a final newline. Preview and publication expand it independently without editing the file. `candidate.evidence` shows the concrete hashes. You can also supply a lowercase SHA-256 instead; a mismatch fails. Only concrete hashes enter history and the CLI checks them on retrieval. It does not open `source` or verify the passage against the original. A lead without evidence can stay in the inbox.
 
 ```sh
 simplex --project PROJECT preview change.json
@@ -278,7 +301,7 @@ simplex --project PROJECT publish change.json --digest DIGEST
 simplex --project PROJECT history
 ```
 
-Inspect the preview before using its `digest` in place of `DIGEST`. It binds the proposed change, selected receipts and linked challenges and corrections. A new correction to a selected receipt requires another review (`review_changed`). An unrelated note does not. If another publication wins, start from the new revision (`stale_base`). A lost reply is different: retry the identical publication with `--request KEY` from stderr. A committed retry returns the original result, even if the project has advanced.
+Inspect the preview before using its top-level `digest` in place of `DIGEST`. It binds the proposed change, selected receipts and linked challenges and corrections. Editing an auto-hashed passage or adding a correction to a selected receipt requires another review (`review_changed`). An unrelated note does not. If another publication wins, start from the new revision (`stale_base`). A lost reply is different: retry the identical publication with `--request KEY` from stderr. A committed retry returns the original result, even if the project has advanced.
 
 Each publication records one claim. Reuse its ID to revise it. List only receipts evaluated for this reading, each with a reason and `incorporated` or `no_change`. A receipt left out of the review is not evaluated just because it was visible. `considered` shows the latest disposition by receipt; `history` keeps earlier judgments. The immutable receipt still says `pending` at arrival. `last_reviewed` distinguishes a fresh judgment from a claim carried forward. Use `alternatives` for competing interpretations.
 
@@ -354,6 +377,10 @@ Here `comparison_result` is `absent_at_both`, not `deleted`. A `present` base an
 ## Check the handoff
 
 `cargo test --locked` runs the local command tests. After building both debug and release binaries, `python3 -B tests/operations.py` exercises the launcher and SQLite recovery in a temporary home. With Python 3 and Docker, `python3 -B tests/postgres.py` runs the contract against SQLite and a disposable TLS PostgreSQL 16 container, including a dump and restore. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed. On Windows use `python -B tests\operations.py` and `python -B tests\postgres.py`.
+
+### Standalone maintainer result
+
+The [operations check](../tests/operations.py) read the example from `simplex skill maintainer` outside a checkout. Fresh processes on SQLite and disposable TLS PostgreSQL previewed the example, checked escaped UTF-8 and line endings, rejected changed evidence, published once and recovered the original reading. A restored copy on each backend had the same UUID and preview digest. The original fingerprint blocked a note, preview and publication on the copy. Two profiles reaching the same PostgreSQL database agreed. These checks used one host, not a live deployment.
 
 ### First result and limits
 

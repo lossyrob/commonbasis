@@ -37,7 +37,7 @@ On a fresh machine the first command initializes the per-user SQLite store and c
 
 - **Backend:** explicit selection, then `SIMPLEX_BACKEND`, then the configured default. Use implicit local SQLite only when none is selected. An unknown profile, unreachable database or missing project is an error, never a reason to fall back or create a project.
 - **Project:** use a name or UUID in the selected backend. An explicit project overrides `SIMPLEX_PROJECT` for that invocation only. Otherwise ask for a project rather than guessing from the current directory. Agent instructions can supply the reference. No required prefix, repository TOML or machine-wide current project.
-- **Handoff:** return the resolved name and UUID. Prefer the UUID for durable handoffs between configured machines. A UUID verifies identity; it does not locate a server. Reject a pin, cursor or retry bound to a different project. Never scan other profiles for a match.
+- **Handoff:** return the resolved name and UUID. Prefer the UUID for durable handoffs between configured machines. A UUID identifies a logical project, not a server or a particular restore. The optional [destination check](../cli.md#verify-a-project-destination) also checks the route before a project write. Reject a pin, cursor or retry bound to a different project. Never scan other profiles for a match.
 
 For example, a local `catalog` and a PostgreSQL `catalog` are different projects. Changing the default does not move, merge or synchronize them. Start with one project per operation. Defer repository discovery and cross-project queries until ordinary use shows what needs them. [Design precedents and tradeoffs](project-backends.md) explain why.
 
