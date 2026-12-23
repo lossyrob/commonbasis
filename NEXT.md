@@ -2,9 +2,9 @@
 
 ## What changed
 
-In a timed exercise seven owner visits followed mail and we scheduled an eighth. Together they replaced twelve direct visits and added five maintenance visits. Every group booked the right work. Independent discovery remains open.
+Rob chose CommonBasis. A rehearsal preserved all 83 reviewed entries on Discussion #1 and caught one edited reply. Keep using the existing repository and CLI until the switch tracked in [#140](https://github.com/lossyrob/simplex/issues/140).
 
-[Evidence and limits](experiments/factory/periods/09.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/design/observability.md#following-the-repository-rename) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -48,7 +48,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.
+A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Older GitHub citations were recoverable in a rehearsal of the CommonBasis rename. Live verification remains open.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 

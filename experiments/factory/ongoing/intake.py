@@ -71,21 +71,36 @@ def commits(repo, start, end):
     return result
 
 
+# The standalone watcher keeps its original locator keys across the in-place
+# rename. A saved reading can cite either spelling, including in a pinned URL.
+ORIGINAL = "https://github.com/lossyrob/simplex"
+RENAMED = "https://github.com/lossyrob/commonbasis"
+
+
 def candidates(view, paths, locators, repository):
     """Suggest direct evidence and one-hop readers. Never infer a verdict."""
     if not view:
         return {}
+    repository = repository.rstrip("/")
+
+    def key_for(url):
+        if repository in (ORIGINAL, RENAMED) and url.startswith(RENAMED + "/"):
+            return ORIGINAL + url[len(RENAMED):]
+        return url
+
     hits = {}
-    prefix = repository.rstrip("/") + "/blob/"
+    prefix = key_for(repository + "/blob/")
+    changed = {key_for(url) for url in locators}
     for key, row in view["claims"].items():
         for evidence in row["change"]["evidence"]:
             src = evidence["source"].split("#")[0]
-            if src.startswith(prefix):
+            source = key_for(src)
+            if source.startswith(prefix):
                 # This project's tracked evidence uses one-segment refs or full SHAs.
-                path = unquote(urlsplit(src[len(prefix):]).path.partition("/")[2])
+                path = unquote(urlsplit(source[len(prefix):]).path.partition("/")[2])
                 if path and path in paths:
                     hits.setdefault(key, set()).add(path)
-            elif src in locators:
+            elif source in changed:
                 hits.setdefault(key, set()).add(src)
     result = {}
     for claim in hits:
@@ -206,7 +221,7 @@ def main():
     look = actions.add_parser("scan")
     look.add_argument("--repo", type=Path, required=True)
     look.add_argument("--activity", type=Path, required=True)
-    look.add_argument("--repository", default="https://github.com/lossyrob/simplex")
+    look.add_argument("--repository", default=ORIGINAL)
     look.add_argument("--since")
     look.add_argument("--view", type=Path)
     review = actions.add_parser("record")

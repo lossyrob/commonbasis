@@ -13,19 +13,33 @@ import project
 ROOT = Path(__file__).resolve().parent
 REPLAY = "experiments/alignment/replay.py"
 DISCUSSION = """query {
-  repository(owner:"lossyrob", name:"simplex") {
-    discussion(number:1) {
-      url createdAt lastEditedAt
-      comments(first:100) {
-        totalCount
-        nodes {
-          url updatedAt
-          replies(first:100) { totalCount nodes { url updatedAt } }
+  repository: node(id:"R_kgDOWRaHKQ") {
+    ... on Repository {
+      nameWithOwner
+      discussion(number:1) {
+        url createdAt lastEditedAt
+        comments(first:100) {
+          totalCount
+          nodes {
+            url updatedAt
+            replies(first:100) { totalCount nodes { url updatedAt } }
+          }
         }
       }
     }
   }
 }"""
+
+
+def discussion_thread(data):
+    """Follow the original repository only through the agreed name change."""
+    repo = (data.get("data") or {}).get("repository") or {}
+    name = repo.get("nameWithOwner")
+    thread = repo.get("discussion") or {}
+    if (data.get("errors") or name not in ("lossyrob/simplex", "lossyrob/commonbasis")
+            or thread.get("url") != f"https://github.com/{name}/discussions/1"):
+        raise ValueError("GitHub returned an incomplete or unexpected discussion.")
+    return thread
 
 
 def check_discussion(seen, thread):
@@ -52,21 +66,29 @@ def check_discussion(seen, thread):
         for reply in complete(comment["replies"]):
             add(reply, reply.get("updatedAt"))
             parents[reply["url"]] = comment["url"]
+    def index(entries):
+        urls = {project.repository_key(url): url for url in entries}
+        if len(urls) != len(entries):
+            raise ValueError("Incomplete discussion. Check for duplicate URL aliases.")
+        return urls
+
+    prior, live = index(seen), index(current)
     changes, context = [], []
-    for url, timestamp in current.items():
-        if seen.get(url) != timestamp:
-            kind = "Updated" if url in seen else "New"
+    for key, url in live.items():
+        timestamp = current[url]
+        if key not in prior or seen[prior[key]] != timestamp:
+            kind = "Updated" if key in prior else "New"
             changes.append(f"{kind} {url} {timestamp}")
             if url in parents:
                 context.append(f"Parent of {url} is {parents[url]}")
-    for url in sorted(seen.keys() - current.keys()):
+    for url in sorted(prior[k] for k in prior.keys() - live.keys()):
         changes.append(f"No longer visible {url}")
     if changes:
         raise ValueError("\n".join(["Review Discussion #1 and record the disposition.", *changes, *context]))
     print(f"Discussion #1 matches the reviewed record ({len(current)} entries).")
 
 
-TRACKER = (r"https://github\.com/lossyrob/simplex/"
+TRACKER = (r"https://github\.com/lossyrob/(?:simplex|commonbasis)/"
            r"(?:discussions/[1-9][0-9]*(?:#discussioncomment-[0-9]+)?|"
            r"(?:issues|pull)/[1-9][0-9]*(?:#issuecomment-[0-9]+)?)")
 
@@ -80,7 +102,7 @@ def post_roles(post):
     def include(url, role):
         if not isinstance(url, str) or not re.fullmatch(TRACKER, url):
             raise ValueError("Expected a Simplex issue, PR or discussion URL.")
-        labels = roles.setdefault(url, [])
+        _, labels = roles.setdefault(project.repository_key(url), (url, []))
         if role not in labels:
             labels.append(role)
 
@@ -97,15 +119,15 @@ def post_roles(post):
 def number_hints(post, *scans):
     """Offer only whole tracker URLs actually cited in selected passages."""
     numbers = re.findall(r"(?:^|[\s(])#([1-9][0-9]*)(?=$|[\s)]|[.,;:!?](?:\s|$))", post["body"])
-    hints = {"#" + number: set() for number in numbers}
+    hints = {"#" + number: {} for number in numbers}
     for links, _ in scans:
         for url, *_ in links:
             if "#" in url or not re.fullmatch(TRACKER, url):
                 continue
             key = "#" + url.rsplit("/", 1)[1]
             if key in hints:
-                hints[key].add(url)
-    return {key: sorted(values) for key, values in hints.items()}
+                hints[key].setdefault(project.repository_key(url), url)
+    return {key: sorted(values.values()) for key, values in hints.items()}
 
 
 def incoming(post, plan, items):
@@ -113,7 +135,7 @@ def incoming(post, plan, items):
     roles = post_roles(post)
     scan = project.url_mentions(ROOT, plan, items)
     leads = []
-    for url, labels in roles.items():
+    for url, labels in roles.values():
         result = project.source_work(ROOT, plan, items, url, scan=scan)
         exact = [m for m in result["mentions"] if m["match"] == "exact"]
         leads.append(dict(url=url, roles=labels, exact_mentions=exact,
@@ -371,11 +393,13 @@ def incoming_between(root, post, before, after):
     numbers = number_hints(post, first, second)
     for number, urls in numbers.items():
         for url in urls:
-            roles.setdefault(url, []).append("possible " + number)
+            _, labels = roles.setdefault(project.repository_key(url), (url, []))
+            labels.append("possible " + number)
 
     leads, matched = [], set()
-    for url, labels in roles.items():
-        a, b = [{path for link, path, *_ in links if link == url} for links in (first[0], second[0])]
+    for key, (url, labels) in roles.items():
+        a, b = [{path for link, path, *_ in links if project.repository_key(link) == key}
+                for links in (first[0], second[0])]
         matched.update(a | b)
         same, changed = [], []
         for path in sorted(a & b):
@@ -502,9 +526,7 @@ def main(observe_only=False):
         if args.discussion:
             data = json.loads(subprocess.check_output(
                 ["gh", "api", "graphql", "-f", "query=" + DISCUSSION], cwd=ROOT))
-            if data.get("errors"):
-                raise ValueError("GitHub returned an incomplete discussion.")
-            check_discussion(work["discussion_1"], data["data"]["repository"]["discussion"])
+            check_discussion(work["discussion_1"], discussion_thread(data))
             return 0
         report = checkpoint(args.notes)
         items = schedule(work)[0]

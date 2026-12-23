@@ -452,6 +452,14 @@ SOURCE_SCOPE = ("Local records only. Mentions are reading leads and imply no dep
                 "evidence and current authority. This lookup grants no permission.")
 
 
+def repository_key(source):
+    """Compare citations across the in-place rename. Keep the cited URL for display."""
+    old = "https://github.com/lossyrob/simplex/"
+    if source.startswith(old):
+        return "https://github.com/lossyrob/commonbasis/" + source[len(old):]
+    return source
+
+
 def source_work(root, plan, items, source, *, scan=None):
     """Trace locally recorded references without fetching any external sources."""
     name, _, anchor = source.partition("#")
@@ -464,7 +472,7 @@ def source_work(root, plan, items, source, *, scan=None):
 
     def citation(role, ref, **details):
         path, _, fragment = ref.partition("#")
-        if name != path:
+        if repository_key(name) != repository_key(path):
             return None
         match = "exact" if anchor == fragment else ("whole" if anchor else "fragment")
         if anchor and fragment and anchor != fragment:

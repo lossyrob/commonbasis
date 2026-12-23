@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from consumers.links import plan
+from consumers.links import plan, resolve
 
 
 class SourceUses(unittest.TestCase):
@@ -26,6 +26,12 @@ class SourceUses(unittest.TestCase):
     def pinned(self, version, path):
         self.assertEqual((version, path), (self.revision, self.target))
         return "## Finding\nObserved.\n"
+
+    def test_both_repository_names_keep_the_exact_pin(self):
+        for name in ("simplex", "commonbasis"):
+            url = f"https://github.com/lossyrob/{name}/blob/{self.revision}/{self.target}#L1"
+            self.assertEqual(resolve("index.md", url), (self.target, self.revision, "L1"))
+            self.assertIsNone(resolve("index.md", url.replace(f"/{name}/", f"/{name}-copy/")))
 
     def test_group_repairs_but_keep_locations_and_pin(self):
         uses, repairs, inspect, _ = plan(self.root, self.target, self.pinned)

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodNine",
-  "update": "In a timed exercise seven owner visits followed mail and we scheduled an eighth. Together they replaced twelve direct visits and added five maintenance visits. Every group booked the right work. Independent discovery remains open.",
+  "record": "renameRead",
+  "update": "Rob chose CommonBasis. A rehearsal preserved all 83 reviewed entries on Discussion #1 and caught one edited reply. Keep using the existing repository and CLI until the switch tracked in [#140](https://github.com/lossyrob/simplex/issues/140).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -70,9 +70,9 @@
       "sha256": "7fff925b67ec32c2e7a6cfc015754edf286534b72452f58163116ebebadc4701"
     },
     "method": {
-      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout.",
+      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout. Source lookup accepts both repository names and retains the cited URL.",
       "source": "project.py",
-      "sha256": "c6ffa9262df582c4cb8dfdc2308e399a56ec90e3ed79f7ef2f0442bc5e88124d"
+      "sha256": "3b990f694089dcf01f799a2916df0f954f4e7b0e5d3fc4ac40303ef32299d3ff"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -195,9 +195,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication.",
+      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication. Discussion intake follows the repository ID and compares post versions across both names.",
       "source": "loop.py",
-      "sha256": "9a9326ae935f56f0da0bce17080711e647f0e3383f98f6674f1093a3692b75da"
+      "sha256": "3d09d0879713e2690e00e93c386980736cb709c4197d8306550e892eb6b939db"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -1023,6 +1023,11 @@
       "source": "experiments/factory/periods/09.md",
       "observed": "In both targeted groups five reservation changes followed delivery. One more came from a separate scheduled visit. Both maintainers recovered a failed send on a scheduled return. A changed cutoff in a replay altered which checks were owed.",
       "sha256": "a37971766302d572a394d9616fe334915d539f3be961b24f1b535fcbd0b04aa1"
+    },
+    "renameRead": {
+      "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
+      "source": "docs/design/observability.md#following-the-repository-rename",
+      "sha256": "6d88d265c90896f7b923783ac332beb7164a10b482762eb4f67be4b820e38814"
     }
   },
   "commitments": {
@@ -1202,6 +1207,7 @@
         "changes",
         "behind",
         "baseRead",
+        "renameRead",
         "taskInputs",
         "handoffRead",
         "oldLinks",
@@ -1222,7 +1228,7 @@
       "work": [
         "placement"
       ],
-      "assessment": "A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
+      "assessment": "A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Older GitHub citations were recoverable in a rehearsal of the CommonBasis rename. Live verification remains open.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -1239,7 +1245,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "5e9ed049becca176371afd3494b6016667b1a37ff989195792b533c13f567198"
+            "reviewed": "87cca8bc4349da8e0f50bb893201c00cdb6c2fdaa537396996c5f3671598227f"
           }
         },
         "rolloutReading": {

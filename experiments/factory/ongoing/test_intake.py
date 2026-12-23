@@ -56,6 +56,17 @@ class Trial(unittest.TestCase):
         old = intake.read(path) if path.exists() else {}
         return intake.scan(self.state, old, current, self.root, self.start, self.view, URL)
 
+    def test_saved_evidence_can_use_either_repository_name(self):
+        old, new = intake.ORIGINAL, intake.RENAMED
+        for observed, cited in ((old, new), (new, old)):
+            ref = cited + "/issues/4"
+            view = {"claims": {"a": claim(cited + "/blob/main/PLAN.md", ref + "#comment"),
+                               "other": claim(cited + "-fork/blob/main/PLAN.md")}}
+            changes = {observed + "/issues/4"}
+            actual = intake.candidates(view, {"PLAN.md"}, changes, observed)
+            self.assertEqual(actual, {"a": {"matched": ["PLAN.md", ref], "linked_from": []}})
+            self.assertEqual(intake.candidates(view, {"PLAN.md"}, changes, URL), {})
+
     def test_direct_push_and_reversion(self):
         first = self.commit("new scope")
         last = self.commit("first")
