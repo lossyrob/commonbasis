@@ -14,6 +14,8 @@ The tests check the archived observations. They don't launch agents, a CLI, data
 
 The [follow-up with 19 bookings](../load/shifts.md) counts the decisions inside an inspection and checks what the next shift actually ordered.
 
+[How much history should a returning maintainer read?](return_cost/README.md) measures calls, bytes and time for two recovery strategies and two batch sizes.
+
 ## Which proposal would get an inspection?
 
 [The prototype](sweep.py) accepts [dated observations](windows.jsonl) and a fixed number of proposal inspections. Each line records the UTC cut, starting and ending main commits, migration areas touched on main, open work and unavailable heads. Each work row contains PR number, observation time, observed commit, count of paths shared with the main change, and migration areas touched. Pass another JSONL file with `--windows`. `snapshot` builds a row from a forward GitHub main comparison and a list of (number, observation time, tip, comparison) tuples. The adapter checks comparison bases and tip dates. The caller still has to establish when a proposal or change to main was observable. A commit date alone cannot do that.
