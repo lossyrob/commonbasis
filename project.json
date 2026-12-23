@@ -684,6 +684,11 @@
       "observed": "On both stores a reader found an unanswered original after a reply was reviewed, recovered its prior coverage and saw a challenge left open by a review for another claim.",
       "sha256": "16a8ae65d5c5d91a5fe92103816a1f629320eee3118a8c791178f786fccc1c96"
     },
+    "cliMaintainer": {
+      "source": "docs/cli.md#standalone-maintainer-result",
+      "observed": "Fresh clients used the embedded change example and generated passage hashes on both stores. A trusted destination fingerprint rejected writes to a separate restore with the same project UUID and preview digest.",
+      "sha256": "50df239bb4e9a708b93cfe6917ce9aa4931e6f14853ed47e1e39a4156f708a01"
+    },
     "cliRecovery": {
       "source": "docs/cli.md#local-recovery-result",
       "observed": "A failed switch preserved the installed selection. A repeated migration and clean restores preserved synthetic history and evidence on one host. No deployed store was tested.",
@@ -1113,6 +1118,7 @@
       "goal": "Explain what works today",
       "intent": "purpose",
       "basis": [
+        "cliMaintainer",
         "cliKeychain",
         "cliProfiles",
         "cliEntra",
@@ -1128,7 +1134,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
+      "assessment": "The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },

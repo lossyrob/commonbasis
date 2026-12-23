@@ -12,7 +12,9 @@ Imagine a queue service replacing its worker. The release owner has written this
 
 The required behavior is committed. Friday is conditional. The build result is an observation. Whether the test crossed a restart is a question. A merged implementation PR would settle none of those distinctions by itself.
 
-[Creating a project](cli.md#try-it-locally) does not select it. In each session, use the same backend and set `SIMPLEX_PROJECT` to the project name or UUID, or pass `--project NAME_OR_UUID` before each command.
+[Creating a project](cli.md#try-it-locally) does not select it. In each session, use the same backend and set `SIMPLEX_PROJECT` to the project name or UUID, or pass `--project NAME_OR_UUID` before each command. When handing off a verified destination, include its [trusted fingerprint](cli.md#verify-a-project-destination). Add `--expect-destination FINGERPRINT` to the project commands below. A restored copy can have the same UUID.
+
+Without a checkout, run `simplex skill maintainer` for a complete change example, passage hashing, verification and retry instructions. Adapt the example to the evidence and decision at hand.
 
 An investigator can leave a finding without knowing which plans depend on it.
 

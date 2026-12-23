@@ -5,6 +5,10 @@ resolves a project name or UUID. Set `SIMPLEX_BACKEND` and `SIMPLEX_PROJECT`
 for the examples below, or pass `--backend NAME --project UUID` on each call.
 An Entra profile uses the current Azure CLI sign-in. If that fails, stop and
 report it. Do not log in, switch accounts or fall back to another store.
+For a verified handoff, compare `simplex destination` with the expected
+project UUID and fingerprint from a trusted source. Pass `--expect-destination FINGERPRINT`
+on every project command, especially `note` and retries. A copied store can
+have the same UUID. Stop on a mismatch; never adopt the unexpected value.
 
 ## Read
 
@@ -40,15 +44,123 @@ includes setup and publication.
 
 ## Maintainer
 
-- `simplex backend add --help` covers PostgreSQL profiles. `simplex migrate`
-  applies schema changes to the selected store.
-  `simplex project create NAME` creates a project.
-- For Entra, use `simplex backend add NAME --postgres ENDPOINT --entra` with a
-  password-free URI and an existing Azure CLI sign-in. Check the account and
-  confirm the project UUID before writing. Never paste a token or switch
-  identities to work around a failure.
-- `simplex preview change.json` returns the proposed claim, inputs and digest.
-  `simplex publish change.json --digest DIGEST` commits that preview.
-  `simplex history` shows revisions and their grounds.
+### Check the destination first
 
-See `docs/cli.md` for the change format, backups and upgrades.
+Use a trusted build (`simplex version`). Confirm the approved store, project
+and material independently. A missing project is not permission to create one.
+Profiles are local routes; `--backend` overrides `SIMPLEX_BACKEND`, then the
+saved default, then `local`. `--project` overrides `SIMPLEX_PROJECT`.
+
+```sh
+simplex --backend NAME project show PROJECT
+simplex --backend NAME --project UUID destination
+simplex --backend NAME --project UUID --expect-destination FINGERPRINT view
+```
+
+Use the `destination` value recorded on the known-good connection, **not**
+one copied blindly from the target. It binds the UUID to the SQLite file
+location or PostgreSQL endpoint, database, schema and project table. It
+does not authenticate a person or detect every replacement at the same
+location. Reconfirm after a move or restore. Omitting the flag skips the check.
+
+For practice only, set `SIMPLEX_HOME` to an empty private absolute directory
+and run `simplex --backend local project create practice`. Use the returned
+`id` and this known local store to obtain the fingerprint. For the example,
+set `SIMPLEX_BACKEND` and `SIMPLEX_PROJECT` to that backend and UUID, or pass
+both explicitly. Replace `FINGERPRINT` below. Do not use live project data.
+
+### Review one claim
+
+```sh
+simplex --expect-destination FINGERPRINT note "Retry returned the same order." --source ci/retry --revision 41
+simplex --expect-destination FINGERPRINT view
+```
+
+Save the view `pin`. Inspect the receipt, replies and actual source. Assume
+the synthetic log contains the passage below. Save this UTF-8 JSON as
+`change.json`, replacing `PROJECT` with the UUID, `RECEIPT` with the note's
+`receipt` and `base` with the view's `revision` (not its event `through`).
+
+```json
+{
+  "project": "PROJECT",
+  "base": 0,
+  "claim": {
+    "id": "retry-run",
+    "kind": "proof",
+    "text": "The retry returned the original order.",
+    "scope": "build 41, restart not established"
+  },
+  "inputs": [
+    {"receipt": "RECEIPT", "disposition": "incorporated", "reason": "Both order IDs match."}
+  ],
+  "evidence": [
+    {"source": "ci/retry", "revision": "41", "passage": "create: 17\nretry: 17", "sha256": "auto"}
+  ],
+  "reason": "Compared both responses in the log.",
+  "holds": "The IDs match for this request.",
+  "unknown": "Did the worker restart?",
+  "next": "Check the worker log before cutover."
+}
+```
+
+- Reuse a claim ID to revise it. Omit optional fields you do not need.
+  `kind` is optional: `intent`, `condition`,
+  `observation`, `assessment`, `work`, `proof`, `proposal` or `decision`.
+  Optional claim fields include `owner`, `wait`, `alternatives` (an array of strings)
+  and `links`. For example, if `retry` was published at revision 1, add
+  `"links":[{"kind":"checks","target":"retry","revision":1,"reason":"Tests retry behavior"}]`
+  to the proof. Other link kinds: `depends_on`, `implements`, `supports`, `mentions`.
+  To compare a path, use the proposal's own base and tip, for example
+  `"comparison":{"path":"worker.log","base":{"revision":"40","state":"absent"},"tip":{"revision":"41","state":"present"}}`.
+  Use `unavailable` for missing history, not `absent`.
+- Select at least one distinct receipt. Explain `incorporated` or `no_change`
+  for each. Add `"part":"same order"` to evaluate just that unique literal
+  excerpt; leave the rest open. Do not select inputs just to link claims.
+- Retain at least one permitted passage. `"auto"` hashes the decoded UTF-8
+  text exactly, including line endings. A supplied lowercase SHA-256 must
+  match. This checks bytes, not the source or what the passage proves.
+
+```sh
+simplex --expect-destination FINGERPRINT preview change.json
+simplex --expect-destination FINGERPRINT publish change.json --digest DIGEST
+simplex --expect-destination FINGERPRINT history
+simplex --expect-destination FINGERPRINT reports RECEIPT
+```
+
+Before publishing, inspect `candidate` (including computed hashes), `inputs`
+and `challenges`. Only a designated maintainer should publish. Use the
+preview's top-level `digest` for `DIGEST`, not a passage hash. Verify the
+returned revision, request, digest and change in `history`. Compare a fresh
+view with `view --at PIN`. Check `coverage` and `open_challenges` separately.
+
+### Recover without duplicating work
+
+- After a lost reply, use the project UUID, original destination and same
+  account. Both writes print `request` to stderr. Check `receipt --request KEY`
+  for a note, or `history` for a publication. Retry the identical command
+  with `--request KEY`, including the original digest for publication.
+  `request_conflict` means stop and recover the original input.
+- For `stale_base` or `review_changed`, reread the view and replies. Check
+  the evidence, revise the change and preview again. Never just bump `base`.
+- For setup, `simplex backend add --help` covers PostgreSQL. Use an existing
+  sign-in with `--postgres ENDPOINT --entra` and a password-free endpoint.
+  Never paste a token. `migrate` and `project create` are separate admin
+  actions, not guarded project writes. Verify their backend independently.
+  Stop writers and back up before migration (SQLite backup API or PostgreSQL
+  `pg_dump`). Restore separately, then compare old pins, history and evidence.
+  `rollback` only switches builds, not data.
+
+### One way to return
+
+Start from the new work, even if no prior claim changed. Check the actual
+implementation, logs, review replies and plans outside the diff. Try
+`find --source ci/retry`, then `trace retry-run --at PIN` with the search pin.
+Source lookup matches exact reviewed locators, not aliases or inbox notes.
+Check the observed revision and surrounding obligations, not just a quote.
+Matching IDs do not prove a restart or authorize a cutover.
+
+Keep the ordinary issue usable. Leave the receipt, what still holds, the
+unresolved check, where to look, the cutoff and any gaps. Before asking for
+work again, check for a newer answer. Keep proposals distinct from decisions
+and plans from verified results. Adapt this procedure to the project.

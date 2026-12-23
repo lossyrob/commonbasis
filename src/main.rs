@@ -23,6 +23,9 @@ struct Cli {
     backend: Option<String>,
     #[arg(long, global = true, env = "SIMPLEX_PROJECT")]
     project: Option<String>,
+    /// Require the fingerprint from a trusted `destination` read of this project.
+    #[arg(long, global = true)]
+    expect_destination: Option<String>,
     /// Require a macOS Keychain profile and read it without prompting (15s timeout).
     #[arg(long, global = true)]
     unattended_keychain: bool,
@@ -57,6 +60,8 @@ enum Command {
         #[command(subcommand)]
         action: ProjectAction,
     },
+    /// Fingerprint the selected store and project without revealing connection details.
+    Destination,
     /// Leave an unreviewed finding. No target or source required.
     Note(Note),
     /// Follow one hop in both directions at a fixed view or revision.
@@ -104,7 +109,7 @@ enum Command {
         #[arg(long)]
         at: Option<String>,
     },
-    /// Inspect a maintainer change without publishing.
+    /// Inspect a change without publishing. Use "sha256": "auto" to hash a passage.
     Preview { file: PathBuf },
     /// Atomically publish the exact change and inputs from a preview.
     Publish {
@@ -247,6 +252,22 @@ async fn run(cli: Cli) -> Result<Value> {
         reviewed_only: false,
         limit: 20,
     });
+    ensure!(
+        cli.expect_destination.is_none()
+            || !matches!(
+                command,
+                Command::Install
+                    | Command::Upgrade { .. }
+                    | Command::Rollback
+                    | Command::Backend { .. }
+                    | Command::Migrate
+                    | Command::Project {
+                        action: ProjectAction::Create { .. }
+                    }
+                    | Command::Version
+            ),
+        "--expect-destination requires an existing project command"
+    );
     if matches!(command, Command::Version) {
         return Ok(json!({
             "version": env!("CARGO_PKG_VERSION"), "commit": env!("SIMPLEX_REVISION"),
@@ -296,6 +317,18 @@ async fn run(cli: Cli) -> Result<Value> {
     }
     let selector = selector.context("use --project NAME_OR_UUID or SIMPLEX_PROJECT")?;
     let project = store.project(&selector).await?;
+    if cli.expect_destination.is_some() || matches!(command, Command::Destination) {
+        let destination = store.destination(&project).await?;
+        if let Some(expected) = cli.expect_destination {
+            ensure!(
+                expected == destination,
+                "destination_mismatch: check the approved store and project before continuing"
+            );
+        }
+        if matches!(command, Command::Destination) {
+            return Ok(json!({"project":project.id, "destination":destination}));
+        }
+    }
     Ok(match command {
         Command::Project { .. } => json!(project),
         Command::Trace { id, at } => {
@@ -486,8 +519,11 @@ async fn run(cli: Cli) -> Result<Value> {
 }
 
 fn read_change(file: &std::path::Path) -> Result<Change> {
-    serde_json::from_reader(File::open(file).context("cannot read change file")?)
-        .context("invalid change")
+    let mut change: Change =
+        serde_json::from_reader(File::open(file).context("cannot read change file")?)
+            .context("invalid change")?;
+    change.fill_evidence_digests();
+    Ok(change)
 }
 
 #[tokio::main(flavor = "current_thread")]
