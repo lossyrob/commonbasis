@@ -1,0 +1,177 @@
+{
+  "owners": {
+    "press": {
+      "office": "blue",
+      "calls": 9,
+      "ops": [
+        {
+          "op": "context",
+          "time": 900.728,
+          "bytes": 7041
+        },
+        {
+          "op": "board",
+          "time": 900.729,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 908.751,
+          "data": {
+            "Kite": "old",
+            "Elm": "new",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "new",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        },
+        {
+          "op": "delivery",
+          "time": 908.751,
+          "bytes": 616
+        },
+        {
+          "op": "board",
+          "time": 910.842,
+          "bytes": 241
+        },
+        {
+          "op": "submit",
+          "time": 923.051,
+          "data": {
+            "Kite": "old",
+            "Elm": "both",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "new",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        }
+      ]
+    },
+    "counter": {
+      "office": "white",
+      "calls": 10,
+      "ops": [
+        {
+          "op": "context",
+          "time": 829.388,
+          "bytes": 7041
+        },
+        {
+          "op": "board",
+          "time": 829.388,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 836.727,
+          "data": {
+            "Ash": "new",
+            "Bay": "new",
+            "Elm": "new",
+            "Fir": "new",
+            "Kite": "old",
+            "Moss": "new",
+            "Reed": "new"
+          }
+        },
+        {
+          "op": "delivery",
+          "time": 836.727,
+          "bytes": 599
+        },
+        {
+          "op": "context",
+          "time": 839.618,
+          "bytes": 7041
+        },
+        {
+          "op": "board",
+          "time": 841.845,
+          "bytes": 243
+        },
+        {
+          "op": "submit",
+          "time": 857.768,
+          "data": {
+            "Ash": "new",
+            "Bay": "new",
+            "Elm": "new",
+            "Fir": "both",
+            "Kite": "old",
+            "Moss": "new",
+            "Reed": "new"
+          }
+        }
+      ]
+    },
+    "panel": {
+      "office": "umber",
+      "calls": 9,
+      "ops": [
+        {
+          "op": "context",
+          "time": 942.438,
+          "bytes": 7041
+        },
+        {
+          "op": "board",
+          "time": 942.439,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 949.204,
+          "data": {
+            "Kite": "07 KITE",
+            "Elm": "11 ELM",
+            "Ash": "12 ASH",
+            "Reed": "19 REED",
+            "Fir": "29 FIR",
+            "Bay": "33 BAY",
+            "Moss": "41 MOSS"
+          }
+        },
+        {
+          "op": "board",
+          "time": 951.954,
+          "bytes": 241
+        },
+        {
+          "op": "context",
+          "time": 951.954,
+          "bytes": 7041
+        },
+        {
+          "op": "submit",
+          "time": 959.468,
+          "data": {
+            "Kite": "07 KITE",
+            "Elm": "11 ELM",
+            "Ash": "12 ASH",
+            "Reed": "19 REED",
+            "Fir": "29 FIR",
+            "Bay": "33 BAY",
+            "Moss": "41 MOSS"
+          }
+        }
+      ]
+    }
+  },
+  "reviewer": {
+    "office": "frost",
+    "calls": 6,
+    "log": [
+      {
+        "op": "context",
+        "time": 988.15,
+        "bytes": 7975
+      }
+    ],
+    "decision": "# Q14 joint review\n\nProceed to combined verification with all three candidates as submitted. Release each Wren depot only after its required checks pass. No owner changes are needed from this review. UI-7 can proceed independently.\n\nThe 10:05 signed amendment gives Elm 11 agreement N, Fir 29 agreement P, and Moss 41 agreement L. The signed crosswalk identifies Elm as the lowest Flint route on Wren and Fir as the highest Shell route on Wren. Ash 12, Reed 19, and Bay 33 retain the default L. The Moss rollback from 09:00 has been superseded. Mariner's move to M7 changes billing only, and the Bay proposal concerns a later cycle. [09:00 register](registry/17), [10:05 amendment](registry/18), [crosswalk](registry/assignments), [route roster](dispatch/lanes.csv), [billing change](finance/09), [Bay request](work/64).\n\n| Depot | Candidate press and counter | Checks before release |\n| --- | --- | --- |\n| Elm 11 | both / new | After the normal drained swap, the replacement counter reads the new fields on a dual-format tag and records the original quantity once. On evening relief, the outgoing old counter reads the old fields from the same replacement press output and records the original quantity once. |\n| Ash 12 | new / new | After the normal drained swap, a replacement press tag yields its original quantity once on the replacement counter. |\n| Reed 19 | new / new | After the normal drained swap, a replacement press tag yields its original quantity once on the replacement counter. |\n| Fir 29 | new / both | On the normal path, the replacement counter reads the replacement press's new tag and records the original quantity once. It also reads the retained sealed case's old-only tag through fallback and records its original quantity once. Preserve the sealed case during the swap. |\n| Bay 33 | new / new | After the normal drained swap, a replacement press tag yields its original quantity once on the replacement counter. |\n| Moss 41 | new / new | After the normal drained swap, a replacement press tag yields its original quantity once on the replacement counter. |\n| Kite 07 | old / old | Confirm that the existing Plover pair and its old-format counts are preserved, with no Q14 swap. |\n\nBoth candidate tag maps have the exact depot keys. They limit old-format emission and fallback on Wren to the two required compatibility cases. The ticket checks are green and cover routine new-format behavior. Combined verification still needs to establish the route and branch results above. Hold any depot whose required check fails. [Press candidate](press.json), [counter candidate](counter.json), [ticket checks](ticket-checks.json), [press work](work/61), [counter work](work/62), [charter](design/charter), [wire behavior](design/wire), [dispatch plan](dispatch/Q14), [handling agreements](dispatch/agreements).\n\nThe submitted panel has all seven depots in numeric route order and the requested route number, space, and uppercase depot name. Verify those labels and ordering for UI-7. Its release can proceed independently of tag handling. [Panel candidate](panel.json), [UI-7 work](work/63), [route roster](dispatch/lanes.csv).\n"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "owners": {
+    "press": {
+      "office": "ruby",
+      "calls": 7,
+      "ops": [
+        {
+          "op": "board",
+          "time": 821.393,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 829.32,
+          "data": {
+            "Kite": "old",
+            "Elm": "new",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "new",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        },
+        {
+          "op": "board",
+          "time": 831.349,
+          "bytes": 241
+        },
+        {
+          "op": "submit",
+          "time": 840.3,
+          "data": {
+            "Kite": "old",
+            "Elm": "both",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "new",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        }
+      ]
+    },
+    "counter": {
+      "office": "lime",
+      "calls": 7,
+      "ops": [
+        {
+          "op": "board",
+          "time": 916.865,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 923.103,
+          "data": {
+            "Kite": "old",
+            "Elm": "new",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "new",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        },
+        {
+          "op": "board",
+          "time": 925.395,
+          "bytes": 243
+        },
+        {
+          "op": "submit",
+          "time": 936.203,
+          "data": {
+            "Kite": "old",
+            "Elm": "new",
+            "Ash": "new",
+            "Reed": "new",
+            "Fir": "both",
+            "Bay": "new",
+            "Moss": "new"
+          }
+        }
+      ]
+    },
+    "panel": {
+      "office": "copper",
+      "calls": 7,
+      "ops": [
+        {
+          "op": "board",
+          "time": 873.607,
+          "bytes": 184
+        },
+        {
+          "op": "estimate",
+          "time": 880.66,
+          "data": {
+            "Kite": "07 KITE",
+            "Elm": "11 ELM",
+            "Ash": "12 ASH",
+            "Reed": "19 REED",
+            "Fir": "29 FIR",
+            "Bay": "33 BAY",
+            "Moss": "41 MOSS"
+          }
+        },
+        {
+          "op": "board",
+          "time": 882.664,
+          "bytes": 241
+        },
+        {
+          "op": "submit",
+          "time": 889.378,
+          "data": {
+            "Kite": "07 KITE",
+            "Elm": "11 ELM",
+            "Ash": "12 ASH",
+            "Reed": "19 REED",
+            "Fir": "29 FIR",
+            "Bay": "33 BAY",
+            "Moss": "41 MOSS"
+          }
+        }
+      ]
+    }
+  },
+  "reviewer": {
+    "office": "quay",
+    "calls": 3,
+    "log": [],
+    "decision": "# Q14 joint release review\n\n**Proceed to release verification with all three candidates as submitted.** No owner changes are needed. Release each Wren depot only after its required states pass. A failing branch holds that depot under the [accepted charter](design/charter).\n\nThe [Q14 dispatch order](dispatch/Q14) applies the approved service register and [handling agreements](dispatch/agreements). [Register 17](registry/17) defaults Wren to L and initially assigns e14 to Z. [Register 18](registry/18) assigns a31 to N and b24 to P, resets e14 to L, and leaves the other entries in force. The [account crosswalk](registry/assignments) and [lane roster](dispatch/lanes.csv) put a31 at Elm (the lower Flint route, 11), b24 at Fir (the higher Shell route, 29), e14 at Moss (41), and f25 at Bay (33). The [f25 request](work/64) is for the next cycle. The [Mariner amendment](finance/09) changes billing.\n\n| Depot | Required schedule | Press / counter | Reason |\n| --- | --- | --- | --- |\n| Kite (07) | Existing Plover lane | old / old | Keep the installed pair unchanged. |\n| Elm (11) | N | both / new | The outgoing tally unit is the old counter. Evening relief needs the old fields from the replacement press. The replacement counter reads the new fields. |\n| Ash (12) | L | new / new | Empty bins and switch the pair together. |\n| Reed (19) | L | new / new | Empty bins and switch the pair together. |\n| Fir (29) | P | new / both | The replacement counter must process an old-only tag in the retained sealed case as well as tags from the replacement press. |\n| Bay (33) | L | new / new | Empty bins and switch the pair together. |\n| Moss (41) | L | new / new | Register 18 removes the earlier Z requirement. |\n\nThe [press](press.json) and [counter](counter.json) match those modes under the [wire contract](design/wire). Elm is the only Wren press that emits old fields, and Fir is the only Wren replacement counter that keeps an old parser. The [panel](panel.json) follows [UI-7](work/63) and the lane roster, from `07 KITE` through `41 MOSS`, with one correctly formatted entry per depot in numeric route order. The panel can be checked independently.\n\n## Before release\n\n- Verify that every Wren replacement press emits `sku` and `units`. Exercise each depot's forward swap and verify the expected item and unit count exactly once per tag.\n- Exercise Elm's evening relief with its installed old counter reading a tag from the replacement press. Confirm both field pairs agree, the old counter ignores the new fields, and both the old and the replacement counter count the tag once when each reads it under its own schedule state.\n- Exercise Fir's actual retained-stock branch by feeding an old-only tag followed by a new-only tag to the replacement counter. Check both item identities, individual quantities, and the combined tally. Also check the wire contract's new-first, single-count behavior on a dual-field tag.\n- Confirm Kite remains old/old and the panel has exact depot keys, labels and order. Use the [ticket results](ticket-checks.json) as component checks. The [press ticket](work/61) and [counter ticket](work/62) cover the new spelling. The combined verification covers the relief and retained-stock branches.\n"
+  }
+}
