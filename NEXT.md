@@ -2,9 +2,9 @@
 
 ## What changed
 
-All four outputs matched, but the two implementations used different defaults in two cases. Both maintainers missed it. A fresh engineer caught it. Check what each side actually received before using a passing comparison to skip work.
+A correct patch still left Delivery with a new check. Three owners updated their rosters when a commitment moved. The exact test target needed a separate decision. Release evidence remained open.
 
-[Evidence and limits](experiments/replay/kafka/fork/profiles/README.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/08.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -29,8 +29,7 @@ Previous assessment withheld until the evidence is reviewed.
 **Answered** Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?
   [Finding](experiments/replay/reconciliation/README.md#which-source-should-we-recheck) · The owner answered outside the quoted recommendation. Checking that quotation alone missed the decision. The change from the last reviewed file also looks like a harmless edit until someone reads the difference.
 
-**Gap** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
-  [Finding](experiments/replay/maintenance/authority.md) · In a simulation one reader would have omitted a required restore on the strength of an agent-authored review. A second reader of the same record kept it. No one performed the handoff.
+**Recheck** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
   Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
 
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
@@ -62,7 +61,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
