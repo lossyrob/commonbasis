@@ -694,6 +694,11 @@
       "observed": "On both stores a fault on the second revision rolled back the pair. Concurrent retries committed once and a later retry recovered the original pin. Eight linked updates took two CLI calls instead of sixteen in a local comparison.",
       "sha256": "08aa4e1e0a9255d452122e37609e1134623c50ce345652ff4502976f63cc146d"
     },
+    "cliReturn": {
+      "source": "docs/cli.md#pinned-return-result",
+      "observed": "Fresh readers recovered two publications with no new receipts and followed a proof to the older plan it used. Fixed pages excluded later arrivals and reviews. The smaller SQLite response does not establish remote latency.",
+      "sha256": "74eb5e0295951fd4a71fc9a175d30284802c8b402195442e80ed1b96719f8c75"
+    },
     "cliRecovery": {
       "source": "docs/cli.md#local-recovery-result",
       "observed": "A failed switch preserved the installed selection. A repeated migration and clean restores preserved synthetic history and evidence on one host. No deployed store was tested.",
@@ -1167,6 +1172,7 @@
       "goal": "Resume work from the evidence",
       "intent": "direction",
       "basis": [
+        "cliReturn",
         "cliSets",
         "cliReports",
         "cliRecovery",
@@ -1208,7 +1214,7 @@
       "work": [
         "placement"
       ],
-      "assessment": "A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A returning reader can find reports that still need evaluation even when the inbox has no new arrivals. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
+      "assessment": "A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {

@@ -128,6 +128,17 @@ pub struct Publication {
 }
 
 #[derive(Serialize)]
+pub struct HistoryPage {
+    pub project: String,
+    pub pin: String,
+    pub through: i64,
+    pub revision: i64,
+    pub after_revision: i64,
+    pub revisions: Vec<Publication>,
+    pub next_cursor: Option<String>,
+}
+
+#[derive(Serialize)]
 pub struct Reading {
     pub last_reviewed: i64,
     pub carried_forward: bool,
@@ -209,22 +220,45 @@ struct Judgment {
 }
 
 pub(super) async fn head(db: &mut AnyConnection, project: &str, through: i64) -> Result<i64> {
+    // Publication events and revisions advance together. Seek to the last
+    // one at this cutoff using the (project_id, event) index on either store.
     Ok(query_scalar(
-        "SELECT COALESCE(max(revision),CAST(0 AS BIGINT)) FROM simplex_revision
-                     WHERE project_id = $1 AND event <= $2",
+        "SELECT revision FROM simplex_revision WHERE project_id=$1 AND event <= $2
+         ORDER BY event DESC LIMIT 1",
     )
     .bind(project)
     .bind(through)
-    .fetch_one(db)
-    .await?)
+    .fetch_optional(db)
+    .await?
+    .unwrap_or(0))
 }
 
-pub(super) async fn cutoff(
+async fn revision_event(
+    db: &mut AnyConnection,
+    project: &str,
+    revision: i64,
+    through: i64,
+) -> Result<i64> {
+    if revision == 0 {
+        return Ok(0);
+    }
+    query_scalar(
+        "SELECT event FROM simplex_revision WHERE project_id=$1 AND revision=$2 AND event <= $3",
+    )
+    .bind(project)
+    .bind(revision)
+    .bind(through)
+    .fetch_optional(db)
+    .await?
+    .context("invalid revision pin")
+}
+
+async fn position(
     db: &mut AnyConnection,
     project: &Project,
     pin: &str,
     reviewed_only: bool,
-) -> Result<i64> {
+) -> Result<(i64, i64)> {
     let (kind, rest) = pin.split_once(':').context("expected a Simplex pin")?;
     let (id, rest) = rest
         .split_once(':')
@@ -236,24 +270,29 @@ pub(super) async fn cutoff(
             "expected a view pin from 'simplex view'; a revision pin omits arrivals"
         );
         let revision = rest.parse::<i64>()?;
-        if revision == 0 {
-            return Ok(0);
-        }
-        return query_scalar("SELECT event FROM simplex_revision WHERE project_id=$1 AND revision=$2 AND event <= $3")
-            .bind(id).bind(revision).bind(project.last_event)
-            .fetch_optional(db).await?.context("invalid revision pin");
+        let event = revision_event(db, id, revision, project.last_event).await?;
+        return Ok((revision, event));
     }
     ensure!(kind == "at", "expected a view pin");
     let (revision, through) = rest
         .split_once(':')
         .context("expected at:project:revision:through")?;
     let through = through.parse::<i64>()?;
+    let revision = revision.parse::<i64>()?;
     ensure!(
-        (0..=project.last_event).contains(&through)
-            && head(db, id, through).await? == revision.parse::<i64>()?,
+        (0..=project.last_event).contains(&through) && head(db, id, through).await? == revision,
         "invalid view pin"
     );
-    Ok(through)
+    Ok((revision, through))
+}
+
+pub(super) async fn cutoff(
+    db: &mut AnyConnection,
+    project: &Project,
+    pin: &str,
+    reviewed_only: bool,
+) -> Result<i64> {
+    Ok(position(db, project, pin, reviewed_only).await?.1)
 }
 
 impl Publication {
@@ -663,6 +702,74 @@ impl Store {
         .into_iter()
         .map(Publication::read)
         .collect()
+    }
+
+    pub async fn history_page(
+        &mut self,
+        project: &Project,
+        after: i64,
+        at: Option<&str>,
+        limit: i64,
+    ) -> Result<HistoryPage> {
+        ensure!(
+            (1..=500).contains(&limit),
+            "expected a page size from 1 to 500"
+        );
+        let (revision, through) = match at {
+            Some(pin) => position(&mut self.db, project, pin, false).await?,
+            None => (
+                head(&mut self.db, &project.id, project.last_event).await?,
+                project.last_event,
+            ),
+        };
+        ensure!(
+            (0..=revision).contains(&after),
+            "expected 0 <= after-revision <= {revision}"
+        );
+        // Revisions are contiguous even when receipt events are interleaved.
+        // Bound the primary-key range before loading any publication bodies.
+        let end = after + limit.min(revision - after);
+        let rows = query(
+            "SELECT * FROM simplex_revision WHERE project_id=$1 AND revision > $2
+             AND revision <= $3 AND event <= $4 ORDER BY revision",
+        )
+        .bind(&project.id)
+        .bind(after)
+        .bind(end)
+        .bind(through)
+        .fetch_all(&mut self.db)
+        .await?;
+        ensure!(
+            rows.len() as i64 == end - after,
+            "incomplete reviewed history"
+        );
+        let mut revisions = Vec::with_capacity(rows.len());
+        let mut previous = revision_event(&mut self.db, &project.id, after, through)
+            .await
+            .context("missing history at after-revision")?;
+        for (row, base) in rows.into_iter().zip(after..end) {
+            let publication = Publication::read(row)?;
+            ensure!(
+                publication.revision == base + 1
+                    && publication.change.base == base
+                    && publication.change.project.to_string() == project.id
+                    && publication.event > previous,
+                "inconsistent reviewed history at revision {}",
+                base + 1
+            );
+            previous = publication.event;
+            revisions.push(publication);
+        }
+        let pin = format!("at:{}:{revision}:{through}", project.id);
+        Ok(HistoryPage {
+            project: project.id.clone(),
+            through,
+            revision,
+            after_revision: after,
+            revisions,
+            next_cursor: (end < revision).then(|| format!("history:{end}:{pin}")),
+            pin,
+        })
     }
 
     async fn claim_challenges(

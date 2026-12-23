@@ -341,6 +341,32 @@ Save the `pin` from `view`. Then run `simplex --project PROJECT note "C also enr
 
 `finding.basis` is the view or revision the contributor reports using. `received_under` records the reviewed head when the note arrived. Adoption can come later. An omitted basis and the arrival revision of a schema 1 receipt remain unknown.
 
+## Return after a gap
+
+An empty inbox means no new **receipts** in the range. A maintainer may still have published a pause and a reversal, leaving the same current wording. Use this procedure or adapt it to the project. The CLI does not save an assessment or decide when to wake a reader.
+
+**Fix one end point.** Keep the [trusted destination](#verify-a-project-destination), project UUID and last assessed view position: reviewed revision `R` and project event `E`. Use zero for both on a first pass. With the same project selected throughout, run:
+
+```sh
+simplex --expect-destination FINGERPRINT history --after-revision R --limit 50
+simplex --expect-destination FINGERPRINT inbox --after E --at PIN
+simplex --expect-destination FINGERPRINT reports --pending --at PIN
+```
+
+Use the first history page's `pin` for `PIN`, even when `revisions` is empty. Its `revision` and `through` are the observed end revision and event, **not** the last row on that page. `after_revision` and the pinned inbox's `after` are exclusive lower bounds in their respective units. Record the observed position separately from the assessment.
+
+**Finish every page.** Continue each command with its own `--cursor NEXT_CURSOR` and the same project and destination until `next_cursor` is null. Do not combine a cursor with another starting point or pin. Check the project, pin and lower bound on resumption. A cursor is a continuation, not proof of coverage or permission. Arrivals and reviews after the pin belong to the next pass.
+
+- `history` and `history --at PIN` without paging options still return full history and accept a view or revision pin. `--after-revision` or `--limit` opts into pages, starting after revision zero by default. Paged history and pinned inbox require a **view** pin if `--at` is supplied. Limits are 1 to 500 records, default 50, not byte limits.
+- Merge `revisions` and `receipts` by event. Expect one record for every event from `E + 1` through `through`, and consecutive revisions from `R + 1` through `revision`. Count an identical replay only once. Preserve intermediate reversals. `reports --pending` is a separate review queue, not a third stream of events.
+- On a gap, conflicting overlap, repeated cursor, incomplete read or uncertain [restore](#recover-a-store), keep the previous assessment. Record what is missing and recover or restart from there. Do not advance to the observed end until the complete range is assessed. Keep any unresolved action, owner, source version, receipt and next check even then.
+
+**Check the committed end state.** A page can split a [reviewed set](#publish-a-reviewed-set). Use `view --at PIN` after collecting the range. Do not act on the first member alone. Without the original set record, adjacent revisions prove neither a group nor separate opportunities to act.
+
+**Look back when needed.** Even if nothing arrived, a current `plan` at revision 3 can use `proof` at 2, which tested `plan` at 1. Follow each link at its cited revision, not just the latest claim of that name. For revision 1, run `history --after-revision 0 --limit 1 --at PIN`. Verify the revision and claim ID, follow its links and compare challenges at the end pin. A missing citation is a gap. Looking up an older row does not move the checkpoint.
+
+Revisit older pending work and each external source's last assessment. A new consumer, an approaching decision or a gap in coverage can warrant inspecting implementation, review replies and the owner's current plan beyond the recorded links. Check for an answer before repeating a request. The project chooses sources, access, timing and delivery.
+
 ## Follow a decision in both directions
 
 Suppose a test passed, but the warm run used an old executable. Which plans relied on that result? With the project selected:
@@ -405,6 +431,12 @@ Here `comparison_result` is `absent_at_both`, not `deleted`. A `present` base an
 ## Check the handoff
 
 `cargo test --locked` runs the local command tests. After building both debug and release binaries, `python3 -B tests/operations.py` exercises the launcher and SQLite recovery in a temporary home. With Python 3 and Docker, `python3 -B tests/postgres.py` runs the contract against SQLite and a disposable TLS PostgreSQL 16 container, including a dump and restore. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed. On Windows use `python -B tests\operations.py` and `python -B tests\postgres.py`.
+
+### Pinned return result
+
+In the [operations check](../tests/operations.py), fresh clients on SQLite and disposable TLS PostgreSQL read a two-member set across a page break. The inbox was empty from event 4 through 6. A later arrival and two reviews stayed outside both pinned scans and appeared on the next pass. A quiet lookup recovered `plan` at revisions 3 and 1 through `proof` at 2. A separate damaged SQLite copy failed on missing history without requiring an unrelated earlier body to decode.
+
+In one disposable SQLite project with 514 synthetic publications, full history returned 324,922 bytes. The last two revisions took 1,465 bytes with `--after-revision 512` and matched the full result's last two rows. Pages of 500 and 14 reproduced all rows. This measures output, not hosted latency. A page checks only its range, not the integrity of the entire store.
 
 ### Reviewed set result
 
