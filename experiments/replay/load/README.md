@@ -1,5 +1,7 @@
 # How much work fits in three inspections?
 
+[When do readers learn about a new revision?](../timing/README.md) measures retrieval before anyone decides which work to inspect.
+
 [Did the repair work in time?](clock.md) follows a different shift with measured deadlines, a rejected order and a late loss of access.
 
 **One disputed test led to 15 open rollout decisions.** In the large case an unrelated permit due within the hour appeared second in the reader's list. Finishing the first group before moving on would put the permit **16th** even with free deduplication and a free check for completed work. The table measures possible workload. In the [two-shift exercise](shifts.md), all four leads ordered the three urgent actions, including the unaided lead. Reading was untimed and the exercise cannot establish whether the orders would have arrived before the deadlines.
