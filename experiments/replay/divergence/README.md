@@ -27,7 +27,7 @@ Credit here requires inspecting the pair **on that landing**. Setup cost 94 and 
 
 ## A real limit on the warning
 
-[What happened at the next review?](at-review.md) compares the earlier warning with the version the reviewer actually saw.
+[What happened at the next review?](at-review.md) compares the earlier warning with the commit recorded on a qualifying review.
 
 On [Kafka #20445](https://github.com/apache/kafka/pull/20445), a review on August 31 identifies [one version](https://github.com/apache/kafka/commit/6c7397a9fdc304f44da033f07f9ff2db61a5d006). The [September 4 refactor](https://github.com/apache/kafka/commit/6a1cdf82625adc776b3a56a83b25b1d30be60327) creates a conflict in `StreamsResetter.java` for that version. Two later descendants in the final PR history have commit dates before September 4. Both [the first](https://github.com/apache/kafka/commit/e195b57f6aa3269f53012291a48cc377148f36c4) and [the second](https://github.com/apache/kafka/commit/15d552fb343c49c7011f2ca7f4d0b289981adc25) merge cleanly with that refactor. All three merged cleanly with its parent in the replay.
 
@@ -66,3 +66,5 @@ python3 -B check.py kafka --mirror /path/to/kafka.git
 ```
 
 This checks the selected pairs, parent order, dates, overlaps and conflict counts, including the assumption about added paths. It does not recreate historical GitHub search, validate selection independently or reproduce the timing harness. A next test should ask when a perfectly clean combination invalidates a plan that depends on behavior elsewhere.
+
+[Follow-up on later reviews](later.md) shows how replies in old threads can mislead a watcher.

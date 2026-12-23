@@ -2,7 +2,9 @@
 
 [Archived observations](at-review.jsonl) · [Recheck](at_review.py) · [Original selection and its limits](README.md#construction-and-limits)
 
-**Keep the pair that failed. Check the pair the owner is about to use.** In a replay of Kafka and Saleor pull requests, 55 proposals showed a textual conflict. For 21 of them we could identify a review within the following week. At those reviews, carrying the original hold forward would have blocked 15 clean pairs. Dropping it whenever the reviewed version differed from the earlier one would have missed two conflicts.
+**Keep the pair that failed. Check the pair the owner is about to use.** In a replay of Kafka and Saleor pull requests, 55 proposals showed a textual conflict. We could identify a qualifying review within seven days for 19 of them. Every one concerned a different version. Carrying an old warning forward would have blocked 18 clean pairs. Clearing it on any change of version would have missed one conflict, Kafka #20385. Five closed before review and 31 exhausted the week. Those 36 remain unscored.
+
+**Correction after [Io's review](https://github.com/lossyrob/simplex/pull/135#pullrequestreview-6484217695).** Earlier versions treated every entry in the GitHub reviews collection as an observation of a commit. A reply can be associated with the commit on which a thread started. We now exclude comment-only submissions with a blank summary and no new thread. This reinstates the timeline counts. [Which replies changed the result?](later.md#what-counts-as-a-review)
 
 This is a comparison of two ways to carry a warning forward. We did not send warnings or observe whether a warning delayed real work. A clean pair here means only that Git could combine the two histories.
 
@@ -14,41 +16,32 @@ On [Kafka #20199](https://github.com/apache/kafka/pull/20199#issuecomment-315522
 
 ## Which comparisons could we score?
 
-For each PR, start at its first conflict in the [earlier weekly windows](README.md). Include conflicts already present at a weekly opening. Stop at closure, the first subsequent recorded pull request review, or seven days, whichever comes first. Inspect the commit attached to the review. It may differ from the PR tip at that instant.
+For each PR start at its first observed conflict in the [weekly windows](README.md). Include conflicts already present at a weekly opening. Stop at closure, the first qualifying submission, or seven days. Use its recorded commit as a proxy. A verdict, nonempty summary or thread opener does not establish what code a reviewer examined or the PR tip at that instant.
 
-| Project | First observed conflict | Review | Closed first | Neither in seven days | Conflict on reviewed pair |
+| Project | First observed conflict | Qualifying review | Closed first | Neither in seven days | Conflict on the pair |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Kafka | 45 | 18 | 3 | 24 | 5 |
-| Saleor | 10 | 3 | 2 | 5 | 1 |
+| Kafka | 45 | 16 | 3 | 26 | 1 |
+| Saleor | 10 | 3 | 2 | 5 | 0 |
 
-Four reviews named the earlier version and all four still conflicted. Seventeen named another version. Two of those still conflicted ([#20325](https://github.com/apache/kafka/pull/20325#pullrequestreview-3156366438) and #20385). The same Git command gives these outcomes over the 21 observations.
+Git found conflicts in all 19 when we held the originally observed proposal still and updated only the base. Using the commit from the qualifying review left one conflict on either base. This coincidence does not justify skipping a check against the current base.
 
-| Pair checked | Conflicts |
-| --- | ---: |
-| Earlier observation and earlier base | 21 |
-| Earlier observation and base at review | 21 |
-| Reviewed version and earlier base | 6 |
-| Reviewed version and base at review | 6 |
+We also started at the first weekly appearance of each PR, whether conflicted or clean. Of 275 such starts, 134 had a usable review, 30 closed first, 108 exhausted the window and three lacked a usable dated target. Of 126 initially clean entries with a usable review, 43 still named the same proposal. All 126 comparison pairs were clean. Nine review events occur in both samples. Do not add the two sample sizes.
 
-Changing the base alone would have retained every hold. In this sample both checks using the reviewed version agreed. That coincidence does not justify skipping the base check on a new project.
+**Selection matters.** Teams may seek review specifically after a fix. Five of the 19 commits have committer dates at or before the original conflict observation, including #20385. Restricting to later-dated commits leaves 14 clean pairs. Dates alone cannot tell us when a change was pushed, whether the warning was justified or whether a message caused a repair.
 
-**Comparison with clean starts.** We also started once per PR at its first weekly appearance, whether conflicted or clean. Of 275 entries, 143 had a usable review, 29 closed first, 101 exhausted the window and two reviews lacked a usable dated target. Among 134 initially clean entries with a usable review, 69 still named the same proposal and the 134 reviewed pairs were all clean. Ten review events occur in both samples. Do not add the two sample sizes.
+## Preserve the incorrect reading
 
-**Selection matters.** Teams may seek another review specifically after fixing a conflict. Ten of the 21 reviewed commits have committer dates at or before the initial conflict observation, including #20385. Restricting to later-dated commits leaves 11 clean pairs. A committer date cannot tell us when a change was pushed. Four first reviews were submitted by the proposal author. Excluding them leaves 15 clean pairs and two conflicts. These checks cannot tell us whether the first alert was warranted, the warning caused a repair or the remaining 34 proposals were safe.
+The [initial challenge](https://github.com/lossyrob/simplex/pull/134#pullrequestreview-6483755747) identified earlier submissions including [#19699](https://github.com/apache/kafka/pull/19699#pullrequestreview-2979416531). Using the unfiltered reviews collection moved 35 entry observations and six conflict observations. Every extra first record was a bare reply. With those included, 21 of the 55 warnings have a record within a week, 15 clean and six conflicted. The five apparent alternatives visible before warnings (`alternate`) were replies too.
 
-## The source of a review changed the result
-
-Our [first pass](https://github.com/lossyrob/simplex/pull/134#pullrequestreview-6483755747) used GitHub timeline items alone. It found 19 reviews and one conflict. A reviewer found [an earlier submission on #19699](https://github.com/apache/kafka/pull/19699#pullrequestreview-2979416531) and five other differences. Rechecking the dedicated reviews collection for **all 275 PRs** changed the first outcome or timestamp for six conflict starts and 35 weekly entries. A submitted review can be a comment with an empty summary. It is an observation of a commit, with no implication of clearance. The archive retains the previous exit, time, target and conflict count in `timeline` where they differed.
-
-That difference can also affect the earlier observation. We kept the [original schedules](README.md) fixed to ask what happens to advice on those exact pairs. For five of the 55 alerts, a review of a different version is visible after the pinned observation through the alert time (`alternate`). Two of those five have scored follow-ups, one clean and one conflicted. Excluding all five leaves 14 clean pairs and five conflicts including #20385. Reconstructing the full population with an expanded event source is separate work. Neither feed supplies a complete history of pushes.
+The original fields in the [archive](at-review.jsonl) preserve that all-submissions calculation. For `reply_only` rows, `timeline` gives the result excluding those replies (exit, time, target, conflict count), and `comparison` provides additional Git inputs when a replacement qualified. The checker prints both. The [follow-up](later.md) reports how we classified replies. Neither feed supplies a complete push history.
 
 ## How to check
 
 The 12 weekly windows start on Wednesdays from July 2 through September 17, 2025. The last ends September 24 at 00:00 UTC. The [Kafka](kafka.jsonl) and [Saleor](saleor.jsonl) records supply the earlier observation, its date and the base at the weekly opening or first conflicting landing. A new week's reading can expose an existing conflict. Treat the first observed conflict as a simulated alert, never as a real message.
 
-On December 23, 2026, we used the original public GitHub timelines for closure times and separately fetched each PR's GraphQL `reviews` collection, checking counts and joining overlapping pages by URL for the one PR above 100. Take the first `PullRequestReview.submittedAt` strictly after the start and at most seven days later, unless a `ClosedEvent` occurs first. Exclude an ambiguous tie, missing review target or commit dated after the review. The recorded `exit` retains these limits. We looked up the review links, states and author matching for the conflict group on GitHub. The state is what the API returned at collection. The two comment examples were selected after the counts were known.
+On December 23, 2026, we used the original public GitHub timelines for closure times and separately fetched each PR's GraphQL `reviews` collection, checking counts and joining overlapping pages by URL for the one PR above 100. For each selection take the first eligible `PullRequestReview.submittedAt` strictly after the start and at most seven days later, unless a `ClosedEvent` occurs first. Exclude an ambiguous tie, missing review target or commit dated after the review. The recorded `exit` retains these limits. We looked up the review links, states and author matching for the conflict group on GitHub. The state is what the API returned at collection. The two comment examples were selected after the counts were known.
 
-We use the first commit at or before the review time walking back along the target branch's first parents from the October anchors in [the checker](at_review.py). This approximates a base. GitHub review records do not prove the exact pair then selected by CI. We fetched 65 missing public Git objects by exact ID before drawing conclusions. All 164 usable observations across the two overlapping groups were checked with Git 2.40.1 in disposable bare mirrors.
+We use the first commit at or before the review time walking back along the target branch's first parents from the October anchors in [the checker](at_review.py). This approximates a base. GitHub review records do not prove the exact pair then selected by CI. We fetched 65 missing public Git objects by exact ID before drawing conclusions. We checked the 164 all-submissions observations and the 153 qualifying observations across the overlapping groups with Git 2.40.1 in disposable bare mirrors.
 
 Run from this directory:
 
