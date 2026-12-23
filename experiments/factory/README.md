@@ -8,7 +8,7 @@ Four independent reviews redirected the [pilot](https://github.com/lossyrob/simp
 
 **What v1 should change.** Before the Driver commits effort, a reviewer who hasn't seen the queue challenges the question itself. At the end, check whether that challenge changed a consequential choice and what it cost.
 
-[Period 6 · Unfinished work](periods/06.md) · [Period 5 · Changing clients](periods/05.md) · [Maintenance experiment](maintenance.md) · [Period 4 · The owner decision](periods/04.md) · [Period 3 · Returning to a decision](periods/03.md) · [Period 2 · Later evidence](periods/02.md) · [Period 1 · First review](periods/01.md) · [A change across owners](coordination.md)
+[Period 7 · Which check would change the decision?](periods/07.md) · [Period 6 · Unfinished work](periods/06.md) · [Period 5 · Changing clients](periods/05.md) · [Maintenance experiment](maintenance.md) · [Period 4 · The owner decision](periods/04.md) · [Period 3 · Returning to a decision](periods/03.md) · [Period 2 · Later evidence](periods/02.md) · [Period 1 · First review](periods/01.md) · [A change across owners](coordination.md)
 
 ## Who decides and who checks
 

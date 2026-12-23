@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodSix",
-  "update": "A handoff quoted four pending arrivals without saying all four had been reviewed. In a separate rehearsal an unfinished report dropped out of the standalone count when someone replied. Keep the remaining check with the receipt ID. Both maintainers found the affected plan from a supplied pair. Independent discovery is still open.",
+  "record": "periodSeven",
+  "update": "Both investigators found the warning. Only one of three simulated rollout plans specified the exact checkout operation that failed in our lab. A returning reader also lost a plan when a design changed. Following the version the plan used recovered it. We still need a live case where maintenance finds the owner unaided.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -941,8 +941,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Carry open checks and verify source versions on return. Recheck current evidence and authority before suggesting an omission. Track the owner’s action and the cost of maintenance.",
-      "sha256": "220196a82675a8184630832fd0b0bed5e0f767e10322e6d539dad968bf546f0c"
+      "observed": "Check the version in use, unfinished work and later owner action. Ask what the proposed tests would miss. Verify authority before suggesting an omission.",
+      "sha256": "07cadefc108db53e096887e019e1cdb00e14e6479defb8404372ff71285fa8b7"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -998,6 +998,11 @@
       "source": "experiments/factory/periods/06.md#a-source-match-can-mislead-in-either-direction",
       "observed": "Receipt lookup recovered a review whose evidence used a different URL. The same issue URL and three accurate quotes later missed a new instruction.",
       "sha256": "4fc72720ebf25cade01cdb2b7392ed276a39849f927b3046377d8dede08eb82b"
+    },
+    "periodSeven": {
+      "source": "experiments/factory/periods/07.md",
+      "observed": "Three of 36 reduced writes failed, all on old code against the migrated table. One proposal review changed two guides. A cited earlier version led back to an unchanged plan.",
+      "sha256": "a34f5e3474a3317373bdda0659bb2df16a798362240e0deed8d5fff3369275d0"
     }
   },
   "commitments": {
@@ -1055,10 +1060,11 @@
         "pendingSelection",
         "cliReview",
         "cliEvidence",
-        "cliTrace"
+        "cliTrace",
+        "periodSeven"
       ],
       "work": [],
-      "assessment": "A maintained issue and a shared project led to the same research choice. A real return plan gained a check for unfinished reports through an ordinary handoff. The coordinator supplied the candidate plans and delivered the message. A review still cannot establish authority to waive a check.",
+      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
@@ -1100,12 +1106,12 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "82c0a40b0f866a441f1ab39e5f172c5618e3a0b1c67b5b80c447bf4337a7a2e8"
+            "reviewed": "019058a61d4725efcd9416804403f43a0ffa0b45522a50f3f9c28ecbf7121d2a"
           }
         },
         "unassistedRouting": {
           "question": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-          "check": "On return, carry open checks and verify the source version. For a dated plan at risk, compare ordinary monitoring with the same access plus the project. Withhold the shortlist, owner and expected answer. Verify the action and count interventions and upkeep.",
+          "check": "For a dated plan at risk, compare ordinary monitoring with the same access plus the project. Withhold the shortlist, owner and expected answer. Check the versions in use and the latest owner response. Verify timely action and count decisions inspected, interventions and upkeep.",
           "basis": [
             "periodFive",
             "researchReturn",
@@ -1114,7 +1120,8 @@
             "handoffSafety",
             "periodSix",
             "returnReplay",
-            "sourceReturn"
+            "sourceReturn",
+            "periodSeven"
           ]
         }
       }
