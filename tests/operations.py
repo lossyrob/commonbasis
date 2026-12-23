@@ -46,6 +46,54 @@ def client(home, exe, backend="local", password=None):
     return run
 
 
+def dual_commands(home, release, debug):
+    primary = release.with_name("commonbasis" + release.suffix)
+    new = client(home, primary)
+    # An existing standalone executable at the requested path is not ours.
+    folder = home / "simplex-install" / "bin"
+    folder.mkdir(parents=True)
+    alias = folder / primary.name
+    alias.write_bytes(b"unrelated")
+    new("install", error="unrecognized commonbasis launcher")
+    assert alias.read_bytes() == b"unrelated" and not (folder.parent / "selection.json").exists()
+    alias.unlink()
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: new("install"), range(2)))
+    first, repeat = sorted(results, key=lambda r: r["changed"], reverse=True)
+    assert first["changed"] and repeat == {**first, "changed": False}
+    assert Path(first["bin"]).samefile(folder)
+    legacy = client(home, folder / release.name)
+    current = client(home, alias)
+    assert legacy("version") == current("version")
+    assert current("version")["install"] == first["selection"]
+    assert not current("install")["changed"]
+    project = current("project", "create", "cross-name")["id"]
+    args = ["--project", project]
+    receipt = current(*args, "note", "Keep the original locator.", "--source", "old/project")
+    assert legacy(*args, "note", "Keep the original locator.", "--source", "old/project",
+                  "--request", receipt["request"]) == receipt
+    legacy(*args, "note", "Keep the original locator.", "--source", "new/project",
+           "--request", receipt["request"], error="request_conflict")
+    # Replace the entry rather than truncating a recently run Windows image.
+    alias.rename(folder / "saved-launcher")
+    alias.write_bytes(b"damaged")
+    legacy("install", error="move it aside")
+    assert alias.read_bytes() == b"damaged"
+    alias.unlink()
+    # As after interruption between checksum publication and launcher creation.
+    repaired = legacy("install")
+    assert repaired["changed"] and repaired["selection"] == first["selection"]
+    assert Path(repaired["bin"]).samefile(folder)
+    legacy("upgrade", "--from", debug)
+    assert current("version") == legacy("version")
+    later = current(*args, "note", "Check the rollback.")
+    current("rollback")
+    assert current("version")["build"] == first["selection"]["current"]
+    for run in (legacy, current):
+        assert run(*args, "receipt", receipt["receipt"]) == receipt
+        assert run(*args, "receipt", "--request", later["request"]) == later
+
+
 def interrupt_probe(home, launcher, selector):
     candidate = home / "stalled-probe"
     fixture = Path(__file__).parent / "fixtures" / "stalled_probe.rs"
@@ -153,6 +201,10 @@ def installation(home, release, debug):
     launcher = Path(first["bin"]) / release.name
     assert Path(shutil.which("simplex", path=first["bin"])).samefile(launcher)
     installed = client(home, launcher)
+    primary = launcher.with_name("commonbasis" + release.suffix)
+    alternate = client(home, primary)
+    assert Path(shutil.which("commonbasis", path=first["bin"])).samefile(primary)
+    assert alternate("version") == installed("version")
     a, b = [sha256(path.read_bytes()).hexdigest() for path in (release, debug)]
     assert a != b and installed("version")["build"] == a
 
@@ -206,6 +258,15 @@ def installation(home, release, debug):
     info = installed("version")
     assert info["build"] == info["install"]["current"] == b
     assert info["install"]["previous"] == a
+    assert alternate("version") == info
+    # Model an existing single-launcher home after the old client upgraded.
+    primary.rename(home / "original-commonbasis")
+    (launcher.parent.parent / "commonbasis-launcher.sha256").unlink()
+    selection = selector.read_bytes()
+    assert installed("install")["changed"]
+    assert selector.read_bytes() == selection
+    assert alternate("version") == info
+    assert not installed("install")["changed"]
     require_keychain(installed)
     standalone = launcher.with_name("simplex-debug" + release.suffix)
     shutil.copy2(release, standalone)
@@ -226,15 +287,16 @@ def installation(home, release, debug):
         assert client(home, alias)("version") == info
     assert sha256(launcher.read_bytes()).hexdigest() == a
     assert not (home / "simplex.sqlite").exists()
-    installed("rollback")
+    alternate("rollback")
     assert installed("version")["build"] == a
+    assert alternate("version") == installed("version")
     installed("upgrade", "--from", debug)
     selected = launcher.parent.parent / "versions" / b / release.name
     selected.unlink()
     launcher.unlink()
     run("install", error="launcher restored but selected build unavailable")
     installed("version", error="selected build unavailable")
-    installed("--backend", "local", "rollback")
+    alternate("--backend", "local", "rollback")
     assert installed("version")["build"] == a
     installed("upgrade", "--from", debug)
     selected.write_bytes(b"damaged")
@@ -773,5 +835,7 @@ def postgres_recovery(container, url, ca, password):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="simplex test ") as temp:
         root = Path(temp)
-        installed = installation(root, binary("release"), binary("debug"))
+        release, debug = binary("release"), binary("debug")
+        dual_commands(root / "primary", release, debug)
+        installed = installation(root, release, debug)
         local_recovery(root, installed)

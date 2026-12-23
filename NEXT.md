@@ -2,9 +2,9 @@
 
 ## What changed
 
-Simplex is now CommonBasis. Use the existing `simplex` command and keep the same project and receipts. [Follow the installer and repository transition](https://github.com/lossyrob/simplex/issues/140).
+New installs provide `commonbasis` and `simplex` with one build selection. On an older managed installation, [upgrade through `simplex` and run `simplex install`](docs/cli.md#install-and-switch-local-builds) to add the new command. [Repository transition](https://github.com/lossyrob/simplex/issues/140).
 
-[Evidence and limits](README.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/cli.md#command-transition-result) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -40,7 +40,7 @@ Revisit when work diverges from a shared decision, someone has to relay an impli
 
 ### Explain what works today
 
-The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The product name changed. The opening still describes the same purpose and operator role.
+Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role.
 
 **Condition** A reader can follow the documented launch instructions for this checkout.
 
@@ -48,7 +48,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Older GitHub citations were recoverable in a rehearsal of the CommonBasis rename. Live verification remains open.
+Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Older GitHub citations were recoverable in a rehearsal of the CommonBasis rename. Live verification remains open.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 

@@ -1,6 +1,8 @@
-# Share a finding with another agent
+# Share a finding with CommonBasis
 
-One client can submit a sentence and another can discover it without a receipt ID. A maintainer can publish a **reviewed claim** with the evidence and reasoning behind it. A fresh view shows later challenges beside the claim. Reading never consumes a note. Simplex does not judge the evidence, send notifications or synchronize stores.
+`commonbasis` is the primary command. `simplex` remains available for existing callers. Both managed names run the same selected build. Keep your existing `SIMPLEX_HOME`, `SIMPLEX_BACKEND`, `SIMPLEX_PROJECT`, `SIMPLEX_RUN` and credential settings. No profile, project or database migration is needed for the name change.
+
+One client can submit a sentence and another can discover it without a receipt ID. A maintainer can publish a **reviewed claim** with the evidence and reasoning behind it. A fresh view shows later challenges beside the claim. Reading never consumes a note. CommonBasis does not judge the evidence, send notifications or synchronize stores.
 
 Use synthetic examples or material approved for the selected store. All participants using one login share its access. Run labels distinguish sessions, not independent witnesses. Notes persist; there is no redaction command.
 
@@ -8,20 +10,20 @@ Use synthetic examples or material approved for the selected store. All particip
 
 ## Try it locally
 
-With rustup and a native linker, build from the repository root. The toolchain and crate versions are pinned. Use `target/release/simplex` on Unix or `.\target\release\simplex.exe` in PowerShell wherever the examples say `simplex`.
+With rustup and a native linker, build from the repository root. The toolchain and crate versions are pinned. Use `target/release/commonbasis` on Unix or `.\target\release\commonbasis.exe` in PowerShell wherever the examples say `commonbasis`. Cargo builds both names; `cargo run` defaults to `commonbasis`. Separately compiled executables can have different digests.
 
 ```sh
 cargo build --release --locked
-simplex version
-simplex skill
-simplex project create playground
-simplex --project playground note "The inventory lists A and B."
-simplex --project playground view
+commonbasis version
+commonbasis skill
+commonbasis project create playground
+commonbasis --project playground note "The inventory lists A and B."
+commonbasis --project playground view
 ```
 
-On first use without a profile, `project create` initializes a per-user SQLite database. Use `simplex project show playground` to recover the project UUID. For a throwaway store set `SIMPLEX_HOME` to an absolute, empty directory before starting. The default is `.simplex` under your home directory. Do not place this directory in a repository or sync it between machines.
+On first use without a profile, `project create` initializes a per-user SQLite database. Use `commonbasis project show playground` to recover the project UUID. For a throwaway store set `SIMPLEX_HOME` to an absolute, empty directory before starting. The default is `.simplex` under your home directory. Do not place this directory in a repository or sync it between machines.
 
-**Existing stores:** This build requires schema 4. Stop writers and back up the whole store first (SQLite backup API or PostgreSQL `pg_dump`). Have the maintainer run `simplex --backend NAME migrate` once, using `local` for SQLite. Upgrade all clients before resuming work. Ordinary reads and `project create` do not upgrade an existing store. Earlier clients cannot use the upgraded store. To go back, restore the pre-migration backup separately with the old client; it will lack later events. Do not entrust unique data to this development build.
+**Existing stores:** This build requires schema 4. If upgrading an older schema, stop writers and back up the whole store first (SQLite backup API or PostgreSQL `pg_dump`). Have the maintainer run `commonbasis --backend NAME migrate` once, using `local` for SQLite. Upgrade all clients before resuming work. Ordinary reads and `project create` do not upgrade an existing store. Clients requiring an earlier schema cannot use the upgraded store. To go back, restore the pre-migration backup separately with the old client; it will lack later events. Do not entrust unique data to this development build.
 
 Commands return JSON (`format: 1`) except for help and the embedded guides. Store errors exit nonzero. `note` prints the project and request UUIDs to stderr before attempting the write. A successful result on stdout includes the receipt UUID, project event number, actor, run label, client build digest, receipt time and original finding. `--source` and `--revision` are optional locators: the command never opens the submitted locator.
 
@@ -29,32 +31,47 @@ New receipts record `received_at` at insertion in UTC, for example `2026-12-19T2
 
 ## Install and switch local builds
 
-Use a private, per-user Simplex home and **only executables you trust**. On Unix, Simplex creates missing directories with owner-only access. It does not change existing permissions. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy. On macOS you can also [verify and install a signed build of main](macos-signing.md). Updates are manual.
+Use a private, per-user CommonBasis home and **only executables you trust**. On Unix, CommonBasis creates missing directories with owner-only access. It does not change existing permissions. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy. On macOS you can also [verify and install a signed build of main](macos-signing.md). Updates are manual.
 
-After `cargo build --release --locked`, run the new executable. Add the returned `bin` directory to the front of your shell's PATH. These examples affect the current shell only; the installer does not edit startup files or system settings.
+**Coming from a managed Simplex installation?** Use the original installed `simplex` launcher, not a standalone copy. Replace `PATH_TO_COMMONBASIS` with the absolute path to the trusted new executable. Stop on any error.
+
+```sh
+simplex upgrade --from PATH_TO_COMMONBASIS
+simplex install
+simplex version
+commonbasis version
+```
+
+The old client selects the new build but cannot create the new command. The second call runs the selected build and adds `commonbasis` alongside the original launcher without rotating the selection. Recheck both commands in the returned `bin`. They must report the same non-null `install`, including `current` and `previous`, and the same `build` as `install.current`. Keep the same home and [verify the destination](#verify-a-project-destination) before writing. Preserve the exact original text and source locator on retries, even if a repository URL has changed.
+
+**Using a standalone path and digest?** Keep that exact file in place. Verify a separate candidate alongside it. Do not replace the pinned file with a launcher, shim or renamed copy.
+
+**Fresh install:** After `cargo build --release --locked`, run either trusted executable. Both launchers are created immediately. Add the returned `bin` directory to the front of your shell's PATH. These examples affect the current shell only; the installer does not edit startup files or system settings.
 
 ```powershell
-$install = .\target\release\simplex.exe install | ConvertFrom-Json
+$install = .\target\release\commonbasis.exe install | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Install failed' }
 $env:Path = "$($install.bin);$env:Path"
+commonbasis version
 simplex version
 ```
 
 ```sh
-./target/release/simplex install
+./target/release/commonbasis install
 export PATH="${SIMPLEX_HOME:-$HOME/.simplex}/simplex-install/bin:$PATH"
+commonbasis version
 simplex version
 ```
 
-The launcher stays in `simplex-install/bin`. `build` identifies the running executable; `install.current` identifies the selection for new invocations. A standalone build has `install: null`. The launcher checks the selected copy before running it. Local profiles and databases remain outside `simplex-install`. Changing `SIMPLEX_HOME` changes the data location, not the installation reached through that launcher.
+Both launchers stay in `simplex-install/bin` and check the same `simplex-install/versions/BUILD/simplex` payload (with `.exe` on Windows). `build` identifies the running executable; `install.current` identifies the selection for new invocations. A standalone build has `install: null`. Local profiles and databases remain outside `simplex-install`. Changing `SIMPLEX_HOME` changes the data location, not the installation reached through that launcher.
 
-1. Build the next revision locally or verify the signed Mac artifact. Run `simplex upgrade --from PATH_TO_TRUSTED_EXECUTABLE`. The client stages a copy under its SHA-256, checks `version`, target and `skill`, and atomically replaces the selection under a lock. Repeating the same build does not rotate the previous selection. Keep the trusted standalone build until the new version works.
-2. Run `simplex version` and `simplex skill` before using the store. A failed probe leaves the previous selection active. An interrupted first install can be retried from the same standalone build.
-3. Use `simplex rollback` to select the previous verified build. The launcher can run this even if the selected file has disappeared. **Rollback does not undo a migration.** A client incompatible with the store must stop. Restore a compatible build before accessing it; do not delete schema records or edit checksums.
+1. Build the next revision locally or verify the signed Mac artifact. Run `commonbasis upgrade --from PATH_TO_TRUSTED_EXECUTABLE`. The client stages a copy under its SHA-256, checks `version`, target and `skill`, and atomically replaces the selection under a lock. Repeating the same build does not rotate the previous selection. Keep the trusted standalone build until the new version works.
+2. Run `commonbasis version` and `commonbasis skill` before using the store. A failed probe leaves the previous selection active. An interrupted first install can be retried from the same standalone build.
+3. Use `commonbasis rollback` to select the previous verified build. The launcher can run this even if the selected file has disappeared. **Rollback does not undo a migration.** A client incompatible with the store must stop. Restore a compatible build before accessing it; do not delete schema records or edit checksums.
 
 If the only selected copy is missing or damaged, run `install` from the exact trusted standalone executable again. This repairs the copy without rotating the selection. After rolling back from a damaged build, `upgrade --from` with its trusted original can restore that version. Builds predating installation support are not upgrade candidates.
 
-If the launcher itself is missing, run `install` from the original launcher build. This preserves the current and previous selections, even after upgrades. Move a damaged launcher aside first; the installer will not replace it.
+If `simplex` is missing, run `install` from its original trusted launcher build. If `commonbasis` is missing, run `simplex install` with a dual-command build selected. After rollback to an older client, both launchers remain, but only the selected client's flags, skill and profile formats are available. Move a damaged or unrelated launcher aside first; the installer will not overwrite it.
 
 On Unix the selected build replaces the launcher process. During an installation probe, Ctrl-C or `SIGTERM` stops the probe group and leaves the previous selection in place. On Windows the launcher uses a job object so terminating the launcher also stops the selected build. If the host forbids that binding, startup fails before a writer can run. Cancellation cannot undo a committed transaction: recover the announced request key before retrying.
 
@@ -76,16 +93,16 @@ For a repeatable check before changing the schema, [replay a populated store](de
 A restore can have the same project UUID, receipts and preview digest as the original. To guard against writing to the wrong copy, first confirm the intended store and project independently. On that **known-good connection**, record the `project` and `destination` returned by:
 
 ```sh
-simplex --backend NAME --project UUID destination
+commonbasis --backend NAME --project UUID destination
 ```
 
 Pass the trusted `destination` as `FINGERPRINT` on each project operation, including retries. For example:
 
 ```sh
-simplex --backend NAME --project UUID --expect-destination FINGERPRINT view
-simplex --backend NAME --project UUID --expect-destination FINGERPRINT note "Recheck the run."
-simplex --backend NAME --project UUID --expect-destination FINGERPRINT preview change.json
-simplex --backend NAME --project UUID --expect-destination FINGERPRINT publish change.json --digest DIGEST
+commonbasis --backend NAME --project UUID --expect-destination FINGERPRINT view
+commonbasis --backend NAME --project UUID --expect-destination FINGERPRINT note "Recheck the run."
+commonbasis --backend NAME --project UUID --expect-destination FINGERPRINT preview change.json
+commonbasis --backend NAME --project UUID --expect-destination FINGERPRINT publish change.json --digest DIGEST
 ```
 
 The CLI compares the fingerprint on the connection it will use, before submitting anything. On `destination_mismatch`, stop. Check the profile, project, route and authorized destination. Do not substitute the value returned by an unverified target. The flag is required for [change sets](#publish-a-reviewed-set) and optional for ordinary project commands. This check is for existing projects, not provisioning, profile changes or migration.
@@ -94,23 +111,23 @@ The fingerprint includes the project UUID and either the canonical SQLite file l
 
 ## Pick a PostgreSQL profile
 
-`--backend NAME` overrides `SIMPLEX_BACKEND`, then `simplex backend default NAME`, then local SQLite. Set `SIMPLEX_BACKEND` to a **name**, never a password or connection string. `simplex backend list` shows names and the saved default without reading credentials. Selecting a missing or unusable profile fails; it never connects to a different database.
+`--backend NAME` overrides `SIMPLEX_BACKEND`, then `commonbasis backend default NAME`, then local SQLite. Set `SIMPLEX_BACKEND` to a **name**, never a password or connection string. `commonbasis backend list` shows names and the saved default without reading credentials. Selecting a missing or unusable profile fails; it never connects to a different database.
 
 ### Microsoft Entra with Azure CLI
 
-Use this option for an Azure Database for PostgreSQL role you are authorized to use. Start with a trusted Azure CLI on PATH and an existing sign-in. Confirm the active account, tenant, database role and server with the operator. Simplex does not sign you in or change accounts. Use a separate `SIMPLEX_HOME` if older clients still need the existing configuration: they cannot parse the new profile type.
+Use this option for an Azure Database for PostgreSQL role you are authorized to use. Start with a trusted Azure CLI on PATH and an existing sign-in. Confirm the active account, tenant, database role and server with the operator. CommonBasis does not sign you in or change accounts. Use a separate `SIMPLEX_HOME` if older clients still need the existing configuration: they cannot parse the new profile type.
 
 ```powershell
-simplex backend add lab --postgres 'postgresql://ROLE@HOST:5432/DATABASE' --entra
-simplex --backend lab project show PROJECT_UUID
-simplex --backend lab --project PROJECT_UUID view
+commonbasis backend add lab --postgres 'postgresql://ROLE@HOST:5432/DATABASE' --entra
+commonbasis --backend lab project show PROJECT_UUID
+commonbasis --backend lab --project PROJECT_UUID view
 ```
 
 Replace `ROLE` with the mapped PostgreSQL role, not a token. Percent-encode reserved characters in it, for example `reader%40example.org` for a sign-in name containing `@`. Use the full server hostname that matches its certificate. The endpoint takes no password, query or fragment. TLS always verifies the server name and certificate chain; add `--ca-cert PATH` at setup if a private CA is needed.
 
 Registration saves the endpoint and `auth = "entra-cli"` locally. It neither connects nor changes the default. The profile selects a store, not a project or a particular Azure account. Check the name and UUID returned by `project show` and [verify the destination](#verify-a-project-destination) before writing. A missing project is not permission to initialize a database or create a substitute.
 
-Each connection asks the signed-in Azure CLI for a short-lived [PostgreSQL access token](https://learn.microsoft.com/azure/postgresql/security/security-entra-configure) using `account get-access-token --resource-type oss-rdbms`. Simplex passes it to the database driver in memory, not through arguments, a saved URI or a password environment variable. Do not paste a token into the terminal, a profile, notes or diagnostics.
+Each connection asks the signed-in Azure CLI for a short-lived [PostgreSQL access token](https://learn.microsoft.com/azure/postgresql/security/security-entra-configure) using `account get-access-token --resource-type oss-rdbms`. CommonBasis passes it to the database driver in memory, not through arguments, a saved URI or a password environment variable. Do not paste a token into the terminal, a profile, notes or diagnostics.
 
 - Do not combine `--entra` with `--password-env` or `--credential-stdin`. Rotation and forgetting stored passwords do not apply.
 - If `az` is missing, sign-in is unavailable, or acquisition times out, stop and ask the operator to check the CLI and active account. No alternate provider is tried. After successful token acquisition, an authentication failure can still mean the account is not mapped to the requested database role.
@@ -121,37 +138,37 @@ On macOS and Windows, pass **one full URI** from a trusted password manager or m
 
 For a private CA, include `--ca-cert PATH` when adding the profile. The CLI enforces `sslmode=verify-full`. The only accepted URI option is that exact setting. Use UTF-8 with at most one final line ending. Both platforms use the 1,280 UTF-16 code unit input limit from Windows. Setup validates the URI. Check the expected project UUID before writing.
 
-The profile stores a random reference and optional CA path. Each credential is scoped to the platform, Simplex home and exact profile name. Copying a config to a different home or restoring a project database does not transfer the credential. Keep the home private.
+The profile stores a random reference and optional CA path. Each credential is scoped to the platform, CommonBasis home and exact profile name. Copying a config to a different home or restoring a project database does not transfer the credential. Keep the home private.
 
 #### macOS Keychain
 
 In an interactive zsh terminal with tracing off, enter the URI at the hidden prompt.
 
 ```zsh
-(read -rs 'uri?Lab PostgreSQL URI: ' && print -r -- "$uri") | simplex backend add lab --credential-stdin
-simplex backend default lab
-simplex project show catalog
+(read -rs 'uri?Lab PostgreSQL URI: ' && print -r -- "$uri") | commonbasis backend add lab --credential-stdin
+commonbasis backend default lab
+commonbasis project show catalog
 ```
 
-Simplex stores a generic password under `Simplex PostgreSQL URI v1` in the current user's default keychain. macOS may ask you to unlock the keychain or approve access, including after a rebuild. If access is denied, the command fails. After changing your default keychain, Simplex only checks the new default. To replace or restore the URI there, run
+CommonBasis stores a generic password under `Simplex PostgreSQL URI v1` in the current user's default keychain. macOS may ask you to unlock the keychain or approve access, including after a rebuild. If access is denied, the command fails. After changing your default keychain, CommonBasis only checks the new default. To replace or restore the URI there, run
 
 ```zsh
-(read -rs 'uri?Replacement URI: ' && print -r -- "$uri") | simplex backend rotate lab --credential-stdin
+(read -rs 'uri?Replacement URI: ' && print -r -- "$uri") | commonbasis backend rotate lab --credential-stdin
 ```
 
 ##### Unattended Keychain reads
 
-Use `--unattended-keychain` on **every** scheduled store command. It requires a macOS Keychain profile, disables [Keychain interaction](https://developer.apple.com/documentation/security/keychains) before looking up the credential and waits at most 15 seconds for that lookup. Give the whole command a separate deadline for launch and network delays. A missing item, denied access, required interaction or timeout stops the command with a nonzero exit. Simplex never tries another provider. Keep profile management interactive.
+Use `--unattended-keychain` on **every** scheduled store command. It requires a macOS Keychain profile, disables [Keychain interaction](https://developer.apple.com/documentation/security/keychains) before looking up the credential and waits at most 15 seconds for that lookup. Give the whole command a separate deadline for launch and network delays. A missing item, denied access, required interaction or timeout stops the command with a nonzero exit. CommonBasis never tries another provider. Keep profile management interactive.
 
-For a first check, substitute a known project UUID. Use the same trusted executable, macOS user, Simplex home and default keychain as the job.
+For a first check, substitute a known project UUID. Use the same trusted executable, macOS user, CommonBasis home and default keychain as the job.
 
 ```sh
-simplex version
-simplex --backend lab --unattended-keychain project show PROJECT_UUID
+commonbasis version
+commonbasis --backend lab --unattended-keychain project show PROJECT_UUID
 ```
 
-- For `profile credential missing` or `invalid macOS profile credential`, first check the intended Simplex home, profile name and default keychain. A copied home points to a different item. If the credential really is missing or invalid, the operator can restore it with [backend rotate](#macos-keychain) before retrying. If the home cannot be resolved, check its path and permissions first.
-- For `macOS Keychain unavailable without interaction`, check access before changing any credentials. If approval is needed, the operator can unlock the keychain and run `simplex --backend lab project show PROJECT_UUID` in the foreground. Verify the requesting application and item before approving. [Allow Once and Always Allow](https://support.apple.com/guide/mac-help/kychn002/mac) have different effects. Choose Always Allow only if you trust future invocations of this client under this account to retrieve that credential. Never allow all applications.
+- For `profile credential missing` or `invalid macOS profile credential`, first check the intended CommonBasis home, profile name and default keychain. A copied home points to a different item. If the credential really is missing or invalid, the operator can restore it with [backend rotate](#macos-keychain) before retrying. If the home cannot be resolved, check its path and permissions first.
+- For `macOS Keychain unavailable without interaction`, check access before changing any credentials. If approval is needed, the operator can unlock the keychain and run `commonbasis --backend lab project show PROJECT_UUID` in the foreground. Verify the requesting application and item before approving. [Allow Once and Always Allow](https://support.apple.com/guide/mac-help/kychn002/mac) have different effects. Choose Always Allow only if you trust future invocations of this client under this account to retrieve that credential. Never allow all applications.
 - Repeat the flagged check in two fresh processes from the actual job context. Confirm the expected UUID both times. Keep using that verified build. The installed launcher runs the selected executable under `simplex-install/versions/BUILD/simplex`. Its [code identity](https://developer.apple.com/library/archive/technotes/tn2206/) can change even if the launcher path stays the same. Recheck after every upgrade and rollback. If an older build rejects the flag, leave polling paused.
 - On failure, keep the last verified reading with its date and cursor. Have the caller queue one retry and wait for the operator to address the cause. Continue independent local and GitHub work. Never drop the flag on retry or put the URI in the scheduler.
 
@@ -160,26 +177,26 @@ simplex --backend lab --unattended-keychain project show PROJECT_UUID
 The URI is a local, non-roaming generic credential for the Windows user. Programs running as that user can access it. In PowerShell 7.1 or later, add two profiles and switch between them.
 
 ```powershell
-Read-Host 'Lab PostgreSQL URI' -MaskInput | simplex backend add lab --credential-stdin
-Read-Host 'Team PostgreSQL URI' -MaskInput | simplex backend add team --credential-stdin
-simplex backend default lab
-simplex project show catalog
-simplex --backend team project show catalog
+Read-Host 'Lab PostgreSQL URI' -MaskInput | commonbasis backend add lab --credential-stdin
+Read-Host 'Team PostgreSQL URI' -MaskInput | commonbasis backend add team --credential-stdin
+commonbasis backend default lab
+commonbasis project show catalog
+commonbasis --backend team project show catalog
 ```
 
 To replace or restore the URI, run
 
 ```powershell
-Read-Host 'Replacement URI' -MaskInput | simplex backend rotate lab --credential-stdin
+Read-Host 'Replacement URI' -MaskInput | commonbasis backend rotate lab --credential-stdin
 ```
 
 #### Rotate or forget a credential
 
-Rotation preserves the default and CA path. Invalid input leaves the old credential alone. A valid but incorrect URI must be corrected with another rotation. `simplex backend forget-credential lab` deletes only that profile's credential in the current store. It keeps the profile selected if it was the default, so future connections fail explicitly until you rotate it or choose another backend. Forget credentials before retiring a home or switching default keychains.
+Rotation preserves the default and CA path. Invalid input leaves the old credential alone. A valid but incorrect URI must be corrected with another rotation. `commonbasis backend forget-credential lab` deletes only that profile's credential in the current store. It keeps the profile selected if it was the default, so future connections fail explicitly until you rotate it or choose another backend. Forget credentials before retiring a home or switching default keychains.
 
 ### Automation and existing profiles
 
-Keep the password-free `--postgres` endpoint and name a separate `--password-env` for each backend. For example, `simplex backend add ci --postgres postgresql://runner@db.example.org/catalog --password-env CI_CATALOG_PASSWORD`. Existing profiles still use their configured variable, including `SIMPLEX_PG_PASSWORD` when no other name was specified. Managed profiles ignore those variables. To switch to Keychain or Credential Manager, add a new named profile, check its project and explicitly change the default.
+Keep the password-free `--postgres` endpoint and name a separate `--password-env` for each backend. For example, `commonbasis backend add ci --postgres postgresql://runner@db.example.org/catalog --password-env CI_CATALOG_PASSWORD`. Existing profiles still use their configured variable, including `SIMPLEX_PG_PASSWORD` when no other name was specified. Managed profiles ignore those variables. To switch to Keychain or Credential Manager, add a new named profile, check its project and explicitly change the default.
 
 Upgrade all clients sharing a home before adding a managed profile. Even builds supporting Windows credentials alone cannot parse a config containing a macOS Keychain reference. A client that understands both references can list either profile but can use, rotate or forget it only on its own platform. Keep a separate home for older builds. This does not change the database schema.
 
@@ -190,30 +207,30 @@ Build on each machine. Use an existing disposable PostgreSQL database with a tru
 **Maintainer on A:** `migrate` creates the tables in the current schema and checks the embedded migrations on subsequent runs. It does not provision a server, database or users.
 
 ```sh
-simplex backend add lab --postgres postgresql://user@db.example.org/simplex
-simplex --backend lab migrate
-simplex --backend lab project create catalog
-simplex --backend lab --project catalog note "The preview inventory lists A and B." --run A
+commonbasis backend add lab --postgres postgresql://user@db.example.org/simplex
+commonbasis --backend lab migrate
+commonbasis --backend lab project create catalog
+commonbasis --backend lab --project catalog note "The preview inventory lists A and B." --run A
 ```
 
 **B:** use A's project UUID in place of `PROJECT`. Find the first receipt in the inbox, then use its `receipt` value in place of `FIRST`.
 
 ```sh
-simplex backend add team --postgres postgresql://user@db.example.org/simplex
-simplex --backend team project show PROJECT
-simplex --backend team --project PROJECT inbox
-simplex --backend team --project PROJECT note "A second enrollment path also lists C." --challenges FIRST --source inventory.txt --revision demo-2 --run B
+commonbasis backend add team --postgres postgresql://user@db.example.org/simplex
+commonbasis --backend team project show PROJECT
+commonbasis --backend team --project PROJECT inbox
+commonbasis --backend team --project PROJECT note "A second enrollment path also lists C." --challenges FIRST --source inventory.txt --revision demo-2 --run B
 ```
 
-**Back on A:** `simplex --backend lab --project PROJECT` shows the original alongside B's challenge. B's `finding.relation.challenges` points to the first UUID. `--corroborates` and `--corrects` also point to earlier receipts in the same project. None of these links settles the issue.
+**Back on A:** `commonbasis --backend lab --project PROJECT` shows the original alongside B's challenge. B's `finding.relation.challenges` points to the first UUID. `--corroborates` and `--corrects` also point to earlier receipts in the same project. None of these links settles the issue.
 
 ## Revisit a finding
 
-Start with `simplex view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread and all reviewed claims. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts only standalone reports without a whole review at that cutoff. A reply takes its parent out of that count without evaluating it. Simplex does not infer relevance from text.
+Start with `commonbasis view` or omit the command with a project selected. Each thread contains the original and all its linked replies, including replies to replies, through the returned event cutoff. Threads with recent activity come first. `view --limit 1` returns one whole thread and all reviewed claims. Use `view ID` with any receipt in a thread to see it in context. `unlinked_pending` counts only standalone reports without a whole review at that cutoff. A reply takes its parent out of that count without evaluating it. CommonBasis does not infer relevance from text.
 
 For example, if a third report challenges the first and the second is unrelated, a fresh view shows events 1 and 3 together and leaves 2 separate. A scan started through event 2 still excludes 3. Continue a view with `view --cursor CURSOR`; start a new one to pick up later reports. The original `receipt ID` and a submission retry remain unchanged. Use `inbox` for the chronological record. View and inbox cursors are not interchangeable.
 
-- **Selection:** `--backend` overrides `SIMPLEX_BACKEND`, then the default set by `simplex backend default NAME`. Use `local` for SQLite. `simplex backend list` shows registered names. `--project` overrides `SIMPLEX_PROJECT`; a name is local to a store. Missing projects and unknown profiles fail instead of falling back. `SIMPLEX_RUN` supplies a label unless `--run` is set; otherwise the CLI generates one.
+- **Selection:** `--backend` overrides `SIMPLEX_BACKEND`, then the default set by `commonbasis backend default NAME`. Use `local` for SQLite. `commonbasis backend list` shows registered names. `--project` overrides `SIMPLEX_PROJECT`; a name is local to a store. Missing projects and unknown profiles fail instead of falling back. `SIMPLEX_RUN` supplies a label unless `--run` is set; otherwise the CLI generates one.
 - **Recovery:** after a lost reply use the original project UUID and `receipt --request KEY`. If needed repeat the identical `note` with `--request KEY` under the same actor and project UUID. The original receipt is returned even if the run label changes. Changed content conflicts. A new key is a separate report. `receipt FIRST` looks up a receipt directly.
 - **Paging:** `inbox --limit 10` returns a `through` cutoff and a `next_cursor`. Pass the cursor to `inbox --cursor CURSOR` until it is null. To find later submissions, start another scan with `inbox --after THROUGH`. Keep the same project UUID throughout.
 
@@ -222,10 +239,10 @@ For example, if a third report challenges the first and the second is unrelated,
 An empty inbox scan means no new arrivals in that range. To find unfinished reports, including older ones with replies, run:
 
 ```sh
-simplex reports --pending
-simplex reports --cursor NEXT_CURSOR
-simplex reports RECEIPT
-simplex reports RECEIPT --at PIN
+commonbasis reports --pending
+commonbasis reports --cursor NEXT_CURSOR
+commonbasis reports RECEIPT
+commonbasis reports RECEIPT --at PIN
 ```
 
 For a handoff, the saved pin lets you reconstruct the earlier answer. Before repeating a request, use the unpinned command to check current coverage and any remaining challenges.
@@ -245,9 +262,9 @@ A sentence is still enough. When another agent needs the exact bytes, include th
 **Retain a permitted file.** Only `--retain` uploads bytes. The local filename need not match the locator. The store commits the receipt and content together. Other project readers can retrieve the bytes even after the submitter removes the file. Supply `--sha256` as well to require a known digest at upload.
 
 ```sh
-simplex --project PROJECT note "Two names listed. Is the list complete?" --source logs/run.txt --revision build-8 --retain inventory.txt
-simplex --project PROJECT view
-simplex --project PROJECT evidence RECEIPT --at PIN
+commonbasis --project PROJECT note "Two names listed. Is the list complete?" --source logs/run.txt --revision build-8 --retain inventory.txt
+commonbasis --project PROJECT view
+commonbasis --project PROJECT evidence RECEIPT --at PIN
 ```
 
 Use the receipt ID and view pin from the fresh `view`. `finding.evidence` shows the SHA-256 and whether the project holds a copy. The bytes appear only in `evidence` output. An earlier view pin excludes later receipts. If the submission response was lost, `receipt --request KEY` works without the original file.
@@ -255,8 +272,8 @@ Use the receipt ID and view pin from the fresh `view`. `finding.evidence` shows 
 **Pin a reference instead.** For a reader with independent access to an archive, use `--sha256` without `--retain`. This records the expected digest, not a promise that the archive is reachable. For example, the [research archive](../experiments/replay/intake/handoff.md#can-the-next-checkout-open-the-sources) moved a file while keeping the original receipt locator:
 
 ```sh
-simplex --project PROJECT note "Check the first migration." --source evidence/records/metadata.jsonl --revision run-3 --sha256 d7adfc385f509b730c832c6bf7456e5de45068d38ea322382520f16d097194a2
-simplex --project PROJECT evidence RECEIPT --archive experiments/replay/intake/records/client.json
+commonbasis --project PROJECT note "Check the first migration." --source evidence/records/metadata.jsonl --revision run-3 --sha256 d7adfc385f509b730c832c6bf7456e5de45068d38ea322382520f16d097194a2
+commonbasis --project PROJECT evidence RECEIPT --archive experiments/replay/intake/records/client.json
 ```
 
 The reader explicitly supplies a trusted JSON manifest. Its `archive_paths` object maps the **exact** source string to a file relative to the manifest directory, here `"evidence/records/metadata.jsonl": "metadata.jsonl"`. Duplicate keys and paths outside the archive fail. There is no filename search, network fetch or substitution of current content. The project does not copy or cache a resolved external file.
@@ -296,9 +313,9 @@ Only the designated maintainer should publish. This is a working agreement, not 
 Supply only passages approved for retention. `"sha256": "auto"` asks the CLI to hash the exact UTF-8 bytes of each decoded `passage`, here without a final newline. Preview and publication expand it independently without editing the file. `candidate.evidence` shows the concrete hashes. You can also supply a lowercase SHA-256 instead; a mismatch fails. Only concrete hashes enter history and the CLI checks them on retrieval. It does not open `source` or verify the passage against the original. A lead without evidence can stay in the inbox.
 
 ```sh
-simplex --project PROJECT preview change.json
-simplex --project PROJECT publish change.json --digest DIGEST
-simplex --project PROJECT history
+commonbasis --project PROJECT preview change.json
+commonbasis --project PROJECT publish change.json --digest DIGEST
+commonbasis --project PROJECT history
 ```
 
 Inspect the preview before using its top-level `digest` in place of `DIGEST`. It binds the proposed change, selected receipts and linked challenges and corrections. Editing an auto-hashed passage or adding a correction to a selected receipt requires another review (`review_changed`). An unrelated note does not. If another publication wins, start from the new revision (`stale_base`). A lost reply is different: retry the identical publication with `--request KEY` from stderr. A committed retry returns the original result, even if the project has advanced.
@@ -319,8 +336,8 @@ Save `changes.json` as an ordered JSON array of 1 to 64 [complete changes](#publ
 With the backend and project selected, use the [independently verified fingerprint](#verify-a-project-destination) on both calls:
 
 ```sh
-simplex --expect-destination FINGERPRINT preview-set changes.json
-simplex --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
+commonbasis --expect-destination FINGERPRINT preview-set changes.json
+commonbasis --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
 ```
 
 **Review before publishing.** Preview reads one event cutoff (`through`) without writing. Inspect each `changes` entry as a single preview, including `candidate`, `inputs` and `challenges`. Save the file and preview privately. The top-level `digest` binds the destination, reviewer and ordered member digests. Only use that value for `SET_DIGEST`. The ordered `requests` are stable member UUIDs, not additional approvals.
@@ -335,7 +352,7 @@ Links do not extend that review to every prerequisite. For example, a correction
 
 ## Replay a reading
 
-Save the `pin` from `view`. Then run `simplex --project PROJECT note "C also enrolled." --challenges FIRST --basis PIN`, substituting the saved pin. A fresh default view shows the challenge under `claims.inventory.challenges`, even if the thread is off the first page. A new review can address the challenge by including its receipt among the inputs. Simplex keeps following corrections and challenges to all receipts ever evaluated for that claim through the selected revision. Reviewing just the reply neither re-evaluates the original nor hides later challenges to it. A disposition for one claim does not resolve another claim's challenge.
+Save the `pin` from `view`. Then run `commonbasis --project PROJECT note "C also enrolled." --challenges FIRST --basis PIN`, substituting the saved pin. A fresh default view shows the challenge under `claims.inventory.challenges`, even if the thread is off the first page. A new review can address the challenge by including its receipt among the inputs. CommonBasis keeps following corrections and challenges to all receipts ever evaluated for that claim through the selected revision. Reviewing just the reply neither re-evaluates the original nor hides later challenges to it. A disposition for one claim does not resolve another claim's challenge.
 
 `view --at PIN` replays the reviewed revision and incoming material through the saved event. `view --reviewed-only` excludes incoming material and returns a revision pin under `account.pin`; use `view --reviewed-only --at PIN` to replay it. `history --at PIN` accepts either kind. Neither pin is a pagination cursor. Publications use project event numbers too, so inbox events can have gaps.
 
@@ -348,9 +365,9 @@ An empty inbox means no new **receipts** in the range. A maintainer may still ha
 **Fix one end point.** Keep the [trusted destination](#verify-a-project-destination), project UUID and last assessed view position: reviewed revision `R` and project event `E`. Use zero for both on a first pass. With the same project selected throughout, run:
 
 ```sh
-simplex --expect-destination FINGERPRINT history --after-revision R --limit 50
-simplex --expect-destination FINGERPRINT inbox --after E --at PIN
-simplex --expect-destination FINGERPRINT reports --pending --at PIN
+commonbasis --expect-destination FINGERPRINT history --after-revision R --limit 50
+commonbasis --expect-destination FINGERPRINT inbox --after E --at PIN
+commonbasis --expect-destination FINGERPRINT reports --pending --at PIN
 ```
 
 Use the first history page's `pin` for `PIN`, even when `revisions` is empty. Its `revision` and `through` are the observed end revision and event, **not** the last row on that page. `after_revision` and the pinned inbox's `after` are exclusive lower bounds in their respective units. Record the observed position separately from the assessment.
@@ -372,9 +389,9 @@ Revisit older pending work and each external source's last assessment. A new con
 Suppose a test passed, but the warm run used an old executable. Which plans relied on that result? With the project selected:
 
 ```sh
-simplex find --source run.log
-simplex trace run --at PIN
-simplex trace cold --at PIN
+commonbasis find --source run.log
+commonbasis trace run --at PIN
+commonbasis trace cold --at PIN
 ```
 
 Use the `pin` and a claim ID from `find`. `trace` shows the focus and its immediate neighbors, including their evidence, open questions and outstanding challenges. Follow another ID with the same pin. A revision-only pin omits incoming material. `find TEXT` searches reviewed wording, grounds, link reasons and passages without regard to case. `find --receipt ID` and `find --source LOCATOR` match selected inputs and evidence on the current version of each claim at that pin. For superseded inputs use an earlier pin or `history`; search does not scan the inbox.
@@ -396,7 +413,7 @@ To record the connection, use a claim like this in the publication example:
 }
 ```
 
-Publish the targets first. Each link names the target's **own review revision** in this project, not the revision of the entire view. A link to an older version is explicit. `target_changed` compares that revision with the target's `last_reviewed` at the selected pin. It does not mean the work failed. A cold demo may have independent proof. Check the linked scope, owner and wait before acting. Simplex does not notify the owner or infer missing links.
+Publish the targets first. Each link names the target's **own review revision** in this project, not the revision of the entire view. A link to an older version is explicit. `target_changed` compares that revision with the target's `last_reviewed` at the selected pin. It does not mean the work failed. A cold demo may have independent proof. Check the linked scope, owner and wait before acting. CommonBasis does not notify the owner or infer missing links.
 
 Claim kinds are `intent`, `condition`, `observation`, `assessment`, `work`, `proof`, `proposal` and `decision`. Recording a proposal does not approve it. Links can `implement` an intent (`implements`), name a prerequisite (`depends_on`), provide support (`supports`), identify a test (`checks`) or record a reference (`mentions`). Keep mentions distinct from dependencies. Each publication supplies the complete new claim, including the links to keep.
 
@@ -405,7 +422,7 @@ Claim kinds are `intent`, `condition`, `observation`, `assessment`, `work`, `pro
 For a note reading `The runner reused a binary; disable caching.`, a reviewer can add `"part": "reused a binary"` to its input. Each input selects at most one unique, literal excerpt of the original note. Leave `part` out to evaluate the whole note.
 
 ```sh
-simplex note "Keep the cache." --withdraws RECEIPT --part "disable caching"
+commonbasis note "Keep the cache." --withdraws RECEIPT --part "disable caching"
 ```
 
 Only the original actor can withdraw a proposal. Sessions with the same login count as one actor. Replies without `--part` apply to the whole receipt. A correction, challenge or withdrawal affects overlapping excerpts, not a disjoint observation. A withdrawal prevents incorporating the withdrawn excerpt or the whole receipt, even after another preview. The reviewer can record `no_change` with grounds. Use `view RECEIPT` for the original and all replies.
@@ -430,7 +447,15 @@ Here `comparison_result` is `absent_at_both`, not `deleted`. A `present` base an
 
 ## Check the handoff
 
-`cargo test --locked` runs the local command tests. After building both debug and release binaries, `python3 -B tests/operations.py` exercises the launcher and SQLite recovery in a temporary home. With Python 3 and Docker, `python3 -B tests/postgres.py` runs the contract against SQLite and a disposable TLS PostgreSQL 16 container, including a dump and restore. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed. On Windows use `python -B tests\operations.py` and `python -B tests\postgres.py`.
+`cargo test --locked` runs the local command tests. After building both debug and release binaries, `python3 -B tests/operations.py` exercises both launchers, repair, rollback and SQLite recovery in a temporary home. With Python 3 and Docker, `python3 -B tests/postgres.py` runs the contract against SQLite and a disposable TLS PostgreSQL 16 container, including a dump and restore. It generates test credentials, publishes only a loopback port, verifies that PostgreSQL received the findings and stops the container. No existing project is needed. On Windows use `python -B tests\operations.py` and `python -B tests\postgres.py`.
+
+### Command transition result
+
+On Windows, a fresh install from either executable in [the first dual-command build](https://github.com/lossyrob/simplex/commit/a7da5883523d29f91386fa957323ac02aaad2b17) created both commands before any upgrade. In a separate disposable SQLite home, the [earlier managed client](https://github.com/lossyrob/simplex/commit/c98da52e50570c6cde7a553cb32849d478b489ef) selected that build. Running `simplex install` then added `commonbasis` without changing the selection or replacing the old launcher.
+
+Both names reached the same project, including its earlier reading, reviewed history, retained bytes and open challenge. Retrying the original publication did not add a revision. After `commonbasis rollback`, both names ran the older client and recovered a receipt written by the new one.
+
+An independent [Apple silicon rehearsal](https://github.com/lossyrob/simplex/issues/140#issuecomment-8012833660) used the proposed repository name. Both commands worked before the first upgrade and recovered the original receipt after rollback on an older installation. These checks cover one older build and disposable homes, not every historical client, profile or signed upgrade.
 
 ### Pinned return result
 
