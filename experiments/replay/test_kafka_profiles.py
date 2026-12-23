@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 import unittest
+from unittest.mock import Mock
 
 from kafka.fork.profiles import compare
 
@@ -12,7 +13,7 @@ class ProfileEvidence(unittest.TestCase):
         evidence = json.loads((root / "evidence.json").read_text(encoding="utf-8"))
         for file, source in [("append.rs", root.parent / "instance/submissions/fir.rs"),
                              ("subtract.rs", root / "subtract.rs")]:
-            self.assertEqual(evidence["rust"][file], sha256(source.read_bytes()).hexdigest())
+            self.assertEqual(evidence["rust"][file], sha256(compare.archived_source(source)).hexdigest())
         oracle = compare.read_oracle(root / "oracle.tsv")
         expected = {}
         for (profile, current), (default, values) in oracle.items():
@@ -27,6 +28,11 @@ class ProfileEvidence(unittest.TestCase):
             self.assertEqual(expected.pop(key),
                              (row["default"], row["java"], row["rust"], row["equal"]))
         self.assertFalse(expected)
+
+    def test_recover_recorded_line_endings_without_normalizing_other_bytes(self):
+        source = Mock()
+        source.read_bytes.return_value = b"one \r\ntwo\nthree\r"
+        self.assertEqual(compare.archived_source(source), b"one \ntwo\nthree\r")
 
     def test_held_out_default_distinguishes_both_absent_cases_only(self):
         oracle = compare.read_oracle(compare.HERE / "oracle.tsv")

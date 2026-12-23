@@ -1,6 +1,5 @@
 """Reproduce the comparison in scratch space. Requires Git and rustc."""
 from pathlib import Path
-from shutil import copyfile
 from subprocess import check_output, run
 from tempfile import TemporaryDirectory
 
@@ -8,6 +7,11 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 PROFILES = ("standard", "compact,delete", "delete,compact", "compact")
 OPS = ("append", "subtract")
+
+
+def archived_source(source):
+    """Reconstruct the LF bytes used in this run, even in an older CRLF checkout."""
+    return source.read_bytes().replace(b"\r\n", b"\n")
 
 
 def read_oracle(path):
@@ -51,10 +55,12 @@ def main():
         work = Path(scratch).resolve()
         product = work / "product"
         product.mkdir()
-        copyfile(HERE.parent / "instance/submissions/fir.rs", product / "append.rs")
-        copyfile(HERE / "subtract.rs", product / "subtract.rs")
+        original = HERE.parent / "instance/submissions/fir.rs"
+        (product / "append.rs").write_bytes(archived_source(original))
+        (product / "subtract.rs").write_bytes(archived_source(HERE / "subtract.rs"))
         before = measure(work, rows, False)
-        run(["git", "apply", str(HERE / "explicit.patch")], cwd=work, check=True)
+        run(["git", "apply", "-"], input=archived_source(HERE / "explicit.patch"),
+            cwd=work, check=True)
         after = measure(work, rows, True)
         print("Original", before, "With explicit defaults", after)
         if before != dict(zip(PROFILES, (4, 3, 4, 2))) or any(n != 4 for n in after.values()):

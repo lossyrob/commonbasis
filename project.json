@@ -806,8 +806,8 @@
     },
     "archiveRules": {
       "source": "experiments/replay/.gitattributes",
-      "observed": "Intake, returning and reconciliation archives use LF on checkout. Verify new paths and existing copies independently.",
-      "sha256": "50ae67b519175c30dcecb41bacd339f7c399ab90c57152a6623f55a1d95d3db7"
+      "observed": "Intake, returning, reconciliation and Kafka profile archives request LF. Restore the original APPEND source line endings in scratch space for existing copies. Check both checkout paths.",
+      "sha256": "b0eecc6882176623de5ec552135eabc6f1f653ead99b833dff9e3093bc477e83"
     },
     "windowPlans": {
       "source": "experiments/replay/first-use/assessment.md",
@@ -1007,7 +1007,7 @@
     "profileChange": {
       "source": "experiments/replay/kafka/fork/profiles/README.md",
       "observed": "Two maintainers and three receiving engineers accepted a joint preview. An independent engineer caught the mismatched defaults. Changing only the default to compact distinguished both absent cases and left the stored cases intact.",
-      "sha256": "4c1710bb1049f96a24b806029a399ded850359219d4a4753896d1e65fa39d025"
+      "sha256": "a75e856e9fb1399c1764b02613c30bcff05cb836b4ffa61d61a376304c23bab4"
     }
   },
   "commitments": {

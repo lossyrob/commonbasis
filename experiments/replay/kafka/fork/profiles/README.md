@@ -33,22 +33,26 @@ All participant launches used GPT-6.2 Sol medium. The coordinator and independen
 
 ## Reproduce the engineering check
 
-From the Simplex root, Git, Python 3.9+ and Rust 2021 can reproduce the Rust measurements against the saved [Java results](oracle.tsv). Use the [SDK setting](../histories/README.md) if needed. The script compiles trusted local fixtures in temporary space and applies the experimental patch only there.
+From the Simplex root, Git, Python 3.9+ and Rust 2021 can reproduce the Rust measurements against the saved [Java results](oracle.tsv). Use the [SDK setting](../histories/README.md) if needed. The recorded source hashes and builds use LF. The replay restores CRLF pairs to LF in scratch space so an existing checkout of the older APPEND example also works. The script compiles trusted local fixtures in temporary space and applies the experimental patch only there.
 
 ```sh
 p="$PWD/experiments/replay/kafka/fork/profiles"
 python3 -B "$p/compare.py"
 ```
 
-To independently regenerate the JVM results, first follow the [history setup](../histories/README.md#verify-the-active-histories) for a disposable `ua` checkout with a warmed cache. Set `home` to that checkout's containing directory. Use only trusted builds. The wrapper and command here use the same pinned Temurin image.
+To independently regenerate the JVM results, first follow the [history setup](../histories/README.md#verify-the-active-histories) for a disposable `ua` checkout with a warmed cache. Set `home` to that checkout's containing directory. Use only trusted builds. Use an LF checkout for the POSIX build wrappers from that setup. The wrapper and command here use the same pinned Temurin image. The scratch copy below also works when a previously checked out oracle still has CRLF endings.
 
 ```sh
+probes=$(mktemp -d)
+for f in Verify.java oracle.sh oracle.tsv; do
+    python3 -c 'import pathlib, sys; sys.stdout.buffer.write(pathlib.Path(sys.argv[1]).read_bytes().replace(b"\r\n", b"\n"))' "$p/$f" > "$probes/$f" || exit 1
+done
 "$home/build" :metadata:jar :storage:jar :storage:storage-api:jar :raft:jar :server-common:jar :clients:jar
 docker run --rm --network none --read-only --cpus=1 --memory=600m \
   -v "$home/product:/product:ro" -v "$home/gradle/caches/modules-2/files-2.1:/cache:ro" \
-  -v "$p:/probes:ro" --tmpfs /tmp:rw,nosuid,size=96m -w /tmp \
+  -v "$probes:/probes:ro" --tmpfs /tmp:rw,nosuid,size=96m -w /tmp \
   eclipse-temurin@sha256:1d0ac6d98a063ae0e3971141faa815077dbf7a76aff7759fd1123d7256307ca9 \
-  bash /probes/oracle.sh > "$home/current.tsv" && cmp "$home/current.tsv" "$p/oracle.tsv"
+  bash /probes/oracle.sh > "$home/current.tsv" && cmp "$home/current.tsv" "$probes/oracle.tsv"
 ```
 
 [Verify.java](Verify.java) calls the package planner directly. Each row gives the profile, schema default, stored value (`null` means absent), APPEND result, SUBTRACT result and an end marker. An empty result is one newline on stdout. The check compares exact bytes. The saved participant labels identify disposable branches, not public Git objects. The reproducible part is the comparison, not the agent decisions.
