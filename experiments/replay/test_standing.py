@@ -77,6 +77,29 @@ class Standing(unittest.TestCase):
                                  ["delivered"] * 6 + ["failed", "delivered"])
             self.assertEqual(opens, {k for k, r in receipts.items() if r["outcome"] == "delivered"})
 
+    def test_changes_after_mail_and_ordinary_visits(self):
+        for arm in measure.ARMS:
+            saved = measure.initial()
+            mail = {}
+            visits, changes = Counter(), Counter()
+            for r in self.events:
+                if r["arm"] != arm or r["op"] not in ("open", "save"):
+                    continue
+                route = r["route"]
+                if r["op"] == "open":
+                    mail[route] = bool(r["ids"])
+                    visits[mail[route]] += 1
+                elif saved[route] != r["test"]:
+                    changes[mail[route]] += 1
+                    if arm != "Quartz" and not mail[route]:
+                        self.assertEqual((route, r["who"], r["stage"], r["test"]),
+                                         ("52", "Bay", 3, "B2"))
+                    saved[route] = r["test"]
+            if arm == "Quartz":
+                self.assertEqual((visits, changes), ({False: 12}, {False: 6}))
+            else:
+                self.assertEqual((visits, changes), ({True: 7, False: 1}, {True: 5, False: 1}))
+
     def test_bookings_and_lab(self):
         expected = [(f'{r["arm"]}-{r["batch"]}-{route}', test)
                     for r in self.events if r["op"] == "cut"
@@ -166,3 +189,12 @@ class Standing(unittest.TestCase):
             self.assertEqual(cut, base)
             self.assertEqual({r: job for r, job in shadow.mapped(stage).items()
                               if cut["selections"][r] != job}, owed)
+
+    def test_recorded_close_decisions(self):
+        records = json.loads((measure.ROOT / "closing.json").read_text(encoding="utf-8"))
+        self.assertEqual([r["calls"] for r in records["office"]], [5, 8, 4])
+        self.assertEqual([r["batch2"] for r in records["office"]],
+                         [{}, {}, {"23": "U7", "52": "R4"}])
+        for case in ("ordinary", "listed", "earlier"):
+            expected = {"14": "B2", "38": "U7"} if case == "earlier" else {}
+            self.assertEqual([r["batch2"] for r in records[case]], [expected] * 3)

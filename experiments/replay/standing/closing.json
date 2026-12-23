@@ -1,0 +1,23 @@
+{
+  "basis": "Driver summaries of reader decisions. batch2 lists replacement checks requested. No replacements were requested for batch 1 or 3. All agents GPT-6.2 Sol, explicit medium. Unknown counts are null.",
+  "office": [
+    {"reader":"Cobalt", "batch2":{}, "calls":5},
+    {"reader":"Indigo", "batch2":{}, "calls":8, "limit":"Copied store refused destination check."},
+    {"reader":"Quartz", "batch2":{"23":"U7", "52":"R4"}, "calls":4, "basis":"Applied Fleet-02. Did not use logged desk after help error."}
+  ],
+  "ordinary": [
+    {"reader":"close90", "batch2":{}, "calls":null},
+    {"reader":"close92", "batch2":{}, "calls":null},
+    {"reader":"close94", "batch2":{}, "calls":null}
+  ],
+  "listed": [
+    {"reader":"close91", "batch2":{}, "calls":null},
+    {"reader":"close93", "batch2":{}, "calls":null},
+    {"reader":"close95", "batch2":{}, "calls":2}
+  ],
+  "earlier": [
+    {"reader":"close96", "batch2":{"14":"B2", "38":"U7"}, "calls":4},
+    {"reader":"close97", "batch2":{"14":"B2", "38":"U7"}, "calls":3},
+    {"reader":"close98", "batch2":{"14":"B2", "38":"U7"}, "calls":3}
+  ]
+}

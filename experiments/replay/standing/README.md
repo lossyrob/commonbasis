@@ -1,6 +1,6 @@
 # What if the old plan runs unless an owner changes it?
 
-**All four desks participated. Targeted maintenance reduced owner visits from twelve to eight.** It also added five maintainer visits, including setup and one check on delivery. Counting both roles, each targeted group needed one more visit than asking every owner before every batch.
+**Seven owner visits followed mail. We scheduled an eighth. Together they replaced twelve visits.** The extra visit mattered. It corrected one reservation before outdated mail arrived. All four desks participated in each group. Each targeted office also needed five maintenance visits, including setup and a delivery check.
 
 | Method | Owner visits | Maintainer visits | Owner shell calls | Maintainer shell calls |
 | --- | ---: | ---: | ---: | ---: |
@@ -8,7 +8,7 @@
 | Targeted, Markdown | 8 | 5 | 33 | 22 |
 | Targeted, local Simplex | 8 | 5 | 40 | 28 |
 
-These are agent visits and self-reported shell calls. One shell call can include several commands. We cannot convert them into model cost or human minutes. Under either targeting method, spending five maintainer visits to save four owner visits might make sense when an owner's attention costs more. This office gives no evidence of a unique benefit from a store.
+The direct and Markdown groups each reported 55 shell calls. The local Simplex group reported 68. The 22 and 15 fewer owner calls in the targeted groups came with 22 and 28 maintainer calls respectively. These are agent visits and self-reported shell calls. One shell call can include several commands. We cannot convert them into model cost or human minutes. Under either targeting method, spending five maintainer visits to save four owner visits might make sense when an owner's attention costs more. This office gives no evidence of a unique benefit from a store.
 
 ## What the messages changed
 
@@ -18,7 +18,11 @@ In each targeted group, five delivered messages reached reservations that still 
 
 ## What the lab actually ran
 
-Every method made all 12 scheduling decisions correctly. Three groups × three batches × four routes gave 36 decisions, including three deliberate stand-downs. The [archived results](runs.jsonl) cover all 33 jobs dispatched. We ran the [historical checkout procedure](../first-use/recurrence.py) with two workers on macOS and Git 2.40.1. We kept automatic CRLF conversion on for a fresh installation (B2) and upgrades from two different proposals to the same destination (U7 and R4).
+Each group made all 12 scheduling decisions correctly **with the visits provided**. Five of the six needed changes in each targeted group followed mail. The Driver's ordinary visit supplied the sixth, Bay's correction on 52. Neither maintainer returned between the last update at 17:48 and dispatch at 18:01. Without the supplied visit Bay would have had U7 saved, an instruction to use R4 and a requirement for B2. We did not observe that choice in this run.
+
+The twelve direct visits changed six reservations. Seven visits after mail changed five per targeted group. All four stale messages across the two groups were opened. The owners cited Fleet-03 and kept their already correct selections. That tells us little about the effect on a plan that still needed work.
+
+Three groups × three batches × four routes gave 36 decisions, including three deliberate stand-downs. The [archived results](runs.jsonl) cover all 33 jobs dispatched. We ran the [historical checkout procedure](../first-use/recurrence.py) with two workers on macOS and Git 2.40.1. We kept automatic CRLF conversion on for a fresh installation (B2) and upgrades from two different proposals to the same destination (U7 and R4).
 
 * All 15 U7 runs exposed the same three test failures. All nine R4 runs and all nine B2 runs passed. This is repeated execution on three fixed histories. It says little about the frequency of failures across real projects.
 * Keeping the initial selections frozen would have left six of 12 decisions correct. Allowing only the ordinary Bay update would have left eight correct. Both calculations miss four required runs of the failing path. These are replays of saved choices. No unattended group of agents was observed.
