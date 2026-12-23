@@ -105,9 +105,18 @@ enum Command {
     },
     /// Show accepted changes and their inputs in revision order.
     History {
-        /// Stop at this view or revision pin.
+        /// Stop at a view pin. Unpaged history also accepts a revision pin.
         #[arg(long)]
         at: Option<String>,
+        /// Page publications strictly after this reviewed revision (not an event).
+        #[arg(long, value_parser = clap::value_parser!(i64).range(0..))]
+        after_revision: Option<i64>,
+        /// Continue a history page at the same pin.
+        #[arg(long, conflicts_with_all = ["after_revision", "at"])]
+        cursor: Option<String>,
+        /// Opt into paging, with 1 to 500 publications per page (default 50).
+        #[arg(long, value_parser = clap::value_parser!(i64).range(1..=500))]
+        limit: Option<i64>,
     },
     /// Inspect a change without publishing. Use "sha256": "auto" to hash a passage.
     Preview { file: PathBuf },
@@ -130,8 +139,11 @@ enum Command {
     /// Read arrivals in event order, regardless of subsequent review.
     Inbox {
         /// Continue the previous page at the same project and event cutoff.
-        #[arg(long, conflicts_with = "after")]
+        #[arg(long, conflicts_with_all = ["after", "at"])]
         cursor: Option<String>,
+        /// Read arrivals only through this view pin, e.g. from paged history.
+        #[arg(long)]
+        at: Option<String>,
         /// Start a new scan after this event.
         #[arg(long)]
         after: Option<i64>,
@@ -250,6 +262,15 @@ fn page(cursor: &str, project: &str) -> Result<(i64, i64)> {
     ensure!(id == project, "cursor belongs to a different project");
     let (after, through) = events.split_once(':').context("invalid cursor")?;
     Ok((after.parse()?, through.parse()?))
+}
+
+fn pinned_cursor<'a>(cursor: &'a str, kind: &str) -> Result<(i64, &'a str)> {
+    let (command, rest) = cursor.split_once(':').context("invalid cursor")?;
+    ensure!(command == kind, "expected a {kind} cursor");
+    let (after, pin) = rest.split_once(':').context("invalid cursor")?;
+    let after = after.parse::<i64>()?;
+    ensure!(after > 0 && pin.starts_with("at:"), "invalid {kind} cursor");
+    Ok((after, pin))
 }
 
 async fn run(cli: Cli) -> Result<Value> {
@@ -371,12 +392,39 @@ async fn run(cli: Cli) -> Result<Value> {
             let account = reading(&mut store, &project, at.as_deref()).await?;
             json!({"pin":account.pin, "ids":account.find(search)?})
         }
-        Command::History { at } => {
+        Command::History {
+            at,
+            after_revision: None,
+            cursor: None,
+            limit: None,
+        } => {
             let through = match at {
                 Some(pin) => store.cutoff(&project, &pin, true).await?,
                 None => project.last_event,
             };
             json!({"project":project.id, "revisions":store.history(&project,through).await?})
+        }
+        Command::History {
+            at,
+            after_revision,
+            cursor,
+            limit,
+        } => {
+            let (after, pin) = match cursor.as_deref() {
+                Some(token) => {
+                    let (after, pin) = pinned_cursor(token, "history")?;
+                    (after, Some(pin))
+                }
+                None => (after_revision.unwrap_or(0), at.as_deref()),
+            };
+            let page = store
+                .history_page(&project, after, pin, limit.unwrap_or(50))
+                .await?;
+            ensure!(
+                cursor.is_none() || !page.revisions.is_empty(),
+                "invalid history cursor"
+            );
+            json!(page)
         }
         Command::Preview { file } => json!(store.preview(&project, read_change(&file)?).await?),
         Command::Publish {
@@ -515,11 +563,20 @@ async fn run(cli: Cli) -> Result<Value> {
         }
         Command::Inbox {
             after,
+            at,
             cursor,
             limit,
         } => {
-            let (after, through) = match cursor {
+            let (after, through, pin) = match cursor.as_deref() {
+                Some(token) if token.starts_with("inbox:") => {
+                    let (after, pin) = pinned_cursor(token, "inbox")?;
+                    (after, store.cutoff(&project, pin, false).await?, Some(pin))
+                }
                 Some(cursor) => {
+                    ensure!(
+                        !cursor.starts_with("history:"),
+                        "expected an inbox cursor; use history --cursor for a history cursor"
+                    );
                     ensure!(
                         !cursor.starts_with("view:"),
                         "expected an inbox cursor; use view --cursor for a view cursor"
@@ -528,12 +585,32 @@ async fn run(cli: Cli) -> Result<Value> {
                         !cursor.starts_with("reports:") && !cursor.starts_with("pending:"),
                         "expected an inbox cursor; use reports --cursor for a reports cursor"
                     );
-                    page(&cursor, &project.id)?
+                    let (after, through) = page(cursor, &project.id)?;
+                    (after, through, None)
                 }
-                None => (after.unwrap_or(0), project.last_event),
+                None => {
+                    let through = match at.as_deref() {
+                        Some(pin) => store.cutoff(&project, pin, false).await?,
+                        None => project.last_event,
+                    };
+                    (after.unwrap_or(0), through, at.as_deref())
+                }
             };
             let (receipts, next) = store.inbox_page(&project, after, through, limit).await?;
-            json!({"project":project.id, "through":through, "next_cursor":next, "receipts":receipts})
+            if let Some(pin) = pin {
+                ensure!(
+                    cursor.is_none() || !receipts.is_empty(),
+                    "invalid inbox cursor"
+                );
+                let next = receipts
+                    .last()
+                    .filter(|_| next.is_some())
+                    .map(|last| format!("inbox:{}:{pin}", last.event));
+                json!({"project":project.id,"through":through,"pin":pin,
+                    "after":after,"receipts":receipts,"next_cursor":next})
+            } else {
+                json!({"project":project.id, "through":through, "next_cursor":next, "receipts":receipts})
+            }
         }
         Command::Receipt(args) => match (args.id, args.request) {
             (Some(id), None) => json!(store.receipt(&project, id).await?),

@@ -391,6 +391,10 @@ def check_destination(home, original, restored, keys, expected):
     assert copy["project"] == trusted["project"] == project
     assert copy["destination"] != trusted["destination"]
     assert original(*args, *guard, "project", "show") == expected["project"]
+    for command, options in [("history", ["--limit", "1"]),
+                             ("inbox", ["--at", expected["view"]["pin"], "--limit", "1"])]:
+        cursor = original(*args, *guard, command, *options)["next_cursor"]
+        restored(*args, *guard, command, "--cursor", cursor, error="destination_mismatch")
     change = expected["history"]["revisions"][0]["change"].copy()
     change["base"] = expected["view"]["revision"]
     path = home / "guard.json"
@@ -516,6 +520,109 @@ def reviewed_set(home, run, restored, keys, expected, interrupt):
     assert run(*guard, "view") == current
 
 
+def return_after_gap(home, run):
+    """Only the last assessed position survives. Every read uses a fresh process."""
+    project = run("project", "create", "return")["id"]
+    token = run("--project", project, "destination")["destination"]
+
+    def cli(*args, **kwargs):
+        return run("--project", project, "--expect-destination", token, *args, **kwargs)
+
+    empty = cli("history", "--limit", "1")
+    assert empty["pin"] == cli("view")["pin"] and not empty["revisions"] and not empty["next_cursor"]
+    pending = cli("note", "Older question still open.")["receipt"]
+    plan = cli("note", "Plan a rollout.")["receipt"]
+    proof = cli("note", "Only the old build passed.")["receipt"]
+    arrivals_only = cli("history", "--after-revision", "0")
+    assert not arrivals_only["revisions"] and arrivals_only["through"] == 3
+    assert len(cli("inbox", "--at", arrivals_only["pin"])["receipts"]) == 3
+    path = home / "changes.json"
+
+    def change(base, name, text, receipt, target=None):
+        claim = {"id": name, "text": text, "scope": "rollout"}
+        if target:
+            claim["links"] = [{"kind": "depends_on", "target": target, "revision": base,
+                               "reason": "Check the tested version."}]
+        return dict(project=project, base=base, claim=claim, holds=text, reason="Read source",
+                    unknown="Later builds", next="Compare versions",
+                    inputs=[dict(receipt=receipt, disposition="incorporated", reason="Checked")],
+                    evidence=[dict(source=name, revision=str(base + 1), passage=text, sha256="auto")])
+
+    def publish(item):
+        path.write_text(json.dumps(item), encoding="utf-8")
+        result = cli("publish", path, "--digest", cli("preview", path)["digest"])
+        assert result.pop("format") == 1  # Only top-level responses carry the format.
+        return result
+
+    publish(change(0, "plan", "Ship build 7.", plan))
+    assessed = cli("view")
+    current = change(2, "plan", "Ship build 8.", plan, "proof")
+    path.write_text(json.dumps([change(1, "proof", "Tested build 7.", proof, "plan"), current]), encoding="utf-8")
+    pair = cli("publish-set", path, "--digest", cli("preview-set", path)["digest"])
+
+    first = cli("history", "--after-revision", str(assessed["revision"]), "--limit", "1")
+    pin = first["pin"]
+    assert pin == pair["pin"] and first["revision"] == 3 and first["through"] == 6
+    assert first["after_revision"] == 1 and first["revisions"] == pair["revisions"][:1]
+    inbox = cli("inbox", "--at", pin, "--limit", "1")
+    assert inbox["receipts"][0]["receipt"] == pending
+    history_cursor, inbox_cursor = first["next_cursor"], inbox["next_cursor"]
+    assert history_cursor and inbox_cursor
+
+    # Both an arrival and a reversal occur while the first pages are in hand.
+    later = cli("note", "Another check.")
+    pause = publish(change(3, "plan", "Pause rollout.", plan))
+    current["base"] = 4
+    resume = publish(current)
+    second = cli("history", "--cursor", history_cursor)
+    assert second["pin"] == pin and second["after_revision"] == 2 and not second["next_cursor"]
+    assert second["revisions"] == pair["revisions"][1:]
+    assert second == cli("history", "--cursor", history_cursor)
+    assert cli("history", "--at", pin, "--limit", "3")["next_cursor"] is None
+    assert first == cli("history", "--at", pin, "--after-revision", "1", "--limit", "1")
+    rest = cli("inbox", "--cursor", inbox_cursor)
+    assert rest["pin"] == pin and rest["after"] == 1 and not rest["next_cursor"]
+    assert [r["receipt"] for r in rest["receipts"]] == [plan, proof]
+    quiet = cli("inbox", "--at", pin, "--after", str(assessed["through"]))
+    assert not quiet["receipts"] and quiet["through"] == 6 and quiet["pin"] == pin
+    assert [r["event"] for r in first["revisions"] + second["revisions"]] == [5, 6]
+    delta = cli("history", "--after-revision", "3")
+    assert delta["revisions"] == [pause, resume] and not delta["next_cursor"]
+    arrivals = cli("inbox", "--at", delta["pin"], "--after", "6")
+    assert [r["receipt"] for r in arrivals["receipts"]] == [later["receipt"]]
+    assert [r["event"] for r in arrivals["receipts"] + delta["revisions"]] == [7, 8, 9]
+
+    # A quiet return still needs plan@3 -> proof@2 -> plan@1, not just the latest plan.
+    assert not cli("history", "--at", pin, "--after-revision", "3")["revisions"]
+    link = cli("trace", "plan", "--at", pin)["outgoing"][0]["link"]
+    for name, revision in [("proof", 2), ("plan", 1)]:
+        assert (link["target"], link["revision"]) == (name, revision)
+        item = cli("history", "--at", pin, "--after-revision", str(revision - 1), "--limit", "1")
+        cited = item["revisions"][0]["change"]["claim"]
+        assert cited["id"] == name and "build 7" in cited["text"]
+        if name == "proof":
+            link = cited["links"][0]
+    assert cli("reports", "--pending", "--at", pin)["reports"][0]["arrival"]["receipt"] == pending
+
+    rev = f"rev:{project}:3"
+    assert cli("history", "--at", rev) == cli("history", "--at", pin)
+    assert set(cli("history")) == {"format", "project", "revisions"}
+    cli("history", "--at", pin, "--after-revision", "4", error="after-revision")
+    cli("inbox", "--at", pin, "--after", "7", error="after")
+    cli("history", "--limit", "1", "--at", rev, error="expected a view pin")
+    cli("inbox", "--at", rev, error="expected a view pin")
+    cli("history", "--cursor", inbox_cursor, error="history cursor")
+    cli("inbox", "--cursor", history_cursor, error="inbox cursor")
+    cli("history", "--cursor", history_cursor, "--after-revision", "1", error="cannot be used")
+    cli("inbox", "--cursor", inbox_cursor, "--at", pin, error="cannot be used")
+    other = run("project", "create", "other-return")["id"]
+    for command, cursor in [("history", history_cursor), ("inbox", inbox_cursor)]:
+        run("--project", other, command, "--cursor", cursor, error="different project")
+        cli(command, "--cursor", cursor + ":extra", error="invalid")
+        cli(command, "--at", f"at:{project}:2:6", "--limit", "1", error="invalid view pin")
+        cli(command, "--limit", "501", error="invalid value")
+
+
 def standalone_maintainer(home, exe, run):
     """Exercise the actual guide, without a checkout, external hash tool or existing reading."""
     guide = subprocess.check_output([exe, "skill", "maintainer"], cwd=home,
@@ -604,8 +711,19 @@ def local_recovery(home, launcher):
             """ if enable else "DROP TRIGGER interrupt_set")
 
     reviewed_set(home, run, other, keys, expected, interrupt)
+    return_after_gap(home, run)
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
+        # Corrupt only the disposable restore. A page must not decode the whole prefix.
+        db.execute("UPDATE simplex_revision SET change_json='{}' WHERE revision=1")
+        db.commit()
+        args = ["--project", keys[0], "history"]
+        assert other(*args, "--after-revision", "1")["revisions"][0]["revision"] == 2
+        other(*args, "--limit", "1", error="missing field")
+        db.execute("DELETE FROM simplex_revision WHERE revision=2")
+        db.commit()
+        other(*args, "--after-revision", "1", error="incomplete reviewed history")
+        other(*args, "--after-revision", "2", error="missing history")
         db.execute("INSERT INTO simplex_schema VALUES(5,'future')")
         db.commit()
     other("project", "show", keys[0], error="found 5")
@@ -647,6 +765,7 @@ def postgres_recovery(container, url, ca, password):
                             "-c", sql], check=True, stdout=subprocess.DEVNULL)
 
         reviewed_set(home, original, restored, keys, expected, interrupt)
+        return_after_gap(home, original)
         standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")
 

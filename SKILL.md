@@ -21,6 +21,10 @@ absolute path on another machine can match and allow a guarded write.
 - `simplex history` shows the publishing account (`reviewer`). A receipt’s `actor` is the
   submitting account. People and agents can share both. A review records
   an interpretation and does not establish who authorized an action.
+- For a bounded return, use `simplex history --after-revision R --limit 50`,
+  then `simplex inbox --after E --at PIN` with its `pin`. R and E are the
+  last assessed revision and event. Finish each scan with its own `--cursor`;
+  an empty inbox can still span publications.
 - `simplex find TEXT` searches reviewed claims only. `simplex trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
 - `simplex reports --pending` finds reports without a whole review or with
@@ -191,6 +195,31 @@ inspect history and review again rather than accepting a new digest blindly.
   switch, independently verify the new destination before writing.
 
 ### One way to return
+
+Start from the last **assessed** revision R and event E for the verified
+project, not the last page seen. Use zero for both if starting from scratch.
+Save the history page's `pin`, `revision` and `through` as **observed**.
+
+```sh
+simplex --expect-destination FINGERPRINT history --after-revision R --limit 50
+simplex --expect-destination FINGERPRINT inbox --after E --at PIN
+simplex --expect-destination FINGERPRINT reports --pending --at PIN
+```
+
+Continue each command separately with `--cursor NEXT_CURSOR` and the same
+destination until null. Reconcile history and inbox by `event`: account for
+every event after E through `through` once and every revision after R through
+`revision`. Count identical retries once. On missing history, conflicting
+overlap, an interrupted scan or uncertain restore, keep the old assessment
+and record the gap. Advance only after assessing the complete interval.
+Use the committed end view, not a page break, to act. Adjacent revisions
+do not prove set membership or separate opportunities to act.
+
+Even on a quiet return, revisit older open work and unfinished assessments
+per source. Follow dependencies by claim **and cited revision**. For revision
+N, use `history --after-revision N_MINUS_ONE --limit 1 --at PIN` and check
+the revision and claim ID. Compare current challenges at the pin. A lookup
+is not a new checkpoint.
 
 Start from the new work, even if no prior claim changed. Check the actual
 implementation, logs, review replies and plans outside the diff. Try
