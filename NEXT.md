@@ -2,9 +2,9 @@
 
 ## What changed
 
-Both investigators found the warning. Only one of three simulated rollout plans specified the exact checkout operation that failed in our lab. A returning reader also lost a plan when a design changed. Following the version the plan used recovered it. We still need a live case where maintenance finds the owner unaided.
+All four outputs matched, but the two implementations used different defaults in two cases. Both maintainers missed it. A fresh engineer caught it. Check what each side actually received before using a passing comparison to skip work.
 
-[Evidence and limits](experiments/factory/periods/07.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/replay/kafka/fork/profiles/README.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -62,7 +62,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -70,7 +70,7 @@ Revisit when a materially different caller, a consequential miss or a handoff th
 
 ### Reason about how the system behaves
 
-Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested.
+Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 

@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodSeven",
-  "update": "Both investigators found the warning. Only one of three simulated rollout plans specified the exact checkout operation that failed in our lab. A returning reader also lost a plan when a design changed. Following the version the plan used recovered it. We still need a live case where maintenance finds the owner unaided.",
+  "record": "profileChange",
+  "update": "All four outputs matched, but the two implementations used different defaults in two cases. Both maintainers missed it. A fresh engineer caught it. Check what each side actually received before using a passing comparison to skip work.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -531,8 +531,8 @@
     },
     "forkTrial": {
       "source": "experiments/replay/kafka/fork/README.md",
-      "observed": "The staged Kafka exercise now includes two handoffs, a pending backport, a raw record check and a working project instance for another engineering task.",
-      "sha256": "d430e1cbc1bfe7b9eff2b9f5b4dc23d61d693bd494bd52b0ea4dcfc39da44f3e"
+      "observed": "The fork now includes two handoffs, a pending backport, a raw record check, a project instance and an ordered profile change.",
+      "sha256": "d5a2df96a2b8bb1421937da6212ccf6da33411e259288ed5815c46805314daf0"
     },
     "forkProbe": {
       "source": "experiments/replay/kafka/fork/TopicPlanBoundaryTest.java",
@@ -806,8 +806,8 @@
     },
     "archiveRules": {
       "source": "experiments/replay/.gitattributes",
-      "observed": "Intake, returning and reconciliation archives use LF on checkout. Verify new paths and existing copies independently.",
-      "sha256": "50ae67b519175c30dcecb41bacd339f7c399ab90c57152a6623f55a1d95d3db7"
+      "observed": "Intake, returning, reconciliation and Kafka profile archives request LF. Restore the original APPEND source line endings in scratch space for existing copies. Check both checkout paths.",
+      "sha256": "b0eecc6882176623de5ec552135eabc6f1f653ead99b833dff9e3093bc477e83"
     },
     "windowPlans": {
       "source": "experiments/replay/first-use/assessment.md",
@@ -1003,6 +1003,11 @@
       "source": "experiments/factory/periods/07.md",
       "observed": "Three of 36 reduced writes failed, all on old code against the migrated table. One proposal review changed two guides. A cited earlier version led back to an unchanged plan.",
       "sha256": "a34f5e3474a3317373bdda0659bb2df16a798362240e0deed8d5fff3369275d0"
+    },
+    "profileChange": {
+      "source": "experiments/replay/kafka/fork/profiles/README.md",
+      "observed": "Two maintainers and three receiving engineers accepted a joint preview. An independent engineer caught the mismatched defaults. Changing only the default to compact distinguished both absent cases and left the stored cases intact.",
+      "sha256": "0a1d3fce327b948ce81019e3cc10ccba12535e2cb91f543b17ef9277d956548a"
     }
   },
   "commitments": {
@@ -1061,10 +1066,11 @@
         "cliReview",
         "cliEvidence",
         "cliTrace",
-        "periodSeven"
+        "periodSeven",
+        "profileChange"
       ],
       "work": [],
-      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check.",
+      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
@@ -1314,13 +1320,14 @@
         "offsetResult",
         "studyCost",
         "studyDecision",
-        "coordinationReview"
+        "coordinationReview",
+        "profileChange"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified.",
+      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection.",
       "reopen": "a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
@@ -1381,10 +1388,11 @@
         "offsetCommand",
         "offsetProbe",
         "offsetRuns",
-        "offsetResult"
+        "offsetResult",
+        "profileChange"
       ],
       "work": [],
-      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested.",
+      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches.",
       "reopen": "new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {

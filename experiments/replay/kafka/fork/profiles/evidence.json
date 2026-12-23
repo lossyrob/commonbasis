@@ -1,0 +1,122 @@
+{
+  "recorded": "2026-12-23T08:23:00Z",
+  "scope": "Preview. Candidate values, no live traffic.",
+  "jdk": "Temurin 17.0.21.1",
+  "source": "1c4ef35 plus preview-21 85df692 files, identical to cf8379b8cabff499ff573336029cb4e5c8938d3b",
+  "rust": {
+    "append.rs": "e92e98dd7608e035f8d8d227c7348483060573f0d22acf95455b5f1f6baefe61",
+    "subtract.rs": "9563578fdb6b295267d034afb64336027ae4a222c8421ba7da3ce82d210339ca"
+  },
+  "java": "9dd4f0bcc627fb3285c12a8b11da86bae1926f89361f7f3ef544a7527f76acfc",
+  "method": "Direct planner called with cleanup.policy from KafkaConfigSchema. standard uses LogConfig.configDefCopy(), named fixture uses its ordered injected list. SQL and production runtime out of scope. All stdout compared exactly including one trailing LF. Stored absent means null.",
+  "rows": [
+    {
+      "profile": "standard",
+      "default": "delete",
+      "operation": "append",
+      "stored": "absent",
+      "java": "delete,compact",
+      "rust": "delete,compact",
+      "equal": true
+    },
+    {
+      "profile": "standard",
+      "default": "delete",
+      "operation": "subtract",
+      "stored": "absent",
+      "java": "delete",
+      "rust": "delete",
+      "equal": true
+    },
+    {
+      "profile": "standard",
+      "default": "delete",
+      "operation": "append",
+      "stored": "compact",
+      "java": "compact",
+      "rust": "compact",
+      "equal": true
+    },
+    {
+      "profile": "standard",
+      "default": "delete",
+      "operation": "subtract",
+      "stored": "compact",
+      "java": "",
+      "rust": "",
+      "equal": true
+    },
+    {
+      "profile": "compact,delete",
+      "default": "compact,delete",
+      "operation": "append",
+      "stored": "absent",
+      "java": "compact,delete",
+      "rust": "delete,compact",
+      "equal": false
+    },
+    {
+      "profile": "compact,delete",
+      "default": "compact,delete",
+      "operation": "subtract",
+      "stored": "absent",
+      "java": "delete",
+      "rust": "delete",
+      "equal": true
+    },
+    {
+      "profile": "compact,delete",
+      "default": "compact,delete",
+      "operation": "append",
+      "stored": "compact",
+      "java": "compact",
+      "rust": "compact",
+      "equal": true
+    },
+    {
+      "profile": "compact,delete",
+      "default": "compact,delete",
+      "operation": "subtract",
+      "stored": "compact",
+      "java": "",
+      "rust": "",
+      "equal": true
+    },
+    {
+      "profile": "delete,compact",
+      "default": "delete,compact",
+      "operation": "append",
+      "stored": "absent",
+      "java": "delete,compact",
+      "rust": "delete,compact",
+      "equal": true
+    },
+    {
+      "profile": "delete,compact",
+      "default": "delete,compact",
+      "operation": "subtract",
+      "stored": "absent",
+      "java": "delete",
+      "rust": "delete",
+      "equal": true
+    },
+    {
+      "profile": "delete,compact",
+      "default": "delete,compact",
+      "operation": "append",
+      "stored": "compact",
+      "java": "compact",
+      "rust": "compact",
+      "equal": true
+    },
+    {
+      "profile": "delete,compact",
+      "default": "delete,compact",
+      "operation": "subtract",
+      "stored": "compact",
+      "java": "",
+      "rust": "",
+      "equal": true
+    }
+  ]
+}

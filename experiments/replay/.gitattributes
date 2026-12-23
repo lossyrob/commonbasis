@@ -8,3 +8,4 @@ first-use/**           text=auto eol=lf
 intake/**              text=auto eol=lf
 returning/**           text=auto eol=lf
 reconciliation/records/** text=auto eol=lf
+kafka/fork/profiles/** text=auto eol=lf
