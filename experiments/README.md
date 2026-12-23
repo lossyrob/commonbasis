@@ -6,6 +6,8 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
+[Period 8](factory/periods/08.md) found a case where a developer could keep the patch while Delivery had to change its verification plan. Before counting a quiet response as a success, check which owner still has to act. If two actions could both fit the instructions, trace the decision needed to distinguish them. Verify the effect after the answer arrives.
+
 [Period 7](factory/periods/07.md) found a mixed-version failure that disappeared when the test supplied a fresh value. Ask which allowed operation could still fail if the proposed checks all passed. When following dependencies, check the version the plan uses as well as the latest one. Try the [offline exercises](replay/attention/README.md) for examples. Keep [period 6’s](factory/periods/06.md) unfinished checks with the inbox cutoff and [check for an answer](factory/maintenance.md#return-to-unfinished-work) before repeating work.
 
 **Next opportunity.** Start at [#84](https://github.com/lossyrob/simplex/issues/84) with a dated plan the owner is already using. Follow an incoming change where the source does not name the affected person. Can maintenance discover the consumer before that person acts? Let the ordinary watcher and the maintainer work from the same accessible sources. Withhold the shortlist of plans, the dependency and the intended answer. Record any introduction, reminder or special access the Driver supplies. If no such choice is available, preserve the observation and wait for a better case.

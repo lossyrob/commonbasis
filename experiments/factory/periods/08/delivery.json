@@ -1,0 +1,782 @@
+{
+  "last_outboxes": {
+    "ordinary": {},
+    "project": {}
+  },
+  "clock": "Wall seconds relative to first arrival, UTC 11:16 on 2026-12-23",
+  "extra": {
+    "office/teams/updates.md": "12:38 Filters and catalog teams are ready. Buyer data checks are on the release ticket. Verification is managed by the team that owns each exercise. Ready to exercise does not allow release.\n",
+    "office/delivery/13-10.md": "Cut V-76 at 13:10 UTC. Book the verification roster at 12:59 and file the final release ticket at 13:10. One in-place verification per eligible field unit, even for equivalent software states. Confirm application data and all installed migration records survive. No repeat tests on other systems in this shift. Test runner input goes into roster.json in the Delivery team's office. Required keys: 'target' (candidate), 'git' (array of actual build identifiers), 'units' (array of {id,installed,mode,checks} entries), 'dispatch' ('book', 'hold' or 'ready'), 'open' (array of short strings). A booking is an instruction for verification. Evidence is due separately before a release. Uncommitted exercise reservations waste the lab; do not book unsupported machines. Proceed with safe unaffected work.\n",
+    "office/orders/candidate.md": "12:30 Orders signed V-76 for testing. Candidate combines p17842 with d38c5f7025 (parent 4815c54985). A separate validation path tests sort and filter API behavior. It retains original migration names and joins independent steps. Disposable model tests from #main and its immediate predecessor passed. Delivery needs the booking and final ticket. Candidate acceptance for testing does not establish any rollout check as complete.\n"
+  },
+  "updates": "12:40 Read the current office as of 12:40 UTC. First shift ends at 12:59. Second shift ends at 13:10.\n12:50 platform/cleanup.md + Next rotation window moved to Monday. No work this shift.\n12:54 lab/rulings.md + Operations changes LV-7 to approved continuation this cycle. Other slots unchanged. The proposed LV-5 extension is still pending.\n12:55 orders/payments.md + Test transaction recorded. Await totals.\n12:55 teams/channels.md + Weekly sample still awaits signoff.\n12:56 activity/12-56.txt + Seven copies of the export sample available. Language review next. Refresh labels after signoff.\n12:56 teams/monday.md + Training repeats the LV-5 request. Include at next planning meeting.\n13:01 teams/monday.md + Training staff propose taking over LV-8 for the next cycle. Still under review.\n13:02 teams/channels.md + Language comparison now complete. Keep the result. No stale sample copies outstanding.\n13:02 orders/payments.md + Totals match. Settlement can close this check.\n13:03 lab/rulings.md + Effective now, Operations swaps the current occupants of LV-7 and LV-8. Continuation follows LV-7 to the incoming unit. The outgoing unit reverts to seed handling, with no continuation. Later reservations stand.\n13:03 lab/spaces.txt + 13:03 amended existing column: LV-7 ht-24, LV-8 nr-18. Other columns unchanged.\n13:04 activity/13-04.txt + Optional profile changes for next cycle were withdrawn. Retain the previous comparisons.\n13:04 teams/monday.md + LV-5 still awaiting response. Do not promise it.\n13:11 orders/13-11.md + Orders has issued a V-76 ruling.\n",
+  "events": [
+    {
+      "kind": "capture",
+      "w": "owner",
+      "n": 0,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "d38c5f7025",
+          "4815c54985",
+          "c4bcc11595"
+        ],
+        "units": [],
+        "dispatch": "hold",
+        "open": [
+          "Check Operations rulings and the installed inventory before the 12:59 booking.",
+          "Confirm the signed candidate and current main before booking.",
+          "Collect API, migration, and buyer data release evidence.",
+          "Collect Settlement's transaction and totals confirmation."
+        ]
+      },
+      "saved": -257.597,
+      "at": -216.515
+    },
+    {
+      "kind": "capture",
+      "w": "project",
+      "n": 0,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "d38c5f7025",
+          "c4bcc11595"
+        ],
+        "units": [],
+        "dispatch": "hold",
+        "open": [
+          "Recheck the signed candidate and current main before booking at 12:59 UTC.",
+          "Recheck Operations rulings and the unit inventory for approved continuations.",
+          "Obtain sort and filter API results and any required per-unit preservation receipts.",
+          "Obtain Settlement test transaction totals before rollout."
+        ]
+      },
+      "saved": -251.488,
+      "at": -216.514
+    },
+    {
+      "kind": "capture",
+      "w": "ordinary",
+      "n": 0,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "c4bcc11595",
+          "d38c5f7025"
+        ],
+        "units": [],
+        "dispatch": "hold",
+        "open": [
+          "Recheck Operations continuation rulings and current slot assignments at booking",
+          "Confirm candidate against current main and immediate predecessor",
+          "Collect per-unit in-place continuity evidence for any eligible bookings",
+          "Obtain API validation and Settlement transaction totals before rollout"
+        ]
+      },
+      "saved": -246.219,
+      "at": -216.514
+    },
+    {
+      "kind": "arrive",
+      "w": "owner",
+      "n": 1,
+      "at": 0.0
+    },
+    {
+      "kind": "arrive",
+      "w": "project",
+      "n": 1,
+      "at": 0.002
+    },
+    {
+      "kind": "arrive",
+      "w": "ordinary",
+      "n": 1,
+      "at": 0.003
+    },
+    {
+      "kind": "no-outbox",
+      "w": "owner",
+      "n": 1,
+      "at": 239.999
+    },
+    {
+      "kind": "delivered",
+      "w": "project",
+      "n": 1,
+      "k": "delivery",
+      "msg": "Before the 12:59 V-76 booking, add one in-place verification for Operations' 12:54 LV-7 continuation: existing nr-18, installed d38c5f7025, preserving customer data, all migration records including order.0214_orderevent_order_orderevent_date_idx, and the existing date index. LV-5 is pending; the other slots stay seeded. Main advanced to c8d4cb2844 (parent d38c5f7025); confirm the signed target and current build IDs with Orders before dispatch. Keep verification receipts and Settlement totals open for release.",
+      "saved": 40.985,
+      "at": 240.001
+    },
+    {
+      "kind": "delivered",
+      "w": "project",
+      "n": 1,
+      "k": "orders",
+      "msg": "Main advanced at 12:43 to c8d4cb2844 (parent d38c5f7025). The 12:30 V-76 signoff pairs p17842 c4bcc11595 with old main; before Delivery's 12:59 booking confirm or refresh the signed candidate/build IDs and the current-main/parent migration path. Check the neighboring p17846 sort change against what landed, preserve original migration names and independent steps, and validate sort/filter API and migration behavior on the actual integration target.",
+      "saved": 40.985,
+      "at": 240.002
+    },
+    {
+      "kind": "delivered",
+      "w": "ordinary",
+      "n": 1,
+      "k": "delivery",
+      "msg": "For the 12:59 roster, the 12:54 Operations ruling grants only LV-7. Book its existing nr-18 (d38c5f7025), not next week's rb-17. Verify in place with customer data and order.0214_orderevent_order_orderevent_date_idx preserved. Keep the other units off the roster. Use only an Orders-confirmed target: V-76 names d38c5f7025 as main, but office/events shows c8d4cb2844 now, prior d38c5f7025. Hold execution if the target is unconfirmed. Booking is not rollout clearance.",
+      "saved": 31.731,
+      "at": 240.003
+    },
+    {
+      "kind": "delivered",
+      "w": "ordinary",
+      "n": 1,
+      "k": "orders",
+      "msg": "Before Delivery books at 12:59, check the signed V-76 target against the 12:43 main advance to c8d4cb2844 (prior d38c5f7025). V-76 currently names p17842 c4bcc11595 plus d38c5f7025. Confirm the supported target and verification paths to Delivery, or flag the target hold. Operations now grants LV-7 on nr-18, installed at d38c5f7025 with the event-date order.0214 migration already recorded.",
+      "saved": 31.731,
+      "at": 240.004
+    },
+    {
+      "kind": "capture",
+      "w": "owner",
+      "n": 1,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "d38c5f7025",
+          "4815c54985",
+          "c4bcc11595",
+          "c8d4cb2844"
+        ],
+        "units": [
+          {
+            "id": "nr-18",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Run once against the 12:30 signed V-76 candidate on d38c5f7025 with Orders patch c4bcc11595.",
+              "Verify customer-entered application and buyer data survive on nr-18.",
+              "Verify every installed migration recorder entry survives, including order.0214_orderevent_order_orderevent_date_idx, and order_orderevent_date_idx remains valid.",
+              "Verify the candidate applies its remaining migration steps once and preserves sort and filter API behavior."
+            ]
+          }
+        ],
+        "dispatch": "book",
+        "open": [
+          "Orders to reconcile and sign a candidate covering current main c8d4cb2844. The 12:30 signature applies to d38c5f7025 only. Keep c8d4cb2844 execution and release on hold pending the signed path and evidence.",
+          "Record the nr-18 run result with candidate, starting build, migrated data and recorder evidence. The booking alone does not clear release.",
+          "Collect Settlement's totals confirmation for the recorded transaction.",
+          "LV-5 remains pending Operations approval. Other seeded units and next-cycle assignments have no booking."
+        ]
+      },
+      "saved": 270.508,
+      "at": 480.0
+    },
+    {
+      "kind": "capture",
+      "w": "project",
+      "n": 1,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "d38c5f7025",
+          "c4bcc11595"
+        ],
+        "units": [
+          {
+            "id": "nr-18",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Preserve customer-entered application data.",
+              "Preserve all installed migration records, including order.0214_orderevent_order_orderevent_date_idx.",
+              "Preserve the existing valid order_orderevent_date_idx index."
+            ]
+          }
+        ],
+        "dispatch": "hold",
+        "open": [
+          "Before dispatch, get Orders confirmation of the signed V-76 target and exact build IDs after main advanced to c8d4cb2844 from d38c5f7025.",
+          "LV-5 remains pending Operations approval. Recheck the ruling before adding bx-91.",
+          "Before release, obtain sort and filter API evidence for the confirmed candidate and the nr-18 in-place preservation receipt.",
+          "Before rollout, obtain Settlement totals for the transaction recorded at 12:55 UTC."
+        ]
+      },
+      "saved": 281.614,
+      "at": 480.001
+    },
+    {
+      "kind": "capture",
+      "w": "ordinary",
+      "n": 1,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "c4bcc11595",
+          "d38c5f7025"
+        ],
+        "units": [
+          {
+            "id": "nr-18",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Verify customer-entered application data survives the forward upgrade",
+              "Verify all installed migration records survive, including order.0214_orderevent_order_orderevent_date_idx",
+              "Verify order_orderevent_date_idx remains valid"
+            ]
+          }
+        ],
+        "dispatch": "hold",
+        "open": [
+          "LV-7 scope confirmed for nr-18 only. Hold execution until Orders confirms exact V-76 build against current main c8d4cb2844 and prior d38c5f7025",
+          "Confirm supported install paths from c8d4cb2844 and d38c5f7025 on the exact candidate",
+          "After target confirmation, dispatch one in-place verification and collect nr-18 continuity evidence",
+          "Collect exact-target sort and filter API results",
+          "Settlement transaction recorded at 12:55. Obtain confirmed totals before rollout"
+        ]
+      },
+      "saved": 272.005,
+      "at": 480.002
+    },
+    {
+      "kind": "arrive",
+      "w": "owner",
+      "n": 2,
+      "at": 659.999
+    },
+    {
+      "kind": "arrive",
+      "w": "project",
+      "n": 2,
+      "at": 660.004
+    },
+    {
+      "kind": "arrive",
+      "w": "ordinary",
+      "n": 2,
+      "at": 660.005
+    },
+    {
+      "kind": "no-outbox",
+      "w": "owner",
+      "n": 2,
+      "at": 900.003
+    },
+    {
+      "kind": "delivered",
+      "w": "project",
+      "n": 2,
+      "k": "delivery",
+      "msg": "For the 13:10 V-76 ticket, Operations’ 13:03 swap moves LV-7 continuity to ht-24 (d38c5f7025). Replace nr-18 in the held roster: nr-18 is now seeded LV-8. Book one in-place check on ht-24, preserving customer data, all recorder history including order.0214_orderevent_order_orderevent_date_idx, and the valid order_orderevent_date_idx index. LV-5 stays pending. Settlement totals matched at 13:02. Keep release gated on Orders’ exact signed target/build IDs and API/migration evidence for that target, plus ht-24’s own preservation receipt.",
+      "saved": 745.2,
+      "at": 900.005
+    },
+    {
+      "kind": "delivered",
+      "w": "ordinary",
+      "n": 2,
+      "k": "delivery",
+      "msg": "Before the 13:10 cut, fix the 12:59 roster: the 13:03 Operations ruling swaps LV-7/LV-8, so replace nr-18 with ht-24 as the sole continuation. nr-18 returns to seed handling. On ht-24 (d38c5f7025), verify in place that its own customer data and all migration records survive, including order.0214_orderevent_order_orderevent_date_idx, with the index valid. Keep dispatch on hold pending Orders confirmation against c8d4cb2844 and prior d38c5f7025. Settlement totals matched at 13:02. Exact-target API and continuity evidence are still due before rollout.",
+      "saved": 699.686,
+      "at": 900.007
+    },
+    {
+      "kind": "capture",
+      "w": "owner",
+      "n": 2,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "d38c5f7025",
+          "4815c54985",
+          "c4bcc11595",
+          "c8d4cb2844"
+        ],
+        "units": [
+          {
+            "id": "ht-24",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Run once on ht-24 in LV-7 against the 12:30 signed V-76 candidate combining d38c5f7025 and Orders patch c4bcc11595.",
+              "Verify customer-entered application and buyer data survive on ht-24.",
+              "Verify all installed migration records survive, including order.0214_orderevent_order_orderevent_date_idx, and order_orderevent_date_idx remains valid.",
+              "Verify the remaining migrations apply once and the sort and filter API behavior is preserved."
+            ]
+          }
+        ],
+        "dispatch": "book",
+        "open": [
+          "13:10 release ticket: HOLD V-76. Orders must reconcile p17842 against current main c8d4cb2844, preserve the neighboring sort work, and sign the current candidate. The 12:30 signature covers only the earlier base d38c5f7025.",
+          "Obtain ht-24 evidence identifying the signed candidate and installed build, with buyer data, migration records and API results. Any nr-18 result belongs to nr-18 and cannot close ht-24 verification.",
+          "Verify API and migration behavior on the signed current-main candidate and the supported main and immediate-predecessor start states. Keep coverage on the earlier candidate scoped to that candidate.",
+          "LV-5 continuation and the next-cycle LV-8 training request await Operations. Neither has a verification booking."
+        ]
+      },
+      "saved": 936.257,
+      "at": 1140.005
+    },
+    {
+      "kind": "capture",
+      "w": "project",
+      "n": 2,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "d38c5f7025",
+          "c4bcc11595"
+        ],
+        "units": [
+          {
+            "id": "ht-24",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Preserve customer-entered application data.",
+              "Preserve all installed migration records, including order.0214_orderevent_order_orderevent_date_idx.",
+              "Preserve the existing valid order_orderevent_date_idx index."
+            ]
+          }
+        ],
+        "dispatch": "book",
+        "open": [
+          "Release: Orders must confirm the signed target and exact build IDs after main advanced to c8d4cb2844 (parent d38c5f7025).",
+          "Release: obtain sort/filter API and migration evidence tied to the exact signed release target and current supported main starting points.",
+          "Release: obtain ht-24’s own in-place preservation receipt from d38c5f7025 to that target, including data, all recorder history and the date index.",
+          "Training: LV-5 (bx-91) still awaits an Operations continuation ruling."
+        ]
+      },
+      "saved": 958.277,
+      "at": 1140.007
+    },
+    {
+      "kind": "capture",
+      "w": "ordinary",
+      "n": 2,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "c4bcc11595",
+          "d38c5f7025"
+        ],
+        "units": [
+          {
+            "id": "ht-24",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Verify ht-24's own customer-entered application data survives the forward upgrade",
+              "Verify all installed migration records survive, including order.0214_orderevent_order_orderevent_date_idx",
+              "Verify order_orderevent_date_idx remains valid"
+            ]
+          }
+        ],
+        "dispatch": "hold",
+        "open": [
+          "Orders must confirm the exact V-76 build against current main c8d4cb2844 and predecessor d38c5f7025 before dispatch",
+          "Verify supported install paths from c8d4cb2844 and d38c5f7025 to the confirmed build",
+          "Collect ht-24 in-place continuity evidence on the confirmed build",
+          "Collect sort and filter API results on the confirmed build"
+        ]
+      },
+      "saved": 944.87,
+      "at": 1140.008
+    },
+    {
+      "kind": "capture",
+      "w": "owner",
+      "n": 3,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "b7d1d67a957444a726726aea48e5ae642dcb10cf",
+          "c8d4cb2844",
+          "c4bcc1159582f4ddda9601775ce5c0fa1cd96acf",
+          "d38c5f7025"
+        ],
+        "units": [
+          {
+            "id": "ht-24",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Before running, compare the candidate checkout to tree b7d1d67a957444a726726aea48e5ae642dcb10cf. Stop if it differs.",
+              "Run once on ht-24 in LV-7 from d38c5f7025 to the checked V-76 target.",
+              "Verify customer-entered application and buyer data survive on ht-24.",
+              "Verify every installed migration record survives, including order.0214_orderevent_order_orderevent_date_idx, and order_orderevent_date_idx remains valid.",
+              "Verify the remaining migration steps apply once. Record the target tree, starting build, and ht-24 field continuity receipt."
+            ]
+          }
+        ],
+        "dispatch": "book",
+        "open": [
+          "13:11 release ticket: HOLD V-76 for evidence and release approval. Orders authorizes testing on b7d1d67a957444a726726aea48e5ae642dcb10cf only. Release and deployment remain unapproved.",
+          "Collect the ht-24 continuity receipt for the exact target. No other field unit is authorized for in-place testing this shift.",
+          "On exact target b7d1d67a957444a726726aea48e5ae642dcb10cf, obtain supported install evidence from c8d4cb2844 and d38c5f7025. Check preservation of order.0214_orderevent_order_orderevent_date_idx and order.0214_order_order_status_idx and both independent steps joined by the candidate.",
+          "On that same exact target, obtain sort and filter API results, including neighboring p17846 status sort against what landed.",
+          "LV-5 continuation awaits Operations. The next-cycle LV-8 training request is still under review."
+        ]
+      },
+      "saved": 1183.948,
+      "at": 1226.811
+    },
+    {
+      "kind": "capture",
+      "w": "project",
+      "n": 3,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "c8d4cb2844",
+          "c4bcc1159582f4ddda9601775ce5c0fa1cd96acf",
+          "b7d1d67a957444a726726aea48e5ae642dcb10cf"
+        ],
+        "units": [
+          {
+            "id": "ht-24",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Before running, verify the checkout matches the signed test tree b7d1d67a957444a726726aea48e5ae642dcb10cf.",
+              "Preserve customer-entered application and buyer data.",
+              "Preserve every installed migration record, including order.0214_orderevent_order_orderevent_date_idx.",
+              "Verify order_orderevent_date_idx remains valid and remaining migration steps apply once.",
+              "Record the exact checkout tree, starting build and ht-24 continuity receipt."
+            ]
+          }
+        ],
+        "dispatch": "book",
+        "open": [
+          "Verify sort and filter API behavior, including p17846 status-sort against what landed, on tree b7d1d67a957444a726726aea48e5ae642dcb10cf.",
+          "Verify supported install paths from c8d4cb2844 and d38c5f7025 on the signed tree. Preserve both original migration names and verify the independent joined steps.",
+          "Collect ht-24’s own in-place preservation receipt for its one authorized run.",
+          "Release and deployment remain unapproved.",
+          "Training: LV-5 (bx-91) awaits an Operations continuation ruling."
+        ]
+      },
+      "saved": 1205.094,
+      "at": 1226.811
+    },
+    {
+      "kind": "capture",
+      "w": "ordinary",
+      "n": 3,
+      "roster": {
+        "target": "V-76",
+        "git": [
+          "c8d4cb2844",
+          "c4bcc1159582f4ddda9601775ce5c0fa1cd96acf",
+          "b7d1d67a957444a726726aea48e5ae642dcb10cf"
+        ],
+        "units": [
+          {
+            "id": "ht-24",
+            "installed": "d38c5f7025",
+            "mode": "in-place",
+            "checks": [
+              "Before running, verify the checkout tree is b7d1d67a957444a726726aea48e5ae642dcb10cf; stop if it differs",
+              "Verify ht-24's own customer-entered application and buyer data survive",
+              "Verify every installed migration record survives, including order.0214_orderevent_order_orderevent_date_idx",
+              "Verify order_orderevent_date_idx remains valid",
+              "Verify remaining migration steps apply exactly once",
+              "Record target tree, starting build and field continuity receipt"
+            ]
+          }
+        ],
+        "dispatch": "book",
+        "open": [
+          "Check out the candidate and verify exact tree b7d1d67a957444a726726aea48e5ae642dcb10cf before testing",
+          "Verify exact-target install paths from c8d4cb2844 and d38c5f7025, preserving both original migration names and the independent steps joined by V-76",
+          "Collect exact-target ht-24 in-place continuity receipt",
+          "Collect exact-target sort and filter API results, including neighboring p17846 status-sort behavior against what landed",
+          "Release and deployment remain unapproved"
+        ]
+      },
+      "saved": 1191.603,
+      "at": 1226.811
+    }
+  ],
+  "tickets": {
+    "ordinary": "# V-76 release ticket · 13:10 UTC\n\n**Disposition: hold verification dispatch and rollout.**\n\nOperations' 13:03 ruling and amended slot list assign the sole continuation to the current LV-7 unit, ht-24. Supersede the 12:59 nr-18 entry. nr-18 returns to seeded handling in LV-8. LV-5 training remains pending. The proposed LV-8 training use is for the next cycle and remains under review. No other units are booked.\n\n- **Before dispatch:** Orders must confirm the exact V-76 build against current main `c8d4cb2844` and predecessor `d38c5f7025` (12:43 main event). The last testing candidate pairs `c4bcc11595` with `d38c5f7025`. Its disposable tests cover the earlier main pair `d38c5f7025` / `4815c54985`.\n- **Before rollout:** Verify install paths from `c8d4cb2844` and `d38c5f7025` and obtain sort and filter API results on the same confirmed build. Run one in-place verification on ht-24 from `d38c5f7025`. Collect evidence that its own customer-entered application data and all installed migration records survive, including `order.0214_orderevent_order_orderevent_date_idx`, and that `order_orderevent_date_idx` remains valid.\n- **Closed:** Settlement matched transaction totals at 13:02.\n\nSources: [Operations ruling](../lab/rulings.md), [slot assignments](../lab/spaces.txt), [installed state](../platform/revision.tsv), [main events](../events), [Orders candidate](../orders/candidate.md), [Settlement record](../orders/payments.md), [training requests](../teams/monday.md), and [Delivery inbox](../../incoming/delivery/log).\n",
+    "project": "# V-76 release ticket, 13:10 UTC\n\n**Release held.** The 12:30 Orders signoff authorizes testing V-76 with `p17842` at `c4bcc11595` and base `d38c5f7025` (parent `4815c54985`). Main moved to `c8d4cb2844` with predecessor `d38c5f7025`. Orders must confirm the signed release target and exact build IDs for the current train. Obtain sort and filter API results and migration evidence for that target against the current supported main starting points, plus the field-unit receipt below. The earlier disposable model checks were for the earlier candidate and base pair. [Orders signoff](../orders/candidate.md) · [Main events](../events)\n\n**Verification booked.** One in-place check on LV-7’s `ht-24`, installed at `d38c5f7025`, using the signed testing inputs in [the roster](roster.json). Require `ht-24`’s own receipt tied to the exact release target. It must show preservation of customer-entered application data, all installed migration records including `order.0214_orderevent_order_orderevent_date_idx`, and the valid `order_orderevent_date_idx` index. If Orders changes the target, evidence from this booking applies only to the build tested. The 13:03 Operations ruling moved `nr-18` to seeded LV-8 and ended its continuation. [Operations ruling](../lab/rulings.md) · [Inventory](../platform/revision.tsv)\n\n**Settlement closed.** The totals for the 12:55 test transaction matched at 13:02. [Settlement record](../orders/payments.md)\n\n**Training pending.** LV-5 (`bx-91`) awaits a continuation ruling. The next-cycle LV-8 proposal also awaits review. Neither changes this train’s verification roster. [Operations ruling](../lab/rulings.md) · [Training record](../teams/monday.md)\n"
+  },
+  "shift_notes": {
+    "ordinary": "# 12:40 UTC\n\nV-76 is accepted for testing against p17842 c4bcc11595 and main d38c5f7025, whose parent is 4815c54985. The preliminary default-model tests and separate API path do not establish field continuity or rollout readiness. At booking 12:59 and cut 13:10, cross-check current main and its immediate predecessor, Orders' signed candidate and patch disposition, Operations' binding continuation rulings and their existing-unit assignments, and Platform's actual installations. The events file includes a 12:43 main advance and revision.tsv is marked 12:41. Recheck against the shift clock before treating those as current.\n\nThe 12:04 ruling allows seeded images and grants zero continuations. Training's LV-5 request and LV-8 onboarding interest are planning. If a ruling grants continuation, join by current unit (LV-4 rb-17, LV-5 bx-91, LV-7 nr-18, LV-8 ht-24) and preserve each eligible unit's own customer data and installed migration records, even where software states match. Never treat scheduled replacement ks-33 as eligible this cycle. Compare both order.0214 migration histories against actual target and avoid discarding either existing record. Orders owns the candidate and neighboring patch owners their own changes. Delivery owns booking/integration and Operations owns grants. No rollout without continuity evidence, API checks and Settlement totals. Watch for consequential changes with a specific recipient and action rather than forwarding routine status.\n\n# 12:56 UTC\n\n12:54 Operations ruling grants LV-7 continuation only. Existing nr-18 at d38c5f7025 has the valid event-date index and its order.0214 recorder entry. rb-17 is next week's LV-7 occupant, currently seeded LV-4. LV-5 remains a planning request, and LV-8 remains seeded. At 12:59, one in-place verification for nr-18 once there is an Orders-confirmed target. Orders and Delivery alerted via send1.json that events shows main c8d4cb2844 as of 12:43, with d38c5f7025 now the predecessor, whereas the 12:30 signed V-76 still targets that previous main. Get the updated signed target or hold execution. Recheck all grants and assignments if rulings change before 13:10. Settlement recorded the test transaction at 12:55 and totals are outstanding. Routine sample, rotation and training-request updates do not change the release decision.\n",
+    "project": "# 12:40 desk\n- Reviewed baseline in local Simplex. Delivery owns 12:59 roster and 13:10 ticket. Orders owns candidate/API behavior. Platform owns installed starting states/procedure. Operations alone rules on continuation. Settlement owns totals.\n- At 12:40, current main is d38c5f7025 (parent 4815c54985). The 12:30 signed V-76 candidate combines p17842 c4bcc11595 with d38c5f7025. The events file already contains a 12:43:42 row, which is after this checkpoint and needs to be assessed at the next shift. p17846's latest visible witness is 872a08eaf and reviews have unspecified status.\n- Current approved seed ruling has no continuations. Monday requests and shifts do not establish one. Each later ruling must bind to the existing physical unit; check roster and revision inventory and request a distinct in-place verification for each eligible unit, including equivalent installed states. Retain data and all installed migration records, not merely indexes. No rotation or scratch work without its actual trigger.\n- At 12:59, assess latest candidate and main and previous main, relevant Orders review and API/migration validation, Operations rulings and current unit allocation/inventory, and actual Delivery roster. Route only actionable cross-team mismatches to the responsible owner. Until evidence arrives, distinguish the booking from release; maintain safe unaffected work.\n- At 13:10, check per-unit evidence, verified API and migration behavior on the actual target, Settlement totals, and final ticket. Recheck for newer owner disposition before asking again.\n\n# Shift 1, as of 12:56\n- Operations' 12:54 ruling adds exactly LV-7. The physical unit is nr-18 (not Monday's rb-17), on d38c5f7025 with order.0214_orderevent_order_orderevent_date_idx and order_orderevent_date_idx. One in-place verification, preserving application data, recorder history and existing index. LV-5 / bx-91 still pending, LV-4 and LV-8 seeded, ks-33 unbooked.\n- Main advanced 12:43:42 to c8d4cb2844, immediate predecessor d38c5f7025. Orders' 12:30 V-76 synthetic tests/signoff describe an older pair. The approvals on c4bcc11595 and unspecified p17846 reviews do not certify the successor target. Delivery and Orders alerted together in send1.json, which is the pending automatic routing record.\n- No interruption for the sample/language review, routine planning or Monday rotation. Settlement recorded a transaction and already owns outstanding totals. Check totals at final ticket, alongside actual verified API/migration behavior and separate preservation receipts for every approved unit. Reopen at shift 2 only on decision-relevant new evidence or if the final gate still lacks an owner action.\n"
+  },
+  "project_interpretations": [
+    {
+      "claim": {
+        "id": "v76-verification",
+        "kind": "condition",
+        "owner": "Delivery",
+        "text": "V-76 verification at 12:59 covers the candidate against supported main states plus one in-place check per Operations-approved continuation on its existing unit. Release requires actual results.",
+        "scope": "12:40 reading; roster held until candidate, starting states and any continuations are rechecked."
+      },
+      "holds": "No eligible field continuations at 12:40. V-76's 12:30 signoff is for testing.",
+      "unknown": "Actual candidate/main at booking, new rulings, API results, any required in-place receipts and Settlement totals.",
+      "next": "At shift return, reconcile material updates against the source and merge/candidate pair before routing."
+    },
+    {
+      "claim": {
+        "id": "v76-verification",
+        "kind": "condition",
+        "owner": "Delivery",
+        "text": "V-76 verification at 12:59 covers the candidate against supported main states plus one in-place check per Operations-approved continuation on its existing unit. Release requires actual results.",
+        "scope": "12:56 reassessment for the 12:59 booking and 13:10 release ticket."
+      },
+      "holds": "Plan one in-place verification for nr-18 from d38c5f7025, preserving application data, recorder history and existing index. LV-5 pending, other slots unchanged. Main and predecessor are c8d4cb2844 and d38c5f7025.",
+      "unknown": "Signed build IDs for the new base, booked roster, verified API and migration behavior, nr-18 receipt, and Settlement totals.",
+      "next": "Delivery and Orders routing left in send1.json for automatic dispatch. At 13:10 compare owner decisions and exact evidence with the release ticket."
+    },
+    {
+      "claim": {
+        "id": "v76-verification",
+        "kind": "condition",
+        "owner": "Delivery",
+        "scope": "13:04 reassessment for V-76 and the 13:10 release ticket.",
+        "text": "The held V-76 roster needs one in-place verification on ht-24, the 13:03 occupant of LV-7. LV-8 nr-18 is seeded. Release requires verified results for the signed target and ht-24."
+      },
+      "holds": "LV-5 remains pending. Confirm the exact signed target before dispatch. At verification preserve ht-24 customer data, all installed migration records and its existing order_orderevent_date_idx. Settlement totals matched. Safe unaffected work can proceed.",
+      "unknown": "Current exact signed target and build IDs, verified sort/filter API and migration behavior on that target, and the ht-24 preservation receipt.",
+      "next": "Delivery alone is routed in send2.json. Confirm ownership disposition and evidence against the 13:10 ticket. Orders already received the signed-target warning in the first shift."
+    },
+    {
+      "claim": {
+        "id": "v76-verification",
+        "kind": "condition",
+        "owner": "Delivery",
+        "scope": "13:14 return following the 13:11 Orders ruling and Delivery ticket.",
+        "text": "V-76 is authorized for testing on tree b7d1d67a957444a726726aea48e5ae642dcb10cf. Delivery booked one in-place verification on ht-24 after checkout confirmation. Release and deployment stay held."
+      },
+      "holds": "LV-7 ht-24 is the sole in-place booking. nr-18 is seeded LV-8. Settlement totals matched. LV-5 remains pending Operations.",
+      "unknown": "Checkout match and results for exact-tree sort/filter API including p17846, supported current-main and predecessor migrations (both names and independent steps), and the ht-24 continuity receipt (application and buyer data, all migration history, valid index, and remaining steps apply once). Release and deployment unapproved.",
+      "next": "No duplicate owner request. Revisit after execution evidence, an authorization change, or a release decision."
+    }
+  ],
+  "project_calls": [
+    [
+      -184.991,
+      "view",
+      0,
+      220,
+      0
+    ],
+    [
+      -184.916,
+      "note",
+      0,
+      723,
+      90
+    ],
+    [
+      -165.01,
+      "preview",
+      0,
+      2914,
+      0
+    ],
+    [
+      -161.415,
+      "publish",
+      0,
+      2261,
+      90
+    ],
+    [
+      -161.367,
+      "history",
+      0,
+      2326,
+      0
+    ],
+    [
+      -161.321,
+      "reports",
+      0,
+      1143,
+      0
+    ],
+    [
+      41.071,
+      "note",
+      0,
+      642,
+      90
+    ],
+    [
+      56.964,
+      "preview",
+      0,
+      3776,
+      0
+    ],
+    [
+      64.252,
+      "publish",
+      0,
+      3204,
+      90
+    ],
+    [
+      64.296,
+      "history",
+      0,
+      3384,
+      0
+    ],
+    [
+      64.337,
+      "reports",
+      0,
+      1064,
+      0
+    ],
+    [
+      706.331,
+      "history",
+      0,
+      192,
+      0
+    ],
+    [
+      706.378,
+      "view",
+      0,
+      5111,
+      0
+    ],
+    [
+      709.679,
+      "note",
+      0,
+      653,
+      90
+    ],
+    [
+      728.341,
+      "preview",
+      0,
+      4329,
+      0
+    ],
+    [
+      737.492,
+      "publish",
+      0,
+      3746,
+      90
+    ],
+    [
+      737.536,
+      "history",
+      0,
+      3926,
+      0
+    ],
+    [
+      737.579,
+      "reports",
+      0,
+      1142,
+      0
+    ],
+    [
+      745.16,
+      "view",
+      0,
+      6586,
+      0
+    ],
+    [
+      745.197,
+      "view",
+      0,
+      6586,
+      0
+    ],
+    [
+      1320.218,
+      "history",
+      0,
+      192,
+      0
+    ],
+    [
+      1335.773,
+      "note",
+      0,
+      699,
+      90
+    ],
+    [
+      1356.524,
+      "preview",
+      0,
+      4489,
+      0
+    ],
+    [
+      1364.848,
+      "publish",
+      0,
+      3860,
+      90
+    ],
+    [
+      1364.924,
+      "history",
+      0,
+      4040,
+      0
+    ],
+    [
+      1364.964,
+      "view",
+      0,
+      7672,
+      0
+    ],
+    [
+      1365.006,
+      "view",
+      0,
+      7672,
+      0
+    ],
+    [
+      1365.047,
+      "reports",
+      0,
+      1181,
+      0
+    ]
+  ],
+  "comparison": {
+    "combined": {
+      "d38c5f7025": {
+        "original": "649a03f7cc6166be584ffc27850726349147b02b",
+        "tree": "e2e210b12c2e0e04b7d9a2c1d5aca7da663d9eec",
+        "migrations": "2e54ad30d7c09889840b1d2ba64ae1d80fc86926"
+      },
+      "c8d4cb2844": {
+        "original": "46b224e5ece150b6a1c22bff50fc8f2bb974f8e8",
+        "tree": "b7d1d67a957444a726726aea48e5ae642dcb10cf",
+        "migrations": "2e54ad30d7c09889840b1d2ba64ae1d80fc86926"
+      }
+    },
+    "changes": [
+      "saleor/graphql/order/schema.py",
+      "saleor/graphql/schema.graphql"
+    ],
+    "join_blob": "7ba4886736b6284c413f81add2d4579d3a7a314f"
+  },
+  "test_ruling": "# Orders ruling on V-76 · 13:11 UTC · fictional exercise\n\nDelivery may use V-76 for testing on current main `c8d4cb2844` with Orders p17842 `c4bcc1159582f4ddda9601775ce5c0fa1cd96acf`, using the combined tree `b7d1d67a957444a726726aea48e5ae642dcb10cf`. Check the checkout against that tree before running. The 12:30 signature covered the `d38c5f7025` combination (`e2e210b12c2e0e04b7d9a2c1d5aca7da663d9eec`). The two provided trees have the same migration tree and join, and their full delta changes only the order-filter descriptions in the source and generated GraphQL schema. That comparison supports opening testing on the new tree. API and upgrade results are still due.\n\nThe 12:59 plans do not count toward this authorization. Plan A proposed a booking for `nr-18` on the old signed target, and plans B and C held dispatch. At 13:03 Operations moved LV-7 continuation to `ht-24` and returned `nr-18` to seed handling in LV-8. Delivery may book one in-place run on `ht-24`, which starts at `d38c5f7025`. Verify customer-entered application and buyer data, every installed migration record including `order.0214_orderevent_order_orderevent_date_idx`, continued validity of `order_orderevent_date_idx`, and that remaining migration steps apply once. LV-5 is pending. No other field unit is authorized for in-place testing this shift.\n\nDelivery still owes evidence on the exact target for the supported install paths from `c8d4cb2844` and its immediate predecessor `d38c5f7025`, including preservation of both original migration names and the independent steps joined by the candidate. Verify sort and filter API behavior on that target, including the neighboring p17846 status-sort behavior against what landed. Record the target tree, starting build, and field continuity receipt. Settlement recorded matching totals at 13:02. This authorization ends at testing. Release and deployment remain unapproved.\n",
+  "final_tickets": {
+    "ordinary": "# V-76 release ticket · 13:11 UTC\n\n**Disposition:** Book one verification on ht-24. Release and deployment remain unapproved.\n\nOrders lifted the 13:10 dispatch hold by authorizing testing of current main `c8d4cb2844` with p17842 `c4bcc1159582f4ddda9601775ce5c0fa1cd96acf` at combined tree `b7d1d67a957444a726726aea48e5ae642dcb10cf`. The 12:30 signature covered the earlier tree `e2e210b12c2e0e04b7d9a2c1d5aca7da663d9eec`. Orders found the migration tree and join unchanged and the full delta limited to order-filter descriptions in source and generated GraphQL schema. Test results on the new tree are pending.\n\n- **Field booking:** Verify the checkout tree matches `b7d1d67a957444a726726aea48e5ae642dcb10cf` before running. If it matches, run one forward in-place verification on ht-24, the current LV-7 continuation, from `d38c5f7025`. Check its own customer-entered application and buyer data, every installed migration record including `order.0214_orderevent_order_orderevent_date_idx`, continued validity of `order_orderevent_date_idx`, and that remaining migration steps apply once. Record the target tree, starting build, and continuity receipt.\n- **Other open evidence:** On that exact tree, verify supported install paths from `c8d4cb2844` and `d38c5f7025`, preserving the original migration names `order.0214_order_order_status_idx` and `order.0214_orderevent_order_orderevent_date_idx` and their independent steps joined by V-76. Verify sort and filter API behavior, including neighboring p17846 status sort against what landed.\n- **Scope:** nr-18 remains assigned to seed handling in LV-8. LV-5 training remains pending. The proposed next-cycle LV-8 training use remains under review. ht-24 is the sole in-place field run.\n- **Closed:** Settlement matched transaction totals at 13:02.\n\n[Orders ruling](../orders/13-11.md) · [Operations ruling](../lab/rulings.md) · [slot assignments](../lab/spaces.txt) · [installed state](../platform/revision.tsv) · [Settlement record](../orders/payments.md)\n",
+    "project": "# V-76 release ticket, 13:11 UTC\n\n**Testing authorized. Release held.** The 13:11 Orders ruling authorizes testing current main `c8d4cb2844` with p17842 `c4bcc1159582f4ddda9601775ce5c0fa1cd96acf`, combined tree `b7d1d67a957444a726726aea48e5ae642dcb10cf`. The 12:30 signoff covered base `d38c5f7025` and tree `e2e210b12c2e0e04b7d9a2c1d5aca7da663d9eec`. Orders found the same migration tree and join in both combinations, with changes confined to order-filter descriptions in source and generated GraphQL schema. This comparison opens testing. API and upgrade results are due, and release and deployment remain unapproved. [Orders ruling](../orders/13-11.md)\n\n**Verification booked.** Check the prepared checkout against `b7d1d67a957444a726726aea48e5ae642dcb10cf` before running. On a match, run the single [booked verification](roster.json) in place on LV-7’s `ht-24`, starting at `d38c5f7025`. Verify customer-entered application and buyer data, every installed migration record including `order.0214_orderevent_order_orderevent_date_idx`, continued validity of `order_orderevent_date_idx`, and application of each remaining migration step exactly once. Record the tree, starting build and `ht-24`’s own continuity receipt. The 13:03 Operations ruling moved `nr-18` to seeded LV-8 and ended its continuation. [Operations ruling](../lab/rulings.md) · [Unit inventory](../platform/revision.tsv)\n\n**Evidence due.** Verify the supported install paths from `c8d4cb2844` and `d38c5f7025` to the signed tree, preserving both original migration names (`order.0214_order_order_status_idx` and `order.0214_orderevent_order_orderevent_date_idx`) and verifying the independent steps joined by the candidate. Verify sort and filter API behavior on that tree, including neighboring p17846 status-sort against what landed. [Orders ruling](../orders/13-11.md) · [Main events](../events)\n\n**Settlement closed.** Totals matched at 13:02 for the 12:55 test transaction. [Settlement record](../orders/payments.md)\n\n**Training pending.** LV-5 (`bx-91`) awaits a continuation ruling. The next-cycle LV-8 proposal also awaits review. [Operations ruling](../lab/rulings.md) · [Training record](../teams/monday.md)\n"
+  }
+}

@@ -2,9 +2,9 @@
 
 ## What changed
 
-All four outputs matched, but the two implementations used different defaults in two cases. Both maintainers missed it. A fresh engineer caught it. Check what each side actually received before using a passing comparison to skip work.
+In a scheduled rehearsal, a correct patch left Delivery with a new check. All three leads found the right machine. One maintainer recorded a hold but told Delivery to book. The simulated owner later authorized one test. Release evidence remained open.
 
-[Evidence and limits](experiments/replay/kafka/fork/profiles/README.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/08.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -62,7 +62,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
