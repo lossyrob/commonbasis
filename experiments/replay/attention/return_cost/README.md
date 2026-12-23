@@ -2,7 +2,7 @@
 
 [Full reader](../recovery.py) · [Selective prototype](reader.py) · [Measurements](runs.jsonl) · [Recalculate](score.py)
 
-**Use the interval to see what arrived. Decide how to rebuild the supporting history separately.** In a small project, asking for each earlier citation individually made recovery slower, even when it saved bytes. In a much longer history with one old citation, the selective reader cut a 19 MB response to under 9 KB and also finished sooner. This tests a possible use of [#121](https://github.com/lossyrob/simplex/pull/121), without making it part of the maintenance practice.
+**Use the interval to see what arrived. Decide how to rebuild the supporting history separately.** In a small project, asking for each earlier citation individually made recovery slower, even when it saved bytes. In a much longer history with one recently superseded citation, the selective reader cut a 19 MB response to under 9 KB and also finished sooner. This tests a possible use of [#121](https://github.com/lossyrob/simplex/pull/121), without making it part of the maintenance practice.
 
 ## The choice
 
@@ -24,11 +24,11 @@ Each cell gives **calls / CLI stdout bytes / seconds** for one return, using med
 | --- | ---: | ---: | ---: |
 | Four plans, 12 earlier steps each | 4 / 64,023 / 0.620 | 52 / 73,397 / 7.928 | 6 / 61,777 / 0.923 |
 | One plan, 12 steps after 512 unrelated updates | 4 / 358,303 / 0.621 | 16 / 20,808 / 2.422 | 5 / 31,270 / 0.767 |
-| One old proof, 4,096 longer unrelated updates | 3 / 19,486,936 / 0.942 | 4 / 8,645 / 0.874 | 4 / 155,988 / 0.875 |
+| One superseded proof after 4,096 longer unrelated updates | 3 / 19,486,936 / 0.942 | 4 / 8,645 / 0.874 | 4 / 155,988 / 0.875 |
 
 For each backend, across 16 chain cases, the first return used fewer bytes than Full in 11 cases with One, 13 with Eight and 15 with 32. None beat Full on median time in that set. Batching helped when old versions were close to each other. When the plans cited current evidence and the next interval was empty all four used two calls.
 
-We then grew unrelated history while keeping just one old dependency. At each size, the maintainer had missed one new proof. On SQLite, One first beat Full on elapsed time at the **512** sample. At 4,096 it took 0.249 s versus 0.424 s. On PostgreSQL the first win came at **4,096**, by 68 ms on the medians. These are observations at six sampled sizes on one machine with other work running. The tests establish no general threshold. A warm process, different network, larger current view, different link density or evidence size could move the result.
+We then grew unrelated history while keeping just one superseded dependency. Each cited proof was only two revisions behind the tip when first read. This measures transferring older unrelated history. It does not isolate the cost of looking up a citation far behind the tip. At each size, the maintainer had missed one new proof. On SQLite, One first beat Full on elapsed time at the **512** sample. At 4,096 it took 0.249 s versus 0.424 s. On PostgreSQL the first win came at **4,096**, by 68 ms on the medians. These are observations at six sampled sizes on one machine with other work running. The tests establish no general threshold. A warm process, different network, larger current view, different link density or evidence size could move the result.
 
 ### Even a quiet return has two questions
 
