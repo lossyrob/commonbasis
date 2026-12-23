@@ -65,7 +65,9 @@ Back up the database separately from the executable and profile configuration. K
 - **SQLite:** stop writers. Use the SQLite backup API, for example `sqlite3 simplex.sqlite ".backup 'saved.sqlite'"` in the data directory. Restore to a new, empty `SIMPLEX_HOME` as `simplex.sqlite`. Do not copy over an active database.
 - **PostgreSQL:** use `pg_dump -Fc` with an approved connection, then `pg_restore --exit-on-error` into a new empty database with the required roles. Register the restored database as a separate profile. Do not put passwords on command lines.
 
-Before switching readers, compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. A successful restore says nothing about events after the backup. Keep the original store until the comparison and any recovery decision are complete.
+Compare the project UUID, `history`, an old `view --at PIN`, the current view including challenges, and recovered evidence digests. Matching reads do not authorize a switch. A request missing on the restore may have committed on the original after the backup.
+
+Before switching readers or retrying a lost write, check the original authoritative store for post-backup events and the request (`receipt --request KEY` for a note, `history` for a publication). If you cannot account for them, stop and flag the gap. Keep the original until the recovery decision is complete. After an authorized switch, [verify the new destination independently](#verify-a-project-destination) before writing.
 
 For a repeatable check before changing the schema, [replay a populated store](design/populated-replay.md) with a baseline client and a candidate.
 

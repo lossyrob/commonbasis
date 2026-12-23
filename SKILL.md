@@ -153,6 +153,10 @@ view with `view --at PIN`. Check `coverage` and `open_challenges` separately.
   Stop writers and back up before migration (SQLite backup API or PostgreSQL
   `pg_dump`). Restore separately, then compare old pins, history and evidence.
   `rollback` only switches builds, not data.
+- Matching reads do not authorize a switch. Before switching or retrying a
+  lost write, check the original store for its request and post-backup events.
+  If you cannot account for them, stop and flag the gap. After an authorized
+  switch, independently verify the new destination before writing.
 
 ### One way to return
 
