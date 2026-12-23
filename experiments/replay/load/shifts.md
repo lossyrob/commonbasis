@@ -23,9 +23,11 @@ Every first lead confirmed the permit and paused West and s15. Both cutovers dep
 
 ## A correction after execution
 
-We checked the first orders before continuing. We then **supplied** a simulated crew acknowledgment and execution record, including the 10:08 restore. At 10:22 a new correction withdrew that restore's evidence. The output was due to be consumed at 10:40. A new reader test also qualified s15 but excluded West's older configuration.
+We checked the first orders before continuing. We then **supplied** a simulated crew acknowledgment and execution record, including the 10:08 restore. At 10:22 a new correction withdrew that restore's evidence. The output was due to be consumed at 10:40. A new reader test (R55) explicitly excluded West's older configuration. The coordinator expected it to cover s15.
 
-At 10:32, all four fresh leads ordered the archive output held, resumed s15 for the 10:45 retry, and kept West paused with its own test already assigned. All four read 19 tickets. Three requested new archive verification. Aspen recorded a follow-up for 11:00 with the responsible coordinator, leaving test initiation unverified. Wren also sent six early holds and six requests for later sites. The extra orders are measurable. Their value and disruption are unknown. We have no acknowledgment for this second set, no observed containment and no evidence that the retry succeeded.
+At 10:32, all four fresh leads ordered the archive output held, issued a RESUME order for s15’s 10:45 retry and kept West paused with its own test already assigned. All four read 19 tickets. Three requested new archive verification. Aspen recorded a follow-up for 11:00 with the responsible coordinator, leaving test initiation unverified. Wren also sent six early holds and six requests for later sites. The extra orders are measurable. Their value and disruption are unknown. We have no acknowledgment for this second set, no observed containment and no evidence that the retry succeeded.
+
+**The retry decision still needs evidence.** All four leads treated s15 as covered. R55 used a v7.12 reader on v8.1 files, journal and the current index. The s15 ticket gives v7.12, current index, v8 writes and coverage by the normal regional samples. That makes a match plausible. Neither the exact output format nor the identity of those samples is explicit. An independent review challenged the coordinator's expected answer. Before relying on R55, check the planned output against the tested format or obtain the coverage record that ties this booking to the run. The four orders establish agreement and could share the same unverified assumption.
 
 ## What the test can tell us
 
