@@ -1,5 +1,6 @@
 """Credential-free checks for the Mac signing workflow."""
 
+import io
 import json
 import os
 from pathlib import Path
@@ -131,6 +132,28 @@ class MacTests(unittest.TestCase):
         with patch.dict(os.environ, GITHUB_REPOSITORY="lossyrob/commonbasis"):
             with self.assertRaisesRegex(ValueError, "missing managed commonbasis"):
                 macos.install(self.path, ".")
+
+    @patch("scripts.macos.client")
+    def test_build_withholds_digest_when_new_launcher_is_missing(self, client):
+        client.return_value = dict(format=1, commit=COMMIT, tree="clean", target=ARM,
+                                   version="0.1", build=self.before)
+        with patch.dict(os.environ, TARGET=ARM, GITHUB_SHA=COMMIT, GITHUB_OUTPUT="outputs",
+                        GITHUB_REPOSITORY="lossyrob/commonbasis"):
+            with self.assertRaisesRegex(ValueError, "missing managed commonbasis"):
+                macos.main("build")
+        self.assertFalse(Path("outputs").exists())
+
+    def test_archive_rejects_corruption_of_second_executable(self):
+        addfile = tarfile.TarFile.addfile
+
+        def write(package, member, stream):
+            if member.name == "commonbasis":
+                stream = io.BytesIO(b"x" * member.size)
+            return addfile(package, member, stream)
+
+        with patch.object(tarfile.TarFile, "addfile", write):
+            with self.assertRaisesRegex(ValueError, "unexpected packaged executable: commonbasis"):
+                macos.archive(Path("bad.tar.gz"), self.path, {"build": self.before}, dual=True)
 
     @patch("scripts.macos.client")
     def test_transition_checks_both_names_after_install_upgrade_and_rollback(self, client):
