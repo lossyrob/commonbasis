@@ -52,6 +52,8 @@ Decision: what still holds and why; open check, owner, useful deadline, delivery
 Next trigger: what to revisit, when and why.
 ```
 
+For consequential open items in Simplex, keep the receipt ID separate from the exact source locator and revision cited in the evidence. A PR URL may not match that locator. Before repeating a request, check what the latest review covered and which challenges remain open.
+
 For feedback, note what an ordinary alert missed, if anything, whether action changed, the effort spent and any unnecessary interruption. Mark unknowns. Propose one improvement only if the evidence warrants it.
 
 Further examples: [Maintaining a project](https://github.com/lossyrob/simplex/blob/main/docs/maintaining-a-project.md) · [Unfinished work](https://github.com/lossyrob/simplex/blob/main/experiments/factory/maintenance.md#return-to-unfinished-work) · [Between sessions](https://github.com/lossyrob/simplex/blob/main/experiments/factory/ongoing/README.md) · [What a maintainer inherits](https://github.com/lossyrob/simplex/blob/main/docs/design/overview.md#what-a-maintainer-inherits) · [Discussion #79](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20587994)
