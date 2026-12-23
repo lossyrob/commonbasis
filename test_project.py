@@ -646,6 +646,21 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(lead["other_mentions"] + len(lead["exact_mentions"]), len(original["mentions"]))
         self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
 
+    def test_incoming_keeps_citations_across_the_repository_rename(self):
+        old = "https://github.com/lossyrob/simplex/issues/6"
+        new = old.replace("/simplex/", "/commonbasis/")
+        self.file.write_text(f"## Limits\n[original]({old}) [later]({new})\n", encoding="utf8")
+        self.work["items"][0]["source"] = old
+        self.save()
+        view = self.incoming(dict(url=new, body=f"{old} #6"))
+        lead, = view["leads"]
+        self.assertEqual((lead["url"], lead["roles"]), (new, ["post", "link"]))
+        self.assertEqual([m["source"] for m in lead["exact_mentions"]], [old, new])
+        self.assertEqual(view["unresolved_numbers"], {"#6": [old]})
+        self.assertEqual(lead["outstanding"], self.by_source(old)["outstanding"])
+        self.assertEqual(lead["outstanding"][0]["wait"], "Ask owner")
+        self.incoming(dict(url=new.replace("commonbasis", "commonbasis2"), body=""), success=False)
+
     def test_incoming_does_not_guess_or_follow_non_tracker_links(self):
         repo = "https://github.com/lossyrob/simplex/"
         url = repo + "issues/2"
@@ -735,6 +750,10 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(reverse["after_only"], [])
         self.assertEqual(reverse["unread_counterpart"], ["service.md#other"])
         compare(legacy, new, False)
+        data = data.replace("/simplex/", "/commonbasis/")
+        renamed = compare(old, new)
+        self.assertEqual(renamed["leads"][0]["before_only"], removed["before_only"])
+        self.assertEqual(renamed["leads"][1]["same_text"], linked["same_text"])
         self.assertEqual(git("diff"), before)
 
     def test_invalid_reading_cannot_look_like_a_removed_observation(self):

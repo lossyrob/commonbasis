@@ -63,6 +63,23 @@ For instance, `check_reader.py` leads back to [the browser procedure](#checking-
 
 The command recomputes local observations and README intake like [the task lookup](#reading-one-task). It never fetches the supplied link or updates records. Missing links can hide work, and a result cannot establish that evidence still applies. Use `python3 -B loop.py --task ID` for the full question and prerequisites. Check current authority separately.
 
+## Following the repository rename
+
+During the [CommonBasis transition](https://github.com/lossyrob/simplex/issues/140), links under
+`lossyrob/simplex` and `lossyrob/commonbasis` refer to the same repository. A lookup groups these
+spellings while preserving the cited links. Discussion #1 follows the repository by ID and still
+checks each post version. Leave previously reviewed URLs in place when only the name changes.
+
+On 23 December, the live discussion matched 83 reviewed entries. In a copy of the response,
+changing the repository name alone produced no alerts. Editing one nested reply then produced
+one alert with its parent. The earlier comparison counted 83 additions and 83 removals for the
+name change alone. The [regression test](../../test_loop.py) uses a smaller offline example.
+
+Run `python3 -B loop.py --discussion` again after the switch. Check actual edits, missing posts
+and unexpected repository identities before recording a disposition. The rehearsal covers
+matching. It leaves live redirects, generated links, installation and upgrade checks with
+[the migration tracker](https://github.com/lossyrob/simplex/issues/140).
+
 ## Reading an incoming post
 
 `python3 -B loop.py --discussion` lists changes on Discussion #1. For a new or edited reply it includes the parent, even if that comment stayed the same. A missing post still needs investigation. The check cannot recover a parent for a disappeared reply from the stored timestamps alone.

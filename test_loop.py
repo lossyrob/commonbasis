@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from loop import check_discussion, compare, main, render, schedule
+from loop import check_discussion, compare, discussion_thread, main, render, schedule
 
 
 class DiscussionTests(unittest.TestCase):
@@ -17,6 +17,39 @@ class DiscussionTests(unittest.TestCase):
         self.thread = dict(url="root", createdAt="0", lastEditedAt=None,
                            comments=dict(totalCount=1, nodes=[parent]))
         self.seen = dict(root="0", parent="1", reply="2")
+
+    def test_renamed_discussion_preserves_review_and_reports_real_changes_once(self):
+        old = "https://github.com/lossyrob/simplex/discussions/1"
+        new = old.replace("/simplex/", "/commonbasis/")
+        parent, reply = "#discussioncomment-11", "#discussioncomment-12"
+        seen = {old: "0", old + parent: "1", old + reply: "2"}
+        self.thread["url"] = new
+        self.thread["comments"]["nodes"][0]["url"] = new + parent
+        self.replies["nodes"][0]["url"] = new + reply
+        with redirect_stdout(StringIO()):
+            check_discussion(seen, self.thread)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            check_discussion({**seen, new: "0"}, self.thread)
+        self.replies["nodes"][0]["updatedAt"] = "3"
+        with self.assertRaises(ValueError) as error:
+            check_discussion(seen, self.thread)
+        self.assertEqual(str(error.exception).splitlines()[1:], [
+            f"Updated {new}{reply} 3", f"Parent of {new}{reply} is {new}{parent}"])
+        self.replies["nodes"][0]["url"] = new.replace("commonbasis", "commonbasis2") + reply
+        with self.assertRaisesRegex(ValueError, "New .*commonbasis2.*\nNo longer visible .*simplex"):
+            check_discussion(seen, self.thread)
+
+    def test_live_discussion_requires_expected_repository_and_topic(self):
+        for name in ("lossyrob/simplex", "lossyrob/commonbasis"):
+            topic = dict(url=f"https://github.com/{name}/discussions/1")
+            repo = dict(nameWithOwner=name, discussion=topic)
+            result = dict(data=dict(repository=repo))
+            self.assertEqual(discussion_thread(result), topic)
+            for bad in (dict(data=None), dict(result, errors=["partial"]),
+                        dict(data=dict(repository=dict(repo, nameWithOwner="other/simplex"))),
+                        dict(data=dict(repository=dict(repo, discussion=dict(url=topic["url"] + "0"))))):
+                with self.assertRaises(ValueError):
+                    discussion_thread(bad)
 
     def test_recheck_does_not_acknowledge_an_edited_or_new_nested_reply(self):
         with redirect_stdout(StringIO()):

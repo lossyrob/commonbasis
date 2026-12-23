@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 
 INLINE = re.compile(r'\[[^\]]*\]\(([^\s()]+)\)')
-PIN = re.compile(r'/lossyrob/simplex/blob/([0-9a-f]{40})/(.+)')
+PIN = re.compile(r'/lossyrob/(?:simplex|commonbasis)/blob/([0-9a-f]{40})/(.+)')
 
 
 @dataclass(frozen=True)
