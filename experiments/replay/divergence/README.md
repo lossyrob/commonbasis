@@ -27,6 +27,8 @@ Credit here requires inspecting the pair **on that landing**. Setup cost 94 and 
 
 ## A real limit on the warning
 
+[What happened at the next review?](at-review.md) compares the earlier warning with the version the reviewer actually saw.
+
 On [Kafka #20445](https://github.com/apache/kafka/pull/20445), a review on August 31 identifies [one version](https://github.com/apache/kafka/commit/6c7397a9fdc304f44da033f07f9ff2db61a5d006). The [September 4 refactor](https://github.com/apache/kafka/commit/6a1cdf82625adc776b3a56a83b25b1d30be60327) creates a conflict in `StreamsResetter.java` for that version. Two later descendants in the final PR history have commit dates before September 4. Both [the first](https://github.com/apache/kafka/commit/e195b57f6aa3269f53012291a48cc377148f36c4) and [the second](https://github.com/apache/kafka/commit/15d552fb343c49c7011f2ca7f4d0b289981adc25) merge cleanly with that refactor. All three merged cleanly with its parent in the replay.
 
 We cannot tell from these dates which version was available on September 4. A later review and the eventual merge do not fill that gap. A useful notice could ask which version the owner is still relying on. It would be a mistake to assert the PR was broken. This was a follow-up after seeing the conflicts, excluded from scheduling inputs.
