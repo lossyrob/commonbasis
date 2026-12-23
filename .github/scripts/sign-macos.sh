@@ -2,10 +2,19 @@
 # Adapted from lossyrob/telex at e7ca81d38decffe47d471730f412fe6ff90a45d4.
 # Replacing the keychain search list is safe only on this disposable runner.
 set -euo pipefail
-[[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY" == lossyrob/simplex ]]
-[[ "$GITHUB_REF" == refs/heads/main && "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == macOS ]]
+test "$GITHUB_EVENT_NAME" = workflow_dispatch || exit 1
+test "$GITHUB_REPOSITORY_ID" = 1494648617 || exit 1
+case "$GITHUB_REPOSITORY" in
+  lossyrob/simplex|lossyrob/commonbasis) ;;
+  *) exit 1 ;;
+esac
+test "$GITHUB_REF" = refs/heads/main || exit 1
+test "$RUNNER_ENVIRONMENT" = github-hosted || exit 1
+test "$RUNNER_OS" = macOS || exit 1
+
+# No credential handling before the dispatch and runner checks.
 : "${RUNNER_TEMP:?}" "${DEVELOPER_ID_P12:?}" "${DEVELOPER_ID_PASSWORD:?}"
-[[ "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]
+[[ "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || exit 1
 
 umask 077
 scratch=$(mktemp -d "$RUNNER_TEMP/simplex-sign.XXXXXXXX")

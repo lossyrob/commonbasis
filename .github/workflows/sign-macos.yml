@@ -23,11 +23,16 @@ jobs:
       digest: ${{ steps.build.outputs.digest }}
       attempt: ${{ github.run_attempt }}
     steps:
-      - name: Require a manual run on main
+      - name: Require a manual run on main in the original repository
         run: |
-          test "$GITHUB_EVENT_NAME" = workflow_dispatch
-          test "$GITHUB_REPOSITORY" = lossyrob/simplex
-          test "$GITHUB_REF" = refs/heads/main
+          set -eu
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch || exit 1
+          test "$GITHUB_REPOSITORY_ID" = 1494648617 || exit 1
+          case "$GITHUB_REPOSITORY" in
+            lossyrob/simplex|lossyrob/commonbasis) ;;
+            *) exit 1 ;;
+          esac
+          test "$GITHUB_REF" = refs/heads/main || exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -49,7 +54,10 @@ jobs:
 
   sign:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'lossyrob/simplex' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository_id == '1494648617' &&
+      (github.repository == 'lossyrob/simplex' || github.repository == 'lossyrob/commonbasis')
     runs-on: macos-26
     environment: macos-signing
     timeout-minutes: 45
