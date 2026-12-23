@@ -4,22 +4,41 @@ Use [Sign macOS CLI](../.github/workflows/sign-macos.yml) to get a trusted build
 
 The macOS launcher runs the selected executable. That executable opens Keychain. The signer gives it the fixed identifier `com.lossyrob.simplex.cli` under one Developer ID team. A [compatible identity](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/) across upgrades may preserve access. Test that separately from signature verification.
 
+## During the CommonBasis rename
+
+Use the current lowercase name of [repository 1494648617](https://api.github.com/repositories/1494648617).
+The workflow checks the repository ID and accepts only `lossyrob/simplex` and
+`lossyrob/commonbasis`. Keep the existing signing environment and identifier.
+[Track the switch in #140](https://github.com/lossyrob/simplex/issues/140).
+
+The signer receives one file named `simplex`. When a fresh install provides both commands,
+the final job checks both managed launchers after installation, upgrade and rollback.
+It writes the same verified bytes under both names in `simplex.tar.gz`. The original
+`simplex.sha256` and `receipt.json` still describe that one build. An older installer
+can produce a single-name package only before the switch. After the switch, a missing
+`commonbasis` launcher stops the build before signing.
+
 ## Set up the signing environment once
 
-In `lossyrob/simplex`, restrict the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) `macos-signing` to the **branch** `main`. Configure the release owner's GitHub account as the required reviewer and disable administrator bypass. Set the environment's configuration variable `APPLE_TEAM_ID` to the ten-character team ID verified against the Developer ID Application certificate. Keep signing credentials scoped to this environment.
+In the original repository, restrict the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) `macos-signing` to the **branch** `main`. Configure the release owner's GitHub account as the required reviewer and disable administrator bypass. Set the environment's configuration variable `APPLE_TEAM_ID` to the ten-character team ID verified against the Developer ID Application certificate. Keep signing credentials scoped to this environment.
 
 **Decide who can sign before adding credentials.** With one owner dispatching and reviewing the same run, self-review is enabled. GitHub checks the account. An automated session with the same identity and sufficient permissions can also [approve a deployment through the API](https://docs.github.com/en/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run). A green PR, a merge or access to the account grants no permission to sign.
 
 In the shared-account procedure, only the release owner personally dispatches, retries and approves a signing run. Agents may prepare and review the change and report results. This relies on operator practice. For enforced separation, keep the owner's credentials away from automation, use a separate restricted identity without deployment approval or environment administration rights, and verify those restrictions before adding secrets. Leave the environment empty until the owner accepts the chosen arrangement.
 
-On a trusted Mac, use the password-protected PKCS#12 export of the Developer ID Application identity, including its private key and intermediate. Set `P12_PATH` to the file outside the checkout. In an interactive shell with tracing off, supply the certificate by pipe and the other values at the prompts. Use a dedicated [Apple app-specific password](https://support.apple.com/en-us/102654) for notarization. Never paste credentials into an issue, chat or workflow input.
+On a trusted Mac, use the password-protected PKCS#12 export of the Developer ID Application identity, including its private key and intermediate. Set `P12_PATH` to the file outside the checkout. In an interactive Bash or Zsh shell with tracing off, supply the certificate by pipe and the other values at the prompts. Use a dedicated [Apple app-specific password](https://support.apple.com/en-us/102654) for notarization. Never paste credentials into an issue, chat or workflow input.
 
 ```sh
-test -s "${P12_PATH:?Set P12_PATH first}" &&
-  base64 -i "$P12_PATH" | gh secret set DEVELOPER_ID_P12 -R lossyrob/simplex -e macos-signing
-gh secret set DEVELOPER_ID_PASSWORD -R lossyrob/simplex -e macos-signing
-gh secret set APPLE_ID -R lossyrob/simplex -e macos-signing
-gh secret set APPLE_APP_PASSWORD -R lossyrob/simplex -e macos-signing
+(
+  set -euo pipefail
+  repo=$(gh api repositories/1494648617 --jq .full_name)
+  case "$repo" in lossyrob/simplex|lossyrob/commonbasis) ;; *) exit 1 ;; esac
+  test -s "${P12_PATH:?Set P12_PATH first}"
+  base64 -i "$P12_PATH" | gh secret set DEVELOPER_ID_P12 -R "$repo" -e macos-signing
+  gh secret set DEVELOPER_ID_PASSWORD -R "$repo" -e macos-signing
+  gh secret set APPLE_ID -R "$repo" -e macos-signing
+  gh secret set APPLE_APP_PASSWORD -R "$repo" -e macos-signing
+)
 ```
 
 ## Request a build
@@ -27,7 +46,12 @@ gh secret set APPLE_APP_PASSWORD -R lossyrob/simplex -e macos-signing
 The release owner runs this command personally after reviewing the intended revision.
 
 ```sh
-gh workflow run sign-macos.yml -R lossyrob/simplex --ref main -f target=aarch64-apple-darwin
+(
+  set -eu
+  repo=$(gh api repositories/1494648617 --jq .full_name)
+  case "$repo" in lossyrob/simplex|lossyrob/commonbasis) ;; *) exit 1 ;; esac
+  gh workflow run sign-macos.yml -R "$repo" --ref main -f target=aarch64-apple-darwin
+)
 ```
 
 For Intel use `x86_64-apple-darwin`. Check the run's exact commit, the workflow and its helpers before approving the signing job. Ordinary CI and PRs need no signing secrets. If a run fails, re-run **all jobs** together. Artifacts from different attempts cannot be combined.
@@ -38,7 +62,7 @@ For Intel use `x86_64-apple-darwin`. Check the run's exact commit, the workflow 
 
 ## Verify before running
 
-Use `gh run download RUN_ID -R lossyrob/simplex -n FINAL_ARTIFACT_NAME` in an empty directory, or unpack the artifact ZIP from the Actions page there. Get the archive digest from the **package job summary** and the expected team ID from the release owner independently of the archive. In that directory, set `ARCHIVE_SHA256` and `APPLE_TEAM_ID` to those values, then run the following on macOS.
+Use `gh run download RUN_ID -R OWNER/REPO -n FINAL_ARTIFACT_NAME` with the verified current name in an empty directory, or unpack the artifact ZIP from the Actions page there. Get the archive digest from the **package job summary** and the expected team ID from the release owner independently of the archive. In that directory, set `ARCHIVE_SHA256` and `APPLE_TEAM_ID` to those values, then run the following on macOS.
 
 ```sh
 (
@@ -46,15 +70,19 @@ Use `gh run download RUN_ID -R lossyrob/simplex -n FINAL_ARTIFACT_NAME` in an em
   printf '%s  simplex.tar.gz\n' "${ARCHIVE_SHA256:?}" | shasum -a 256 -c -
   tar -xzf simplex.tar.gz
   shasum -a 256 -c simplex.sha256
+  if test -e ./commonbasis; then
+    test -x ./commonbasis
+    cmp ./simplex ./commonbasis
+  fi
   requirement='identifier "com.lossyrob.simplex.cli" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
   codesign --verify --strict --all-architectures -R="$requirement and certificate leaf[subject.OU] = \"${APPLE_TEAM_ID:?}\"" ./simplex
   cat receipt.json
 )
 ```
 
-Stop on any error. Match the receipt's commit, target, run ID, attempt, team and signed build digest to the intended run. Confirm notarization was accepted. macOS may need network access to [retrieve the ticket](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) for a standalone executable.
+Stop on any error. For a post-switch build, also stop if `commonbasis` is absent. Match the receipt's commit, target, run ID, attempt, team and signed build digest to the intended run. Confirm notarization was accepted. macOS may need network access to [retrieve the ticket](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) for a standalone executable.
 
-Use `./simplex install` for a new installation or `simplex upgrade --from "$PWD/simplex"` for an existing trusted launcher. Compare `simplex version` with the receipt. Keep the verified file for recovery. See [rollback](cli.md#install-and-switch-local-builds).
+Use `./simplex install` for a new installation or `simplex upgrade --from "$PWD/simplex"` for an existing trusted launcher. Compare `simplex version` with the receipt. For a dual installation, confirm `commonbasis version` reports the same current and previous builds. An older launcher may need a separate installation step to add the second name. Keep the verified file for recovery. See [rollback](cli.md#install-and-switch-local-builds).
 
 ## Test Keychain continuity
 

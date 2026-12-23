@@ -77,7 +77,8 @@ def accepted(result):
 
 
 def client(exe, home, *args):
-    return json.loads(subprocess.check_output([exe.resolve(), *args], cwd=home, timeout=60,
+    # Exercise the requested spelling, including when a launcher is a symlink.
+    return json.loads(subprocess.check_output([exe.absolute(), *args], cwd=home, timeout=60,
                                                env=dict(os.environ, SIMPLEX_HOME=home)))
 
 
@@ -89,6 +90,18 @@ def version(exe, home, commit, target, expected):
     return {key: info[key] for key in ("version", "commit", "tree", "target", "build")}
 
 
+def install(exe, home):
+    """Legacy builds may lack the second launcher only before the repository switch."""
+    client(exe, home, "install")
+    directory = Path(home) / "simplex-install/bin"
+    legacy, new = directory / "simplex", directory / "commonbasis"
+    if os.path.lexists(new):
+        return (legacy, new)
+    require(os.environ.get("GITHUB_REPOSITORY") != "lossyrob/commonbasis",
+            "missing managed commonbasis launcher after the repository switch")
+    return (legacy,)
+
+
 def prove(base, candidate, commit, target, before, after):
     """Run only in the credential-free packaging job or a local unsigned rehearsal."""
     require(before != after, "upgrade needs two distinct builds")
@@ -96,34 +109,42 @@ def prove(base, candidate, commit, target, before, after):
         old = version(base, home, commit, target, before)
         new = version(candidate, home, commit, target, after)
         require(old["version"] == new["version"], "version mismatch after signing")
-        client(base, home, "install")
-        launcher = Path(home) / "simplex-install/bin/simplex"
-        client(launcher, home, "upgrade", "--from", candidate.resolve())
-        check_selection(launcher, home, new)
-        client(launcher, home, "rollback")
-        check_selection(launcher, home, old)
-        return new
+        launchers = install(base, home)
+        check_selection(launchers, home, old, None)
+        client(launchers[0], home, "upgrade", "--from", candidate.resolve())
+        check_selection(launchers, home, new, before)
+        client(launchers[-1], home, "rollback")
+        check_selection(launchers, home, old, after)
+        return new, len(launchers) == 2
 
 
-def check_selection(launcher, home, expected):
-    info = client(launcher, home, "version")
-    require(all(info[key] == value for key, value in expected.items())
-            and info["install"]["current"] == expected["build"], "wrong installed selection")
+def check_selection(launchers, home, expected, previous):
+    for launcher in launchers:
+        info = client(launcher, home, "version")
+        selection = info.get("install")
+        require(all(info.get(key) == value for key, value in expected.items())
+                and selection and selection["current"] == expected["build"]
+                and selection["previous"] == previous, f"wrong installed selection for {launcher.name}")
 
 
-def archive(destination, path, receipt):
+def archive(destination, path, receipt, *, dual):
     data = path.read_bytes()
     require(hashlib.sha256(data).hexdigest() == receipt["build"], "packaged bytes changed")
+    names = ("simplex", "commonbasis") if dual else ("simplex",)
     with tarfile.open(destination, "x:gz") as package:
-        for name, content in (
-            ("simplex", data),
-            ("simplex.sha256", f'{receipt["build"]}  simplex\n'.encode()),
-            ("receipt.json", (json.dumps(receipt, indent=2) + "\n").encode()),
-        ):
+        files = dict.fromkeys(names, data)
+        files["simplex.sha256"] = f'{receipt["build"]}  simplex\n'.encode()
+        files["receipt.json"] = (json.dumps(receipt, indent=2) + "\n").encode()
+        for name, content in files.items():
             member = tarfile.TarInfo(name)
-            member.mode = 0o755 if name == "simplex" else 0o644
+            member.mode = 0o755 if name in names else 0o644
             member.size = len(content)
             package.addfile(member, io.BytesIO(content))
+    with tarfile.open(destination) as package:
+        for name in names:
+            member = package.getmember(name)
+            require(member.isreg() and member.mode == 0o755 and package.extractfile(member).read() == data,
+                    f"unexpected packaged executable: {name}")
 
 
 def main(operation):
@@ -135,7 +156,8 @@ def main(operation):
         before = digest(unsigned / "simplex")
         exe = payload(unsigned, target, before)
         with tempfile.TemporaryDirectory() as home:
-            version(exe, home, env["GITHUB_SHA"], target, before)
+            build = version(exe, home, env["GITHUB_SHA"], target, before)
+            check_selection(install(exe, home), home, build, None)
         output("digest", before)
     elif operation == "stage":
         exe = payload(unsigned, target, env["UNSIGNED_DIGEST"])
@@ -158,10 +180,10 @@ def main(operation):
         team = env["APPLE_TEAM_ID"]
         verify_signature(candidate, team)
         result = accepted(json.loads(env["NOTARIZATION"]))
-        receipt = prove(base, candidate, env["GITHUB_SHA"], target, before, after)
+        receipt, dual = prove(base, candidate, env["GITHUB_SHA"], target, before, after)
         receipt.update(team=team, identifier=IDENTIFIER, notarization=result,
                        run_id=env["GITHUB_RUN_ID"], run_attempt=env["GITHUB_RUN_ATTEMPT"])
-        archive(Path("simplex.tar.gz"), candidate, receipt)
+        archive(Path("simplex.tar.gz"), candidate, receipt, dual=dual)
     else:
         raise ValueError(operation)
 
