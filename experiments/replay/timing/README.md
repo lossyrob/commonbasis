@@ -2,7 +2,7 @@
 
 [Observed trace](observed.jsonl) · [Recompute](score.py) · [Reproduce](run.py) · [Related decision exercise](../load/clock.md)
 
-**The last missed signal mattered most.** The next message normally brought a reader up to date. When the final signal went missing, there was no next message. A periodic read recovered it. On this schedule, combining signals with occasional reads exposed more states before the next update than checking every 30 seconds. The 30-second timer still had the shortest worst delay.
+**A missed signal leaves the reader waiting for another wake.** Ten missed signals were recovered at the next delivered message, 0.08 to 645.34 seconds later. The eleventh was the last publication in our chosen window. The signal-only reader still lacked it when observation stopped. A periodic read recovered it. On this schedule, combining signals with occasional reads exposed more states before the next update than checking every 30 seconds. The 30-second timer still had the shortest worst delay.
 
 This is evidence for keeping a recovery path when using notifications. The right interval depends on what can happen before the next check. A reader that has caught up may still have missed the chance to intervene.
 
@@ -29,6 +29,8 @@ Four independent positions shared one serial process and clock. On every wake ea
 | Signals + 300 seconds | 0.028 | 33.942 | 257.211 |
 
 Delays measure wall seconds from completion of publication to completion of the first successful read of that revision. The 30 and 60 second cutoffs illustrate different deadlines. Percentiles use nearest rank among delivered updates. The signal-only row excludes the undelivered update from delay statistics. Its 645-second maximum cannot bound that wait.
+
+That last wait is censored by our cutoff. In the source history the [next first-parent commit](https://github.com/lossyrob/simplex/commit/8804bad7db239c9970c07f005c8f6f884303c5ad) followed 1,912 seconds later. At replay speed publication 89 would have supplied a signal about 19.12 seconds later under the same loss rule. We stopped injecting publications at 88. The longest measured waits came before long quiet gaps.
 
 The 876,542 seconds of source history occupied 8,765.42 seconds of scheduled writes. The scheduler admitted wakes through 300 seconds beyond the last due time and stopped at the last scheduled wake, +9,060.022 seconds. A separate audit recovered all four positions at 88. It gets no credit in either table. Signals ran before timers on ties, and signal-only ran before the combined reader. The small median difference includes that order. Delays also include shared local load. The scheduler serialized reads and writes, so these results cannot estimate a concurrent service.
 
