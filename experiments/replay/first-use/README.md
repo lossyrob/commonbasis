@@ -4,6 +4,8 @@
 
 **Check what is already there before declaring a change ready for a recipient.** A merged fix and a passing clean build left five existing checkout paths broken. In a separate staging rehearsal the new reader could quietly display the wrong value while its first delivery was still pending. The two cases have different remedies.
 
+[Which check would have caught the next occurrence?](recurrence.md) compares fresh and updated copies through the Kafka preview.
+
 ## One revision, different workspaces
 
 [PR #85](https://github.com/lossyrob/simplex/pull/85) added [one repair](https://github.com/lossyrob/simplex/commit/47d4ab10a42183d8a17103110927edfd34d5a07e) across five archives. We replayed updates from the proposal heads to the [actual merged revision](https://github.com/lossyrob/simplex/commit/d2e96c9e59f829e7f1a880e8d462717c5ba932ac). Each row starts in a separate disposable repository on macOS. Git's automatic CRLF conversion was on except in the last row. Every final checkout reported the same commit and a clean Git status.
