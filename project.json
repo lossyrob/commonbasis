@@ -1022,7 +1022,7 @@
     "periodNine": {
       "source": "experiments/factory/periods/09.md",
       "observed": "In both targeted groups five reservation changes followed delivery. One more came from a separate scheduled visit. Both maintainers recovered a failed send on a scheduled return. A changed cutoff in a replay altered which checks were owed.",
-      "sha256": "b6ecef8fc9e1a36363c5f69e23ab205a9911038467aaf941605676d758055326"
+      "sha256": "a37971766302d572a394d9616fe334915d539f3be961b24f1b535fcbd0b04aa1"
     }
   },
   "commitments": {
@@ -1130,7 +1130,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "3685f94ad8808180d2f8073439038a2f7f240d97dfe89be86de2527bb5ba06ed"
+            "reviewed": "0305986324eff057110c7657be173de614771435cbca9ed70623f705b19b83de"
           }
         },
         "unassistedRouting": {
