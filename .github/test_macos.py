@@ -37,20 +37,33 @@ class MacTests(unittest.TestCase):
         self.before = macos.digest(self.path)
 
     def test_manual_gate_follows_only_the_original_repository(self):
-        path = Path(__file__).resolve().parent / "workflows/sign-macos.yml"
-        workflow = path.read_text(encoding="utf-8")
-        guard = textwrap.dedent(workflow.split("run: |\n", 1)[1].split("      - uses:", 1)[0])
+        root = Path(__file__).resolve().parent
+        workflow = (root / "workflows/sign-macos.yml").read_text(encoding="utf-8")
+        build = textwrap.dedent(workflow.split("run: |\n", 1)[1].split("      - uses:", 1)[0])
+        script = (root / "scripts/sign-macos.sh").read_text(encoding="utf-8")
+        signer, boundary, _ = script.partition("# No credential handling")
+        self.assertTrue(boundary)
+        self.assertNotIn("DEVELOPER_ID_P12", signer)
         env = dict(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REF="refs/heads/main",
-                   GITHUB_REPOSITORY_ID="1494648617")
-        for name in ("lossyrob/simplex", "lossyrob/commonbasis"):
-            settings = dict(env, GITHUB_REPOSITORY=name)
-            subprocess.run(["bash", "-c", guard], env=settings, check=True)
-            for bad in (dict(GITHUB_REPOSITORY_ID="999"), dict(GITHUB_EVENT_NAME="pull_request"),
-                        dict(GITHUB_REF="refs/heads/Main"), dict(GITHUB_REPOSITORY="fork/commonbasis"),
-                        dict(GITHUB_REPOSITORY="lossyrob/CommonBasis")):
-                with self.subTest(name=name, bad=bad):
-                    result = subprocess.run(["bash", "-c", guard], env={**settings, **bad})
-                    self.assertNotEqual(result.returncode, 0)
+                   GITHUB_REPOSITORY_ID="1494648617", RUNNER_ENVIRONMENT="github-hosted", RUNNER_OS="macOS")
+        invalid = [dict(GITHUB_REPOSITORY_ID="999"), dict(GITHUB_EVENT_NAME="pull_request"),
+                   dict(GITHUB_REF="refs/heads/Main"), dict(GITHUB_REPOSITORY="fork/commonbasis"),
+                   dict(GITHUB_REPOSITORY="lossyrob/CommonBasis")]
+        runners = [dict(RUNNER_ENVIRONMENT="self-hosted"), dict(RUNNER_OS="Linux")]
+        shells = {shutil.which("bash") or "bash"}
+        if Path("/bin/bash").is_file():
+            shells.add("/bin/bash")
+        for step, guard, cases in [("build", build, invalid), ("sign", signer, invalid + runners)]:
+            # A failed condition must stop before the next successful command, even on Bash 3.
+            for shell in sorted(shells):
+                cmd = [shell, "-c", guard + "\nexit 0\n"]
+                for name in ("lossyrob/simplex", "lossyrob/commonbasis"):
+                    settings = dict(env, GITHUB_REPOSITORY=name)
+                    subprocess.run(cmd, env=settings, check=True)
+                    for bad in cases:
+                        with self.subTest(step=step, shell=shell, name=name, bad=bad):
+                            result = subprocess.run(cmd, env={**settings, **bad})
+                            self.assertNotEqual(result.returncode, 0)
 
     def test_only_the_expected_thin_executable(self):
         self.assertEqual(macos.payload(self.directory, ARM, self.before), self.path)
