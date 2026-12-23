@@ -325,5 +325,26 @@ class PickRechecks(unittest.TestCase):
         self.assertEqual(final["focus"]["inspect"][0]["paths"], [])
         self.assertEqual(final["focus"]["earlier"], [])
 
+    def test_plan_relies_on_proof_of_its_earlier_version(self):
+        old = publication(3, 1, "plan", "Check old reader")
+        proof = publication(5, 2, "proof", "Run passed")
+        proof["change"]["claim"]["links"] = [
+            {"kind": "depends_on", "target": "plan", "revision": 1}]
+        ready = publication(7, 3, "plan", "Enable after run")
+        ready["change"]["claim"].update(kind="work", links=[
+            {"kind": "depends_on", "target": "proof", "revision": 2}])
+        saved = view(7, 3, {"plan": reading(ready), "proof": reading(proof)})
+        read = Mock(side_effect=[saved, history(old, proof, ready),
+                                 pending(saved, None, report(arrival(1)))])
+        front = recover(read, saved, budget=1)["focus"]
+        item, = front["inspect"]
+        self.assertEqual(item["claim_id"], "plan")
+        route, = item["paths"]
+        self.assertEqual([(edge["from"], edge["used"]) for edge in route],
+                         [("proof", 1), ("plan", 2)])
+        self.assertEqual(front["earlier"], [{"revision": 1, "claim": old["change"]["claim"]}])
+        self.assertEqual([row["id"] for row in front["statements"]], ["plan", "proof"])
+        self.assertEqual(front["remaining"], 1)
+
 if __name__ == "__main__":
     unittest.main()

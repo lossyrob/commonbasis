@@ -52,7 +52,7 @@ python3 -B -m attention.exercise /absolute/path/to/simplex --pages --sets
 
 The second run corrects a separate prerequisite **between** preview and publication. Both runs recover two publications with no new arrivals, follow the correction two links to an unchanged action, exercise pagination and leave a concurrent arrival for the next pass. A later change drops the dependency. One plan still uses its earlier version. The exercise checks that the reader suggests the right plan and then stops suggesting it when both switch. Omit `--pages` for a short smoke test.
 
-The [offline test](../test_attention_recovery.py) also starts *after* the designs diverge and introduces the challenge during the reader’s absence. Additional controls include an unrelated mention, missing link, reversal, unresolved earlier arrival, resolved challenge, changed project, invalid cursor and inconsistent cutoffs. The tests cannot tell whether an operator actually changed course.
+The [offline test](../test_attention_recovery.py) also starts *after* the designs diverge and introduces the challenge during the reader’s absence. It follows a plan through a proof back to an earlier revision of that same plan. Additional controls include an unrelated mention, missing link, reversal, unresolved earlier arrival, resolved challenge, changed project, invalid cursor and inconsistent cutoffs. The tests cannot tell whether an operator actually changed course.
 
 ## Would a different check expose a different failure?
 

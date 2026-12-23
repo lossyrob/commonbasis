@@ -1002,7 +1002,7 @@
     "periodSeven": {
       "source": "experiments/factory/periods/07.md",
       "observed": "Three of 36 reduced writes failed, all on old code against the migrated table. One proposal review changed two guides. A cited earlier version led back to an unchanged plan.",
-      "sha256": "343fb5da8a8e500d28b079c04eea57f73d53044983e18bb32b2c80e2ae83e3bd"
+      "sha256": "a34f5e3474a3317373bdda0659bb2df16a798362240e0deed8d5fff3369275d0"
     }
   },
   "commitments": {

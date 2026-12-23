@@ -153,7 +153,7 @@ def _dependencies(claims, archive):
     """Walk from today's work through the exact versions it uses."""
     paths = {}
     outdated = set()
-    for name, row in claims.items():
+    for row in claims.values():
         claim = row["change"]["claim"]
         if claim.get("kind") not in ("work", "decision"):
             continue
@@ -176,8 +176,9 @@ def _dependencies(claims, archive):
                         raise ValueError("missing cited version of " + key)
                 route = [{"from": source["id"], "from_revision": revision,
                           "to": key, "used": used, "current": current}] + path
-                if key != name:
-                    paths.setdefault(key, []).append(route)
+                # A plan can depend on a proof of its own earlier version.
+                # Only the same revision is a repeat.
+                paths.setdefault(key, []).append(route)
                 queue.append((target, used, route))
     return paths, outdated
 
