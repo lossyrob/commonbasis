@@ -1,0 +1,62 @@
+{
+  "prior": {
+    "T6": {
+      "from": "730b59fb589edb5772ede126c0a712c072489e96",
+      "to": "1dc44842c21f1f3636b02de47d2459d072dde820",
+      "checkout": "auto-crlf",
+      "check": "checkpoint",
+      "passed": 395,
+      "at": "11:32"
+    }
+  },
+  "runs": [
+    {
+      "lane": "T6",
+      "start": -27.393,
+      "end": -8.816,
+      "tests": 395,
+      "code": 0,
+      "stale": 8,
+      "failed": [],
+      "setup": 0.81,
+      "check": 17.73
+    },
+    {
+      "lane": "B2",
+      "start": -27.393,
+      "end": -11.388,
+      "tests": 342,
+      "code": 0,
+      "stale": 0,
+      "failed": [],
+      "setup": 0.67,
+      "check": 15.3
+    },
+    {
+      "lane": "U7",
+      "start": -11.231,
+      "end": 0.321,
+      "tests": 244,
+      "code": 1,
+      "stale": 113,
+      "failed": [
+        "test_frozen_study_material (test_pilot.Capacity)",
+        "test_caller_sources (test_pilot.Precommitments)",
+        "test_shift_sources (test_pilot.Precommitments)"
+      ],
+      "setup": 0.59,
+      "check": 10.93
+    },
+    {
+      "lane": "R4",
+      "start": -8.647,
+      "end": 7.261,
+      "tests": 342,
+      "code": 0,
+      "stale": 0,
+      "failed": [],
+      "setup": 0.58,
+      "check": 15.29
+    }
+  ]
+}
