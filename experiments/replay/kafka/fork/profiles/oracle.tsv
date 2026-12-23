@@ -1,0 +1,8 @@
+standard	delete	null	delete,compact	delete	END
+standard	delete	compact	compact		END
+compact,delete	compact,delete	null	compact,delete	delete	END
+compact,delete	compact,delete	compact	compact		END
+delete,compact	delete,compact	null	delete,compact	delete	END
+delete,compact	delete,compact	compact	compact		END
+compact	compact	null	compact		END
+compact	compact	compact	compact		END

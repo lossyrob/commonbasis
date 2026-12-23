@@ -8,6 +8,8 @@
 
 **Can a project record direct attention during implementation?** [Four engineers built APPEND](../../../../docs/iterations/77-instance.md). The two with the [running project](instance/README.md) recorded an adjacent review before coding. Everyone considered it by handoff. Keep a fresh comparison result separate from evidence that the intended source actually ran.
 
+**What if all four results match on the wrong inputs?** [Replay the joint preview](profiles/README.md) to see what survived a profile change and why three engineers would have staged it too early.
+
 ## How the factory develops
 
 Use the same loop throughout. Pick the next useful product change from ordinary issues and current evidence. Have an engineer implement it. Check the resulting behavior separately. Reconcile the plan, including work to retire. Let the next engineer resume from those artifacts. Keep the human responsible for changes in intended behavior, rollout risk and external authority.

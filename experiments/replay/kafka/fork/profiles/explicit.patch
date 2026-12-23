@@ -1,0 +1,210 @@
+diff --git a/product/append.rs b/product/append.rs
+index c88fa2f..0a47d3f 100644
+--- a/product/append.rs
++++ b/product/append.rs
+@@ -15,57 +15,85 @@
+  * limitations under the License.
+  */
+
++use std::ffi::OsString;
+ use std::process::ExitCode;
+
+ const DEFAULT_CLEANUP_POLICY: &str = "delete";
+ const APPEND_OPERAND: &str = "compact";
+
+-fn candidate(stored_override: Option<&str>) -> String {
+-    let base = stored_override.unwrap_or(DEFAULT_CLEANUP_POLICY);
+-    let mut policies: Vec<_> = base.split(',').filter(|policy| !policy.is_empty()).collect();
++fn candidate(stored_override: Option<&str>, schema_default: &str) -> String {
++    let base = stored_override.unwrap_or(schema_default);
++    let mut policies: Vec<_> = base
++        .split(',')
++        .filter(|policy| !policy.is_empty())
++        .collect();
+     if !policies.contains(&APPEND_OPERAND) {
+         policies.push(APPEND_OPERAND);
+     }
+     policies.join(",")
+ }
+
++fn parse_args(args: &[OsString]) -> Option<(&str, Option<&str>)> {
++    let (schema_default, stored_args) = match args {
++        [flag, value, rest @ ..] if flag == "--default" => (value.to_str()?, rest),
++        [flag] if flag == "--default" => return None,
++        _ => (DEFAULT_CLEANUP_POLICY, args),
++    };
++    match stored_args {
++        [] => Some((schema_default, None)),
++        [value] => Some((schema_default, Some(value.to_str()?))),
++        _ => None,
++    }
++}
++
+ fn main() -> ExitCode {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+-    let stored_override = match args.as_slice() {
+-        [] => None,
+-        [value] => value.to_str(),
+-        _ => None,
+-    };
+-    if !args.is_empty() && stored_override.is_none() {
+-        eprintln!("Usage: append [stored-cleanup-policy]");
++    let Some((schema_default, stored_override)) = parse_args(&args) else {
++        eprintln!("Usage: append [--default VALUE] [stored-cleanup-policy]");
+         return ExitCode::FAILURE;
+-    }
++    };
+
+-    println!("{}", candidate(stored_override));
++    println!("{}", candidate(stored_override, schema_default));
+     ExitCode::SUCCESS
+ }
+
+ #[cfg(test)]
+ mod tests {
+-    use super::candidate;
++    use super::{candidate, DEFAULT_CLEANUP_POLICY};
+
+     #[test]
+     fn appends_to_schema_default_without_override() {
+-        assert_eq!(candidate(None), "delete,compact");
++        assert_eq!(candidate(None, DEFAULT_CLEANUP_POLICY), "delete,compact");
+     }
+
+     #[test]
+     fn preserves_stored_compact_without_appending_a_duplicate() {
+-        assert_eq!(candidate(Some("compact")), "compact");
++        assert_eq!(
++            candidate(Some("compact"), DEFAULT_CLEANUP_POLICY),
++            "compact"
++        );
+     }
+
+     #[test]
+     fn preserves_list_order_and_filters_empty_parts_like_java() {
+-        assert_eq!(candidate(Some(",compact,,delete,")), "compact,delete");
++        assert_eq!(
++            candidate(Some(",compact,,delete,"), DEFAULT_CLEANUP_POLICY),
++            "compact,delete"
++        );
+     }
+
+     #[test]
+     fn treats_empty_override_as_present() {
+-        assert_eq!(candidate(Some("")), "compact");
++        assert_eq!(candidate(Some(""), "delete,compact"), "compact");
++    }
++
++    #[test]
++    fn uses_selected_schema_default_without_override() {
++        assert_eq!(candidate(None, "compact,delete"), "compact,delete");
++    }
++
++    #[test]
++    fn stored_override_takes_precedence_over_selected_default() {
++        assert_eq!(candidate(Some("compact"), "delete,compact"), "compact");
+     }
+ }
+diff --git a/product/subtract.rs b/product/subtract.rs
+index 1af0263..52d7f06 100644
+--- a/product/subtract.rs
++++ b/product/subtract.rs
+@@ -15,13 +15,14 @@
+  * limitations under the License.
+  */
+
++use std::ffi::OsString;
+ use std::process::ExitCode;
+
+ const DEFAULT_CLEANUP_POLICY: &str = "delete";
+ const SUBTRACT_OPERAND: &str = "compact";
+
+-fn candidate(stored_override: Option<&str>) -> String {
+-    let base = stored_override.unwrap_or(DEFAULT_CLEANUP_POLICY);
++fn candidate(stored_override: Option<&str>, schema_default: &str) -> String {
++    let base = stored_override.unwrap_or(schema_default);
+     let mut policies: Vec<_> = base
+         .split(',')
+         .filter(|policy| !policy.is_empty())
+@@ -38,46 +39,67 @@ fn candidate(stored_override: Option<&str>) -> String {
+     policies.join(",")
+ }
+
++fn parse_args(args: &[OsString]) -> Option<(&str, Option<&str>)> {
++    let (schema_default, stored_args) = match args {
++        [flag, value, rest @ ..] if flag == "--default" => (value.to_str()?, rest),
++        [flag] if flag == "--default" => return None,
++        _ => (DEFAULT_CLEANUP_POLICY, args),
++    };
++    match stored_args {
++        [] => Some((schema_default, None)),
++        [value] => Some((schema_default, Some(value.to_str()?))),
++        _ => None,
++    }
++}
++
+ fn main() -> ExitCode {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+-    let stored_override = match args.as_slice() {
+-        [] => None,
+-        [value] => value.to_str(),
+-        _ => None,
+-    };
+-    if !args.is_empty() && stored_override.is_none() {
+-        eprintln!("Usage: subtract [stored-cleanup-policy]");
++    let Some((schema_default, stored_override)) = parse_args(&args) else {
++        eprintln!("Usage: subtract [--default VALUE] [stored-cleanup-policy]");
+         return ExitCode::FAILURE;
+-    }
++    };
+
+-    println!("{}", candidate(stored_override));
++    println!("{}", candidate(stored_override, schema_default));
+     ExitCode::SUCCESS
+ }
+
+ #[cfg(test)]
+ mod tests {
+-    use super::candidate;
++    use super::{candidate, DEFAULT_CLEANUP_POLICY};
+
+     #[test]
+     fn subtracts_from_schema_default_without_override() {
+-        assert_eq!(candidate(None), "delete");
++        assert_eq!(candidate(None, DEFAULT_CLEANUP_POLICY), "delete");
+     }
+
+     #[test]
+     fn removing_only_policy_returns_empty_value() {
+-        assert_eq!(candidate(Some("compact")), "");
++        assert_eq!(candidate(Some("compact"), DEFAULT_CLEANUP_POLICY), "");
+     }
+
+     #[test]
+     fn treats_empty_override_as_present() {
+-        assert_eq!(candidate(Some("")), "");
++        assert_eq!(candidate(Some(""), "delete,compact"), "");
+     }
+
+     #[test]
+     fn removes_one_exact_match_and_preserves_order() {
+         assert_eq!(
+-            candidate(Some(", compact,,compact,delete,compact,")),
++            candidate(
++                Some(", compact,,compact,delete,compact,"),
++                DEFAULT_CLEANUP_POLICY
++            ),
+             " compact,delete,compact"
+         );
+     }
++
++    #[test]
++    fn uses_selected_schema_default_without_override() {
++        assert_eq!(candidate(None, "compact"), "");
++    }
++
++    #[test]
++    fn stored_override_takes_precedence_over_selected_default() {
++        assert_eq!(candidate(Some("compact"), "delete,compact"), "");
++    }
+ }
