@@ -29,7 +29,8 @@ Previous assessment withheld until the evidence is reviewed.
 **Answered** Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?
   [Finding](experiments/replay/reconciliation/README.md#which-source-should-we-recheck) · The owner answered outside the quoted recommendation. Checking that quotation alone missed the decision. The change from the last reviewed file also looks like a harmless edit until someone reads the difference.
 
-**Recheck** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
+**Gap** Could timely guidance lead the next owner to skip a necessary check or delay work that is safe to continue?
+  [Finding](experiments/replay/maintenance/authority.md) · In a simulation one reader would have omitted a required restore on the strength of an agent-authored review. A second reader of the same record kept it. No one performed the handoff.
   Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
 
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?

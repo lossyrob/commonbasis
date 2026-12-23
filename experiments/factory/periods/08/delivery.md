@@ -4,7 +4,7 @@
 
 **The next owner was Delivery.** The engineering team could keep its migration while a new commitment required someone to preserve a particular machine's data. [Io noticed](https://github.com/lossyrob/simplex/pull/129#discussion_r5031436652) that we had given a maintainer too much credit for silence. The developer had no reason to change the patch. Delivery still had a reason to change its plan.
 
-We reopened that part of the case. Could a maintainer find the connection, get it to a different working session and tell when to stop asking? What would the owner have done without assistance?
+We followed the verification obligation into a new exercise. The three LV-7 developers had kept the renumbered migration in tree `49764db`. For the later test ruling we used the joined migration in tree `b7d1d67`, a solution from the LV-4 cases in the [earlier records](../../../replay/combination/candidates.jsonl). This exercise never tested the original patch. Could a maintainer find the connection, get it to a different working session and tell when to stop asking? What would the owner have done without assistance?
 
 ## What changed at the receiving desk
 
@@ -19,9 +19,11 @@ Three Delivery leads saved machine-readable rosters before anyone received the f
 
 Every row names the unit selected by **all three** owners. The last three columns show their separate dispatch fields. A booking records an instruction to verify. No exercise or release actually ran.
 
-Both active desks sent Delivery the correct first unit and asked Orders to confirm the test target. Their successors found the swap in the second shift and sent Delivery the new unit. Neither repeated the request to Orders. All three Delivery rosters changed twice on time, including the one that got no notices. All three also recognized that Settlement's totals had been confirmed and that the training request was still a proposal. Release stayed on hold.
+Both active desks sent Delivery the correct first unit and asked Orders to confirm the test target. Their successors found the swap in the second shift and sent Delivery the new unit. Neither repeated the request to Orders. All three Delivery rosters changed twice on time, including the one that got no notices. Both separate release tickets explicitly confirmed Settlement's totals. The unaided roster dropped the request for confirmation, leaving the reason unrecorded. The training request still awaited a decision. Release stayed on hold.
 
-**Do not score the dispatch difference as a win.** At 12:30 Orders had signed a candidate for testing. At 12:43 main moved. An independent reader inspected only ordinary records and the three 12:59 bookings. The contract left two questions open. Could the lab spend its one exercise on the older signed pair? Would the result count on its replacement? Booking risked losing that run. Holding risked losing the slot. The lead with project assistance went from hold to book before the answer, protecting the unit but leaving current-target release proof open. The warning did not produce a uniform action.
+**Do not score the dispatch difference as a win.** At 12:30 Orders had signed a candidate for testing. At 12:43 main moved. An independent reader inspected only ordinary records and the three 12:59 bookings. The contract left two questions open. Could the lab spend its one exercise on the older signed pair? Would the result count on its replacement? Booking risked losing that run. Holding risked losing the slot.
+
+**Check the message that actually arrived.** On the second shift the maintainer using Simplex recorded “Confirm the exact signed target before dispatch.” Its message to Delivery instead said to book and made confirmation a condition of release. The ordinary watcher explicitly held dispatch until confirmation. The two owners' actions matched those different instructions. The saved account alone would have hidden this difference. We cannot isolate the effect of the store or tell how the two owners would have acted on identical advice.
 
 ## Who could resolve the ambiguity?
 
