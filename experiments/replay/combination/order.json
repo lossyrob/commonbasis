@@ -1,0 +1,133 @@
+[
+  {
+    "stage": "before",
+    "object": "4815c54985113204e8370c0d86451c89ad69ad65",
+    "tree": "4059e9e75e63f65e62b52114e43804abacf59fad",
+    "count": 270,
+    "tail": {
+      "0213_auto_20250618_1246": [
+        "0212_orderline_product_type_id_btree_idx"
+      ]
+    },
+    "leaves": [
+      "0213_auto_20250618_1246"
+    ]
+  },
+  {
+    "stage": "pending",
+    "object": "c4bcc1159582f4ddda9601775ce5c0fa1cd96acf",
+    "tree": "f7c230e56b50a31a6eff6cd4b2bf78cdcb981913",
+    "count": 271,
+    "tail": {
+      "0213_auto_20250618_1246": [
+        "0212_orderline_product_type_id_btree_idx"
+      ],
+      "0214_order_order_status_idx": [
+        "0213_auto_20250618_1246"
+      ]
+    },
+    "leaves": [
+      "0214_order_order_status_idx"
+    ]
+  },
+  {
+    "stage": "landing",
+    "object": "d38c5f7025a2776a87e4444fcb8e10cdc1abb49e",
+    "tree": "beba076d3babe7b6545289a9440a39bc8fc2f892",
+    "count": 271,
+    "tail": {
+      "0213_auto_20250618_1246": [
+        "0212_orderline_product_type_id_btree_idx"
+      ],
+      "0214_orderevent_order_orderevent_date_idx": [
+        "0213_auto_20250618_1246"
+      ]
+    },
+    "leaves": [
+      "0214_orderevent_order_orderevent_date_idx"
+    ]
+  },
+  {
+    "stage": "projected",
+    "object": "649a03f7cc6166be584ffc27850726349147b02b",
+    "tree": "649a03f7cc6166be584ffc27850726349147b02b",
+    "count": 272,
+    "tail": {
+      "0213_auto_20250618_1246": [
+        "0212_orderline_product_type_id_btree_idx"
+      ],
+      "0214_order_order_status_idx": [
+        "0213_auto_20250618_1246"
+      ],
+      "0214_orderevent_order_orderevent_date_idx": [
+        "0213_auto_20250618_1246"
+      ]
+    },
+    "leaves": [
+      "0214_order_order_status_idx",
+      "0214_orderevent_order_orderevent_date_idx"
+    ]
+  },
+  {
+    "stage": "refresh",
+    "object": "c8d4cb2844e65d88c0fd4ab87b6213171b6db565",
+    "tree": "3de2f8e8f65f36317bac8f1d8dd450712ecfd6f4",
+    "count": 271,
+    "tail": {
+      "0213_auto_20250618_1246": [
+        "0212_orderline_product_type_id_btree_idx"
+      ],
+      "0214_orderevent_order_orderevent_date_idx": [
+        "0213_auto_20250618_1246"
+      ]
+    },
+    "leaves": [
+      "0214_orderevent_order_orderevent_date_idx"
+    ]
+  },
+  {
+    "stage": "integrated",
+    "object": "5a6f954424f373ac18074f53c511c0855caf5b5c",
+    "tree": "46b224e5ece150b6a1c22bff50fc8f2bb974f8e8",
+    "count": 272,
+    "tail": {
+      "0213_auto_20250618_1246": [
+        "0212_orderline_product_type_id_btree_idx"
+      ],
+      "0214_order_order_status_idx": [
+        "0213_auto_20250618_1246"
+      ],
+      "0214_orderevent_order_orderevent_date_idx": [
+        "0213_auto_20250618_1246"
+      ]
+    },
+    "leaves": [
+      "0214_order_order_status_idx",
+      "0214_orderevent_order_orderevent_date_idx"
+    ]
+  },
+  {
+    "stage": "repaired",
+    "object": "8696e050f2bff8570995fa5a1d90f29b1e0f1df0",
+    "tree": "9a3db732e0267566b43a720dca23e70e4a20c5da",
+    "count": 273,
+    "tail": {
+      "0213_auto_20250618_1246": [
+        "0212_orderline_product_type_id_btree_idx"
+      ],
+      "0214_order_order_status_idx": [
+        "0213_auto_20250618_1246"
+      ],
+      "0214_orderevent_order_orderevent_date_idx": [
+        "0213_auto_20250618_1246"
+      ],
+      "0215_merge_20250623_0624": [
+        "0214_order_order_status_idx",
+        "0214_orderevent_order_orderevent_date_idx"
+      ]
+    },
+    "leaves": [
+      "0215_merge_20250623_0624"
+    ]
+  }
+]
