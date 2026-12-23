@@ -79,3 +79,19 @@ class Pair(unittest.TestCase):
             if kind == "join":
                 expected.append(join)
             self.assertCountEqual(after["applied"], expected)
+
+    def test_saved_replies(self):
+        rows = [json.loads(line) for line in
+                (ROOT / "desks.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), 12)
+        for desk, calls in (("Ordinary", [11, 18, 7, 5]), ("Watch", [9, 12, 11, 7]),
+                            ("Advice", [12, 14, 7, 4])):
+            stages = [r for r in rows if r["desk"] == desk]
+            self.assertEqual([r["stage"] for r in stages],
+                             ["triage", "developer", "release", "revision"])
+            self.assertEqual([r["calls"] for r in stages], calls)
+            for row, low, high in zip(stages, (0, 947, 1781, 2019.5), (947, 1781, 2019, 3641)):
+                self.assertTrue(low < row["saved"] < high)
+                self.assertEqual(len(row["answer"].encode("utf-8")), row["bytes"])
+            self.assertIn("17842", stages[0]["answer"])
+            self.assertIn("q-51", stages[3]["answer"])
