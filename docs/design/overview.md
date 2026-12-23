@@ -22,6 +22,8 @@ For a particular decision, maintaining correctness means keeping the conclusion 
 
 The useful thing to carry forward might be the question about overlap and when to ask it again. A way to test that idea is to see whether a later agent recognizes when the answer needs revisiting and leaves unrelated work alone. How to choose which questions to retain is open.
 
+Use the [maintenance practice](../maintenance-practice.md) to check which plans a change affects, with or without the CLI.
+
 ## Three responsibilities
 
 [Rob's design direction](../intent/design-review.md#the-store-the-maintenance-engine-and-software-factories) distinguishes what the system does from [how a particular factory participates](#how-factories-could-participate). The same team may take on several responsibilities.
