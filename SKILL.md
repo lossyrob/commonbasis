@@ -5,10 +5,13 @@ resolves a project name or UUID. Set `SIMPLEX_BACKEND` and `SIMPLEX_PROJECT`
 for the examples below, or pass `--backend NAME --project UUID` on each call.
 An Entra profile uses the current Azure CLI sign-in. If that fails, stop and
 report it. Do not log in, switch accounts or fall back to another store.
+
 For a verified handoff, compare `simplex destination` with the expected
 project UUID and fingerprint from a trusted source. Pass `--expect-destination FINGERPRINT`
 on every project command, especially `note` and retries. A copied store can
 have the same UUID. Stop on a mismatch; never adopt the unexpected value.
+Use a SQLite fingerprint only on the original machine. A copy at the same
+absolute path on another machine can match and allow a guarded write.
 
 ## Read
 
