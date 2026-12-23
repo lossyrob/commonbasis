@@ -32,7 +32,7 @@ A useful cost comparison is to try the cheap check on the next research change a
 
 ## Reproduction and limits
 
-From the repository root, the first command reads archived results only. The second executes historical project code. Use a trusted full local clone with the merged #122 history, macOS, Python 3.9+ and Git. The replay creates disposable Git checkouts, sets automatic conversion there and runs the offline Python checkpoint. A historical failure that matches its observation is an expected outcome.
+From the repository root, the first command reads archived results only. The second executes historical project code. Use a trusted full local clone with the merged #122 history, macOS, Python 3.9+ and Git. The replay creates disposable Git checkouts, sets automatic conversion there and runs the offline Python checkpoint. The archive was recorded with Python 3.9.6. Newer versions of unittest repeat the test method in the qualified name. The comparison removes just that repetition, keeping the class, method, subtest details and order. A historical failure that matches its observation is an expected outcome.
 
 ```sh
 python3 -B experiments/replay/first-use/recurrence.py

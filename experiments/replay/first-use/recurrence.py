@@ -36,6 +36,11 @@ def summary(rows):
                   [r["name"] for r in group if r["code"] and r not in selected])
 
 
+def failure_name(label):
+    """Python 3.11+ repeats the test method inside the qualified name."""
+    return re.sub(r"^(\w+) \(([\w.]+)\.\1\)", r"\1 (\2)", label, count=1)
+
+
 def rerun(row, folder):
     # No inherited Git directory, hooks configuration or connection profiles.
     env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "SDKROOT", "TMPDIR")
@@ -76,7 +81,8 @@ def rerun(row, folder):
     proc = subprocess.run([sys.executable, "-B", "loop.py"], cwd=folder, env=env,
                           capture_output=True, text=True, timeout=150)
     report = proc.stdout + "\n" + proc.stderr
-    failures = re.findall(r"^(?:FAIL|ERROR): (.*)$", report, re.M)
+    failures = [failure_name(line) for line in
+                re.findall(r"^(?:FAIL|ERROR): (.*)$", report, re.M)]
     count = sum(map(int, re.findall(r"^Ran (\d+) tests?", report, re.M)))
     if not count or (proc.returncode and not failures):
         raise RuntimeError(report[-1200:])
