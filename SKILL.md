@@ -157,7 +157,10 @@ Save the file and preview, including the ordered `requests`. Use the top-level
 `digest` only after review. Both commands require the trusted fingerprint.
 Publication commits all members or none. Check every returned revision and
 request against `history` at the returned `pin`. Check a fresh view for later
-arrivals; nothing else was evaluated just because it arrived.
+arrivals; nothing else was evaluated just because it arrived. The set checks
+the members' inputs and challenges, not every linked prerequisite. Before
+acting, follow those links one hop at a time with `trace` at a fresh pin.
+An unchanged target revision can still have a new challenge.
 
 If interrupted, first check the original destination. Repeat **the same**
 `publish-set` with the same file, account, fingerprint and set digest.
