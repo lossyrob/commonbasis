@@ -312,6 +312,15 @@ impl Store {
         Ok(format!("v1:{}", evidence::digest(&identity)))
     }
 
+    pub async fn check_destination(&mut self, project: &Project, expected: &str) -> Result<String> {
+        let destination = self.destination(project).await?;
+        ensure!(
+            expected == destination,
+            "destination_mismatch: check the approved store and project before continuing"
+        );
+        Ok(destination)
+    }
+
     pub async fn submit(
         &mut self,
         project: &Project,

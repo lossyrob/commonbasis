@@ -33,7 +33,7 @@ simplex note "A retry must return the original order across a restart." --source
 simplex note "Friday cutover depends on restart coverage." --source issues/Q-17 --revision 1
 ```
 
-Call these the **requirement receipt** and **plan receipt**. Each [publication](cli.md#publish-a-reviewed-claim) selects at least one receipt and retains a passage from its evidence. Preview and publish one claim at a time using the latest reviewed revision as the base. Starting at revision 0, this sequence uses three publications.
+Call these the **requirement receipt** and **plan receipt**. Each [publication](cli.md#publish-a-reviewed-claim) selects at least one receipt and retains a passage from its evidence. For this example, preview and publish one claim at a time using the latest reviewed revision as the base. Starting at revision 0, this sequence uses three publications.
 
 | Revision | Claim and kind | Input receipt | Scope and relationship |
 | --- | --- | --- | --- |
@@ -85,6 +85,8 @@ Suppose the owner replies with run 42, moves the cutover to Monday and links the
 simplex note "Run 42 returned the same order after restart." --source ci/retry --revision 42
 simplex note "Owner moved the cutover to Monday." --source issues/Q-17 --revision 2
 ```
+
+When both updates are ready for the same review, a [reviewed set](cli.md#publish-a-reviewed-set) can commit revisions 4 and 5 together. If the plan still needs a decision, publish only the proof and keep the plan's wait visible.
 
 1. Revise `run` at revision 4. Include the challenge receipt with its disposition and the run 42 receipt. Cite both logs. Preserve the limits of build 41, keep the link to `retry` at 1 and identify the build that run 42 actually tested.
 2. Revisit `cutover` at revision 5. Use the new plan receipt and the owner's reply. Check that the tested build matches the planned one. Point `depends_on` to `run` at 4 and retain any unresolved wait. The trace shows `target_changed` between revisions 4 and 5. The changed date leaves `retry` intact.

@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from copy import deepcopy
 from hashlib import sha256
 import json
 import os
@@ -404,6 +405,117 @@ def check_destination(home, original, restored, keys, expected):
     assert original("project", "show", other)["last_event"] == 0
 
 
+def reviewed_set(home, run, restored, keys, expected, interrupt):
+    """Review a proof and its consumer. Each invocation starts a fresh client."""
+    project = keys[0]
+    args = ["--project", project]
+    token = run(*args, "destination")["destination"]
+    guard = [*args, "--expect-destination", token]
+    copy = [*args, "--expect-destination", restored(*args, "destination")["destination"]]
+    path = home / "set.json"
+    changes = [deepcopy(r["change"]) for r in expected["history"]["revisions"]]
+    proof, work = changes
+    proof["base"], work["base"] = 2, 3
+    proof["inputs"] = [{"receipt": keys[2][2]["receipt"], "disposition": "incorporated",
+                        "reason": "Only a cold run proves the new build."}]
+    proof["claim"]["text"] = "Only the cold result is current."
+    proof["evidence"][0].update(passage="cold passed", sha256="auto")
+    work["claim"]["links"][0]["revision"] = 3
+    work["claim"]["text"] = "Rebuild before reporting the warm result."
+    work["inputs"][0]["part"] = "build 8"
+
+    def save(items):
+        path.write_text(json.dumps(items), encoding="utf-8")
+
+    save(changes)
+    run(*args, "preview-set", path, error="require --expect-destination")
+    preview = run(*guard, "preview-set", path)
+    assert run(*guard, "view", "--limit", "1") == expected["view"]
+    assert preview["changes"][0]["candidate"]["evidence"][0]["sha256"] == sha256(b"cold passed").hexdigest()
+    assert preview["changes"][1]["candidate"] == work
+    publish = ["publish-set", path, "--digest", preview["digest"]]
+    run(*args, *publish, error="require --expect-destination")
+    restored(*guard, *publish, error="destination_mismatch")
+    restored(*copy, *publish, error="review_changed")
+    assert restored(*copy, "view", "--limit", "1") == expected["view"]
+
+    # A member key used outside the set must never look like a completed set.
+    other = restored(*copy, "preview-set", path)
+    single = home / "single.json"
+    single.write_text(json.dumps(proof), encoding="utf-8")
+    restored(*copy, "publish", single, "--digest", other["changes"][0]["digest"],
+             "--request", other["requests"][0])
+    restored(*copy, "publish-set", path, "--digest", other["digest"], error="request_conflict")
+    assert restored(*copy, "view")["revision"] == 3
+
+    save([])
+    run(*guard, "preview-set", path, error="1 to 64")
+    save([proof, proof])
+    run(*guard, "preview-set", path, error="only once")
+    save([work, proof])
+    run(*guard, "preview-set", path, error="stale_base")
+    altered = deepcopy(changes)
+    altered[1]["claim"]["links"][0]["target"] = "not-run"
+    save(altered)
+    run(*guard, "preview-set", path, error="does not identify")
+    altered[1]["claim"]["links"][0]["revision"] = 4
+    save(altered)
+    run(*guard, "preview-set", path, error="unknown link revision")
+    altered = deepcopy(changes)
+    altered[0]["evidence"][0]["passage"] += " edited"
+    save(altered)
+    run(*guard, *publish, error="review_changed")
+    save(changes)
+    late = run(*guard, "note", "Check the new plan.", "--corrects", work["inputs"][0]["receipt"])
+    run(*guard, *publish, error="review_changed")
+    assert run(*guard, "history") == expected["history"]
+    reviewed = run(*guard, "preview-set", path)
+    assert reviewed["changes"][1]["challenges"][0]["receipt"] == late["receipt"]
+    publish[-1] = reviewed["digest"]
+    separate = run(*guard, "note", "Unrelated delivery.")
+    before = run(*guard, "view")
+    assert run(*guard, "preview-set", path)["digest"] == reviewed["digest"]
+    interrupt(True)
+    try:
+        run(*guard, *publish, error="interrupted second revision")
+    finally:
+        interrupt(False)
+    assert run(*guard, "view") == before
+    assert run(*guard, "history") == expected["history"]
+
+    with ThreadPoolExecutor(2) as pool:
+        result, retry = pool.map(lambda _: run(*guard, *publish), range(2))
+    assert result == retry and result["destination"] == token and result["digest"] == reviewed["digest"]
+    revisions = result["revisions"]
+    assert [r["request"] for r in revisions] == reviewed["requests"]
+    assert [r["revision"] for r in revisions] == [3, 4]
+    assert [r["event"] for r in revisions] == [separate["event"] + 1, separate["event"] + 2]
+    assert [r["change"] for r in revisions] == [p["candidate"] for p in reviewed["changes"]]
+    assert run(*guard, "history", "--at", result["pin"])["revisions"] == expected["history"]["revisions"] + revisions
+    assert run(*guard, "view", "--at", before["pin"]) == before
+    assert not run(*guard, "trace", "handoff", "--at", result["pin"])["outgoing"][0]["target_changed"]
+    assert run(*guard, "reports", separate["receipt"])["reports"][0]["coverage"] == "none"
+    assert run(*guard, "reports", late["receipt"])["reports"][0]["open_challenges"] == ["handoff"]
+
+    # Lose the response, advance the project and reconstruct the original result.
+    proof["base"] = 4
+    single.write_text(json.dumps(proof), encoding="utf-8")
+    competing = home / "competing.json"
+    competing.write_text(json.dumps([proof]), encoding="utf-8")
+    prior = run(*guard, "preview-set", competing)
+    new = run(*guard, "preview", single)
+    run(*guard, "publish", single, "--digest", new["digest"])
+    run(*guard, "publish-set", competing, "--digest", prior["digest"], error="stale_base")
+    run(*guard, "note", "Later challenge.", "--challenges", work["inputs"][0]["receipt"])
+    current = run(*guard, "view")
+    assert run(*guard, *publish) == result
+    save(altered)
+    run(*guard, *publish, error="request_conflict")
+    save([reviewed["changes"][0]["candidate"]])
+    run(*guard, *publish, error="request_conflict")
+    assert run(*guard, "view") == current
+
+
 def standalone_maintainer(home, exe, run):
     """Exercise the actual guide, without a checkout, external hash tool or existing reading."""
     guide = subprocess.check_output([exe, "skill", "maintainer"], cwd=home,
@@ -483,6 +595,15 @@ def local_recovery(home, launcher):
     other = client(restored, launcher)
     assert snapshot(other, *keys) == expected
     check_destination(home, run, other, keys, expected)
+
+    def interrupt(enable):
+        with closing(sqlite3.connect(path)) as db:
+            db.executescript("""
+                CREATE TRIGGER interrupt_set AFTER INSERT ON simplex_revision WHEN NEW.revision=4
+                BEGIN SELECT RAISE(ABORT, 'interrupted second revision'); END;
+            """ if enable else "DROP TRIGGER interrupt_set")
+
+    reviewed_set(home, run, other, keys, expected, interrupt)
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
         db.execute("INSERT INTO simplex_schema VALUES(5,'future')")
@@ -514,6 +635,18 @@ def postgres_recovery(container, url, ca, password):
         alias = client(home, exe, "alias", password)
         args = ["--project", keys[0], "destination"]
         assert original(*args) == alias(*args)
+
+        def interrupt(enable):
+            sql = """
+                CREATE FUNCTION interrupt_set() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'interrupted second revision'; END $$;
+                CREATE TRIGGER interrupt_set AFTER INSERT ON simplex_revision
+                FOR EACH ROW WHEN (NEW.revision=4) EXECUTE FUNCTION interrupt_set();
+            """ if enable else "DROP TRIGGER interrupt_set ON simplex_revision; DROP FUNCTION interrupt_set()"
+            subprocess.run(["docker", "exec", container, "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1",
+                            "-c", sql], check=True, stdout=subprocess.DEVNULL)
+
+        reviewed_set(home, original, restored, keys, expected, interrupt)
         standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")
 

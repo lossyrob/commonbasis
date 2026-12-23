@@ -1,5 +1,5 @@
 //! Navigate supplied links and observations without inferring dependencies from text.
-use super::review::{Account, Claim, Publication, Reading};
+use super::review::{Account, Claim, Preview, Publication, Reading};
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use sqlx::{AnyConnection, query};
@@ -90,6 +90,7 @@ impl Claim {
         db: &mut AnyConnection,
         project: &str,
         base: i64,
+        earlier: &[Preview],
     ) -> Result<()> {
         for text in [&self.owner, &self.wait].into_iter().flatten() {
             ensure!(!text.trim().is_empty(), "owner and wait cannot be blank");
@@ -114,11 +115,27 @@ impl Claim {
                     && seen.insert((&link.kind, &link.target, link.revision)),
                 "expected distinct non-self links with reasons"
             );
-            let row = query("SELECT * FROM simplex_revision WHERE project_id=$1 AND revision=$2 AND revision <= $3")
-                .bind(project).bind(link.revision).bind(base).fetch_optional(&mut *db).await?
-                .context("unknown link revision in this project")?;
+            let target = if link.revision > base {
+                let index = usize::try_from(link.revision - base - 1)
+                    .context("unknown link revision in this project")?;
+                &earlier
+                    .get(index)
+                    .context("unknown link revision in this project")?
+                    .candidate
+                    .claim
+                    .id
+            } else {
+                let row =
+                    query("SELECT * FROM simplex_revision WHERE project_id=$1 AND revision=$2")
+                        .bind(project)
+                        .bind(link.revision)
+                        .fetch_optional(&mut *db)
+                        .await?
+                        .context("unknown link revision in this project")?;
+                &Publication::read(row)?.change.claim.id
+            };
             ensure!(
-                Publication::read(row)?.change.claim.id == link.target,
+                *target == link.target,
                 "link revision does not identify the target claim"
             );
         }
