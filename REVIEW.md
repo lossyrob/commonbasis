@@ -1,8 +1,8 @@
-# Where to find the Simplex work
+# Where to find the CommonBasis work
 
 Start with the [project plan](NEXT.md), [what changed the plan](docs/iterations/31-project.md) and [how it works](docs/design/project.md). For an independent reading, start with primary sources or run `python3 -B loop.py --facts` before reading the recommendations.
 
-The [README](README.md) includes the approved opening. The two catalog edits remain pending. The [design overview](docs/design/overview.md) describes the larger aim, how much exists and what remains open.
+The [README](README.md) introduces CommonBasis and links to the migration from Simplex. The two catalog edits remain pending. The [design overview](docs/design/overview.md) describes the larger aim, how much exists and what remains open.
 
 To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [operator view](docs/design/observability.md) explains the sources and limits of the overview, exploration and history.
 
@@ -14,13 +14,13 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | When did evidence actually change the next assignment? | [The personal research pilot, ordinary handoffs and a changing release forecast](experiments/replay/direction/README.md) |
 | Does showing a passage change the next action? | [Fourteen dispatch readings and the cost of widening a source lookup](docs/iterations/40-reading-budget.md) |
 | What could a reader have known at a particular time? | [Historical records and reconstruction](docs/iterations/38-replay.md), [pending changes and what fits on the first page](docs/iterations/39-handoff-replay.md), [run the example](experiments/replay/README.md) |
-| What does Simplex need to do across workflows? | [One project, many software factories](https://github.com/lossyrob/simplex/discussions/3), [founding purpose](docs/intent/conversation.md#u12), [three ways to participate](docs/design/overview.md#how-factories-could-participate) |
+| What does CommonBasis need to do across workflows? | [One project, many software factories](https://github.com/lossyrob/simplex/discussions/3), [founding purpose](docs/intent/conversation.md#u12), [three ways to participate](docs/design/overview.md#how-factories-could-participate) |
 | Can a team tell what is available today? | [Reader plan](docs/iterations/21-purpose.md), [preview and adoption limits](docs/iterations/22-opening.md), [two readings and limitations](docs/iterations/23-readers.md), [answers and access record](experiments/alignment/opening-readers.md) |
-| Can Simplex update its own README and still reproduce the original evidence? | [What each check protects](docs/iterations/24-protections.md), [rehearsal](docs/iterations/25-rehearsal.md), [lost warnings and proposed next steps](docs/iterations/26-regression.md) |
+| Can CommonBasis update its own README and still reproduce the original evidence? | [What each check protects](docs/iterations/24-protections.md), [rehearsal](docs/iterations/25-rehearsal.md), [lost warnings and proposed next steps](docs/iterations/26-regression.md) |
 | How much must someone review when the same line changes twice? | [Changes outside a decision](docs/iterations/27-uncovered.md), [partial decisions and late answers](docs/iterations/28-rereview.md) |
 | What changed when we adopted the opening? | [Local decision and verification](docs/iterations/03-local-loop.md#turn-37), [what held across ten reports](docs/iterations/29-basis.md), [reviewed candidate](docs/iterations/30-candidate.md) |
 | How much history does a returning reader need? | [Recovering a real change to the rollback plan](docs/iterations/19-changes.md), [what reached the pause report and overview](docs/iterations/20-delivery.md) |
-| Where could a correction get lost in Simplex itself? | [From a changed source to the operator view](docs/iterations/17-trace.md), [checking a passage or the whole document](docs/iterations/18-reread.md), [how the first pair went](docs/iterations/18-reread.md#how-the-pair-went) |
+| Where could a correction get lost in CommonBasis itself? | [From a changed source to the operator view](docs/iterations/17-trace.md), [checking a passage or the whole document](docs/iterations/18-reread.md), [how the first pair went](docs/iterations/18-reread.md#how-the-pair-went) |
 | Can a refreshed view still recommend the wrong action? | [Two corrections and one missed test](docs/iterations/16-reopen.md), [handoffs](experiments/alignment/reopen.md), [when to pause for Rob](docs/iterations/16-reopen.md#when-to-pause) |
 | Can the right next step change while a check stays open? | [Four visits to a fictional release](docs/iterations/15-rollback.md), [original documents](experiments/alignment/rollback.md), [reading and setup costs](docs/iterations/15-rollback.md#was-the-view-worth-it) |
 | Does a new sentence require new evidence? | [Two edits and a short handoff](docs/iterations/14-meaning.md), [what the tools returned](docs/iterations/14-meaning.md#what-the-tools-returned) |
@@ -43,7 +43,7 @@ To browse locally, run `python3 -B observe.py` and open `simplex.html`. The [ope
 | When does a reviewer need to check the source again? | [What the draft hides](experiments/alignment/reconsider.md), [two reviewers and 16 changes](experiments/alignment/versions.md), [recorded answers](experiments/alignment/versions/reviews.json) |
 | Can a new session finish the previous review? | [Eight requests, one unavailable source and the cost of restarting](experiments/alignment/resume.md) |
 | Did an implementer check the earlier decision in time? | [Comparison design](docs/design/implementation.md), [four synthetic implementations](experiments/alignment/implementation.md) |
-| Would a real Simplex change test that skill? | [Why the original Git status report gives too much away](docs/iterations/07-history.md) |
+| Would a real change to CommonBasis test that skill? | [Why the original Git status report gives too much away](docs/iterations/07-history.md) |
 | Does a withdrawn change release the team from the obligation? | [Three hypothetical decisions on identical code](experiments/alignment/withdrawal.md) |
 | Can a shorter handoff save reading across both rounds? | [Matched inputs and exact reconstruction](experiments/alignment/reading.md) |
 | What changes with the target? | [Historical revisions](experiments/alignment/targets.md), [combined changes](experiments/alignment/pending.md), [evidence from different runs](experiments/alignment/condition-review.md) |
@@ -67,4 +67,4 @@ The first deliberately constructs a combination with six failing tests. The [arc
 
 ## Bring your own context
 
-If your session knows the projects that motivated Simplex, where does that experience change your reading? An example the repository misses can be especially useful. Distinguish evidence from this checkout, prior experience and inference. Keep private sources in their original systems. [Feedback](feedback/README.md) can be as short as a finding and a source.
+If your session knows the projects that motivated CommonBasis, where does that experience change your reading? An example the repository misses can be especially useful. Distinguish evidence from this checkout, prior experience and inference. Keep private sources in their original systems. [Feedback](feedback/README.md) can be as short as a finding and a source.

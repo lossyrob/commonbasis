@@ -1,4 +1,4 @@
-# Simplex research and experiments
+# CommonBasis research and experiments
 
 [Ongoing maintenance trial](factory/ongoing/README.md) · [Current research plan](../NEXT.md) · [Why the direction changed](../docs/iterations/84-coordination.md) · [Past studies](../REVIEW.md) · [Research discussion](https://github.com/lossyrob/simplex/discussions/40)
 
@@ -34,7 +34,7 @@ Start each direction review from the project outcome. Before showing the queue, 
 
 As we work, save promising cases with dated source references, the decision deadline, what each participant could see, the action taken and a way to verify the consequence. A case can remain incomplete. Record missing observations explicitly.
 
-For a future comparison, give both teams ordinary issues, designs, open changes and tests. One also uses Simplex. Hold both to the same coordination responsibilities across several changes and session handoffs. Count the effort of keeping both approaches current. Keep the affected owner and expected result out of the assignment when testing discovery.
+For a future comparison, give both teams ordinary issues, designs, open changes and tests. One also uses CommonBasis. Hold both to the same coordination responsibilities across several changes and session handoffs. Count the effort of keeping both approaches current. Keep the affected owner and expected result out of the assignment when testing discovery.
 
 | Question | Candidate measurements |
 | --- | --- |

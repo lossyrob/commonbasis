@@ -1,4 +1,4 @@
-# Inspecting Simplex
+# Inspecting CommonBasis
 
 [Endorsed direction](../intent/design-review.md#operator-observability) · [Current proposal](../../NEXT.md) · [Operating record](../iterations/03-local-loop.md)
 
@@ -94,7 +94,7 @@ The command takes GitHub's `url`, `body` and optional `replyTo { url }` fields. 
 
 Each URL appears once with its roles. Look for `exact_mentions` and check their status. `other_mentions` counts broader thread or fragment matches available through `--source`. The task and goal results retain that wider search, including waits. Check `unread_passages` before assuming coverage. A parent can lead to the same generic passage for many replies.
 
-This recognizes literal Simplex issue, PR and discussion URLs, with optional issue or discussion comment fragments, in simple links or ordinary whitespace-delimited text. Redirects, query strings, relative paths and review comments can be missed. Examples can match. [Two workers](../iterations/45-intake.md) found the same correction with and without this shortcut.
+This recognizes literal issue, PR and discussion URLs under either repository name, with optional issue or discussion comment fragments, in simple links or ordinary whitespace-delimited text. Redirects, query strings, relative paths and review comments can be missed. Examples can match. [Two workers](../iterations/45-intake.md) found the same correction with and without this shortcut.
 
 For bare numbers such as `#19`, `unresolved_numbers` lists possible whole tracker URLs already cited by selected Markdown. It can be empty or ambiguous. Verify the project and resource type yourself. The lookup follows no work from a bare number.
 

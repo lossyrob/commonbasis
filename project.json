@@ -1,7 +1,7 @@
 {
-  "milestone": "Simplex directs its own development",
-  "record": "renameRead",
-  "update": "Rob chose CommonBasis. A rehearsal preserved all 83 reviewed entries on Discussion #1 and caught one edited reply. Keep using the existing repository and CLI until the switch tracked in [#140](https://github.com/lossyrob/simplex/issues/140).",
+  "milestone": "CommonBasis directs its own development",
+  "record": "opening",
+  "update": "Simplex is now CommonBasis. Use the existing `simplex` command and keep the same project and receipts. [Follow the installer and repository transition](https://github.com/lossyrob/simplex/issues/140).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The approved opening is intact. The README links to the coordination rationale and identifies how the CLI preserves findings and reviewed claims.",
-      "sha256": "b5aa0523190c6354a7a7fbb41dbce5d9a1a570779dc0159cbddfd1280741faa8"
+      "observed": "The opening gives the project its CommonBasis name and preserves the earlier purpose. The migration note points returning readers to the same project and receipts. Both catalog proposals remain pending.",
+      "sha256": "eb361512286a76448e29f94017da67d3e59550aa14abf9b6bdb08d0de9a5d561"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -36,8 +36,8 @@
     },
     "guide": {
       "source": "REVIEW.md",
-      "observed": "The review guide links to Rob’s experience, design challenges and alternatives. It still identifies the two pending catalog edits.",
-      "sha256": "12cadf2f9d7215f3f2cc62d6f19f7fd69fb06ca6668143e76a7fc807e2257580"
+      "observed": "The review guide ties CommonBasis to the original Simplex work and keeps the two pending catalog edits separate. The local operator view still opens at simplex.html.",
+      "sha256": "3c2e00808d943cc689e16950dc692abcd27918b15b306566530b33486e00f4b6"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -792,7 +792,7 @@
     "evaluationCases": {
       "source": "experiments/README.md#building-toward-repeatable-evaluations",
       "observed": "Record the earlier plan, contrary evidence, advice used and actual actions. Distinguish harmful suggestions from actions taken and track time, interruptions and upkeep.",
-      "sha256": "d0cffda838219b709c3484c02359209cd852a3ad1c050b94ad084bec9cfc4461"
+      "sha256": "ce8dc38ad3459097d6201984d7fa4664a0f65914229ad0089c62bab75ed985bc"
     },
     "periodOne": {
       "source": "experiments/factory/periods/01.md#project-decision",
@@ -1135,7 +1135,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "0305986324eff057110c7657be173de614771435cbca9ed70623f705b19b83de"
+            "reviewed": "18b4d3a0d21e68f2b83ddda2dfb4fb93e16f413ef8c056ee9518681c6426b656"
           }
         },
         "unassistedRouting": {
@@ -1177,7 +1177,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.",
+      "assessment": "The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The product name changed. The opening still describes the same purpose and operator role.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },

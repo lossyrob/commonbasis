@@ -1,6 +1,6 @@
 {
-  "readme_sha256": "b5aa0523190c6354a7a7fbb41dbce5d9a1a570779dc0159cbddfd1280741faa8",
-  "opening": "Simplex explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.\n\nToday, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.",
+  "readme_sha256": "eb361512286a76448e29f94017da67d3e59550aa14abf9b6bdb08d0de9a5d561",
+  "opening": "CommonBasis explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.\n\nToday, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.",
   "sources": [
     "docs/intent/conversation.md#u12",
     "docs/intent/design-review.md#one-project-and-many-software-factories",
