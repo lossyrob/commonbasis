@@ -6,6 +6,8 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
+[Period 9](factory/periods/09.md) found stale instructions arriving after owners already had the right plan. Check what the owner still relies on before interrupting. On return, distinguish what applied when work was committed from what applies now. Use existing versions, orders and receipts where possible. Include cases where the cutoff cannot be reconstructed. A reply can be about an old version.
+
 [Period 8](factory/periods/08.md) found a case where a developer could keep the patch while Delivery had to change its verification plan. Before counting a quiet response as a success, check which owner still has to act. If two actions could both fit the instructions, trace the decision needed to distinguish them. Verify the effect after the answer arrives.
 
 [Period 7](factory/periods/07.md) found a mixed-version failure that disappeared when the test supplied a fresh value. Ask which allowed operation could still fail if the proposed checks all passed. When following dependencies, check the version the plan uses as well as the latest one. Try the [offline exercises](replay/attention/README.md) for examples. Keep [period 6’s](factory/periods/06.md) unfinished checks with the inbox cutoff and [check for an answer](factory/maintenance.md#return-to-unfinished-work) before repeating work.

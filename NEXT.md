@@ -2,9 +2,9 @@
 
 ## What changed
 
-In a scheduled rehearsal, a correct patch left Delivery with a new check. All three leads found the right machine. One maintainer recorded a hold but told Delivery to book. The simulated owner later authorized one test. Release evidence remained open.
+In a timed exercise seven owner visits followed mail and we scheduled an eighth. Together they replaced twelve direct visits and added five maintenance visits. Every group booked the right work. Independent discovery remains open.
 
-[Evidence and limits](experiments/factory/periods/08.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/periods/09.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -62,7 +62,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
