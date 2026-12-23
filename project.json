@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
-  "record": "periodEight",
-  "update": "In a scheduled rehearsal, a correct patch left Delivery with a new check. All three leads found the right machine. One maintainer recorded a hold but told Delivery to book. The simulated owner later authorized one test. Release evidence remained open.",
+  "record": "periodNine",
+  "update": "In a timed exercise seven owner visits followed mail and we scheduled an eighth. Together they replaced twelve direct visits and added five maintenance visits. Every group booked the right work. Independent discovery remains open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -947,7 +947,7 @@
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
       "observed": "Trace each affected owner, the cited version and the next check. A later decision still needs evidence that the receiving plan changed.",
-      "sha256": "fd785bd898135896f5b86aa777265442e7a86e4485df78ba2a4928f5b4138686"
+      "sha256": "affa225a446e696d1e642799ccb6888318344c0145fc488db6eb4ebd07f45f2c"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1018,6 +1018,11 @@
       "source": "experiments/factory/periods/08.md",
       "observed": "In a prompted rehearsal all three Delivery leads updated their rosters twice. Four advised actions matched the messages. One message differed from the recorded hold. There is no demonstrated advantage over ordinary records.",
       "sha256": "a3414da199fdf6eaf39cb1274743312fe778d9b39bfd3b34b4ea554627d04856"
+    },
+    "periodNine": {
+      "source": "experiments/factory/periods/09.md",
+      "observed": "In both targeted groups five reservation changes followed delivery. One more came from a separate scheduled visit. Both maintainers recovered a failed send on a scheduled return. A changed cutoff in a replay altered which checks were owed.",
+      "sha256": "a37971766302d572a394d9616fe334915d539f3be961b24f1b535fcbd0b04aa1"
     }
   },
   "commitments": {
@@ -1078,10 +1083,11 @@
         "cliTrace",
         "periodSeven",
         "profileChange",
-        "periodEight"
+        "periodEight",
+        "periodNine"
       ],
       "work": [],
-      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner.",
+      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
@@ -1118,12 +1124,13 @@
             "profileCheck",
             "profileReplay",
             "accountAuthority",
-            "authorityFixture"
+            "authorityFixture",
+            "periodNine"
           ],
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "7acef372da66ccae2d44200e5e8cb95fc0b97d0e2cf551122448254c990b9b87"
+            "reviewed": "0305986324eff057110c7657be173de614771435cbca9ed70623f705b19b83de"
           }
         },
         "unassistedRouting": {
@@ -1139,7 +1146,8 @@
             "returnReplay",
             "sourceReturn",
             "periodSeven",
-            "periodEight"
+            "periodEight",
+            "periodNine"
           ]
         }
       }
@@ -1335,13 +1343,14 @@
         "studyDecision",
         "coordinationReview",
         "profileChange",
-        "periodEight"
+        "periodEight",
+        "periodNine"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established.",
+      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result.",
       "reopen": "a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
