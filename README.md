@@ -1,12 +1,14 @@
-# Simplex
+# CommonBasis
 
 **What work remains, and how would we know we were done?**
 
-Simplex explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.
+CommonBasis explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.
 
 Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.
 
 With the [Rust CLI](docs/cli.md), agents can leave findings and a maintainer can publish a reviewed claim with its evidence in SQLite or PostgreSQL. A later linked challenge appears beside the claim without rewriting the earlier view.
+
+**Coming from Simplex?** CommonBasis is the same project. Keep using `simplex` on existing installations. Your profiles, project and receipts stay in place. See the [CLI guide](docs/cli.md) for installation instructions and [the rename tracker](https://github.com/lossyrob/simplex/issues/140) for progress.
 
 **[Why try a shared store when we have Markdown and issues?](docs/intent/coordination.md)** Read what broke down across workstreams, what a simpler approach could still solve and how to tell if shared knowledge steers an agent wrong.
 
@@ -42,7 +44,3 @@ python3 -B -m unittest -v
 On Windows, replace `python3` in all three commands with `py -3` or `python`, whichever starts Python 3.9 or later on your machine.
 
 The example runs offline with the Python standard library. Compare the [worked results](experiments/catalog/results.md) with [what changes when investigations finish in different orders](experiments/catalog/02-propagation.md).
-
-## Why Simplex?
-
-A point, a line segment, a triangle and a tetrahedron are simplices in successive dimensions. The working name reflects the idea of starting with the simplest useful representation and adding dimensions as the work calls for them.

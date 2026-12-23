@@ -1,10 +1,10 @@
-# Simplex directs its own development
+# CommonBasis directs its own development
 
 ## What changed
 
-Rob chose CommonBasis. A rehearsal preserved all 83 reviewed entries on Discussion #1 and caught one edited reply. Keep using the existing repository and CLI until the switch tracked in [#140](https://github.com/lossyrob/simplex/issues/140).
+Simplex is now CommonBasis. Use the existing `simplex` command and keep the same project and receipts. [Follow the installer and repository transition](https://github.com/lossyrob/simplex/issues/140).
 
-[Evidence and limits](docs/design/observability.md#following-the-repository-rename) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](README.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -40,7 +40,7 @@ Revisit when work diverges from a shared decision, someone has to relay an impli
 
 ### Explain what works today
 
-The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions.
+The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The product name changed. The opening still describes the same purpose and operator role.
 
 **Condition** A reader can follow the documented launch instructions for this checkout.
 

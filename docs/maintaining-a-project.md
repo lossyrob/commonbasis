@@ -1,6 +1,8 @@
-# Maintaining a project with Simplex
+# Maintaining a project with CommonBasis
 
 [CLI reference](cli.md) · [Shared project design](design/shared-project.md) · [Why this example](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20562474)
+
+These examples use the `simplex` command available on existing installations. Keep the same project and backend during the rename.
 
 Start with a decision someone is about to make. Find the issue or plan they use, what they intend to do, when they need to know, and where they would record a different decision. The following is one way to maintain that connection with schema 4. A working agent can contribute a sentence and go back to its task.
 
@@ -59,6 +61,8 @@ simplex note "Both attempts ran in the same worker process." --challenges RECEIP
 
 Run `simplex find --source ci/retry` and check that `ids` includes `run`. This search matches the exact source in the reviewed evidence. If `run` is missing, check what the proof cites. The receipt’s locator alone won’t make it a match. Even an empty search returns a pin that can trace a known ID.
 
+When a repository changes names, search with the original source URL or recover the receipt at the same pin. Preserve the exact submission when retrying. Even a change to the repository name in the URL can cause a request conflict.
+
 Use that search pin as `PIN` for both commands so the two readings cover the same events.
 
 ```sh
@@ -69,7 +73,7 @@ simplex view --at PIN
 - The trace reaches `retry` and `cutover`. Check the challenge on `run` even if the dependent work has no challenge of its own and the reviewed revision is unchanged.
 - Check incoming reports, including unlinked ones, with `simplex inbox`. Follow `simplex inbox --cursor NEXT_CURSOR` until `next_cursor` is null. Save `through` only after processing the whole scan. Use `simplex inbox --after THROUGH` for the next scan.
 - Check [unfinished reviews](cli.md#what-still-needs-evaluation) with `simplex reports --pending`. Follow `simplex reports --cursor NEXT_CURSOR` until `next_cursor` is null. Use `simplex reports RECEIPT --at PIN` to reconstruct an earlier review. Before requesting work again, run `simplex reports RECEIPT` without a pin and check both `coverage` and `open_challenges`. A reply alone does not evaluate the original.
-- Look outside Simplex. Check newer issue comments, open PRs and the owner's latest plan. Another team may rely on this test without a recorded link. The CLI has no watcher. A person, scheduled job or agent workflow supplies the return visit.
+- Look outside CommonBasis. Check newer issue comments, open PRs and the owner's latest plan. Another team may rely on this test without a recorded link. The CLI has no watcher. A person, scheduled job or agent workflow supplies the return visit.
 
 Here the log narrows what build 41 demonstrated. Keep the successful retry result and the original requirement. A failed application retry would be a different finding. If newer evidence already covers the restart, bring that answer back before asking anyone to run the test again.
 
@@ -96,7 +100,7 @@ If the owner instead defers the restart requirement for one rollout, preserve th
 
 ## What should survive the session?
 
-Leave the owner’s issue useful to someone who never runs Simplex. A returning maintainer should be able to recover the older plan, the evidence that changed it, which work could continue, and what remains unverified. Check that the owner actually received the update and distinguish a changed plan from a completed action.
+Leave the owner’s issue useful to someone who never runs CommonBasis. A returning maintainer should be able to recover the older plan, the evidence that changed it, which work could continue, and what remains unverified. Check that the owner actually received the update and distinguish a changed plan from a completed action.
 
 For the next pass, record the sources and cutoffs checked, any inaccessible source, and the next decision at risk. If measuring the cost of maintenance, count repeated investigations, human interruptions and time from the new evidence to a verified change of action. Expand coverage where a missed consequence or repeated lookup justifies it.
 

@@ -1,4 +1,4 @@
-# What Simplex is trying to make possible
+# What CommonBasis is trying to make possible
 
 **The failure that motivated it.** A cross-repository project had plans, tests, audits and reviews. A conditional workaround survived a handoff as a reassuring conclusion. A failure discovered on one component never prompted a sufficient investigation of another component using a related mechanism. The consequences emerged late. This is the account in [work-notes discussion 12](https://github.com/lossyrob/work-notes/discussions/12), drafted by Opus. Rob [qualified its proposals](../intent/conversation.md#u03). The examples in this repository use invented observations.
 
@@ -10,11 +10,11 @@ Rob [endorsed the purpose](../intent/conversation.md#u12), [learning from how th
 
 Imagine a design change that depends on an interface another engineer is still building. A useful answer would tell us what works today, which promise the other change could satisfy, which assumption might invalidate the plan and whether to ask for an amendment while it is cheap. If the PR disappears, check whether the team still owes the outcome. If the requirement changes, reconsider whether that work is still worth doing. After delivery, new evidence can reopen the question.
 
-[Operator observability](observability.md) is also an [endorsed aim](../intent/design-review.md#operator-observability). As Simplex gains autonomy, the operator needs to inspect why a choice changed, follow evidence outside the proposed work and challenge the system’s account.
+[Operator observability](observability.md) is also an [endorsed aim](../intent/design-review.md#operator-observability). As CommonBasis gains autonomy, the operator needs to inspect why a choice changed, follow evidence outside the proposed work and challenge the system’s account.
 
 ## What would travel between platforms?
 
-**Working definition.** Simplex would give people and agents a shared interface for keeping a project's understanding of its current state, intended outcomes and remaining work consistent with the evidence. This is one interpretation of [Rob's direction](../intent/design-review.md#maintaining-an-evolving-understanding).
+**Working definition.** CommonBasis would give people and agents a shared interface for keeping a project's understanding of its current state, intended outcomes and remaining work consistent with the evidence. This is one interpretation of [Rob's direction](../intent/design-review.md#maintaining-an-evolving-understanding).
 
 For a particular decision, maintaining correctness means keeping the conclusion within the bounds of its support. A participant should be able to recover the conclusion, the evidence and assumptions it relies on, and what has yet to be examined. Another participant should be able to challenge it, leave a narrower answer or an open question, and check whether a consequential correction reached the place where someone acts. A team could keep its existing stores and choose how to schedule and perform that work.
 
@@ -72,7 +72,7 @@ Rob [described three ways to use Simplex](../intent/design-review.md#one-project
 |---|---|
 | Read the shared state | Find the passing result, the build it covers and the open question about build 8. Use that information in its own plan. |
 | Help maintain the shared state | Use its own workflow to check what changed between builds. Contribute the evidence and explain which part of the earlier result still applies. Leave any disagreement visible. |
-| Run the Simplex processor | Follow the outstanding obligation, arrange the remaining check through the chosen execution environment and reconcile the result with the release decision. |
+| Run the CommonBasis processor | Follow the outstanding obligation, arrange the remaining check through the chosen execution environment and reconcile the result with the release decision. |
 
 **Proposed boundary.** The computational model specifies what a contribution means for the shared state. The processor decides when to apply those operations and how to pursue the remaining work within its authority. A late result for build 7 remains useful evidence about build 7. Closing the question for build 8 requires a reason that the evidence applies there. Factories could use different methods to establish that reason.
 
