@@ -1,5 +1,7 @@
 # Kafka first readings
 
+[Which pending changes need a second look?](../divergence/README.md) replays incoming changes against dated Kafka and Saleor proposals.
+
 The [delivery check](../status/README.md#checking-the-correction-to-the-mail-audits) compares this audit with the original. An opening citation is exempt. Other cited IDs can be returned indirectly. A direct read requires a complete heading generated for that message in a read response.
 
 The [follow-up study](maintenance.md) tests how three new readers update working notes and whether the next worker benefits.
