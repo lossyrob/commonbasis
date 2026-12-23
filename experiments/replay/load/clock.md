@@ -10,11 +10,11 @@ I would keep the check at the point of use. When the decision depends on being a
 
 Three operations leads had 240 real seconds apiece to prepare field shipments. The desk started each clock on opening. A fresh lead would decide what could ship. The same catalog listed six jobs. The change history identified three in field scope. Lift and Ring each needed five records. Scale initially needed four and shared one with Lift. That meant 13 distinct pins at opening, then 14 after a change. Each had to resolve from a field pack or retained bytes.
 
-The leads could read the board, look up changes, try either pack, order a copy or a remap, and leave a handoff. The dispatcher attempted orders after 20 seconds. All three desks had the same inputs and service. No participant was told which records would fail or when the plan would change.
+The leads could read the board, look up changes, try either pack, order a copy or a remap, and leave a handoff. The dispatcher attempted orders after 20 seconds. All three desks used the same packs, underlying history and dispatch service. The assignments named no failing records and gave no time for the amendment. What the leads saw on opening differed.
 
 - **Ordinary** had the board, history and recovery commands.
 - **Watch** also showed the four latest changes on each board read.
-- **Advice** added a preparation pass with the [maintenance guide](../../../docs/maintenance-practice.md). The maintainer checked the 13 original pins at both locations. A pending note from Simplex appeared on the board. It was written before opening and did not change during the shift.
+- **Advice** added a preparation pass with the [maintenance guide](../../../docs/maintenance-practice.md). The maintainer checked the 13 original pins at both locations. The opening board showed a pending note from Simplex naming R23 and R29, diagnosing both failures and recommending copies. The lead checked those two pins before ordering. Its 5.6 seconds includes verification of a supplied diagnosis. The preparatory work is outside that clock. The note did not change during the shift.
 
 The field pack lacked the mapping for Lift's R23. Ring's R29 pointed at bytes that did not match. Copying fixed R23. All three leads saw dispatch reject the R29 copy and followed its direction to remap instead. At +90 seconds an owner amendment made R13 mandatory for Scale, though the catalog still omitted it. Its field mapping was absent. At +120 seconds the owner confirmed two other jobs stayed out of scope.
 
