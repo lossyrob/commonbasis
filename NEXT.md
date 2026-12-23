@@ -2,7 +2,7 @@
 
 ## What changed
 
-A correct patch still left Delivery with a new check. Three owners updated their rosters when a commitment moved. The exact test target needed a separate decision. Release evidence remained open.
+In a scheduled rehearsal, a correct patch left Delivery with a new check. All three leads found the right machine. One maintainer recorded a hold but told Delivery to book. The simulated owner later authorized one test. Release evidence remained open.
 
 [Evidence and limits](experiments/factory/periods/08.md) · [Research process](experiments/README.md#next-round)
 

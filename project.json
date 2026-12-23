@@ -1,7 +1,7 @@
 {
   "milestone": "Simplex directs its own development",
   "record": "periodEight",
-  "update": "A correct patch still left Delivery with a new check. Three owners updated their rosters when a commitment moved. The exact test target needed a separate decision. Release evidence remained open.",
+  "update": "In a scheduled rehearsal, a correct patch left Delivery with a new check. All three leads found the right machine. One maintainer recorded a hold but told Delivery to book. The simulated owner later authorized one test. Release evidence remained open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1011,8 +1011,8 @@
     },
     "periodEight": {
       "source": "experiments/factory/periods/08.md",
-      "observed": "A developer could keep a patch while another team needed to verify a new unit. All three delivery owners changed their plans on time. The evidence does not establish an advantage over ordinary records.",
-      "sha256": "8b47184925b0746af7ce78ec5904b65104e407bb30f7939e044d1c7d3749600f"
+      "observed": "In a prompted rehearsal all three Delivery leads updated their rosters twice. Four advised actions matched the messages. One message differed from the recorded hold. There is no demonstrated advantage over ordinary records.",
+      "sha256": "a3414da199fdf6eaf39cb1274743312fe778d9b39bfd3b34b4ea554627d04856"
     }
   },
   "commitments": {
@@ -1133,7 +1133,8 @@
             "periodSix",
             "returnReplay",
             "sourceReturn",
-            "periodSeven"
+            "periodSeven",
+            "periodEight"
           ]
         }
       }
