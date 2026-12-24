@@ -2,7 +2,7 @@
 
 [CLI reference](cli.md) · [Shared project design](design/shared-project.md) · [Why this example](https://github.com/lossyrob/simplex/discussions/79#discussioncomment-20562474)
 
-These examples use the `simplex` command available on existing installations. Keep the same project and backend during the rename.
+These examples use `commonbasis`. On older installations, use `simplex` until you [add the new command](cli.md#install-and-switch-local-builds). Keep the same project and backend.
 
 Start with a decision someone is about to make. Find the issue or plan they use, what they intend to do, when they need to know, and where they would record a different decision. The following is one way to maintain that connection with schema 4. A working agent can contribute a sentence and go back to its task.
 
@@ -16,12 +16,12 @@ The required behavior is committed. Friday is conditional. The build result is a
 
 [Creating a project](cli.md#try-it-locally) does not select it. In each session, use the same backend and set `SIMPLEX_PROJECT` to the project name or UUID, or pass `--project NAME_OR_UUID` before each command. When handing off a verified destination, include its [trusted fingerprint](cli.md#verify-a-project-destination). Add `--expect-destination FINGERPRINT` to the project commands below. A restored copy can have the same UUID.
 
-Without a checkout, run `simplex skill maintainer` for a complete change example, passage hashing, verification and retry instructions. Adapt the example to the evidence and decision at hand.
+Without a checkout, run `commonbasis skill maintainer` for a complete change example, passage hashing, verification and retry instructions. Adapt the example to the evidence and decision at hand.
 
 An investigator can leave a finding without knowing which plans depend on it.
 
 ```sh
-simplex note "Retry returned the original order." --source ci/retry --revision 41
+commonbasis note "Retry returned the original order." --source ci/retry --revision 41
 ```
 
 Save the returned receipt ID as the **test receipt**. The source is a locator. The maintainer still needs the log to decide what it demonstrates.
@@ -31,8 +31,8 @@ Save the returned receipt ID as the **test receipt**. The source is a locator. T
 A maintainer reads the issue, the evidence and any current challenges. If the requirement and plan have no receipts yet, capture them separately so a change to the date can leave the requirement alone.
 
 ```sh
-simplex note "A retry must return the original order across a restart." --source issues/Q-17 --revision 1
-simplex note "Friday cutover depends on restart coverage." --source issues/Q-17 --revision 1
+commonbasis note "A retry must return the original order across a restart." --source issues/Q-17 --revision 1
+commonbasis note "Friday cutover depends on restart coverage." --source issues/Q-17 --revision 1
 ```
 
 Call these the **requirement receipt** and **plan receipt**. Each [publication](cli.md#publish-a-reviewed-claim) selects at least one receipt and retains a passage from its evidence. For this example, preview and publish one claim at a time using the latest reviewed revision as the base. Starting at revision 0, this sequence uses three publications.
@@ -51,28 +51,28 @@ Use `owner` and `wait` where they help someone act. Keep a proposed design and i
 
 ## When the evidence changes
 
-After the third publication, run `simplex view` and save its `pin` to replay the original plan later.
+After the third publication, run `commonbasis view` and save its `pin` to replay the original plan later.
 
 A different session finds that both attempts ran on the same worker. It can reply to the original receipt. Replace `RECEIPT` with the test receipt ID.
 
 ```sh
-simplex note "Both attempts ran in the same worker process." --challenges RECEIPT --source ci/worker-log --revision 41
+commonbasis note "Both attempts ran in the same worker process." --challenges RECEIPT --source ci/worker-log --revision 41
 ```
 
-Run `simplex find --source ci/retry` and check that `ids` includes `run`. This search matches the exact source in the reviewed evidence. If `run` is missing, check what the proof cites. The receipt’s locator alone won’t make it a match. Even an empty search returns a pin that can trace a known ID.
+Run `commonbasis find --source ci/retry` and check that `ids` includes `run`. This search matches the exact source in the reviewed evidence. If `run` is missing, check what the proof cites. The receipt’s locator alone won’t make it a match. Even an empty search returns a pin that can trace a known ID.
 
 When a repository changes names, search with the original source URL or recover the receipt at the same pin. Preserve the exact submission when retrying. Even a change to the repository name in the URL can cause a request conflict.
 
 Use that search pin as `PIN` for both commands so the two readings cover the same events.
 
 ```sh
-simplex trace run --at PIN
-simplex view --at PIN
+commonbasis trace run --at PIN
+commonbasis view --at PIN
 ```
 
 - The trace reaches `retry` and `cutover`. Check the challenge on `run` even if the dependent work has no challenge of its own and the reviewed revision is unchanged.
-- Check incoming reports, including unlinked ones, with `simplex inbox`. Follow `simplex inbox --cursor NEXT_CURSOR` until `next_cursor` is null. Save `through` only after processing the whole scan. Use `simplex inbox --after THROUGH` for the next scan.
-- Check [unfinished reviews](cli.md#what-still-needs-evaluation) with `simplex reports --pending`. Follow `simplex reports --cursor NEXT_CURSOR` until `next_cursor` is null. Use `simplex reports RECEIPT --at PIN` to reconstruct an earlier review. Before requesting work again, run `simplex reports RECEIPT` without a pin and check both `coverage` and `open_challenges`. A reply alone does not evaluate the original.
+- Check incoming reports, including unlinked ones, with `commonbasis inbox`. Follow `commonbasis inbox --cursor NEXT_CURSOR` until `next_cursor` is null. Save `through` only after processing the whole scan. Use `commonbasis inbox --after THROUGH` for the next scan.
+- Check [unfinished reviews](cli.md#what-still-needs-evaluation) with `commonbasis reports --pending`. Follow `commonbasis reports --cursor NEXT_CURSOR` until `next_cursor` is null. Use `commonbasis reports RECEIPT --at PIN` to reconstruct an earlier review. Before requesting work again, run `commonbasis reports RECEIPT` without a pin and check both `coverage` and `open_challenges`. A reply alone does not evaluate the original.
 - Look outside CommonBasis. Check newer issue comments, open PRs and the owner's latest plan. Another team may rely on this test without a recorded link. The CLI has no watcher. A person, scheduled job or agent workflow supplies the return visit.
 
 Here the log narrows what build 41 demonstrated. Keep the successful retry result and the original requirement. A failed application retry would be a different finding. If newer evidence already covers the restart, bring that answer back before asking anyone to run the test again.
@@ -86,8 +86,8 @@ If the gap is still open, a useful issue update could read like this.
 Suppose the owner replies with run 42, moves the cutover to Monday and links the updated plan. Look for a logged stop and restart between attempts and the same request and order IDs. Two workers can run concurrently, so different process IDs alone would leave a gap. The owner can answer once in the issue. A maintainer can record the two consequences.
 
 ```sh
-simplex note "Run 42 returned the same order after restart." --source ci/retry --revision 42
-simplex note "Owner moved the cutover to Monday." --source issues/Q-17 --revision 2
+commonbasis note "Run 42 returned the same order after restart." --source ci/retry --revision 42
+commonbasis note "Owner moved the cutover to Monday." --source issues/Q-17 --revision 2
 ```
 
 When both updates are ready for the same review, a [reviewed set](cli.md#publish-a-reviewed-set) can commit revisions 4 and 5 together. If the plan still needs a decision, publish only the proof and keep the plan's wait visible.

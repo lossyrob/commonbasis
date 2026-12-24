@@ -139,7 +139,7 @@ class OperatorTests(unittest.TestCase):
         path = "docs/design/Probe #12.md"
         key = path + "#detail"
         expected = {key: ("saved", path, "#detail")}
-        link = "https://github.com/lossyrob/simplex/blob/abc/docs/design/Probe%20%2312.md#detail"
+        link = "https://github.com/lossyrob/commonbasis/blob/abc/docs/design/Probe%20%2312.md#detail"
         row = [path, "Detail", "", link]
         self.assertEqual(check_reader.check("abc", expected, {key: row}), (0, 0, []))
         for bad in [link.replace("%23", "#"), link.split("#")[0], link.replace("/abc/", "/def/")]:

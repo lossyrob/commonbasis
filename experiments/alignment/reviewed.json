@@ -1,5 +1,5 @@
 {
-  "readme_sha256": "eb361512286a76448e29f94017da67d3e59550aa14abf9b6bdb08d0de9a5d561",
+  "readme_sha256": "ff799ec6270727c4b34717e64689e3976023fa8aa246feb8041e122151c86fe1",
   "opening": "CommonBasis explores how people and agents can use evidence to compare designs, revise plans and check whether earlier work still serves its purpose. The [goal for teams using different tools](docs/design/overview.md#how-factories-could-participate) is to share what they intend to build, what the evidence supports and what work remains. Each team could keep its own workflow.\n\nToday, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.",
   "sources": [
     "docs/intent/conversation.md#u12",

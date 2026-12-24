@@ -9,7 +9,7 @@ The macOS launcher runs the selected executable. That executable opens Keychain.
 Use the current lowercase name of [repository 1494648617](https://api.github.com/repositories/1494648617).
 The workflow checks the repository ID and accepts only `lossyrob/simplex` and
 `lossyrob/commonbasis`. Keep the existing signing environment and identifier.
-[Track the switch in #140](https://github.com/lossyrob/simplex/issues/140).
+[Track the switch in #140](https://github.com/lossyrob/commonbasis/issues/140).
 
 The signer receives one file named `simplex`. When a fresh install provides both commands,
 the final job checks both managed launchers after installation, upgrade and rollback.
@@ -82,7 +82,7 @@ Use `gh run download RUN_ID -R OWNER/REPO -n FINAL_ARTIFACT_NAME` with the verif
 
 Stop on any error. For a post-switch build, also stop if `commonbasis` is absent. Match the receipt's commit, target, run ID, attempt, team and signed build digest to the intended run. Confirm notarization was accepted. macOS may need network access to [retrieve the ticket](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) for a standalone executable.
 
-Use `./simplex install` for a new installation or `simplex upgrade --from "$PWD/simplex"` for an existing trusted launcher. Compare `simplex version` with the receipt. For a dual installation, confirm `commonbasis version` reports the same current and previous builds. An older launcher may need a separate installation step to add the second name. Keep the verified file for recovery. See [rollback](cli.md#install-and-switch-local-builds).
+For a new installation, run `./commonbasis install` from the verified package. To update an older managed installation, use the existing launcher to run `simplex upgrade --from "$PWD/commonbasis"`, then `simplex install` to add the second command. Compare `commonbasis version` with the receipt and check that `simplex version` reports the same current and previous builds. Keep the verified file for [recovery](cli.md#install-and-switch-local-builds).
 
 ## Test Keychain continuity
 

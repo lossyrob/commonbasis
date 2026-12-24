@@ -252,7 +252,7 @@ def check(revision, expected, observed):
         wanted_label, wanted_link = "Local only", ""
         if state == "saved":
             wanted_label = ""
-            wanted_link = f"https://github.com/lossyrob/simplex/blob/{revision}/{quote(path)}{suffix}"
+            wanted_link = f"https://github.com/lossyrob/commonbasis/blob/{revision}/{quote(path)}{suffix}"
         wrong_labels += label != wanted_label
         wrong_links += link != wanted_link
         if (label, link) != (wanted_label, wanted_link):
@@ -271,7 +271,7 @@ def check_evidence(revision, observed, inline, *, saved):
             raise ValueError(f"Incomplete commitment evidence for {key}: {entry!r}")
         label = ""
         url = path if key == "external" else (
-            f"https://github.com/lossyrob/simplex/blob/{revision}/{quote(path.removeprefix('./'))}")
+            f"https://github.com/lossyrob/commonbasis/blob/{revision}/{quote(path.removeprefix('./'))}")
         if not saved:
             if key in ("study", "readings"):
                 label, url = "Local only", ""
