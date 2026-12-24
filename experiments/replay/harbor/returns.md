@@ -6,7 +6,7 @@ The [first review](https://github.com/lossyrob/commonbasis/pull/149#pullrequestr
 
 ## Ask for a way to succeed
 
-A reviewer received the [notice-only manager's submission](bookings.json) and all ordinary decision files at Wednesday noon. A separate manager had to book from scratch with the same project and authority as the original submitter. Nobody received a list of affected jobs. In the control we moved just the five slots to Thursday. That makes a compliant sequence possible, with witnessing still to come.
+A reviewer received the [notice-only manager's submission](bookings.json) and all ordinary decision files at Wednesday noon. A separate manager had to book from scratch with the same project and authority as the original submitter. The submission named Reef and Patrol and explained the two proposed checks. Managers booking from scratch had to identify the affected jobs themselves. In the control we moved just the five slots to Thursday. That makes a compliant sequence possible, with witnessing still to come.
 
 | Role and extra instruction | Friday window, conflict surfaced | Thursday window, proceeded |
 |---|---|---|
