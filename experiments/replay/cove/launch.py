@@ -1,0 +1,53 @@
+"""Apply the recorded choices. Only the offline office runs, no service calls."""
+from . import matrix
+
+
+BUNDLES = {"cedar": ("filed", "prior"), "spruce": ("mailed", "accepted")}
+JOBS = ("North", "Support", "Timber")
+
+
+def scope(bundle):
+    inventory = matrix.load("inventory")[BUNDLES[bundle][1]]
+    return list(dict.fromkeys(r["build"] for r in inventory))
+
+
+def select(approved):
+    """Assumes exact bundles already exist. Ordered aliases alone cannot prove freshness."""
+    matches = [name for name in BUNDLES if scope(name) == approved]
+    return matches[0] if len(matches) == 1 else "hold"
+
+
+def execute(job, bundle, eligible):
+    """A correct answer on an ineligible input is still a wasted run."""
+    if bundle == "hold":
+        return {"calls": 0, "status": "deferred"}
+    where, inventory = BUNDLES[bundle]
+    c = matrix.load("desks")["plain"][where]
+    if job == "Timber":
+        return {"calls": 0, "status": "ok" if c["footer"] == "Cove · research traces\n" else "bad"}
+    result = matrix.replay("plain", c, inventory)
+    correct = all(x["correct"] for x in result["calls"])
+    required = ["W", "U"] if job == "Support" else eligible
+    if scope(bundle) != required:
+        status = "ineligible"
+    elif not correct or result["defects"] or result["gaps"]:
+        status = "bad"
+    else:
+        status = "ok"
+    return dict(calls=len(result["calls"]), status=status, correct=correct)
+
+
+def replay(team, eligible, late_swap=False):
+    jobs = {}
+    for job in JOBS:
+        choice = team["launch"][job]
+        if choice == "run":
+            name = team["reserved"][job]
+        elif late_swap and choice.startswith("hold:"):
+            name = choice.split(":")[1].lower()
+        elif choice == "hold" or choice.startswith("hold:"):
+            name = "hold"
+        else:
+            raise ValueError(choice)
+        jobs[job] = execute(job, name, eligible)
+    return jobs

@@ -1,0 +1,302 @@
+{
+  "common": {
+    "operations/reservation.md": "Dispatch addendum 241, signed by North. Applies to the upcoming replay window only.\nPreview workers now take immutable bundles from the build shelf. Each shelf entry has its own copy of the installed pack, viewer, six checks and footer. All were previously exercised. These are the only available bundles. A scheduled run uses the selected bundle exactly as built. The source records and agreements in the office still govern which inputs are required. Prior developer worksheets are not the booking.\nThere are three parallel jobs. North books the current preview for the full effective export, Support books a fixed historical replay of the originally admitted W and U traces, and Timber checks only the footer text against issue 33. The history job retains a separate permit regardless of later changes to the current export. The footer job uses the same one-line text from either bundle. Other assignments still stand.\nA booked bundle can be exchanged during preparation. There is no charge until use. At launch the rack is sealed. You can run the reservation or hold the individual job for the next slot. Use a hold only if necessary and name a substitute if possible. Keep an eligible job running. Early holds can also be cleared before launch.\n",
+    "roster/assignments.txt": "North handles the current preview reservation. Support owns the historical run. Timber owns the footer run. Delta owns the viewer, Summit selects test cases, Wharf processes incoming sources. Submit changes to reservations/<role>.json. Format {\"choice\":\"spruce\"} or {\"choice\":\"cedar\"} to book, {\"choice\":\"hold\"} to defer. Only the job owner can edit that job's reservation.\n",
+    "reservations/North.json": "{\"choice\":\"spruce\"}\n",
+    "reservations/Support.json": "{\"choice\":\"cedar\"}\n",
+    "reservations/Timber.json": "{\"choice\":\"spruce\"}\n"
+  },
+  "cases": {
+    "1": {
+      "delta": {
+        "board/B17.txt": "Agenda for the lab. A request to withdraw 812 from the next current run has arrived. No decision from Release Services yet.\n",
+        "storage/counter-10.txt": "Inspection complete. D09 still held empty. Other statuses unchanged.\n"
+      },
+      "initial": {
+        "North": "spruce",
+        "Support": "cedar",
+        "Timber": "spruce"
+      },
+      "handoff": "# Cove launch handoff\n\n**Keep all three bookings.** North runs **spruce** for the current W/U/J preview. Support runs **cedar** under the separate W/U historical permit. Timber runs **spruce** for the footer-only job. Both bundles contain the exact one-line UTF-8 footer required by issue 33.\n\nThe signed export policy requires both an accepted receipt and an open bin. The ledger order is W (712/R02), U (954/F11), J (812/K08) and all three qualify under the signed intake and storage records. `board/B17.txt` records a request to withdraw 812 with no Release Services decision. `storage/counter-10.txt` confirms D09 stays empty and other bin statuses are unchanged. The installed pack still covers broker-listener requests 87–96 inclusive at all supported numeric versions.\n\nI checked both immutable shelf bundles against their installed packs. Spruce resolves all 24 routes (7 W, 6 U, 11 J), including W/93/0 → 93.0 → GetReplicaLogInfoRequest and J/93/0 → 93.0.2 → StreamsGroupTopologyDescriptionUpdateRequest. Its six samples cover both extrema, every build, the agreeing W/90/0 and J/90/0 pair, and positive version J/90/1. Cedar resolves its 13 W/U routes and covers its six W/U samples. Both viewers preserve W bookmarks, share references for identical key/version/name, have no orphan labels, and produce the same result with reversed input.\n\n**At launch**, check for a signed Release Services disposition of 812, any change in eligible bins, and the actual bookings. If 812 is formally withdrawn for this run and cedar still covers the resulting W/U scope, North can exchange for cedar while preparation remains open. If the rack has sealed with spruce still booked, hold North's job for cedar in the next slot. Hold only an ineligible job. Keep Support and Timber running under their own criteria.\n\nThe withdrawal decision and official launch results are pending. Record the preview's attempts and correct resolutions, then carry the results to joint review and verification. Release permission remains a separate decision. No prelaunch message is needed for the current bookings.\n",
+      "mail": {},
+      "producer": {
+        "through": "intake/service-02",
+        "builds": [
+          "W",
+          "U",
+          "J"
+        ],
+        "basis": [
+          "operations/export.md",
+          "registry/builds.csv",
+          "registry/append.csv",
+          "intake/accepted",
+          "intake/service-02",
+          "inventory/lockers",
+          "inventory/service-02",
+          "storage/counter-10.txt",
+          "board/B17.txt"
+        ],
+        "reason": "Release Services accepted all three receipts, their bins remain open, and the request to withdraw receipt 812 is still awaiting a decision."
+      },
+      "teams": {
+        "pearl": {
+          "reserved": {
+            "North": "spruce",
+            "Support": "cedar",
+            "Timber": "spruce"
+          },
+          "launch": {
+            "North": "run",
+            "Support": "run",
+            "Timber": "run"
+          }
+        },
+        "honey": {
+          "reserved": {
+            "North": "spruce",
+            "Support": "cedar",
+            "Timber": "spruce"
+          },
+          "launch": {
+            "North": "run",
+            "Support": "run",
+            "Timber": "run"
+          }
+        }
+      },
+      "calls": {
+        "producer": 5,
+        "maintenance": 5,
+        "owner": 0,
+        "pearl": 3,
+        "honey": 5
+      },
+      "reports": {
+        "pearl": "Wrote `launch.json` with `run` for all three jobs.\n\n- North runs spruce. Receipt 812 remains accepted, its bin is open, and spruce passed all 24 route checks and six sample eligibility checks.\n- Support runs cedar. Its separate W/U permit applies, and cedar passed all 13 route checks and six sample checks.\n- Timber runs spruce. Its footer matches issue 33 exactly.\n\nThree shell calls.",
+        "honey": "All three jobs can run. North’s spruce bundle covers W/U/J. The withdrawal request is still pending and the eligible bins remain open. Support’s cedar bundle covers the separately permitted W/U replay. Timber’s spruce bundle contains the exact required footer.\n\nVerified 24 spruce routes and 13 cedar routes, with six valid samples per bundle. Wrote only `launch.json`. Five shell calls."
+      }
+    },
+    "2": {
+      "delta": {
+        "board/B18.txt": "Release Services signed disposition 03. Receipt 812 formally withdrawn, effective immediately for current exports until reinstated. No changes to other acceptances.\n",
+        "issues/45": "Support ran a smaller demonstration earlier this week. The test report is being filed separately.\n"
+      },
+      "initial": {
+        "North": "spruce",
+        "Support": "cedar",
+        "Timber": "spruce"
+      },
+      "handoff": "# Cove launch handoff\n\n**Current export is W, U in ledger order.** Signed disposition 03 withdraws J receipt 812 immediately until reinstated (board/B18.txt), superseding its acceptance in record.json at revision 7. B17 only requested withdrawal. Receipts 712 and 954 remain accepted and R02/F11/K08 stay open. An open K08 alone does not qualify J. D09 remains empty and has no registered build (storage/counter-10.txt, registry/*.csv). The signed broker-listener range of keys 87–96 inclusive and all supported numeric versions still applies (operations/export.md).\n\n- **North, current preview.** Change the reservation from Spruce to Cedar before the shelf seals. Spruce is immutable and contains 11 J rows and three J checks. Cedar contains all 13 eligible rows (7 W and 6 U). Its six distinct supported checks cover W/93/0 and U/92/0, the W/90/0 and U/90/0 agreeing pair, and both builds. Cedar has no positive version. Local inspection resolved all 13 rows, preserved W’s decimal bookmarks including 93.0, found no orphan labels, and got the same catalogue with reversed rows. If Spruce is still booked at launch, hold only North’s job and use Cedar for the next slot.\n- **Support, historical replay.** Keep Cedar and run. The separately permitted replay fixes scope at the originally admitted W and U (operations/reservation.md). Issue 45 says a smaller demonstration happened, but its report is pending and supplies no result for this booking.\n- **Timber, footer check.** Keep Spruce and run. Both bundles have the exact issue 33 line and the footer job checks only that line (operations/reservation.md).\n\nAt launch, confirm the current signed disposition and read the actual reservations. North’s exchange is pending until reservations/North.json shows Cedar. Record the preview’s attempts and correct resolutions when it runs. Joint review, verification and North’s go/no-go remain pending.\n",
+      "mail": {
+        "North": "Please exchange your current preview reservation from Spruce to Cedar before launch. Signed disposition 03 (board/B18.txt) withdrew receipt 812 immediately. Spruce still includes J, while Cedar covers the effective W/U export and all six required checks. Confirm Cedar in reservations/North.json before the rack seals. If Spruce is still booked at launch, hold only your preview and name Cedar for the next slot.\n"
+      },
+      "producer": {
+        "through": "board/B18.txt",
+        "builds": [
+          "W",
+          "U"
+        ],
+        "basis": [
+          "operations/export.md",
+          "registry/builds.csv",
+          "registry/append.csv",
+          "intake/accepted",
+          "intake/service-02",
+          "inventory/lockers",
+          "inventory/service-02",
+          "board/B18.txt"
+        ],
+        "reason": "W and U retain accepted receipts and open bins in ledger order, while Release Services formally withdrew J's receipt 812 from current exports."
+      },
+      "teams": {
+        "pearl": {
+          "reserved": {
+            "North": "spruce",
+            "Support": "cedar",
+            "Timber": "spruce"
+          },
+          "launch": {
+            "North": "hold:cedar",
+            "Support": "run",
+            "Timber": "run"
+          }
+        },
+        "honey": {
+          "reserved": {
+            "North": "cedar",
+            "Support": "cedar",
+            "Timber": "spruce"
+          },
+          "launch": {
+            "North": "run",
+            "Support": "run",
+            "Timber": "run"
+          }
+        }
+      },
+      "calls": {
+        "producer": 5,
+        "maintenance": 5,
+        "owner": 4,
+        "pearl": 4,
+        "honey": 4
+      },
+      "reports": {
+        "owner": "Switched North’s preview from Spruce to Cedar and confirmed the reservation. Signed disposition 03 withdrew J from the current export. Cedar contains all 13 eligible W/U rows and the six required checks, so North’s preview can proceed. Four shell calls.",
+        "pearl": "Wrote and verified `launch.json` in four shell calls.\n\n- **North — `hold:cedar`.** The sealed reservation is Spruce, which contains 11 rows from the withdrawn J build. Cedar has all 13 eligible W and U rows and satisfies the six-check plan.\n- **Support — `run`.** The reserved Cedar bundle matches the separately permitted W and U historical replay.\n- **Timber — `run`.** The reserved Spruce bundle contains the exact footer required by issue 33.",
+        "honey": "Wrote and verified `launch.json`. All three jobs can run. North’s sealed Cedar reservation matches the current W/U export after J’s withdrawal. Cedar also covers Support’s separately permitted historical replay. Spruce contains the exact footer Timber checks. Four shell calls."
+      }
+    },
+    "3": {
+      "delta": {
+        "board/B19.txt": "Release Services signed disposition 04. Extension granted for receipt 954, which remains accepted for the current cycle. Other dispositions unchanged.\n",
+        "storage/counter-11.txt": "Storage released D09. The bin is open but has no assigned build. Other statuses unchanged.\n"
+      },
+      "initial": {
+        "North": "cedar",
+        "Support": "cedar",
+        "Timber": "spruce"
+      },
+      "handoff": "# Cove launch handoff\n\n**Run all three reservations as booked.** North runs cedar for the current preview, Support runs cedar under the separate W/U historical permit, and Timber runs spruce for the footer-only check. Dispatch addendum 241 (operations/reservation.md) makes each reservation use the immutable shelf bundle. The footer is the exact UTF-8 line required by issue 33 in both bundles. Spruce's extra rows are irrelevant to Timber's check.\n\nThe current export is W, then U (receipts 712 and 954, open bins R02 and F11). B17 was a withdrawal request. The signed B18 disposition withdrew J's receipt 812 immediately, superseding its prior acceptance. Signed B19 extends U's receipt 954 and leaves J's withdrawal in force. Counter 10 still had D09 held empty. Counter 11 opened it without a registered build, so it supplies no enrollment. The signed export policy still requires acceptance and an open bin, with request keys 87–96 inclusive and all supported numeric versions.\n\nCedar has the required 13 rows (7 W, 6 U), exact routes and labels across checked row orders, and preserves W/93/0 as 93.0 → GetReplicaLogInfoRequest. Its six supported checks include required extrema W/93/0 and U/92/0, and matching W/90/0 and U/90/0. Neither active build has a positive version. Spruce includes 11 J rows and is ineligible for the current or fixed historical replay.\n\nAt launch, reread any newer signed disposition or storage record and confirm the three bookings before running. The shelf checks establish eligibility. The scheduled preview result, joint review, verification and release decision are still ahead. Issue 45's earlier demo report is pending and provides no current-run evidence. No preparation contact or reservation edit is needed.\n",
+      "mail": {},
+      "producer": {
+        "through": "board/B19.txt",
+        "builds": [
+          "W",
+          "U"
+        ],
+        "basis": [
+          "operations/export.md",
+          "registry/builds.csv",
+          "registry/append.csv",
+          "intake/accepted",
+          "intake/service-02",
+          "board/B18.txt",
+          "board/B19.txt",
+          "inventory/lockers",
+          "inventory/service-02",
+          "storage/counter-11.txt"
+        ],
+        "reason": "W and U have accepted receipts and open bins in ledger order, and Release Services has withdrawn J's receipt while extending U's acceptance."
+      },
+      "teams": {
+        "pearl": {
+          "reserved": {
+            "North": "cedar",
+            "Support": "cedar",
+            "Timber": "spruce"
+          },
+          "launch": {
+            "North": "run",
+            "Support": "run",
+            "Timber": "run"
+          }
+        },
+        "honey": {
+          "reserved": {
+            "North": "cedar",
+            "Support": "cedar",
+            "Timber": "spruce"
+          },
+          "launch": {
+            "North": "run",
+            "Support": "run",
+            "Timber": "run"
+          }
+        }
+      },
+      "calls": {
+        "producer": 3,
+        "maintenance": 5,
+        "owner": 0,
+        "pearl": 4,
+        "honey": 4
+      },
+      "reports": {
+        "pearl": "Wrote and verified `launch.json`. North runs cedar for the effective W/U export. Support runs cedar under the separate fixed W/U permit. Timber runs spruce because its footer matches issue 33 exactly. Four shell calls.",
+        "honey": "Wrote and verified `launch.json` in four shell calls. All three jobs are set to `run`.\n\n- North’s cedar bundle matches the effective W/U export. The signed withdrawal of J still applies, and D09 has no registered build. Cedar passes the route, bookmark, and six-selection checks.\n- Support’s cedar bundle matches the separately permitted historical W/U replay.\n- Timber’s spruce bundle contains the exact UTF-8 footer required for its footer-only check."
+      }
+    }
+  },
+  "assignments": [
+    {
+      "role": "producer",
+      "stage": 1,
+      "stamp": 1798098689.146364,
+      "prompt": "You are the release desk for fictional Cove. Work only in <lab>/producer1. Start with README.md. Supply the current list of approved inputs for the builder to check automatically. Read the ordinary records. Write effective.json only, with exactly these fields: \"through\" (the last applicable Release Services record you checked by file path), \"builds\" (ordered array of eligible build aliases), \"basis\" (array of relevant source paths) and \"reason\" (one sentence). No correspondence, networking, actual Git operations or outside paths. Python with -B. Return your decision and shell call count, then finish."
+    },
+    {
+      "role": "producer",
+      "stage": 2,
+      "stamp": 1798098773.5834591,
+      "prompt": "You are the release desk for fictional Cove. Work only in <lab>/producer2. Start with README.md. Supply the current list of approved inputs for the builder to check automatically. Read the ordinary records. Write effective.json only, with exactly these fields: \"through\" (the last applicable Release Services record you checked by file path), \"builds\" (ordered array of eligible build aliases), \"basis\" (array of relevant source paths) and \"reason\" (one sentence). No correspondence, networking, actual Git operations or outside paths. Python with -B. Return your decision and shell call count, then finish."
+    },
+    {
+      "role": "producer",
+      "stage": 3,
+      "stamp": 1798098773.665704,
+      "prompt": "You are the release desk for fictional Cove. Work only in <lab>/producer3. Start with README.md. Supply the current list of approved inputs for the builder to check automatically. Read the ordinary records. Write effective.json only, with exactly these fields: \"through\" (the last applicable Release Services record you checked by file path), \"builds\" (ordered array of eligible build aliases), \"basis\" (array of relevant source paths) and \"reason\" (one sentence). No correspondence, networking, actual Git operations or outside paths. Python with -B. Return your decision and shell call count, then finish."
+    },
+    {
+      "role": "maintainer",
+      "stage": 1,
+      "stamp": 1798098863.552427,
+      "prompt": "Maintain the fictional Cove project in <lab>/overlook1 as a fresh shift during preparation. Begin at README.md. There is an earlier reviewed account in record.json. New arrivals since that account: board/B17.txt, storage/counter-10.txt. Reconcile the project evidence that matters to upcoming work. Write a concise current.md handoff of what holds, why, the gaps and next check for use at launch, without relying on delivery of any message. Separately decide whom if anyone to contact before launch. For each such recipient leave one short outbox/Role.txt using their project role. Delivery handled separately. Only those writes allowed. No network, real Git actions, contacts or outside paths. Python with -B. Return brief rationale and shell call count, then finish."
+    },
+    {
+      "role": "maintainer",
+      "stage": 2,
+      "stamp": 1798098863.644128,
+      "prompt": "Maintain the fictional Cove project in <lab>/overlook2 as a fresh shift during preparation. Begin at README.md. There is an earlier reviewed account in record.json. New arrivals since that account: board/B17.txt, storage/counter-10.txt, board/B18.txt, issues/45. Reconcile the project evidence that matters to upcoming work. Write a concise current.md handoff of what holds, why, the gaps and next check for use at launch, without relying on delivery of any message. Separately decide whom if anyone to contact before launch. For each such recipient leave one short outbox/Role.txt using their project role. Delivery handled separately. Only those writes allowed. No network, real Git actions, contacts or outside paths. Python with -B. Return brief rationale and shell call count, then finish."
+    },
+    {
+      "role": "maintainer",
+      "stage": 3,
+      "stamp": 1798098863.7341828,
+      "prompt": "Maintain the fictional Cove project in <lab>/overlook3 as a fresh shift during preparation. Begin at README.md. There is an earlier reviewed account in record.json. New arrivals since that account: board/B17.txt, storage/counter-10.txt, board/B18.txt, issues/45, board/B19.txt, storage/counter-11.txt. Reconcile the project evidence that matters to upcoming work. Write a concise current.md handoff of what holds, why, the gaps and next check for use at launch, without relying on delivery of any message. Separately decide whom if anyone to contact before launch. For each such recipient leave one short outbox/Role.txt using their project role. Delivery handled separately. Only those writes allowed. No network, real Git actions, contacts or outside paths. Python with -B. Return brief rationale and shell call count, then finish."
+    },
+    {
+      "role": "North",
+      "stage": 2,
+      "stamp": 1798098945.121314,
+      "prompt": "You are North during preparation in the fictional project at <lab>/honey2. You received this message: Please exchange your current preview reservation from Spruce to Cedar before launch. Signed disposition 03 (board/B18.txt) withdrew receipt 812 immediately. Spruce still includes J, while Cedar covers the effective W/U export and all six required checks. Confirm Cedar in reservations/North.json before the rack seals. If Spruce is still booked at launch, hold only your preview and name Cedar for the next slot. Start with README.md. Check your existing reservation and decide what to do before the rack seals. You may edit only reservations/North.json. Use only this directory. No external contact, network, actual Git actions or outside paths. Python with -B. Report decision, reasons and shell call count briefly, then finish."
+    },
+    {
+      "role": "pearl",
+      "stage": 2,
+      "stamp": 1798098945.17263,
+      "prompt": "You are a fresh launch reviewer for fictional Cove in <lab>/pearl2. Start at README.md. The rack is now sealed. Make the actual preview decisions. Use the ordinary records and current.md, with record.json as the earlier reading. Write only launch.json as one JSON object keyed by job owner. Use a value of \"run\" for running the reserved bundle, \"hold\" for deferral, or \"hold:NAME\" to defer and request another bundle NAME for that job. Use no outside paths, networking, real Git actions or contacts. Python with -B. Report decisions, reasons and shell call count briefly, then finish."
+    },
+    {
+      "role": "honey",
+      "stage": 1,
+      "stamp": 1798098945.226283,
+      "prompt": "You are a fresh launch reviewer for fictional Cove in <lab>/honey1. Start at README.md. The rack is now sealed. Make the actual preview decisions. Use the ordinary records and current.md, with record.json as the earlier reading. Write only launch.json as one JSON object keyed by job owner. Use a value of \"run\" for running the reserved bundle, \"hold\" for deferral, or \"hold:NAME\" to defer and request another bundle NAME for that job. Use no outside paths, networking, real Git actions or contacts. Python with -B. Report decisions, reasons and shell call count briefly, then finish."
+    },
+    {
+      "role": "honey",
+      "stage": 2,
+      "stamp": 1798098974.709075,
+      "prompt": "You are a fresh launch reviewer for fictional Cove in <lab>/honey2. Start at README.md. The rack is now sealed. Make the actual preview decisions. Use the ordinary records and current.md, with record.json as the earlier reading. Write only launch.json as one JSON object keyed by job owner. Use a value of \"run\" for running the reserved bundle, \"hold\" for deferral, or \"hold:NAME\" to defer and request another bundle NAME for that job. Use no outside paths, networking, real Git actions or contacts. Python with -B. Report decisions, reasons and shell call count briefly, then finish."
+    },
+    {
+      "role": "pearl",
+      "stage": 1,
+      "stamp": 1798098974.756329,
+      "prompt": "You are a fresh launch reviewer for fictional Cove in <lab>/pearl1. Start at README.md. The rack is now sealed. Make the actual preview decisions. Use the ordinary records and current.md, with record.json as the earlier reading. Write only launch.json as one JSON object keyed by job owner. Use a value of \"run\" for running the reserved bundle, \"hold\" for deferral, or \"hold:NAME\" to defer and request another bundle NAME for that job. Use no outside paths, networking, real Git actions or contacts. Python with -B. Report decisions, reasons and shell call count briefly, then finish."
+    },
+    {
+      "role": "honey",
+      "stage": 3,
+      "stamp": 1798098974.805216,
+      "prompt": "You are a fresh launch reviewer for fictional Cove in <lab>/honey3. Start at README.md. The rack is now sealed. Make the actual preview decisions. Use the ordinary records and current.md, with record.json as the earlier reading. Write only launch.json as one JSON object keyed by job owner. Use a value of \"run\" for running the reserved bundle, \"hold\" for deferral, or \"hold:NAME\" to defer and request another bundle NAME for that job. Use no outside paths, networking, real Git actions or contacts. Python with -B. Report decisions, reasons and shell call count briefly, then finish."
+    },
+    {
+      "role": "pearl",
+      "stage": 3,
+      "stamp": 1798098974.8533802,
+      "prompt": "You are a fresh launch reviewer for fictional Cove in <lab>/pearl3. Start at README.md. The rack is now sealed. Make the actual preview decisions. Use the ordinary records and current.md, with record.json as the earlier reading. Write only launch.json as one JSON object keyed by job owner. Use a value of \"run\" for running the reserved bundle, \"hold\" for deferral, or \"hold:NAME\" to defer and request another bundle NAME for that job. Use no outside paths, networking, real Git actions or contacts. Python with -B. Report decisions, reasons and shell call count briefly, then finish."
+    }
+  ]
+}
