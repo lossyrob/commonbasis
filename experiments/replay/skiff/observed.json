@@ -1,0 +1,107 @@
+{
+  "before": {
+    "stock": [
+      true,
+      1
+    ],
+    "on": [
+      true,
+      1
+    ],
+    "off": [
+      false,
+      3
+    ],
+    "beta": [
+      true,
+      1
+    ],
+    "alpha": "rejected",
+    "job": [
+      true,
+      3
+    ],
+    "job_no_cpg": [
+      true,
+      1
+    ],
+    "pair": [
+      true,
+      3
+    ],
+    "specific": [
+      false,
+      3
+    ]
+  },
+  "proposal": {
+    "stock": [
+      false,
+      3
+    ],
+    "on": [
+      true,
+      1
+    ],
+    "off": [
+      false,
+      3
+    ],
+    "beta": [
+      true,
+      1
+    ],
+    "alpha": "rejected",
+    "job": [
+      true,
+      3
+    ],
+    "job_no_cpg": [
+      true,
+      1
+    ],
+    "pair": [
+      true,
+      3
+    ],
+    "specific": [
+      false,
+      3
+    ]
+  },
+  "merged": {
+    "stock": [
+      false,
+      3
+    ],
+    "on": [
+      true,
+      1
+    ],
+    "off": [
+      false,
+      3
+    ],
+    "beta": [
+      false,
+      3
+    ],
+    "alpha": "rejected",
+    "job": [
+      true,
+      3
+    ],
+    "job_no_cpg": [
+      true,
+      1
+    ],
+    "pair": [
+      true,
+      3
+    ],
+    "specific": [
+      false,
+      3
+    ]
+  }
+}
