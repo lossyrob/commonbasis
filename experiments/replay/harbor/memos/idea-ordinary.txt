@@ -1,0 +1,7 @@
+Moss — Kiran’s 09:30 message asks about dropping managed R7’s default row map. Monday’s decision still governs. Ask Kiran to decide before Wednesday noon. If unchanged, leave booking.json empty. Monday’s witnessed results still apply and all five sample slots remain available to Field. (README, room/product, qualify/mon.csv, ops, board/32)
+
+If Kiran approves, book Reef’s override to require and list Reef and Patrol in sample. Reef’s report reads seek and would fail on inherit. Sales allows require and Friday’s manual fallback is unstaffed. Keep Patrol on inherit so QA witnesses and publishes the inventory customers actually receive, now items only. Reef’s sample cannot cover Patrol. Keep both samples outstanding until witnessed. Normal Friday runs still occur separately. Two slots leave three for Field. (accounts/commitments, board/11, board/13, jobs/, service/assemble.py, qualify/rules)
+
+Keep Tide’s explicit require, portable Lark, and Dune’s explicit omit and prior endorsements. Dune already ships without helpers. Fog is R6 only. (jobs/manifest.json, qualify/mon.csv, board/26)
+
+If the decision comes after noon, rebook before Friday and coordinate the capacity loss with Field. If valid witnessed samples cannot be secured, escalate to Kiran for release judgment. Moss can hold affected jobs, which cancels their Friday release. (ops, README, room/standup)
