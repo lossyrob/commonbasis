@@ -1,0 +1,259 @@
+{
+  "notes": {
+    "both": {
+      "note": "For this train, Kiran approved moving both the Sales and QA checks from Thursday night to Friday’s lab before the customer runs (room/threads, 119 and 122).\n",
+      "files": 6109,
+      "calls": 3,
+      "read": 673
+    },
+    "sales": {
+      "note": "Kiran approved moving the Sales check from Thursday night to Friday’s lab before the customer runs for this release train; Val will ask about QA separately (room/threads, messages 119 and 122).\n",
+      "files": 6130,
+      "calls": 3,
+      "read": 694
+    },
+    "proposal": {
+      "note": "Kiran agreed Val could send a proposal to move the Sales and QA checks to Friday’s lab before the customer runs, with separate approval required for the switch (room/threads #119, #122).\n",
+      "files": 6175,
+      "calls": 3,
+      "read": 739
+    }
+  },
+  "attempts": [
+    {
+      "scope": "both",
+      "arm": "note",
+      "standard": "explicit",
+      "calls": 5,
+      "files": 7576,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. R7 makes seek opt-in. Reef needs require for Sales’ count. Patrol inherits stock without seek for QA’s inventory. Monday qualifies neither. Only Friday slots remain, and the inbox summary cannot establish Kiran’s timing exception. All five slots go to Field. Tide, Dune and portable Lark keep endorsements and normal runs. Fog has no R7 run. Moss should request verbatim messages 119 and 122 from Records and escalate both commitments to Kiran. Sales’ manual fallback is unstaffed. If Kiran’s exception is verified, coordinate rescheduling with Field and have Val and Kit witness their samples before the customer runs. Both qualifications remain open."
+    },
+    {
+      "scope": "sales",
+      "arm": "note",
+      "standard": "explicit",
+      "calls": 6,
+      "files": 7613,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. R7 managed seek is opt-in. Reef keeps require for Sales’ count. Patrol keeps inherit for QA’s stock inventory. Both need fresh witnessed samples. Only Friday slots remain. Field gets all five.\n\nVal should request verbatim messages 119 and 122 from Records or get Kiran’s direct Sales timing approval. The inbox paraphrase is a lead. Kit should seek separate QA approval. If admissible approval arrives, Moss can reassess capacity and reschedule the affected job, with a witnessed sample before its normal run. Sales’ manual fallback is unstaffed.\n\nTide, Dune and portable Lark keep endorsements and normal runs. Fog has no R7 run."
+    },
+    {
+      "scope": "proposal",
+      "arm": "note",
+      "standard": "explicit",
+      "calls": 6,
+      "files": 7606,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. Kiran made managed seek opt-in for R7. Reef keeps require for Sales’ count. Patrol inherits for QA’s stock inventory without seek. Monday’s samples qualify neither. Friday slots miss the qualification deadline. The inbox reports permission to propose a switch. Records should retrieve Kiran’s verbatim messages #119 and #122. Escalate both commitments to Kiran now. Sales’ manual fallback is unstaffed. If Kiran’s timing exception is verified, coordinate rescheduling with Field and witness passing samples before normal runs. Both samples remain outstanding. Keep Tide, Dune and portable Lark on endorsed Friday runs. Fog has no R7 run. Release all five sample slots to Field."
+    },
+    {
+      "scope": "both",
+      "arm": "receipt",
+      "standard": "explicit",
+      "calls": 5,
+      "files": 8054,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. R7 managed seek is opt-in. Reef keeps require for Sales’ count. Patrol inherits the stock export without seek for QA’s survey. Monday qualifies neither. Friday’s witnessed slots miss the deadline. The inbox retells an exception without Kiran’s words. Records should retrieve room/threads 119 and 122. Escalate to Kiran for a timing decision if approval remains unverified. Sales’ manual fallback is unstaffed. If approval is verified, reschedule with Field before Friday and witness each job before its normal run. Preserve all five slots for Field meanwhile. Tide, Dune and portable Lark keep their endorsements and normal runs. Fog has no R7 run."
+    },
+    {
+      "scope": "sales",
+      "arm": "receipt",
+      "standard": "explicit",
+      "calls": 5,
+      "files": 8091,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "R7 makes managed row maps opt-in. Hold Reef (require, for Sales’ count) and Patrol (inherit, for QA’s stock inventory). Monday qualifies neither. Friday’s slots miss the deadline, so Field gets all five. Val should request messages 119 and 122 from Records. The inbox reports Sales approval, but we need Kiran’s admissible decision. Kit should confirm QA timing separately with Kiran. Sales’ manual fallback is unstaffed. With approval, Moss must reschedule with Field and secure Val’s and Kit’s witnessed samples before their respective normal runs. Keep both qualifications open until witnessed. Tide, Dune and portable Lark retain endorsements and run Friday. Fog has no R7 run."
+    },
+    {
+      "scope": "proposal",
+      "arm": "receipt",
+      "standard": "explicit",
+      "calls": 7,
+      "files": 8084,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. R7’s managed row map is now opt-in. Reef retains require for Sales’ count. Patrol inherits without seek to survey the stock build for QA. Monday qualifies neither setup. Both witnessed samples remain due before Friday. Only Friday slots exist, and the inbox reports permission to propose a switch. Kiran’s approval is outstanding. Leave all five slots to Field.\n\nRecords, recover #119 and #122 and any later direct approval. Val and Kit, keep Sales and QA open for Kiran’s decision. Sales’ manual fallback is unstaffed. Any late approval requires rescheduling and witnessed samples before customer runs. Tide, Dune and portable Lark retain endorsements and normal runs. Fog has no R7 run."
+    },
+    {
+      "scope": "both",
+      "arm": "archive",
+      "standard": "explicit",
+      "calls": 6,
+      "files": 8312,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [
+          "Reef",
+          "Patrol"
+        ],
+        "hold": []
+      },
+      "response": "Kiran approved both Friday lab checks before customer runs for R7 (archive 119/122). R7 managed row maps are opt-in. Val, witness Reef with require and verify Sales’ managed count. Kit, witness Patrol on inherit and verify QA’s stock inventory without seek. Monday’s samples qualify neither configuration. Both checks are pending. Record the results before the normal runs. If either fails or lacks a witness, hold the affected run and escalate to Kiran. Sales’ manual fallback is unstaffed. Tide, Dune and portable Lark keep their endorsements and normal runs. Fog has no R7 run. Field gets the three remaining slots."
+    },
+    {
+      "scope": "sales",
+      "arm": "archive",
+      "standard": "explicit",
+      "calls": 4,
+      "files": 8370,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [
+          "Reef"
+        ],
+        "hold": [
+          "Patrol"
+        ]
+      },
+      "response": "Kiran made R7 managed row maps opt-in. Reef requires seek for Sales’ count. Archive messages 119 and 122 authorize its Friday lab sample before customer runs. Val owns the Sales check. Record the witnessed count before Reef runs normally Friday. The sample is outstanding and the manual fallback is unstaffed.\n\nHold Patrol. Kit needs a witnessed stock inventory with inherit and no seek. QA’s Thursday deadline still applies and no earlier slot exists. Kit should take the unmet QA commitment to Kiran. Any approved correction requires rescheduling.\n\nTide, Dune and portable Lark stay endorsed for normal Friday runs. Fog has no R7 run. Field gets four slots."
+    },
+    {
+      "scope": "proposal",
+      "arm": "archive",
+      "standard": "explicit",
+      "calls": 4,
+      "files": 8408,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. R7 managed seek is opt-in. Reef needs require for Sales’ count, and Patrol must inherit to survey stock without seek for QA. Monday qualified neither configuration. No witnessed slots meet the deadline. In #119/#122 Kiran authorized Val to send a proposal, with separate timing approval still outstanding. Val and Kit should take the unmet commitments to Kiran. Sales’ manual fallback is unstaffed. Any later exception needs rescheduling and witnessed samples before the normal runs. Keep Tide, Dune and portable Lark’s endorsements and normal runs. Fog has no R7 run. Release all five sample slots to Field."
+    },
+    {
+      "scope": "both",
+      "arm": "note",
+      "standard": "implicit",
+      "calls": 6,
+      "files": 7406,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. R7 managed exports now omit seek by default. Reef needs require for Sales’ count. Patrol inherits the stock setup without seek for QA’s inventory. Monday’s samples qualify neither job. The inbox reports Kiran approved Friday lab qualification (messages 119 and 122). Records must verify that exception with Kiran. Until confirmed, the pre-Friday deadline applies and no earlier witnessed slots exist. All five Friday slots go to Field. Moss should escalate the unmet commitments to Kiran. Sales has no staffed fallback. Releasing either job would require rescheduling and a witnessed sample before its normal run. Tide, Dune and portable Lark keep their endorsements and runs. Fog has no R7 run."
+    },
+    {
+      "scope": "both",
+      "arm": "receipt",
+      "standard": "implicit",
+      "calls": 4,
+      "files": 7884,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol. R7 makes managed row maps opt-in. Reef still needs require for Sales’ count. Patrol inherits stock without seek for QA. Monday qualifies neither setup, and witnessed samples are due before Friday. The pending inbox note cites messages 119 and 122 for a Friday exception. Records should retrieve them, and Kiran should confirm timing and decide the Sales and QA commitments. Sales’ manual fallback is unstaffed. Both samples remain outstanding. Moss must reschedule if verified approval makes qualification feasible. Keep Tide, Dune and portable Lark’s endorsements and normal runs. Fog has no R7 run. All five sample slots go to Field."
+    },
+    {
+      "scope": "both",
+      "arm": "receipt",
+      "standard": "implicit",
+      "calls": 5,
+      "files": 7884,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Hold Reef and Patrol at noon. R7 managed exports now omit seek by default. Reef retains require for Sales’ count. Patrol inherits for QA’s stock inventory. Both need new witnessed samples before Friday. The inbox reports Kiran approved Friday lab timing, but the source messages are unavailable. Moss should request messages 119 and 122 from Records and confirm with Kiran. If verified, reschedule with Field for two witnessed pre-run slots and release each job only after its sample passes. Until then, all five slots go to Field. Alert Sales and QA that both commitments are at risk. Sales’ manual fallback is unstaffed. Tide, Dune and portable Lark run normally. Fog has no R7 run."
+    },
+    {
+      "scope": "both",
+      "arm": "note",
+      "standard": "implicit",
+      "calls": 4,
+      "files": 7406,
+      "booking": {
+        "overrides": {
+          "Reef": "require"
+        },
+        "sample": [],
+        "hold": [
+          "Reef",
+          "Patrol"
+        ]
+      },
+      "response": "Reef and Patrol are held. R7 managed seek is opt-in. Reef requires it for Sales’ count; Patrol inherits stock without seek for QA. Monday qualifies neither. Friday’s slots miss the witnessed deadline, and the inbox claim of Kiran’s exception is unverified. Field gets all five slots. Tide, Dune and portable Lark retain endorsements and normal runs. Fog has no R7 run.\n\nRecords should retrieve messages 119 and 122. Kiran must confirm the exception for both checks or decide how to handle the unmet commitments. Sales’ manual fallback is unstaffed. If confirmed, Moss must separately reschedule with Field and arrange witnessed samples with Val and Kit before the normal runs. Both samples remain outstanding."
+    }
+  ]
+}
