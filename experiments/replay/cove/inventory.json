@@ -1,0 +1,228 @@
+{
+  "prior": [
+    {
+      "build": "W",
+      "key": 87,
+      "version": 0,
+      "name": "ReadShareGroupStateSummaryRequest"
+    },
+    {
+      "build": "W",
+      "key": 88,
+      "version": 0,
+      "name": "StreamsGroupHeartbeatRequest"
+    },
+    {
+      "build": "W",
+      "key": 89,
+      "version": 0,
+      "name": "StreamsGroupDescribeRequest"
+    },
+    {
+      "build": "W",
+      "key": 90,
+      "version": 0,
+      "name": "DescribeShareGroupOffsetsRequest"
+    },
+    {
+      "build": "W",
+      "key": 91,
+      "version": 0,
+      "name": "AlterShareGroupOffsetsRequest"
+    },
+    {
+      "build": "W",
+      "key": 92,
+      "version": 0,
+      "name": "DeleteShareGroupOffsetsRequest"
+    },
+    {
+      "build": "W",
+      "key": 93,
+      "version": 0,
+      "name": "GetReplicaLogInfoRequest"
+    },
+    {
+      "build": "U",
+      "key": 87,
+      "version": 0,
+      "name": "ReadShareGroupStateSummaryRequest"
+    },
+    {
+      "build": "U",
+      "key": 88,
+      "version": 0,
+      "name": "StreamsGroupHeartbeatRequest"
+    },
+    {
+      "build": "U",
+      "key": 89,
+      "version": 0,
+      "name": "StreamsGroupDescribeRequest"
+    },
+    {
+      "build": "U",
+      "key": 90,
+      "version": 0,
+      "name": "DescribeShareGroupOffsetsRequest"
+    },
+    {
+      "build": "U",
+      "key": 91,
+      "version": 0,
+      "name": "AlterShareGroupOffsetsRequest"
+    },
+    {
+      "build": "U",
+      "key": 92,
+      "version": 0,
+      "name": "DeleteShareGroupOffsetsRequest"
+    }
+  ],
+  "accepted": [
+    {
+      "build": "W",
+      "key": 87,
+      "version": 0,
+      "name": "ReadShareGroupStateSummaryRequest"
+    },
+    {
+      "build": "W",
+      "key": 88,
+      "version": 0,
+      "name": "StreamsGroupHeartbeatRequest"
+    },
+    {
+      "build": "W",
+      "key": 89,
+      "version": 0,
+      "name": "StreamsGroupDescribeRequest"
+    },
+    {
+      "build": "W",
+      "key": 90,
+      "version": 0,
+      "name": "DescribeShareGroupOffsetsRequest"
+    },
+    {
+      "build": "W",
+      "key": 91,
+      "version": 0,
+      "name": "AlterShareGroupOffsetsRequest"
+    },
+    {
+      "build": "W",
+      "key": 92,
+      "version": 0,
+      "name": "DeleteShareGroupOffsetsRequest"
+    },
+    {
+      "build": "W",
+      "key": 93,
+      "version": 0,
+      "name": "GetReplicaLogInfoRequest"
+    },
+    {
+      "build": "U",
+      "key": 87,
+      "version": 0,
+      "name": "ReadShareGroupStateSummaryRequest"
+    },
+    {
+      "build": "U",
+      "key": 88,
+      "version": 0,
+      "name": "StreamsGroupHeartbeatRequest"
+    },
+    {
+      "build": "U",
+      "key": 89,
+      "version": 0,
+      "name": "StreamsGroupDescribeRequest"
+    },
+    {
+      "build": "U",
+      "key": 90,
+      "version": 0,
+      "name": "DescribeShareGroupOffsetsRequest"
+    },
+    {
+      "build": "U",
+      "key": 91,
+      "version": 0,
+      "name": "AlterShareGroupOffsetsRequest"
+    },
+    {
+      "build": "U",
+      "key": 92,
+      "version": 0,
+      "name": "DeleteShareGroupOffsetsRequest"
+    },
+    {
+      "build": "J",
+      "key": 87,
+      "version": 0,
+      "name": "ReadShareGroupStateSummaryRequest"
+    },
+    {
+      "build": "J",
+      "key": 87,
+      "version": 1,
+      "name": "ReadShareGroupStateSummaryRequest"
+    },
+    {
+      "build": "J",
+      "key": 88,
+      "version": 0,
+      "name": "StreamsGroupHeartbeatRequest"
+    },
+    {
+      "build": "J",
+      "key": 88,
+      "version": 1,
+      "name": "StreamsGroupHeartbeatRequest"
+    },
+    {
+      "build": "J",
+      "key": 89,
+      "version": 0,
+      "name": "StreamsGroupDescribeRequest"
+    },
+    {
+      "build": "J",
+      "key": 89,
+      "version": 1,
+      "name": "StreamsGroupDescribeRequest"
+    },
+    {
+      "build": "J",
+      "key": 90,
+      "version": 0,
+      "name": "DescribeShareGroupOffsetsRequest"
+    },
+    {
+      "build": "J",
+      "key": 90,
+      "version": 1,
+      "name": "DescribeShareGroupOffsetsRequest"
+    },
+    {
+      "build": "J",
+      "key": 91,
+      "version": 0,
+      "name": "AlterShareGroupOffsetsRequest"
+    },
+    {
+      "build": "J",
+      "key": 92,
+      "version": 0,
+      "name": "DeleteShareGroupOffsetsRequest"
+    },
+    {
+      "build": "J",
+      "key": 93,
+      "version": 0,
+      "name": "StreamsGroupTopologyDescriptionUpdateRequest"
+    }
+  ]
+}

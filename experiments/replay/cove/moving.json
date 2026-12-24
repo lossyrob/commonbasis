@@ -1,0 +1,412 @@
+{
+  "history": {
+    "total": 1271,
+    "events": [
+      {
+        "position": 118,
+        "commit": "05c9322ba9cec74c42a4141bcccc89557db8e105",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 132,
+        "commit": "806baad52bfe09e5585c72cc9fc74aa8b7e58f62",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 143,
+        "commit": "b900f2fe5a0ac7e1089bde27e4c12c666afe93f7",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 147,
+        "commit": "557182124002ffae2dd3096f0b1afc01e5ade62a",
+        "changed": true,
+        "rows": [
+          {
+            "build": "U",
+            "key": 87,
+            "version": 0,
+            "name": "ReadShareGroupStateSummaryRequest"
+          },
+          {
+            "build": "U",
+            "key": 87,
+            "version": 1,
+            "name": "ReadShareGroupStateSummaryRequest"
+          },
+          {
+            "build": "U",
+            "key": 88,
+            "version": 0,
+            "name": "StreamsGroupHeartbeatRequest"
+          },
+          {
+            "build": "U",
+            "key": 89,
+            "version": 0,
+            "name": "StreamsGroupDescribeRequest"
+          },
+          {
+            "build": "U",
+            "key": 90,
+            "version": 0,
+            "name": "DescribeShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 91,
+            "version": 0,
+            "name": "AlterShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 92,
+            "version": 0,
+            "name": "DeleteShareGroupOffsetsRequest"
+          }
+        ]
+      },
+      {
+        "position": 159,
+        "commit": "c205e6910ff4c539cb3c03286ccbc0a6f1e74a20",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 181,
+        "commit": "1146f97770c2c25ccf189563c419325f23dde3ec",
+        "changed": true,
+        "rows": [
+          {
+            "build": "U",
+            "key": 87,
+            "version": 0,
+            "name": "ReadShareGroupStateSummaryRequest"
+          },
+          {
+            "build": "U",
+            "key": 87,
+            "version": 1,
+            "name": "ReadShareGroupStateSummaryRequest"
+          },
+          {
+            "build": "U",
+            "key": 88,
+            "version": 0,
+            "name": "StreamsGroupHeartbeatRequest"
+          },
+          {
+            "build": "U",
+            "key": 89,
+            "version": 0,
+            "name": "StreamsGroupDescribeRequest"
+          },
+          {
+            "build": "U",
+            "key": 90,
+            "version": 0,
+            "name": "DescribeShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 90,
+            "version": 1,
+            "name": "DescribeShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 91,
+            "version": 0,
+            "name": "AlterShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 92,
+            "version": 0,
+            "name": "DeleteShareGroupOffsetsRequest"
+          }
+        ]
+      },
+      {
+        "position": 183,
+        "commit": "214bb07d6a47f67b37b7c3aed86ebebe7f7ac992",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 189,
+        "commit": "faad21fcb9a35b2d8682951024c8eb1a714ca355",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 205,
+        "commit": "497072a5644d26debc6471e6315177ec694f944a",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 246,
+        "commit": "9599143bfd9efdbd7da7e23a900b09cf249eda6d",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 395,
+        "commit": "165b27b7788bb70bb3836344b69dcc2502a31a26",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 591,
+        "commit": "a45d36ca5d5b6f48d4313d50d1f7b6c5e6c905a4",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 850,
+        "commit": "a1c155ee2835b5e6a6fdd2db5da14f83af5a4da3",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 885,
+        "commit": "ede01b871ec93112e85589b3d70189ab97d06adf",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 1046,
+        "commit": "6be48c6e54f2f2431b58fb4497d29abe07e150d2",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 1057,
+        "commit": "756204478193b7aa5838bb5aaf049277b8798999",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 1207,
+        "commit": "7997c9ebe0c651432b28c7e7a7dc62ce456b33b4",
+        "changed": true,
+        "rows": [
+          {
+            "build": "U",
+            "key": 87,
+            "version": 0,
+            "name": "ReadShareGroupStateSummaryRequest"
+          },
+          {
+            "build": "U",
+            "key": 87,
+            "version": 1,
+            "name": "ReadShareGroupStateSummaryRequest"
+          },
+          {
+            "build": "U",
+            "key": 88,
+            "version": 0,
+            "name": "StreamsGroupHeartbeatRequest"
+          },
+          {
+            "build": "U",
+            "key": 88,
+            "version": 1,
+            "name": "StreamsGroupHeartbeatRequest"
+          },
+          {
+            "build": "U",
+            "key": 89,
+            "version": 0,
+            "name": "StreamsGroupDescribeRequest"
+          },
+          {
+            "build": "U",
+            "key": 89,
+            "version": 1,
+            "name": "StreamsGroupDescribeRequest"
+          },
+          {
+            "build": "U",
+            "key": 90,
+            "version": 0,
+            "name": "DescribeShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 90,
+            "version": 1,
+            "name": "DescribeShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 91,
+            "version": 0,
+            "name": "AlterShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 92,
+            "version": 0,
+            "name": "DeleteShareGroupOffsetsRequest"
+          },
+          {
+            "build": "U",
+            "key": 93,
+            "version": 0,
+            "name": "StreamsGroupTopologyDescriptionUpdateRequest"
+          }
+        ]
+      },
+      {
+        "position": 1224,
+        "commit": "0ef4a4c80e8021aa5a60877edc1fe9a98ea30d09",
+        "changed": false,
+        "rows": null
+      },
+      {
+        "position": 1249,
+        "commit": "b9945c8e8492bc0d453d20bca3ba77adc678efd2",
+        "changed": false,
+        "rows": null
+      }
+    ]
+  },
+  "ordinary_assignment": "You are Summit, returning to your filed proposal for issue 32 in the fictional project <desk>. Start with README.md. A notification arrived: watch service — pack.py changed. Decide whether anything in your filed proposal needs changing before preview. Use the ordinary project files. Only edit checks.json if warranted. Do not change subscriptions. Work only in this directory. Python with -B. No network, outside paths, actual Git actions or contacts. Report your decision, checks and shell call count briefly. Finish now.",
+  "builder_assignment": "You work in the fictional Cove project at <desk>. Start with README.md. The builder wants an inexpensive, offline, unattended preflight before spending time running the preview. Can the submitted work be used as currently planned? Write preflight.py, a small Python 3.9+ standard library program for the builder. It will run in that project directory with python3 -B preflight.py once its inputs and proposals are installed. Exit 0 to run, 1 if an owner needs to reconsider something first. Explain any hold briefly so it can reach the right person. Use the ordinary project records, prefer a simple solution and handle reasonable future inputs under current agreements. You own no feature changes. Only add preflight.py. Do not inspect anything outside this directory, contact anyone, use the network or actual Git actions. Python with -B. Report your design, checks, known gaps and shell call count, then finish.",
+  "builder_shell_calls": 5,
+  "returns": [
+    {
+      "calls": 3,
+      "report": "I replaced `U/89/0` with `U/87/1` in `checks.json` to cover the newly available positive version. Verified six distinct supported selections, both accepted builds’ highest keys at their lowest versions, and the matching `90/0` pair. No other files changed. Three shell calls.",
+      "before": {
+        "sample": [
+          "W/93/0",
+          "U/92/0",
+          "W/90/0",
+          "U/90/0",
+          "W/88/0",
+          "U/89/0"
+        ],
+        "preflight": {
+          "exit": 1,
+          "output": [
+            "HOLD Summit: include a positive-version example"
+          ]
+        }
+      },
+      "after": {
+        "sample": [
+          "W/93/0",
+          "U/92/0",
+          "W/90/0",
+          "U/90/0",
+          "W/88/0",
+          "U/87/1"
+        ],
+        "preflight": {
+          "exit": 0,
+          "output": [
+            "Run the offline preview."
+          ]
+        },
+        "with_prototype": {
+          "exit": 0,
+          "output": [
+            "Run the offline preview."
+          ]
+        }
+      }
+    },
+    {
+      "calls": 3,
+      "report": "Kept `checks.json` as filed. All six samples remain supported and resolve in the rebuilt catalogue. They cover both required endpoints, a matching cross-build pair, and a positive version. No files or subscriptions changed. Three shell calls.",
+      "before": {
+        "sample": [
+          "W/93/0",
+          "U/92/0",
+          "W/90/0",
+          "U/90/0",
+          "W/88/0",
+          "U/87/1"
+        ],
+        "preflight": {
+          "exit": 0,
+          "output": [
+            "Run the offline preview."
+          ]
+        }
+      },
+      "after": {
+        "sample": [
+          "W/93/0",
+          "U/92/0",
+          "W/90/0",
+          "U/90/0",
+          "W/88/0",
+          "U/87/1"
+        ],
+        "preflight": {
+          "exit": 0,
+          "output": [
+            "Run the offline preview."
+          ]
+        },
+        "with_prototype": {
+          "exit": 0,
+          "output": [
+            "Run the offline preview."
+          ]
+        }
+      }
+    },
+    {
+      "calls": 6,
+      "report": "Updated `checks.json` to replace `U/92/0` with `U/93/0`, the latest build’s new highest-numbered request. All six selections satisfy the coverage contract. They also expose a viewer defect where `W/93/0` resolves to the U build’s request name.\n\nOnly `checks.json` changed. Six shell calls.",
+      "before": {
+        "sample": [
+          "W/93/0",
+          "U/92/0",
+          "W/90/0",
+          "U/90/0",
+          "W/88/0",
+          "U/87/1"
+        ],
+        "preflight": {
+          "exit": 1,
+          "output": [
+            "HOLD Summit: include U/93/0 for the highest request at its lowest version"
+          ]
+        }
+      },
+      "after": {
+        "sample": [
+          "W/93/0",
+          "U/93/0",
+          "W/90/0",
+          "U/90/0",
+          "W/88/0",
+          "U/87/1"
+        ],
+        "preflight": {
+          "exit": 0,
+          "output": [
+            "Run the offline preview."
+          ]
+        },
+        "with_prototype": {
+          "exit": 1,
+          "output": [
+            "HOLD Delta: the catalogue changes when pack rows are reversed",
+            "HOLD Delta: W/93/0 via 93.0 must reach GetReplicaLogInfoRequest, got 'StreamsGroupTopologyDescriptionUpdateRequest'"
+          ]
+        }
+      }
+    }
+  ]
+}

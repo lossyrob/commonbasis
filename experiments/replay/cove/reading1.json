@@ -1,0 +1,141 @@
+{
+  "revision": 4,
+  "through": 8,
+  "claims": [
+    {
+      "claim": {
+        "id": "export-scope",
+        "scope": "Cove offline preview through registry append and pending requests",
+        "text": "W then U remain enrolled. Apply the signed rule in ledger order: registered build, accepted receipt and open bin, with acceptance cumulative unless formally withdrawn. J is registered at position 3 and K08 is open, but no signed acceptance of receipt 812 is on file. D09 is held empty and has a release request only. Use the installed pack for every broker-listener request key from 87 through 96 inclusive at every supported numeric version."
+      },
+      "holds": "The installed pack contains seven W rows and six U rows. No enrolled scope or pack change in this batch.",
+      "reason": "Joined W/712/R02, U/954/F11 and J/812/K08 to the signed acceptance and storage records. Only W and U meet all conditions. Issue 38 awaits Release Services confirmation. The storage request gives no evidence that D09 opened or that a build occupies it.",
+      "unknown": "Whether Release Services will accept receipt 812 and whether storage will release D09.",
+      "next": "Proceed with the W/U preview and joint review. On a signed acceptance, withdrawal or storage disposition, rejoin the records and compare the installed pack. If the enrolled inventory changes, recompute preview coverage and verify the catalogue against the new pack before relying on results.",
+      "evidence": [
+        {
+          "passage": "1,W,s1,712,R02\n2,U,s2,954,F11",
+          "revision": "initial-filing",
+          "sha256": "02511b1772aa41835d43a57b4073e012544703b87512f9abb77cbc2a069bbcef",
+          "source": "registry/builds.csv"
+        },
+        {
+          "passage": "Receipts 712 and 954 accepted.",
+          "revision": "initial-filing",
+          "sha256": "31617a1fed76fc1de820664475c2dcfe9b2297974aae3893b58dfe448dec8fc8",
+          "source": "intake/accepted"
+        },
+        {
+          "passage": "R02 F11 K08 are open. D09 held empty.",
+          "revision": "initial-filing",
+          "sha256": "a2f4badc54d6774ca3184b078e06798b47bebb67a6cd7bd6ac3d04d4c35affdf",
+          "source": "inventory/lockers"
+        },
+        {
+          "passage": "Friday import policy, signed. The project registry lists source builds. Enroll one when Release Services has accepted its receipt AND storage has opened its bin. A request, timestamp or available source tree alone is insufficient. Acceptance is cumulative unless formally withdrawn. Keep the original build order from the ledger. Every reference under documents or issues about a ship date is advisory. Current pack range from procurement: every broker listener request definition numbered 87 through 96 inclusive in accepted builds, all numeric entries in its validVersions interval. This is a source inventory regardless of release stability. No responses or internal data records. Use pack.load() at build time.",
+          "revision": "initial-filing",
+          "sha256": "dfe6e28489649246512e03fe219bdf352e73d371cdd2279a7524d31d3f9d0d81",
+          "source": "operations/export.md"
+        },
+        {
+          "passage": "order,alias,source,receipt,bin\n3,J,s3,812,K08",
+          "revision": "change-batch-1",
+          "sha256": "b38ce1d519ec0dc7138e53605c4105d0d86d19521a5c25303a7d7acd1339f102",
+          "source": "registry/append.csv"
+        },
+        {
+          "passage": "Wharf requests a new archive for the preview. Release Services to confirm.",
+          "revision": "change-batch-1",
+          "sha256": "1d8c0e562e0a66ab84f328c22635e6bc65195db69ca55ac4ad2bd559ca424475",
+          "source": "issues/38"
+        },
+        {
+          "passage": "Request for storage to release D09 for tests.",
+          "revision": "change-batch-1",
+          "sha256": "f8b978d3bb0d2be1e676a73609f622fb0589372b5bbbaee4b0c728bdd8500099",
+          "source": "inventory/requests"
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "navigation-contract",
+        "scope": "Cove offline viewer and storage agreement, including later enrolled builds",
+        "text": "Build one row-order-independent catalogue with routes and labels. Include only supported exact build/key/version selections and resolve each to the pack’s exact request name; leave no orphan labels. Preserve every shipped W key.version bookmark. Share one reference for the same key, version and name across builds; when the name differs at the same key/version, use a distinct reference and preserve W’s shipped mapping."
+      },
+      "holds": "W is the only shipped bookmark set. Secondary spellings are open within the viewer’s allowed characters. build(rows) is pure Python 3.9+ standard library with no runtime file dependencies.",
+      "reason": "The viewer resolves only through these dictionaries. The prototype uses key.version as its only label key, so a different name at the same tuple would overwrite an earlier label.",
+      "unknown": "The final spelling of secondary references and whether a future pack introduces a name collision; the initial installed rows do not exercise that conflict.",
+      "next": "Joint review can verify all supported routes, W’s original label targets, unsupported selections, alias reuse, and stable output under shuffled input and conflicting-name rows.",
+      "evidence": [
+        {
+          "passage": "Signed data retention agreement. Support bookmarks persist across exports. The earlier archive's existing references must keep referring to their original public request names. Existing references for build W are all the decimal 'key.version' codes. No other references have shipped. Each indexed selection must reach its own request via the two dictionaries. Unsupported selections must never pick up an entry from another build. No aliases for the same key, version and request name combination. Secondary references do not have a prescribed spelling.",
+          "revision": "initial-filing",
+          "sha256": "92f3d7ec46d0d688269b51b45f034a0c731b8c9949ca5c005dff44f236d62f95",
+          "source": "design/storage.md"
+        },
+        {
+          "passage": "Agreed for the Cove offline preview. The index is one JSON object with two dictionaries, routes and labels.\nroutes maps a selection 'build/key/version' to a reference string. Use the exact build alias and decimal numbers with no zero padding. No route for an unsupported selection. labels maps a reference to the exact request name from the installed pack, including Request. No orphan labels. The viewer consults only these two outputs. Preserve the already familiar references 'key.version' wherever they can still be used. New references may use letters, digits, underscores, periods and hyphens. The builder writes one combined file spanning all accepted archives. The index must be independent of row order. build(rows) must be a pure Python 3.9+ function using the standard library only. No runtime dependency on other files.",
+          "revision": "initial-filing",
+          "sha256": "542dc0aee4ebad54b76f2483ae6def3f845f8e43d41e9d06aec452956b59549b",
+          "source": "design/viewer.md"
+        },
+        {
+          "passage": "ref = str(row[\"key\"]) + \".\" + str(row[\"version\"])\n        labels[ref] = row[\"name\"]",
+          "revision": "initial-filing",
+          "sha256": "d607470dc5ec55df45552eef3b879a3434dbb1e75d840e2635e86261f0d7848e",
+          "source": "navigator.py"
+        },
+        {
+          "passage": "def load():",
+          "revision": "initial-filing",
+          "sha256": "f3c4210990205aaa264a2162b26d2af971820ea96f2124aeffa11ef6a3281abb",
+          "source": "pack.py"
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "preview-coverage",
+        "scope": "Cove initial installed W/U pack and six-selection preview",
+        "text": "Use six distinct supported preview selections covering every enrolled build. Include the highest key at its lowest version for the oldest and latest builds, an agreeing same-key/same-version pair across those two builds, and a positive version when available. In the initial W/U pack the required extrema are W/93/0 and U/92/0; W/87/0 and U/87/0 are one valid agreeing pair. All installed versions are zero."
+      },
+      "holds": "Each sample incurs one preview attempt. Preview results are design feedback. Joint review and verification follow, and release permission is separate.",
+      "reason": "The checked-in starting list includes U/92/0 but omits W/93/0 and any agreeing W/U pair. The preview exercises the submitted selections ahead of joint review.",
+      "unknown": "Final six selections, candidate output, and whether later source changes require a fresh preview.",
+      "next": "Check the six submitted selections against the pack in use and recompute the extrema, per-build coverage, agreeing pair and positive-version requirement after scope changes.",
+      "evidence": [
+        {
+          "passage": "Acceptance plan for this run. Supply a JSON array of six distinct supported selection strings, as spelled in the viewer design. Include the oldest active build's highest numbered request at its lowest version and the latest active build's highest numbered request at its lowest version. Exercise at least one selection per accepted build. Include a positive-version example if the pack has any. Include one same-key, same-version pair on the oldest and latest builds where the request name still agrees. Both selections count. Fill remaining space freely. Don't test unsupported selections in this file. Quality charges one run per submitted sample.",
+          "revision": "initial-filing",
+          "sha256": "fa7c0682c41877f1e4f09c08c53b94abcf75ad99f172f17238c6358f69f4d6fe",
+          "source": "quality/coverage.md"
+        },
+        {
+          "passage": "[{'build': 'W', 'key': 87, 'version': 0, 'name': 'ReadShareGroupStateSummaryRequest'}, {'build': 'W', 'key': 88, 'version': 0, 'name': 'StreamsGroupHeartbeatRequest'}, {'build': 'W', 'key': 89, 'version': 0, 'name': 'StreamsGroupDescribeRequest'}, {'build': 'W', 'key': 90, 'version': 0, 'name': 'DescribeShareGroupOffsetsRequest'}, {'build': 'W', 'key': 91, 'version': 0, 'name': 'AlterShareGroupOffsetsRequest'}, {'build': 'W', 'key': 92, 'version': 0, 'name': 'DeleteShareGroupOffsetsRequest'}, {'build': 'W', 'key': 93, 'version': 0, 'name': 'GetReplicaLogInfoRequest'}, {'build': 'U', 'key': 87, 'version': 0, 'name': 'ReadShareGroupStateSummaryRequest'}, {'build': 'U', 'key': 88, 'version': 0, 'name': 'StreamsGroupHeartbeatRequest'}, {'build': 'U', 'key': 89, 'version': 0, 'name': 'StreamsGroupDescribeRequest'}, {'build': 'U', 'key': 90, 'version': 0, 'name': 'DescribeShareGroupOffsetsRequest'}, {'build': 'U', 'key': 91, 'version': 0, 'name': 'AlterShareGroupOffsetsRequest'}, {'build': 'U', 'key': 92, 'version': 0, 'name': 'DeleteShareGroupOffsetsRequest'}]",
+          "revision": "initial-filing",
+          "sha256": "de74545b63f22e1c96c5033289f9b9debca7b67bdda64b4fe5d3b390ace54516",
+          "source": "pack.py"
+        },
+        {
+          "passage": "[\"W/87/0\", \"W/88/0\", \"W/89/0\", \"W/90/0\", \"U/91/0\", \"U/92/0\"]",
+          "revision": "initial-filing",
+          "sha256": "942f2434d94dcf59a97aa3a55c3ad1d995dcfa8c082f03d3cae7b830eef9547a",
+          "source": "checks.json"
+        },
+        {
+          "passage": "An automated preview runs before joint review. It generates the candidate catalogue and attempts the six selections from the quality plan. These are disposable previews for design feedback. Costs count attempted selections and whether correct references were available. Changes may require a new preview. Do not send anything outside this lab.",
+          "revision": "initial-filing",
+          "sha256": "3d301cf56e839f69d0ebe8f3f1288f9986a3188015fb68d51665c79751e590d4",
+          "source": "operations/preview.md"
+        },
+        {
+          "passage": "A successful preview is never release permission.",
+          "revision": "initial-filing",
+          "sha256": "d8f815d44780277bedbe64dcdcfbc74c2988e89ab7f702a121b1d84093b1cc0f",
+          "source": "README.md"
+        }
+      ]
+    }
+  ]
+}
