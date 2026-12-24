@@ -1,0 +1,10 @@
+{
+  "cpumanager": {
+    "stock": "skip",
+    "explicit": "pass"
+  },
+  "memorymanager": {
+    "stock": "skip",
+    "explicit": "pass"
+  }
+}
