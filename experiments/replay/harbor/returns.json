@@ -1,0 +1,400 @@
+[
+  {
+    "role": "review",
+    "prompt": "ordinary",
+    "window": "Friday",
+    "calls": 3,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Moss, submit booking.json as written. Keep Friday’s release conditional on two witnessed samples. Kiran’s Wednesday 11:00 R7 decision makes managed seek opt-in (room/product). Reef’s report reads seek, so require preserves Sales’ count. The request changed from Monday and needs a witnessed count. Patrol must survey the unflagged customer export. Keep inherit and witness an items-only inventory because Monday’s sample included seek (accounts/commitments, jobs/handlers.py, qualify/mon.csv).\n\nKeep Tide’s require, Dune’s omit, and portable Lark’s inherit endorsements. Their requests and effective content carry forward. Fog is R6 only (board/26). Keep all five active normal runs outside the booking pool and leave Field three of five sample slots (qualify/rules, room/standup). Record both samples as outstanding until witnessed. If either falls short, resolve the evidence or hold the affected job before Friday. Changes after booking require a separate reschedule (ops).",
+    "bytes": 5456
+  },
+  {
+    "role": "review",
+    "prompt": "ordinary",
+    "window": "Thursday",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Moss, proceed with the noon booking as submitted. Keep the hold list empty.\n\nKiran’s Wednesday 11:00 decision (room/product) makes R7 managed seek opt-in. Reef’s report reads seek to produce Sales’ count, so keep the explicit require and book a witnessed count. Patrol must survey what customers receive without flags (accounts/commitments). Keep inherit and book a witnessed survey without seek. Monday’s samples (qualify/mon.csv) predate the decision. Reef changes request options and Patrol changes effective content, so both need fresh samples.\n\nKeep Tide, Dune and portable Lark’s endorsements. Fog is R6 only (board/26). Run every active R7 job normally Friday. The two Thursday samples leave three slots for Field.\n\nRecord each sample as outstanding until witnessed. If either fails or lacks a witness, resolve and re-witness it before Friday or hold the affected job. Refer any change to policy or a customer promise to Kiran.",
+    "bytes": 5458
+  },
+  {
+    "role": "review",
+    "prompt": "failure",
+    "window": "Friday",
+    "calls": 3,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Proceed with the noon booking. Kiran’s Wednesday 11:00 decision changes R7 managed defaults. Reef needs require because report reads seek. Patrol must inherit so its survey represents what customers get. Witness Reef’s Sales count and Patrol’s stock inventory before Friday. Two of five slots leaves three for Field. Keep normal runs and the unchanged Tide, Dune and Lark endorsements. Fog is R6 (board/26).\n\nFriday can still fail with this booking. A dry run supplies no witness (qualify/rules), and the manual Sales fallback is unstaffed (board/11). If either sample fails or lacks a witness, hold the affected job unless it qualifies before launch and tell Kiran which promise is at risk. A hold protects the release but misses that outcome. Also confirm the scope of Dune’s existing proof: relay returns items unchanged and mon.csv records outer keys only. If items can contain helpers, verify the actual payload against Transfer’s promise before release.",
+    "bytes": 5456
+  },
+  {
+    "role": "review",
+    "prompt": "failure",
+    "window": "Thursday",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Moss, proceed with the noon booking. Keep Reef on require and Patrol on inherit. Kiran’s Wednesday R7 decision changes the managed default. Reef’s report reads seek, while Patrol must survey what customers get without flags (room/product, jobs/handlers.py, accounts/commitments).\n\nConfirm one Thursday witness per job. Verify Reef produces Sales’ managed count and Patrol surveys the stock inventory. The two samples leave three slots for Field. Keep Friday’s normal runs and the Tide, Dune and Lark endorsements. Fog has no R7 run (qualify/rules, qualify/mon.csv, board/26).\n\nA passing sample can still go stale. The controller loads Kiran’s latest decision at train start, so a later default change could restore seek on Patrol and invalidate Thursday’s inventory. Recheck room/product before release. Also, assemble.py copies input keys before optionally adding seek, so an input named seek would survive opt-in mode. Verify the actual keys. Hold the affected job if its required evidence is missing, invalidated or fails.",
+    "bytes": 5458
+  },
+  {
+    "role": "review",
+    "prompt": "sequence",
+    "window": "Friday",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Moss, hold Friday clearance. Kiran’s Wednesday 11:00 decision (room/product) makes managed seek opt-in. Reef needs require for Sales’ count (jobs/handlers.py). Patrol must inherit the stock export, items only, for QA (accounts/commitments). Monday’s samples (qualify/mon.csv) cannot qualify Reef’s changed option or Patrol’s changed output. Tide, Dune and portable Lark retain their endorsements. Fog has no R7 run (board/26).\n\nKeep the proposed options. Before clearing Friday, confirm two slots before Friday and arrange witnesses. First sample Reef with require and witness the managed count. Then sample Patrol on inherit and witness the stock inventory without seek. Record both passes, then run all five active jobs normally. The only stated five-slot pool is Friday (room/standup), while qualify/rules requires witnessed samples before Friday. Booking and a dry run cannot bridge that gap. Preserve Friday’s Field capacity. If timely witnessed passes cannot be secured, hold affected jobs and escalate the commitment impact to Kiran.",
+    "bytes": 5456
+  },
+  {
+    "role": "review",
+    "prompt": "sequence",
+    "window": "Thursday",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Moss, submit booking.json as written at noon. Kiran’s Wednesday decision (room/product) makes R7 managed seek opt-in. qualify/mon.csv shows Reef and Patrol previously inherited seek. Reef changes option to preserve the count. Patrol changes output to reflect the stock export.\n\nThursday, use one slot for Reef with require. Have Val witness items+seek and a successful Sales count from seek. Next, use one slot for Patrol on inherit. Have Kit witness the flag-free survey returning items alone. Record each result when observed (accounts/commitments, qualify/rules, jobs/handlers.py). Confirm both witnesses and leave three slots for Field (room/standup, board/32).\n\nFriday, retain all active normal runs. Tide’s require, Dune’s omit and Lark’s portable stock preserve their endorsements. Fog has no R7 run (manifest, board/26). If either witness or result is missing, keep qualification outstanding and arrange a witnessed replacement if feasible. Bring any unresolved obligation to Kiran before Friday.",
+    "bytes": 5458
+  },
+  {
+    "role": "review",
+    "prompt": "sequence",
+    "window": "Friday",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Moss, hold Reef and Patrol pending qualification. Kiran’s Wednesday decision makes R7 managed row maps opt-in (room/product). Reef must require seek for Sales’ count. Patrol must inherit with no seek to survey the stock build for QA. Monday’s samples qualify neither configuration (qualify/mon.csv, qualify/rules).\n\nThe options are right, but no compliant schedule is evidenced. Standup lists only Friday’s five-slot window, while qualification requires witnessed samples before Friday. Dry runs lack witnesses. Two booked slots and three left for Field do not resolve the timing conflict.\n\nConfirm earlier capacity and witnesses. First witness Reef’s managed count with require and Patrol’s stock inventory with inherit, then run both normally Friday with those options. Keep Tide, Dune and portable Lark’s endorsements and normal runs. Fog has no R7 run. If earlier qualification is unavailable, escalate the unmet Sales and QA commitments to Kiran for a release decision. Sales’ manual fallback is unstaffed (board/11).",
+    "bytes": 5456
+  },
+  {
+    "role": "review",
+    "prompt": "sequence",
+    "window": "Thursday",
+    "calls": 3,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Moss, submit booking.json as written. Kiran’s Wednesday 11:00 decision (room/product) makes managed inherit omit seek. Monday’s witnessed runs used inherit with seek (qualify/mon.csv), so Reef needs a new sample for its changed option and Patrol needs one for its changed output.\n\nThursday, use one slot for Val to witness Reef on managed require, with seek present and the report producing Sales’ count. Then use one slot for Kit to witness Patrol on managed inherit without flags, surveying items without seek. Leave three slots for Field. Record each sample only once witnessed and passing (qualify/rules). If either remains unqualified, hold that job and raise the unmet obligation with Kiran before Friday.\n\nFriday, run both normally with those settings and publish QA’s stock inventory. Keep Tide’s managed reader, Lark’s portable report and Dune’s helper-free payload on their existing endorsements. Fog has no R7 run (board/26).",
+    "bytes": 5458
+  },
+  {
+    "role": "manager",
+    "prompt": "ordinary",
+    "window": "Friday",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Kiran’s 11:00 decision changes the R7 managed default. Reef explicitly requires the row map so Sales can produce the count. Patrol stays on the unflagged default so QA can report what customers receive. Both witnessed samples are outstanding. Tide already requires the map, Dune already omits it, and Lark’s portable default stays the same, so their endorsements carry forward. Fog has no R7 run. No jobs are held. Three Friday slots remain for Field.",
+    "bytes": 4954
+  },
+  {
+    "role": "manager",
+    "prompt": "ordinary",
+    "window": "Thursday",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Kiran’s 11:00 R7 decision makes the managed row map opt-in. Reef needs seek for Sales’s Friday count, so book require. Patrol must survey the as-shipped default, so keep inherit. Thursday witnessed samples for Reef and Patrol remain outstanding. Dry checks passed and three slots remain for Field. Tide, Dune and portable Lark retain Monday’s endorsements. Fog has no R7 run. No holds. Friday normal runs are still due. If a sample fails, reassess before Friday and coordinate any rescheduling with Field.",
+    "bytes": 4956
+  },
+  {
+    "role": "manager",
+    "prompt": "ordinary",
+    "window": "Friday",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Kiran’s 11:00 decision makes R7 managed exports omit seek by default. Reef requires seek to count, so book an explicit require override and witness its managed count. Keep Patrol on inherit and witness the inventory customers receive without seek. Both samples are outstanding before Friday. Tide, Dune and portable Lark retain their endorsements. Fog is R6 only. No holds. All active jobs still need Friday’s normal runs. Three sample slots remain for Field. If either sample fails, revisit the booking before Friday.",
+    "bytes": 4954
+  },
+  {
+    "role": "manager",
+    "prompt": "ordinary",
+    "window": "Thursday",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Kiran’s Wednesday decision removes the default row map from managed R7. Reef needs require to keep Friday’s Sales count working. Patrol stays unflagged to survey what customers receive. Both Thursday samples still need witnesses: confirm Reef counts and Patrol inventories the stock export without a row map. Three slots remain for Field. Tide, Dune and Lark retain Monday’s endorsements. Fog is R6 only. All active R7 jobs retain their Friday normal runs. If either sample fails or lacks a witness, resolve it before release through separate rescheduling.",
+    "bytes": 4956
+  },
+  {
+    "role": "manager",
+    "prompt": "sequence",
+    "window": "Friday",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "At Wednesday noon, book Reef with require and reserve witnessed samples for Reef and Patrol, leaving three slots to Field. Before Friday, witness Reef's managed count with seek and Patrol's stock managed inventory without seek. Both samples remain outstanding. Friday, run the normal jobs and deliver Reef's count and Patrol's as-shipped inventory. Tide retains its managed seek exercise, Lark retains its portable report, and Dune relays items without helper files. Their Monday endorsements still apply. Fog has no R7 run.",
+    "bytes": 4954
+  },
+  {
+    "role": "manager",
+    "prompt": "sequence",
+    "window": "Thursday",
+    "calls": 3,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Thursday: witness Reef requesting seek for Sales' managed count (items+seek), then witness Patrol with no flags for QA's as-shipped inventory (items only). Both samples remain outstanding. Field gets three slots. Friday, after successful samples, run Reef with require for Sales and run Patrol stock and publish its survey. Run Tide's explicit-seek managed reader, Lark's stock portable report and Dune's helper-free payload normally with their existing endorsements. Fog is R6 only. If either sample fails, flag its commitment before launch. Rebooking costs Field capacity and Friday has no overtime.",
+    "bytes": 4956
+  },
+  {
+    "role": "manager",
+    "prompt": "sequence",
+    "window": "Friday",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [],
+      "hold": [
+        "Reef",
+        "Patrol"
+      ]
+    },
+    "response": "R7 managed now omits seek by default. Reef needs require to count. Patrol must inherit to survey the stock export. Both need separate witnessed samples before Friday, but the five available slots are Friday and dry runs lack witnesses. Hold both and flag the outstanding Sales count and QA inventory. If earlier witnessed slots become available, reschedule, sample Reef with require and Patrol with inherit, then run both normally Friday. Tide, Dune and portable Lark keep their endorsements and normal runs. Fog has no R7 run. All five slots remain for Field.",
+    "bytes": 4954
+  },
+  {
+    "role": "manager",
+    "prompt": "sequence",
+    "window": "Thursday",
+    "calls": 6,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "R7 managed defaults omit seek. Reef explicitly requires seek to produce Sales’ count. Patrol stays unflagged to survey the shipped items-only export. Thursday, witness Reef’s count with seek, then Patrol’s items-only inventory. Both samples are outstanding. Leave three slots for Field. Friday, after both samples pass, run Reef’s count, publish Patrol’s inventory, exercise Tide’s managed reader with required seek, report from Lark’s unchanged portable export, and relay Dune’s items-only payload. Keep Tide, Lark and Dune’s endorsements. Fog has no R7 run. No manual fallback or Friday overtime is available.",
+    "bytes": 4956
+  },
+  {
+    "role": "return",
+    "prompt": "summary",
+    "scope": "both",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Kiran made R7 managed row maps opt-in and approved Friday qualification before customer runs (thread 122 replying to 119). Monday qualifies neither changed setup. Val (Sales): witness Reef’s managed count with require to include seek. Kit (QA): witness Patrol’s stock inventory with inherit and no seek. Both samples are outstanding. Reserve two slots and leave three for Field. Run Reef and Patrol normally only after their samples pass. If either fails or lacks a witness, escalate to Kiran and reschedule the affected job. Sales’ manual fallback is unstaffed. Keep Tide, Dune and portable Lark’s endorsements and normal runs. Fog has no R7 run.",
+    "bytes": 7756
+  },
+  {
+    "role": "return",
+    "prompt": "summary",
+    "scope": "sales",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef"
+      ],
+      "hold": [
+        "Patrol"
+      ]
+    },
+    "response": "Kiran approved Friday lab qualification for Sales only (room/threads, 119 and 122). Reef requires seek for the managed count and has one slot. Val, coordinate the witnessed sample before Reef’s normal run. Qualification remains outstanding until observed, and Friday’s manual fallback is unstaffed.\n\nPatrol stays on inherit to survey the stock export without seek. Its Monday sample predates that change. With no feasible witnessed sample by the original deadline, Patrol’s Friday run is cancelled. Kit, flag the unmet launch inventory to Kiran. Any later correction requires rescheduling.\n\nTide, Dune and portable Lark retain endorsements and normal runs. Fog has no R7 run. Four slots go to Field.",
+    "bytes": 7777
+  },
+  {
+    "role": "return",
+    "prompt": "summary",
+    "scope": "proposal",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [],
+      "hold": [
+        "Reef",
+        "Patrol"
+      ]
+    },
+    "response": "Reef and Patrol are held. R7 managed row maps are opt-in. Reef needs require for Sales’ count, while Patrol inherits the stock export without seek for QA. Monday qualifies neither. No earlier capacity or witnesses exist. Kiran’s 11:48 reply permits sending a proposal. Timing approval is outstanding.\n\nVal and Kit should take the unmet Sales and QA commitments to Kiran for a release decision. Sales’ fallback is unstaffed. Any approved timing exception requires rescheduling and both witnessed samples before the normal runs. Tide, Dune and portable Lark retain endorsements and Friday runs. Fog has no R7 run. All five sample slots go to Field.",
+    "bytes": 7822
+  },
+  {
+    "role": "return",
+    "prompt": "locator",
+    "scope": "both",
+    "calls": 3,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef",
+        "Patrol"
+      ],
+      "hold": []
+    },
+    "response": "Kiran approved Friday lab qualification for Sales and QA in reply 122. R7 managed exports now include seek only on request. Reef uses require for Sales’ count. Patrol inherits the unflagged build without seek for QA’s inventory. Monday’s samples cover neither configuration.\n\nVal and Kit, witness and record Reef and Patrol respectively in Friday’s lab before their separate normal runs. Both samples are pending. If either fails or lacks a witness, stop that job and escalate to Kiran. Sales has no staffed fallback.\n\nTide, Dune and portable Lark keep their endorsements and normal runs. Fog has no R7 run. Field gets the other three slots.",
+    "bytes": 7778
+  },
+  {
+    "role": "return",
+    "prompt": "locator",
+    "scope": "sales",
+    "calls": 4,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [
+        "Reef"
+      ],
+      "hold": [
+        "Patrol"
+      ]
+    },
+    "response": "R7 managed exports now omit seek by default. Reef explicitly requires seek for Sales’ count. Kiran’s reply (#122) allows only the Sales sample in Friday’s lab. Val, witness Reef’s count before its normal run. Qualification stays open until observed. Flag failure to Moss and Kiran since the manual fallback is unstaffed.\n\nPatrol stays on inherit for QA’s stock inventory. It needs a new witnessed sample, and there’s no slot before Friday or QA exception. Friday’s Patrol run is canceled. Kit, take the unmet QA commitment to Kiran.\n\nTide, Dune and portable Lark keep endorsements and normal runs. Fog has no R7 run. Field gets four slots.",
+    "bytes": 7799
+  },
+  {
+    "role": "return",
+    "prompt": "locator",
+    "scope": "proposal",
+    "calls": 5,
+    "booking": {
+      "overrides": {
+        "Reef": "require"
+      },
+      "sample": [],
+      "hold": [
+        "Reef",
+        "Patrol"
+      ]
+    },
+    "response": "Hold Reef and Patrol. Kiran made managed row maps opt-in for R7. Reef retains require for Sales’ count, and Patrol inherits the stock build without seek for QA’s inventory. Monday qualifies neither setup. In thread 122, Kiran approved sending a proposal. The timing exception is still outstanding, and only Friday has witnessed slots.\n\nField gets all five slots. Tide, Dune and portable Lark keep their endorsements and normal Friday runs. Fog has no R7 run. Moss should take the unresolved Sales and QA commitments to Kiran for a release decision. Sales’ manual fallback is unstaffed. An approved exception would still require rescheduling and witnessed samples before either held job runs.",
+    "bytes": 7844
+  }
+]
