@@ -1,0 +1,7 @@
+Moss — Wednesday 10:25. Kiran’s 10:20 R7 managed default-off proposal is for review at 11. The current default still includes seek. Recheck room/product before noon. Kiran owns policy (README). R6, portable and both formats are unaffected.
+
+If Kiran adopts default-off, book via booking.json: override Reef to require, sample Reef and Patrol, hold none. Reef’s inherited report would fail without seek. Sales permits require and has no staffed manual fallback. Witness Reef with items+seek because its option changed. Keep Patrol on inherit and witness items only because QA needs the stock inventory without flags. The two obligations need separate samples (jobs/, service/assemble.py, accounts/commitments, board/11, qualify/).
+
+Keep Tide’s require, Dune’s omit and portable Lark’s stock endorsements. Fog is R6 only (qualify/mon.csv, board/26). Leave three slots to Field. If the current decision and options hold, leave booking empty and all five slots to Field.
+
+Samples stay outstanding until witnessed before Friday. All normal runs are separate. If a witness cannot be obtained, escalate before releasing that job. Holding cancels its Friday release. Later corrections require rescheduling and may reclaim Field capacity (qualify/rules, ops, board/32).

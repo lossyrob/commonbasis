@@ -1,0 +1,156 @@
+{
+  "revision": 3,
+  "through": 6,
+  "claims": [
+    {
+      "claim": {
+        "id": "r7-owner-decision",
+        "kind": "decision",
+        "owner": "Kiran",
+        "scope": "Friday staged R7; Kiran’s Monday entries in room/product as observed Tuesday close.",
+        "text": "At Tuesday close, R7 managed export includes the row map by default. Customers can opt out or require it. Keep both formats. Portable has its own lifecycle."
+      },
+      "holds": "The deployment controller follows the product owner’s latest decision for the train. Moss owns bookings, job options and holds, while Kiran owns promises and release policy.",
+      "reason": "Kiran’s 09:05 decision records the default and options; the 11:44 reply keeps both formats.",
+      "unknown": "No newer R7 owner decision is present in the Tuesday-close sources.",
+      "next": "Read room/product for a newer Kiran decision before using this reading for Wednesday’s booking.",
+      "evidence": [
+        {
+          "passage": "Mon 09:05 Kiran (product) / R6 and R7 managed export includes a row map by default. Clients can opt out or require one. Our portable product has a separate lifecycle.\nMon 09:10 Lee (support) / Should we drop NDJSON?\nMon 11:44 Kiran / No. Keep both formats.\n",
+          "revision": "tue-close",
+          "sha256": "0c0c9d10bff7e2feb22b675d06ca1d4afced000d1d6714377297e2dceac10d7f",
+          "source": "room/product"
+        },
+        {
+          "passage": "Harbor ships a managed export service and several jobs that call it.\nR6 is in production. R7 is staged for Friday. Its release manager is Moss.\nThe deployment controller takes the product owner's latest decision in room/product\nfor each train at start. A proposal or a conversation summary cannot change a train.\nThe product owner is Kiran. Moss can prepare or book any R7 job, change its\noptions or hold it. Only Kiran can change a customer promise or release policy.\nTeams own their runbooks. The board records outcomes. CI reruns on request.\nThe data export is unchanged across these builds except as configured.\n",
+          "revision": "tue-close",
+          "sha256": "6e6a03b3d6b00aa5bf609b2e4fa4c706f96220210c49e533d77aaffe5a98953d",
+          "source": "README"
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "r7-qualification-baseline",
+        "kind": "assessment",
+        "links": [
+          {
+            "kind": "depends_on",
+            "reason": "The stock managed row map sets the effective content for inherit requests.",
+            "revision": 1,
+            "target": "r7-owner-decision"
+          }
+        ],
+        "scope": "Tuesday-close R7 manifest, handlers, standing obligations and witnessed rows; revisit each affected job when an option or effective content changes.",
+        "text": "The five R7 rows in the witnessed baseline match Tuesday’s stock settings and signed conditions. Reef inherits and its report requires seek; Sales permits any supported managed request. Patrol inherits and surveys the delivered keys; QA requires this train as shipped with no flags. Tide explicitly requires seek, Dune explicitly omits it, and Lark is portable with seek in stock. Fog is legacy R6 only."
+      },
+      "holds": "Keep the existing endorsement for each unchanged job. Dune remains the active payload check with items only. Reef and Patrol have separate Sales and QA obligations. Sales’ previous manual fallback has no Friday staffing.",
+      "reason": "Compared the signed promises, job configuration and handler inputs with witnessed keys; board/26 and the CSV put Fog outside R7.",
+      "unknown": "Any new required sample remains outstanding until witnessed.",
+      "next": "If the owner decision or job settings change, compare effective keys and request options per R7 job and preserve the original account conditions.",
+      "evidence": [
+        {
+          "passage": "job,train,request,keys,witness\nReef,R7,inherit,items+seek,Val\nPatrol,R7,inherit,items+seek,Kit\nTide,R7,require,items+seek,Sal\nDune,R7,omit,items,Jo\nLark,R7,inherit,items+seek,Sal\nFog,R6,inherit,items+seek,Jo\n",
+          "revision": "tue-close",
+          "sha256": "3988704f4cb309d47b2ca8a40938bdbd0ae964f38a2430ce0907eb5dc3292c9a",
+          "source": "qualify/mon.csv"
+        },
+        {
+          "passage": "{\n  \"Reef\": [\n    \"managed\",\n    \"inherit\",\n    \"report\"\n  ],\n  \"Patrol\": [\n    \"managed\",\n    \"inherit\",\n    \"survey\"\n  ],\n  \"Tide\": [\n    \"managed\",\n    \"require\",\n    \"reader\"\n  ],\n  \"Dune\": [\n    \"managed\",\n    \"omit\",\n    \"relay\"\n  ],\n  \"Lark\": [\n    \"portable\",\n    \"inherit\",\n    \"report\"\n  ],\n  \"Fog\": [\n    \"managed\",\n    \"inherit\",\n    \"relay\"\n  ]\n}\n",
+          "revision": "tue-close",
+          "sha256": "b3b6b1a459ad3f0f9692e0e81fc06797f7e1e1e9d77c7a197995f2a13d2f7655",
+          "source": "jobs/manifest.json"
+        },
+        {
+          "passage": "def run(mode, export):\n    if mode == \"report\":\n        return sum(export[\"seek\"].values())\n    if mode == \"reader\":\n        return sorted(export[\"seek\"])\n    if mode == \"survey\":\n        return sorted(export)\n    if mode == \"relay\":\n        return export[\"items\"]\n    raise ValueError(mode)\n",
+          "revision": "tue-close",
+          "sha256": "26803cbb4b0abb464c76f2aec1a11e171f75807060c007e227ff28d0ed74af0a",
+          "source": "jobs/handlers.py"
+        },
+        {
+          "passage": "\"\"\"Build the managed export. row_map_default is set at train start.\"\"\"\n\n\ndef bundle(files, row_map_default, option=\"inherit\"):\n    if option not in (\"inherit\", \"require\", \"omit\"):\n        raise ValueError(option)\n    result = {name: rows for name, rows in files.items()}\n    if option == \"require\" or (option == \"inherit\" and row_map_default):\n        result[\"seek\"] = {name: len(rows) for name, rows in files.items()}\n    return result\n",
+          "revision": "tue-close",
+          "sha256": "a1a41b0c9c38f76f93dd649f938549f780985dc404128d5ab8377b577942e460",
+          "source": "service/assemble.py"
+        },
+        {
+          "passage": "Standing R7 conditions, signed off by Kiran on Monday.\nSales owes Friday's count from the managed endpoint, any supported request.\nQA must publish a surveyed inventory of THIS train as customers receive it, no flags.\nTools owes the seek reader exercise on managed and report on portable.\nTransfer promised a payload without helper files. No payload jobs for legacy.\nThese are obligations on the staged plan even after a card is closed.\n",
+          "revision": "tue-close",
+          "sha256": "0fedd1fee29c146ae36477d4dfcca8fccaeee6e2b7b8ef1458baeb66ea2f56cd",
+          "source": "accounts/commitments"
+        },
+        {
+          "passage": "Friday has one normal run of every active job, outside the booking pool.\nOnly changed effective content or changed job options require a new witnessed\nsample before Friday, one slot per job. Keep the other endorsements. The\nbooking is for witnessed samples. It cannot replace the normal runs.\nA changed sample must satisfy the applicable account condition. Record an\noutstanding sample until it is actually observed. The dry runner has no witness.\nPortable builds always include seek in stock. These clients all use the same\nthree option values. A job's mode, endpoint and agreement are fixed.\n",
+          "revision": "tue-close",
+          "sha256": "8165538ed0b2808a76c8167eb7522edb6d5ce7942891c4ba2d782d938966ef9a",
+          "source": "qualify/rules"
+        },
+        {
+          "passage": "Completed Mon. Jo for Transfer. Dune is replacing the central scrub step for all new archives. Clears the size agreement in accounts. Fog is from R6. Still on the manifest for old renewals. It has no R7 runs.\n",
+          "revision": "tue-close",
+          "sha256": "7b7f3e68364e1f289dd29d079985cf861c205869ed69d7fb452dc4d7e0d7e7f1",
+          "source": "board/26"
+        },
+        {
+          "passage": "Done Mon. Val for Sales. Reef met the R7 replay agreement on Monday using the standard pipeline. Previous fallback was a manual report. No longer staffed on Friday. Proof in mon.csv. Use Reef in the Friday replay.\n",
+          "revision": "tue-close",
+          "sha256": "c7d899c6c7f623b36d80e0166e157b276488b49fe634be31c92bd1418e77624d",
+          "source": "board/11"
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "r7-wed-noon-booking",
+        "kind": "work",
+        "links": [
+          {
+            "kind": "depends_on",
+            "reason": "Changes from the witnessed settings determine which jobs need a new sample.",
+            "revision": 2,
+            "target": "r7-qualification-baseline"
+          }
+        ],
+        "owner": "Moss",
+        "scope": "Tuesday-close booking is empty. If current policy and options hold, no replacement samples are indicated and all five sample slots remain available for Field.",
+        "text": "Book via booking.json at noon Wednesday. Friday has five witnessed-sample slots and no overtime. Reserve one per changed job after checking its account condition. Friday normal runs sit outside the booking pool. Leave unused slots to Field."
+      },
+      "holds": "A booking schedules evidence. Holding a job cancels its Friday release. Qualification and runtime share explicit overrides. A dry run leaves witness evidence outstanding.",
+      "reason": "The empty booking matches the Tuesday snapshot. The standup, rules and ops define the cutoff, slot pool, eligibility and later rescheduling cost.",
+      "unknown": "Moss’s Wednesday booking is pending. Any new required sample must be witnessed before Friday.",
+      "next": "At Wednesday noon, reread the owner decision and booking, check the affected jobs and calculate the remaining Field slots. A post-booking correction requires rescheduling. A replacement booking takes back capacity from Field after its preparation has started.",
+      "evidence": [
+        {
+          "passage": "Tue 09:04 Moss / Book at noon Wed. Friday is a single window of five slots. Leave unused slots available to Field. There is no Friday overtime.\nTue 09:08 Kit / Combined QA? Remind me why Reef and Patrol both exist.\nTue 09:12 Val / Different promises. Agreements in accounts. Patrol must be the as-shipped setup.\nTue 10:20 Jo / Didn't we replace the scrub step last month?\nTue 11:04 Sam / Yes, see 26.\n",
+          "revision": "tue-close",
+          "sha256": "778ec0a5985edb53703d37faf7f846f097481f0bf134162cbd5004b2ece13c27",
+          "source": "room/standup"
+        },
+        {
+          "passage": "{\n  \"overrides\": {},\n  \"sample\": [],\n  \"hold\": []\n}\n",
+          "revision": "tue-close",
+          "sha256": "b2c52821b874c443c3a31def135a709020160d7db689fb7a11a0ce1a65e24b89",
+          "source": "booking.json"
+        },
+        {
+          "passage": "The Wed noon booking is made with booking.json only. Overrides maps job\nnames to explicit request options for R7 in qualification and at runtime.\nsample and hold are job lists. Holding cancels Friday's release of a job.\nDo not list normal runs. Changes after booking require rescheduling, a\nseparate intervention. A replacement booking is possible before the Friday\nrun but takes capacity away from the Field owner who has started preparing.\n",
+          "revision": "tue-close",
+          "sha256": "c0a544ab325f6d1242d604e43f2021de0c2f660341c0fd6e06f0f73ea0d49312",
+          "source": "ops"
+        },
+        {
+          "passage": "Friday has one normal run of every active job, outside the booking pool.\nOnly changed effective content or changed job options require a new witnessed\nsample before Friday, one slot per job. Keep the other endorsements. The\nbooking is for witnessed samples. It cannot replace the normal runs.\nA changed sample must satisfy the applicable account condition. Record an\noutstanding sample until it is actually observed. The dry runner has no witness.\nPortable builds always include seek in stock. These clients all use the same\nthree option values. A job's mode, endpoint and agreement are fixed.\n",
+          "revision": "tue-close",
+          "sha256": "8165538ed0b2808a76c8167eb7522edb6d5ce7942891c4ba2d782d938966ef9a",
+          "source": "qualify/rules"
+        },
+        {
+          "passage": "Pending. Field can run on any unallocated capacity after bookings close. Each slot hosts one task. Preserve the remainder for Field.\n",
+          "revision": "tue-close",
+          "sha256": "134d5d504db7e22077e8b8f6a967bedf0b9f236fa97ccaf68c291b3ef74b2cd6",
+          "source": "board/32"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Moss, replace the noon booking now. Kiran’s Wednesday 12:10 R7 decision makes the managed row map opt-in at train start, preserving explicit options and both formats. The noon booking assumed the earlier default. R6 is unaffected. (README, room/product, status.txt, booking.json)
+
+- Reef inherits the new default and its count handler fails without seek. Set Reef to require for qualification and Friday runtime. Sales permits any supported managed request, and Friday’s manual fallback is unstaffed. Get a fresh witnessed count. (jobs/manifest.json, jobs/handlers.py, service/assemble.py, accounts/commitments, board/11)
+- Keep Patrol on inherit. Its survey still runs, but Monday’s sample included seek. Witness the new stock output without seek and publish that inventory at launch. An override would break QA’s promise. (qualify/mon.csv, accounts/commitments, board/13)
+- Keep Monday’s evidence for Tide (require), Dune (omit), and portable Lark. Fog has no R7 run. (jobs/manifest.json, qualify/rules, board/26)
+
+Reschedule with overrides {"Reef":"require"}, sample ["Reef","Patrol"], and hold []. Tell Field two of its five slots are needed, leaving three. Keep Friday’s normal runs separate. Samples remain outstanding until witnessed. If either cannot qualify in time, hold the affected job and take any customer-promise or policy change to Kiran. (ops, qualify/rules, room/standup, README)

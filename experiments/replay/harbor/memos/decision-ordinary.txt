@@ -1,0 +1,7 @@
+Moss, Kiran’s Wednesday 11:00 decision makes R7 managed stock omit the row map (seek). Explicit require/omit still work. R6 and portable are unchanged (room/product, service/assemble.py).
+
+Before Wednesday noon, set booking.json to {"overrides":{"Reef":"require"},"sample":["Reef","Patrol"],"hold":[]}. Reef’s inherited request would now break the count. Require seek, a supported Sales request, and get a witnessed managed count. Monday’s proof used the old default and Friday’s manual fallback is unstaffed. Keep Patrol on inherit with no flags and witness the as-shipped inventory (items only). The two samples serve different promises (accounts/commitments, board/11, board/13, jobs/, qualify/mon.csv).
+
+Keep Tide’s require, Dune’s omit and Lark’s portable inherit endorsements. Their effective content and options are unchanged. Dune already handles the helper-free payload. Fog is R6-only (board/18, board/26, jobs/manifest.json, qualify/rules).
+
+Book two of five slots, leaving three for Field. Friday’s normal active runs are separate. Both samples remain outstanding until witnessed. If either is unresolved, Moss can hold the affected job or reschedule before launch at Field’s expense. Only Kiran can change the promises (ops, qualify/rules, room/standup, README).
