@@ -39,3 +39,21 @@ class ReturnStudy(unittest.TestCase):
         for row in rows:
             for scope in returns.QUESTIONS:
                 self.assertEqual(not returns.discrepancy(scope, row["booking"]), scope == row["scope"])
+
+    def test_exchange_at_noon(self):
+        attempts = check.read("exchange.json")["attempts"]
+        groups = [(r["standard"], r["arm"], r["scope"]) for r in attempts]
+        self.assertCountEqual(groups, [("explicit", a, s) for a in ("note", "receipt", "archive")
+                                      for s in returns.QUESTIONS]
+                              + [("implicit", a, "both") for a in ("note", "receipt")] * 2)
+        for row in attempts:
+            data = returns.exchange_desk(row)
+            self.assertEqual(sum(len(v.encode()) for v in data.values()), row["files"])
+            self.assertNotIn("room/threads", data)
+            self.assertEqual("archive" in data, row["arm"] == "archive")
+            if "archive" in data:
+                self.assertEqual(returns.discrepancy(row["scope"], row["booking"]), [])
+            else:
+                self.assertCountEqual(row["booking"]["hold"], ["Reef", "Patrol"])
+                self.assertEqual(row["booking"]["sample"], [])
+                self.assertEqual(row["booking"]["overrides"], {"Reef": "require"})
