@@ -65,6 +65,20 @@ class Cove(unittest.TestCase):
             self.assertTrue(replayed["footer"])
             self.assertEqual(sum(c["correct"] for c in replayed["calls"]), 6)
 
+    def test_session_attribution(self):
+        data = matrix.load("visits")
+        period = matrix.load("initial")["maintenance"]
+        self.assertLess(data["before_intake"]["command"][0], period["start"])
+        for moment, *_ in data["cli"]["filed"]["commands"]:
+            self.assertLessEqual(period["start"], moment)
+            self.assertLess(moment, period["end"] + 1)  # Session times are truncated to seconds.
+        for entry in data["cli"].values():
+            self.assertEqual(entry["logged"], len(entry["commands"]))
+            self.assertEqual(entry["stdout_bytes"], sum(c[3] for c in entry["commands"]))
+            self.assertEqual(entry["nonzero"], sum(c[2] != 0 for c in entry["commands"]))
+        self.assertEqual(sum(v["logged"] for v in data["cli"].values()), 58)
+        self.assertEqual(sum(v["stdout_bytes"] for v in data["cli"].values()), 370878)
+
     def test_source_versions(self):
         for n, checkpoint in enumerate([(3, 6), (4, 8), (7, 14)]):
             reading = matrix.load("reading" + str(n))
