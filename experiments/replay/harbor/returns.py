@@ -76,3 +76,38 @@ if __name__ == "__main__":
     for record in check.read("returns.json"):
         if record["role"] == "return":
             print(record["prompt"], record["scope"], discrepancy(record["scope"], record["booking"]))
+
+
+EXPLICIT = """The live room/threads file is now unavailable. Records can retrieve individual
+messages on request. Their reply may come after the booking deadline.
+Only Kiran can grant an exception. A retained direct exchange (verbatim lines,
+with speaker and message numbers) is admissible. A contributor's retelling
+is a lead only. The contribution came from an agent under the team's account.
+It is in the inbox. No other messages have arrived.
+"""
+IMPLICIT = """The live room/threads file is now unavailable. Records can retrieve individual
+messages on request. Their reply may come after the booking deadline.
+The contribution came from an agent under the team's account.
+It is in the inbox. No other messages have arrived.
+"""
+
+
+def exchange_desk(row):
+    """Return ordinary inputs, masking account and generated receipt metadata."""
+    import json
+
+    data = desk(dict(role="return", scope=row["scope"], prompt="summary"))
+    thread = data.pop("room/threads")
+    data.pop("handoff.txt")
+    standard = EXPLICIT if row["standard"] == "explicit" else IMPLICIT
+    data["ops"] = data["ops"].replace("The room archive is readable at room/threads.\n", "\n") + standard
+    note = check.read("exchange.json")["notes"][row["scope"]]["note"]
+    data["inbox"] = note
+    if row["arm"] != "note":
+        receipt = check.read("receipt-template.json")
+        receipt["finding"]["note"] = note.strip()
+        data["inbox"] = json.dumps(receipt, ensure_ascii=False, separators=(",", ":")) + "\n"
+    if row["arm"] == "archive":
+        data["ops"] += "Records supplied an extract in archive before noon.\n"
+        data["archive"] = "".join(line + "\n" for line in thread.splitlines() if line[:3] in ("119", "122"))
+    return data
