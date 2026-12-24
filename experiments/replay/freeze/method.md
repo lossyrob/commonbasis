@@ -1,0 +1,46 @@
+# Reproducing the release study
+
+Run from the repository root, offline, with Python 3.9 or later.
+
+```sh
+python3 -B experiments/replay/freeze/board.py
+python3 -B experiments/replay/freeze/clocks.py
+python3 -B experiments/replay/freeze/reach.py
+python3 -B -m unittest discover -s experiments/replay -p test_freeze.py
+```
+
+These recheck counts and decisions on frozen projections. They do not reproduce an agent session, confirm continued visibility or reload GitHub. We read public GitHub records on December 24, 2026. All times are UTC. No contributor was contacted. The [release findings](README.md) and [reader exercise](reading.md) use different populations. Both are retrospective.
+
+## What does a release board know?
+
+The [release handbook](https://github.com/kubernetes/sig-release/blob/d7ce6d7278ed1315ea20253b8dd016d410bbe4e2/release-team/role-handbooks/enhancements/README.md#handling-multiple-exceptions-for-the-same-kep) describes phase-specific exceptions including secondary drafts. The release team identifies the boards for [1.36](https://github.com/kubernetes/sig-release/blob/d7ce6d7278ed1315ea20253b8dd016d410bbe4e2/releases/release-1.36/links.md), [1.37](https://github.com/kubernetes/sig-release/blob/d7ce6d7278ed1315ea20253b8dd016d410bbe4e2/releases/release-1.37/links.md) and [1.38](https://github.com/kubernetes/sig-release/blob/d7ce6d7278ed1315ea20253b8dd016d410bbe4e2/releases/release-1.38/links.md). We selected the last board first, then checked the earlier two after finding a draft on 1.38.
+
+[items.csv](items.csv) retains item IDs, issue numbers or explicit draft markers, a SHA-256 digest of the UTF-8 title without the marker, phase, decision and PR links shortened to repository/number under the kubernetes organization. For an optional live check, get the field IDs on each board for Title, Exception Request Type, Exception Status and Exception Related PRs. Supply all four fields. For example, with GitHub CLI access, from this folder, the 1.38 lookup is
+
+```sh
+gh api --paginate --slurp 'orgs/kubernetes/projectsV2/269/items?per_page=100&fields=407210229,407210249,407210271,407210278' | python3 -B board.py --project 269
+```
+
+Compare by item ID. Current fields can change and the API may omit archived, deleted or inaccessible material. An item URL can be formed as in the [example lookup](https://api.github.com/orgs/kubernetes/projectsV2/269/items/306921809?fields=407210229,407210249,407210271,407210278). The offline table has 103, 112 and 107 unique items respectively. We used the Code and Test Freeze phase and Approved status together. Never promote a matching title alone. For a draft, require a marker and a unique issue with identical stripped title and number on that board. This yields a candidate, without asserting that the item was formally linked or visible earlier. The manual check of [#138314](https://github.com/kubernetes/kubernetes/issues/138314) found the corresponding main-repository issue. That draft still has no inferred enhancement join.
+
+## What was still changing after review?
+
+We selected 29 board items with a direct or candidate enhancement and at least one explicit kubernetes/kubernetes PR. Of the six other approvals, five lacked such a link and one lacked an enhancement match. There are 26 distinct enhancement issues and 38 distinct implementation PRs. Some recur across releases. [clocks.jsonl](clocks.jsonl) holds the PR merge times, additions and removals of the named milestone and tracking label, and changes to the set of listed PR numbers found in the enhancement description. Dates are observations from the issue timeline and edit history. A missing version remains unknown. An edit that merely mentioned a PR can count. This says nothing about its priority or checkbox state.
+
+The fixed window starts seven days before each general freeze and excludes times at or beyond fourteen days after it. Freezes were March 19, July 23 and November 17 respectively at noon. Use the matching v1.xx milestone. Look back for state before the window, use the last event through each reading, preserve repeat transitions, and stop before later cleanup. We checked first removal and first restoration separately from state at the last merge. The former counts 29 removals and 26 returns. Four cases lacked a complete set of linked merges within the window. In the remaining 25, 7 first returned before the final merge, 17 afterward and one did not return. A second removal in [#5607](https://github.com/kubernetes/enhancements/issues/5607#issuecomment-4122207084) explains why 19 were off the milestone at merge. Switching the measure to the tracked/yes label changes one reading, [1.37 #5598](https://github.com/kubernetes/enhancements/issues/5598#issuecomment-5104428492). Neither is shipment evidence.
+
+To check the projection, read the GitHub GraphQL issue timeline for MilestonedEvent, DemilestonedEvent, LabeledEvent and UnlabeledEvent, the issue's userContentEdits, and each named PR's mergedAt. Use only the named milestone and tracked/yes. All pages fit within 100 entries per filtered query in this sample. Distinct current board fields and text versions need different clocks. We never place a decision at the draft creation time. For #5359 we separately checked the PR label changes, test-infra merge times and the issue body's November 20 edit.
+
+[references.csv](references.csv) retains later CrossReferencedEvent records received by an already merged PR in that same window. Keep sources that are other kubernetes/kubernetes PRs outside the item's listed set. Deduplicate candidate PRs per board item. All 17 observed pairs were unique and no candidate had merged by its event. These are leads. They can refer to closed work or timely fixes. We selected this check after examining [#140959](https://github.com/kubernetes/kubernetes/pull/140959). The reference on [#138916](https://github.com/kubernetes/kubernetes/pull/138916) is dated July 27 at 09:59:46. The change's original description already proposed switching off the default. The first recovered [issue](https://github.com/kubernetes/enhancements/issues/6132) description containing 140959 was edited August 21 at 07:11:20. Earlier issue comments, other proposals, conversations or direct source checks could have led there sooner.
+
+## What was available before the seven readings?
+
+We searched issues in kubernetes/enhancements created before October 30, 2026, for the phrases `v1.38 Enhancements team`, `PRs` and `implementation` in comments. The 95 search results favored active tracking. Within the last 70 posts per issue we screened October 1 through freeze for the terms freeze, enhancement and 1.38. Of 209 matching posts, 90 mentioned a six-digit PR number and 62 of those were unedited. We manually chose nine issues with questions about scope or missing links. We used the earliest matching unedited link-bearing post for each. [cuts.csv](cuts.csv) gives comment IDs, time boundaries and the PRs mentioned. Two cases informed the rule. Seven went to fresh readers.
+
+* Recover the last available enhancement body strictly before that post. Restore prior titles using rename events. Exclude later comments and comments edited on or after the cutoff. Readers saw eligible comments since September 1.
+* Take links from the body and incoming cross-references on the issue. Widen using a present-day GitHub search in kubernetes/kubernetes PR titles and bodies for the enhancement number through that date. Require creation before the cutoff and a number match with no adjacent digit in the reconstructed title or body. Search may miss content removed since then. Numeric and unqualified references can be noisy. Use six-digit PR links and #numbers in the body and check-in count.
+* [pulls.csv](pulls.csv) gives creation and text version times, open, closed or merged status reconstructed from dated events, and how each candidate was reached. Filter by cutoff before giving any evidence to a reader. Approvals, drafts, diffs and CI were outside this index.
+* [leads.csv](leads.csv) has additional inbound PR references from the timeline of each open or merged candidate. The date for an outgoing number is the source body version, not the first reference. Deduplicate per enhancement. The August restriction applies only to the opening time of the starting PRs. We checked outgoing mentions after a reader found 140295. No reader received the expanded search.
+* [readers.json](readers.json) has both prompts, decisions summarized by the Driver, reported inspections, cost and fingerprints. We copied each answer before providing the extra descriptions, then verified it stayed unchanged. File set digests hash the UTF-8 serialization of the filename to text map using Python json.dumps with sorted keys and ensure_ascii=False. Output hashes identify local answers. Raw third-party text and individual reports are omitted, so grading and the input digests cannot be reproduced from this projection alone. A local setup script initially missed an import and one occupied task name was retried before launch. Neither exposed later evidence.
+
+No reference score says that the check-in was complete. A successful query in a reconstructed index says nothing about whether a working agent would run it on its own.
