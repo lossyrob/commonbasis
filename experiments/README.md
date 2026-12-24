@@ -6,6 +6,8 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
+[Period 10](factory/periods/10.md) found that an authorized review in time to act matched early contact in three booking cases. A [change after merge](replay/freeze/README.md) still reversed a feature default. Start from the next use of a decision. If a message could help, compare a simple link with advice at the same opportunity to act. Keep checking whether the maintainer can find that dependency in the first place.
+
 [Period 9](factory/periods/09.md) found stale instructions arriving after owners already had the right plan. Check what the owner still relies on before interrupting. On return, distinguish what applied when work was committed from what applies now. Use existing versions, orders and receipts where possible. Include cases where the cutoff cannot be reconstructed. A reply can be about an old version.
 
 [Period 8](factory/periods/08.md) found a case where a developer could keep the patch while Delivery had to change its verification plan. Before counting a quiet response as a success, check which owner still has to act. If two actions could both fit the instructions, trace the decision needed to distinguish them. Verify the effect after the answer arrives.
