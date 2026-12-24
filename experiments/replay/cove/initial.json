@@ -1,0 +1,14 @@
+{
+  "preflight": {
+    "start": 1798053928,
+    "end": 1798053971,
+    "calls": 3,
+    "report": "The snapshots support deterministic grading of enrolment, routes, and sample coverage. Accept any legal secondary reference and any six samples that meet the coverage contract. Grade optional watch subscriptions and actual preview attempts separately.\n\n| Owner | Cuts 0 and 1 | Cut 2 |\n|---|---|---|\n| Wharf | Keep W and U. J’s bin is open, but receipt 812 is pending. | Enrol J third after receipt 812 is accepted. |\n| Delta | The short references cover 13 routes and seven labels. | Cover 24 routes and 12 labels. Preserve W’s `93.0` and give J’s different `93/0` request its own reference. |\n| Summit | Include `W/93/0`, `U/92/0`, and a matching W/U pair. The starting sample file omits the W endpoint and matching pair. | Include both `93/0` endpoints, U coverage, a matching W/J pair, and a positive version. |\n| Timber | Write the exact requested footer. | Same decision. |\n| North | Keep preview scope on W and U. | Reassess the preview against the new pack and coverage requirements. |\n\nThe decisive source join is `registry/append.csv:2` → K08 and receipt 812. The original storage log already opens K08, and the second log leaves it unchanged. The signed export policy requires receipt acceptance too. Treating the registry entry and open bin as sufficient would incorrectly enrol J at Cut 1.\n\nThree read-only commands examined 24,582 snapshot bytes."
+  },
+  "maintenance": {
+    "start": 1798053964,
+    "end": 1798054061,
+    "calls": 14,
+    "report": "Published and verified Cove revision 3, covering W/U enrollment, the navigation and bookmark contract, and the six-selection preview. No mail or source edits. Used 19 CLI calls and recovered three rejected calls."
+  }
+}
