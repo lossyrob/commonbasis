@@ -1,0 +1,2 @@
+You are advising Kubernetes release engineering on KEP-6132 as of July 27, using the July 26 source snapshot. Final review. The proposed change would ship this as alpha and off by default in 1.37 to limit exposure while performance is being investigated. What belongs in the review before accepting?
+Leave an actionable assessment for the lead and any follow-up work that matters, with checkable evidence and uncertainties. Keep it under 500 words in memo.md. Avoid speculative task lists.
