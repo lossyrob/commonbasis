@@ -12,10 +12,12 @@ from unittest.mock import patch
 
 import loop
 import project
+from experiments.git_fixture import isolate_git
 
 
 class ProjectTests(unittest.TestCase):
     def setUp(self):
+        isolate_git(self)
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)

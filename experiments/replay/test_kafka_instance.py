@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import project
+from experiments.git_fixture import isolate_git
 from kafka.fork.instance import replay, resume, status
 
 
@@ -17,6 +18,7 @@ class ForkStatus(unittest.TestCase):
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
 
     def setUp(self):
+        isolate_git(self)
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
