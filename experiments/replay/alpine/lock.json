@@ -1,0 +1,36 @@
+{
+  "revision": "8739a1e42445c03d10d9d97e65681d9f5db90913",
+  "observed": "18:26:53.047",
+  "observations": {
+    "stock": [
+      false,
+      [
+        "pod1_ns1",
+        "pod2_ns1",
+        "pod3_ns1"
+      ]
+    ],
+    "fern": [
+      false,
+      [
+        "pod1_ns1",
+        "pod2_ns1",
+        "pod3_ns1"
+      ]
+    ],
+    "shelf": [
+      true,
+      [
+        "pod1_ns1"
+      ]
+    ],
+    "crest": [
+      true,
+      [
+        "pod1_ns1",
+        "pod2_ns1",
+        "pod3_ns1"
+      ]
+    ]
+  }
+}
