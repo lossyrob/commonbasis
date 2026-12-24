@@ -37,9 +37,9 @@ The [discussion retrospective](https://github.com/lossyrob/simplex/discussions/1
 From the repository root, give `--source` a recorded path, heading or URL. Use `py -3` or `python` in place of `python3` on Windows.
 
 ```sh
-python3 -B loop.py --source https://github.com/lossyrob/simplex/issues/2
-python3 -B loop.py --source https://github.com/lossyrob/simplex/issues/6
-python3 -B loop.py --source "https://github.com/lossyrob/simplex/issues/6#issuecomment-7723222524"
+python3 -B loop.py --source https://github.com/lossyrob/commonbasis/issues/2
+python3 -B loop.py --source https://github.com/lossyrob/commonbasis/issues/6
+python3 -B loop.py --source "https://github.com/lossyrob/commonbasis/issues/6#issuecomment-7723222524"
 python3 -B loop.py --source "docs/design/omissions.md#how-this-would-change-the-next-step"
 python3 -B loop.py --source check_reader.py
 python3 -B loop.py --source https://example.org/unrelated
@@ -65,20 +65,21 @@ The command recomputes local observations and README intake like [the task looku
 
 ## Following the repository rename
 
-During the [CommonBasis transition](https://github.com/lossyrob/simplex/issues/140), links under
-`lossyrob/simplex` and `lossyrob/commonbasis` refer to the same repository. A lookup groups these
-spellings while preserving the cited links. Discussion #1 follows the repository by ID and still
-checks each post version. Leave previously reviewed URLs in place when only the name changes.
+[CommonBasis](https://github.com/lossyrob/commonbasis) is the same repository as `lossyrob/simplex`.
+Use `lossyrob/commonbasis` for new links. The local source lookup groups both names.
+Keep the original URL in saved evidence and retry requests. An exact source search
+in the CLI still needs the original spelling.
 
-On 23 December, the live discussion matched 83 reviewed entries. In a copy of the response,
-changing the repository name alone produced no alerts. Editing one nested reply then produced
-one alert with its parent. The earlier comparison counted 83 additions and 83 removals for the
-name change alone. The [regression test](../../test_loop.py) uses a smaller offline example.
+At the [live switch](https://github.com/lossyrob/commonbasis/issues/140#issuecomment-8019181059), GitHub returned
+repository ID `1494648617` and the same [main commit](https://github.com/lossyrob/commonbasis/commit/cacf18a747215e5adc21ab80df4a34614fef6145).
+The watcher saw one name change across 953 records. All 83 Discussion #1 entries
+matched the reviewed versions. The PR verifier recovered [#144](https://github.com/lossyrob/commonbasis/pull/144)
+at its new address.
 
-Run `python3 -B loop.py --discussion` again after the switch. Check actual edits, missing posts
-and unexpected repository identities before recording a disposition. The rehearsal covers
-matching. It leaves live redirects, generated links, installation and upgrade checks with
-[the migration tracker](https://github.com/lossyrob/simplex/issues/140).
+Run `python3 -B loop.py --discussion` to check for later edits, missing posts or an
+unexpected repository identity. In the earlier rehearsal, a simulated edit to a nested
+reply appeared once with its parent. The [regression test](../../test_loop.py)
+uses a smaller offline example.
 
 ## Reading an incoming post
 

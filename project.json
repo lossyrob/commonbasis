@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "cliNames",
-  "update": "New installs provide `commonbasis` and `simplex` with one build selection. On an older managed installation, [upgrade through `simplex` and run `simplex install`](docs/cli.md#install-and-switch-local-builds) to add the new command. [Repository transition](https://github.com/lossyrob/simplex/issues/140).",
+  "record": "renameRead",
+  "update": "The repository moved to [lossyrob/commonbasis](https://github.com/lossyrob/commonbasis). Use `commonbasis` for new work. On an older managed installation, [upgrade through `simplex` and run `simplex install`](docs/cli.md#install-and-switch-local-builds) to add the new command. Keep original evidence URLs for retries.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -22,7 +22,7 @@
     "opening": {
       "source": "README.md",
       "observed": "The opening gives the project its CommonBasis name and preserves the earlier purpose. The migration note points returning readers to the same project and receipts. Both catalog proposals remain pending.",
-      "sha256": "eb361512286a76448e29f94017da67d3e59550aa14abf9b6bdb08d0de9a5d561"
+      "sha256": "ff799ec6270727c4b34717e64689e3976023fa8aa246feb8041e122151c86fe1"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -37,7 +37,7 @@
     "guide": {
       "source": "REVIEW.md",
       "observed": "The review guide ties CommonBasis to the original Simplex work and keeps the two pending catalog edits separate. The local operator view still opens at simplex.html.",
-      "sha256": "3c2e00808d943cc689e16950dc692abcd27918b15b306566530b33486e00f4b6"
+      "sha256": "4bf1708857d9b24f7f130e41795b4a74f45025f947296dbe3bd3a135b24d9a94"
     },
     "purpose": {
       "source": "docs/intent/conversation.md#u10",
@@ -140,9 +140,9 @@
       "sha256": "ffbf7d47794c91974cd85b0a79fa0383c0819d407208819cc7ea327042eff187"
     },
     "destination": {
-      "observed": "A direct description now identifies the local source. Local files have no revision link. An explicitly labeled base link for an edit opens the old file, without the local fragment. Indexed text still opens privately.",
+      "observed": "New revision links use lossyrob/commonbasis. Local files have no revision link. A labeled base link opens the old file without the local fragment. Indexed text still opens privately.",
       "source": "observer/app.js",
-      "sha256": "ccb884372ac8574302a68bec89706604008c2f7f26f56e2dfef1d06aedede921"
+      "sha256": "725221976b8e993ab563a290496b6a7ed9a94bce3d719a77b515cb9f755d4b4b"
     },
     "joined": {
       "observed": "The reader guide connects the stylesheet to the browser check. Actual widths, labels, paths and destinations matter. Offline tests alone leave layout open.",
@@ -491,8 +491,8 @@
     },
     "readerCheck": {
       "source": "check_reader.py",
-      "observed": "The separate check measures a page and two narrower frames. It also keeps every distinct width supplied by a worker in both states. Other widths and readability remain open.",
-      "sha256": "d1734e740eb1d9576c271d02f5368d5d3b429fad2a676da703187acc64ee7c46"
+      "observed": "The rendered link check expects CommonBasis revision links for pending and committed changes. It checks each supplied width in both states.",
+      "sha256": "fb469362eddd3b3f5709842c69406b684bc227854cc62d2ed9adc29113ad2296"
     },
     "fileStart": {
       "source": "docs/iterations/69-files.md",
@@ -1040,9 +1040,9 @@
       "sha256": "9325c40dd9e12f9f59316405f64d918c8d20b1c4341dd89d426afe2a0df530f0"
     },
     "renameRead": {
-      "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
+      "observed": "At the switch to lossyrob/commonbasis, repository ID and main stayed the same. Only the name changed across 953 watcher records. All 83 Discussion #1 entries matched. Original source URLs remain necessary for exact retries.",
       "source": "docs/design/observability.md#following-the-repository-rename",
-      "sha256": "6d88d265c90896f7b923783ac332beb7164a10b482762eb4f67be4b820e38814"
+      "sha256": "29bfbc101996eb7ce03beb5a858efa090c0ffc959a06e288be344d8f322701b6"
     }
   },
   "commitments": {
@@ -1251,7 +1251,7 @@
       "work": [
         "placement"
       ],
-      "assessment": "Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Older GitHub citations were recoverable in a rehearsal of the CommonBasis rename. Live verification remains open.",
+      "assessment": "Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {

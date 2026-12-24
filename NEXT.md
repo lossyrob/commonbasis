@@ -2,9 +2,9 @@
 
 ## What changed
 
-New installs provide `commonbasis` and `simplex` with one build selection. On an older managed installation, [upgrade through `simplex` and run `simplex install`](docs/cli.md#install-and-switch-local-builds) to add the new command. [Repository transition](https://github.com/lossyrob/simplex/issues/140).
+The repository moved to [lossyrob/commonbasis](https://github.com/lossyrob/commonbasis). Use `commonbasis` for new work. On an older managed installation, [upgrade through `simplex` and run `simplex install`](docs/cli.md#install-and-switch-local-builds) to add the new command. Keep original evidence URLs for retries.
 
-[Evidence and limits](docs/cli.md#command-transition-result) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/design/observability.md#following-the-repository-rename) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -48,7 +48,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Older GitHub citations were recoverable in a rehearsal of the CommonBasis rename. Live verification remains open.
+Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 

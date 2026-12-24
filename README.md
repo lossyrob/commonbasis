@@ -8,7 +8,7 @@ Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked 
 
 With the [Rust CLI](docs/cli.md), agents can leave findings and a maintainer can publish a reviewed claim with its evidence in SQLite or PostgreSQL. A later linked challenge appears beside the claim without rewriting the earlier view.
 
-**Coming from Simplex?** CommonBasis is the same project. Keep using `simplex` on existing installations. Your profiles, project and receipts stay in place. See the [CLI guide](docs/cli.md) for installation instructions and [the rename tracker](https://github.com/lossyrob/simplex/issues/140) for progress.
+**Coming from Simplex?** Use `commonbasis` for new work. The `simplex` command still works. [Upgrade an existing installation](docs/cli.md#install-and-switch-local-builds) to add the new command. Keep your profiles, project and receipts. [Follow the rename](https://github.com/lossyrob/commonbasis/issues/140).
 
 **[Why try a shared store when we have Markdown and issues?](docs/intent/coordination.md)** Read what broke down across workstreams, what a simpler approach could still solve and how to tell if shared knowledge steers an agent wrong.
 

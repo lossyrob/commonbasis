@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const D = JSON.parse($("data").textContent), W = D.now, items = W.items;
-const repo = "https://github.com/lossyrob/simplex";
+const repo = "https://github.com/lossyrob/commonbasis";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iconPaths = {
   search:"M17 17l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
