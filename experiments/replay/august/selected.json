@@ -1,0 +1,117 @@
+{
+  "4.3.6": {
+    "display": {
+      "default": [
+        "index.html"
+      ]
+    },
+    "notebook": {
+      "default": [
+        ".irrelevant",
+        "example.tar.gz",
+        "example.whl"
+      ]
+    },
+    "lab": {
+      "default": [
+        ".irrelevant",
+        "example.tar.gz",
+        "example.whl"
+      ]
+    },
+    "sdist": {
+      "default": [
+        "example.tar.gz"
+      ]
+    },
+    "transfer": [
+      {
+        "sender": false,
+        "collector": false,
+        "sent": [
+          ".coverage.-830-51",
+          ".coverage.-831-52"
+        ],
+        "merged": [
+          ".coverage.-830-51",
+          ".coverage.-831-52"
+        ]
+      }
+    ]
+  },
+  "4.4.0": {
+    "display": {
+      "default": [
+        "index.html"
+      ],
+      "opt_in": [
+        "index.html"
+      ]
+    },
+    "notebook": {
+      "default": [
+        "example.tar.gz",
+        "example.whl"
+      ],
+      "opt_in": [
+        ".irrelevant",
+        "example.tar.gz",
+        "example.whl"
+      ]
+    },
+    "lab": {
+      "default": [
+        "example.tar.gz",
+        "example.whl"
+      ],
+      "opt_in": [
+        ".irrelevant",
+        "example.tar.gz",
+        "example.whl"
+      ]
+    },
+    "sdist": {
+      "default": [
+        "example.tar.gz"
+      ],
+      "opt_in": [
+        "example.tar.gz"
+      ]
+    },
+    "transfer": [
+      {
+        "sender": false,
+        "collector": false,
+        "sent": [],
+        "merged": null
+      },
+      {
+        "sender": false,
+        "collector": true,
+        "sent": [],
+        "merged": null
+      },
+      {
+        "sender": true,
+        "collector": false,
+        "sent": [
+          ".coverage.-830-51",
+          ".coverage.-831-52"
+        ],
+        "merged": []
+      },
+      {
+        "sender": true,
+        "collector": true,
+        "sent": [
+          ".coverage.-830-51",
+          ".coverage.-831-52"
+        ],
+        "merged": [
+          ".coverage.-830-51",
+          ".coverage.-831-52"
+        ]
+      }
+    ]
+  }
+}

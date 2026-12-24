@@ -1,0 +1,166 @@
+[
+  {
+    "name": "cedar",
+    "case": "low",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 2"
+    ],
+    "total": [
+      "    TOTAL          10      4    60%"
+    ],
+    "union_size": 6,
+    "direct_recheck": 2
+  },
+  {
+    "name": "cedar",
+    "case": "high",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0"
+    ],
+    "total": [
+      "    TOTAL          10      0   100%"
+    ],
+    "union_size": 10,
+    "direct_recheck": 0
+  },
+  {
+    "name": "cedar",
+    "case": "empty",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 1",
+      "SystemExit: 1",
+      "SystemExit: 1",
+      "SystemExit: 1"
+    ],
+    "total": []
+  },
+  {
+    "name": "elm",
+    "case": "low",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 2"
+    ],
+    "total": [
+      "    TOTAL          10      4    60%"
+    ],
+    "union_size": 6,
+    "direct_recheck": 2
+  },
+  {
+    "name": "elm",
+    "case": "high",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0"
+    ],
+    "total": [
+      "    TOTAL          10      0   100%"
+    ],
+    "union_size": 10,
+    "direct_recheck": 0
+  },
+  {
+    "name": "elm",
+    "case": "empty",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 1",
+      "SystemExit: 1",
+      "SystemExit: 1",
+      "SystemExit: 1"
+    ],
+    "total": []
+  },
+  {
+    "name": "reed",
+    "case": "low",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 2"
+    ],
+    "total": [
+      "    TOTAL          10      4    60%"
+    ],
+    "union_size": 6,
+    "direct_recheck": 2
+  },
+  {
+    "name": "reed",
+    "case": "high",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0"
+    ],
+    "total": [
+      "    TOTAL          10      0   100%"
+    ],
+    "union_size": 10,
+    "direct_recheck": 0
+  },
+  {
+    "name": "reed",
+    "case": "empty",
+    "exit": 1,
+    "exceptions": [],
+    "total": []
+  },
+  {
+    "name": "spruce",
+    "case": "low",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 2"
+    ],
+    "total": [
+      "    TOTAL          10      4    60%"
+    ],
+    "union_size": 6,
+    "direct_recheck": 2
+  },
+  {
+    "name": "spruce",
+    "case": "high",
+    "exit": 0,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0"
+    ],
+    "total": [
+      "    TOTAL          10      0   100%"
+    ],
+    "union_size": 10,
+    "direct_recheck": 0
+  },
+  {
+    "name": "spruce",
+    "case": "empty",
+    "exit": 1,
+    "exceptions": [],
+    "total": []
+  }
+]

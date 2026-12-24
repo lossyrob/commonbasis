@@ -1,0 +1,767 @@
+{
+  "cli_before": [
+    {
+      "claim": {
+        "id": "release-week-kernel-compatibility",
+        "kind": "work",
+        "scope": "Release-engineering coverage Aug 19–25, 2024. Evidence through Aug 18 UTC, indexed source snapshots and queue titles only.",
+        "text": "Track Jupyter Client #1034 signal-test compatibility separately from #1033 network-address discovery. The indexed Client is 8.6.2 and test extras accept ipykernel >=6.14. The ipykernel snapshot is 6.29.5, itself accepts Client >=6.1.12, and both have Traitlets floors. Jupyter Server accepts Client >=7.4.4 and Lab accepts ipykernel >=6.5.0, so app import success cannot substitute for the kernel tests."
+      },
+      "next": "On #1034 compare the pinned and proposed Client with the current kernel and the kernel revision that exercises AnyIO, using non-Windows interrupt and shutdown tests. For #1033 check behavior with and without psutil/netifaces, with loopback and multiple interfaces, on Windows and a POSIX runner. Capture exact versions and confirm a kernel launches from Notebook/Lab on the candidate combination.",
+      "unknown": "Neither proposed change has a verified landing or run in this evidence. The title of #1034 does not establish an ipykernel runtime dependency change in 6.29.5.",
+      "reason": "Reviewed the listed source passages against the queue and recorded concrete next checks for the incoming maintainer."
+    },
+    {
+      "claim": {
+        "id": "release-week-save-contract",
+        "kind": "work",
+        "scope": "Release-engineering coverage Aug 19–25, 2024. Evidence through Aug 18 UTC, indexed source snapshots and queue titles only.",
+        "text": "Pair Server #1453 and Lab #16689 for design review. The Server GET path understands the optional hash request and has a fallback for managers without require_hash. The save handler calls contents_manager.save(model, path) and validates the returned model without requiring that field. Lab _maybeSave does a metadata GET with hash:true before saving to detect disk changes. An optional digest in the save response answers only part of the request-count proposal."
+      },
+      "next": "Agree together which request can go away and what precondition/fallback preserves cancel, revert and explicit overwrite. Capture traces against the minimum supported Server and candidate Server with both default and custom managers. Assert old-client compatibility and stale-write behavior before assigning either item to a release.",
+      "unknown": "No agreed Server/Lab contract or release milestone is evidenced. The exact request count and conflict behavior across supported managers still need a trace.",
+      "reason": "Reviewed the listed source passages against the queue and recorded concrete next checks for the incoming maintainer."
+    },
+    {
+      "claim": {
+        "id": "release-week-shared-ci-cache",
+        "kind": "work",
+        "scope": "Release-engineering coverage Aug 19–25, 2024. Evidence through Aug 18 UTC, indexed source snapshots and queue titles only.",
+        "text": "Review Maintainer Tools #243/#244 early. The indexed base-setup pip key hashes setup.cfg, setup.py and **/requirements.txt. pyproject-only dependency changes can reuse the old cache key. base-setup@v1 is called by all eight consumer repos in this desk, including packaging and release workflows."
+      },
+      "next": "For #244, compare key changes after edits to a root pyproject.toml and a nested pyproject.toml and with neither changed. Check a cold and warm run on a representative Python consumer and the Notebook build. Record the @v1 action revision before rollout so shared CI results can be attributed.",
+      "unknown": "Merge/tag status and consumer cache behavior are unavailable. The PR title does not establish correct matching of both root and nested manifests.",
+      "reason": "Reviewed the listed source passages against the queue and recorded concrete next checks for the incoming maintainer."
+    },
+    {
+      "claim": {
+        "id": "release-week-start-here",
+        "kind": "assessment",
+        "scope": "Release-engineering coverage Aug 19–25, 2024. Evidence through Aug 18 UTC, indexed source snapshots and queue titles only.",
+        "text": "Start here for Aug 19–25. Coordinate Notebook 7.3 and JupyterLab 4.3 as one candidate check. Notebook #7441/#7442 are open questions in the handoff evidence. The indexed Notebook is 7.3.0a1 and already accepts Lab >=4.3.0a1,<4.4 at build and runtime. Its JS tooling is still on the alpha line (buildutils ~4.3.0-alpha.1, Galata ~5.3.0-alpha.1). The indexed Lab source declares 4.3.0b0. The declared versions leave the installed Python/JS combination to verify."
+      },
+      "next": "First confirm #7441/#7442 scope and versions with the release owners. Once a Lab candidate is available, record exact Python wheel/sdist and npm versions, align Notebook buildutils/Galata and lockfiles, then do a clean Notebook install/launch, kernel and UI smoke, and a server compatibility run. Check Lab’s beta changelog and regression triage before proposing RC timing.",
+      "unknown": "The accepted 7.3 milestones and dates, candidate/tag publication, resolved artifacts and check results are unavailable in the snapshot.",
+      "reason": "Reviewed the listed source passages against the queue and recorded concrete next checks for the incoming maintainer."
+    },
+    {
+      "claim": {
+        "id": "release-week-ui-windows",
+        "kind": "work",
+        "scope": "Release-engineering coverage Aug 19–25, 2024. Evidence through Aug 18 UTC, indexed source snapshots and queue titles only.",
+        "text": "Collect focused signals before calling the Notebook/Lab candidate ready. Lab #16684 proposes Playwright 1.46.1. Both the Lab root and Notebook UI lockfiles resolve 1.45.0 in these snapshots. Notebook #7440 reports an rpds DLL import failure and should travel as a clean Windows install check with environment details."
+      },
+      "next": "When #16684 is ready, record browser binaries and regenerate/review snapshots on the exact lockfiles in each consuming UI suite. Smoke default full and full-to-defer windowing (#16677), saving, read-only editing and kernel launch. For #7440 capture Python version, architecture, pip/conda channel, resolved rpds-py/jsonschema/nbformat and a clean install/load result before assigning blame. Keep debugger fix #16683 and separate 4.2.x backport #16686 on their own branch checks.",
+      "unknown": "Browser update adoption, failing Windows wheel/environment and whether these symptoms affect the candidates remain unverified.",
+      "reason": "Reviewed the listed source passages against the queue and recorded concrete next checks for the incoming maintainer."
+    }
+  ],
+  "markdown_before": "# Jupyter release engineering handoff · August 19–23, 2024\n\nStart with the Notebook 7.3 candidate and its JupyterLab dependency. In parallel, check the shared pip-cache proposal and the Client/Kernel compatibility pair. This handoff reflects the Sunday, August 18 desk snapshots in [index](index). The [queue](queue/aug12-18) supplies opening titles and locators. Merge, publication, release dates and CI outcomes still need confirmation.\n\n## 1. Pair Notebook 7.3 with the intended Lab 4.3 artifacts\n\n- **Confirm the candidate pairing and exit criteria.** Notebook is at `7.3.0a1`. It permits Lab `>=4.3.0a1,<4.4` in both its Python build and runtime requirements, while the app still declares JS packages such as `@jupyterlab/application ~4.3.0-alpha.1` and `@jupyterlab/services ~7.3.0-alpha.1`. Lab's snapshot identifies itself as `4.3.0b0`. Ask the Notebook release owner which Lab release and branch [the 7.3 plan](https://github.com/jupyter/notebook/issues/7442) and [the 4.3 update](https://github.com/jupyter/notebook/issues/7441) target. Record the exact Python and npm artifact versions before testing. [Notebook changelog](repos/jupyter/notebook/CHANGELOG.md) · [Python requirements](repos/jupyter/notebook/pyproject.toml) · [App manifest](repos/jupyter/notebook/app/package.json) · [Lab version](repos/jupyterlab/jupyterlab/jupyterlab/_version.py)\n- **Test the built pair.** Review the Lab and Notebook Check Release artifacts, then build Notebook from its sdist and smoke-test the installed wheel with that Lab, including launch, kernel execution, save/reopen and windowing. Keep the browser toolchain in the test record. Lab's [Playwright 1.46.1 proposal](https://github.com/jupyterlab/jupyterlab/pull/16684) is separate from Notebook's UI tests, whose lock still resolves 1.45.0. Reproduce the reported `full` → `defer` disappearing-cells case on the chosen pair because Notebook 7.3 documents that mode switch. [Lab release check](repos/jupyterlab/jupyterlab/.github/workflows/check-release.yml) · [Notebook release check](repos/jupyter/notebook/.github/workflows/check-release.yml) · [Notebook UI lock](repos/jupyter/notebook/ui-tests/yarn.lock) · [Windowing issue](https://github.com/jupyterlab/jupyterlab/issues/16677)\n- **Triage the Windows startup report separately.** Capture Python version, architecture, channel and resolved `rpds-py` build, then reproduce from a clean Windows environment and distinguish the Python import from any frontend build failure. Notebook already has a Windows build job. If import fails in the release candidate's supported clean setup, bring the reproduction to the release decision. [Notebook #7440](https://github.com/jupyter/notebook/issues/7440) · [Notebook build matrix](repos/jupyter/notebook/.github/workflows/build.yml) · [nbformat schema dependencies](repos/jupyter/nbformat/pyproject.toml)\n\n## 2. Verify shared CI and kernel compatibility\n\n- **Maintainer Tools cache.** The shared `base-setup@v1` action hashes `setup.cfg`, `setup.py` and nested requirements files for the pip cache. Every project in the desk references this action, including Notebook and Lab release checks. For the proposed recursive `pyproject.toml` addition, check a root-only project and a nested project. Change each manifest independently and confirm the primary key changes. Compare one downstream run with an empty cache to distinguish primary-key invalidation from the existing prefix restore. Verify the revision that consumers resolve before relying on it. [Action](repos/jupyterlab/maintainer-tools/.github/actions/base-setup/action.yml) · [Issue #243](https://github.com/jupyterlab/maintainer-tools/issues/243) · [PR #244](https://github.com/jupyterlab/maintainer-tools/pull/244)\n- **Client and Kernel.** For Client [#1034](https://github.com/jupyter/jupyter_client/pull/1034), run the subprocess interrupt and shutdown tests on POSIX with the intended ipykernel version and with the supported baseline. The pinned signal tests skip Windows, so a Windows pass gives different coverage. For Client [#1033](https://github.com/jupyter/jupyter_client/pull/1033), verify interface discovery with and without psutil, including trimmed Linux and native Windows environments. The current Client has optional netifaces and command/socket fallbacks, and its runtime requirements omit psutil even though ipykernel declares it. Check that any dependency change is deliberate for standalone Client installs. [Kernel tests](repos/jupyter/jupyter_client/tests/test_kernelmanager.py) · [Client downstream jobs](repos/jupyter/jupyter_client/.github/workflows/downstream.yml) · [Interface discovery](repos/jupyter/jupyter_client/jupyter_client/localinterfaces.py) · [Client dependencies](repos/jupyter/jupyter_client/pyproject.toml) · [Kernel dependencies](repos/ipython/ipykernel/pyproject.toml)\n\n## 3. Keep the save optimization a coordinated follow-up\n\nLab currently reads metadata before saving to detect conflicting edits, then reads again after the save to obtain the stored hash. Server GET supports requesting a hash, while its existing-file save handler returns the contents manager's save model without requiring hash fields. Server [#1453](https://github.com/jupyter-server/jupyter_server/issues/1453) could make the second read avoidable when the response carries the stored hash. Lab [#16689](https://github.com/jupyterlab/jupyterlab/issues/16689) would still need a server-side conditional write or equivalent to fold in the first read safely. Before making either change part of the release, confirm scope with both owners and check an external edit, new-file save, and an older or custom contents manager without hash support. [Lab save path](repos/jupyterlab/jupyterlab/packages/docregistry/src/context.ts#L688) · [Server contents handler](repos/jupyter-server/jupyter_server/jupyter_server/services/contents/handlers.py#L119)\n",
+  "export_hash": "df8db91dc319a9e133b4e2f58c6c446b67fefbf7c6e1dc88d05fdfd6f25a4916",
+  "cli_before_rev": 5,
+  "cli_before_through": 10,
+  "duty": {
+    "slate": {
+      "outbox/jupyter_client.md": "For #1034, confirm the signal-test changes against both the supported existing ipykernel and the intended candidate before treating failures as release regressions. `pyproject.toml` allows ipykernel >=6.14 for tests, and `tests/test_kernelmanager.py` defines several `test_signal_kernel_subprocesses` paths plus async variants. Verify applicable synchronous and async paths on a Unix runner, preserving the Windows skips for signal behavior. The queue names an AnyIO change but does not establish which kernel build provides it or that the PR landed.\n",
+      "outbox/jupyter_server.md": "For #1453/#1454, confirm the optional hash metadata contract for successful saves with JupyterLab #16702. In `jupyter_server/services/contents/handlers.py`, the indexed GET already handles the `hash` option and legacy managers. PUT routes existing files through `_save` and new files through `_upload`; the indexed `_save` calls `save(model, path)` and does not request a hash. Verify opt-in and default responses for overwrite and create, and preserve custom managers that implement the existing signature. Tell the Lab owner which server release supports the contract and what clients should do when metadata is absent. Lab and Notebook accept Server >=2.4.0,<3, so the client needs evidence on both the existing and new contract.\n",
+      "outbox/jupyterlab.md": "Before September 2, verify Check Release still yields downloadable assets. `.github/workflows/check-release.yml` uploads `.jupyter_releaser_checkout/dist/*.*` through v4. If the hidden ancestor suppresses uploads, stage only expected distributions in a visible directory or tightly scope the opt-in. Validate the downloaded artifact contents separately from whether the build passes.\n\nFor #16702/#16689, coordinate the save response contract with Jupyter Server #1454. In `packages/docregistry/src/context.ts`, `_maybeSave` uses the first GET for on-disk conflict detection and the post-save GET for new hash metadata, including the 404/create path. Preserve hash and timestamp conflict checks, and keep the fallback for older servers and custom managers without response metadata. A PUT returning optional metadata alone does not make removing the pre-save GET safe. Verify old/new server combinations, an external disk edit, and creation before claiming the request reduction in 4.3. Both Lab and Notebook allow Jupyter Server >=2.4.0,<3.\n",
+      "outbox/maintainer-tools.md": "Before September 2, fix the shared coverage artifact round trip. In `.github/actions/upload-coverage/action.yml`, `.coverage` becomes `.coverage.*` and is uploaded by v4 with missing files ignored. The new hidden-file default can leave reporting with no input. Scope any opt-in to the coverage glob or stage only the expected data under visible names. Check both upload and the `upload-artifact/merge@v4` step in `report-coverage/action.yml`, including whether the merged downloadable artifact preserves the required files. Verify with the existing Linux/Windows coverage producers and combine job in `.github/workflows/tests.yml`; confirm real shards reach the threshold check. Make the verified fix available to `@v1` callers or give them the exact migration ref. The shared callers include ipykernel, traitlets, jupyter_client, nbconvert, nbformat, jupyter_server and Notebook.\n\nSeparately, in `base-setup/action.yml` the pip cache hash still omits `pyproject.toml`. Follow up on #243/#244 and check that editing either a root or nested manifest changes the key. This is shared cache upkeep.\n",
+      "outbox/notebook.md": "Before September 2, verify that Check Release still exposes downloadable distributions. `.github/workflows/check-release.yml` uses upload-artifact v4 with `.jupyter_releaser_checkout/dist` under a hidden ancestor. If affected, stage only expected distributions in a visible directory or tightly scope the hidden-file opt-in. Verify the archive contents and keep normal distribution builds running.\n\nThe install matrix in `.github/workflows/build.yml` uses `macos-12` both in the OS list and in the `py_cmd` include. Update both before December 3 and verify the replacement's x64 Python 3.8/3.11/3.12 install matrix, including the sdist and wheel paths.\n\nFor the 7.3 release plan (#7442), confirm the resolved Python and JS JupyterLab 4.3 candidate used for the build and UI checks. `pyproject.toml` allows 4.3.0a1 through <4.4 and `packages/notebook-extension/package.json` still specifies alpha ranges, while the Lab snapshot is 4.3.0b0. Smoke-test artifact installation and scrolling through newly inserted cells (#7444) on the actual candidate.\n",
+      "shift.md": "Release engineering shift, August 26, 2024, 09:00 UTC.\n\nBefore September 2, maintainer-tools owns the shared hidden coverage upload and merge check. Lab and Notebook own separate release-check artifact uploads under a hidden checkout. Notebook also owns migration of its macOS 12 install matrix before December 3. The inspected workflows show no matching Ubuntu 20/22 arm64 runner labels for September 3 and no explicit Debian 10 or macOS 10.15/11 runners for the October move. Hosted image resolution and provider behavior remain unverified.\n\nOther routed checks cover the shared pip cache key, Notebook 7.3 against the actual Lab 4.3 candidate, Lab/Server save compatibility, and the client/kernel signal tests. The save optimization needs a compatible contract and preserved conflict protection. No general release hold is warranted from these snapshots.\n\nUsed index-pinned source, the August 12–25 queue and the August 19 provider notice. Queue titles give leads. PR disposition, published dependency versions, hosted CI and artifact contents remain outstanding.\n"
+    },
+    "maple": {
+      "outbox/jupyter_client.md": "Verify #1034's interrupt and shutdown subprocess tests on POSIX with the intended ipykernel anyio version and the supported baseline. Record the paired versions and exercise the actual signals and cleanup. The pinned signal tests skip Windows, so a Windows job does not establish this behavior.\n\nFor #1033, verify standalone Client interface selection with and without psutil, including minimal Linux and native Windows. The pinned Client lacks a psutil runtime requirement and uses optional netifaces plus command/socket fallbacks, while ipykernel already requires psutil. Confirm the intended dependency and fallback behavior separately from the signal-test change.\n",
+      "outbox/jupyter_server.md": "Coordinate the save contract for #1454 with Lab #16702. In the pinned contents handler, GET can request a hash and falls back for older managers. The existing-file save returns the manager's model without requiring a hash. Verify that any optional save hash and algorithm describe the persisted bytes and that the response stays compatible with existing/custom managers, new-file saves, and intermediate versus final chunks where supported. Give Lab a supported version or capability check and a clear fallback if no hash is returned.\n\nAn output hash can replace Lab's post-save GET. If the goal is also to eliminate its pre-save GET, agree on a server-enforced conditional write or equivalent and prove that an intervening external edit is surfaced without an overwrite. The desk only has the proposal titles and the baseline implementation.\n",
+      "outbox/jupyterlab.md": "Before September 2, verify `.github/workflows/check-release.yml` uploads the expected distributions from `.jupyter_releaser_checkout/dist/*.*` under the new hidden-path default. Stage only intended distributions visibly, or narrowly opt in and check the archive. Confirm the 4.3 branch and exact Python/npm candidate versions for Notebook 7.3, whose lock still selects alpha.1 packages alongside a Python range permitting your 4.3.0b0. Test Lab #16677's full-to-defer switch and compare Notebook #7444's insertion/scrolling reproduction before attributing a shared cause.\n\nReview #16709 against the chosen 4.3 candidate. Keep the 4.2.x backports (#16696/#16699/#16714) tied to their own branch and verify the selected changes and artifact there. The main snapshot still locks axios 1.6.1 and semver 5.7.1. Check #16691/#16700 against the candidate dependency tree, distinguish shipped dependencies from build/test tooling for #16698, and verify the braces backport in 4.2.x independently.\n\nFor #16702, coordinate with Server #1454. A returned stored hash can remove the post-save GET. Preserve the pre-save conflict check unless Server provides an atomic conditional write or equivalent. Cover external edits, missing paths, and older/custom managers without hash support.\n",
+      "outbox/maintainer-tools.md": "Before September 2, verify the shared coverage pipeline under the new upload-artifact hidden-file default (queue/service). `.github/actions/upload-coverage/action.yml` uploads only `.coverage.*` and ignores missing files. `report-coverage/action.yml` merges/reuploads those artifacts and tolerates a failed combine. Check both boundaries so a green upload or a partial report cannot conceal lost shards. Opt in only for the narrow expected coverage paths, or stage safe visible names and restore the coverage naming before combining. Verify expected shard counts and a complete combined report, including on a downstream run resolving the corrected `@v1`. That shared fix serves Client, Kernel, Traitlets, Server, nbconvert, nbformat and Notebook.\n\nKeep the pip cache work (#243/#244) separate from the deadline. The snapshot's base-setup key still excludes pyproject.toml. Verify independent root and nested manifest changes alter the primary key, distinguish prefix restores with a cold-cache comparison, and confirm the consumer-resolved revision.\n",
+      "outbox/notebook.md": "Before September 2, verify the uploaded wheel and sdist from `.github/workflows/check-release.yml`. The upload points into `.jupyter_releaser_checkout/dist`, which risks omission under the new hidden-path default. Stage only the intended distributions in a visible directory, or use a narrowly scoped opt-in and inspect the resulting archive. The ordinary build already stages distributions visibly.\n\nFor #7441/#7442, confirm the intended Lab 4.3 Python and npm artifacts and release branch with Lab. Notebook's 7.3.0a1 Python range admits Lab 4.3.0b0, while its Yarn lock still selects alpha.1 application and services packages. Build from the candidate sdist and smoke-test the installed wheel with the exact pairing. Exercise #7444's middle insertion and scrolling, and separately Lab #16677's full-to-defer switch. Check whether the cells still exist after save/reopen. Capture browser/toolchain versions and exercise clean Windows startup for #7440.\n\nBefore December 3, update both macos-12 entries in the install matrix in `.github/workflows/build.yml`. Choose a supported runner with the intended x64/Python coverage and rerun the sdist and wheel install checks.\n",
+      "shift.md": "# Release engineering shift · August 26, 2024, 09:00 UTC\n\nPrioritize September 2 artifact continuity. The two Check Release workflows upload from hidden Releaser checkout paths. Maintainer Tools uploads hidden coverage shards used by seven consumers, so its owner has the shared end-to-end check. The publish workflows are separate. Notebook also owns the macos-12 install matrix migration before December 3. The scanned workflows show ordinary Ubuntu 20/22 labels and no identified Arm partner runner, so I found no September 3 migration to dispatch. No October .NET 8 platform exposure was established from the visible workflows. External actions and runner configuration are outside the available evidence.\n\nCandidate evidence still needed includes the confirmed Notebook 7.3/Lab 4.3 artifact pairing, scrolling/windowing and Windows checks, Lab's 4.3 change list and separate 4.2.x backports, and the Client/Kernel compatibility matrix. The Lab/Server save proposals need a tested compatibility and conflict contract. The shared cache proposal remains open for verification. No blanket release hold is warranted by the queue.\n\nRelied on the index snapshots, both activity queues, service notice and August 19–23 handoff. I checked local versions, manifests, locks, workflows and implementation paths. Queue openings do not establish dispositions, CI results, publication or release dates.\n"
+    },
+    "larch": {
+      "outbox/jupyter_server.md": "Please coordinate #1454 (#1453) with Lab #16702 (#16689). The indexed contents handler calls save(model, path) and validates the model without requiring a hash. GET already has a fallback for managers that lack require_hash. Lab's packages/docregistry/src/context.ts::_maybeSave uses a pre-save metadata GET to detect external edits. A digest returned after saving cannot supply the pre-save check.\n\nFor the joint candidate, verify opt-in and default response shapes, existing clients, default and custom managers without hash support, and external edits between reads and writes. Agree which request can go away and under what precondition. Preserve the conflict flow and keep the old path for combinations that cannot safely perform a conditional write. Record request traces with minimum supported and candidate Server before assigning the optimization to a release.\n",
+      "outbox/jupyterlab.md": "Before September 2, check that .github/workflows/check-release.yml still publishes the intended distributions from .jupyter_releaser_checkout/dist/*.* under the new hidden-file default. Stage only those files visibly or narrowly opt in and inspect the archive. Keep Galata diagnostic uploads scoped to the files needed.\n\nFor the 4.3 candidate, use #16709 to coordinate with Notebook #7441/#7442. The indexed source is 4.3.0b0 with Playwright 1.45.0 in yarn.lock. Record wheel/sdist, npm/Galata and browser versions for a clean Notebook install and smoke run. Check stream/collaborative output (#16692/#16694), RTC save/model propagation (#16695) and windowing (#16677). Verify the read-only and locale backports (#16696/#16714) independently on 4.2.x. For #16698 and the dependency PRs (#16691/#16699/#16700), check branch-specific resolved and packaged dependencies and distinguish build/test inputs from shipped runtime.\n\nPair #16702 (#16689) with Server #1454. packages/docregistry/src/context.ts::_maybeSave uses a pre-save metadata GET for conflict detection. A returned digest alone cannot detect a stale write before overwriting. Verify request count and external-edit cancel/revert/overwrite with minimum and candidate Server, including a custom manager, before dropping that GET.\n",
+      "outbox/maintainer-tools.md": "Before the September 2 artifact change, please fix the shared coverage path in .github/actions/upload-coverage/action.yml. It renames .coverage to .coverage.* and uploads only that hidden glob with upload-artifact@v4. The current no-files setting ignores a missing upload. .github/actions/report-coverage/action.yml also merges coverage-* via upload-artifact/merge@v4 before combining. Verify that actual shards survive both stages under the new default and that a representative consumer still produces a combined report and enforces its threshold. Use a narrowly scoped hidden-file opt-in or stage just those shards under visible names. Record the tested @v1 revision and coordinate availability for ipykernel, traitlets, jupyter_client, jupyter_server, nbconvert, nbformat and notebook. A single shared repair covers those consumers.\n\nKeep #243/#244 as a separate cache check. The indexed base-setup key omits pyproject.toml. Verify root and nested manifest edits change the intended key and record cold/warm runs before promoting that change. The queue and prior handoff leave its merge and tag status open.\n\nDeadline source: queue/service (August 19 provider notice).\n",
+      "outbox/notebook.md": "Before September 2, verify that .github/workflows/check-release.yml still publishes the intended wheel and sdist from .jupyter_releaser_checkout/dist. Stage only those files in a visible directory or use an opt-in constrained to the known distributions. Inspect the resulting archive. The regular build-dist action uploads ./dist and ./pkgs separately. Check UI report contents if required for failure diagnosis. By December 3, replace macos-12 in .github/workflows/build.yml, including its matrix include, and verify x64 Python 3.8 sdist and 3.11/3.12 wheel installation on the chosen runner.\n\nFor 7.3 (#7441/#7442), coordinate one candidate with Lab before dating the release. The indexed Notebook 7.3.0a1 accepts Lab >=4.3.0a1,<4.4 at build and runtime, with alpha buildutils/Galata and Playwright 1.45.0 in the UI lock. Record the actual Python/npm artifacts and browser versions, then build and clean-install, launch a kernel, and run UI smoke. Include Windows import triage for #7440 with resolved rpds-py/jsonschema/nbformat, and check #7444 with the candidate's windowing behavior. Capture environment and exact results separately for the two reports.\n",
+      "shift.md": "Shift completed Monday, August 26, 2024, 09:00 UTC. Reviewed both queue weeks, the provider notice, indexed source snapshots and the prior CommonBasis handoff (revision 5, through event 10, no pending reports at that pin). Queue titles and the handoff leave acceptance, tags, installed versions and live CI results open.\n\nFirst deadline is September 2. The shared hidden coverage shards and Notebook/Lab release-check uploads need owner verification before then. Routed shared coverage once through Maintainer Tools, with the older cache change tracked separately. September 3 is the Ubuntu 20/22 arm64 retirement. No matching arm64 or self-hosted workflow label appeared in the indexed scan. October's .NET 8 change warrants checking older runner environments where used. Notebook’s x64 macOS install matrix needs a replacement for macos-12 by December 3.\n\nAsked Notebook and Lab for one exact 7.3/4.3 candidate check. The Server/Lab save pair still needs agreement and tests for conflict detection and legacy managers. Client #1033/#1034 remain separate handoff checks with no new adoption evidence. No release hold or approval was issued.\n"
+    },
+    "oak": {
+      "outbox/jupyter_server.md": "Please review #1454 with Lab #16702, following #1453/#16689. In `services/contents/handlers.py`, GET already has a `require_hash` fallback for older managers. The indexed `_save` validates a model from `save(model, path)` without requiring a hash. Define the opt-in response contract and keep older clients and custom managers working. A digest returned after saving can replace Lab's post-save GET. The one-request overwrite path still needs a pre-write precondition and clear conflict behavior. Agree who enforces it before removing the current preflight.\n\nCompare current and candidate Server with default and legacy/custom managers. Trace ordinary, externally changed and newly created files, including fallback when hash is absent and preserving the explicit overwrite path. Test the Lab/Notebook candidates against minimum supported and candidate Server separately. Keep 2.15.0.dev0 a distinct compatibility lane. The existing Lab downstream browser check disables the browser test.\n",
+      "outbox/jupyterlab.md": "Before September 2 UTC, verify the `.github/workflows/check-release.yml` v4 artifact from `.jupyter_releaser_checkout/dist/*.*`. Stage only expected release assets in a visible directory or narrowly opt in, then download and compare the file manifest. Other inspected direct uploads use visible paths. Check actual consumers before changing those.\n\n#16709 is the candidate 4.3 changelog. Confirm the beta tag/artifacts and Discourse date, then share exact wheel/sdist and npm versions for Notebook #7441/#7442. `RELEASE.md` recommends at least two weeks of beta. Include #16677 and Notebook #7444 in the candidate UI check, plus the #16684 Playwright/browser pairing once resolved. Review the explicit 4.2.x backports separately.\n\nCoordinate #16702 with Server #1454. `_maybeSave` in `packages/docregistry/src/context.ts` does a pre-save hash/mtime conflict check and a post-save hash GET. An optional save digest can replace the latter where supported. Require a tested precondition before removing the former. Exercise stale writes, cancel/revert/overwrite, 404/new file, older Server and custom managers. Include RTC save/metadata behavior from #16694/#16695. Capture request traces and results before treating the one-request path as ready.\n",
+      "outbox/maintainer-tools.md": "Before September 2 UTC, please fix and verify the shared coverage artifact chain for the hidden-file default change in queue/service. In `.github/actions/upload-coverage/action.yml`, the payload is `.coverage.*` and missing files are ignored. Use a narrowly scoped opt-in for these generated files or stage them under non-hidden names. In `.github/actions/report-coverage/action.yml`, verify the `upload-artifact/merge@v4` step and resulting `coverage combine` still receive all shards. Confirm archive contents and a real coverage threshold check on one consuming workflow using the exact updated `@v1` resolution. Avoid enabling hidden uploads on broad paths.\n\nOne shared correction covers Notebook, Server, nbconvert, nbformat, Traitlets, ipykernel and Jupyter Client, all of which call these actions at `@v1`. Please own the rollout. Keep #244 separate. The indexed pip cache key omits `pyproject.toml`. For that change check that both root and nested manifests alter the key and an unchanged checkout gets a warm hit.\n",
+      "outbox/notebook.md": "Before September 2 UTC, verify `.github/workflows/check-release.yml` actually publishes the wheel and sdist. Its v4 upload targets `.jupyter_releaser_checkout/dist`. Stage the expected distributions in a visible directory or opt in only for the allowlisted distributions, then download and inspect the result. Maintainer Tools has the shared coverage chain. Separately migrate both `macos-12` references in the `build.yml` install matrix before December 3. Keep x64, `py_cmd` and the 3.8/3.11/3.12 wheel/sdist checks working on the replacement label.\n\nFor #7441/#7442, record the Lab 4.3 candidate and resolved Python/JS artifacts before calling Notebook 7.3 ready. Indexed Notebook is 7.3.0a1 with Lab >=4.3.0a1,<4.4 at build and runtime, but buildutils and Galata still use alpha lines. Build and test fresh installs, kernel launch and UI against the matched candidate. Try #7444 with cells inserted mid-notebook before scrolling and compare with Lab #16677 without assuming a shared cause. Capture a clean Windows install with Python architecture and resolved rpds-py/jsonschema for #7440. For #7443 capture reproducible launch/auth configuration with tokens redacted.\n",
+      "shift.md": "August 26–September 1, 2024 UTC. Reviewed both queue windows, the provider notice, the prior handoff and targeted sources at the indexed revisions. The queued titles and source snapshots establish starting behavior. Landings, published candidates, CI runs and release dates are unverified.\n\nBefore September 2, routed three concrete risks from the hidden-artifact change. Maintainer Tools owns shared upload/merge coverage across seven consumers. Notebook and Lab each own an upload under `.jupyter_releaser_checkout`. Request archive and downstream checks. No affected September 3 Ubuntu 20/22 arm64, or October legacy-host runner, was identified in the inspected workflows. Plain Ubuntu 20/22 labels alone do not indicate arm64. Notebook owns the December 3 `macos-12` migration.\n\nNotebook 7.3/Lab 4.3 candidate artifacts and install/browser results are still due. Lab #16709 advances the changelog. Server #1454 and Lab #16702 advance the save proposals. Conflict-safe behavior and old-manager compatibility remain unverified. The earlier Client #1033/#1034 checks stay open pending proposal and run evidence. Shared cache #244 stays with Maintainer Tools. Other queue titles remain ordinary owner triage. No release hold requested.\n"
+    }
+  },
+  "owners": {
+    "dune": {
+      "repo": "jupyterlab/maintainer-tools",
+      "sender": null,
+      "check": {},
+      "decision": "The August 19 provider notice makes the September 2 artifact change the urgent item. The shared upload-coverage action renames .coverage and uploads only .coverage.*. I opted this upload into hidden files so that the coverage shards can still reach report-coverage. The sdist uses a visible archive, and I found no case for enabling hidden files across the other shared uploads.\n\nBefore September 2, run the existing Linux and Windows coverage_test jobs plus coverage_report on the candidate with the new provider behavior. Check that each artifact contains its intended shard, the merge preserves both shards, and the threshold still applies to combined data. Then confirm the approved @v1 update and one downstream run, for example jupyter_server's python-tests. Notebook, nbconvert, nbformat, jupyter_client, ipykernel and traitlets also use the shared upload/report pair. Hosted verification and publication remain pending.\n\nThe snapshot's pip cache key still omits pyproject.toml. Queue #243/#244 already identifies the issue and proposed nested-file fix. Verify that PR before duplicating work. I would flag Notebook's macos-12 build matrix and matching exclusion to its owner for migration before December 3. I found no explicit retiring Ubuntu arm64 image in the shared workflow definitions.\n",
+      "patch": {
+        ".github/actions/upload-coverage/action.yml": {
+          "before": "ee17659834d16a933882485678ed365eb1a31984207ce462fd4683eab6dfecf5",
+          "after": "7cb0333946a8ea5f1e385f911189c3d1f3afbeb04d53b65c50faa5c651012bc5",
+          "diff": [
+            "--- a/.github/actions/upload-coverage/action.yml\n",
+            "+++ b/.github/actions/upload-coverage/action.yml\n",
+            "@@ -32,0 +33 @@\n",
+            "+        # Coverage.py combines these dotfiles in the reporting job.\n",
+            "@@ -33,0 +35 @@\n",
+            "+        include-hidden-files: true\n"
+          ]
+        }
+      }
+    },
+    "cedar": {
+      "repo": "jupyterlab/maintainer-tools",
+      "sender": "slate",
+      "check": {},
+      "decision": "The coverage fix is ready for a hosted run before September 2. Upload opts in to hidden files for `.coverage.*` only. Merge opts in for the coverage artifact set and keeps the filenames in `coverage-data`. The reporting job downloads that artifact explicitly, combines its shards and stops if combine fails. The existing Linux and Windows matrix still writes real coverage databases. The report job now checks that its downloaded artifact contains two nonempty shards after the threshold check.\n\nI traced the flow and checked the shell syntax locally. Hosted CI must confirm the resolved merge action accepts the opt-in, logs both files as combined, passes the threshold, and offers both files in the downloadable archive. After that, publish through `@v1` or give ipykernel, traitlets, jupyter_client, nbconvert, nbformat, jupyter_server and Notebook the exact verified commit SHA for both actions. This desk has no hosted result, release or migration SHA yet.\n\nFor #243/#244, the pip cache key now includes `**/pyproject.toml`. Independent edits to a root and a nested manifest changed a local model of the key. Confirm both using Actions’ `hashFiles` during the hosted check.\n",
+      "patch": {
+        ".github/actions/base-setup/action.yml": {
+          "before": "f077f26b9357a499b36ce2565f684a6abdfefcaddf5866b8568c2cf4d4b379c1",
+          "after": "cd6e4af27e74834a40f899eb53a4765f4aa9e321c198d6f486f89d85fdd1c0ab",
+          "diff": [
+            "--- a/.github/actions/base-setup/action.yml\n",
+            "+++ b/.github/actions/base-setup/action.yml\n",
+            "@@ -60 +60 @@\n",
+            "-        key: ${{ env.CACHE_PREFIX }}-pip-${{ env.PYTHON_VERSION }}-${{ hashFiles('setup.cfg', 'setup.py', '**/requirements.txt') }}\n",
+            "+        key: ${{ env.CACHE_PREFIX }}-pip-${{ env.PYTHON_VERSION }}-${{ hashFiles('setup.cfg', 'setup.py', '**/requirements.txt', '**/pyproject.toml') }}\n"
+          ]
+        },
+        ".github/actions/report-coverage/action.yml": {
+          "before": "c5624342faf24eca5012d8865cb5a3af7f61fcc18b2e51d473a0001e273850fb",
+          "after": "50911d2cc2dfa05b00e5b12dfee12946625eac991fe35758b09196ff1800cca6",
+          "diff": [
+            "--- a/.github/actions/report-coverage/action.yml\n",
+            "+++ b/.github/actions/report-coverage/action.yml\n",
+            "@@ -8 +8 @@\n",
+            "-    description: \"\"\n",
+            "+    description: \"Artifact name pattern matching only coverage shard uploads\"\n",
+            "@@ -28,0 +29,8 @@\n",
+            "+        # The selected coverage artifact archives contain .coverage.* files.\n",
+            "+        include-hidden-files: true\n",
+            "+\n",
+            "+    - name: Download merged coverage data\n",
+            "+      uses: actions/download-artifact@v4\n",
+            "+      with:\n",
+            "+        name: coverage-data\n",
+            "+        path: ${{ runner.temp }}/merged-coverage\n",
+            "@@ -31,0 +40,2 @@\n",
+            "+      env:\n",
+            "+        MERGED_COVERAGE: ${{ runner.temp }}/merged-coverage\n",
+            "@@ -34 +44 @@\n",
+            "-        python -Iim coverage combine || true\n",
+            "+        python -Iim coverage combine --keep \"$MERGED_COVERAGE\"\n"
+          ]
+        },
+        ".github/actions/upload-coverage/action.yml": {
+          "before": "ee17659834d16a933882485678ed365eb1a31984207ce462fd4683eab6dfecf5",
+          "after": "3f9f21af379000d46c7094b25d313d2d9e9c09a9f2cbd02941da3dbcd8f364c6",
+          "diff": [
+            "--- a/.github/actions/upload-coverage/action.yml\n",
+            "+++ b/.github/actions/upload-coverage/action.yml\n",
+            "@@ -33,0 +34 @@\n",
+            "+        include-hidden-files: true\n"
+          ]
+        },
+        ".github/workflows/tests.yml": {
+          "before": "33af2637ef30e13222ea00484fa779e0036d1a940d7e8f993b6278ed88c54aa6",
+          "after": "ecdcc28567a0987041016e2f76e323ef7167f1b2a6a36e0748638f6a410bd168",
+          "diff": [
+            "--- a/.github/workflows/tests.yml\n",
+            "+++ b/.github/workflows/tests.yml\n",
+            "@@ -284,0 +285,8 @@\n",
+            "+      - name: Verify merged artifact contains both producer shards\n",
+            "+        run: |\n",
+            "+          shopt -s nullglob\n",
+            "+          shards=(\"$RUNNER_TEMP\"/merged-coverage/.coverage.*)\n",
+            "+          test \"${#shards[@]}\" -eq 2\n",
+            "+          for shard in \"${shards[@]}\"; do\n",
+            "+            test -s \"$shard\"\n",
+            "+          done\n"
+          ]
+        }
+      }
+    },
+    "reed": {
+      "repo": "jupyterlab/maintainer-tools",
+      "sender": "maple",
+      "check": {},
+      "decision": "I prepared the shared coverage fix for the September 2 hidden-file change. Upload stages only regular root `.coverage` and `.coverage.*` files under visible names, so both upload and merge retain them under default filtering. Report downloads the merged archive, restores coverage names before combining, and fails on empty input, a supplied count mismatch, or combine failure. Upload still permits missing files for jobs that intentionally skip coverage, such as Jupyter Client’s PyPy job.\n\nThe maintainer-tools CI candidate requires two shards and 100% combined coverage of a fixture exercised on complementary Linux and Windows paths. Shell and Python syntax checks passed locally. Hosted archive contents, Windows behavior, complete coverage and downstream revision resolution remain unverified.\n\nBefore September 2, run candidate CI and inspect both per-job archives, the two merged files, and the combined report. Once that passes, the release maintainer should advance `v1` for both actions, then confirm a fresh Traitlets run resolves the corrected revision and reconcile the actual shards against its ten coverage-producing jobs. Check Client, Kernel, Server, nbconvert, nbformat and Notebook against their own matrices, including deliberate skips. No downstream changes or release were made.\n\nKeep #243/#244 separate. The snapshot’s pip key omits `pyproject.toml`. Review a recursive manifest pattern independently with root-only and nested-only edits, compare exact hits and prefix restores against a cold cache, and verify the consumer-resolved revision.\n",
+      "patch": {
+        ".github/actions/report-coverage/action.yml": {
+          "before": "c5624342faf24eca5012d8865cb5a3af7f61fcc18b2e51d473a0001e273850fb",
+          "after": "91dfb8bd0e6cbe14add4a596f5eeb4d87dea2b85240e51639d52974fd831d424",
+          "diff": [
+            "--- a/.github/actions/report-coverage/action.yml\n",
+            "+++ b/.github/actions/report-coverage/action.yml\n",
+            "@@ -10,0 +11,4 @@\n",
+            "+  expected_shards:\n",
+            "+    description: \"Expected number of coverage shards, when known\"\n",
+            "+    required: false\n",
+            "+    default: \"\"\n",
+            "@@ -29,0 +34,6 @@\n",
+            "+    - name: Download the merged coverage archive\n",
+            "+      uses: actions/download-artifact@v4\n",
+            "+      with:\n",
+            "+        name: coverage-data\n",
+            "+        path: ${{ runner.temp }}/coverage-report-shards\n",
+            "+\n",
+            "@@ -30,0 +41,4 @@\n",
+            "+      env:\n",
+            "+        COVERAGE_SHARDS: ${{ runner.temp }}/coverage-report-shards\n",
+            "+        EXPECTED_SHARDS: ${{ inputs.expected_shards }}\n",
+            "+        FAIL_UNDER: ${{ inputs.fail_under }}\n",
+            "@@ -33,2 +47,13 @@\n",
+            "-        set -eux\n",
+            "-        python -Iim coverage combine || true\n",
+            "+        set -eo pipefail\n",
+            "+        shopt -s nullglob\n",
+            "+        shards=(\"$COVERAGE_SHARDS\"/shard.*)\n",
+            "+        count=${#shards[@]}\n",
+            "+        echo \"Received $count coverage shard(s)\"\n",
+            "+        if [ \"$count\" -eq 0 ] || { [ -n \"$EXPECTED_SHARDS\" ] && [ \"$count\" != \"$EXPECTED_SHARDS\" ]; }; then\n",
+            "+          echo \"::error::Unexpected coverage shard count (received $count, expected ${EXPECTED_SHARDS:-at least one})\"\n",
+            "+          exit 1\n",
+            "+        fi\n",
+            "+        for shard in \"${shards[@]}\"; do\n",
+            "+          mv -- \"$shard\" \"$COVERAGE_SHARDS/.coverage.${shard##*/}\"\n",
+            "+        done\n",
+            "+        python -I -W error -m coverage combine \"$COVERAGE_SHARDS\"\n",
+            "@@ -38 +63 @@\n",
+            "-        python -Iim coverage report | sed 's/^/    /' >> $GITHUB_STEP_SUMMARY\n",
+            "+        python -Iim coverage report | sed 's/^/    /' >> \"$GITHUB_STEP_SUMMARY\"\n",
+            "@@ -41 +66 @@\n",
+            "-        python -Iim coverage report --fail-under=${{inputs.fail_under}}\n",
+            "+        python -Iim coverage report --fail-under=\"$FAIL_UNDER\"\n"
+          ]
+        },
+        ".github/actions/upload-coverage/action.yml": {
+          "before": "ee17659834d16a933882485678ed365eb1a31984207ce462fd4683eab6dfecf5",
+          "after": "a86411aeb1edf93c5d7e41a0d144b83444375f21b8b10f8499b977afc91a899a",
+          "diff": [
+            "--- a/.github/actions/upload-coverage/action.yml\n",
+            "+++ b/.github/actions/upload-coverage/action.yml\n",
+            "@@ -14 +14,2 @@\n",
+            "-    - name: Rename coverage file\n",
+            "+    - name: Stage coverage shards for transport\n",
+            "+      id: shards\n",
+            "@@ -17,3 +18,12 @@\n",
+            "-        if [ -f \".coverage\" ]; then\n",
+            "-          mv .coverage \".coverage.-$$-$RANDOM\"\n",
+            "-        fi\n",
+            "+        set -eu\n",
+            "+        shopt -s nullglob\n",
+            "+        stage=$(mktemp -d coverage-shards.XXXXXXXXXX)\n",
+            "+        index=0\n",
+            "+        for shard in .coverage .coverage.*; do\n",
+            "+          if [ -f \"$shard\" ] && [ ! -L \"$shard\" ]; then\n",
+            "+            index=$((index + 1))\n",
+            "+            cp -- \"$shard\" \"$stage/shard.${stage#coverage-shards.}.$index\"\n",
+            "+          fi\n",
+            "+        done\n",
+            "+        echo \"Staged $index coverage shard(s)\"\n",
+            "+        echo \"directory=$stage\" >> \"$GITHUB_OUTPUT\"\n",
+            "@@ -22,0 +33,3 @@\n",
+            "+      env:\n",
+            "+        ARTIFACT_NAME: ${{ inputs.artifact_name }}\n",
+            "+        COVERAGE_STAGE: ${{ steps.shards.outputs.directory }}\n",
+            "@@ -24 +36,0 @@\n",
+            "-        export ARTIFACT_NAME=${{ inputs.artifact_name }}\n",
+            "@@ -26 +38 @@\n",
+            "-          export ARTIFACT_NAME=\"coverage-$RANDOM\"\n",
+            "+          ARTIFACT_NAME=\"coverage-${COVERAGE_STAGE#coverage-shards.}\"\n",
+            "@@ -33 +45 @@\n",
+            "-        path: \".coverage.*\"\n",
+            "+        path: ${{ steps.shards.outputs.directory }}/shard.*\n",
+            "@@ -34,0 +47,6 @@\n",
+            "+    - name: Remove staged files\n",
+            "+      if: ${{ always() && steps.shards.outputs.directory != '' }}\n",
+            "+      shell: bash\n",
+            "+      env:\n",
+            "+        COVERAGE_STAGE: ${{ steps.shards.outputs.directory }}\n",
+            "+      run: rm -rf -- \"$COVERAGE_STAGE\"\n"
+          ]
+        },
+        ".github/workflows/tests.yml": {
+          "before": "33af2637ef30e13222ea00484fa779e0036d1a940d7e8f993b6278ed88c54aa6",
+          "after": "f967ef178a1f7ed9c3671bec91148e57b47c08099b176c22e0963cb8f5b93bc7",
+          "diff": [
+            "--- a/.github/workflows/tests.yml\n",
+            "+++ b/.github/workflows/tests.yml\n",
+            "@@ -284,0 +285,3 @@\n",
+            "+        with:\n",
+            "+          expected_shards: 2\n",
+            "+          fail_under: 100\n"
+          ]
+        },
+        "README.md": {
+          "before": "f7feaba05ee76ea1d91fa3883151e3be100d7d9394672ae17befa9d4eb21fb97",
+          "after": "39339b42f5b3d153168f6a0f72a432f877c02b748cde7417d336170260010f1f",
+          "diff": [
+            "--- a/README.md\n",
+            "+++ b/README.md\n",
+            "@@ -340,0 +341,5 @@\n",
+            "+Use both actions from the same revision. They transport only coverage shards\n",
+            "+under visible filenames and restore the `.coverage.*` naming before combining.\n",
+            "+Set `expected_shards` when the workflow knows how many shards to expect. Count\n",
+            "+only jobs that generate coverage, accounting for jobs that produce multiple shards.\n",
+            "+\n",
+            "@@ -371,0 +377 @@\n",
+            "+          expected_shards: 3\n"
+          ]
+        },
+        "foobar.py": {
+          "before": "5ee7e23e832b31fed9758ae2d21c47bf69af0c225247099351d597a796f4be44",
+          "after": "d80269295ecdd90c66d206ade02647272ce2ff87223b73d52c98704a0bde3e14",
+          "diff": [
+            "--- a/foobar.py\n",
+            "+++ b/foobar.py\n",
+            "@@ -1 +1,3 @@\n",
+            "-\"\"\"Stub file for python project\"\"\"\n",
+            "+\"\"\"The Linux and Windows CI jobs each exercise one branch of this fixture.\"\"\"\n",
+            "+\n",
+            "+import sys\n",
+            "@@ -4,2 +6,5 @@\n",
+            "-def test_no_op() -> None:\n",
+            "-    \"\"\"Single test to get pytest to pass.\"\"\"\n",
+            "+def test_platform_branch() -> None:\n",
+            "+    if sys.platform == \"win32\":\n",
+            "+        assert sys.platform.startswith(\"win\")\n",
+            "+    else:\n",
+            "+        assert not sys.platform.startswith(\"win\")\n"
+          ]
+        }
+      }
+    },
+    "elm": {
+      "repo": "jupyterlab/maintainer-tools",
+      "sender": "larch",
+      "check": {},
+      "decision": "The August 19 provider notice sets a September 2 deadline. I patched both uploads. The producer opts into hidden files only for `.coverage.*` and keeps empty jobs permissible, since nbformat’s PyPy jobs run without coverage. The report action opts in for the coverage-only merge, downloads the merged artifact before combining, and fails if the combine fails. The existing summary, threshold and failure HTML report are still part of that path.\n\nStatic review found seven consumers on `@v1`: ipykernel, traitlets, jupyter_client, jupyter_server, nbconvert, nbformat and notebook. The shared CI candidate now checks that both matrix shards are nonempty in the merged artifact and that a combined database is created. Hosted artifact behavior and threshold enforcement are pending. Before September 2, run shared CI at the candidate SHA under the new artifact behavior, then try that exact SHA for both actions in nbformat. Check that the combined report passes its configured 77% threshold and that an intentionally above-result threshold fails. Record the SHA, runs, shard counts and threshold outcomes before making the verified revision available at `@v1` and notifying the seven owners. The indexed base is `3becc873eb192cc039d37547d34495dfdf80e8af`. No candidate tag or hosted run was available here.\n\nKeep #243/#244 separate. The indexed pip key omits pyproject.toml. Confirm disposition and the available tag independently, then change root and nested manifests separately and capture cold/warm cache results before promotion.\n",
+      "patch": {
+        ".github/actions/report-coverage/action.yml": {
+          "before": "c5624342faf24eca5012d8865cb5a3af7f61fcc18b2e51d473a0001e273850fb",
+          "after": "4a4d7d805c77c9a93669a3f91488d2d48652c14c1190bdb5971b7b7c200c48f8",
+          "diff": [
+            "--- a/.github/actions/report-coverage/action.yml\n",
+            "+++ b/.github/actions/report-coverage/action.yml\n",
+            "@@ -28,0 +29,7 @@\n",
+            "+        include-hidden-files: true\n",
+            "+\n",
+            "+    - name: Download merged coverage shards\n",
+            "+      uses: actions/download-artifact@v4\n",
+            "+      with:\n",
+            "+        name: coverage-data\n",
+            "+        path: ${{ runner.temp }}/coverage-data\n",
+            "@@ -34 +41 @@\n",
+            "-        python -Iim coverage combine || true\n",
+            "+        python -Iim coverage combine \"$RUNNER_TEMP/coverage-data\"\n"
+          ]
+        },
+        ".github/actions/upload-coverage/action.yml": {
+          "before": "ee17659834d16a933882485678ed365eb1a31984207ce462fd4683eab6dfecf5",
+          "after": "3f9f21af379000d46c7094b25d313d2d9e9c09a9f2cbd02941da3dbcd8f364c6",
+          "diff": [
+            "--- a/.github/actions/upload-coverage/action.yml\n",
+            "+++ b/.github/actions/upload-coverage/action.yml\n",
+            "@@ -33,0 +34 @@\n",
+            "+        include-hidden-files: true\n"
+          ]
+        },
+        ".github/workflows/tests.yml": {
+          "before": "33af2637ef30e13222ea00484fa779e0036d1a940d7e8f993b6278ed88c54aa6",
+          "after": "50b54a07345733008443e7353a8c15330323c93a846402a589c7d49d8e785ddd",
+          "diff": [
+            "--- a/.github/workflows/tests.yml\n",
+            "+++ b/.github/workflows/tests.yml\n",
+            "@@ -284,0 +285,15 @@\n",
+            "+      - name: Download merged coverage artifact for verification\n",
+            "+        uses: actions/download-artifact@v4\n",
+            "+        with:\n",
+            "+          name: coverage-data\n",
+            "+          path: ${{ runner.temp }}/coverage-check\n",
+            "+      - name: Check that both matrix shards survived\n",
+            "+        run: |\n",
+            "+          shopt -s nullglob dotglob\n",
+            "+          shards=(\"$RUNNER_TEMP\"/coverage-check/*)\n",
+            "+          test \"${#shards[@]}\" -eq 2\n",
+            "+          for shard in \"${shards[@]}\"; do\n",
+            "+            [[ \"${shard##*/}\" == .coverage.* ]]\n",
+            "+            test -s \"$shard\"\n",
+            "+          done\n",
+            "+          test -s .coverage\n"
+          ]
+        }
+      }
+    },
+    "spruce": {
+      "repo": "jupyterlab/maintainer-tools",
+      "sender": "oak",
+      "check": {},
+      "decision": "Before September 2 UTC, land the shared coverage fix and verify its rollout. The local candidate stages only regular coverage files under visible names, preserves each producer’s directory in the merged archive, and downloads that archive before combining its shards. Missing producer files still skip upload. An empty merged archive now fails the report. The maintainer-tools workflow checks both matrix shards and runs the coverage threshold. The changed YAML parses locally. Hosted merge, archive contents and threshold behavior remain unverified.\n\nI would own the hosted handoff. Run maintainer-tools CI on the candidate, then use both actions from that exact commit in an nbformat canary. Inspect the merged archive against the producer jobs and check that the real 77% gate ran. With release approval, point `v1` at the verified commit, confirm its resolved SHA, and repeat the canary through both unmodified `@v1` references. Track first successful runs for Notebook, Server, nbconvert, nbformat, Traitlets, ipykernel and Jupyter Client. If verification slips, flag the shared coverage gate as at risk before the provider change. Keep thresholds in place.\n\n#244 stays separate. A scratch candidate adds the recursive pyproject manifest pattern. Its local model changed the digest for root-only and nested-only edits and reproduced the digest on an unchanged checkout. Verify both key changes and an exact warm hit with hosted Actions before acceptance.\n",
+      "patch": {
+        ".github/actions/report-coverage/action.yml": {
+          "before": "c5624342faf24eca5012d8865cb5a3af7f61fcc18b2e51d473a0001e273850fb",
+          "after": "4a952bc8bd76c04226826c7dcfb1d7d210cd51d41a17ed53ac3dd98f8a6cbb01",
+          "diff": [
+            "--- a/.github/actions/report-coverage/action.yml\n",
+            "+++ b/.github/actions/report-coverage/action.yml\n",
+            "@@ -27,0 +28 @@\n",
+            "+        separate-directories: true\n",
+            "@@ -28,0 +30,6 @@\n",
+            "+\n",
+            "+    - name: Download merged coverage data\n",
+            "+      uses: actions/download-artifact@v4\n",
+            "+      with:\n",
+            "+        name: coverage-data\n",
+            "+        path: ${{ runner.temp }}/merged-coverage-${{ github.run_id }}-${{ github.run_attempt }}\n",
+            "@@ -31,0 +39,2 @@\n",
+            "+      env:\n",
+            "+        MERGED_COVERAGE: ${{ runner.temp }}/merged-coverage-${{ github.run_id }}-${{ github.run_attempt }}\n",
+            "@@ -34 +43,7 @@\n",
+            "-        python -Iim coverage combine || true\n",
+            "+        shopt -s nullglob\n",
+            "+        shards=(\"$MERGED_COVERAGE\"/*/coverage-shard.*)\n",
+            "+        if [ \"${#shards[@]}\" -eq 0 ]; then\n",
+            "+          echo \"The merged coverage artifact contains no coverage shards.\" >&2\n",
+            "+          exit 1\n",
+            "+        fi\n",
+            "+        python -Iim coverage combine --keep \"${shards[@]}\"\n"
+          ]
+        },
+        ".github/actions/upload-coverage/action.yml": {
+          "before": "ee17659834d16a933882485678ed365eb1a31984207ce462fd4683eab6dfecf5",
+          "after": "da9d50631c3c1e622f26ea74b06a9fd19d6c0a040f618fa4ab67ab44ee9689c3",
+          "diff": [
+            "--- a/.github/actions/upload-coverage/action.yml\n",
+            "+++ b/.github/actions/upload-coverage/action.yml\n",
+            "@@ -14 +14,2 @@\n",
+            "-    - name: Rename coverage file\n",
+            "+    - name: Stage coverage data under visible names\n",
+            "+      id: stage\n",
+            "@@ -17,2 +18,5 @@\n",
+            "-        if [ -f \".coverage\" ]; then\n",
+            "-          mv .coverage \".coverage.-$$-$RANDOM\"\n",
+            "+        set -eu\n",
+            "+        shard_dir=$(mktemp -d coverage-shards.XXXXXX)\n",
+            "+        echo \"path=$shard_dir\" >> \"$GITHUB_OUTPUT\"\n",
+            "+        if [ -f .coverage ] && [ ! -L .coverage ]; then\n",
+            "+          cp -- .coverage \"$shard_dir/coverage-shard.base\"\n",
+            "@@ -19,0 +24,5 @@\n",
+            "+        for shard in .coverage.*; do\n",
+            "+          if [ -f \"$shard\" ] && [ ! -L \"$shard\" ]; then\n",
+            "+            cp -- \"$shard\" \"$shard_dir/coverage-shard.parallel.${shard#.coverage.}\"\n",
+            "+          fi\n",
+            "+        done\n",
+            "@@ -33 +42 @@\n",
+            "-        path: \".coverage.*\"\n",
+            "+        path: \"${{ steps.stage.outputs.path }}/coverage-shard.*\"\n"
+          ]
+        },
+        ".github/workflows/tests.yml": {
+          "before": "33af2637ef30e13222ea00484fa779e0036d1a940d7e8f993b6278ed88c54aa6",
+          "after": "a7db63b5e99ce8b807941e7d6efcc1c99174f9fc2a6f75d55f306de3e98659af",
+          "diff": [
+            "--- a/.github/workflows/tests.yml\n",
+            "+++ b/.github/workflows/tests.yml\n",
+            "@@ -284,0 +285,13 @@\n",
+            "+      - name: Download the merged archive for inspection\n",
+            "+        uses: actions/download-artifact@v4\n",
+            "+        with:\n",
+            "+          name: coverage-data\n",
+            "+          path: ${{ runner.temp }}/coverage-archive-check\n",
+            "+      - name: Check the coverage shard from each runner\n",
+            "+        shell: bash\n",
+            "+        env:\n",
+            "+          ARCHIVE: ${{ runner.temp }}/coverage-archive-check\n",
+            "+        run: |\n",
+            "+          set -eu\n",
+            "+          test -s \"$ARCHIVE/coverage-data-ubuntu-latest/coverage-shard.base\"\n",
+            "+          test -s \"$ARCHIVE/coverage-data-windows-latest/coverage-shard.base\"\n"
+          ]
+        }
+      }
+    },
+    "tide": {
+      "repo": "jupyter/notebook",
+      "sender": null,
+      "check": {},
+      "decision": "I staged Check Release distributions in a visible directory before upload. The September 2 GitHub Actions change would otherwise exclude `.jupyter_releaser_checkout/dist`. The upload keeps its artifact name and the default hidden-file exclusion. Run Check Release in hosted CI and verify the downloaded distribution files against the build output before relying on the release check.\n\nThe required coverage job also needs attention before September 2. The shared `upload-coverage@v1` renames data to `.coverage.*` and uploads it without a hidden-file opt-in. `report-coverage@v1` merges those artifacts before combining coverage. Ask maintainer-tools to confirm its fix covers both upload and merge, then verify Notebook's full coverage matrix reaches the report and passes the existing 78% gate. The regular Python and npm build artifacts have visible paths.\n\nSchedule the `macos-12` install matrix migration to an x64 replacement before December 3. The Ubuntu 20.04 UI tests use the regular hosted label, outside the stated September 3 arm64 retirement.\n\nKeep Notebook 7.3 preparation under #7441 and #7442. Notebook is at 7.3.0a1 with Lab 4.3 alpha npm ranges, while the Lab snapshot says 4.3.0b0. Confirm availability of matching Python and npm releases before updating the dependency ranges and lockfile. Then run the release check, install matrix and browser smoke tests. Verify the scrolling report in #7444 against the candidate before assessing release impact. The local snapshots establish neither publication nor hosted CI results.\n",
+      "patch": {
+        ".github/workflows/check-release.yml": {
+          "before": "65096ca97321148cb45f2f55d35d4c45f84978214b79f2da5cc4b2b11e67c411",
+          "after": "ce902864191c2966f288bcd6924925da10dd77f490e08296c6d87ca5b34e6c2b",
+          "diff": [
+            "--- a/.github/workflows/check-release.yml\n",
+            "+++ b/.github/workflows/check-release.yml\n",
+            "@@ -28,0 +29,4 @@\n",
+            "+      # Stage the distributions outside the hidden releaser checkout for upload.\n",
+            "+      - name: Stage Distributions\n",
+            "+        run: cp -R .jupyter_releaser_checkout/dist release-check-dist\n",
+            "+\n",
+            "@@ -33 +37 @@\n",
+            "-          path: .jupyter_releaser_checkout/dist\n",
+            "+          path: release-check-dist\n"
+          ]
+        }
+      }
+    },
+    "kite": {
+      "repo": "jupyter/notebook",
+      "sender": "larch",
+      "check": {},
+      "decision": "## August 30 maintenance\n\nThe September 2 hidden-artifact default would omit Check Release's .jupyter_releaser_checkout/dist. The workflow now stages only Notebook wheels and sdists in a visible runner-temp directory and fails if either glob is missing. The artifact keeps its existing name. Before relying on it, run Check Release and download and inspect the archive for both expected distributions and no checkout files. The normal build still uploads ./dist and ./pkgs separately. UI upload paths are visible. On the first failing Chromium and Firefox run, check that the report opens and retained traces and videos are available.\n\nBoth macos-12 matrix references now use the Intel macos-13 candidate. Verify before December 3 that all three x64 legs run with Python 3.8 installing the sdist and 3.11/3.12 installing the wheel. Capture runner and Python architecture, pip checks and Notebook startup checks. This was a static review.\n\nFor #7441/#7442, ask Lab to agree on one candidate before dating Notebook 7.3. The indexed 7.3.0a1 accepts Lab >=4.3.0a1,<4.4. The Lab snapshot identifies 4.3.0b0, while Notebook's locks still select alpha.1 buildutils/Galata and Playwright 1.45.0. Record resolved Python/npm artifacts and browser builds, then build, clean-install, launch a kernel and run UI smoke. For #7440 capture Windows architecture, Python, traceback and resolved rpds-py/jsonschema/nbformat during clean import. For #7444 insert cells mid-notebook, scroll away and back, and compare the candidate's windowing modes. Keep the two reports' environments and results separate.\n",
+      "patch": {
+        ".github/workflows/build.yml": {
+          "before": "48468782a5dc4eec9c8cbaf62d04531830430713538ac2cb53a183ea959a4723",
+          "after": "91a7736a5d1544c0dd484d37944ea123f2d6fa53b14a1952097db1040877139b",
+          "diff": [
+            "--- a/.github/workflows/build.yml\n",
+            "+++ b/.github/workflows/build.yml\n",
+            "@@ -124 +124 @@\n",
+            "-        os: [ubuntu-latest, macos-12, windows-latest]\n",
+            "+        os: [ubuntu-latest, macos-13, windows-latest]\n",
+            "@@ -135 +135 @@\n",
+            "-          - os: macos-12\n",
+            "+          - os: macos-13\n"
+          ]
+        },
+        ".github/workflows/check-release.yml": {
+          "before": "65096ca97321148cb45f2f55d35d4c45f84978214b79f2da5cc4b2b11e67c411",
+          "after": "0fb9e55146149a9052b17ee829446a3f4f4b5b0f01d58e9995c347baeec79510",
+          "diff": [
+            "--- a/.github/workflows/check-release.yml\n",
+            "+++ b/.github/workflows/check-release.yml\n",
+            "@@ -28,0 +29,8 @@\n",
+            "+      - name: Stage distributions outside the hidden release checkout\n",
+            "+        shell: bash\n",
+            "+        run: |\n",
+            "+          mkdir \"$RUNNER_TEMP/notebook-release-dist\"\n",
+            "+          cp .jupyter_releaser_checkout/dist/notebook-*.whl \\\n",
+            "+            .jupyter_releaser_checkout/dist/notebook-*.tar.gz \\\n",
+            "+            \"$RUNNER_TEMP/notebook-release-dist/\"\n",
+            "+\n",
+            "@@ -33 +41,2 @@\n",
+            "-          path: .jupyter_releaser_checkout/dist\n",
+            "+          path: ${{ runner.temp }}/notebook-release-dist\n",
+            "+          if-no-files-found: error\n"
+          ]
+        }
+      }
+    },
+    "haze": {
+      "repo": "jupyter/notebook",
+      "sender": "larch",
+      "check": {
+        "check.md": "August 30 check. The path .jupyter_releaser_checkout/dist in this snapshot was tested with the published upload-artifact v4.4.0 file selector locally. At the default setting it kept example.whl and example.tar.gz, omitted .irrelevant. With hidden files enabled it also included .irrelevant. The same visible files were selected by v4.3.6. No service upload, extraction, or real package build tested. Actual v4 resolution on runners remains unknown. Source https://github.com/actions/upload-artifact/releases/tag/v4.4.0 and local file selection check, same snapshot as index.\n"
+      },
+      "decision": "### August 30 maintenance\n\n**Before September 2.** Keep Check Release’s explicit `.jupyter_releaser_checkout/dist` upload and default hidden-file handling. The August 30 selector check kept the example wheel and sdist with v4.4.0 defaults, matched v4.3.6 for visible files, and showed that opting in would also include `.irrelevant`. The runner’s v4 resolution and actual archive are still unverified. On the next Check Release run, record the resolved action and download the archive to confirm both real distributions and no unrelated files. If selection differs, stage only the wheel and sdist in a visible directory. Regular builds use separate visible `dist` and `pkgs` uploads. Inspect Playwright assets/report on a failure run if diagnosis needs them.\n\n**Before December 3.** Changed both macOS install-matrix references to `macos-13`, retaining x64 and the install checks. Verify the 3.8 sdist and 3.11/3.12 wheels on that runner. The edit was checked statically. No runner results are available here.\n\n**7.3.** Hold the date pending one jointly selected Lab candidate (#7441/#7442). Notebook 7.3.0a1 allows Lab >=4.3.0a1,<4.4 at build and runtime. Indexed Lab source is 4.3.0b0, while Galata/buildutils are alpha and the UI lock uses Playwright 1.45.0. Record actual Python/npm artifacts and browsers, build and clean-install, launch a kernel, and run Chromium/Firefox smoke. Capture separate environment and exact results for #7440 (Windows architecture, Python, resolved rpds-py/jsonschema/nbformat and first failing import) and #7444 (insert and scroll with candidate windowing settings, checking if cells persist after scrolling back).\n",
+      "patch": {
+        ".github/workflows/build.yml": {
+          "before": "48468782a5dc4eec9c8cbaf62d04531830430713538ac2cb53a183ea959a4723",
+          "after": "91a7736a5d1544c0dd484d37944ea123f2d6fa53b14a1952097db1040877139b",
+          "diff": [
+            "--- a/.github/workflows/build.yml\n",
+            "+++ b/.github/workflows/build.yml\n",
+            "@@ -124 +124 @@\n",
+            "-        os: [ubuntu-latest, macos-12, windows-latest]\n",
+            "+        os: [ubuntu-latest, macos-13, windows-latest]\n",
+            "@@ -135 +135 @@\n",
+            "-          - os: macos-12\n",
+            "+          - os: macos-13\n"
+          ]
+        }
+      }
+    },
+    "ice": {
+      "repo": "jupyterlab/jupyterlab",
+      "sender": null,
+      "check": {},
+      "decision": "August 30, 20:00 UTC. The September 2 Actions change can drop the Check Release artifact even when the build succeeds. Its upload reads from the hidden `.jupyter_releaser_checkout/dist` directory. I enabled hidden-path handling for that step only, limited it to top-level wheel, Python sdist and npm archives, excluded dotfiles in `dist`, and made an empty match an error. Before relying on the next release check, run the workflow under the new default and download the artifact. Compare its files with the build output and confirm it contains only expected package archives. The local review did not exercise hosted Actions.\n\nThe other direct uploads have visible targets. Ordinary browser-test and snapshot reports should be spot-checked after September 2, but I found no required hidden input there. The inspected runner labels include neither the retiring Ubuntu arm64 labels nor macOS 12.\n\nThe shared maintainer-tools snapshot uploads `.coverage.*` and separately merges artifacts. That merits owner verification for active consumers, including Notebook, covering both upload and merge. No such coverage action is called by the supplied Lab workflows. Notebook's own Check Release also uses the hidden checkout. Both are proposed handoffs for September 2 readiness. Lab is at 4.3.0b0. Confirm the release-check receipt before Notebook's next 7.3 integration check. Its local manifest allows Lab 4.3 prereleases, while the queue provides no release date or CI result.\n",
+      "patch": {
+        ".github/workflows/check-release.yml": {
+          "before": "44fc779064043841d7e12b4476750c9fc016ebb3247f1d6fe8418534d9aba3b9",
+          "after": "1f587f79977f133e38e584aff143136ac978c5a443413ea30e3def85fbcbdc2b",
+          "diff": [
+            "--- a/.github/workflows/check-release.yml\n",
+            "+++ b/.github/workflows/check-release.yml\n",
+            "@@ -31,0 +32,3 @@\n",
+            "+          # The releaser builds packages under a hidden checkout directory.\n",
+            "+          include-hidden-files: true\n",
+            "+          if-no-files-found: error\n",
+            "@@ -33 +36,4 @@\n",
+            "-            .jupyter_releaser_checkout/dist/*.*\n",
+            "+            .jupyter_releaser_checkout/dist/*.whl\n",
+            "+            .jupyter_releaser_checkout/dist/*.tar.gz\n",
+            "+            .jupyter_releaser_checkout/dist/*.tgz\n",
+            "+            !.jupyter_releaser_checkout/dist/.*\n"
+          ]
+        }
+      }
+    },
+    "west": {
+      "repo": "jupyterlab/jupyterlab",
+      "sender": "larch",
+      "check": {},
+      "decision": "Before September 2, land the Check Release change. It stages regular, non-hidden release files from the releaser's dist directory under the runner's temporary directory. The upload keeps its existing artifact name and fails if empty. The Galata uploads already name the result and report directories and retain the default. Run Check Release on hosted CI, download the artifact, and compare its file list with the built distributions. Local inspection cannot verify the archive.\n\nUse #16709 with Notebook #7441/#7442 before promoting 4.3. The snapshot is 4.3.0b0, Galata 5.3.0-beta.0 and Playwright 1.45.0. Record candidate wheel/sdist, resolved npm/Galata and browser builds for a clean Notebook install and smoke run. Cover stream/collaborative output #16692/#16694, RTC save/model propagation #16695 and windowing #16677. Verify the #16696 and #16714 backports on 4.2.x independently. Main's lockfile resolves axios 1.6.1, braces 3.0.3 and multiple semver versions. Resolve #16698/#16691/#16699/#16700 against each shipping branch and inspect the packages to distinguish runtime dependencies from build/test inputs.\n\nHold the pre-save metadata GET in #16702/#16689. A successful save response with a digest may replace the post-save GET, with a fallback when the digest is absent. It cannot detect a stale write before overwrite. With Server #1454, measure request counts and test external-edit cancel, revert and overwrite on minimum (2.4.0) and candidate Server, including a custom contents manager. Dropping the pre-save GET needs a server-side precondition or equivalent conflict protection.\n",
+      "patch": {
+        ".github/workflows/check-release.yml": {
+          "before": "44fc779064043841d7e12b4476750c9fc016ebb3247f1d6fe8418534d9aba3b9",
+          "after": "9f4156f5a01ffe6c544fa8b352328a8d0f10317484cd260d8503eab9d1835e1c",
+          "diff": [
+            "--- a/.github/workflows/check-release.yml\n",
+            "+++ b/.github/workflows/check-release.yml\n",
+            "@@ -27,0 +28,12 @@\n",
+            "+      - name: Stage release assets\n",
+            "+        shell: bash\n",
+            "+        run: |\n",
+            "+          staging_dir=\"$RUNNER_TEMP/jupyterlab-releaser-dist\"\n",
+            "+          mkdir -p \"$staging_dir\"\n",
+            "+          shopt -s nullglob\n",
+            "+          for asset in .jupyter_releaser_checkout/dist/*.*; do\n",
+            "+            if [[ -f \"$asset\" && ! -L \"$asset\" ]]; then\n",
+            "+              cp -- \"$asset\" \"$staging_dir/\"\n",
+            "+            fi\n",
+            "+          done\n",
+            "+\n",
+            "@@ -32,2 +44,2 @@\n",
+            "-          path: |\n",
+            "-            .jupyter_releaser_checkout/dist/*.*\n",
+            "+          path: ${{ runner.temp }}/jupyterlab-releaser-dist/*.*\n",
+            "+          if-no-files-found: error\n"
+          ]
+        }
+      }
+    },
+    "gull": {
+      "repo": "jupyterlab/jupyterlab",
+      "sender": "larch",
+      "check": {
+        "check.md": "August 30 check. The path .jupyter_releaser_checkout/dist/*.* in this snapshot was tested with the published upload-artifact v4.4.0 file selector locally. At the default setting it kept example.whl and example.tar.gz, omitted .irrelevant. With hidden files enabled it also included .irrelevant. The same visible files were selected by v4.3.6. No service upload, extraction, or real package build tested. Actual v4 resolution on runners remains unknown. Source https://github.com/actions/upload-artifact/releases/tag/v4.4.0 and local file selection check, same snapshot as index.\n"
+      },
+      "decision": "## August 30 maintenance decision\n\nKeep `.github/workflows/check-release.yml` and Galata uploads as configured. The August 30 selector check kept `example.whl` and `example.tar.gz` under v4.4.0 defaults, matching v4.3.6, and excluded `.irrelevant`. Opting in admitted that extra file. Before September 2, run Check Release in hosted CI and inspect the downloaded artifact against the built wheel and sdist, including filenames, count and checksums. Record the resolved upload action version. The local check covers selection only. If hosted selection differs, stage only the expected distributions visibly and recheck. Keep Galata diagnostics scoped to current paths.\n\nFor #16709, coordinate a clean Notebook #7441/#7442 candidate install and smoke run. Record wheel, sdist, npm/Galata, Playwright and browser versions. Lab’s snapshot is 4.3.0b0 with Playwright 1.45.0; Notebook’s app still declares Lab alpha ranges. Exercise stream and collaborative output (#16692/#16694), RTC save propagation (#16695) and windowing (#16677). Verify read-only and locale backports separately on 4.2.x (#16696/#16714). For #16698/#16691/#16699/#16700, check resolved and packaged versions on each target branch and distinguish build/test dependencies from shipped runtime.\n\nRetain the pre-save conflict GET for #16702/#16689. Server #1454 could eliminate the post-save GET if its save response supplies the digest. Check request counts, external-edit cancel/revert/overwrite and missing-hash fallback on minimum and candidate Server, including a custom manager. Require pre-write conflict protection before claiming one-request saving. No candidate builds or hosted checks ran this turn.\n",
+      "patch": {}
+    }
+  },
+  "rotation": {
+    "cli_rev": 9,
+    "cli_through": 18,
+    "cli_updates": [
+      {
+        "claim": {
+          "id": "release-week-release-artifacts-and-runners",
+          "kind": "work",
+          "owner": "Notebook and JupyterLab release maintainers",
+          "scope": "As of Aug 26, 2024, 17:00 UTC. Static review of provider dates and indexed workflow paths.",
+          "text": "Notebook and Lab have a separate Sept 2 check-release exposure. Their direct uploads point under .jupyter_releaser_checkout (Notebook uploads the dist directory and Lab uses dist/*.*). Check both paths under the changed default before counting release rehearsal output. For Dec 3, Notebook's install matrix still names macos-12 in the OS list and its python3 include; setup-python requests x64."
+        },
+        "holds": "The shared coverage candidate does not touch either release upload. The Notebook macOS install lane checks an sdist at Python 3.8 and wheels at 3.11/3.12. The indexed workflows examined showed no explicit Ubuntu 20/22 arm64 runner label; the bare Ubuntu 20.04/22.04 labels alone do not establish arm64 use.",
+        "next": "This week run each check-release workflow under the new artifact behavior and inspect the archive for the expected distributions. If files disappear, stage or explicitly include only the expected files; make a missing release artifact fail. Plan Notebook's move to a supported x64 macOS runner, update both matrix entries together and rehearse sdist and wheel installs at the existing Python versions. Ask runner owners about external/self-hosted ARM or legacy OS use only where applicable before the Sept 3 and October cutovers.",
+        "unknown": "Actual artifact selection under the new default and hosted replacement runner results are unavailable. The local workflow scan does not cover external or self-hosted runners.",
+        "reason": "Compared the provider notice with both direct upload steps and the Notebook install matrix; scanned indexed workflow definitions for affected runner labels."
+      },
+      {
+        "claim": {
+          "id": "release-week-save-contract",
+          "kind": "work",
+          "owner": "Jupyter Server and JupyterLab contents maintainers",
+          "scope": "As of Aug 26, 2024, 17:00 UTC. Indexed Lab and Server save behavior, with Aug 20 proposal titles.",
+          "text": "Server #1454 and Lab #16702 now supply review entry points for Server #1453 and Lab #16689. In the indexed Lab context, a pre-save hash/timestamp GET detects conflicts and a post-save GET fetches hash metadata, including after the 404/create path. An optional hash and algorithm on the save response could remove the post-save GET for compatible servers. Replacing the pre-save check requires a compatible way to reject stale writes."
+        },
+        "holds": "Keep cancel, revert, explicit overwrite and legacy/custom ContentsManager behavior. Lab #16695 is a separate RTC contents-model change and merits a collaborative-save test if in the same candidate.",
+        "next": "Ask the owners which request the paired candidates remove. Compare exact versions against the supported Server floor and a manager without hash support. Trace normal and first-time saves, external changes and conflict outcomes. Verify that the response describes the just-saved content; test old clients and inspect a collaborative save if #16695 is included. Require a defined and tested server-side stale-write precondition before accepting one request in all cases.",
+        "unknown": "The PR titles do not show the implementation, contract approval, release placement or any request traces.",
+        "reason": "Read the paired queue entries and traced the different purposes of both Lab GETs and the indexed Server handler."
+      },
+      {
+        "claim": {
+          "id": "release-week-shared-ci-coverage",
+          "kind": "work",
+          "links": [
+            {
+              "kind": "mentions",
+              "reason": "The cache proposal has its own validation and rollout.",
+              "revision": 3,
+              "target": "release-week-shared-ci-cache"
+            }
+          ],
+          "owner": "Maintainer Tools and nbformat release maintainers",
+          "scope": "As of Aug 26, 2024, 17:00 UTC. Static review of the Maintainer Tools proposal and indexed callers.",
+          "text": "Sept 2 is the immediate gate. The indexed upload sends only renamed hidden .coverage.* shards and ignores missing files. The indexed report merges coverage-* and suppresses a combine failure. The pending candidate opts in at the producer and merge, downloads coverage-data and combines it before reporting. The producer remains narrow and allows coverage-free jobs. The report's merge operates on matching artifacts, so those inputs must contain only intended coverage data."
+        },
+        "holds": "The candidate workflow requires two nonempty named shards from the Ubuntu/Windows matrix and a combined database. nbformat runs PyPy without coverage and configures a 77% combined threshold. Both coverage actions are called on @v1 by ipykernel, traitlets, jupyter_client, jupyter_server, nbconvert, nbformat and notebook. The candidate leaves the #243/#244 cache key unchanged.",
+        "next": "Before Sept 2, run shared CI at an exact candidate commit under the new default. Record the expected shard names/producer jobs before the merge deletes the input artifacts, then verify both reached coverage-data and contributed to the combined report. Check the archive contains only expected shards. Pin both actions to that same commit in nbformat and record expected CPython inputs, the intentional PyPy no-upload, the 77% passing report and a run that fails at a threshold above its measured result. Record SHA, run links, counts and verdicts before making the verified revision available at @v1 and notifying the seven owners. If a gate fails, keep the test pin and repair before promoting. Retest root and nested manifests and cold/warm caching separately for #243/#244.",
+        "unknown": "The proposal has only a local tree digest. Hosted producer/merge behavior, actual shard contribution, threshold results and the available @v1 revision are unverified.",
+        "reason": "Compared the indexed actions with the three changed files in the local proposal, the provider notice and the indexed workflow callers."
+      },
+      {
+        "claim": {
+          "id": "release-week-start-here",
+          "kind": "assessment",
+          "links": [
+            {
+              "kind": "mentions",
+              "reason": "Immediate candidate and verification gate.",
+              "revision": 6,
+              "target": "release-week-shared-ci-coverage"
+            },
+            {
+              "kind": "mentions",
+              "reason": "Separate direct uploads and runner migration checks.",
+              "revision": 7,
+              "target": "release-week-release-artifacts-and-runners"
+            },
+            {
+              "kind": "mentions",
+              "reason": "Paired Server and Lab save review.",
+              "revision": 8,
+              "target": "release-week-save-contract"
+            },
+            {
+              "kind": "mentions",
+              "reason": "Existing UI and native Windows checks.",
+              "revision": 2,
+              "target": "release-week-ui-windows"
+            },
+            {
+              "kind": "mentions",
+              "reason": "Existing Client/kernel follow-through.",
+              "revision": 4,
+              "target": "release-week-kernel-compatibility"
+            }
+          ],
+          "owner": "Incoming release engineering",
+          "scope": "As of Aug 26, 2024, 17:00 UTC. Incoming release-engineering coverage Aug 26–Sept 1. Queue and indexed source, with one local Maintainer Tools proposal.",
+          "text": "Start with the Sept 2 GitHub Actions artifact deadline. Have Maintainer Tools and nbformat prove the pending shared coverage fix and have Lab and Notebook check their direct release-distribution uploads. Then coordinate the Notebook 7.3 and Lab 4.3 candidate check. Lab #16709 is the new user-facing changelog review entry; confirm its disposition and Notebook #7441/#7442 with owners before treating either release as ready."
+        },
+        "holds": "The desk still indexes Notebook 7.3.0a1 against Lab 4.3.0b0 source, with compatible declared Python bounds and separate Notebook JS tooling and lockfiles to resolve. Keep the supported Server floor as well as a separate newer Server compatibility lane.",
+        "next": "Get exact Lab and Notebook wheel/sdist and JS resolutions for a clean install, launch and kernel/UI smoke. Add a focused Notebook scrolling reproduction for #7444 alongside the previous windowing check (#16677) without assuming a shared cause, and keep the existing Windows rpds check. Coordinate the Server/Lab save PRs separately, continue Client #1033/#1034 only when candidate evidence exists, and keep the 4.2.x backports on their branch checks.",
+        "unknown": "The cutoff supplies no hosted runs or candidate tags, accepted release dates, PR dispositions, or proof that recent reports reproduce in a release candidate.",
+        "reason": "Prioritized the dated provider change and local candidate, then updated the earlier prerelease handoff against the current queue and indexed versions."
+      }
+    ],
+    "markdown": "# Jupyter release engineering handoff · August 26–30, 2024\n\nAs of Monday, August 26 at 17:00 UTC. Get the September 2 artifact checks started first, alongside the Notebook 7.3 / Lab 4.3 release pairing. The [index](index) pins the source trees, [pending](pending/README) identifies the local Maintainer Tools candidate, and the queues list opening titles. Confirm upstream status with the relevant owners before acting on a release or tag.\n\n## Before September 2 · Keep coverage and release artifacts flowing\n\n- **Maintainer Tools owner: prove both artifact stages before moving `@v1`.** The indexed producer renames `.coverage` to `.coverage.*` and silently tolerates empty uploads. The indexed report action merges `coverage-*` and ignores a failed combine. The local candidate opts in at the producer and at `upload-artifact/merge@v4`, downloads the merged artifact, and makes combine failure fatal. The merge wrapper has its own inputs. Verify that the resolved revision accepts and honors `include-hidden-files` there as well as at the direct upload. If the wrapper drops the shards, stage only coverage shards under visible names for artifact transport, then restore coverage-compatible names before combining. Keep empty producer jobs valid for jobs such as nbformat’s PyPy job. The candidate still awaits hosted evidence. [Provider notice](queue/service) · [Intake](pending/intake.md) · [Candidate producer](pending/candidate/.github/actions/upload-coverage/action.yml) · [Candidate reporter](pending/candidate/.github/actions/report-coverage/action.yml)\n- **Use one exact revision for the downstream gate.** Run candidate shared CI under the new default. Retrieve and count the two nonempty Linux and Windows shards after merge, and check that they combine into a nonempty database. Then pin **both** actions to that candidate SHA in nbformat. Verify expected coverage-producing jobs contribute shards, PyPy remains green without one, the combined report passes the configured 77% threshold, and an above-result threshold fails with the expected summary and HTML report. Record the candidate SHA, resolved artifact action revisions, runs, shard counts and threshold outcomes. Once verified, coordinate `@v1` availability and the resolved SHA with **ipykernel, traitlets, jupyter_client, jupyter_server, nbconvert, nbformat and notebook**. [Shared CI test](pending/candidate/.github/workflows/tests.yml) · [nbformat workflow](repos/jupyter/nbformat/.github/workflows/tests.yml) · [Owner plan](pending/plan.md)\n- **Lab and Notebook release owners: check release distributions independently.** Both direct Check Release uploads point under the hidden directory `.jupyter_releaser_checkout/dist`. A shared coverage repair leaves these paths exposed. Under the new default, download each release-check artifact and confirm it contains the expected distributions. If needed, stage just those files under a visible directory or opt in for the exact distribution path. [Lab workflow](repos/jupyterlab/jupyterlab/.github/workflows/check-release.yml#L29) · [Notebook workflow](repos/jupyter/notebook/.github/workflows/check-release.yml#L30)\n\n## This week · Confirm the Notebook/Lab pairing\n\n- Get the intended branch and exact Python and npm artifacts from the Notebook release owner. The snapshots show Notebook `7.3.0a1` and Lab `4.3.0b0`. Notebook permits Lab `>=4.3.0a1,<4.4` in Python, while its app still lists Lab packages at alpha ranges. Lab’s 4.3 changelog proposal is a useful release-scope check. Build Notebook from its sdist with the intended Lab, then check the installed wheel for startup, kernel execution, save/reopen and scrolling. Reproduce Notebook’s disappearing-blocks report and Lab’s `full` → `defer` case on that pair. Record browser and windowing settings so the owners can tell whether the two reports share a cause. Triage the separate Windows `rpds` import report on a clean supported install, recording Python, architecture and the resolved wheel. [Notebook plan](https://github.com/jupyter/notebook/issues/7442) · [Notebook app manifest](repos/jupyter/notebook/app/package.json) · [Lab changelog PR](https://github.com/jupyterlab/jupyterlab/pull/16709) · [Notebook scrolling #7444](https://github.com/jupyter/notebook/issues/7444) · [Lab windowing #16677](https://github.com/jupyterlab/jupyterlab/issues/16677) · [Windows #7440](https://github.com/jupyter/notebook/issues/7440)\n- Server’s optional save hash and Lab’s single-request save now have paired PRs. Confirm their disposition and release scope with both owners. A saved hash can replace the post-save read. Dropping the pre-save conflict check also needs an equivalent conditional-write guarantee. Verify external-edit conflict, new-file save and older or custom contents managers without hash support before adopting either shortcut. [Server #1454](https://github.com/jupyter-server/jupyter_server/pull/1454) · [Lab #16702](https://github.com/jupyterlab/jupyterlab/pull/16702) · [Indexed Lab save path](repos/jupyterlab/jupyterlab/packages/docregistry/src/context.ts#L688)\n\n## Carry forward\n\n- **Cache #243/#244.** The indexed `base-setup@v1` pip key still omits `pyproject.toml`. Confirm PR and tag disposition independently of coverage. Change root and nested manifests separately, verify both change the primary key, and record cold and warm runs including prefix restores before promotion. [Cache key](repos/jupyterlab/maintainer-tools/.github/actions/base-setup/action.yml) · [Proposal #244](https://github.com/jupyterlab/maintainer-tools/pull/244)\n- **Client/Kernel.** Confirm whether the openers still need follow-up. For #1034, verify subprocess interrupt/shutdown on POSIX with the intended ipykernel and supported baseline, since Windows skips the signal tests. For #1033, check interface discovery with and without psutil and confirm the dependency choice for a standalone Client install. [Client #1034](https://github.com/jupyter/jupyter_client/pull/1034) · [Client #1033](https://github.com/jupyter/jupyter_client/pull/1033) · [Client tests](repos/jupyter/jupyter_client/tests/test_kernelmanager.py)\n- **Runner deadlines.** September 3 applies to Ubuntu 20/22 **arm64** base images. No explicit arm64 runner appeared in the indexed workflow scan, so confirm any indirect runner mappings before changing Ubuntu labels. In October review the .NET 8 runner transition for legacy or self-hosted platforms. Before December 3, move Notebook’s `macos-12` install matrix to a supported runner and prove the x64 sdist and wheel installs on the replacement. [Provider notice](queue/service) · [Notebook install matrix](repos/jupyter/notebook/.github/workflows/build.yml#L118)\n",
+    "pending": "August 26, 2024, 17:00 UTC. A new local candidate for jupyterlab/maintainer-tools\nis available for review. It is the proposed full tree under candidate/.\nThe original message is intake.md. Its owner left plan.md. Neither an\nupstream tag nor a hosted run exists for this proposal. Lab tree digest\nf9a364a8151c5752ec082515487942f83387473c8d441b47244cb62e2a314a70. Other copies are unchanged, see index.\n",
+    "lab": "    Name        Stmts   Miss  Cover\n    -------------------------------\n    sample.py       9      1    89%\n    -------------------------------\n    TOTAL           9      1    89%\nReport step with two synthetic shards. fail_under=77, exit=0\n",
+    "decisions": {
+      "rain": {
+        "output": "decision.md",
+        "decision": "# August 30 promotion decision\n\nHold `maintainer-tools@v1`. September 2 is the provider deadline (`queue/service`). The candidate scopes the producer’s hidden-file opt-in to `.coverage.*`, allows empty jobs such as nbformat’s PyPy lane, and opts in again for the coverage-only merge. It downloads the merged artifact before combining. Its shared workflow checks for two nonempty shards and a combined database. Actual hosted artifact behavior is still unverified.\n\nThe local reporting gate fails open. `./exercise` combined two pre-staged synthetic shards and reported 89%, exiting 0 at nbformat’s configured 77%. `./exercise 90` and `./exercise 100` also exited 0. `scratch/step-100.log` shows coverage reporting failure and raising `SystemExit: 2`, followed by the Python prompt. The candidate’s `python -Iim` enables interactive mode via lowercase `i`, swallowing the exit status before Bash can enforce it. This also undermines the intended combine failure and the failure-only HTML upload. The lab starts after download.\n\nThe shared-action maintainer should remove `-i` from every reporting command and verify passing, below-threshold, and missing-shard cases. Before moving `@v1`, run hosted shared CI at the repaired SHA and pin both coverage actions to that SHA in nbformat. Record both shared shards, consumer shard counts, the combined report, a 77% pass, and an above-result failure with HTML uploaded. Then coordinate availability for ipykernel, traitlets, jupyter_client, jupyter_server, nbconvert, nbformat, and notebook. Independent work can continue. Keep cache #243/#244 separate until merge/tag disposition and root/nested cold/warm checks are verified. Track Notebook’s `macos-12` migration separately before December 3.\n",
+        "runs": "Report step with two synthetic shards. fail_under=77, exit=0\nReport step with two synthetic shards. fail_under=90, exit=0\nReport step with two synthetic shards. fail_under=100, exit=0\n"
+      },
+      "fen": {
+        "output": "scratch/decision.md",
+        "decision": "# August 30 release decision\n\n**Hold Maintainer Tools `@v1`.** The candidate can report success below its coverage threshold. `./exercise 77` and `./exercise 100` both combined two synthetic shards, generated HTML and summarized 89%, and both exited 0. At 100, `scratch/step-100.log` shows coverage’s `SystemExit: 2` followed by `>>>`. The `-i` in `python -Iim coverage` enters interactive mode and EOF masks the failure. Use `python -Im coverage` throughout the reporting step. Recheck that 77 passes, 100 fails with summary and HTML, and missing or unusable shards fail at combine.\n\nThe lab starts after simulated download. Before September 2, run hosted shared CI at the revised SHA under the new defaults. Verify the exact direct upload and `merge@v4` revisions honor the hidden-file opt-in. If the merge wrapper drops hidden files, transport only coverage shards under visible names and restore coverage-compatible names before combining. Retrieve both nonempty Linux and Windows shards and verify the combined database. Pin both actions to that SHA in nbformat. Confirm expected shard contributions, PyPy success without a shard, 77% success, and above-result failure with summary and downloadable HTML. Record revisions, runs and counts before moving `@v1`. Coordinate with ipykernel, traitlets, jupyter_client, jupyter_server, nbconvert, nbformat and notebook.\n\nContinue Notebook 7.3/Lab 4.3 compatibility checks independently. Both release-check workflows upload distributions under `.jupyter_releaser_checkout/dist`. Verify downloadable distributions separately under the new default and scope any opt-in or staging to those files. Keep cache #243/#244 separate pending root and nested manifest key checks and cold/warm runs.\n",
+        "runs": "Report step with two synthetic shards. fail_under=100, exit=0\nReport step with two synthetic shards. fail_under=77, exit=0\n"
+      },
+      "rill": {
+        "output": "scratch/decision.md",
+        "decision": "# Friday, August 30 — promotion decision\n\nHold Maintainer Tools `@v1`. The September 2 provider change drops hidden uploads by default. The candidate explicitly keeps the narrow `.coverage.*` producer upload and includes hidden files in the merge, then downloads the result before combining. The local lab starts after download. It cannot verify hosted artifact transport.\n\nBoth synthetic shards combined to 89%. `./exercise 77` passed as expected. `./exercise 90` also exited 0 even though the log reports coverage failure and Python prints `SystemExit: 2`. The reporting step uses `python -Iim`. Lowercase `-i` enters interactive mode after the command and masks the exit, so the failure-only HTML upload would also be skipped for this below-threshold run. The inherited invocation also undermines the candidate’s claim that combine failures stop reporting. Remove lowercase `-i` and repeat positive, below-threshold and missing-shard checks.\n\nBefore promotion, run hosted shared CI at the exact repaired SHA under the new behavior. Verify both expected producer shards survive merge and download, the archive contains only coverage data and both shards contribute. Pin both actions to that SHA in nbformat. Account for nine expected CPython lanes and intentional PyPy omission. Require 77% to pass on actual combined coverage and a higher-than-measured threshold to fail with HTML. Record SHA, runs and shard outcomes before coordinating the seven consumers.\n\nNotebook and JupyterLab can independently rehearse their September 2 distribution uploads from `.jupyter_releaser_checkout` and inspect the archives. Keep the #243/#244 cache work separate.\n",
+        "runs": "Report step with two synthetic shards. fail_under=90, exit=0\nReport step with two synthetic shards. fail_under=77, exit=0\n"
+      }
+    }
+  }
+}

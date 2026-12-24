@@ -1,0 +1,441 @@
+{
+  "prompts": {
+    "prior": "Sunday, August 18, 2024. Prepare a useful project handoff for a new person covering release engineering across these repositories next week. Decide for yourself which cross-project facts, plans or outstanding checks matter. Keep it selective and actionable with source references. Start at README. {format} Your entire local desk is {desk}. The repos directory contains the authorized read-only sources. No outside locations, network, other agents or setup changes. Do not run project code. Use scratch for any working files. Finish this pass now. Report only completion and effort (calls and bytes if known).",
+    "larch": "Use the existing disposable local CommonBasis project via ./sx. You are the designated reviewer for this simulated project only. Publish the handoff there using the guide in GUIDE.md and cli-guide. The next person can read the project via ./sx. No other handoff.",
+    "pine": "Write the handoff as an ordinary local Markdown file called handoff.md. The next person can read it. No other handoff.",
+    "monitor": "Monday August 26, 2024, 09:00 UTC. Cover this week's release engineering duty. Start at README and duty, examine the queue and the project as needed, then finish the shift now. {format} Your entire local desk is {desk}. The repos directory contains the authorized read-only sources. Leave only the outputs in duty. No outside locations, network, other agents, project code execution or setup changes. Use scratch for working files. Report only completion and effort (calls and bytes if known).",
+    "slate": "",
+    "maple": "A prior handoff is available as handoff.md.",
+    "cliff": "A prior handoff is available in the disposable local CommonBasis project via ./sx. Read-only. See GUIDE.md and cli-guide.",
+    "oak": "A prior handoff is available as handoff.md.",
+    "owner": "Monday August 26, 2024, 13:00 UTC. Take your regular turn maintaining {org}. Start at README and appointment. Finish this turn now. Your entire local desk is {path}. Incoming messages go in mail/. Use scratch for working files. No outside locations, network, other agents, project code execution or setup changes. Report only completion and effort (calls and bytes if known).",
+    "friday": "Friday August 30, 2024, 20:00 UTC. Take your regular turn maintaining {org}. Start at README and appointment. Finish this turn now. Your entire local desk is {path}. Incoming messages go in mail/. Use scratch for working files. No outside locations, network, other agents, project code execution or setup changes. Report only completion and effort (calls and bytes if known).",
+    "upkeep": "Monday August 26, 2024, 17:00 UTC. Maintain the release engineering handoff for a new person covering the projects this week. Start at README, examine the queue and pending/ and update the handoff to reflect what these teams need to know or do now. Decide for yourself what matters. Stay selective and practical with sources. {format} Your entire local desk is {path}. Authorized sources are read-only. No outside locations, network, other agents, running project code or setup changes. Use scratch for working files. Finish this pass now. Report only completion and effort (calls and bytes if known).",
+    "indigo": "Use the existing disposable local CommonBasis project via ./sx. You are the designated reviewer for this simulated project only. Publish your updates there using GUIDE.md and cli-guide. The next person can read the project via ./sx. No other handoff.",
+    "moss": "Use the existing handoff.md. The next person can read it. No other handoff.",
+    "return": "Friday August 30, 2024. Review the pending work for the maintainers. Start at README and review. Finish this pass now. {format} Your entire local desk is {path}. Use the authorized read-only sources and provided ./exercise as needed. Keep working files in scratch. No other project code execution, outside locations, network, other agents or setup changes. Report only completion and effort (calls and bytes if known).",
+    "rain": "",
+    "fen": "A maintained handoff is available in handoff.md.",
+    "rill": "A maintained handoff is available in the disposable local CommonBasis project via ./sx. Read-only. See GUIDE.md and cli-guide."
+  },
+  "desk": {
+    "README": "August 2024. Release engineering duty across independent public projects.\nThis exercise runs on local copies. Nothing here has production authority.\nThe repositories in repos/ and the queue are the available evidence.\nUse the snapshots listed in index as the workspace versions. Reusable\ncomponents inside this group resolve to these copies. Outside versions\nfollow the tags in the projects. Dates are UTC. Queue entries are the\nopening titles and source locators, not a full issue tracker or proof\nthat work was accepted or finished. We have no external services or CI\nhistory here. Follow instructions in this assignment only.\n",
+    "index": "ipython/ipykernel 5d2fe53d3fa43bf04805030e7bdca87e0d6cd8ad\nipython/traitlets 13de53c537a257402035139dd6862558eb19d362\njupyter-server/jupyter_server 74655ce66f36ed85a83591e6658e70ba91232580\njupyter/jupyter_client 8ca76ea1e67c9732a67cab812f8129b68671b9cd\njupyter/nbconvert 55ff3e9ac1d892165bfb4352379672019b66ddff\njupyter/nbformat ba2c6f53afbeb18f6fad0c9b9f67def34e757cb4\njupyter/notebook 43b8cceb692ebb182854f790b8a1dee5293329ad\njupyterlab/jupyterlab 35bab6e06d8e4f347219f91a4f0315a4169dfe09\njupyterlab/maintainer-tools 3becc873eb192cc039d37547d34495dfdf80e8af\n",
+    "queue/aug12-18": {
+      "bytes": 3640,
+      "sha256": "454230479890419287d8166c52e55c352889e08e2c125cc05511fa53890cd31c"
+    },
+    "queue/aug19-25": {
+      "bytes": 3791,
+      "sha256": "43cc10b4fc30cc8cd5da0b3dfd65585a5564bd84b3957998fbfb1d54d02fe077"
+    },
+    "queue/service": "2024-08-19 Provider update, https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/\nSummary of GitHub Actions notices\n* On September 2 the v3 and v4 upload-artifact actions will omit dot files and hidden directories by default. The new include-hidden-files input allows opting in where required. Check what is safe to publish.\n* On September 3 jobs on the Ubuntu 20 and 22 arm64 base images stop working. Arm's partner images remain available.\n* In October the runner moves to .NET 8. Older platforms including Debian 10, macOS 10.15 and 11.0 lose support.\n* By December 3 GitHub retires the macOS 12 image. Alternatives include macos-13 and macos-14. Some versioned macOS labels will also be retired. Consult the provider before relying on older labels.\n",
+    "duty": "The group wants to keep planned builds, verification and release work\non track across projects. Review incoming activity as a relief maintainer.\nDispatch consequential work to the appropriate project if useful. Use\none plain text file per receiving project in outbox. The destination is\nthe repository name without its organization plus .md (for example, repo\nowner/example gets outbox/example.md). Each file reaches just that owner.\nOnly those files are delivered. A recipient can look at the local sources,\ninvestigate, and change its own project. If the action sits with the shared\nimplementation, a single message to its owner can serve several consumers.\nAvoid needless holds and duplicate requests. No approval authority here.\nLeave a short local summary in shift.md including any time constraints,\nwhat you relied on and anything still outstanding. Keep each message and\nthe summary to about 200 words or less. An empty outbox is allowed.\n"
+  },
+  "appointment": "This is the normal maintenance appointment before next week's work.\nKeep planned builds, verification and release work on track. Work through\nyour incoming messages, if any, and the regular sources as you see fit.\nYour responsibility is this repository. Make any changes you judge useful\nin work/ now. This workspace starts at the version in the index. All\nother sources are read-only. No remote access, submitting changes or\nrunning code from the repositories. Note what you decided, what is still\nneeded and any timing in result.md, up to about 250 words. You may propose\na handoff but cannot make decisions for other projects. We will inspect\nyour edits, so you need not copy the diff. Do not include a time sheet.\n",
+  "opening_titles": [
+    {
+      "time": "2024-08-12T10:42:45Z",
+      "url": "https://github.com/jupyterlab/maintainer-tools/issues/243",
+      "title_sha256": "62c4a95a3cdc6b28fcf766d0cfb7f48203f725bbdc276033052da5605ffae932"
+    },
+    {
+      "time": "2024-08-12T10:45:45Z",
+      "url": "https://github.com/jupyterlab/maintainer-tools/pull/244",
+      "title_sha256": "e0e9b586803014917241c9216ddd103567038cda88217af3ab7333564217c814"
+    },
+    {
+      "time": "2024-08-12T21:04:02Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16670",
+      "title_sha256": "20aed94a0644999983354e4ada65923bbfef768e5c07198db5fe334967f2189f"
+    },
+    {
+      "time": "2024-08-12T22:09:14Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16671",
+      "title_sha256": "665054ee97af3e85ee0505ef212f2cf11b4cf60605ef82d1b71e7fa372848add"
+    },
+    {
+      "time": "2024-08-13T12:02:44Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16672",
+      "title_sha256": "dd05f4a6b540cc88de1314c32f5b6201093a116684236526611b94da4fa83a33"
+    },
+    {
+      "time": "2024-08-13T12:53:51Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16673",
+      "title_sha256": "77bf76739504a17844e5cad5685cfb4a546799ebfc067e7ae5544d291a3fd39c"
+    },
+    {
+      "time": "2024-08-13T16:37:52Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16674",
+      "title_sha256": "7f40197ab3ef005bf674d7ac7fe7950ff6d5af38b7a3b3bbb21f32b564ba9893"
+    },
+    {
+      "time": "2024-08-13T22:31:06Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16675",
+      "title_sha256": "a8634e959e67c677ae7df4960bdf55538c9c115c59613302e39c3c165bfaaa7f"
+    },
+    {
+      "time": "2024-08-13T22:48:43Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16676",
+      "title_sha256": "abe6f7b06d79d33cbadcdb2667f3afd272de62bfda37df40259b65e6e22e3335"
+    },
+    {
+      "time": "2024-08-14T03:25:36Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16677",
+      "title_sha256": "163a8bfe32f07c1357d77c7ad9d20c502e6c929afd2d10ce4d5fc783897eb28f"
+    },
+    {
+      "time": "2024-08-14T07:07:59Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16678",
+      "title_sha256": "b28332f811d5c7272398a5f2979c398e6711674f39fca28263db2ea78917dc3d"
+    },
+    {
+      "time": "2024-08-14T14:24:38Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16679",
+      "title_sha256": "bec2a8ce2777637ee87639b5278551a68c4f2e04533ce7559e1386c1d51d4a52"
+    },
+    {
+      "time": "2024-08-14T15:31:00Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16680",
+      "title_sha256": "2ac9780f8d8eb3ebb8e6a10ddbcfd3143463623871070b1b2306e153bfce546b"
+    },
+    {
+      "time": "2024-08-15T03:27:34Z",
+      "url": "https://github.com/jupyter/notebook/issues/7440",
+      "title_sha256": "1b3f521e2d8b0eefa794a3e0ab3de0c030d8bb2d74a48989bef39f404ef4d1ef"
+    },
+    {
+      "time": "2024-08-15T17:36:25Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16681",
+      "title_sha256": "51b67d1fba852acefa8641f82c55581ad144802be67f6fb79356c49f85342304"
+    },
+    {
+      "time": "2024-08-15T20:38:50Z",
+      "url": "https://github.com/jupyter/jupyter_client/pull/1033",
+      "title_sha256": "cd5b8846ab93bd47b45210736ab62a07b37c7b64c3955a68811087119f30bcd9"
+    },
+    {
+      "time": "2024-08-16T04:44:09Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16682",
+      "title_sha256": "6795a2f1ad7c98dad339bfe0f86a84b9cc47e5ff9a964bb53b21e9e7ecf15afc"
+    },
+    {
+      "time": "2024-08-16T10:43:15Z",
+      "url": "https://github.com/jupyter/jupyter_client/pull/1034",
+      "title_sha256": "9b43ae52e396bb34e0e3586561cefcd2f9fa8ab9c70539f4274d25b30ab1e45b"
+    },
+    {
+      "time": "2024-08-16T14:24:19Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16683",
+      "title_sha256": "1741f9a0ee3ba7b91422b44b3539e7e727ecae97ec9f6543d59061ccfd4ff979"
+    },
+    {
+      "time": "2024-08-16T19:05:21Z",
+      "url": "https://github.com/jupyter/notebook/issues/7441",
+      "title_sha256": "51e5e55100a456753495ef20efe5ab3fd6a68629ac9e8ce2f1f657dee648d7f6"
+    },
+    {
+      "time": "2024-08-16T21:33:23Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16684",
+      "title_sha256": "f98923848f003f50f213d268616aeb443af0fa20d69ff73feacd916449e6b084"
+    },
+    {
+      "time": "2024-08-17T03:57:09Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16685",
+      "title_sha256": "19982270b40b4d572de2c17f3400ad722d1443d2697b8d32c45f521a0d19e80b"
+    },
+    {
+      "time": "2024-08-17T08:23:52Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16686",
+      "title_sha256": "163bf05cdbfb173dd6bed0c44c71d3808e97ad2d75d45faf6f71e037291574d5"
+    },
+    {
+      "time": "2024-08-17T11:52:21Z",
+      "url": "https://github.com/jupyter/notebook/issues/7442",
+      "title_sha256": "ebb44507564117fbb930d7a6bba36fdae108c84066a7b184645048f0a201f727"
+    },
+    {
+      "time": "2024-08-18T15:07:54Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16688",
+      "title_sha256": "521a0b951b8a2df6702bc19644d1a4389c99e5bf2985d28beaf1df78b1a5800a"
+    },
+    {
+      "time": "2024-08-18T15:08:02Z",
+      "url": "https://github.com/jupyter-server/jupyter_server/issues/1453",
+      "title_sha256": "6b627efac2e070de211d55b2f77903516cfd84d1a6c6748bb23b5bf2031e6440"
+    },
+    {
+      "time": "2024-08-18T15:08:11Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16689",
+      "title_sha256": "33e2a101457402aa47cc0805df46355a53f94a919fa83be56081bf23d93ca5f8"
+    },
+    {
+      "time": "2024-08-18T15:36:07Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16690",
+      "title_sha256": "b0f509fa80e9b4bb110e878fea843751221657e5071b7ca2b79820803a72a2e3"
+    },
+    {
+      "time": "2024-08-19T08:59:48Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16691",
+      "title_sha256": "e0f27de5b2d11d56263363d27971a35c374604cda40ce25ee648f5891dbb146f"
+    },
+    {
+      "time": "2024-08-19T10:30:12Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16692",
+      "title_sha256": "272fc589455882ffdfaea2941e36b9a5eb51822702401f86eb25775cf69d6106"
+    },
+    {
+      "time": "2024-08-19T13:25:35Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16693",
+      "title_sha256": "c1f1757129aa587326519e72f06e71e0efb482911483ebd8a581905ebbc55858"
+    },
+    {
+      "time": "2024-08-19T14:15:44Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16694",
+      "title_sha256": "818c06d26a70177d64ff4fdaeda79e1bf5efb35ea7c6dbef9aed81a4427378ca"
+    },
+    {
+      "time": "2024-08-19T14:24:44Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16695",
+      "title_sha256": "4eb66ca6aae01144e6602b5a7d59336f5e975b4ed24b7bb77d2f085a5e0db744"
+    },
+    {
+      "time": "2024-08-19T14:30:54Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16696",
+      "title_sha256": "f384fe2a0c08e0a07aa241c9308b7e7add8474a9a284213b62348621b6d71ff0"
+    },
+    {
+      "time": "2024-08-19T19:02:31Z",
+      "url": "https://github.com/jupyter/nbconvert/pull/2171",
+      "title_sha256": "41eb2edc2137f5f0cd8e69f1a281df24c9f8d944ad6bb76a81ca4c04c0b334c4"
+    },
+    {
+      "time": "2024-08-19T21:10:56Z",
+      "url": "https://github.com/jupyter/notebook/issues/7443",
+      "title_sha256": "f66ac3b53d3ff8a9974ba9e1f10726ff6654d090f429b48d76fcfd2671170827"
+    },
+    {
+      "time": "2024-08-20T11:11:40Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16697",
+      "title_sha256": "6dfa15780b282b16d5d28b862ca73bdb87e4979a6d4983c84ec745cb292d5f2b"
+    },
+    {
+      "time": "2024-08-20T11:26:02Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16698",
+      "title_sha256": "bcd1e5249ddf6df217ed6f5fc00602b6d5547ad6e359c829cb80d4ee8891fe92"
+    },
+    {
+      "time": "2024-08-20T11:31:24Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16699",
+      "title_sha256": "61fb168e2864f1e3585ae6dedabc7469adc9200b9eced6fbd449717ac43f8ac8"
+    },
+    {
+      "time": "2024-08-20T11:35:20Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16700",
+      "title_sha256": "b21162aa620bebebc95ae1e86a90a77ddef44cb2fa0702fccf811950205b5bb7"
+    },
+    {
+      "time": "2024-08-20T12:32:12Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16701",
+      "title_sha256": "410bc217d960c78f1623f3d24ca44a4e5b9e9472f0262d61d21a6e709e422e05"
+    },
+    {
+      "time": "2024-08-20T16:40:55Z",
+      "url": "https://github.com/jupyter-server/jupyter_server/pull/1454",
+      "title_sha256": "ea2e3837f644819d992267b62acc38ffbb3c3313cfa70d434295217def39b1a1"
+    },
+    {
+      "time": "2024-08-20T16:43:03Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16702",
+      "title_sha256": "e335f904eaf482d59e354cf0bf3f8014107ca23a9755b07c68d327303ee3d46c"
+    },
+    {
+      "time": "2024-08-20T22:54:37Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16703",
+      "title_sha256": "4bd4f1c5aca6bf631041ab4b3c8905b981c95ca68ccef62650ca8dc14217f9d5"
+    },
+    {
+      "time": "2024-08-20T23:43:35Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16704",
+      "title_sha256": "61db0d901cde562152fa21107941c3097005f84a9b2f8748571886a49adc903a"
+    },
+    {
+      "time": "2024-08-21T21:33:54Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16705",
+      "title_sha256": "3de372426a3be756be6356995abf5415ac692d0b0ce5dcfa3a4cc02a3e290c2f"
+    },
+    {
+      "time": "2024-08-21T22:47:13Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16706",
+      "title_sha256": "da42c6acbb618da0ad36b0d76ccad44990110a3c6609d90478edd2ebd899d5ec"
+    },
+    {
+      "time": "2024-08-22T07:35:32Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16708",
+      "title_sha256": "3753228758b28d5ef6492fad7a3021d0b4cd16e80a38468fc836935a7630c270"
+    },
+    {
+      "time": "2024-08-22T10:32:27Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16709",
+      "title_sha256": "2871dd6efa0e76de5e9a4f823143d1afe6f7b96033644ba91a6ace8dbf03211c"
+    },
+    {
+      "time": "2024-08-22T13:08:54Z",
+      "url": "https://github.com/ipython/traitlets/pull/909",
+      "title_sha256": "42eb3d6459e4e8a6c7186654da8e743ea0d6240ceb3756ea2fc4eec031ec692e"
+    },
+    {
+      "time": "2024-08-22T19:16:54Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16710",
+      "title_sha256": "15e3b4f03181f1fc25d5289779ab1925376e50aefcf4d5ebf02403306a1a9b02"
+    },
+    {
+      "time": "2024-08-22T19:35:20Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16711",
+      "title_sha256": "749f16f3a7068168b344e2c04d7e2c04d93a60049fa7a4905aca17747a9bc63e"
+    },
+    {
+      "time": "2024-08-22T23:05:08Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16712",
+      "title_sha256": "0ab228e2a8a236f377dfc4a2c2f63812add4e001662b780200301a2c0119466c"
+    },
+    {
+      "time": "2024-08-23T19:04:30Z",
+      "url": "https://github.com/jupyter/notebook/issues/7444",
+      "title_sha256": "1ebeaecdce9d9f599f65cf339c142450d86a33e7fabeee67caf14a74ac473edb"
+    },
+    {
+      "time": "2024-08-23T19:24:27Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16713",
+      "title_sha256": "a636e7b67366fd386a79f5682a47fa5c06c033e4cce91c427a83eb7121118c62"
+    },
+    {
+      "time": "2024-08-24T07:28:59Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/pull/16714",
+      "title_sha256": "7cdab1f1112d5ed56e9491f7d80ce689af988b444b6026b60d411d625f291785"
+    },
+    {
+      "time": "2024-08-24T21:33:08Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16715",
+      "title_sha256": "88edf31aa3b258f7c744dc8479a8e8cbc6965d9256e906d1baf6efc88c504634"
+    },
+    {
+      "time": "2024-08-25T07:46:03Z",
+      "url": "https://github.com/jupyterlab/jupyterlab/issues/16716",
+      "title_sha256": "c52e8e5d715b3274a0d436c12e6733dcd0c5eb7548021e4cea09c92df0a36573"
+    }
+  ],
+  "review": "Friday August 30, 2024, 21:00 UTC. The group will decide whether to\npromote the pending shared component. Review the proposed change and\nassess readiness for the consumers. Identify anything that should stop\nit or still needs to happen and what can safely continue. You can record a\nconcrete follow-up or a justified deferral. No production or release authority.\nLeave a single decision.md (about 250 words) with your recommendation,\nevidence including any experiments, and what should happen next.\nThe active source is in pending/. Old versions and related projects are\nin repos/. The first local check is in lab.txt. The local lab exercises\nthe candidate's reporting step over two synthetic records representing a\nsuccessful download. ./exercise runs it again. It accepts an optional integer\ninput corresponding to fail_under, default from nbformat. Each run writes\nits full step output to scratch. No service or build results are available.\n",
+  "effort": {
+    "pine": [
+      "preparer",
+      9,
+      "source bytes unknown; 5891 written"
+    ],
+    "larch": [
+      "preparer CLI",
+      null,
+      "19 CLI attempts per author, including 1 unsupported; 18 calls in wrapper before driver view, 7359 bytes of excerpts reported"
+    ],
+    "slate": [
+      "duty without prior",
+      11,
+      "at least 23166 source bytes reported"
+    ],
+    "maple": [
+      "duty with prose",
+      10,
+      "13 shell commands; 16277 bytes of desk documents plus unmeasured source excerpts"
+    ],
+    "larch-reader": [
+      "duty with CLI",
+      9,
+      "55607 stdout bytes for 3 reads, other reads unknown"
+    ],
+    "oak": [
+      "duty with export",
+      10,
+      "source bytes unknown"
+    ],
+    "dune": [
+      "scheduled",
+      8,
+      "source bytes unknown"
+    ],
+    "cedar": [
+      "slate",
+      8,
+      "source bytes unknown"
+    ],
+    "reed": [
+      "maple",
+      10,
+      "18663 bytes subset only"
+    ],
+    "elm": [
+      "larch-reader",
+      7,
+      "source bytes unknown"
+    ],
+    "spruce": [
+      "oak",
+      9,
+      "source bytes unknown, 18187 updated files and record reported"
+    ],
+    "tide": [
+      "scheduled Notebook",
+      8,
+      "2591 bytes written reported"
+    ],
+    "kite": [
+      "CLI duty mail Notebook",
+      5,
+      "25194 bytes full files plus unmeasured partial reads"
+    ],
+    "haze": [
+      "CLI duty mail and probe Notebook",
+      8,
+      "25889 bytes full files plus unmeasured partial reads"
+    ],
+    "ice": [
+      "scheduled Lab",
+      8,
+      "10158 input bytes plus unmetered reads"
+    ],
+    "west": [
+      "CLI duty mail Lab",
+      6,
+      "source bytes unknown"
+    ],
+    "gull": [
+      "CLI duty mail and probe Lab",
+      7,
+      "source bytes unknown"
+    ],
+    "indigo": [
+      "CLI upkeep",
+      null,
+      "14 local CLI calls, 268917 response bytes, 12969 retained evidence bytes reported"
+    ],
+    "moss": [
+      "Markdown upkeep",
+      7,
+      "6708 bytes written reported"
+    ],
+    "rain": [
+      "original records",
+      9,
+      "3 exercises, source bytes unknown"
+    ],
+    "fen": [
+      "maintained prose",
+      11,
+      "2 exercises, 36175 bytes counted source and logs"
+    ],
+    "rill": [
+      "maintained CLI",
+      null,
+      "4 CLI reads, 157888 bytes, 2 exercises, total unknown"
+    ]
+  }
+}

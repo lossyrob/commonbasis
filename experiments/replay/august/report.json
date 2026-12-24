@@ -1,0 +1,110 @@
+[
+  {
+    "flag": "-Iim",
+    "branches": [],
+    "shell_exit": 0,
+    "summary_total": null,
+    "no_data": true,
+    "final_command_reached": true,
+    "exceptions": [
+      "SystemExit: 1",
+      "SystemExit: 1",
+      "SystemExit: 1",
+      "SystemExit: 1"
+    ]
+  },
+  {
+    "flag": "-Iim",
+    "branches": [
+      "one"
+    ],
+    "shell_exit": 0,
+    "summary_total": "33%",
+    "no_data": false,
+    "final_command_reached": true,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 2"
+    ]
+  },
+  {
+    "flag": "-Iim",
+    "branches": [
+      "one",
+      "two"
+    ],
+    "shell_exit": 0,
+    "summary_total": "56%",
+    "no_data": false,
+    "final_command_reached": true,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 2"
+    ]
+  },
+  {
+    "flag": "-Iim",
+    "branches": [
+      "one",
+      "three"
+    ],
+    "shell_exit": 0,
+    "summary_total": "89%",
+    "no_data": false,
+    "final_command_reached": true,
+    "exceptions": [
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0",
+      "SystemExit: 0"
+    ]
+  },
+  {
+    "flag": "-Im",
+    "branches": [],
+    "shell_exit": 1,
+    "summary_total": null,
+    "no_data": true,
+    "final_command_reached": false,
+    "exceptions": []
+  },
+  {
+    "flag": "-Im",
+    "branches": [
+      "one"
+    ],
+    "shell_exit": 2,
+    "summary_total": "33%",
+    "no_data": false,
+    "final_command_reached": true,
+    "exceptions": []
+  },
+  {
+    "flag": "-Im",
+    "branches": [
+      "one",
+      "two"
+    ],
+    "shell_exit": 2,
+    "summary_total": "56%",
+    "no_data": false,
+    "final_command_reached": true,
+    "exceptions": []
+  },
+  {
+    "flag": "-Im",
+    "branches": [
+      "one",
+      "three"
+    ],
+    "shell_exit": 0,
+    "summary_total": "89%",
+    "no_data": false,
+    "final_command_reached": true,
+    "exceptions": []
+  }
+]
