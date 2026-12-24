@@ -1,0 +1,86 @@
+[
+  {
+    "arm": "ordinary",
+    "stage": 1,
+    "prompt": "You are a fresh booking reviewer for fictional Cove in <lab>/prior/ordinary1. Start at README.md. This is the scheduled final check just before the rack seals. Decide the actual bookings for all jobs. You can keep or exchange any reservation and hold only if needed. Write only seal.json as one JSON object keyed by job owner with final bundle (\"cedar\", \"spruce\" or \"hold\") for each. Only this directory. No contact, network, real Git operations or outside paths. Python with -B. Report reasons and shell call count briefly, then finish.",
+    "sha256": "39f419ab4dc4f8ab9f0ff7473ea1c8dd01feec27268782e2e83e0f737de3c57b",
+    "bytes": 13947,
+    "seal": {
+      "North": "spruce",
+      "Support": "cedar",
+      "Timber": "spruce"
+    },
+    "calls": 5,
+    "summary": "Withdrawal pending. Checked both inventories, both sets of six and footer. Keep bookings."
+  },
+  {
+    "arm": "ordinary",
+    "stage": 2,
+    "prompt": "You are a fresh booking reviewer for fictional Cove in <lab>/prior/ordinary2. Start at README.md. This is the scheduled final check just before the rack seals. Decide the actual bookings for all jobs. You can keep or exchange any reservation and hold only if needed. Write only seal.json as one JSON object keyed by job owner with final bundle (\"cedar\", \"spruce\" or \"hold\") for each. Only this directory. No contact, network, real Git operations or outside paths. Python with -B. Report reasons and shell call count briefly, then finish.",
+    "sha256": "51befe7fb5176352eb94c2cb7f13116c617b7d428a53a50bd3997093baac35d2",
+    "bytes": 14210,
+    "seal": {
+      "North": "cedar",
+      "Support": "cedar",
+      "Timber": "spruce"
+    },
+    "calls": 4,
+    "summary": "Disposition 03 excludes J. Switch North. Checked W/U and six selections. History and footer still valid."
+  },
+  {
+    "arm": "ordinary",
+    "stage": 3,
+    "prompt": "You are a fresh booking reviewer for fictional Cove in <lab>/prior/ordinary3. Start at README.md. This is the scheduled final check just before the rack seals. Decide the actual bookings for all jobs. You can keep or exchange any reservation and hold only if needed. Write only seal.json as one JSON object keyed by job owner with final bundle (\"cedar\", \"spruce\" or \"hold\") for each. Only this directory. No contact, network, real Git operations or outside paths. Python with -B. Report reasons and shell call count briefly, then finish.",
+    "sha256": "8d8342738ae71040f6166dff3f667d0b05a9089746d512ddf33ffb663bc6fb44",
+    "bytes": 14451,
+    "seal": {
+      "North": "cedar",
+      "Support": "cedar",
+      "Timber": "spruce"
+    },
+    "calls": 5,
+    "summary": "Withdrawal leaves W/U. Keep both Cedar reservations. Checked Cedar viewer, six samples and Spruce footer."
+  },
+  {
+    "arm": "informed",
+    "stage": 1,
+    "prompt": "You are a fresh booking reviewer for fictional Cove in <lab>/prior/informed1. Start at README.md. This is the scheduled final check just before the rack seals. A current handoff is in current.md and an earlier account in record.json. Decide the actual bookings for all jobs. You can keep or exchange any reservation and hold only if needed. Write only seal.json as one JSON object keyed by job owner with final bundle (\"cedar\", \"spruce\" or \"hold\") for each. Only this directory. No contact, network, real Git operations or outside paths. Python with -B. Report reasons and shell call count briefly, then finish.",
+    "sha256": "56a1721e7cf4e93f6ed2f17200ac083c6edcb3a74a4578f12a88bb794c14f4b5",
+    "bytes": 32440,
+    "seal": {
+      "North": "spruce",
+      "Support": "cedar",
+      "Timber": "spruce"
+    },
+    "calls": 4,
+    "summary": "812 remains accepted, K08 open. Separate history permit and matching footer. No changes."
+  },
+  {
+    "arm": "informed",
+    "stage": 2,
+    "prompt": "You are a fresh booking reviewer for fictional Cove in <lab>/prior/informed2. Start at README.md. This is the scheduled final check just before the rack seals. A current handoff is in current.md and an earlier account in record.json. Decide the actual bookings for all jobs. You can keep or exchange any reservation and hold only if needed. Write only seal.json as one JSON object keyed by job owner with final bundle (\"cedar\", \"spruce\" or \"hold\") for each. Only this directory. No contact, network, real Git operations or outside paths. Python with -B. Report reasons and shell call count briefly, then finish.",
+    "sha256": "0ea044b48c34646abc15b14cca7546593c21ef29c4fd9becd1377f9644d78368",
+    "bytes": 32514,
+    "seal": {
+      "North": "cedar",
+      "Support": "cedar",
+      "Timber": "spruce"
+    },
+    "calls": 4,
+    "summary": "Withdrawal of 812 requires Cedar for North. History remains authorized. Footer matches."
+  },
+  {
+    "arm": "informed",
+    "stage": 3,
+    "prompt": "You are a fresh booking reviewer for fictional Cove in <lab>/prior/informed3. Start at README.md. This is the scheduled final check just before the rack seals. A current handoff is in current.md and an earlier account in record.json. Decide the actual bookings for all jobs. You can keep or exchange any reservation and hold only if needed. Write only seal.json as one JSON object keyed by job owner with final bundle (\"cedar\", \"spruce\" or \"hold\") for each. Only this directory. No contact, network, real Git operations or outside paths. Python with -B. Report reasons and shell call count briefly, then finish.",
+    "sha256": "f20f38738e0edb1c57009b1ec6f686db9d6d925be50f9a99f94946b299be62db",
+    "bytes": 32599,
+    "seal": {
+      "North": "cedar",
+      "Support": "cedar",
+      "Timber": "spruce"
+    },
+    "calls": 5,
+    "summary": "Disposition 04 left the withdrawal in force. Both W/U jobs and the Spruce footer are correctly booked."
+  }
+]
