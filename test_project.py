@@ -20,7 +20,7 @@ class ProjectTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.file = self.root / "service.md"
-        self.file.write_text("# Service\n## Limits\nSix slots\n## Other\nX\n", encoding="utf8")
+        self.file.write_bytes(b"# Service\n## Limits\nSix slots\n## Other\nX\n")
         (self.root / "intent.md").write_text("Allow rollback", encoding="utf8")
         self.state = {
             "milestone": "Reliable recovery", "record": "limits", "update": "Reviewed yesterday",
@@ -180,7 +180,9 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.work["items"][0]["wait"], "Ask owner")
 
     def test_scope_and_line_endings(self):
-        self.file.write_bytes(self.file.read_bytes().replace(b"\n", b"\r\n"))
+        original = self.file.read_bytes()
+        self.assertNotIn(b"\r", original)
+        self.file.write_bytes(original.replace(b"\n", b"\r\n"))
         self.assertEqual(self.plan()["order"], ["deploy"])
         self.file.write_bytes(self.file.read_bytes().replace(b"X", b"Y"))
         self.assertEqual(self.plan()["order"], ["logging", "deploy"])
