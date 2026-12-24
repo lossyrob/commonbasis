@@ -1,0 +1,123 @@
+[
+  {
+    "server": "old",
+    "plugin": "client",
+    "method": "get",
+    "parameters": [
+      "self",
+      "path",
+      "content",
+      "type",
+      "format",
+      "load_alternative_format"
+    ],
+    "calls": [
+      {
+        "line": 150,
+        "keywords": [
+          "path",
+          "type",
+          "format",
+          "content",
+          "md5"
+        ],
+        "args": 0,
+        "matches": false
+      }
+    ]
+  },
+  {
+    "server": "fixed",
+    "plugin": "client",
+    "method": "get",
+    "parameters": [
+      "self",
+      "path",
+      "content",
+      "type",
+      "format",
+      "load_alternative_format"
+    ],
+    "calls": [
+      {
+        "line": 154,
+        "keywords": [
+          "path",
+          "type",
+          "format",
+          "content",
+          "require_hash"
+        ],
+        "args": 0,
+        "matches": false
+      },
+      {
+        "line": 167,
+        "keywords": [
+          "path",
+          "type",
+          "format",
+          "content"
+        ],
+        "args": 0,
+        "matches": true
+      }
+    ]
+  },
+  {
+    "server": "save",
+    "plugin": "client2",
+    "method": "save",
+    "parameters": [
+      "self",
+      "model",
+      "path"
+    ],
+    "calls": [
+      {
+        "line": 247,
+        "keywords": [
+          "require_hash"
+        ],
+        "args": 2,
+        "matches": false
+      }
+    ]
+  },
+  {
+    "server": "base",
+    "plugin": "client2",
+    "method": "save",
+    "parameters": [
+      "self",
+      "model",
+      "path"
+    ],
+    "calls": [
+      {
+        "line": 245,
+        "keywords": [],
+        "args": 2,
+        "matches": true
+      }
+    ]
+  },
+  {
+    "server": "revised",
+    "plugin": "client2",
+    "method": "save",
+    "parameters": [
+      "self",
+      "model",
+      "path"
+    ],
+    "calls": [
+      {
+        "line": 245,
+        "keywords": [],
+        "args": 2,
+        "matches": true
+      }
+    ]
+  }
+]
