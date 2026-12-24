@@ -1034,15 +1034,15 @@
       "observed": "A timely authorized booking review matched early delivery in three simulated scenarios. A later Kubernetes PR reversed a merged default. Separate board items held five of 35 approved code and test exceptions. The live routing question remains open.",
       "sha256": "7dd15d82c2d2d67d209d2123a6060515504a8d44ac8df21da446907fc0081ab2"
     },
+    "periodEleven": {
+      "source": "experiments/factory/periods/11.md",
+      "observed": "Two granted exceptions were unusable without the source exchange. The third reply only authorized a proposal. A reviewer anticipated a merge under a different identifier and a manager changed the order. The study supplied the owner and delivery. Independent routing remains open.",
+      "sha256": "616523a20621cac138d1aaf9fe7d158058f984c792529e6a4dbc285e567709a0"
+    },
     "renameRead": {
       "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
       "source": "docs/design/observability.md#following-the-repository-rename",
       "sha256": "6d88d265c90896f7b923783ac332beb7164a10b482762eb4f67be4b820e38814"
-    },
-    "periodEleven": {
-      "source": "experiments/factory/periods/11.md",
-      "observed": "Three accurate notes did not give a successor enough evidence for an exception. A reviewer anticipated a merge under a different identifier and a manager changed the order. The study supplied the owner and delivery. Independent routing remains open.",
-      "sha256": "139d0c58b9fdc451b4402823e4aeea4955ad443aa730a880a756cfaa327e6974"
     }
   },
   "commitments": {
@@ -1154,7 +1154,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "6d88925b1938816987c1aeb829d03b00cf514832afa8d93cfb17ef0902649c4c"
+            "reviewed": "ecccdd0a2bae70748764e1078a12b105a8c7dcf0e06ef83ed6e73bf81d4aeef9"
           }
         },
         "unassistedRouting": {
