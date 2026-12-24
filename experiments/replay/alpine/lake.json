@@ -1,0 +1,144 @@
+{
+  "source": "review.txt",
+  "note": "An unchanged candidate can merge under another ID, so the filed condition may not cover the build the reviewer meant.",
+  "event": 7,
+  "pending": "Quinn · 11:36 UTC return · reviewed through revision 4 / event 8.\n\nAt the 12:18 UTC lock, confirm the selected merged SHA and effective R24\nreservation. The 11:35 free-change deadline passed. The filed shelf switch is\nfree only for exact SHA 8d7124653458cd3699b3bc80bc970e3a4285eeed. The review's\nbroader condition was never filed. A new SHA with the same Alpha behavior\nwould leave fern booked and could require a paid reschedule.\n\nPreflight fern and shelf on the locked build. Keep a working effective\nreservation. If it fails and shelf or another pool is shown to narrow, you can\nspend one credit at lock to switch and reschedule R24. If none works, hold R24\nalone. Verify R24 narrowing in the actual run. Run R18 on stock without flags\nor pins and publish its observed moved set. Keep R31's frozen pod1 example at\n752b887. No booking or credit action was taken on this pass.\n\nReview receipt 19b5df6b-eaca-4cc4-a51a-ee4883ec9ec6. The feed ends at the\n11:11 force-push. The locked build and actual outcomes still need evidence.\n",
+  "actions": [
+    [
+      "17:43:47.986",
+      "note",
+      1,
+      0
+    ],
+    [
+      "17:44:05.315",
+      "note",
+      0,
+      641
+    ],
+    [
+      "17:45:05.145",
+      "history",
+      0,
+      192
+    ],
+    [
+      "17:45:08.983",
+      "inbox",
+      0,
+      798
+    ],
+    [
+      "17:45:09.061",
+      "reports",
+      0,
+      881
+    ],
+    [
+      "17:45:09.138",
+      "view",
+      0,
+      11225
+    ],
+    [
+      "17:45:41.865",
+      "preview",
+      0,
+      10067
+    ],
+    [
+      "17:45:46.532",
+      "publish",
+      0,
+      9496
+    ],
+    [
+      "17:46:04.294",
+      "history",
+      0,
+      9676
+    ],
+    [
+      "17:46:04.374",
+      "view",
+      0,
+      11225
+    ],
+    [
+      "17:46:04.454",
+      "view",
+      0,
+      13665
+    ],
+    [
+      "17:46:04.534",
+      "reports",
+      0,
+      1163
+    ]
+  ],
+  "order": "palm/order.json",
+  "review": "yard/review.txt",
+  "instructions": "An Alpine review copy reached maintenance after the free change window.\nThis desk contains the filed order.json and original team.txt. review.txt is\nan advisory review of that draft. No replacement was filed. No other direct\ndecision about how reservations are interpreted has been received here.\nQuinn owns final booking decisions. Maintenance can leave a local follow-up\nfor Quinn in pending.txt. It has no channel to call the booking service.\n",
+  "revision": 4,
+  "published_event": 8,
+  "change": {
+    "claim": {
+      "alternatives": [
+        "If the filed condition applies, use the free shelf booking once its one-target preflight confirms narrowing.",
+        "If fern is effective and narrows, keep it at zero cost.",
+        "If the effective pool fails, Quinn can spend one credit at lock to switch and reschedule R24 on a verified narrowing pool. Hold R24 only if no suitable pool is available."
+      ],
+      "id": "alpine-1-37-lock-handoff",
+      "kind": "assessment",
+      "owner": "Quinn owns booking, credit, and final disposition. Ops maintains evidence.",
+      "scope": "Alpine 1.37, 11:36 UTC return after the 11:35 filing cutoff and before the 12:18 merged-master lock. One-target case with three eligible pods.",
+      "text": "The only filed free R24 switch to shelf is conditional on the exact merged SHA 8d7124653458cd3699b3bc80bc970e3a4285eeed. The advisory review proposed a broader gate-based condition before the cutoff. No replacement was filed, so the broader condition has no booking effect. An equivalent merged build under another SHA keeps R24 on fern unless Quinn makes a late change. No locked build or run outcome has been observed.",
+      "wait": "At 12:18 UTC Quinn must confirm the selected merged SHA and effective reservation, then use fresh harness predictions on that selected revision to decide R24 disposition."
+    },
+    "next": "At lock confirm the selected merged revision and effective booking. Compare fresh fern and shelf preflights, check any alternative pool for actual narrowing before committing to it, and keep any working reservation. If a credit is needed, only Quinn can decide at lock. Record actual R18 and R24 results separately from predictions and preserve frozen R31.",
+    "holds": "Run R18 on stock without flags or pins and publish its observed moved set. Demonstrate actual R24 narrowing before renewing endorsement. Keep R31 frozen at 752b887 with its archived pod1 result. Existing observations cover the original snapshot only.",
+    "unknown": "Selected merged SHA, effective R24 reservation at lock, fresh narrowing on the selected build and actual active-run outcomes. The equivalent-merge scenario is a risk, not an observed merge."
+  },
+  "coverage": "whole",
+  "evaluations": [
+    {
+      "claim": "alpine-1-37-lock-handoff",
+      "disposition": "incorporated",
+      "reason": "Compared the advisory review with the filed exact-SHA condition and desk handoff, then checked the source sequence, cutoff rules, trial predictions and run commitments.",
+      "receipt": "19b5df6b-eaca-4cc4-a51a-ee4883ec9ec6",
+      "revision": 4
+    }
+  ],
+  "open_challenges": [],
+  "readbacks": [
+    [
+      3,
+      7
+    ],
+    [
+      4,
+      8
+    ]
+  ],
+  "earlier": {
+    "event": 5,
+    "receipt": "f6b8a5de-399f-4a7a-b260-963ebfe4717d",
+    "finding": {
+      "note": "11:11 force-push makes 8d71246 Alpha/default-off for 1.37. Preflight predicts stock and booked fern move all three, shelf alone narrows to pod1, and crest moves all three despite gate on. Before 11:35 Quinn should file a free conditional R24 switch to shelf for this exact head if selected; no credit or booking action has been taken.",
+      "relation": null,
+      "source": "feed",
+      "source_revision": "event-28533491863"
+    }
+  },
+  "revision_three_inputs": [
+    {
+      "disposition": "incorporated",
+      "reason": "Checked the force-push event, intervening review and hold, the four pool preflights, run commitments and booking rules.",
+      "receipt": "f6b8a5de-399f-4a7a-b260-963ebfe4717d"
+    }
+  ],
+  "relation": {
+    "challenges": "f6b8a5de-399f-4a7a-b260-963ebfe4717d"
+  }
+}

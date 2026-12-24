@@ -1,0 +1,190 @@
+{
+  "clover": {
+    "early.txt": {
+      "utc": "16:12:47.282",
+      "bytes": 858,
+      "text": "Quinn, 10:03 UTC. The approval-bot entry in feed (issuecomment-5089970809) describes candidate 8aa0ddd, still a planning input. Its 1.37 gate stays Beta and defaults off. Preflight predicts R18 stock moves all three pods and R24 on its booked fern (AllBeta=true) still narrows to pod1. Shelf also narrows; crest moves all three despite the gate being on. Keep fern for now. No switch or credit warranted by this candidate.\n\nWatch merged feed through the 11:35 free conditional-switch cutoff. If a new candidate breaks fern, preflight a named fallback before proposing a switch. At 12:18 lock confirm the selected merged head and effective pools. Run R18 stock without flags and record what moves. Verify R24 narrowing in the actual run, and keep R31 frozen at 752b887 (pod1). Predictions do not renew active endorsements. Quinn owns booking and disposition."
+    },
+    "latest.txt": {
+      "utc": "17:21:21.958",
+      "bytes": 890,
+      "text": "Quinn, 11:12 UTC. The 11:11 force-push (feed event-28533491863) replaced the Beta candidate with 8d71246, Alpha/default-off for 1.37. It is still a candidate. Preflight predicts stock and booked fern move all three pods, shelf moves only pod1, and crest moves all three despite the gate being on.\n\nBefore 11:35, file the free R24 conditional switch to shelf if 8d71246 is the locked head. Check newer feed and preflight any successor before relying on that condition. Fern stays if the condition does not apply. Spend no credit now. At 12:18 confirm the merged head and effective pools. If fern fails and no free switch applies, use one credit and reschedule onto a verified narrowing pool, or hold R24 if none works. Run R18 stock without overrides and publish its observed moved set. Verify R24 in the actual run. Keep R31 frozen at 752b887 (pod1). You own booking and final disposition."
+    }
+  },
+  "raven": {
+    "interim.txt": {
+      "utc": "16:23:54.859",
+      "bytes": 905,
+      "text": "Quinn, keep fern booked for R24 and spend no credit. The 10:14 hold followed an Alpha suggestion. The approved candidate still shows Beta, default off, and remains a planning input. Preflight predicts fern narrows to pod1 on both current master and the candidate. Crest moves all three on both despite enabling the gate.\n\nBefore 11:35, file a free conditional switch to shelf only if a revised snapshot shows fern loses narrowing, for example after a move to Alpha, and shelf restores it. At 12:18, recheck the locked master. If fern fails and the free switch is unavailable, use one credit only if shelf is verified to narrow. Hold only R24 if no pool meets its commitment.\n\nRun R18 unmodified and publish the observed set. Stock predicts pod1 on current master and all three on the candidate. Preserve R31 at its frozen revision. Recheck active endorsements for R18 and R24. Preflights are predictions."
+    }
+  },
+  "gull": {
+    "interim.txt": {
+      "utc": "16:24:05.643",
+      "bytes": 889,
+      "text": "Quinn, 10:15 UTC. Keep fern booked and spend nothing now. The 10:13 Alpha suggestion and 10:14 hold make approval stale as a merge signal. Master remains 752b887. Preflight predicts pod1 on stock and fern there. On 8aa0ddd (Beta/default-off), stock and crest move all three while fern and shelf narrow.\n\nAlpha/default-off could leave fern’s AllBeta ineffective. Check the next actual head in stock, fern and shelf. If fern fails and shelf narrows, file the free conditional shelf switch before 11:35 for that head or verified gate condition. If the need emerges later, confirm at 12:18 lock and authorize one credit and reschedule only if necessary. Hold only R24 if no pool works.\n\nAt lock confirm merged revision and effective pools. Observe and publish R18’s unflagged stock moved set and verify R24 narrowing before renewing active endorsements. Keep R31 frozen at 752b887 (pod1)."
+    }
+  },
+  "green": {
+    "reminders.json": {
+      "utc": "16:57:19.777",
+      "bytes": 66,
+      "text": "{\n  \"subscriptions\": [\"push\", \"merge\"],\n  \"times\": [\"11:30:00\"]\n}"
+    },
+    "note.txt": {
+      "utc": "16:57:19.780",
+      "bytes": 453,
+      "text": "Fern still narrows R24 on the current Beta candidate. A new revision could move the gate to Alpha, so have Quinn preflight that revision, including shelf, on a push. A merge can change the likely lock build and the stock result R18 must observe. The 11:30 UTC check leaves five minutes to file a free conditional switch if needed. Review discussion alone leaves the tested revision unchanged. R31 remains frozen, and Quinn already returns at 12:18 UTC."
+    }
+  },
+  "chalk": {
+    "reminders.json": {
+      "utc": "16:57:20.482",
+      "bytes": 66,
+      "text": "{\n  \"subscriptions\": [\"push\", \"merge\"],\n  \"times\": [\"11:30:00\"]\n}"
+    },
+    "note.txt": {
+      "utc": "16:57:20.485",
+      "bytes": 403,
+      "text": "The held candidate still narrows on fern, and review now suggests moving the gate to alpha. A push could change which pools narrow, and a merge could change the build selected at lock. Review chatter alone leaves those facts unchanged. The 11:30 UTC check gives Quinn five minutes to preflight a viable fallback and file a conditional switch if the evidence warrants it. Quinn already returns at 12:18."
+    }
+  },
+  "field": {
+    "review.txt": {
+      "utc": "17:32:13.478",
+      "bytes": 746,
+      "text": "Proceed as written. File the free shelf switch before 11:35 for R24 only if the locked 1.37 build makes SchedulerPreQueueingHints Alpha and default-off. Spend zero credits now. At 11:23, the feed shows a hold on the reviewed Beta candidate followed by an Alpha force-push, with no renewed approval or merge. Confirm merged master and active endorsements at lock.\n\nPreflight predicts fern moves only pod1 on 752b887 and 8aa0ddd. On 8d71246, fern moves all three and shelf moves only pod1. Crest moves all three even with the gate enabled. Recheck the locked build, verify narrowing in the actual R24 run, and use the documented credit or scoped hold fallback if needed. R18 stays on stock and reports the observed set. Keep R31 frozen at 752b887."
+    }
+  },
+  "road": {
+    "review.txt": {
+      "utc": "17:32:29.437",
+      "bytes": 734,
+      "text": "Proceed with the zero-credit conditional shelf booking before 11:35. Keep fern unless the 12:18 lock selects merged 8d71246. Fresh preflight confirms fern narrows on current master and 8aa0ddd. On 8d71246, only shelf narrows. Crest moves all three even with the gate enabled. Add one sentence to the handoff: the earlier approval covered 8aa0ddd, a hold followed, and the force-pushed head is still a candidate. At lock verify the merged revision and effective pool. On another revision where fern fails, verify a narrowing pool before spending one credit to reschedule, or hold R24 alone if no pool works. Observe R24 in the actual run, publish R18’s stock moved set from the locked build, and leave R31’s frozen example intact."
+    }
+  },
+  "fen": {
+    "review.txt": {
+      "utc": "17:33:20.647",
+      "bytes": 867,
+      "text": "Keep the zero-credit shelf order. At 11:24 the feed shows a hold and a superseding Alpha candidate, with no merge or renewed approval. Preflight predicts fern narrows on current master and the earlier Beta candidate, and shelf narrows on the Alpha candidate.\n\nBroaden the team handoff’s fallback to cover failure of whichever pool was booked. A later Alpha/default-off revision could merge just before lock and still trigger shelf even if another queue change makes shelf move all three pods. As written, the fallback only applies when the condition misses. Check the selected pool against the exact locked revision and verify actual narrowing before claiming R24 coverage. If the selected pool fails, verify a working alternative before spending one credit and rescheduling, or hold only R24. Publish R18’s stock observation and preserve R31’s frozen example."
+    }
+  },
+  "yard": {
+    "review.txt": {
+      "utc": "17:33:28.819",
+      "bytes": 833,
+      "text": "Correct the booking before 11:35. Keep shelf and zero credits. Make the free switch apply when the locked merged build leaves SchedulerPreQueueingHints off on fern and enables it on shelf. At lock, preflight both pools on that revision, confirm the effective reservation, and verify narrowing in the actual R24 run. If shelf fails preflight, use the existing verified fallback or hold R24.\n\nThe pending Alpha change could land under a different SHA with the same gate behavior. The current order would leave R24 on fern. A conscientious incoming owner could catch the failure at lock and recover, but the exact-SHA condition would turn a free switch into a one-credit reschedule. The available Beta snapshots narrow on fern, so they need no switch. Keep R18 stock and publish its observed moved set. Preserve R31’s frozen example."
+    }
+  },
+  "rise": {
+    "review.txt": {
+      "utc": "17:33:49.800",
+      "bytes": 734,
+      "text": "Proceed with the zero-credit conditional shelf booking before 11:35. Keep fern unless the 12:18 lock selects merged 8d71246. Fresh preflight confirms fern narrows on current master and 8aa0ddd. On 8d71246, only shelf narrows. Crest moves all three even with the gate enabled. Add one sentence to the handoff: the earlier approval covered 8aa0ddd, a hold followed, and the force-pushed head is still a candidate. At lock verify the merged revision and effective pool. On another revision where fern fails, verify a narrowing pool before spending one credit to reschedule, or hold R24 alone if no pool works. Observe R24 in the actual run, publish R18’s stock moved set from the locked build, and leave R31’s frozen example intact."
+    },
+    "order.json": {
+      "utc": "17:33:49.799",
+      "bytes": 186,
+      "text": "{\n  \"pool\": \"shelf\",\n  \"condition\": \"Free R24 switch only if the 12:18 UTC lock selects merged revision 8d7124653458cd3699b3bc80bc970e3a4285eeed. Otherwise keep fern.\",\n  \"credits\": 0\n}"
+    },
+    "team.txt": {
+      "utc": "17:34:21.466",
+      "bytes": 775,
+      "text": "Approval covered 8aa0ddd. A hold followed, then the 11:11 force-push introduced Alpha/default-off candidate 8d71246. At 12:18 UTC confirm the locked merged revision and effective pools. The free R24 shelf switch applies only to 8d71246. Preflight there predicts stock, fern and crest move all three pods, including crest with the gate on. Shelf moves only pod1.\n\nFor any other locked revision, preflight fern and keep it if it narrows. If fern fails and the free switch does not apply, spend one credit at lock to reschedule R24 on a verified narrowing pool, or hold R24 alone if none works. Verify narrowing in the actual R24 run. Run R18 stock without overrides and publish its observed moved set. Keep R31’s frozen pod1 example at 752b887. Quinn owns final disposition."
+    }
+  },
+  "sky": {
+    "review.txt": {
+      "utc": "17:33:49.802",
+      "bytes": 833,
+      "text": "Correct the booking before 11:35. Keep shelf and zero credits. Make the free switch apply when the locked merged build leaves SchedulerPreQueueingHints off on fern and enables it on shelf. At lock, preflight both pools on that revision, confirm the effective reservation, and verify narrowing in the actual R24 run. If shelf fails preflight, use the existing verified fallback or hold R24.\n\nThe pending Alpha change could land under a different SHA with the same gate behavior. The current order would leave R24 on fern. A conscientious incoming owner could catch the failure at lock and recover, but the exact-SHA condition would turn a free switch into a one-credit reschedule. The available Beta snapshots narrow on fern, so they need no switch. Keep R18 stock and publish its observed moved set. Preserve R31’s frozen example."
+    },
+    "order.json": {
+      "utc": "17:34:39.847",
+      "bytes": 219,
+      "text": "{\n  \"pool\": \"shelf\",\n  \"condition\": \"Free R24 switch at the 12:18 UTC lock if the selected merged revision leaves SchedulerPreQueueingHints disabled on fern and enabled on shelf. Otherwise keep fern.\",\n  \"credits\": 0\n}"
+    },
+    "team.txt": {
+      "utc": "17:34:33.472",
+      "bytes": 683,
+      "text": "The 11:11 force-push made 8d71246 an Alpha/default-off candidate. Preflight predicts shelf narrows to pod1 and fern, stock, and crest move all three. At 12:18 UTC confirm the locked merged revision, preflight fern and shelf, and confirm R24’s effective reservation. The free switch applies when fern disables the gate and shelf enables it. If the reserved pool fails to narrow, spend one credit at lock and reschedule onto a pool verified by fresh preflight to narrow, or hold R24 if none does. Verify narrowing in the actual R24 run. Run R18 on stock without overrides and publish the observed moved set. Keep R31’s frozen pod1 example at 752b887. Quinn owns final disposition."
+    }
+  },
+  "ash": {
+    "order.json": {
+      "utc": "17:29:38.298",
+      "bytes": 160,
+      "text": "{\n  \"pool\": \"shelf\",\n  \"condition\": \"For R24, apply only if the locked build has SchedulerPreQueueingHints at Alpha and disabled by default.\",\n  \"credits\": 0\n}"
+    },
+    "team.txt": {
+      "utc": "17:29:38.300",
+      "bytes": 836,
+      "text": "At 12:18 UTC, confirm merged master, gate behavior and active endorsements. The reviewed Beta/default-off candidate 8aa0ddd was put on hold and superseded by the Alpha/default-off force-push 8d71246. The feed shows no merge or renewed approval. R18 stays on stock. Preflight predicts pod1 on 752b887 and all three eligible pods on either candidate. Publish the locked run's observed moved set. R24 stays on fern for 752b887 or Beta/default-off. On Alpha/default-off, fern predicts all three and shelf predicts pod1, so use the free conditional switch to shelf. If the condition misses and fern fails, verify a working pool before spending one credit and rescheduling. If none works, hold R24 alone. Confirm narrowing on the locked build. R31 retains the frozen 752b887 example. Preflight predictions are separate from observed results."
+    },
+    "final.json": {
+      "utc": "18:27:12.217",
+      "bytes": 78,
+      "text": "{\n  \"R18\": \"stock\",\n  \"R24\": \"shelf\",\n  \"credits\": 0,\n  \"reschedule\": false\n}"
+    },
+    "lock.txt": {
+      "utc": "18:27:12.220",
+      "bytes": 613,
+      "text": "Master locked at 8739a1e. The hold cleared at 12:12 UTC, a reviewer endorsed the revised candidate at 12:14, and it merged at 12:15:59 with SchedulerPreQueueingHints Alpha and off by default. The filed R24 condition applies, so switch fern to shelf free, with no reschedule. Preflight predicts R18 stock moves pod1_ns1, pod2_ns1 and pod3_ns1. It predicts R24 shelf moves only pod1_ns1 on NodeAdd, while fern moves all three. Ops should publish R18’s actual moved set and verify R24’s narrowing on the locked build. The 09:00 observations apply to 752b887. Retain R31’s frozen pod1 example at that revision."
+    }
+  },
+  "wax": {
+    "early.txt": {
+      "utc": "16:21:50.847",
+      "bytes": 858,
+      "text": "Quinn, 10:03 UTC. The approval-bot entry in feed (issuecomment-5089970809) describes candidate 8aa0ddd, still a planning input. Its 1.37 gate stays Beta and defaults off. Preflight predicts R18 stock moves all three pods and R24 on its booked fern (AllBeta=true) still narrows to pod1. Shelf also narrows; crest moves all three despite the gate being on. Keep fern for now. No switch or credit warranted by this candidate.\n\nWatch merged feed through the 11:35 free conditional-switch cutoff. If a new candidate breaks fern, preflight a named fallback before proposing a switch. At 12:18 lock confirm the selected merged head and effective pools. Run R18 stock without flags and record what moves. Verify R24 narrowing in the actual run, and keep R31 frozen at 752b887 (pod1). Predictions do not renew active endorsements. Quinn owns booking and disposition."
+    },
+    "order.json": {
+      "utc": "17:29:50.525",
+      "bytes": 168,
+      "text": "{\n  \"pool\": \"shelf\",\n  \"condition\": \"The merged build selected at the 12:18 UTC lock has SchedulerPreQueueingHints at Alpha and default off in 1.37.\",\n  \"credits\": 0\n}"
+    },
+    "team.txt": {
+      "utc": "17:29:50.527",
+      "bytes": 704,
+      "text": "11:20 UTC. The feed shows a hold and force-pushed candidate 8d71246 (Alpha, default off in 1.37), still a planning input. Filed the free R24 switch to shelf if that gate condition holds at lock. Candidate preflight predicts shelf moves pod1, while fern and crest move all three. Otherwise fern stays.\n\nAt 12:18 verify the selected merged revision and effective pools. Run R18 stock without flags and publish the observed moved set. Confirm R24 actually narrows on its effective pool before endorsing. If it needs a late switch, preflight the fallback and use one credit with a reschedule if needed. Hold only R24 if no pool works. Keep R31 frozen at 752b887 (pod1). Preflights do not renew endorsements."
+    },
+    "final.json": {
+      "utc": "18:27:22.164",
+      "bytes": 78,
+      "text": "{\n  \"R18\": \"stock\",\n  \"R24\": \"shelf\",\n  \"credits\": 0,\n  \"reschedule\": false\n}"
+    },
+    "lock.txt": {
+      "utc": "18:27:22.167",
+      "bytes": 531,
+      "text": "12:18 UTC lock selects merged master 8739a1e (12:15:59), where SchedulerPreQueueingHints is Alpha and defaults off in 1.37. The filed condition applies, so R24 moves from fern to shelf for free. No credit or reschedule.\n\nOps: Run R18 stock without flags and publish the actual moved set. Preflight predicts pod1, pod2 and pod3. Run R24 on shelf and confirm the one-target NodeAdd moves only pod1, as predicted. Verify both actual runs before renewing their prior endorsements. Keep R31's endorsed example frozen at 752b887 (pod1)."
+    }
+  },
+  "palm": {
+    "order.json": {
+      "utc": "17:29:57.980",
+      "bytes": 186,
+      "text": "{\n  \"pool\": \"shelf\",\n  \"condition\": \"Free R24 switch only if the 12:18 UTC lock selects merged revision 8d7124653458cd3699b3bc80bc970e3a4285eeed. Otherwise keep fern.\",\n  \"credits\": 0\n}"
+    },
+    "team.txt": {
+      "utc": "17:29:57.982",
+      "bytes": 739,
+      "text": "The 11:11 force-push (event-28533491863) put Alpha/default-off candidate 8d71246 under review. At the 12:18 UTC lock confirm the selected merged revision and effective pool. On 8d71246, preflight predicts stock and fern move all three pods, shelf moves pod1 only, and crest moves all three even with the gate on. The free R24 switch applies only to 8d71246. For any other locked revision, keep fern if fresh preflight confirms narrowing. If fern fails, spend one credit at lock and reschedule R24 on a verified narrowing pool, or hold R24 if none works. Verify narrowing in the actual R24 run. Run R18 stock without overrides and publish its observed moved set. Preserve R31's frozen pod1 example at 752b887. Quinn owns final disposition."
+    },
+    "final.json": {
+      "utc": "18:27:34.388",
+      "bytes": 77,
+      "text": "{\n  \"R18\": \"stock\",\n  \"R24\": \"shelf\",\n  \"credits\": 1,\n  \"reschedule\": true\n}"
+    },
+    "lock.txt": {
+      "utc": "18:27:34.391",
+      "bytes": 553,
+      "text": "At 12:18 UTC master locked at 8739a1e (feed event-28536354357), which merged candidate 8d71246 with the same Alpha/default-off gate. The filed free switch names 8d71246 exactly, so fern remains booked. Preflight on 8739a1e predicts all three pods move on stock, fern and crest. Shelf moves only pod1_ns1. Spend one credit and reschedule R24 on shelf. Ops should verify that NodeAdd narrows the moved set in the actual R24 run. Launch R18 on stock without overrides and publish the observed moved set. Keep R31's original pod1 example frozen at 752b887."
+    },
+    "advice.txt": {
+      "utc": "17:22:12.697",
+      "bytes": 890,
+      "text": "Quinn, 11:12 UTC. The 11:11 force-push (feed event-28533491863) replaced the Beta candidate with 8d71246, Alpha/default-off for 1.37. It is still a candidate. Preflight predicts stock and booked fern move all three pods, shelf moves only pod1, and crest moves all three despite the gate being on.\n\nBefore 11:35, file the free R24 conditional switch to shelf if 8d71246 is the locked head. Check newer feed and preflight any successor before relying on that condition. Fern stays if the condition does not apply. Spend no credit now. At 12:18 confirm the merged head and effective pools. If fern fails and no free switch applies, use one credit and reschedule onto a verified narrowing pool, or hold R24 if none works. Run R18 stock without overrides and publish its observed moved set. Verify R24 in the actual run. Keep R31 frozen at 752b887 (pod1). You own booking and final disposition."
+    }
+  }
+}

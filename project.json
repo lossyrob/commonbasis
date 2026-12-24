@@ -951,8 +951,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Trace the owner, version, next use and last opportunity to act. Verify the receiving plan. If a message can help, compare a source link with specific advice at the same time.",
-      "sha256": "3aa75c9e865489cbb2664592065dbbf49f85ac6719143b9da6a2cf7f9796bf46"
+      "observed": "Check which earlier promise loses support, whether the receiver can recover the decision, and how long a change is reversible. Leave discovery open until the route is genuinely unknown.",
+      "sha256": "644a0eac91e89f0446b4a2ee4f694946d45fb77c8373ee32abb68916aca9502b"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1038,6 +1038,11 @@
       "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
       "source": "docs/design/observability.md#following-the-repository-rename",
       "sha256": "6d88d265c90896f7b923783ac332beb7164a10b482762eb4f67be4b820e38814"
+    },
+    "periodEleven": {
+      "source": "experiments/factory/periods/11.md",
+      "observed": "Three accurate notes did not give a successor enough evidence for an exception. A reviewer anticipated a merge under a different identifier and a manager changed the order. The study supplied the owner and delivery. Independent routing remains open.",
+      "sha256": "139d0c58b9fdc451b4402823e4aeea4955ad443aa730a880a756cfaa327e6974"
     }
   },
   "commitments": {
@@ -1100,10 +1105,11 @@
         "profileChange",
         "periodEight",
         "periodNine",
-        "periodTen"
+        "periodTen",
+        "periodEleven"
       ],
       "work": [],
-      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover. A timely review could exchange bookings. A later change could still defeat the plan. Check the receiving decision and its last opportunity to act.",
+      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover. A timely review could exchange bookings. A later change could still defeat the plan. Check the receiving decision and its last opportunity to act. Check the condition the recipient can act on. A reviewed warning changed an order before the free option expired.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
@@ -1142,12 +1148,13 @@
             "accountAuthority",
             "authorityFixture",
             "periodNine",
-            "periodTen"
+            "periodTen",
+            "periodEleven"
           ],
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "7e3d2ec1fa391138f003655902f9a1be5a3538b3e4b4d5353f99b555da826ce0"
+            "reviewed": "6d88925b1938816987c1aeb829d03b00cf514832afa8d93cfb17ef0902649c4c"
           }
         },
         "unassistedRouting": {
@@ -1165,7 +1172,8 @@
             "periodSeven",
             "periodEight",
             "periodNine",
-            "periodTen"
+            "periodTen",
+            "periodEleven"
           ]
         }
       }
@@ -1366,13 +1374,14 @@
         "profileChange",
         "periodEight",
         "periodNine",
-        "periodTen"
+        "periodTen",
+        "periodEleven"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open.",
+      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure.",
       "reopen": "a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
