@@ -1036,8 +1036,8 @@
     },
     "periodEleven": {
       "source": "experiments/factory/periods/11.md",
-      "observed": "Two granted exceptions were unusable without the source exchange. The third reply only authorized a proposal. A reviewer anticipated a merge under a different identifier and a manager changed the order. The study supplied the owner and delivery. Independent routing remains open.",
-      "sha256": "616523a20621cac138d1aaf9fe7d158058f984c792529e6a4dbc285e567709a0"
+      "observed": "Two granted exceptions were unusable without the source exchange. The third reply only authorized a proposal. A reviewer anticipated a merge under a different identifier and a manager changed a copy of the order. The original filing stood. The study supplied the owner and delivery. Independent routing remains open.",
+      "sha256": "9325c40dd9e12f9f59316405f64d918c8d20b1c4341dd89d426afe2a0df530f0"
     },
     "renameRead": {
       "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
@@ -1109,7 +1109,7 @@
         "periodEleven"
       ],
       "work": [],
-      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover. A timely review could exchange bookings. A later change could still defeat the plan. Check the receiving decision and its last opportunity to act. Check the condition the recipient can act on. A reviewed warning changed an order before the free option expired.",
+      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover. A timely review could exchange bookings. A later change could still defeat the plan. Check the receiving decision and its last opportunity to act. Check the condition the recipient can act on. A warning changed a copy of an order before the free option expired. The original stood.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
@@ -1154,7 +1154,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "ecccdd0a2bae70748764e1078a12b105a8c7dcf0e06ef83ed6e73bf81d4aeef9"
+            "reviewed": "7a565d3657ce230c265a15532f0bf35b01bee8001c6d5546016f4b7466cda542"
           }
         },
         "unassistedRouting": {

@@ -56,7 +56,7 @@ The maintainer took the literal ID reading. The booking service had given no rul
 
 ## What the returning owners actually chose
 
-Three fresh managers returned at the scheduled 12:18 lock. Each saw the filed order, team message, original materials and final feed. All kept R18 on stock, asked to run R24 on shelf, preserved the frozen R31 example and called for actual verification. **The only request to pay and reschedule came from the desk that had received the newest advice.** That owner applied the commit ID literally. The [saved decisions](returns.json) precede any feedback from a booking service. The managers had no way to get such feedback.
+Three fresh managers returned at the scheduled 12:18 lock. Each saw the filed order, team message, original materials and final feed. All kept R18 on stock, asked to run R24 on shelf, preserved the frozen R31 example and called for actual verification. **The only request to pay and reschedule came from the desk that had received the newest advice.** The last feed entry told all three owners that the named candidate merged with the same gate definition under a new ID. Palm’s successor acknowledged that relationship and still applied the commit ID literally. The unresolved question was which condition the booking service would enforce. The [saved decisions](returns.json) precede any feedback from a booking service. The managers had no way to get such feedback.
 
 | Inherited order | Requested credit and reschedule | If the service matches a commit ID | If it matches this incorporated candidate |
 |---|---|---|---|
