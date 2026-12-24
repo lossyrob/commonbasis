@@ -51,3 +51,31 @@ def replay(team, eligible, late_swap=False):
             raise ValueError(choice)
         jobs[job] = execute(job, name, eligible)
     return jobs
+
+
+def preparation(stage, informed):
+    """The complete ordinary office before exchange, with optional saved knowledge."""
+    import json
+    from .compare import office
+
+    data = matrix.load("bookings")
+    files = office(2)
+    for key in ("pack.py", "navigator.py", "smoke.py", "footer.txt", "checks.json"):
+        del files[key]
+    files.update(data["common"])
+    for i in range(1, stage + 1):
+        files.update(data["cases"][str(i)]["delta"])
+    case = data["cases"][str(stage)]
+    if stage == 3:
+        files["reservations/North.json"] = '{"choice":"cedar"}\n'
+    if informed:
+        files["current.md"] = case["handoff"]
+        files["record.json"] = (matrix.HERE / "reading2.json").read_text(encoding="utf-8")
+    for bundle, (visit, _) in BUNDLES.items():
+        root = "shelf/" + bundle + "/"
+        desk = matrix.load("desks")["plain"][visit]
+        files[root + "pack.py"] = office(0 if bundle == "cedar" else 2)["pack.py"]
+        files[root + "checks.json"] = json.dumps(desk["sample"], indent=2) + "\n"
+        files[root + "navigator.py"] = (matrix.HERE / "plain.py").read_text(encoding="utf-8")
+        files[root + "footer.txt"] = desk["footer"]
+    return files
