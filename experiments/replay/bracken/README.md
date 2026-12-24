@@ -2,9 +2,9 @@
 
 Three teams checked the totals from their shared tool against a hand tally. All three also had jobs that sent the sample after the report ran successfully. Then one team agreed to keep examples with errors inside the team. Editors still needed the totals, and warnings were fine. Nobody opened a PR.
 
-**The existing check still passed. Running the existing job would have sent the wrong thing.**
+**The existing check still passed. The old Rook job sent the two-error example in our simulation.** The contents of the scheduled batch were unknown.
 
-Three fresh coordinators independently found Mina's decision in a discussion about teacher materials. All identified Jo and the Wednesday 13 UTC booklet job. One also asked a second team about a suggestion still awaiting discussion.
+Three fresh coordinators independently found Mina's decision in a discussion about teacher materials. All identified Jo and the Wednesday 13 UTC booklet job. One also drafted a question about a pending suggestion on another team. That question never reached Pia.
 
 We delivered the three messages for Jo to separate owners at noon Wednesday. A fourth got no message. **All four already had an appointment and an instruction to read recent activity.** All four changed just the booklet job, kept the slot and held a separate installer because the promised date comparison was missing.
 
