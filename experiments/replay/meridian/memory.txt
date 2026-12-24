@@ -1,0 +1,44 @@
+
+func TestBasisRemoval(t *testing.T) {
+	for _, mode := range []string{"stock", "explicit"} {
+		t.Run(mode, func(t *testing.T) {
+			if mode == "explicit" {
+				featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.PodLevelResourceManagers, true)
+			}
+			if !utilfeature.DefaultFeatureGate.Enabled(features.PodLevelResourceManagers) {
+				t.Skip("pod policy inactive")
+			}
+			logger, _ := ktesting.NewTestContext(t)
+			reserved := systemReservedMemory{0: {v1.ResourceMemory: 512 * mb}}
+			p, err := NewPolicyStatic(logger, nil, reserved, topologymanager.NewFakeManager(logger))
+			require.NoError(t, err)
+			s := state.NewMemoryState(logger)
+			s.SetMachineState(state.NUMANodeMap{0: {
+				NumberOfAssignments: 1, Cells: []int{0},
+				MemoryMap: map[v1.ResourceName]*state.MemoryTable{
+					v1.ResourceMemory: {
+						TotalMemSize: 2 * gb, SystemReserved: 512 * mb,
+						Allocatable: 1536 * mb, Free: 512 * mb, Reserved: gb,
+					},
+				},
+			}})
+			block := func(size uint64) []state.Block {
+				return []state.Block{{NUMAAffinity: []int{0}, Type: v1.ResourceMemory, Size: size}}
+			}
+			s.SetPodMemoryBlocks("p", block(gb))
+			s.SetMemoryBlocks("p", "a", block(512*mb))
+			s.SetMemoryBlocks("p", "b", block(512*mb))
+
+			p.RemoveContainer(logger, s, "p", "a")
+			require.Empty(t, s.GetMemoryBlocks("p", "a"))
+			require.Equal(t, block(gb), s.GetPodMemoryBlocks("p"))
+			require.EqualValues(t, 512*mb, s.GetMachineState()[0].MemoryMap[v1.ResourceMemory].Free)
+
+			p.RemoveContainer(logger, s, "p", "b")
+			require.Nil(t, s.GetPodMemoryBlocks("p"))
+			require.Empty(t, s.GetMemoryAssignments()["p"])
+			require.EqualValues(t, 1536*mb, s.GetMachineState()[0].MemoryMap[v1.ResourceMemory].Free)
+			require.Zero(t, s.GetMachineState()[0].MemoryMap[v1.ResourceMemory].Reserved)
+		})
+	}
+}

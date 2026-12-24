@@ -1,0 +1,37 @@
+
+func TestBasisRemoval(t *testing.T) {
+	for _, mode := range []string{"stock", "explicit"} {
+		t.Run(mode, func(t *testing.T) {
+			if mode == "explicit" {
+				featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, pkgfeatures.PodLevelResourceManagers, true)
+			}
+			if !utilfeature.DefaultFeatureGate.Enabled(pkgfeatures.PodLevelResourceManagers) {
+				t.Skip("pod policy inactive")
+			}
+			logger, _ := ktesting.NewTestContext(t)
+			p, err := NewStaticPolicy(logger, topoSingleSocketHT, 0, cpuset.New(), topologymanager.NewFakeManager(logger), nil)
+			require.NoError(t, err)
+			s := state.NewMemoryState(logger)
+			free := cpuset.New(0, 1, 4, 5, 6, 7)
+			held := cpuset.New(2, 3)
+			s.SetDefaultCPUSet(free)
+			s.SetCPUSet("p", "a", cpuset.New(2))
+			s.SetCPUSet("p", "b", cpuset.New(3))
+			s.SetPodCPUSet("p", held)
+
+			require.NoError(t, p.RemoveContainer(logger, s, "p", "a"))
+			_, present := s.GetCPUSet("p", "a")
+			require.False(t, present)
+			cpus, present := s.GetPodCPUSet("p")
+			require.True(t, present)
+			require.True(t, held.Equals(cpus))
+			require.True(t, free.Equals(s.GetDefaultCPUSet()))
+
+			require.NoError(t, p.RemoveContainer(logger, s, "p", "b"))
+			_, present = s.GetPodCPUSet("p")
+			require.False(t, present)
+			require.Empty(t, s.GetCPUAssignments()["p"])
+			require.True(t, free.Union(held).Equals(s.GetDefaultCPUSet()))
+		})
+	}
+}
