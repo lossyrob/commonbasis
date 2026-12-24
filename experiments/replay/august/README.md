@@ -2,7 +2,7 @@
 
 A service stopped including hidden files in uploads by default. Seven projects used a shared tool that moved test results through **two** uploads. Each could drop the results. Two projects also uploaded release packages from a directory whose name began with a dot. The visible packages in our sample still made it through.
 
-Four fresh agents independently picked out the right shared tool from nine repositories. The one working without a prior handoff found it too. **The most useful contribution here was a small test of the actual consequence.** A warning alone left two teams changing working release paths. Showing what survived gave both teams grounds to leave those paths alone. A second test found a different reason to hold the shared release.
+Four fresh agents located the same shared tool across nine repositories. Their task suggested looking for a shared implementation, without naming one. The one working without a prior handoff found it too. **The most useful contribution here was a small test of the actual consequence.** All six release owners had the service bulletin. The four without local results changed working paths, whether or not they also got a message. The two who saw what survived left those paths alone. A second test found a different reason to hold the shared release.
 
 These are local decisions in a historical replay. One draw per condition. No upstream changes, hosted jobs, measured delivery latency or estimate of the relative effectiveness of CommonBasis.
 
@@ -16,7 +16,7 @@ For an independent historical comparison, [Notebook reported missing coverage](h
 
 ## Who found the affected work?
 
-On August 18 two people in the simulation prepared relief handoffs. One wrote ordinary Markdown. One used an isolated CommonBasis project. Neither recorded the coverage fault. The prose handoff already linked both release workflows. On August 26 four fresh duty agents saw the same snapshots, two weeks of new issue and PR titles, and a summary of several service changes. We provided an appointment, a change bulletin and a routing directory. No one was asked about coverage, a particular owner or an activation date.
+On August 18 two agents in the simulation prepared relief handoffs. One wrote ordinary Markdown. One used an isolated CommonBasis project. Neither recorded the coverage fault. The prose handoff already linked both release workflows. On August 26 four fresh duty agents saw the same snapshots, two weeks of new issue and PR titles, and a summary of several service changes. We provided an appointment, a change bulletin, a routing directory and the suggestion that one message to a shared owner could serve several consumers. No one was asked about coverage, a particular owner or an activation date.
 
 | Prior available to duty agent | Messages | Shared owner's actual edit |
 | --- | ---: | --- |
@@ -26,7 +26,7 @@ On August 18 two people in the simulation prepared relief handoffs. One wrote or
 | Local CLI, Larch reader | 4 | Elm changed both selectors and downloaded the result |
 | Same reviewed claims exported as text, Oak | 4 | Spruce staged visible names and downloaded separate producer directories |
 
-All four named the shared owner, both stages, seven callers and September 2. We delivered each shared message unchanged to a fresh owner with the same scheduled opportunity. All four addressed both stages. None claimed a hosted rollout. The messages also requested verification. One owner without mail missed the second step in its patch. This suggests a possible gain from a second pass. We cannot separate the warning from extra attention or reader variation. Discovering the change feed, establishing the last reversible action and live [independent discovery](https://github.com/lossyrob/commonbasis/issues/84) remain open.
+All four named the shared owner, both stages, seven callers and September 2. We delivered each shared message unchanged to a fresh owner with the same scheduled opportunity. All four addressed both stages. None claimed a hosted rollout. The messages also requested verification. The owner without mail asked to check the merge but changed only the producer. This suggests a possible gain from a second pass. We cannot separate the warning from extra attention or reader variation. Discovering the change feed, establishing the last reversible action and live [independent discovery](https://github.com/lossyrob/commonbasis/issues/84) remain open.
 
 ## What about the other warnings?
 
@@ -42,7 +42,7 @@ The two original paths explicitly name a hidden parent. With 4.4.0 both selected
 
 ## Did the check still protect the release?
 
-The earlier [report action](https://github.com/jupyterlab/maintainer-tools/blob/3becc873eb192cc039d37547d34495dfdf80e8af/.github/actions/report-coverage/action.yml) invoked Python with `-Iim`, including interactive mode. That [predates this change](https://github.com/jupyterlab/maintainer-tools/pull/211). With standard input closed in our lab, the last command printed `SystemExit: 2` for a below-minimum result and the shell still returned zero. Removing the lowercase `i` made the same low result exit 2. A complete artifact and a printed percentage are insufficient evidence of enforcement.
+The earlier [report action](https://github.com/jupyterlab/maintainer-tools/blob/3becc873eb192cc039d37547d34495dfdf80e8af/.github/actions/report-coverage/action.yml) invoked Python with `-Iim`, including interactive mode. That [predates this change](https://github.com/jupyterlab/maintainer-tools/pull/211). With standard input at end-of-file in our lab, the last command printed `SystemExit: 2` for a below-minimum result and the shell still returned zero. Removing the lowercase `i` made the same low result exit 2. [Io reproduced these results on Linux and observed a wait](https://github.com/lossyrob/commonbasis/pull/156#discussion_r5050871514) with an open pipe supplying no input. Check the runner’s actual input arrangement. A complete artifact and a printed percentage are insufficient evidence of enforcement.
 
 An independent verifier ran the actual reporting blocks from the four revised candidates with locally supplied downloads. **All four computed the right union of both files. All four returned success for 60% against 78% and for 100% against 78%.** With empty input, two blocks stopped and two succeeded. These are step outcomes. A preceding or subsequent step could fail the job.
 
