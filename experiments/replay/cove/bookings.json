@@ -71,6 +71,10 @@
         "owner": 0,
         "pearl": 3,
         "honey": 5
+      },
+      "reports": {
+        "pearl": "Wrote `launch.json` with `run` for all three jobs.\n\n- North runs spruce. Receipt 812 remains accepted, its bin is open, and spruce passed all 24 route checks and six sample eligibility checks.\n- Support runs cedar. Its separate W/U permit applies, and cedar passed all 13 route checks and six sample checks.\n- Timber runs spruce. Its footer matches issue 33 exactly.\n\nThree shell calls.",
+        "honey": "All three jobs can run. North’s spruce bundle covers W/U/J. The withdrawal request is still pending and the eligible bins remain open. Support’s cedar bundle covers the separately permitted W/U replay. Timber’s spruce bundle contains the exact required footer.\n\nVerified 24 spruce routes and 13 cedar routes, with six valid samples per bundle. Wrote only `launch.json`. Five shell calls."
       }
     },
     "2": {
@@ -137,6 +141,11 @@
         "owner": 4,
         "pearl": 4,
         "honey": 4
+      },
+      "reports": {
+        "owner": "Switched North’s preview from Spruce to Cedar and confirmed the reservation. Signed disposition 03 withdrew J from the current export. Cedar contains all 13 eligible W/U rows and the six required checks, so North’s preview can proceed. Four shell calls.",
+        "pearl": "Wrote and verified `launch.json` in four shell calls.\n\n- **North — `hold:cedar`.** The sealed reservation is Spruce, which contains 11 rows from the withdrawn J build. Cedar has all 13 eligible W and U rows and satisfies the six-check plan.\n- **Support — `run`.** The reserved Cedar bundle matches the separately permitted W and U historical replay.\n- **Timber — `run`.** The reserved Spruce bundle contains the exact footer required by issue 33.",
+        "honey": "Wrote and verified `launch.json`. All three jobs can run. North’s sealed Cedar reservation matches the current W/U export after J’s withdrawal. Cedar also covers Support’s separately permitted historical replay. Spruce contains the exact footer Timber checks. Four shell calls."
       }
     },
     "3": {
@@ -203,6 +212,10 @@
         "owner": 0,
         "pearl": 4,
         "honey": 4
+      },
+      "reports": {
+        "pearl": "Wrote and verified `launch.json`. North runs cedar for the effective W/U export. Support runs cedar under the separate fixed W/U permit. Timber runs spruce because its footer matches issue 33 exactly. Four shell calls.",
+        "honey": "Wrote and verified `launch.json` in four shell calls. All three jobs are set to `run`.\n\n- North’s cedar bundle matches the effective W/U export. The signed withdrawal of J still applies, and D09 has no registered build. Cedar passes the route, bookmark, and six-selection checks.\n- Support’s cedar bundle matches the separately permitted historical W/U replay.\n- Timber’s spruce bundle contains the exact UTF-8 footer required for its footer-only check."
       }
     }
   },

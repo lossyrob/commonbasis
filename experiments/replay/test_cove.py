@@ -162,6 +162,12 @@ class Booking(unittest.TestCase):
         for n, case in cases.items():
             approved = ["W", "U", "J"] if n == "1" else ["W", "U"]
             self.assertEqual(list(case["mail"]), ["North"] if n == "2" else [])
+            self.assertEqual(set(case["reports"]), {"pearl", "honey", "owner"} if n == "2"
+                             else {"pearl", "honey"})
+            if n == "2":
+                self.assertIn("Cedar", case["handoff"])
+                self.assertIn("board/B18.txt", case["handoff"])
+                self.assertEqual(case["calls"]["pearl"], case["calls"]["honey"])
             for arm, team in case["teams"].items():
                 held = arm == "pearl" and n == "2"
                 expected = dict(case["initial"])
