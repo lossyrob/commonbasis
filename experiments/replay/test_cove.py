@@ -210,3 +210,58 @@ class Booking(unittest.TestCase):
             for path in case["delta"]:
                 for patterns in desk["watches"].values():
                     self.assertFalse(any(fnmatchcase(path, x) for x in patterns))
+
+
+class LastExchange(unittest.TestCase):
+    def test_same_sources_and_reservations(self):
+        import json
+        from cove import launch
+
+        cases = matrix.load("bookings")["cases"]
+        records = matrix.load("seal")
+        self.assertEqual([(r["arm"], r["stage"]) for r in records],
+                         [(arm, n) for arm in ("ordinary", "informed") for n in (1, 2, 3)])
+        for record in records:
+            n = record["stage"]
+            case = cases[str(n)]
+            files = launch.preparation(n, record["arm"] == "informed")
+            self.assertEqual(sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
+                             record["sha256"])
+            self.assertEqual(sum(len(x.encode()) for x in files.values()), record["bytes"])
+            self.assertEqual({role: json.loads(files[f"reservations/{role}.json"])["choice"]
+                              for role in launch.JOBS}, case["initial"])
+            self.assertNotIn("seal.json", files)
+            self.assertEqual("current.md" in record["prompt"], "current.md" in files)
+
+    def test_exchanges_and_execution(self):
+        from cove import launch
+
+        cases = matrix.load("bookings")["cases"]
+        for record in matrix.load("seal"):
+            n = record["stage"]
+            case = cases[str(n)]
+            chosen = record["seal"]
+            changed = {k for k in launch.JOBS if chosen[k] != case["initial"][k]}
+            self.assertEqual(changed, {"North"} if n == 2 else set())
+            # Reuse the original launch decisions only where the actual bookings match.
+            team = case["teams"]["honey"]
+            self.assertEqual(chosen, team["reserved"])
+            jobs = launch.replay(team, ["W", "U", "J"] if n == 1 else ["W", "U"])
+            self.assertTrue(all(x["status"] == "ok" for x in jobs.values()))
+            self.assertEqual(sum(x["calls"] for x in jobs.values()), 12)
+
+    def test_change_after_early_check(self):
+        from cove import launch
+
+        for r in matrix.load("seal"):
+            if r["stage"] != 1:
+                continue
+            # The original signed-withdrawal launch reviewer saw these exact bookings.
+            original = matrix.load("bookings")["cases"]["2"]["teams"]["pearl"]
+            self.assertEqual(r["seal"], original["reserved"])
+            forced = launch.execute("North", r["seal"]["North"], ["W", "U"])
+            self.assertEqual(forced, dict(calls=6, status="ineligible", correct=True))
+            at_launch = launch.replay(original, ["W", "U"])
+            self.assertEqual(at_launch["North"]["status"], "deferred")
+            for job in ("Support", "Timber"):
+                self.assertEqual(at_launch[job]["status"], "ok")
