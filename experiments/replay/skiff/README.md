@@ -1,6 +1,6 @@
 # Two versions of “off by default” required different follow-up
 
-**Which prior checks could we keep using?** In a Kubernetes scheduler replay, an early proposal for 1.37 kept one queue optimization working with the beta test settings. The merged change stopped exercising it under those same settings. Both said off by default. Both passed the same focused tests in our initial runs. [One later run failed](method.md#what-repeated) in a separate metrics test.
+**Which prior checks could we keep using?** In a Kubernetes scheduler replay, an early proposal for 1.37 kept one queue optimization working with the beta test settings. The merged change stopped exercising it under those same settings. Both said off by default. Both passed the same focused tests in our initial runs. [One later run failed](method.md#what-repeated) in one of those ten tests, the metrics test. The separate behavioral probe reproduced.
 
 [How to reproduce](method.md) · [Six independent assessments](readers.md) · [Original release question](../freeze/README.md)
 

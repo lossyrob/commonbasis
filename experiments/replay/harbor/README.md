@@ -8,6 +8,8 @@ All eight analysts found that distinction. All three release managers acting aft
 
 **We overlooked a conflict.** The [first independent PR review](https://github.com/lossyrob/commonbasis/pull/149#pullrequestreview-6498510411) caught an ambiguity the Driver introduced and the initial verification missed. The [standup](office.py#L47) puts the five slots on Friday. The [qualification rule](office.py#L80) requires the two samples before Friday. The [prior reading](prior.json#L116) carries both forward. Nobody established an earlier window or authority to relax that deadline. All eight analysts and three affected managers left the conflict unresolved without calling it out. Under a literal reading, the proposed slots come too late. Check with the scheduling owner before relying on the booking. The original evidence and answers are unchanged.
 
+[Follow-up · Can we deliver the plan we just approved?](returns.md) tests the timing conflict and three meanings of an owner’s reply.
+
 We can score which work managers identified. We cannot claim the plan was feasible, that extra review is unnecessary or that the decision should have been accepted. No formal approval process was tested.
 
 ## What people knew when they acted
