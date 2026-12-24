@@ -1,6 +1,9 @@
 """Offline checks of the recorded comparison. The external Go run is separate."""
 
 import json
+import os
+import subprocess
+import sys
 import unittest
 
 from skiff import observe, restore
@@ -9,6 +12,13 @@ from skiff import observe, restore
 class Skiff(unittest.TestCase):
     def setUp(self):
         self.table = json.loads((restore.ROOT / "observed.json").read_text(encoding="utf-8"))
+
+    def test_reader_output_is_utf8_with_lf_even_on_cp1252(self):
+        command = "import restore; restore.emit({'evidence': 'record — changed'})"
+        result = subprocess.check_output(
+            [sys.executable, "-B", "-c", command], cwd=restore.ROOT,
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+        self.assertEqual(result, '{\n  "evidence": "record — changed"\n}\n'.encode("utf-8"))
 
     def test_two_versions_of_off(self):
         old, first, end = [self.table[k] for k in ("before", "proposal", "merged")]

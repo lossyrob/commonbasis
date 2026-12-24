@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 
 ROOT = Path(__file__).resolve().parent
@@ -32,8 +33,14 @@ def restore(trees):
     return data
 
 
+def emit(data):
+    # Binary stdout keeps the reconstructed UTF-8 and LF bytes even on redirected Windows output.
+    content = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    sys.stdout.buffer.write(content.encode("utf-8"))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trees", type=Path)
     args = parser.parse_args()
-    print(json.dumps(restore(args.trees), indent=2, ensure_ascii=False))
+    emit(restore(args.trees))

@@ -8,7 +8,7 @@
 
 When something changes in a cluster, the scheduler can reconsider pods it previously couldn't schedule. A plugin can suggest which pods matter. We used a real [queue test](https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue_test.go#L9517-L9541) that supplies a hint naming just the first of three pods. We counted which pods left the unschedulable set after a node was added. One means the hint narrowed the work. Three means it didn't.
 
-On July 27, 2026, a [reviewer proposed changing the stage too](https://github.com/kubernetes/kubernetes/pull/140959#discussion_r3656210260). A [second reviewer raised the issue of test jobs](https://github.com/kubernetes/kubernetes/pull/140959#discussion_r3656422051). We replayed the actual earlier review head, the merge and their common parent. The parent and the review head both used a beta feature called `SchedulerPreQueueingHints`. The merge made it alpha.
+On July 27, 2026, a [reviewer proposed changing the stage too](https://github.com/kubernetes/kubernetes/pull/140959#discussion_r3656210260). The [same reviewer later raised the issue of test jobs](https://github.com/kubernetes/kubernetes/pull/140959#discussion_r3656422051). We replayed the actual earlier review head, the merge and their common parent. The parent and the review head both used a beta feature called `SchedulerPreQueueingHints`. The merge made it alpha.
 
 | Scheduler source | Stock | Beta settings | Alpha and beta settings | Explicit on only |
 |---|---|---|---|---|
