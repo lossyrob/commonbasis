@@ -1,0 +1,73 @@
+{
+  "notebook": [
+    "checksums.txt",
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz",
+    "ui-7.3.0.tgz"
+  ],
+  "notebook_old": [
+    ".hidden.whl",
+    ".irrelevant",
+    "checksums.txt",
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz",
+    "ui-7.3.0.tgz"
+  ],
+  "lab": [
+    "checksums.txt",
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz",
+    "ui-7.3.0.tgz"
+  ],
+  "lab_old": [
+    ".hidden.whl",
+    ".irrelevant",
+    "checksums.txt",
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz",
+    "ui-7.3.0.tgz"
+  ],
+  "ice": [
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz",
+    "ui-7.3.0.tgz"
+  ],
+  "west": [
+    "checksums.txt",
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz",
+    "ui-7.3.0.tgz"
+  ],
+  "tide": [
+    "checksums.txt",
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz",
+    "ui-7.3.0.tgz"
+  ],
+  "kite": [
+    "notebook-7.3.0a1-py3-none-any.whl",
+    "notebook-7.3.0a1.tar.gz"
+  ],
+  "hiddenZero": [],
+  "hiddenTrue": [
+    ".coverage.one",
+    ".coverage.two"
+  ],
+  "hiddenMerge": [],
+  "visibleUploadReed": [
+    "shard.one",
+    "shard.two"
+  ],
+  "visibleMergeReed": [
+    "shard.one",
+    "shard.two"
+  ],
+  "visibleUploadSpruce": [
+    "coverage-shard.one",
+    "coverage-shard.two"
+  ],
+  "visibleMergeSpruce": [
+    "coverage-data-one/coverage-shard.base",
+    "coverage-data-two/coverage-shard.base"
+  ]
+}

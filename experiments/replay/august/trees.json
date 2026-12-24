@@ -1,0 +1,56 @@
+{
+  "ipython/ipykernel": {
+    "sha": "5d2fe53d3fa43bf04805030e7bdca87e0d6cd8ad",
+    "count": 105,
+    "bytes": 675328,
+    "tree": "cfbda6ff32115e084d0d0590e489294cbb595dc3d1dda5fce3207c0994c035f8"
+  },
+  "ipython/traitlets": {
+    "sha": "13de53c537a257402035139dd6862558eb19d362",
+    "count": 86,
+    "bytes": 707714,
+    "tree": "f80f46ebf1f8e728ef1893d38a2ae8c7470a1f954c8df2743597f30d1ee60576"
+  },
+  "jupyter-server/jupyter_server": {
+    "sha": "74655ce66f36ed85a83591e6658e70ba91232580",
+    "count": 339,
+    "bytes": 2055354,
+    "tree": "1399fed9709819095ee35c49be6f07e1016bf7661e77409fa9303847187ea47a"
+  },
+  "jupyter/jupyter_client": {
+    "sha": "8ca76ea1e67c9732a67cab812f8129b68671b9cd",
+    "count": 97,
+    "bytes": 1181200,
+    "tree": "16fd87e2ead4e48fe98eb190b2e707180bc36719beb598545eb0461dab51885f"
+  },
+  "jupyter/nbconvert": {
+    "sha": "55ff3e9ac1d892165bfb4352379672019b66ddff",
+    "count": 275,
+    "bytes": 1814823,
+    "tree": "09681172126dfe33fc34c7e039c66b68af3ae368ac7408d9aa3ae5681b170ef6"
+  },
+  "jupyter/nbformat": {
+    "sha": "ba2c6f53afbeb18f6fad0c9b9f67def34e757cb4",
+    "count": 129,
+    "bytes": 633661,
+    "tree": "ae19bbe28ec02dba6b25fdad2e907e42a7614eddd6b0ea1d5ca0c06574117e43"
+  },
+  "jupyter/notebook": {
+    "sha": "43b8cceb692ebb182854f790b8a1dee5293329ad",
+    "count": 349,
+    "bytes": 7255841,
+    "tree": "6239ad45dcf6436f93cb6cfee4babd7aa8ec3a0f57dbd435c14c9977fd94fe0c"
+  },
+  "jupyterlab/jupyterlab": {
+    "sha": "35bab6e06d8e4f347219f91a4f0315a4169dfe09",
+    "count": 2817,
+    "bytes": 36915914,
+    "tree": "b14ca24f2948e59a585e53fa8adb39ad9aaa19dc5fb2d5ccbeccae1cca3ce332"
+  },
+  "jupyterlab/maintainer-tools": {
+    "sha": "3becc873eb192cc039d37547d34495dfdf80e8af",
+    "count": 33,
+    "bytes": 137909,
+    "tree": "64da5bdbeb5379c5e73446a0ba20a82879e7bb7901225deb3fcdfc17380359fc"
+  }
+}
