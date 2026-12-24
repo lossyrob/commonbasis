@@ -1,0 +1,31 @@
+# KEP-6132 release decision | July 27, 2026
+
+**Recommend opt-in alpha for v1.37 if SIG Scheduling cannot close the correctness and readiness gaps before the release decision.** The July 26 KEP and scheduler already target an unlocked, default-on v1.37 beta, with GA pencilled in for v1.39. This would change both exposure and the maturity promise. KEP-5241 allows a direct beta when the SIG judges the feature complete, including testing, monitoring and known gaps. Default-off beta is an exception, principally for new APIs and some node features. KEP-3136’s rule for new beta REST APIs leaves feature-gate defaults alone. This is a scheduler extension point. If the release cannot accommodate a reviewed alpha change, defer it. [KEP and milestones][kep] · [Gate][gate] · [Promotion policy][policy] · [API exception][api]
+
+**What would change the recommendation.** Off retains ordinary scheduling and the full unschedulable-queue scan, sacrificing the potential DRA burst improvement. The DRA informer index is still installed. With the gate on, a plugin lacking a pre-hint does not widen another plugin’s candidate list despite the KEP’s per-plugin fallback. A pod outside that list could await the periodic flush. This is a source-level risk, with no demonstrated stock-profile failure. A single `AllPods` response forces an event-wide scan, as does enabling `CompositePodGroup`. [KEP design][design] · [Candidate selection][queue] · [Composite fallback][composite] · [Index registration][index]
+
+Ask SIG Scheduling for two release-revision results before retaining beta:
+
+- Confirm the contract and supported profiles, test a two-plugin event with one pod outside the hinted set, and show prompt event-driven requeue for the shared generated claim with delayed driver startup, before the flush. The checked KEP boxes and existing gate-on/off tests do not establish those outcomes on the candidate build. [Beta criteria][beta] · [Integration test][integration]
+- Repeat gate-on/off DRA burst tests with identical revision, workload and resources. Check throughput, scheduling latency and attempts, including the rollback baseline, and agree on a CI threshold. The KEP reports ~297→711 pods/s. The pinned `5000pods_500nodes` floor is 56, with “typically above 70” in its comment. The configured jobs and floor do not establish a comparable run or guard the claimed gain. [KEP benchmark][bench] · [Workload][workload] · [CI job][ci]
+
+Have release engineering confirm milestone and freeze disposition with SIG Scheduling and PRR. The KEP names a beta PRR approver and leaves release-signoff boxes unchecked. For alpha, align the KEP criteria and milestones, gate declaration, generated lifecycle references, opt-in CI and user-facing docs/release note. In either case, test and document explicit `SchedulerPreQueueingHints=false` plus scheduler restart. With the current beta, omitting the flag keeps it enabled. A rise in post-flush binds warrants investigation. Zero cannot establish timely requeue. [Signoff][signoff] · [PRR][prr] · [Lifecycle reference][life] · [Rollback][rollback] · [Metric call site][metric]
+
+[kep]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/kep.yaml#L20-L32
+[gate]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/features/kube_features.go#L2121-L2123
+[policy]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-architecture/5241-beta-featuregate-promotion-requirements/README.md#L163-L202
+[api]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-architecture/3136-beta-apis-off-by-default/README.md#L169-L183
+[design]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md#L122-L150
+[queue]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue.go#L2280-L2330
+[composite]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue.go#L1824-L1834
+[index]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/framework/plugins/dynamicresources/dynamicresources.go#L236-L245
+[beta]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md#L195-L243
+[integration]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/integration/scheduler/prequeueinghint/prequeueinghint_test.go#L40-L115
+[bench]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md#L212-L222
+[workload]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/integration/scheduler_perf/dra/performance-config.yaml#L126-L137
+[ci]: https://github.com/kubernetes/test-infra/blob/1430c85cfa00eafce3fc89306a50fb59ff24500c/config/jobs/kubernetes/sig-scalability/sig-scalability-periodic-jobs.yaml#L721-L757
+[signoff]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md#L40-L58
+[prr]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/prod-readiness/sig-scheduling/6132.yaml#L1-L3
+[life]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/compatibility_lifecycle/reference/versioned_feature_list.yaml#L1842-L1847
+[rollback]: https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md#L258-L299
+[metric]: https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/schedule_one.go#L490-L493

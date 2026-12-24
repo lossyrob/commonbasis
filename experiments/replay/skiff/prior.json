@@ -1,0 +1,343 @@
+{
+  "revision": 5,
+  "through": 10,
+  "claims": [
+    {
+      "claim": {
+        "id": "kep-6132-ops",
+        "kind": "assessment",
+        "links": [
+          {
+            "kind": "depends_on",
+            "reason": "Relies on the implemented default-on gate.",
+            "revision": 1,
+            "target": "kep-6132-scope"
+          },
+          {
+            "kind": "depends_on",
+            "reason": "Counter interpretation follows the queue fallback and narrowing behavior.",
+            "revision": 2,
+            "target": "kep-6132-queue"
+          }
+        ],
+        "owner": "SIG Scheduling",
+        "scope": "Operator-facing behavior, documentation and telemetry through 2026-07-26.",
+        "text": "For v1.37 rollback, set SchedulerPreQueueingHints=false explicitly and restart kube-scheduler. Omitting the gate leaves its beta default enabled. For triage, compare scheduling latency, attempts and post-flush success with a baseline."
+      },
+      "holds": "Disabling restores full queue evaluation while the DRA pod index is still registered at plugin init. The alpha post-flush counter means a flushed pod eventually bound. A rise is a signal to investigate and zero cannot verify that all pods requeued promptly. The alpha hint counter measures plugin outcomes, which can include 'narrowed' even when CompositePodGroup forces a full scan.",
+      "reason": "Reconciled the KEP rollback wording with the actual default, and followed counters through call sites and public reference.",
+      "unknown": "The KEP reports restart toggling in scale environments, without a run artifact in the snapshots. No dedicated feature-gate page, new hint metric reference, or KEP-6132 release-note entry was located in the pinned English website and core v1.37 changelog searches.",
+      "next": "Confirm the operator docs or pending docs change and release note. Include explicit false-and-restart rollback, opt-in CompositePodGroup caveat, and what each counter measures. Record matching revision, workload and results for the restart toggle check.",
+      "evidence": [
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "01cf8aedd644712e7379849f8c98f60208852d4541c5fa685dc55d0bb77ffbf2",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md",
+          "offset": 10640,
+          "length": 595
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "fe3e43c50dbb8ae0d25e444933ca6e3299e14b451ebd8cc5f6f90ed9b2025d6e",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/features/kube_features.go",
+          "offset": 89551,
+          "length": 119
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "867c492a7a5786692edc80c7e45eb75d63b147686828ec6f948d190905879e8b",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/framework/plugins/dynamicresources/dynamicresources.go",
+          "offset": 9198,
+          "length": 521
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "62896d2263af3bee24d972328141e63e5d077a31e912d39d27b3481d88ca9737",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue.go",
+          "offset": 81470,
+          "length": 688
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "841924d10fd9c6a5d1cb928ed7971f5920ce9120b6d533b72c41227a804bce14",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/metrics/metrics.go",
+          "offset": 14382,
+          "length": 789
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "f4175d2de65e490a24d5ff274c518ec7e105fa208099d907bd9c6e02e8b8a442",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/schedule_one.go",
+          "offset": 20247,
+          "length": 386
+        },
+        {
+          "revision": "b27066b9ad60391460abe9bb285a82d8b0e69770",
+          "sha256": "e254c1ff1e456cf9aad27c58604494ab74a20486fb6ae07637787a39e3217475",
+          "source": "https://github.com/kubernetes/website/blob/b27066b9ad60391460abe9bb285a82d8b0e69770/content/en/docs/reference/instrumentation/metrics.md",
+          "offset": 381391,
+          "length": 590
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "kep-6132-perf",
+        "kind": "assessment",
+        "links": [
+          {
+            "kind": "checks",
+            "reason": "Checks the performance rationale for the beta.",
+            "revision": 1,
+            "target": "kep-6132-scope"
+          }
+        ],
+        "owner": "SIG Scheduling",
+        "scope": "DRA ResourceClaimTemplate burst throughput evidence as of 2026-07-26.",
+        "text": "The KEP reports about 297 to 711 pods/sec on SchedulingWithResourceClaimTemplate. That is a reported result for a benchmark, with its release-revision repeatability and CI guard still open."
+      },
+      "holds": "The benchmark exists and has an optional presubmit and a periodic CI job. The pinned 5000pods_500nodes burst has dra: 56 with a 'typically above 70' comment. The available evidence does not identify that workload and threshold as directly comparable to the KEP's reported numbers.",
+      "reason": "Compared the KEP report and threshold commitment with the pinned workloads and benchmark job definitions.",
+      "unknown": "Exact workload parameters, hardware, gate states, runs and chosen post-merge regression threshold for the 297/711 result are unconfirmed.",
+      "next": "Retrieve repeat gate-on/off results at the same revision and job resources, establish a representative baseline, and confirm or explicitly defer the KEP threshold change before treating CI as protection of the claimed gain.",
+      "evidence": [
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "3181e4b0441f76e05864215aa759208fc61f91e1e68e193ddaa5c5d81087c104",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md",
+          "offset": 8722,
+          "length": 371
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "551f21b5995aff923cdb7417af13f337013f87a2cd89e09a97643083f7c3f67f",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/integration/scheduler_perf/dra/performance-config.yaml",
+          "offset": 2538,
+          "length": 851
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "d7a2a5d990eba1ad1572114469b99840e1ac676ed2bde7a46985300e1608b51b",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/integration/scheduler_perf/dra/performance-config.yaml",
+          "offset": 4961,
+          "length": 596
+        },
+        {
+          "revision": "1430c85cfa00eafce3fc89306a50fb59ff24500c",
+          "sha256": "6f7d3de432422259be05674a94738eb289e982579f509932291faef1d48e054b",
+          "source": "https://github.com/kubernetes/test-infra/blob/1430c85cfa00eafce3fc89306a50fb59ff24500c/config/jobs/kubernetes/sig-scheduling/sig-scheduling-config.yaml",
+          "offset": 2217,
+          "length": 979
+        },
+        {
+          "revision": "1430c85cfa00eafce3fc89306a50fb59ff24500c",
+          "sha256": "8ff2ff5fcec199dd57cb272e53ee9af2751bfba9709b6e81ee2159933f3c8c15",
+          "source": "https://github.com/kubernetes/test-infra/blob/1430c85cfa00eafce3fc89306a50fb59ff24500c/config/jobs/kubernetes/sig-scalability/sig-scalability-periodic-jobs.yaml",
+          "offset": 25797,
+          "length": 537
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "kep-6132-queue",
+        "kind": "assessment",
+        "links": [
+          {
+            "kind": "checks",
+            "reason": "Checks the implementation against the stated beta scope.",
+            "revision": 1,
+            "target": "kep-6132-scope"
+          }
+        ],
+        "owner": "SIG Scheduling",
+        "scope": "Static source assessment of queue contract and release configurations through 2026-07-26.",
+        "text": "The pinned scheduler uses a namespace/name pod informer index for DRA ResourceClaim events. The framework's mixed-plugin fallback differs from the KEP. A matching registration without a pre-hint does not widen another plugin's narrowed candidate union, and one AllPods result drops narrowing for the whole event."
+      },
+      "holds": "Deallocation, deletion of allocated claims, and index errors lead to a full scan. Unknown-object and wildcard events also bypass narrowing. Ordinary GenericWorkload PodGroups can be resolved by schedulingGroup. CompositePodGroup deliberately uses the full scan, even when a plugin returns a narrowed result. The indexed event work scales with the number of matching pods, so the improvement applies to small affected sets.",
+      "reason": "Followed matching registrations through candidate selection and per-pod hint evaluation, and compared the result with the KEP contract.",
+      "unknown": "A pod rejected by a matching plugin with no pre-hint can be outside the union and miss event-driven reconsideration. This is a source-level inference for mixed registrations, with no observed default-profile failure in the snapshots. A single AllPods result can also cost more than the KEP's per-plugin wording implies.",
+      "next": "Ask SIG Scheduling to compare the v1.37 default and supported custom plugin registrations, decide the intended contract, and cover a two-plugin, two-pod event where one plugin lacks a pre-hint and its rejected pod is outside the other's list.",
+      "evidence": [
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "81cc3ef940f36da7b812ff5ac6e802a16a5c34589cecad4ac9b815a8df3ebb2b",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md",
+          "offset": 5665,
+          "length": 923
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "d7b548e7abac340128c0ec27734ec4fd037adcc13befff286eaa05224cf0cc28",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/framework/plugins/dynamicresources/dynamicresources.go",
+          "offset": 12826,
+          "length": 2037
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "00b0e0199c8f16f167ad6281151798863d563a7b8bc28a8a49c50f04949eb6b7",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue.go",
+          "offset": 99890,
+          "length": 1713
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "43f5e78823395bff6f6870bc53ed3295cfe74e92fed028f5943ba6e03c592826",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue.go",
+          "offset": 81470,
+          "length": 2578
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "892122a15ca3c10926fb0d68354adc9793133a2144ee2e1acc88e714cceccc4b",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue.go",
+          "offset": 29562,
+          "length": 558
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "4938c31c6d63003aa7b07b4ba352d2c4cce94a823e0bd560361eb1ebf8e67d5f",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue_test.go",
+          "offset": 393726,
+          "length": 509
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "kep-6132-scope",
+        "kind": "assessment",
+        "owner": "SIG Scheduling",
+        "scope": "End of 2026-07-26. Kubernetes v1.37 release preparation. KEP and pinned core sources.",
+        "text": "KEP-6132 targets an opt-out, default-on kube-scheduler beta in v1.37. It narrows the pods considered for ResourceClaim requeue events ahead of ordinary QueueingHint evaluation, to reduce burst cost while preserving scheduling correctness. The pinned core source declares the gate beta and true in 1.37."
+      },
+      "holds": "The proposal is marked implementable, records a beta PRR approver, permits disabling, and targets GA at v1.39. These declarations support the scope of the planned beta.",
+      "reason": "Compared KEP milestone and approval metadata with the gate declaration and the KEP release checklist.",
+      "unknown": "The README release-signoff boxes are unchecked in this snapshot, including issue tracking and user documentation. The source snapshots do not establish milestone issue disposition, final signoff, or which release build contains this core revision.",
+      "next": "Confirm the v1.37 enhancement issue, release candidate revision, named approvals and checklist disposition.",
+      "evidence": [
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "478b5d360da42fe945b21f06ba854d2e4ee19b0b2bb463aca02e5edb5c1abf49",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/kep.yaml",
+          "offset": 0,
+          "length": 712
+        },
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "502e31387fa20dac0cb04e6a70f3039471de28a5bd83fb64cead53a660a93b31",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md",
+          "offset": 3774,
+          "length": 570
+        },
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "6da804f443b8a6225ec07b16a20b8968ea765245c7e789a9437a05b385175547",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/prod-readiness/sig-scheduling/6132.yaml",
+          "offset": 0,
+          "length": 52
+        },
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "48efae7e6ded8c7cc6560dcf66451d2719463291587cfffc681b00876d613c30",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md",
+          "offset": 1638,
+          "length": 697
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "fe3e43c50dbb8ae0d25e444933ca6e3299e14b451ebd8cc5f6f90ed9b2025d6e",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/features/kube_features.go",
+          "offset": 89551,
+          "length": 119
+        }
+      ]
+    },
+    {
+      "claim": {
+        "id": "kep-6132-test",
+        "kind": "assessment",
+        "links": [
+          {
+            "kind": "checks",
+            "reason": "Checks event-path correctness and the safety net.",
+            "revision": 2,
+            "target": "kep-6132-queue"
+          }
+        ],
+        "owner": "SIG Scheduling",
+        "scope": "Source coverage versus run evidence for KEP-6132 beta, through 2026-07-26.",
+        "text": "The source tree contains gate-on/off scheduler integration coverage and queue tests for fallback and flush rescue. The exact KEP shared-generated-claim scenario and passing release-revision runs remain unverified in the supplied records."
+      },
+      "holds": "The DRA unit test indexes several direct claim references. The nearby E2Es exercise one external-claim pod after driver startup and several pods sharing an external claim as separate cases. The named DRA and kind jobs are configured, with conditional triggers.",
+      "reason": "Compared the KEP's checked test criteria with test fixtures and CI job definitions in the snapshots.",
+      "unknown": "No located test combines multiple pods, a generated claim, delayed driver startup and evidence of event-driven scheduling before a flush. Job definitions establish availability of coverage and do not provide run results for the intended release revision.",
+      "next": "Find the exact test identifier and passing run or exercise the combined scenario explicitly. Capture gate states and the DRA and kind run artifacts for the release candidate.",
+      "evidence": [
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "6577376a7df31fa9a8eea852cc18b605b1bf21673ff794804ae2da744f38a0bb",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md",
+          "offset": 8122,
+          "length": 599
+        },
+        {
+          "revision": "64765b4b02389318f2113119dd9e491479f978a0",
+          "sha256": "a897a0dac868afa8345cb27e0a8d79c6ce459bf98596ec139e81840aea683028",
+          "source": "https://github.com/kubernetes/enhancements/blob/64765b4b02389318f2113119dd9e491479f978a0/keps/sig-scheduling/6132-prequeueing-hints/README.md",
+          "offset": 9119,
+          "length": 456
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "464afe8dbe9e4b54b76851ab1cddd43b26412c103b5ab8602d441d58057a4b28",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/integration/scheduler/prequeueinghint/prequeueinghint_test.go",
+          "offset": 2972,
+          "length": 739
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "97fe979c06fbde333d113b247204ddaf2aadbd00c481cc98a2342a999e828e55",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/backend/queue/scheduling_queue_test.go",
+          "offset": 382164,
+          "length": 436
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "1721360c444184fb544d63338d7d391fd6a4e15964fd47d76d0595633e9acc9b",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/pkg/scheduler/framework/plugins/dynamicresources/dynamicresources_test.go",
+          "offset": 235206,
+          "length": 754
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "484b64438eccd277357dadda01b7b584ac4e3f1dc357e09fcc55420c583baeb1",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/e2e/dra/dra.go",
+          "offset": 55434,
+          "length": 691
+        },
+        {
+          "revision": "752b88759ecfcbbd9de1c30e94a7bdcde992cb17",
+          "sha256": "f156d1d2ce393e3b4823441025a8b4909771a7fcef4169c60fdff189faca03b3",
+          "source": "https://github.com/kubernetes/kubernetes/blob/752b88759ecfcbbd9de1c30e94a7bdcde992cb17/test/e2e/dra/dra.go",
+          "offset": 67180,
+          "length": 491
+        },
+        {
+          "revision": "1430c85cfa00eafce3fc89306a50fb59ff24500c",
+          "sha256": "9fc107d82ff77637de070d62834474307cefb8e02f1ab9a884233608885ca0e6",
+          "source": "https://github.com/kubernetes/test-infra/blob/1430c85cfa00eafce3fc89306a50fb59ff24500c/config/jobs/kubernetes/sig-node/dra-presubmit.yaml",
+          "offset": 37829,
+          "length": 365
+        },
+        {
+          "revision": "1430c85cfa00eafce3fc89306a50fb59ff24500c",
+          "sha256": "4a8c170892b09ebeb4772a590f5eadbd8cb7a0f312dba0a3580a50b93011490e",
+          "source": "https://github.com/kubernetes/test-infra/blob/1430c85cfa00eafce3fc89306a50fb59ff24500c/config/jobs/kubernetes/sig-testing/kubernetes-kind-presubmits.yaml",
+          "offset": 14170,
+          "length": 579
+        }
+      ]
+    }
+  ]
+}
