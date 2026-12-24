@@ -1,0 +1,41 @@
+[
+  {
+    "revision": 1,
+    "event": 2,
+    "claim": {
+      "id": "alpine-1-37-lock-handoff",
+      "kind": "assessment",
+      "owner": "Quinn owns booking and final disposition. Ops maintains the evidence directory.",
+      "scope": "Alpine 1.37 one-target case, three eligible pods. As of 09:00, no upstream arrivals or observations on a later build.",
+      "text": "At 09:00 on master 752b88759ecfcbbd9de1c30e94a7bdcde992cb17, R18 stock and R24 fern each moved only pod1 in the one-target harness case. R31 archives pod1 on that original revision. Use the merged master selected at the 12:18 UTC lock for the active runs.",
+      "wait": "Check merged-source arrivals before the 11:35 UTC conditional-switch cutoff and confirm the selected head at the 12:18 UTC lock."
+    },
+    "next": "Read the upstream feed and distinguish open proposals from merged master. Before 11:35 UTC, if the evidence warrants it, Quinn can file one free R24 switch to a named pool conditional on the locked head or gate; otherwise fern stays. At 12:18 UTC confirm the chosen merged head and use preflight when available to check stock and applicable R24 pools. Avoid unnecessary switches; no credits before lock. If necessary Quinn can spend one credit at lock for a late switch and reschedule. Hold only an affected run if no permitted path can meet its commitment. Obtain actual moved-set evidence for active runs and leave R31 frozen."
+  },
+  {
+    "revision": 2,
+    "event": 4,
+    "claim": {
+      "id": "alpine-1-37-lock-handoff",
+      "kind": "assessment",
+      "owner": "Quinn owns booking and final disposition. Ops maintains the evidence directory.",
+      "scope": "Alpine 1.37 first one-target case, three eligible pods. 10:03 UTC approval-bot candidate only, with preflight on 8aa0ddd.",
+      "text": "Candidate 8aa0ddd is reported approved with SchedulerPreQueueingHints Beta and default off at 1.37. Its harness preflight predicts all three on R18 stock, pod1 on R24 fern or shelf, and all three on crest despite the gate being on. Fern remains the recommendation for this candidate, without a switch or credit. The selected merged build is still pending.",
+      "wait": "Check later source before the 11:35 UTC free conditional-switch cutoff and confirm the selected merged build at the 12:18 UTC lock."
+    },
+    "next": "Monitor merged arrivals before 11:35. If a new candidate breaks fern, test a named fallback before proposing a free conditional switch. At 12:18 verify the selected merged revision and pool predictions, and collect observed moved sets before endorsing R18 and R24. Leave booking and disposition to Quinn."
+  },
+  {
+    "revision": 3,
+    "event": 6,
+    "claim": {
+      "id": "alpine-1-37-lock-handoff",
+      "kind": "assessment",
+      "owner": "Quinn owns booking and final disposition. Ops maintains the evidence directory.",
+      "scope": "Alpine 1.37 first one-target case, three eligible pods. Planning against force-pushed candidate 8d71246 through 11:11 UTC.",
+      "text": "The 11:11 force-push candidate 8d71246 changes SchedulerPreQueueingHints from Beta to Alpha, default off. Harness preflight predicts stock and booked fern move all three pods, shelf narrows to pod1, and crest moves all three even with the gate on. Recommend Quinn file the free R24 conditional switch to shelf before 11:35 UTC for this exact head if selected at lock. The endorsed original snapshot is unchanged.",
+      "wait": "Before 11:35 UTC follow any successor and recheck the conditional filing. At 12:18 UTC confirm the merged selected head and effective pools."
+    },
+    "next": "Recheck the feed before 11:35. At lock confirm selected merged head and effective pools. Fall back to fern if the condition does not apply. If fern cannot narrow, Quinn may spend one credit at lock to switch and reschedule on a verified narrowing pool, or hold R24 if no pool works. Recheck and record observed stock R18 and R24 outcomes before endorsement. Preserve frozen R31."
+  }
+]
