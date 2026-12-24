@@ -1,0 +1,8 @@
+Moss, Kiran’s Wednesday 11:00 R7 decision supersedes Tuesday’s CommonBasis reading. Managed exports now omit the row map by default. Explicit options, both formats, R6 and portable are unchanged (room/product, README).
+
+By noon, set booking.json to {"overrides":{"Reef":"require"},"sample":["Reef","Patrol"],"hold":[]}. That reserves two of five slots, leaves three for Field and preserves all five normal Friday runs (ops, room/standup, board/32).
+
+- Reef would fail without seek. Require it for qualification and runtime. Sales allows that managed option, and Friday’s manual fallback is unstaffed. Witness items+seek and the count because the request changed (jobs/handlers.py, service/assemble.py, accounts/commitments, board/11).
+- Keep Patrol on inherit. It runs successfully with items only, but its inventory changes. Witness the new inventory on unflagged stock R7. QA’s promise rules out using Reef’s flagged result (board/13, accounts/commitments).
+
+Keep Tide’s explicit require, Dune’s omit and Lark’s portable endorsements. Fog has no R7 run (jobs/manifest.json, qualify/mon.csv, board/26). Both new samples remain outstanding until witnessed. If either fails qualification, revisit the affected job with Moss before release. Any promise or policy change requires Kiran. Later rebooking needs separate rescheduling and can reclaim capacity Field has begun preparing (qualify/rules, README, ops).
