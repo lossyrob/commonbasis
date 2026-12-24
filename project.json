@@ -1032,7 +1032,7 @@
     "periodTen": {
       "source": "experiments/factory/periods/10.md",
       "observed": "A timely authorized booking review matched early delivery in three simulated scenarios. A later Kubernetes PR reversed a merged default. Separate board items held five of 35 approved code and test exceptions. The live routing question remains open.",
-      "sha256": "8e51571bea1774d38f4c1309a98b06eed0f08de7b87d15993fab994c2eb999a6"
+      "sha256": "7dd15d82c2d2d67d209d2123a6060515504a8d44ac8df21da446907fc0081ab2"
     },
     "renameRead": {
       "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
@@ -1147,7 +1147,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "41dd2ad24b87422ca4b1ff906b1aa3049bc1c770dd19f6b001b98e2afeaa4bb7"
+            "reviewed": "7e3d2ec1fa391138f003655902f9a1be5a3538b3e4b4d5353f99b555da826ce0"
           }
         },
         "unassistedRouting": {
