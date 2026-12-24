@@ -1,0 +1,10 @@
+{
+  "cpumanager": {
+    "stock": "pass",
+    "explicit": "pass"
+  },
+  "memorymanager": {
+    "stock": "pass",
+    "explicit": "pass"
+  }
+}
