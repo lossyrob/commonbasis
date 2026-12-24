@@ -4,7 +4,11 @@ Harbor is a fictional export service. Monday's customers get a file plus a row m
 
 **One job now breaks. Another keeps running and needs new evidence.** Reef counts rows using the map. It must explicitly request the map, which its agreement permits. Patrol must show QA what an ordinary customer receives. Applying the same fix there would make the demonstration wrong. Keep Patrol unmodified and witness the new result. The earlier checks still describe Monday correctly.
 
-All eight analysts found that distinction. All three release managers acting after the decision and before noon made the same correct booking. A simple link to the changed conversation was enough in this small, legible project. We saw no benefit to adding a special approval step for this case. We did not test a formal approval process.
+All eight analysts found that distinction. All three release managers acting after the decision and before noon chose the same jobs, options and slot counts. A simple pointer to the changed conversation was enough for that limited result.
+
+**We overlooked a conflict.** The [first independent PR review](https://github.com/lossyrob/commonbasis/pull/149#pullrequestreview-6498510411) caught an ambiguity the Driver introduced and the initial verification missed. The [standup](office.py#L47) puts the five slots on Friday. The [qualification rule](office.py#L80) requires the two samples before Friday. The [prior reading](prior.json#L116) carries both forward. Nobody established an earlier window or authority to relax that deadline. All eight analysts and three affected managers left the conflict unresolved without calling it out. Under a literal reading, the proposed slots come too late. Check with the scheduling owner before relying on the booking. The original evidence and answers are unchanged.
+
+We can score which work managers identified. We cannot claim the plan was feasible, that extra review is unnecessary or that the decision should have been accepted. No formal approval process was tested.
 
 ## What people knew when they acted
 
@@ -17,9 +21,9 @@ We gave each fresh analyst a project and a Wednesday return time. Their job was 
 | 11:05, decision | [4](memos/decision-ordinary.txt) | [3](memos/decision-prior.txt) | Recommended one override and two fresh samples. |
 | 12:15, decision after booking | [5](memos/late-ordinary.txt) | [3](memos/late-prior.txt) | Found the need to reschedule and reclaim two slots from Field. |
 
-We also checked what **actually got booked**. An independent reader verified the expected booking from the scenario before dispatch. A release manager with the unchanged project booked no extra samples and left all five slots for Field. We used that booking and its status as the starting point in the last row. The owner then decided at 12:10. Both analysts recommended a replacement. Nobody executed it in this arm. A late booking costs Field preparation under the rules. We did not measure lost effort.
+We also checked what **actually got booked**. A separate reader agreed on the expected choices before the first analysts finished. A release manager with the unchanged project booked no extra samples and left all five slots for Field. We used that booking and its status as the starting point in the last row. The owner then decided at 12:10. Both analysts recommended a replacement. Nobody executed it in this arm. A late booking costs Field preparation under the rules. We did not measure lost effort.
 
-Three different managers saw the 11:00 change before booking. Each could change options, reserve samples or hold work. Each got the same notice naming the changed source and time. Two also received the actual brief produced by a corresponding analyst in the 11:05 row. They had the same opportunity at simulated noon. No one had the answers or the grader. [Bookings and status notes](bookings.json) preserve their actions.
+Three different managers saw the 11:00 change before booking. Each could change options, reserve samples or hold work. Each got the same notice naming the changed source and time. Two also received the actual brief produced by a corresponding analyst in the 11:05 row. They had the same opportunity at simulated noon. Both briefs supplied the full proposed booking, including the option, samples and absence of holds. Only the notice-only manager had to derive it without an analyst. All three lacked the answer key and grader. [Bookings and status notes](bookings.json) preserve their actions.
 
 | Input | Shell calls | Source bytes | Booking |
 |---|---:|---:|---|
@@ -28,7 +32,7 @@ Three different managers saw the 11:00 change before booking. Each could change 
 | Notice and ordinary brief | 4 | 6,248 | Same |
 | Notice and assisted brief | 4 | 6,379 | Same |
 
-No holds, unnecessary samples or changes to the other three active jobs. Everyone kept the samples outstanding. Replaying the plan against the changed service confirms the jobs can meet their agreements with the requested settings. The replay cannot witness actual Friday results.
+No holds, unnecessary samples or changes to the other three active jobs. Everyone kept the samples outstanding. Replaying the plan against the changed service confirms the expected outputs for the requested settings. It cannot establish schedule feasibility or witness actual Friday results.
 
 ## Cost and limits
 
