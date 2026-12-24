@@ -1029,15 +1029,15 @@
       "observed": "In both targeted groups five reservation changes followed delivery. One more came from a separate scheduled visit. Both maintainers recovered a failed send on a scheduled return. A changed cutoff in a replay altered which checks were owed.",
       "sha256": "a37971766302d572a394d9616fe334915d539f3be961b24f1b535fcbd0b04aa1"
     },
-    "renameRead": {
-      "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
-      "source": "docs/design/observability.md#following-the-repository-rename",
-      "sha256": "6d88d265c90896f7b923783ac332beb7164a10b482762eb4f67be4b820e38814"
-    },
     "periodTen": {
       "source": "experiments/factory/periods/10.md",
       "observed": "A timely authorized booking review matched early delivery in three simulated scenarios. A later Kubernetes PR reversed a merged default. Separate board items held five of 35 approved code and test exceptions. The live routing question remains open.",
       "sha256": "8e51571bea1774d38f4c1309a98b06eed0f08de7b87d15993fab994c2eb999a6"
+    },
+    "renameRead": {
+      "observed": "Changing only the repository name in a copy of the live discussion produced no alerts. A subsequent reply edit appeared once with its parent. Recheck after the live switch.",
+      "source": "docs/design/observability.md#following-the-repository-rename",
+      "sha256": "6d88d265c90896f7b923783ac332beb7164a10b482762eb4f67be4b820e38814"
     }
   },
   "commitments": {
