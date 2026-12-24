@@ -32,3 +32,8 @@ Additional checks on all three trees:
 We looked up the exact configurations in the public test repository. The original combined values came from the [GCE job](https://github.com/kubernetes/test-infra/blob/1430c85cfa00eafce3fc89306a50fb59ff24500c/config/jobs/kubernetes/sig-release/gce-cos-e2e-master.yaml#L21-L38). An independent check later found the pair of periodic Kind configurations with matching gate settings. The harness has a synthetic plugin and a single event. It exercises neither the entire test job nor a live scheduler deployment.
 
 The first parent build started before archive extraction finished and failed on missing modules. We repeated it after extraction. The first overlay stopped on the rejected configuration, so we recorded that outcome explicitly and repeated all modes. The isolated countercheck disabling CompositePodGroup came after observing the surprising combined result. We reran all 27 combinations against the archived observations. No aggregate accuracy estimate uses these exploratory checks.
+
+
+## What repeated
+
+Independent review repeated the three local focused test runs and all 27 configuration results. [Io reproduced the 27 results on Linux amd64](https://github.com/lossyrob/commonbasis/pull/150#pullrequestreview-6498783907) and the historical JSON on Windows. [Io also reported](https://github.com/lossyrob/commonbasis/pull/150#discussion_r5048304144) one failure in TestPreQueueingHint_Metrics on the proposal. It passed in eight later runs there. The original failure output was unavailable. The test sets its own gate and is separate from the one-target probe. We cannot establish why it failed or attribute it to the proposal.
