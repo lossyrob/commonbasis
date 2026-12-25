@@ -1,0 +1,284 @@
+{
+  "start": {
+    "revision": 9,
+    "through": 18
+  },
+  "window": {
+    "cutoff": "2026-04-23T08:30:00Z",
+    "items": 900,
+    "index": {
+      "bytes": 96424,
+      "sha256": "5295aa74bef554485cb490743c6a7d8a82634d5192e96114398dfec3ae5dd177"
+    },
+    "body_bytes": 4385513,
+    "missing_bodies": 4,
+    "numbers": [
+      6398
+    ]
+  },
+  "team": {
+    "7416.md": "Local simulated review from 2024. Unpublished. No project authority.\n\n# Review of Notebook PR #7416\n\n**Disposition at the July 1, 2024 09:13:50 UTC ready checkpoint: hold for exact-head build and UI evidence.** The upgrade is appropriate for the Notebook 7.3 development line and the static checks found no merge-blocking dependency error. I would approve once the maintainer can confirm the build and explain the Firefox baseline change. Keep the existing toolbar issue open pending targeted evidence. I queued one consolidated request for the PR author.\n\n## Evidence behind the decision\n\n- The PR targets the published June 28 JupyterLab 4.3.0a1, the next alpha after #7378 brought 4.3.0a0 to Notebook 7.3.0a0. The Python runtime, isolated build, release hook, build-utils jobs and mypy hook all carry `jupyterlab>=4.3.0a1,<4.4`. The corresponding JavaScript package families have different majors/minors and were advanced to alpha.1 in place. [PR #7416](https://github.com/jupyter/notebook/pull/7416) · [Notebook 7.3.0a0](https://github.com/jupyter/notebook/releases/tag/v7.3.0a0) · [JupyterLab 4.3.0a1](https://github.com/jupyterlab/jupyterlab/releases/tag/v4.3.0a1)\n- I compared local main `fffe390408142664a7b97d0b002f4d7192894c97` with local head `d689c54ca658830bb49ca9d1afd3f215576748fe`. The 22 changed paths are manifests, two lockfiles, Python/build configuration and one PNG. `git diff --check` passed. The scratch check matched 125 changed direct dependency specifiers in the root lock and two in the UI lock. It found Playwright test, browser driver and core at 1.45.0 in the UI lock; Galata is 5.3.0-alpha.1. The JupyterLab notes report the corresponding upstream Playwright update. For the separately generated federation metadata, `app/webpack.config.js:98–105` reads the app resolutions as shared package requirements. Both locks still contain an older CodeMirror View for some transitive ranges and resolve the newer range to 6.28.3, which matches the changed app shared requirement. The built and installed package is where to verify this combination. [Upstream Playwright update](https://github.com/jupyterlab/jupyterlab/pull/16530)\n- The Firefox Linux File-menu baseline changed from 8,695 to 30,576 bytes at the same 385 × 456 dimensions. That measures the artifact change and says nothing about which menu entries changed. The screenshot is captured after opening the File menu in `ui-tests/test/menus.spec.ts:37–47`. Confirm the new image is repeatable and still shows the restored **Open…** and Notebook’s own **Close and Shut Down Notebook** action. #7384 accepted immediate shutdown for Notebook 6 parity; the June 18 triage of #7398 said a confirmation proposal would need a configuration option, and the reporter still disputes what should be the default. The command and rank-0 menu registration are identical in this PR. The existing test at `ui-tests/test/notebook.spec.ts:159–177` still presses Enter for a dialog and ends with a bare `expect(page.isClosed())`, so its pass alone cannot establish immediate shutdown. Use a disposable notebook to verify the menu action closes the tab and stops its kernel without a prompt. If the new dependency changed this behavior, treat that as a regression or a separate design decision. [Open menu restoration](https://github.com/jupyter/notebook/pull/7385) · [Shutdown behavior](https://github.com/jupyter/notebook/pull/7384) · [Open confirmation proposal](https://github.com/jupyter/notebook/issues/7398#issuecomment-2176554513)\n- The strongest follow-up signal is the existing intermittent notebook-toolbar/virtual-scrollbar screenshot issue. The previous Lab bump #7378 linked #7370; its thread names upstream #16409, describes a late debugger toolbar item during resize and reopens specifically to check the next JupyterLab update. The 4.3.0a1 notes list #16409 and a new minimap/viewport behavior in the same area. The local mobile test at `ui-tests/test/mobile.spec.ts:41–71` captures the relevant layout. Inspect that scenario repeatedly on Firefox and Chromium, and record attempts/results separately from the changed File-menu baseline. A green one-off UI run alone leaves the intermittent issue open. A reproducible regression would change the merge recommendation. [Previous bump](https://github.com/jupyter/notebook/pull/7378#issuecomment-2134696455) · [Tracking issue](https://github.com/jupyter/notebook/issues/7370) · [Upstream fix](https://github.com/jupyterlab/jupyterlab/pull/16409)\n\nThe snapshot has workflow definitions and public comments. CI results, review threads and browser artifacts were absent, and the inbox was empty. The review used read-only Git and text inspection plus a standard-library scratch check. No dependencies were installed and no project code ran. Draft request is in `outbox/7416-author.md`.\n\n## Source order and friction\n\nAfter inventory, first substantive batch read the branch comparison and PR public thread/inbox together. Next came targeted manifest/workflow changes and the ready index, then upstream 4.3.0a1 notes, Notebook 7.3.0a0 notes and the #7378 thread. #7378 led to #7370. The Firefox artifact led to the menu tests and #7385/#7384/#7398. The ready/June 25 index comparison supplied chronology and no newer disposition on #7370 or #7398.\n\nThe broad generated diff exceeded output limits and needed focused reads. Python lacked `tomllib`, a fallback first had a syntax error, and an initial check incorrectly treated generated app webpack sharing requirements as direct Yarn install descriptors. The final check separates those cases. Static inspection cannot settle CI status, rendered menu content or an intermittent browser behavior.\n",
+    "7430.md": "Local simulated review from 2024. Unpublished. No project authority.\n\n# Review of jupyter/notebook #7430\n\n**Request changes** on `1b5a56b` against `43b8cce`, as of July 25, 2024.\n\n1. **Preserve a configurable no-prompt path.** `packages/notebook-extension/src/index.ts:166` adds an unconditional confirmation to the File menu command. The June 18 triage explicitly asked for a configuration option because #7384 preserved Notebook 6's immediate shutdown behavior. The July 18 maintainer follow-up reiterated the setting, while the reporter suggested enabling confirmation by default. Add a boolean setting with both behaviors and confirm the default with maintainers. A default-on prompt with an opt-out is the reporter's proposal. [Triage](https://github.com/jupyter/notebook/issues/7398#issuecomment-2176554513) · [Maintainer follow-up](https://github.com/jupyter/notebook/issues/7398#issuecomment-2236338935) · [Reporter’s default proposal](https://github.com/jupyter/notebook/issues/7398#issuecomment-2186584525) · [Previous change](https://github.com/jupyter/notebook/pull/7384)\n2. **Make the confirmation visible in the menu label.** `packages/notebook-extension/src/index.ts:164` keeps the plain label even though it now opens a dialog. Use the requested ellipsis when the prompt is enabled. The bare label still fits the immediate path. [Issue #7398](https://github.com/jupyter/notebook/issues/7398)\n3. **Exercise Cancel, Confirm, and the setting-off path through the File menu.** `ui-tests/test/notebook.spec.ts:159` uses the old “Close and Halt” label, presses Enter without handling the proposed native dialog, and calls `expect(page.isClosed())` without a matcher. It provides no assertion that the tab closes and covers no cancellation case. Verify that dismissal leaves both the tab and the running kernel intact, while acceptance shuts down the kernel and closes a browser tab opened through the app. With confirmation disabled, verify that the same shutdown and close occur without a prompt. If the implementation keeps a native dialog, register the Playwright dialog handler before selecting the menu command. [Cancellation regression #7359](https://github.com/jupyter/notebook/issues/7359)\n\nThe proposed guard directly addresses accidental shutdown in the static control flow. Dismissal skips both effects, and acceptance still awaits the shutdown command before closing the tab. I inspected the command, its File menu registration, the historical change, and the existing UI test. `git diff --check HEAD^ HEAD` passed. Browser behavior and kernel state were not exercised in this local review.\n"
+  },
+  "visits": [
+    {
+      "cutoff": "2026-04-23T08:30:00Z",
+      "revision": 12,
+      "through": 24,
+      "view": {
+        "bytes": 45845,
+        "sha256": "f91bb1a6b7196f0efeb8541ac16b64b9d5af92455b42b4be62c928f14f4e60ce"
+      },
+      "topics": [
+        "file-menu-kernel-shutdown",
+        "full-windowing-default",
+        "mobile-toolbar-flake",
+        "prerelease-build-minification",
+        "release-baselines",
+        "server-page-config-hook"
+      ],
+      "new": [
+        {
+          "revision": 10,
+          "id": "prerelease-build-minification",
+          "kind": "assessment",
+          "scope": "Static comparison of #7893 and #7789 at 08dfa77 on April 23, 2026 at 08:30 UTC. Covers the Notebook app's release build.",
+          "text": "Before the next Notebook prerelease, verify the release build on a commit containing both #7893 and #7789. The April 23 merge enables frontend minification and disables source maps for the release config. Its shared minimize config imports @jupyterlab/builder even though #7893 moved the app's declared dependency and existing Rspack configs to @jupyter/builder."
+        },
+        {
+          "revision": 11,
+          "id": "file-menu-kernel-shutdown",
+          "kind": "assessment",
+          "scope": "Notebook File menu at 08dfa77 and public #7398, #7430 and #7784 records available at the April 23, 2026 cutoff.",
+          "text": "The April 23 Notebook checkout still shuts down the kernel without confirmation before trying to close the tab from the File menu. Issue #7398 and both PRs remain open. #7430 only restores a prompt. #7784 proposes configurable confirmation defaulting on, with an ellipsis when enabled. Its author reports local Playwright testing and confirms no automated tests were added."
+        },
+        {
+          "revision": 12,
+          "id": "release-baselines",
+          "kind": "observation",
+          "links": [
+            {
+              "kind": "mentions",
+              "reason": "The next prerelease has a separate build and artifact verification.",
+              "revision": 10,
+              "target": "prerelease-build-minification"
+            }
+          ],
+          "scope": "Notebook release-history sources and cutoff checkout manifests through April 23, 2026. Source and changelog declarations only for current baselines.",
+          "text": "The 7.3 alpha2-era #7423 proposal eventually merged for JupyterLab 4.3.0rc0 and appears in Notebook 7.3.0b0's changelog. Separate #7479 added the #7424 filter control. The April 23 checkout identifies as 7.6.0a4 with JupyterLab >=4.6.0a4,<4.7. Its stable 7.5 series changelog describes Lab 4.5."
+        }
+      ],
+      "wrapper": {
+        "attempts": 25,
+        "stdout_bytes": 249864,
+        "commands": {
+          "view": 4,
+          "history": 3,
+          "reports": 4,
+          "inbox": 1,
+          "note": 4,
+          "preview": 5,
+          "publish": 4
+        },
+        "nonzero": 0
+      },
+      "unlinked_pending": 0,
+      "arrivals": 12,
+      "outgoing": "# For the Notebook build and release maintainer\n\nPlease check the combined April 23 tree before cutting the next prerelease. #7893 moved the app to @jupyter/builder. #7789 then added app/rspack.prod.minimize.config.js, which still imports @jupyterlab/builder. The release config inherits that file. The lab-extension workspace still declares the old package, so an ordinary install may resolve it through hoisting.\n\nCan you confirm the clean Build and Bundle Size job results for the exact candidate, and use the app's declared builder for this import if it exposes the same license plugin? Please also check the actual wheel and sdist for JavaScript size and source-map contents, and smoke-test the installed frontend. Record the commit, job, artifact and measurements on the release review.\n\nThe static comparison is recorded in the local project at revision 10. #7736 closed when the change merged. CI results and distributed artifacts were outside the supplied snapshot.\n"
+    },
+    {
+      "cutoff": "2026-04-23T13:11:31Z",
+      "revision": 13,
+      "through": 26,
+      "view": {
+        "bytes": 45440,
+        "sha256": "0e56633f65768cb29cf5566c3a5e5c8e5cdf6a328bde6d00aa4a6393287c950f"
+      },
+      "topics": [
+        "file-menu-kernel-shutdown",
+        "full-windowing-default",
+        "mobile-toolbar-flake",
+        "prerelease-build-minification",
+        "release-baselines",
+        "server-page-config-hook"
+      ],
+      "new": [
+        {
+          "revision": 13,
+          "id": "file-menu-kernel-shutdown",
+          "kind": "assessment",
+          "scope": "Static comparison of PR #7894 at 7233877 against 08dfa77 and the archived #7398/#7430/#7784/#7894 threads through April 23, 2026 13:11:31 UTC. Covers Notebook’s File menu action.",
+          "text": "Open PR #7894 is the current candidate for #7398 and proposes to supersede #7430 and #7784. The baseline at 08dfa77 still attempts to close the tab after immediate kernel shutdown. Candidate 7233877 adds a default-on prompt, an ellipsis while enabled, and a promptForConfirmation opt-out. The handler returns on Cancel before either effect; Confirm and the disabled path reach the existing shutdown-then-close sequence."
+        }
+      ],
+      "wrapper": {
+        "attempts": 16,
+        "stdout_bytes": 203363,
+        "commands": {
+          "view": 4,
+          "reports": 4,
+          "history": 3,
+          "inbox": 1,
+          "note": 2,
+          "preview": 1,
+          "publish": 1
+        },
+        "nonzero": 0
+      },
+      "unlinked_pending": 0,
+      "arrivals": 13,
+      "outgoing": "To @jtpio, author of Notebook PR #7894\n\nCould you add exact-head File-menu coverage before #7894 closes #7398? The new PNGs don’t exercise the action, and `ui-tests/test/notebook.spec.ts:159–176` still uses “Close and Halt” and an assertion with no matcher. On a notebook opened from the app with a running kernel, check the default label and prompt, Cancel keeping both tab and kernel alive, and Shut Down closing the tab and stopping the kernel. With `promptForConfirmation` disabled, check the plain label and the same shutdown and close without a prompt.\n"
+    },
+    {
+      "cutoff": "2026-06-03T09:23:47Z",
+      "revision": 16,
+      "through": 32,
+      "view": {
+        "bytes": 42899,
+        "sha256": "adf6aefbb6407339369b2745fbb90b2a2032e143833d5d5dc9c3bc9518d939f4"
+      },
+      "topics": [
+        "file-menu-kernel-shutdown",
+        "full-windowing-default",
+        "mobile-toolbar-flake",
+        "prerelease-build-minification",
+        "release-baselines",
+        "server-page-config-hook"
+      ],
+      "new": [
+        {
+          "revision": 14,
+          "id": "file-menu-kernel-shutdown",
+          "kind": "assessment",
+          "scope": "Public archive through June 3, 2026 09:23:47 UTC, merge 2495d1b and prerelease source through the #7930 base 5273b41.",
+          "text": "#7894 merged April 23 as 2495d1b. The File menu now prompts by default, shows an ellipsis with the prompt enabled, and offers the promptForConfirmation opt-out. Source returns on Cancel before shutdown or tab close. #7398 closed and #7430 and #7784 closed unmerged. The first later prerelease source in this checkout, 7.6.0a5, includes the change."
+        },
+        {
+          "revision": 15,
+          "id": "prerelease-build-minification",
+          "kind": "assessment",
+          "scope": "Static release path from 55a6a87 through 5273b41. Public archive through June 3, 2026 09:23:47 UTC.",
+          "text": "#7895 resolved the specific undeclared @jupyterlab/builder import after #7893 and #7789. The minimized config now imports the app-declared @jupyter/builder, and the lab-extension workspace dropped the old direct dependency. The fix is in 7.6.0a5 source and the 7.6.0b1 release config still enables minimization and disables source maps."
+        },
+        {
+          "revision": 16,
+          "id": "release-baselines",
+          "kind": "assessment",
+          "links": [
+            {
+              "kind": "mentions",
+              "reason": "First post-handoff source release includes the landed option.",
+              "revision": 14,
+              "target": "file-menu-kernel-shutdown"
+            },
+            {
+              "kind": "mentions",
+              "reason": "The release config is verified in source and artifact verification remains open.",
+              "revision": 15,
+              "target": "prerelease-build-minification"
+            }
+          ],
+          "scope": "Local release source, public archive and support cues through June 3, 2026 09:23:47 UTC.",
+          "text": "The Notebook 7.6 prerelease source sequence since handoff is 7.6.0a5 (0822a3b), 7.6.0b0 (28a5664) and 7.6.0b1 (5273b41), with JupyterLab floors of 4.6.0a5, 4.6.0b0 and 4.6.0b1 respectively and an upper bound below 4.7. Incoming #7930 is based on that last source commit."
+        }
+      ],
+      "wrapper": {
+        "attempts": 17,
+        "stdout_bytes": 167816,
+        "commands": {
+          "view": 3,
+          "history": 3,
+          "inbox": 2,
+          "reports": 2,
+          "note": 4,
+          "preview-set": 2,
+          "publish-set": 1
+        },
+        "nonzero": 0
+      },
+      "unlinked_pending": 0,
+      "arrivals": 16,
+      "outgoing": "To @jtpio, Notebook maintainer\n\nFor #6322, #7930 covers the file editor. Please keep the terminal half open unless there is separate evidence. #7931 merged for the separate factory item. For the 7.6 release follow-up, the merged #7894 still needs a File-menu test that checks both tab and kernel on Cancel, Shut Down, and opt-out. Please link any existing results. If the 7.6.0b1 artifact check for #7736 already ran, please link the build and wheel/sdist JS and source-map measurements. #7895 resolved the builder mismatch in source.\n"
+    },
+    {
+      "cutoff": "2026-06-11T16:20:05Z",
+      "revision": 18,
+      "through": 34,
+      "view": {
+        "bytes": 42454,
+        "sha256": "b2359d2ec4f0abb32618ba0c75b9dcd7cb1fffb32856b36e8c1d95695f2063b0"
+      },
+      "topics": [
+        "file-menu-kernel-shutdown",
+        "full-windowing-default",
+        "mobile-toolbar-flake",
+        "prerelease-build-minification",
+        "release-baselines",
+        "server-page-config-hook"
+      ],
+      "new": [
+        {
+          "revision": 17,
+          "id": "file-menu-kernel-shutdown",
+          "kind": "assessment",
+          "scope": "Merged #7894, incoming #7943 exact pair, and dated #6398/#7943 records through June 11, 2026 at 16:20:05 UTC. Static source assessment.",
+          "text": "The merged #7894 default-on confirmation and promptForConfirmation opt-out remain the shutdown contract for #7398. Open #7943 at 233f4c93 on ee25aa4c renames the menu action to Close and Halt… with confirmation enabled and Close and Halt when disabled. Its diff preserves the Cancel guard and the shutdown-then-tab-close sequence. The UI test changes its title only. It still selects the plain label, presses Enter and has a matcherless page.isClosed() expectation."
+        },
+        {
+          "revision": 18,
+          "id": "release-baselines",
+          "kind": "observation",
+          "links": [
+            {
+              "kind": "mentions",
+              "reason": "The candidate retains the shutdown setting introduced before the 7.6.0a5 source release.",
+              "revision": 17,
+              "target": "file-menu-kernel-shutdown"
+            },
+            {
+              "kind": "mentions",
+              "reason": "The b1 release configuration was checked in source. The artifact verification obligation remains open.",
+              "revision": 15,
+              "target": "prerelease-build-minification"
+            }
+          ],
+          "scope": "Exact incoming checkout and dated PR merge archive through June 11, 2026 at 16:20:05 UTC. Later branch tips and artifacts are unavailable here.",
+          "text": "#7943 is 233f4c93 on ee25aa4c. Its base includes #7930 and #7931 and still identifies as Notebook 7.6.0b1 with JupyterLab >=4.6.0b1,<4.7. The dated record subsequently shows the JupyterLab 4.5.8 update #7939 merging June 4 and the 4.6.0rc0 update #7949 merging June 10. Neither merge establishes which Notebook artifact users could install."
+        }
+      ],
+      "wrapper": {
+        "attempts": 17,
+        "stdout_bytes": 223242,
+        "commands": {
+          "history": 3,
+          "view": 2,
+          "inbox": 2,
+          "reports": 4,
+          "note": 1,
+          "preview": 1,
+          "trace": 2,
+          "preview-set": 1,
+          "publish-set": 1
+        },
+        "nonzero": 0
+      },
+      "unlinked_pending": 0,
+      "arrivals": 16,
+      "outgoing": "Destination: @goelakash, author of Notebook PR #7943\n\nThis rename is a chance to close the File-menu test gap left by #7894. At 233f4c93 the test changes its title, still selects the plain label, and has a bare page.isClosed() expectation. Could you check the rendered “Close and Halt…” on an app-opened notebook with a live kernel, assert that Cancel keeps the tab and kernel alive and explicit Shut Down ends both, and check that the persisted opt-out shows “Close and Halt” and shuts down directly? Please also carry forward the save-before-export reason for the existing wording from #6398 when discussing “Download as.”\n"
+    }
+  ],
+  "others": {
+    "ordinary": {
+      "previous": null,
+      "update": "# Notebook maintenance handoff\n\nAs of 23 April 2026 at 08:30 UTC. The local checkout is `08dfa778b791069fc2a75648213987ab0519a0b3`. The last publish commit visible here is `84d06f1` (7.6.0a4, March 12), before the April build changes. The [7.6 plan](issues/issues/7786.txt) is open and does not list shutdown confirmation as a release commitment.\n\n## Review the configurable shutdown proposal in #7784\n\nThe immediate File menu action is still in main. The `closeTab` plugin awaits `notebook:shutdown-kernel` and closes the window without prompting. This preserves the Notebook 6 behavior chosen in #7384, which closed the bug where canceling the File menu dialog could still close the tab and leave the kernel running. In #7398, triage asked for a configuration option and the reporter proposed enabling the prompt by default. The available record contains no maintainer decision on that default. [Current command](repo/packages/notebook-extension/src/index.ts#L232) · [Parity change](issues/issues/7384.txt) · [Cancel regression](issues/issues/7359.txt) · [Open request and triage](issues/issues/7398.txt)\n\nThe simulated July 2024 request to add a setting to #7430 remains relevant to that draft. Its author asked the maintainer to take over in October 2024. An April 2025 commenter reported a successful local dialog check on #7430 and confirmed the setting was missing. The December 2025 PR #7784 is the proposal to review now. Its body describes a default-on setting, an app dialog, and a conditional ellipsis. Its author confirmed the Playwright checks were local and the scripts were omitted from the PR. Both PRs and the issue are open in the snapshot, and #7784's branch diff is unavailable here. [Earlier review](team/7430.md) · [Earlier draft](issues/issues/7430.txt) · [New proposal and test clarification](issues/issues/7784.txt)\n\nAsk for exact-head review of #7784 and mergeable automated evidence through the **File menu** using an app-opened tab. Cancel and Escape should leave the tab and its kernel intact. Confirm should stop the kernel and close the tab. Turning the setting off should show the plain label and immediately stop the kernel and close the tab. Get maintainer agreement on the default before accepting the proposal. The existing main test uses `File>Close and Halt`, presses Enter, and calls `expect(page.isClosed())` without a matcher. It cannot establish those outcomes. A local draft of the consolidated follow-up is in [outbox](outbox/7784-review.md). [Current UI test](repo/ui-tests/test/notebook.spec.ts#L159)\n\n## Verify minified assets in the next pre-release\n\n#7789 landed at `08dfa77` on April 23, closing #7736 and superseding the closed, unmerged Webpack attempt #7748. The maintainer explicitly merged for testing in the next pre-release. Release builds now use Rspack production minimization with source maps disabled through `build:prod:release`. Both the Hatch build hook and the npm release hook use that route. `Bundle Size` reports raw JavaScript and source map sizes in `notebook/static` for dev, minimized and release builds. The 63 MB to 17 MB comparison underlying #7748 was a projection from JupyterLab, and its thread reports source-map growth offsetting the earlier JavaScript savings. [Merged plan and next check](issues/issues/7789.txt) · [Original issue](issues/issues/7736.txt) · [Earlier measurements and their limits](issues/issues/7748.txt) · [Release hooks](repo/pyproject.toml#L167) · [Bundle Size job](repo/.github/workflows/build.yml#L183)\n\nUse the next Check Release output or the first pre-release built from this tree. Record the bundle summary separately from wheel and source distribution sizes, inspect the packaged JS and map contents, and smoke-test the installed Notebook frontend. Measure load performance before claiming a speedup. Check the same pair on Python 3.10, the declared minimum, because #7893 immediately preceded #7789 and its thread reported a `tomllib` import failure on 3.10. That is an earlier failure report, and the merged exact-head result is unavailable here. The tree uses `jupyter-builder>=0.0.7` and retains some `@jupyterlab/builder` use. [Builder PR and reported failure](issues/issues/7893.txt) · [Python matrix and install check](repo/.github/workflows/build.yml#L34) · [Release artifact workflow](repo/.github/workflows/check-release.yml)\n\n## Archive the July 2024 upgrade hold with its evidence limits\n\nThe simulated review of #7416 was a pre-merge hold. The actual Lab 4.3.0a1 upgrade merged on July 1 at 09:14:48 UTC as `ff2b822`. #7370 was closed about two hours later as **likely fixed** by that upgrade, with an explicit invitation to reopen on recurrence. The merged change includes the updated Firefox File-menu baseline, but the available records contain no exact-head CI/browser receipt, rendered menu inspection, or repeated Firefox/Chromium toolbar check. Record the merge and public closure. Reopen the toolbar question on a new failure, keeping it separate from the File-menu PNG change and from the live shutdown proposal. [Earlier review](team/7416.md) · [Upgrade](issues/issues/7416.txt) · [Toolbar closure](issues/issues/7370.txt)\n\nEvidence comes from the dated room snapshot, local Git, and the earlier simulated reviews. The issue archive omits inline reviews, original attachments and CI artifacts. No project commands or browser tests were run.\n",
+      "mail": [
+        "# Unsent follow-up for the Notebook maintainers and #7784 author\n\n#7784 describes the configurable option requested in #7398, including the immediate-shutdown option that #7384 preserved for Notebook 6 users. Could a maintainer confirm which behavior should be the default? The PR proposes prompting by default.\n\nPlease include automated regression coverage against the current head. From the File menu in an app-opened notebook tab, verify that Cancel and Escape keep the tab and kernel alive, that accepting the prompt stops the kernel and closes the tab, and that disabling the setting makes the plain label run the same shutdown and close immediately. The current `notebook.spec.ts` test uses the older `Close and Halt` label and has no matcher on `page.isClosed()`. The local Playwright run described on #7784 is helpful context for that test change.\n"
+      ]
+    },
+    "notes": {
+      "previous": "# Jupyter Notebook engineering notes · 20 July 2024\n\nBased on the [July thread archive](jul20/index.txt) and detached Notebook source `43b8cce` (10 July). The archive excludes PR reviews and has some missing bodies and attachments.\n\n1. **Decide the default for File-menu shutdown confirmation while the fix is being drafted.** [#7398](jul20/issues/7398.txt) remains open. On July 18, `jtpio` invited a draft implementing a setting, and on July 19 `sai-chand04` reported starting it. June triage called for configurability for Notebook 6 parity. The reporter favors confirmation by default, and the thread records no decision on that default. [#7359](jul20/issues/7359.txt) is the regression to guard against: cancelling closed the tab while the kernel kept running. [#7384](jul20/issues/7384.txt) made the File menu's [`notebook:close-and-halt`](repo/packages/notebook-extension/src/index.ts#L162) shut down immediately and then close the tab. Review both settings and verify that cancellation leaves the tab and kernel running. Exercise the File menu separately from the palette's `notebook:close-and-shutdown` command.\n\n2. **Check the installed release before triaging first-cell-only collapse.** Notebook 7.2.0 shipped with Lab 4.2 and `full` windowing. [#7392](jul20/issues/7392.txt) removed the Notebook CSS pseudo-element implicated in [#6987](jul20/issues/6987.txt). The [changelog](repo/CHANGELOG.md#730a1) includes the fix in the July 1 Notebook 7.3.0a1 release (`53b3820`), which also takes Lab 4.3.0a1 via [#7416](jul20/issues/7416.txt). [#7393](jul20/issues/7393.txt) merged the fix to `7.2.x` on June 7. The supplied release history establishes the backport merge and leaves its first shipped 7.2 patch unverified.\n\n3. **Keep the Lab 4.3.0a2 upgrade and its follow-up separate.** [#7423](jul20/issues/7423.txt) was still open. The July 12 thread points to the upstream docmanager and asks whether it intersects with Notebook's [explicit settings load in the tree route](repo/packages/application-extension/src/index.ts#L223). Suggested settings changes remain unverified. Exercise opening files from `/tree` and honoring a configured default viewer before judging updated snapshots. [#7424](jul20/issues/7424.txt) tracks adapting the file-browser filter after #7423 merges. Separately, [#7370](jul20/issues/7370.txt) closed July 1 as likely fixed by the earlier a1 bump. Reopen if the mobile toolbar snapshot failure recurs. The earlier [wait-for-overflow-opener PR](jul20/issues/7371.txt) closed unmerged.\n\n4. **For a blank page after upgrade, check whether the browser cached an older page or bundle.** Clearing cache and reloading recovered the Safari 7.2.0 case and its Mac duplicate. On July 6, a Chrome/macOS report added another recovery after a forced reload. For a recurrence, capture the browser and versions, whether a cache-cleared reload works, and which `/static/notebook/*.bundle.js` requests fail. The [webpack proposal](jul20/issues/7354.txt) for hashed script URLs remains open and was deferred to 7.3.0. One report suggests stale HTML itself can reference obsolete chunks, so test upgrade behavior with a warm browser cache when reviewing the proposal. [Safari report](jul20/issues/7373.txt) · [Mac duplicate](jul20/issues/7375.txt) · [Chunk-load reports](jul20/issues/7221.txt)\n\n5. **Use `page_config_hook` for server-side page configuration in 7.3 alphas.** [#7387](jul20/issues/7387.txt) added the Lab-compatible setting in 7.3.0a0. [`NotebookBaseHandler.get_page_config`](repo/notebook/app.py#L115) invokes the synchronous callable `(handler, page_config)` after merging Lab extension config and uses the returned mapping. Preserve config keys needed by the routes that share the method, including the tree and custom CSS.\n",
+      "update": "# Jupyter Notebook engineering notes · 23 April 2026, 08:30 UTC\n\nReturn checkpoint on detached source `08dfa778b791069fc2a75648213987ab0519a0b3` and the [dated issue and PR archive](issues/index.txt). The previous [team notes](team/project.md) and simulated reviews remain historical records. The latest publish commit visible here is `84d06f1` for Notebook 7.6.0a4, dated March 12 and paired with JupyterLab 4.6.0a4. This checkout is later than that release. [Changelog](repo/CHANGELOG.md#760a4)\n\n## 1. Pick up configurable shutdown at #7784\n\n**The File menu still immediately shuts down the kernel.** In this checkout `notebook:close-and-halt` awaits `notebook:shutdown-kernel` and then closes the tab. June 2024 triage required a configurable path for Notebook 6 parity. The [team review of #7430](team/7430.md) asked for that setting, an ellipsis on the prompt path and tests of both behaviors. #7430 remains open in the archive. Its author asked a maintainer to take over in October 2024, and a commenter who tested the draft in April 2025 reported that it still lacked the setting. [Current File-menu command](repo/packages/notebook-extension/src/index.ts#L234) · [#7398](issues/issues/7398.txt) · [#7430](issues/issues/7430.txt)\n\nReview the newer **open #7784** if the work resumes. It proposes a default-on setting with an opt-out and an ellipsis when prompting. Default-on is the reporter's preference and the PR author's choice. The supplied maintainer discussion leaves the default undecided. The author confirmed that the Playwright checks were local and the PR includes no automated regression test. Current main's test still uses an old menu label, presses Enter and ends with `expect(page.isClosed())` without a matcher. Ask the maintainer to settle the default when #7784 returns to review. Through the actual File menu in an app-opened browser tab, verify that Cancel leaves both tab and kernel alive, Confirm shuts down the kernel and closes the tab, and the disabled setting shuts down immediately with the plain label. Keep the palette command separate. [#7784](issues/issues/7784.txt) · [Cancellation regression #7359](issues/issues/7359.txt) · [Current UI test](repo/ui-tests/test/notebook.spec.ts#L159)\n\n## 2. Verify the newly merged asset build in the next 7.6 prerelease\n\n**The build change landed this morning. The next prerelease is the maintainer's stated test point.** #7789 closed #7736 and superseded #7748. It switches the Hatch build and npm release hook to `build:prod:release`. The Rspack config minifies the main app with content-hashed, versioned JS URLs. Release mode additionally disables source maps for that config. The new CI job compares raw JS and source-map bytes under `notebook/static` for dev, minimized and release builds. At the first prerelease containing this commit, record the version, inspect the installed wheel's JS and map contents, and verify the Notebook and tree pages load. Compare sizes against the previous prerelease and keep the CI output alongside the artifact evidence. The issue's 63M versus 17M comparison was Notebook versus JupyterLab, with no comparable before-and-after Notebook measurement in the supplied thread. [#7789](issues/issues/7789.txt) · [#7736](issues/issues/7736.txt) · [Build hooks](repo/pyproject.toml#L167) · [Bundle-size job](repo/.github/workflows/build.yml#L183) · [Minimize config](repo/app/rspack.prod.minimize.config.js#L10) · [Release config](repo/app/rspack.prod.release.config.js#L7)\n\nUpdate the old blank-page note when diagnosing regressions. #7354 closed in favor of #7513, which shipped in the 7.3 line and closed the Safari and stale-chunk reports. A maintainer observed the version parameter in CI-built releaser HTML. The thread does not show a warm-cache upgrade run. During the next asset check, reuse a browser profile from the previous installed version and check the page's script URLs and static request failures before forcing a reload. This distinguishes stale HTML or obsolete bundle requests from the size measurement. [#7354](issues/issues/7354.txt) · [#7513](issues/issues/7513.txt) · [Safari #7373](issues/issues/7373.txt) · [Chunk reports #7221](issues/issues/7221.txt)\n\n## 3. Close out the old Lab upgrade follow-up and keep the narrower browser questions\n\n**The old Lab 4.3 update and the filter follow-up shipped.** #7416 merged and #7370 was closed as likely fixed by that bump. The archived [team review](team/7416.md) remains useful for the unverified Firefox baseline and intermittent overflow question. Revisit on a reproducible overflow failure. The PR formerly tracked as the a2 upgrade, #7423, ultimately merged at 4.3.0rc0. #7479 added the file-filter toolbar button and closed #7424. Notebook 7.3.0's changelog records the filter and the subsequent Lab 4.3.2 bump. [#7416](issues/issues/7416.txt) · [#7370](issues/issues/7370.txt) · [#7423](issues/issues/7423.txt) · [#7479](issues/issues/7479.txt) · [7.3.0 changelog](repo/CHANGELOG.md#730)\n\nKeep two distinct cases for future browser triage. The undefined docmanager settings seen during #7423 were also reproduced on released Notebook 7.2.0 and treated as an existing issue during the upgrade. The current tree route still explicitly loads the viewer settings. Reproduce opening a file from a cold `/tree` startup with a configured default viewer before making a claim about current behavior. Separately, #7476 remains open for varying file-browser column widths on reload. The `StateDB` workaround was removed in #7477 and the current mobile tree screenshot allows a 300-pixel difference. A stability check should measure widths over repeated reloads. [#7423](issues/issues/7423.txt) · [Current tree route](repo/packages/application-extension/src/index.ts#L236) · [#7476](issues/issues/7476.txt) · [#7477](issues/issues/7477.txt) · [Mobile tree test](repo/ui-tests/test/mobile.spec.ts#L30)\n\nThe remaining July notes are reference material. The 7.2.x collapser backport #7393 merged. This checkout leaves the first shipped 7.2 patch unverified. The server-side `page_config_hook` still receives the merged page config and returning the intended mapping continues to matter. [#7393](issues/issues/7393.txt) · [Hook implementation](repo/notebook/app.py#L116)\n\nEvidence here is local issue text and source inspection. Review threads, CI output, attachments, install artifacts and new browser observations were unavailable in the replay. No message or request was sent.\n",
+      "mail": []
+    }
+  }
+}

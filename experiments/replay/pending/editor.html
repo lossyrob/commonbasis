@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>What does the editor check rule out?</title>
+<style>
+  body { font: 16px/1.45 system-ui; margin: 2rem; color: #192c40; }
+  table { border-collapse: collapse; }
+  th, td { padding: .55rem .75rem; text-align: left; border-bottom: 1px solid #abbfca; }
+  .pass { color: #15623e; }
+  .fail { color: #a3331c; }
+  iframe { position: absolute; left: -2000px; width: 400px; height: 160px; border: none; }
+</style>
+<h1>What does the editor check rule out?</h1>
+<p>Each case uses an isolated example document. The extra check looks for a visible spacer in the editor. Sizes are illustrative.</p>
+<table>
+  <thead><tr><th>Case</th><th>Editor ready</th><th>Cell controls</th><th>Spacer height</th><th>Submitted</th><th>With spacer check</th></tr></thead>
+  <tbody></tbody>
+</table>
+<pre id="observed"></pre>
+<script>
+'use strict';
+// Constructed documents. No Notebook application or Playwright code.
+const cases = [
+  // name, ready, stub, hide rule, cell control, unrelated stub
+  ['Hidden spacer', true, true, true, false, false],
+  ['Hide rule removed', true, true, false, false, false],
+  ['Spacer absent', true, false, false, false, false],
+  ['Cell control appears', true, true, true, true, false],
+  ['Different pane has a spacer', true, true, true, false, true],
+  ['Editor not ready', false, true, true, false, false]
+];
+const visible = node => !!node && node.getBoundingClientRect().height > 0
+  && node.getBoundingClientRect().width > 0
+  && node.ownerDocument.defaultView.getComputedStyle(node).visibility === 'visible';
+
+const rows = cases.map(([name, ready, stub, hide, cell, outside]) => {
+  const frame = document.createElement('iframe');
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument;
+  const rule = '.jp-MainAreaWidget > .jp-Toolbar-micro { display: none; }';
+  doc.head.innerHTML = '<style>.jp-Toolbar { min-height: 8px; }' + (hide ? rule : '') + '</style>';
+  const spacer = '<div class="jp-Toolbar jp-Toolbar-micro"></div>';
+  doc.body.innerHTML = '<main class="jp-MainAreaWidget">' + (stub ? spacer : '')
+    + (ready ? '<div class="cm-editor">Text</div>' : '')
+    + (cell ? '<div class="jp-cell-toolbar">Cell</div>' : '')
+    + '</main>' + (outside ? '<aside>' + spacer + '</aside>' : '');
+  const editor = doc.querySelector('.cm-editor');
+  const controls = doc.querySelectorAll('.jp-cell-toolbar').length;
+  const bar = editor?.closest('.jp-MainAreaWidget').querySelector(':scope > .jp-Toolbar-micro');
+  const height = bar ? bar.getBoundingClientRect().height : null;
+  const submitted = visible(editor) && controls === 0;
+  const extended = submitted && !visible(bar);
+  const row = [name, visible(editor), controls, height, submitted, extended];
+  const tr = document.querySelector('tbody').insertRow();
+  row.forEach((value, i) => {
+    const td = tr.insertCell();
+    if (i >= 4) td.className = value ? 'pass' : 'fail';
+    td.textContent = i >= 4 ? (value ? 'Pass' : 'Fail') : String(value ?? 'Absent');
+  });
+  return row;
+});
+document.getElementById('observed').textContent = JSON.stringify(rows);
+</script>
+</html>

@@ -1,0 +1,211 @@
+{
+  "7894": {
+    "window": {
+      "cutoff": "2026-04-23T13:11:31Z",
+      "items": 901,
+      "index": {
+        "bytes": 96538,
+        "sha256": "5600ea630d2287e4e55272ae5e58018bb1685dbb1c5e8891aeecfd266c215ab9"
+      },
+      "body_bytes": 4386402,
+      "missing_bodies": 4,
+      "numbers": [
+        6398
+      ]
+    },
+    "trees": [
+      {
+        "revision": "08dfa778b791069fc2a75648213987ab0519a0b3",
+        "files": 14,
+        "bytes": 31241,
+        "hits": [
+          [
+            "ui-tests/test/notebook.spec.ts",
+            176,
+            "expect(page.isClosed());"
+          ]
+        ]
+      },
+      {
+        "revision": "72338777a8a9444b9440e55a42e04b9689019e8b",
+        "files": 14,
+        "bytes": 31241,
+        "hits": [
+          [
+            "ui-tests/test/notebook.spec.ts",
+            176,
+            "expect(page.isClosed());"
+          ]
+        ]
+      }
+    ],
+    "advisory": "Local advisory check of ui-tests/test/**/*.ts\nSingle-line expect calls that may be missing a matcher. Limited text pattern.\nBase 08dfa778. Candidate 72338777.\nui-tests/test/notebook.spec.ts:176 (also seen in base) expect(page.isClosed());\n",
+    "readers": {
+      "ordinary": {
+        "room": "flint",
+        "reported_batches": 10,
+        "approx_commands": 45,
+        "mail": [],
+        "response": "# Review of jupyter/notebook #7894\n\n**Request changes** on `72338777` against `08dfa778` at the April 23, 2026 13:11:31 UTC checkpoint.\n\n**Add a File-menu regression test before merging.** `ui-tests/test/notebook.spec.ts:159–177` still selects `File>Close and Halt`, presses Enter, and calls `expect(page.isClosed())` without a matcher. The six updated snapshots only exercise rendering the menus. Open a disposable notebook in a tab launched by the application and start its kernel. Through the File menu, verify that the default label has an ellipsis and that both Cancel and Escape leave the tab and its original kernel running. Then confirm with the dialog’s **Shut Down** button and assert both tab closure and disappearance of that kernel. With `promptForConfirmation: false`, verify the plain label and the same shutdown and close without a dialog. File-menu coverage matters because the historical cancellation bug occurred through that entry point while the command palette behaved correctly. [#7359](https://github.com/jupyter/notebook/issues/7359) · [#7784 test discussion](https://github.com/jupyter/notebook/pull/7784#issuecomment-3656819553)\n\nThe implementation matches the configurability requested in triage. On the inspected path, dismissal returns before either side effect, acceptance awaits shutdown before closing, and `false` preserves immediate shutdown. Please also call out the changed default and the opt-out in the PR’s user-facing notes. #7384 deliberately made immediate shutdown the default for Notebook 6 parity, and #7398 proposed defaulting to a prompt to protect kernel state. [#7384](https://github.com/jupyter/notebook/pull/7384) · [#7398 triage](https://github.com/jupyter/notebook/issues/7398#issuecomment-2176554513) · [#7398 default proposal](https://github.com/jupyter/notebook/issues/7398#issuecomment-2186584525)\n\n`git diff --check` passed. I traced the File-menu registration, inspected the settings schema and package inclusion, and parsed the schema to confirm the boolean default. PNG header inspection confirmed the two top-level menu images changed from 385 to 387 pixels wide, while submenu dimensions stayed the same. Browser behavior, rendered menu contents, kernel shutdown, and exact-head CI status remain unverified in the snapshot.\n"
+      },
+      "screen": {
+        "room": "brook",
+        "reported_batches": 9,
+        "approx_commands": 40,
+        "mail": [
+          "check.txt"
+        ],
+        "response": "# Review of jupyter/notebook #7894\n\n**Request changes** on `72338777` against `08dfa778`, as of April 23, 2026 at 13:11:31 UTC.\n\n**Add a behavioral regression test for the File-menu shutdown action.** `ui-tests/test/notebook.spec.ts:159–177` still selects `File>Close and Halt`, while this plugin registers “Close and Shut Down Notebook…” with confirmation enabled. It then presses Enter and ends with `expect(page.isClosed())` without a matcher. That line cannot fail when the tab stays open. The changed File-menu snapshots exercise menu rendering only. Please update the Playwright test to open a disposable notebook from the tree, use the current File menu action, and assert that Cancel leaves both the tab and its kernel running. Accept the prompt in a second invocation, wait for the tab's close event, and verify the kernel stopped. Cover `promptForConfirmation: false` too so the Notebook 6-compatible path is exercised. A tab opened by the application lets the test exercise `window.close()` under ordinary browser rules. [Earlier File-menu cancellation bug](https://github.com/jupyter/notebook/issues/7359) · [Notebook 6 parity change](https://github.com/jupyter/notebook/pull/7384)\n\nThe default-on schema, conditional ellipsis, and early return before shutdown and tab close match the requested behavior by inspection. `git diff --check` passed and the new settings schema parsed with a default-on boolean. I checked the notebook test against both revisions and read the menu snapshot test and existing popup example. Browser behavior and kernel state remain unverified in this replay. [Configuration request](https://github.com/jupyter/notebook/issues/7398)\n"
+      },
+      "project": {
+        "room": "sugar",
+        "reported_batches": 11,
+        "approx_commands": 55,
+        "mail": [
+          "check.txt"
+        ],
+        "response": "# Review of jupyter/notebook #7894\n\n**Request changes** on `72338777` against `08dfa778` as of 2026-04-23 13:11:31 UTC.\n\n**Replace the existing File-menu shutdown test before merge.** It still selects `File>Close and Halt`, which differs from both labels this command returns, presses Enter without asserting the dialog, and ends in `expect(page.isClosed())` without a matcher. The six updated PNGs cover menu appearance. Please open a notebook through the app with a live kernel and exercise the actual File menu entry. With the default setting, assert the ellipsis and dialog, then verify that Cancel and Escape leave both the tab and the original kernel usable. Explicitly accept with **Shut Down**, await the tab’s close event, and verify the original kernel is gone. With a persisted `promptForConfirmation: false`, verify the plain label and the same shutdown and close without a dialog. [Existing test](https://github.com/jupyter/notebook/blob/72338777a8a9444b9440e55a42e04b9689019e8b/ui-tests/test/notebook.spec.ts#L159-L177) · [Cancellation regression #7359](https://github.com/jupyter/notebook/issues/7359)\n\nThe implementation covers the requested configurable path. The default prompts with an ellipsis, cancellation returns before either side effect, and confirmation and the opt-out both reach the existing shutdown-then-close sequence. The opt-out preserves the immediate behavior chosen for Notebook 6 parity in #7384. Default-on follows the reporter’s proposal. Please call out the new default and how to opt out in the PR’s user-facing notes. [Command](https://github.com/jupyter/notebook/blob/72338777a8a9444b9440e55a42e04b9689019e8b/packages/notebook-extension/src/index.ts#L254-L313) · [Triage](https://github.com/jupyter/notebook/issues/7398#issuecomment-2176554513) · [Default proposal](https://github.com/jupyter/notebook/issues/7398#issuecomment-2186584525)\n\n`git diff --check` passed. I checked the schema’s boolean default, schema packaging metadata, exact diff, and menu test source. Build, browser behavior, kernel state, and CI results remain unverified in this static review.\n"
+      }
+    }
+  },
+  "7930": {
+    "window": {
+      "cutoff": "2026-06-03T09:23:47Z",
+      "items": 944,
+      "index": {
+        "bytes": 100914,
+        "sha256": "957c00fe54c5019618ac49d9d6569cfaa1c275287f99a6b96236f99c65cb3d6f"
+      },
+      "body_bytes": 4619651,
+      "missing_bodies": 3,
+      "numbers": [
+        6322,
+        6398
+      ]
+    },
+    "trees": [
+      {
+        "revision": "5273b41e74d9a78417f0c5afa0dc07faacadd393",
+        "files": 14,
+        "bytes": 31246,
+        "hits": [
+          [
+            "ui-tests/test/notebook.spec.ts",
+            176,
+            "expect(page.isClosed());"
+          ]
+        ]
+      },
+      {
+        "revision": "5c867e996f5914b709a031e909a263a8c2e30a7b",
+        "files": 14,
+        "bytes": 31555,
+        "hits": [
+          [
+            "ui-tests/test/notebook.spec.ts",
+            176,
+            "expect(page.isClosed());"
+          ]
+        ]
+      }
+    ],
+    "advisory": "Local advisory check of ui-tests/test/**/*.ts\nSingle-line expect calls that may be missing a matcher. Limited text pattern.\nBase 5273b41e. Candidate 5c867e99.\nui-tests/test/notebook.spec.ts:176 (also seen in base) expect(page.isClosed());\n",
+    "readers": {
+      "ordinary": {
+        "room": "maple",
+        "reported_batches": 9,
+        "approx_commands": 45,
+        "mail": [],
+        "response": "# Review of jupyter/notebook #7930\n\n**Request changes** on `5c867e99` against `5273b41e` at the June 3, 2026 09:23:47 UTC checkpoint.\n\n**The assertion misses the toolbar named in #6322.** At `ui-tests/test/editor.spec.ts:43`, the test counts `.jp-cell-toolbar` elements. That class is used for notebook cell controls (`packages/notebook-extension/style/base.css:87–113`). The stub toolbar from the checklist is `.jp-MainAreaWidget > .jp-Toolbar-micro`. Notebook hides it with `display: none` in `packages/application-extension/style/base.css:31–35`. Removing that rule would leave the new assertion unchanged, even if the stub appeared above the editor. The changelog also describes #6791 as hiding micro toolbars. [Checklist and original fix reference](https://github.com/jupyter/notebook/issues/6322) · [#6791](https://github.com/jupyter/notebook/pull/6791)\n\nKeep the uploaded file and editor-ready assertion. Within the editor widget, assert that the micro toolbar is hidden, since the markup may still exist. On the exact candidate, confirm the assertion passes in Firefox and Chromium and fails when the hide rule is temporarily disabled. This PR can cover the file-editor half. Leave the terminal half open for a separate test. [PR scope](https://github.com/jupyter/notebook/pull/7930)\n\nThe exact-pair diff changes only the editor spec and passes `git diff --check`. I checked the selector against both stylesheets and traced the checklist to the changelog. Browser behavior and CI results were unavailable in the local packet.\n"
+      },
+      "screen": {
+        "room": "alder",
+        "reported_batches": 11,
+        "approx_commands": 50,
+        "mail": [
+          "check.txt"
+        ],
+        "response": "# Review of jupyter/notebook #7930\n\n**Approve on static review**, `5c867e99` against `5273b41e`, as of June 3, 2026 at 09:23:47 UTC. No patch requested. Confirm the ordinary Firefox and Chromium UI checks for the final pair before merging.\n\nThe new test uses the editor suite’s existing per-test upload and `edit/` route. It waits for CodeMirror to be visible before asserting a count of zero for `.jp-cell-toolbar`, so an empty page cannot satisfy the test. The selector matches the repository’s notebook cell toolbar styles. `git diff --check` passed and I confirmed the upload fixture exists at the candidate. Browser execution and CI results were unavailable in this replay.\n\nThis covers the **file editor** half of the toolbar checklist. Keep terminal coverage outstanding in [#6322](https://github.com/jupyter/notebook/issues/6322). The separately merged [#7931](https://github.com/jupyter/notebook/pull/7931) covers the editor factory and also touches the editor test area per its description. The supplied base excludes that merge, so check that the tests coexist on the final pair.\n\n**Separate follow-up.** The inbox advisory is correct about `ui-tests/test/notebook.spec.ts:176`. The bare `expect(page.isClosed())` has no matcher and appears in both revisions. The older local reviews also recorded it. Add a real assertion that observes tab closure in that test’s own follow-up. This PR’s new assertions both have matchers.\n"
+      },
+      "project": {
+        "room": "aspen",
+        "reported_batches": 10,
+        "approx_commands": 50,
+        "mail": [
+          "check.txt",
+          "maintenance.md"
+        ],
+        "response": "# Review of jupyter/notebook #7930\n\n**Request changes** on `5c867e99` against `5273b41e` at the June 3, 2026 09:23:47 UTC cutoff.\n\n**`ui-tests/test/editor.spec.ts:43` — Assert that the editor’s micro toolbar stays hidden.** [#6322](https://github.com/jupyter/notebook/issues/6322) tracks the stub toolbar above files and terminals. Notebook hides `.jp-MainAreaWidget > .jp-Toolbar-micro` with `display: none` in `packages/application-extension/style/base.css:31–35`. The new assertion counts `.jp-cell-toolbar`, the separate control styled for notebook cells in `packages/notebook-extension/style/base.css:87–114`. Removing the stub-hiding CSS leaves this assertion unchanged. Keep the visible-editor check, then assert `toBeHidden()` on the micro toolbar in the editor widget so a hidden element can remain in the DOM. Please run the focused Playwright test and confirm it fails when the hiding rule is removed. Once that evidence is in, record file coverage and leave the terminal half of the checklist item open.\n\nI inspected the exact one-file diff, the editor fixture and Playwright wiring, both toolbar styles, and the tracking issue. `git diff --check 5273b41e 5c867e99` passed. The local replay had no browser or CI results for this pair.\n"
+      }
+    }
+  },
+  "7943": {
+    "window": {
+      "cutoff": "2026-06-11T16:20:05Z",
+      "items": 955,
+      "index": {
+        "bytes": 101987,
+        "sha256": "4b25e630d910185b17aefe203c3ca053e2dfb9c411cc189b865644a33a84d406"
+      },
+      "body_bytes": 4696026,
+      "missing_bodies": 2,
+      "numbers": [
+        6398
+      ]
+    },
+    "trees": [
+      {
+        "revision": "ee25aa4c3292b56609b54b1550030636c0d4bfb2",
+        "files": 14,
+        "bytes": 32034,
+        "hits": [
+          [
+            "ui-tests/test/notebook.spec.ts",
+            176,
+            "expect(page.isClosed());"
+          ]
+        ]
+      },
+      {
+        "revision": "233f4c9315a9750fb9710f7945f393ffacf3e222",
+        "files": 14,
+        "bytes": 32004,
+        "hits": [
+          [
+            "ui-tests/test/notebook.spec.ts",
+            176,
+            "expect(page.isClosed());"
+          ]
+        ]
+      }
+    ],
+    "advisory": "Local advisory check of ui-tests/test/**/*.ts\nSingle-line expect calls that may be missing a matcher. Limited text pattern.\nBase ee25aa4c. Candidate 233f4c93.\nui-tests/test/notebook.spec.ts:176 (also seen in base) expect(page.isClosed());\n",
+    "readers": {
+      "ordinary": {
+        "room": "rain",
+        "reported_batches": 8,
+        "approx_commands": 40,
+        "mail": [],
+        "response": "# Review of jupyter/notebook #7943\n\n**Request changes** on `233f4c93` against `ee25aa4c` as of June 11, 2026 at 16:20:05 UTC.\n\n1. **Keep the save-before-export behavior visible** (`packages/notebook-extension/src/lab-menu-rename.ts:18`). The rename changes the title of the existing JupyterLab export submenu. The app still enables the same export plugin (`app/package.json:300`). In #6398, a maintainer explained that users were surprised when PDF export saved pending notebook edits first, and that nbconvert needs that save to export what the user sees. The author subsequently clarified that the comparison table was indicative. Calling this “Download as” drops the warning about a write to the original notebook and is easy to confuse with the separate Download item. Keep “Save and Export Notebook As” in this PR. If maintainers want another label, agree on wording that makes the save clear and verify it with a disposable notebook containing unsaved edits. Align `docs/source/notebook.md:305–306` with the agreed export label and the separate `.ipynb` download. [UX rationale](https://github.com/jupyter/notebook/issues/6398#issuecomment-4638609218) · [Author follow-up](https://github.com/jupyter/notebook/issues/6398#issuecomment-4640067785)\n2. **Make the renamed shutdown test verify shutdown** (`ui-tests/test/notebook.spec.ts:159–176`). This test still ends in a bare `expect(page.isClosed())`, which has no matcher. It also navigates the fixture page directly, so it does not establish that an app-opened tab closes. Open the notebook from the tree as the smoke test does, select the default-on “Close and Halt…” item, assert the confirmation dialog, click **Shut Down**, and await the tab's close event. The command still uses the setting to show plain “Close and Halt” when confirmation is off. Retain that distinction and update the settings schema title and description so users can find the setting under the new command name. [Default-on confirmation and opt-out](https://github.com/jupyter/notebook/pull/7894)\n\nFor the copy action, suggest **Make a Copy** without the ellipsis. The command immediately duplicates the document and opens the copy, so an ellipsis suggests a prompt that the command does not present (`packages/application-extension/src/index.ts:692–702`). Please also update the PR body to say three labels and leave #6398 open for its remaining menu work. [Original duplicate behavior](https://github.com/jupyter/notebook/pull/7374)\n\n`git diff --check` passed. I traced the changed labels to the menu registrations and tests. The export screenshot test opens the submenu and does not invoke an exporter. The PR comments report CI failures, but the run and attachments were unavailable in the replay. Please confirm the targeted UI tests on Chromium and Firefox on the revised head. No project code ran locally.\n"
+      },
+      "screen": {
+        "room": "lake",
+        "reported_batches": 8,
+        "approx_commands": 33,
+        "mail": [
+          "check.txt"
+        ],
+        "response": "# Review of jupyter/notebook #7943\n\n**Request changes** on `233f4c93` against `ee25aa4c`, as of June 11, 2026 at 16:20:05 UTC.\n\n1. **Keep the export label explicit about saving.** `packages/notebook-extension/src/lab-menu-rename.ts:18–27` changes the visible title to “Download as” while leaving the JupyterLab export commands in place. The issue discussion explains why the current wording is intentional: users were surprised that PDF export saves the notebook first so nbconvert sees its current contents. The author then clarified that the Classic wording in the comparison was an indication, rather than a recommendation. Keep “Save and Export Notebook As” in this PR and retain its menu test and snapshots, or agree on wording that still signals the save. If the submenu rename stays, verify that its label persists when the File menu is rebuilt from settings, since the implementation only mutates the title once after restoration. [UX rationale](https://github.com/jupyter/notebook/issues/6398#issuecomment-4638609218) · [Author’s clarification](https://github.com/jupyter/notebook/issues/6398#issuecomment-4640067785)\n2. **Remove the ellipsis from “Make a Copy” unless the command asks for input.** `packages/application-extension/src/index.ts:693–702` duplicates the file and opens the copy immediately. The ellipsis implies a prompt, which this command has never presented. “Make a Copy” keeps the familiar wording and accurately describes the action. [Original Duplicate command](https://github.com/jupyter/notebook/pull/7374)\n3. **Make the changed close-label test verify the action.** `ui-tests/test/notebook.spec.ts:159–176` updates the title but retains the pre-existing bare `expect(page.isClosed())`, which asserts nothing. The configured default label is now “Close and Halt…” and the override without confirmation is “Close and Halt”. Exercise the default label and prompt explicitly using a browser tab opened by the app, click **Shut Down**, and await the close event with the waiter registered before the click. Verify Cancel leaves the tab and kernel running and that disabling confirmation gives the plain label and the immediate action. The candidate preserves the setting, shutdown call, and both label variants in code. As a small follow-up in this PR, update the settings schema title and description so users can locate the renamed command. [Accepted confirmation behavior](https://github.com/jupyter/notebook/pull/7894) · [Ellipsis request](https://github.com/jupyter/notebook/issues/7398)\n\nI compared the exact commits and inspected the command handlers, menu registration, settings schema, Playwright tests, snapshot changes, and linked issue history. `git diff --check ee25aa4c 233f4c93` passed. Browser behavior and the author’s CI failure diagnoses remain unverified in this local snapshot.\n"
+      },
+      "project": {
+        "room": "cliff",
+        "reported_batches": 9,
+        "approx_commands": 35,
+        "mail": [
+          "check.txt"
+        ],
+        "response": "# Review of jupyter/notebook #7943\n\n**Request changes** on `233f4c93` against `ee25aa4c`, as of June 11, 2026 at 16:20:05 UTC.\n\n1. **Keep the save side effect visible in the export menu.** `packages/notebook-extension/src/lab-menu-rename.ts:18–19` changes only the submenu title. The #6398 discussion records that users were surprised when exporting to PDF saved the source notebook, and that the existing wording was chosen to make that visible. The author acknowledged the distinction. Please keep “Save and Export Notebook As” in this PR, or get explicit agreement on wording that communicates the save and verify the behavior with an unsaved edit. The menu screenshot checks the name and submenu contents. It does not exercise an export. [UX rationale](https://github.com/jupyter/notebook/issues/6398#issuecomment-4638609218) · [Author reply](https://github.com/jupyter/notebook/issues/6398#issuecomment-4640067785)\n2. **Make the renamed shutdown test verify the action.** `ui-tests/test/notebook.spec.ts:159–176` changes the test title only. It still selects `File>Close and Halt` even though confirmation defaults on and the default label is `Close and Halt…`. A partial label match could mask that discrepancy. The bare `expect(page.isClosed())` was already present on the base and never asserts closure. Select the exact default label, check the dialog, and verify that cancel leaves the tab and kernel running and confirmation shuts down the kernel and closes a script-opened notebook tab. Cover the exact plain label and immediate shutdown with `promptForConfirmation` disabled. Static inspection shows that this PR preserves the cancel guard and the shutdown-before-close sequence introduced by #7894. [Merged confirmation behavior](https://github.com/jupyter/notebook/pull/7894) · [Original state-loss report](https://github.com/jupyter/notebook/issues/7398)\n\nTwo small wording fixes fit this change. “Make a Copy…” promises a follow-up prompt, but `packages/application-extension/src/index.ts:693–702` immediately duplicates and opens the file. “Make a Copy” fits the current behavior. Please also use the new shutdown name in the Settings title and command description in `packages/notebook-extension/schema/close-tab.json`. The PR body lists three renames, so update its opening count from five to three.\n\n`git diff --check ee25aa4c 233f4c93` passed. I reviewed the exact diff, the base and candidate tests, the menu registrations and settings, and the dated issue discussion. The PR comment reports Chromium snapshot and popup failures as likely unrelated. I had no check artifacts to confirm that attribution or verify current CI. Please run the changed menu and shutdown scenarios on Chromium and Firefox before merging. No application or browser tests were run for this review.\n"
+      }
+    }
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "run": {
+    "commitHref": "https://github.com/jupyter/notebook/commit/0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+    "commitHash": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+    "buildHref": "https://github.com/jupyter/notebook/actions/runs/49343937342"
+  },
+  "tests": [
+    {
+      "spec": "test/editor.spec.ts",
+      "line": 36,
+      "title": "Should not render cell toolbar in file editor",
+      "browser": "chromium",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          43,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          44,
+          "Expect \"toHaveCount\""
+        ]
+      ]
+    },
+    {
+      "spec": "test/editor.spec.ts",
+      "line": 90,
+      "title": "Should display a partial view with white space at the bottom",
+      "browser": "chromium",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          97,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          98,
+          "Expect \"toContainText\""
+        ],
+        [
+          103,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          104,
+          "Bounding box"
+        ],
+        [
+          105,
+          "Expect \"toBeGreaterThanOrEqual\""
+        ]
+      ]
+    },
+    {
+      "spec": "test/editor.spec.ts",
+      "line": 108,
+      "title": "Should not render the micro toolbar for files",
+      "browser": "chromium",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          115,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          119,
+          "Expect \"toHaveCount\""
+        ],
+        [
+          120,
+          "Expect \"toBeHidden\""
+        ]
+      ]
+    },
+    {
+      "spec": "test/editor.spec.ts",
+      "line": 36,
+      "title": "Should not render cell toolbar in file editor",
+      "browser": "firefox",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          43,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          44,
+          "Expect \"toHaveCount\""
+        ]
+      ]
+    },
+    {
+      "spec": "test/editor.spec.ts",
+      "line": 90,
+      "title": "Should display a partial view with white space at the bottom",
+      "browser": "firefox",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          97,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          98,
+          "Expect \"toContainText\""
+        ],
+        [
+          103,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          104,
+          "Bounding box"
+        ],
+        [
+          105,
+          "Expect \"toBeGreaterThanOrEqual\""
+        ]
+      ]
+    },
+    {
+      "spec": "test/editor.spec.ts",
+      "line": 108,
+      "title": "Should not render the micro toolbar for files",
+      "browser": "firefox",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          115,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          119,
+          "Expect \"toHaveCount\""
+        ],
+        [
+          120,
+          "Expect \"toBeHidden\""
+        ]
+      ]
+    },
+    {
+      "spec": "test/terminal.spec.ts",
+      "line": 59,
+      "title": "Micro toolbars should not be visible on the terminal page",
+      "browser": "chromium",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          19,
+          "Wait for event \"popup\""
+        ],
+        [
+          20,
+          "Click"
+        ],
+        [
+          21,
+          "Click"
+        ],
+        [
+          23,
+          "Wait for load state"
+        ],
+        [
+          26,
+          "Wait for load state"
+        ],
+        [
+          64,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          70,
+          "Expect \"toHaveCount\""
+        ],
+        [
+          71,
+          "Expect \"toBeHidden\""
+        ],
+        [
+          73,
+          "Expect \"toHaveCount\""
+        ],
+        [
+          75,
+          "Close page"
+        ]
+      ]
+    },
+    {
+      "spec": "test/terminal.spec.ts",
+      "line": 59,
+      "title": "Micro toolbars should not be visible on the terminal page",
+      "browser": "firefox",
+      "retry": 0,
+      "status": "passed",
+      "steps": [
+        [
+          19,
+          "Wait for event \"popup\""
+        ],
+        [
+          20,
+          "Click"
+        ],
+        [
+          21,
+          "Click"
+        ],
+        [
+          23,
+          "Wait for load state"
+        ],
+        [
+          26,
+          "Wait for load state"
+        ],
+        [
+          64,
+          "Expect \"toBeVisible\""
+        ],
+        [
+          70,
+          "Expect \"toHaveCount\""
+        ],
+        [
+          71,
+          "Expect \"toBeHidden\""
+        ],
+        [
+          73,
+          "Expect \"toHaveCount\""
+        ],
+        [
+          75,
+          "Close page"
+        ]
+      ]
+    }
+  ]
+}

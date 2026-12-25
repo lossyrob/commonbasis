@@ -1,0 +1,531 @@
+{
+  "start": "9836de423c8206136df41124fb1143df7cd2bc4d",
+  "end": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+  "revisions": 202,
+  "visits": [
+    {
+      "commit": "9836de423c8206136df41124fb1143df7cd2bc4d",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "a9ea6186cb679d232f467fc2fea598281b02a414",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "bc204fe80aae0654973d07f1fe29dc8911c0b90d",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "8532a6505bedddaa4d0238e150d9c94bf0f7dec9",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "890896802b486ab4f6d4a984ae2cd067a6c5d229",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "bd932d2c1ddfda74d77a402824fb36bf6e45ee28",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "767a30d1ec90e9baf4975023c7019c95d9fe8614",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "29405b097275551bda69361451a89133e9d48183",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "fc791fcb0af893e3ffe7563a4140ec6af8c9dbe2",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "84d06f1b9dce6962fa82ce13bbf057e8b74ad007",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "eac32855bf75e53b8a5c0bf38b474f72c585e8ed",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "45bfb79d1a912d4178822469bb266b166c0564d4",
+      "configs": 3,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "08dfa778b791069fc2a75648213987ab0519a0b3",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ],
+        [
+          "app/rspack.prod.minimize.config.js",
+          7,
+          "@jupyterlab/builder"
+        ]
+      ]
+    },
+    {
+      "commit": "55a6a87ef88f603ee1d7ecad2631dd24da16ac28",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "4baffbc1ecf65c68b2ec776df62e0e18553d68cd",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "0822a3bdc1bb9adc27034d4a774fd2f19c7060c5",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "0340149a5cdf41d2340b5b8c9ce8d388eeb8d9d5",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "28a5664476412fd1305b9ae8cdfdf1f1f6637b06",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "c723a2c96ee5d7170dcaeb4b5544573882493926",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "5273b41e74d9a78417f0c5afa0dc07faacadd393",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "5f81fcaabb912bc36e194f6f3d3f0985f83d3223",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "bf89fdc9862ac3d4750773b8a3fd29a5eafb6857",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "be39e5fc4e0b1183e30100585bfd3fcfcffab478",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "c2106f4d457f5007013d08a1d98c1c4a6d27c97d",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "ff72659087428132698ebe7ccfd7cf8a52ed9fba",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "a6695d7785c08de85e64ac69fcf6edf243aeb0df",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "f9bf95ceeb4f7dbf71f29ac9369d47b0dded1e10",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "da65ebc72a55027cfd0e16829f07d36f5b169da7",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "1d2aa69fd8ba06a099bec0a9b563d4b012e7bf12",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "71cc91fc612a1415166b447a88f76d69ccc85f24",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "4e458ce20396f55aab8d7f9652edbdbc24d6a401",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "1ff9310ec8afc1b3fcdeb99a2a798f9acea541a6",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "8cf9b8b94e5d75583f0473cb5b9c77ee68d1b1e4",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "1c37cc5266804e7b770300b53494ce32c752e52a",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "773d6a3b54d306fae2a5847058fb12bcca12a2fc",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "38b1b190d84b7bdf75c124ee100d6bb5b5f47318",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "ad80377afa9df21c7bee368ccbde56fc7a9e1fe3",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "b37aba173589bac76497ea90bc3abb95d371261b",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "b5a05a862382c90bda0343af3535098a5548c023",
+      "configs": 5,
+      "hits": [
+        [
+          "app/rspack.config.js",
+          18,
+          "html-webpack-plugin"
+        ]
+      ]
+    },
+    {
+      "commit": "e86553973bdfe2dd8e0178de08a95ca58073c78a",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "1da1cc965fc1a5f232012eeb4d9cc2f183406ace",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "55a698a3816d5305a1053baa22283b2a283b0f5e",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "2012f74de32dce9e1a8c0d42721a91de34ed9bab",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "5bc2024fa0453ef28039749e8ea036e0dcbb734f",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "923e5b516d75d73508db6eac41156277ffe80eb4",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "132815e4479e620195ce311910105dd891964265",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "f9a5200c8c3c3a4ec194d9c01c9679446e21a6f2",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "cb54bcd004200efe36e508e0229f5aeb97f2e844",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "4cfb7dc6d82e5971310a927503d81c8eb003ac1d",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "5da646d91c602777beb28f67a92808a4a3bfe7f8",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "c6478a0fc5c663de3c212e8a4e5c3d2e11ad7dbe",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "7fff9dafc8040c5cc8b16934efcaa86dd66e2486",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "1992b5c1f41f00c188bd306ad97a88ad87ee605d",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "32564a0719f8434ce1a384e07e2940d7855bc7a4",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "94f4676c33df4ec640d0073c97cb5514b5fb76cf",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "9e026ee427e59db25939e9e2103c98ce3ae75663",
+      "configs": 5,
+      "hits": []
+    },
+    {
+      "commit": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+      "configs": 5,
+      "hits": []
+    }
+  ]
+}
