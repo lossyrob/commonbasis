@@ -1,6 +1,6 @@
 # A filter landed the next day. A test exception lasted two years.
 
-[Question at the earlier visit](../routes/README.md) · [History](history.json) · [Six saved CI readings](reports.json) · [How to verify](method.md)
+[Earlier visit](../confirmation/method.md) · [History](history.json) · [Six saved CI readings](reports.json) · [How to verify](method.md)
 
 **One upgrade created two different jobs.** Add a file filter after the dependency lands. Retire a temporary allowance in the screenshot tests once the layout is stable. The same maintainer opened both issues. The filter landed the following day. The exception lasted two years and changed twice along the way.
 
@@ -30,6 +30,12 @@ The contributor ran a useful comparison in their fork **before opening the upstr
 | [Same source upstream](https://github.com/jupyter/notebook/actions/runs/36818007427), [refreshed branch](https://github.com/jupyter/notebook/actions/runs/38184902339) and [merged result](https://github.com/jupyter/notebook/actions/runs/38698256773) | All six comparisons passed on their first attempt in all three reports. A separate notebook test file had a retry on main. The other three reference images were unchanged from the parent. |
 
 All three observed differences fit within 400 and exceed 300. The August change also altered how the browser waited and captured the page. Projecting October's numbers back onto the earlier test would assume the same rendered pixels. Even the September and October runs happened on different days in different repositories. The passing report has no corresponding actual images to compare. We cannot date the first divergence, identify its cause or establish a user-visible defect.
+
+## When would a dependency alert have helped?
+
+The removal author suggested two possible upstream explanations. I interpreted the second bare number as referring to JupyterLab and checked that reading. The [initial sizing change](https://github.com/jupyterlab/jupyterlab/pull/17737) and [sort persistence change](https://github.com/jupyterlab/jupyterlab/pull/18596) were already ancestors of the [first alpha examined here](https://github.com/jupyterlab/jupyterlab/commit/259ced222958b0bf2135e03e98d2eb31319890a5). Notebook [took that version in July](https://github.com/jupyter/notebook/pull/7991), before widening the allowance in August.
+
+The [September upgrade](https://github.com/jupyter/notebook/pull/8070) moved to alpha 2. Between those tags a [lint change](https://github.com/jupyterlab/jupyterlab/pull/19133/files) also edited six conditions in the listing's width and sizing code. The September parent and October removal already used the same locked file browser version. A maintainer could ask for a fresh comparison at either upgrade. Neither a release number nor the presence of either suggested change establishes which edit made the layout repeatable.
 
 ## What could maintenance add?
 
