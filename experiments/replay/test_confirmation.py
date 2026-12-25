@@ -12,6 +12,13 @@ def read(name):
 
 
 class Confirmation(unittest.TestCase):
+    def test_recorded_inputs_and_outputs(self):
+        paths = sorted([*ROOT.glob("*.json"), ROOT / "command.cjs"])
+        snapshot = b"".join(p.name.encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n")
+                            for p in paths)
+        self.assertEqual(sha256(snapshot).hexdigest(),
+                         "00f95ef36597a20e0409a816d0f778aef22506630d35e96a8df41d951918a092")
+
     def test_order(self):
         desks = read("desks")
         june, july, review = (desks[s] for s in ["jun25", "jul20", "jul25"])
