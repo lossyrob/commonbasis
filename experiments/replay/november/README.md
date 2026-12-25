@@ -20,6 +20,8 @@ Dropping the keyword alone leaves another possible break. A custom manager can r
 
 ## A decision that was still open
 
+**[Timing follow-up](timing.md)** · The appointment we supplied came before a report but too late to influence an actual distribution merge. The existing review request had been recorded just one second after that PR opened.
+
 We first looked for an active distribution decision between two public reports, 17 hours and 3 minutes apart. The [packaging update](https://github.com/conda-forge/jupyter_server-feedstock/pull/139) we checked had already merged. Other proposals were not enough to demonstrate exposure or a pending decision in that interval. One repository's records were unavailable. We moved earlier.
 
 | Date in November 2023, UTC | Public history and simulated appointments |
