@@ -25,6 +25,12 @@ class FixtureIsolation(unittest.TestCase):
             test_project.ProjectTests(
                 "test_against_keeps_old_dependencies_visible_after_local_review"),
         ]
+        for case in cases:
+            with self.subTest(case=case.id()):
+                self.check_caller(case)
+
+    def check_caller(self, case):
+        # A broken fixture must not make the next one appear broken too.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             subprocess.run(["git", "init", "-q"], cwd=root, check=True, env=git_env())
@@ -38,10 +44,8 @@ class FixtureIsolation(unittest.TestCase):
             env = dict(git_env(), GIT_DIR=str(root / ".git"), GIT_WORK_TREE=str(root),
                        GIT_INDEX_FILE=str(root / "other-index"))
             with patch.dict(os.environ, env, clear=True):
-                for case in cases:
-                    with self.subTest(case=case.id()):
-                        result = case.run()
-                        self.assertEqual(contents(), before)
-                        self.assertEqual(os.environ.get("GIT_DIR"), str(root / ".git"))
-                        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
-                        self.assertFalse(result.skipped)
+                result = case.run()
+                self.assertEqual(contents(), before)
+                self.assertEqual(os.environ.get("GIT_DIR"), str(root / ".git"))
+                self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+                self.assertFalse(result.skipped)
