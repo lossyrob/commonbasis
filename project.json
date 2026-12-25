@@ -951,8 +951,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Start with a real upcoming use. Track whether the owner would encounter a change in time. After a release, revisit the reason for earlier objections and trace who could still rely on the behavior.",
-      "sha256": "68a66c46e3a2aa98cd5c25278331a69fd27c0b13d32966d03c760ea373ee7bfc"
+      "observed": "Start with the intended action and an ordinary reason to return. When a check changes, verify that it still exercises the outcome. Compare with existing work before interrupting anyone.",
+      "sha256": "b94a76e74bcf4f9109778dc20b87057d87f421599622f50fd6f3e60207d9e1a2"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1048,6 +1048,16 @@
       "source": "experiments/factory/periods/12.md",
       "observed": "Two owners with a path check left working paths alone. Three owners without a freshness prompt still fixed the job at a supplied appointment. After a simulated release only one of three shifts drafted a note to the affected extension team. Delivery remains unverified.",
       "sha256": "5882b420368f77cf110bc01b954fce6799d078fe23ce12a9905c2ed13395f5dc"
+    },
+    "periodThirteen": {
+      "source": "experiments/factory/periods/13.md",
+      "observed": "A replacement delivered the shutdown prompt. A question about tests still mattered at release. Two early toolbar reminders also became approval conditions in review even though the senders asked for no hold. No independent notification benefit was established.",
+      "sha256": "8de086329d9086138b7e2db5e7187b7293d668ef1e0f62085a2cb06ef9f2893b"
+    },
+    "menuReturn": {
+      "source": "experiments/factory/periods/13/README.md",
+      "observed": "Both release browsers passed a menu test without a recorded item click or a matcher for tab closure. A neighbor recorded both clicks. A shortcut check covered the dialog and dismissal. Kernel and tab outcomes remain unverified by these checks.",
+      "sha256": "5825a2a94a1b7d5968d9a8bdf015a956a68d01e729434e201fde7b6644531b8e"
     }
   },
   "commitments": {
@@ -1112,10 +1122,11 @@
         "periodNine",
         "periodTen",
         "periodEleven",
-        "periodTwelve"
+        "periodTwelve",
+        "periodThirteen"
       ],
       "work": [],
-      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover. A timely review could exchange bookings. A later change could still defeat the plan. Check the receiving decision and its last opportunity to act. Check the condition the recipient can act on. A warning changed a copy of an order before the free option expired. The original stood. All seven scheduled owners repaired the job when the terms changed. A visit initiated by ordinary work remains untested.",
+      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover. A timely review could exchange bookings. A later change could still defeat the plan. Check the receiving decision and its last opportunity to act. Check the condition the recipient can act on. A warning changed a copy of an order before the free option expired. The original stood. All seven scheduled owners repaired the job when the terms changed. A visit initiated by ordinary work remains untested. A question about evidence survived two replacement proposals. Recheck the receiving decision before carrying a reminder into approval.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
@@ -1156,17 +1167,18 @@
             "periodNine",
             "periodTen",
             "periodEleven",
-            "periodTwelve"
+            "periodTwelve",
+            "periodThirteen"
           ],
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "792583c016212f3a526ca866a8f2e953af3bed8bbf9190e1693ef5de2a263fa5"
+            "reviewed": "92912d3475ef59c8677c541706edcc6f8baa625bf2d78f8d89275d52054d9db3"
           }
         },
         "unassistedRouting": {
           "question": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-          "check": "For a dated plan at risk, compare ordinary monitoring with the same access plus the project. Withhold the shortlist, owner and expected answer. Check the versions in use and the latest owner response. Verify timely action and count decisions inspected, interventions and upkeep.",
+          "check": "When a check changes or work is replaced, find who still relies on the earlier result. What ordinary activity would bring them back before they act? Compare that route with maintenance. Verify what changed, any needless holds and upkeep. Leave discovery open if the study arranged the visit.",
           "basis": [
             "periodFive",
             "researchReturn",
@@ -1181,7 +1193,8 @@
             "periodNine",
             "periodTen",
             "periodEleven",
-            "periodTwelve"
+            "periodTwelve",
+            "periodThirteen"
           ]
         }
       }
@@ -1384,13 +1397,14 @@
         "periodNine",
         "periodTen",
         "periodEleven",
-        "periodTwelve"
+        "periodTwelve",
+        "periodThirteen"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF.",
+      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF. An independent review caught a link to pending work before the watcher relayed it. Later review identified newer references in every passing browser comparison.",
       "reopen": "a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
@@ -1452,10 +1466,11 @@
         "offsetProbe",
         "offsetRuns",
         "offsetResult",
-        "profileChange"
+        "profileChange",
+        "menuReturn"
       ],
       "work": [],
-      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches.",
+      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test.",
       "reopen": "new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
