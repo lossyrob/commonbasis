@@ -6,6 +6,8 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
+[Period 12](factory/periods/12.md) found that a check on the receiving team's exact path could save work. Even after removing instructions to check for updates we still supplied an appointment. For the next [live opportunity](https://github.com/lossyrob/commonbasis/issues/84), start with an action already on the owner's calendar. Can ordinary work bring the change to that owner while it is still cheap to act? If a release already happened, follow the earlier reason for concern to the people who may be running it. Preserve the old verification scope. Test a likely failure and a neighbor that should still work. Record the first real opportunity, actual action and upkeep. Keep routing open if a researcher supplied the visit or the owner.
+
 [Period 11](factory/periods/11.md) found that an accurate summary could leave an exception unusable, and that precise advice could bind a plan to the wrong identifier. For the next consequential change, start from what the receiving team already decided. Check whether they can still recover the authority and the evidence they rely on. When two plans overlap, leave the connection for the returning worker to find. Verify the action and a harmless case, including the cost of keeping that connection current.
 
 [Period 10](factory/periods/10.md) found that an authorized review in time to act matched early contact in three booking cases. A [change after merge](replay/freeze/README.md) still reversed a feature default. Start from the next use of a decision. If a message could help, compare a simple link with advice at the same opportunity to act. Keep checking whether the maintainer can find that dependency in the first place.
