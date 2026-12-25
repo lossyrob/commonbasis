@@ -75,11 +75,7 @@ def watched_paths(report):
 def changed_paths(repo, before, head, watch):
     """Endpoint differences only. The intake trail still owns intervening commits."""
     intake.check(re.fullmatch("[0-9a-f]{40}", before), "Missing previous consumer commit")
-    changed = subprocess.check_output([
-        "git", "-C", str(repo), "--no-replace-objects", "diff-tree",
-        "--no-ext-diff", "--no-renames", "-r", "--name-only", "--no-commit-id",
-        "-z", before, head, "--"], env=intake.git_env())
-    return sorted(set(watch).intersection(changed.decode("utf-8").split("\0")))
+    return sorted(set(watch).intersection(intake.diff_paths(repo, before, head)))
 
 
 def draft(root, repo, library, *, start=None, resume=None):
