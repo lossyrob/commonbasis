@@ -77,7 +77,19 @@ Recording recomputes the draft. Use the same start or resume option when recordi
 
 For example, a dependency pin changes, then a maintainer records a different review. The next scan may be quiet while the new pin still needs attention. Check the second list before deciding what to reopen. A path match alone cannot establish relevance. Both lists can miss new paths, earlier reversions, a provider change or a deadline. The option adds up to one local Git comparison per distinct earlier review commit. With identical scan inputs the option leaves the batch token, reminders and order alone. Always use the token from the latest scan. No provider checkout is needed until resume.
 
-Read the saved assessment with `status` or use `caller_review.py --resume` with the ID and repositories above to check it against the pending batch before acting. On resume, compare the original plan with the last caller decision and current reminder. The provider commits stay fixed. Use a new ID for a new provider comparison. `previous.changed_paths` checks endpoint differences in matched files since that decision. Read the full intake trail for intermediate reversals and look beyond the matches for replacements.
+### Return to one open item
+
+If you know the ID, you can read just that item without a checkout of either project or a new scan.
+
+```sh
+python3 -B experiments/factory/ongoing/intake.py --state "$PRIVATE" status --followup "$ID"
+```
+
+`current_reminder` is the latest recorded reminder. `saved_review` is the earlier caller review, including its own commit, assessment and next check. Its paths may have moved. The field is `null` for ordinary reminders, even when the ID once belonged to a closed review. The command reads the whole local `reviewed.json` but prints only the selected item. Plain `status` still includes the history.
+
+If `reviewed.json` is missing, check the state directory. An unknown or closed ID gives a different error. A failed lookup alone cannot establish closure. Check the open IDs in plain `status` and match case and spaces exactly. For a non-ASCII ID, check that the shell and Python agree on the encoding before looking it up or closing it. [An ASCII environment](https://github.com/lossyrob/commonbasis/pull/177#discussion_r5057245029) made an open ID appear unknown.
+
+To verify current evidence, scan and use `caller_review.py --resume` with the ID and repositories above. Compare the original plan with the last caller decision and current reminder. The provider commits stay fixed. Use a new ID for a new provider comparison. `previous.changed_paths` checks endpoint differences in matched files since that decision. Read the full intake trail for intermediate reversals and look beyond the matches for replacements.
 
 A normal intake record leaves open evidence in place. Use its `--close ID EVIDENCE` on a later batch to retire the reminder. The last 30 records can still contain the assessment. The local tools send nothing. Check the owner's latest action and carry a useful recommendation through established review. A saved assessment grants no authority.
 

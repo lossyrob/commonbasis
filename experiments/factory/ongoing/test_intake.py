@@ -19,6 +19,50 @@ def claim(*sources, links=()):
     return {"change": {"claim": {"links": links}, "evidence": [{"source": s} for s in sources]}}
 
 
+class FollowupStatus(unittest.TestCase):
+    def test_offline_status_for_one_open_followup(self):
+        saved = dict(plan={"id": "caller", "owner": "maintainer"}, original="a" * 40,
+                     at="b" * 40, paths=["pkg/api.py"],
+                     assessment={"next_check": "Recheck when the patch lands"})
+        state = dict(snapshot={"head": "c" * 40},
+                     followups={"caller": "Recheck before the upgrade", "guide": "Read the guide"},
+                     reviews={"caller": saved}, recent=[{"closed": {"old": "Checked"}}])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reviewed.json"
+            command = [sys.executable, "-B", intake.__file__, "--state", directory, "status"]
+            missing = subprocess.run([*command, "--followup", "caller"], cwd=directory,
+                                     capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 2)
+            self.assertEqual(missing.stdout, "")
+            self.assertIn("No reviewed.json", missing.stderr)
+            self.assertEqual(json.loads(subprocess.check_output(command, cwd=directory)), {})
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+            path.write_text(json.dumps(state), encoding="utf-8")
+            before = path.read_bytes()
+
+            for name, reminder, review in (("caller", "Recheck before the upgrade", saved),
+                                           ("guide", "Read the guide", None)):
+                with self.subTest(name=name):
+                    result = subprocess.check_output([*command, "--followup", name], cwd=directory)
+                    self.assertEqual(json.loads(result),
+                                     dict(id=name, current_reminder=reminder, saved_review=review))
+
+            for name in ("old", "call", "CALLER", "caller ", " caller", ""):
+                with self.subTest(name=name):
+                    result = subprocess.run([*command, "--followup", name], cwd=directory,
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(f"Unknown open follow-up {name!r}", result.stderr)
+
+            status = subprocess.check_output(command, cwd=directory)
+            self.assertEqual(json.loads(status), {key: value for key, value in state.items()
+                                                  if key != "snapshot"})
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(list(Path(directory).iterdir()), [path])
+
+
 class Trial(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

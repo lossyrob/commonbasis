@@ -283,7 +283,9 @@ def main():
     review.add_argument("--keep", nargs=2, action="append", default=[], metavar=("ID", "CHECK"))
     review.add_argument("--close", nargs=2, action="append", default=[], metavar=("ID", "EVIDENCE"))
     review.add_argument("--sweep", action="store_true")
-    actions.add_parser("status")
+    status = actions.add_parser("status")
+    status.add_argument("--followup", metavar="ID",
+                        help="show one open reminder and any saved review without refreshing evidence")
     args = parser.parse_args()
     root = args.state
     try:
@@ -291,9 +293,18 @@ def main():
             record(root, args.token, args.summary, dict(args.keep), dict(args.close), args.sweep)
             return
         path = root / "reviewed.json"
-        state = read(path) if path.exists() else {}
+        has_state = path.exists()
+        state = read(path) if has_state else {}
         if args.action == "status":
-            output = {k: v for k, v in state.items() if k != "snapshot"}
+            if args.followup is None:
+                output = {k: v for k, v in state.items() if k != "snapshot"}
+            else:
+                check(has_state, "No reviewed.json in the state directory. Check --state.")
+                # A closed ID can be reused. Only the open maps describe this item.
+                followups = state.get("followups", {})
+                check(args.followup in followups, f"Unknown open follow-up {args.followup!r}")
+                output = dict(id=args.followup, current_reminder=followups[args.followup],
+                              saved_review=state.get("reviews", {}).get(args.followup))
         else:
             reading = read(args.view) if args.view else None
             output = scan(root, state, read(args.activity), args.repo, args.since,

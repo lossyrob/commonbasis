@@ -2,9 +2,9 @@
 
 ## What changed
 
-A [returning implementer](experiments/factory/ongoing/task-start.md) changed the design after reading a counterexample in CommonBasis. An optional [intake comparison](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) now finds a saved path still different after another review advanced the queue. A fresh investigator used [source lookup](docs/design/observability.md#starting-from-a-source) to check the proposal. Unprompted discovery and total savings remain open.
+[Read one open item](experiments/factory/ongoing/README.md#return-to-one-open-item) from local state with `status --followup ID`. Two workers independently separated the current reminder from the saved assessment using the guide and code. A later, directed lookup helped locate the test we extended to catch a closed assessment returning under a reused ID.
 
-[Evidence and limits](experiments/factory/ongoing/task-start.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/ongoing/one-item.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -37,7 +37,7 @@ Previous assessment withheld until the evidence is reviewed.
   Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.
 
 **Answered** Can a returning maintainer find a saved caller review without confusing its previous assessment with today’s reminder?
-  [Finding](experiments/factory/ongoing/test_caller_review.py) · After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.
+  [Finding](experiments/factory/ongoing/test_caller_review.py) · Resume and focused status showed the earlier assessment beside the revised reminder. Closing one ID left its neighbor readable. Reusing the closed ID for ordinary work returned no review despite the history.
 
 **Answered** Can intake surface an outstanding dependency change after recording a different review?
   [Finding](experiments/factory/ongoing/test_caller_review.py) · In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment. Under simulated ASCII filesystem decoding, the UTF-8 filename survived the trail, both path comparisons and resume.

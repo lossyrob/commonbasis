@@ -114,11 +114,25 @@ class HandOff(GitHistory):
         previous = self.draft(resume=True)["previous"]
         self.assertEqual(previous["current_reminder"], reminder)
         self.assertEqual(previous["assessment"], READING)
+        status = [sys.executable, "-B", intake.__file__, "--state", str(self.state),
+                  "status", "--followup"]
+        item = json.loads(subprocess.check_output([*status, ID]))
+        self.assertEqual(item["current_reminder"], reminder)
+        self.assertEqual(item["saved_review"]["assessment"], READING)
+        self.assertEqual(item["saved_review"]["at"], self.original)
         intake.record(self.state, quiet["token"], "Verified", {}, {ID: "Both tested"})
         closed = self.scan(4, other, details=True)
         self.assertNotIn("resume_caller_reviews", closed)
         self.assertNotIn("caller_review_context", closed)
         self.assertEqual(closed["still_owed"], {"other": "Wait"})
+        self.assertEqual(subprocess.run([*status, ID], capture_output=True).returncode, 2)
+        self.assertEqual(json.loads(subprocess.check_output([*status, "other"]))["current_reminder"], "Wait")
+
+        # Reusing an ID must not revive a closed assessment from recent history.
+        intake.record(self.state, closed["token"], "New work", {ID: "Different decision"}, {})
+        self.assertIn(ID, self.old()["recent"][0]["reviews"])
+        self.assertEqual(json.loads(subprocess.check_output([*status, ID])),
+                         dict(id=ID, current_reminder="Different decision", saved_review=None))
 
     def test_review_context_uses_oldest_batch_and_distinguishes_saved_reviews(self):
         self.scan(1, self.original)
