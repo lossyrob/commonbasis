@@ -1,0 +1,243 @@
+2022-12-07T14:07:54Z https://github.com/jupyter-server/jupyter_server/pull/1119 Update mistune requirement from <1.0.0 to <3.0.0
+2022-12-07T14:08:11Z https://github.com/jupyter-server/jupyter_server/pull/1120 Update docutils requirement from <0.19 to <0.20
+2022-12-07T15:35:12Z https://github.com/jupyter-server/jupyter_server/issues/1121 Invalid constraint (jupyter-core!=~5.0,>=4.12) found in jupyter-server-2.0.0 dependencies, skipping
+2022-12-07T15:36:05Z https://github.com/jupyter-server/jupyter_server/pull/1122 Fix jupyter_core pinning
+2022-12-07T16:35:42Z https://github.com/jupyter-server/jupyter_server/issues/1123 Extension for POST Execute cell
+2022-12-08T20:48:40Z https://github.com/jupyter-server/jupyter_server/pull/1124 Include base_url at start of kernelspec resources path
+2022-12-09T05:30:31Z https://github.com/jupyter-server/jupyter_server/issues/1125 2.0.1: documentation uses `pkg_resources`
+2022-12-09T12:11:50Z https://github.com/jupyter-server/jupyter_server/issues/1126 URL rendered and opened on wrong port when 8888 already in use
+2022-12-09T16:59:41Z https://github.com/jupyter-server/jupyter_server/issues/1127 v2 breaks jupyterlab
+2022-12-12T16:05:55Z https://github.com/jupyter-server/jupyter_server/pull/1128 Fix lint rule
+2022-12-13T09:38:13Z https://github.com/jupyter-server/jupyter_server/issues/1129 2.0.1: break showHiddenFiles in JupyterLab UI
+2022-12-13T12:43:40Z https://github.com/jupyter-server/jupyter_server/issues/1130 Error while configuring jupyterlab
+2022-12-13T13:20:36Z https://github.com/jupyter-server/jupyter_server/issues/1131 Invalid API requests should not respond with user input
+2022-12-14T14:27:05Z https://github.com/jupyter-server/jupyter_server/pull/1132 logging message used to list sessions fails with template error
+2022-12-15T00:39:16Z https://github.com/jupyter-server/jupyter_server/pull/1133 only write browser files if we're launching the browser
+2022-12-16T11:40:38Z https://github.com/jupyter-server/jupyter_server/issues/1134 serverapp not defined in extension manager
+2022-12-16T13:08:21Z https://github.com/jupyter-server/jupyter_server/issues/1135 [2.0.1] serverapp.py: TypeError: '>' not supported between instances of 'str' and 'datetime.datetime'
+2022-12-16T21:36:28Z https://github.com/jupyter-server/jupyter_server/pull/1136 Find an available port before starting event loop
+2022-12-17T07:42:15Z https://github.com/jupyter-server/jupyter_server/issues/1137 Issue
+2022-12-18T05:47:04Z https://github.com/jupyter-server/jupyter_server/pull/1138 Backport PR #1124 on branch 1.x (Include base_url at start of kernelspec resources path)
+2022-12-19T22:00:10Z https://github.com/jupyter-server/jupyter_server/pull/1139 Raise errors on individual problematic extensions when listing extension
+2022-12-19T23:27:29Z https://github.com/jupyter-server/jupyter_server/pull/1140 Revert "Make preferred_dir content manager trait"
+2022-12-19T23:39:31Z https://github.com/jupyter-server/jupyter_server/pull/1141 Backport PR #1139 on branch 1.x (Raise errors on individual problematic extensions when listing extension)
+2022-12-20T06:17:52Z https://github.com/jupyter-server/jupyter_server/issues/1142 My jupyter kernel is in idle state but still it is receiving status as busy and idle very frequently.
+2022-12-21T04:41:41Z https://github.com/jupyter-server/jupyter_server/issues/1143 2.0.2 reports location of browser launch file, but does not create it
+2022-12-21T05:03:43Z https://github.com/jupyter-server/jupyter_server/pull/1144 Restore default writing of browser open files, add opt-in to skip
+2022-12-21T19:32:43Z https://github.com/jupyter-server/jupyter_server/pull/1145 Fix handling of extension last activity
+2022-12-21T22:18:58Z https://github.com/jupyter-server/jupyter_server/issues/1146 Passing arguments to identity_provider_class and authorizer_class
+2022-12-22T03:56:50Z https://github.com/jupyter-server/jupyter_server/pull/1147 Add spelling and docstring enforcement
+2022-12-22T10:23:18Z https://github.com/jupyter-server/jupyter_server/pull/1148 Update deprecation warning
+2022-12-22T10:33:12Z https://github.com/jupyter-server/jupyter_server/pull/1149 Import ensure-sync directly from dependence.
+2022-12-23T00:30:30Z https://github.com/jupyter-server/jupyter_server/issues/1150 _log() got an unexpected keyword argument 'end'
+2022-12-23T00:36:29Z https://github.com/jupyter-server/jupyter_server/pull/1151 Remove `end` kwarg after migration from print to info
+2022-12-23T15:14:09Z https://github.com/jupyter-server/jupyter_server/issues/1152 Grant access to Jupyter server's UDS (unix domain socket) to other users on the same system
+2022-12-23T19:18:33Z https://github.com/jupyter-server/jupyter_server/issues/1153 UI: Could not load content for
+2022-12-23T19:37:44Z https://github.com/jupyter-server/jupyter_server/issues/1154 UI: Extension Manager: SyntaxError: Unexpected token
+2022-12-27T16:57:32Z https://github.com/jupyter-server/jupyter_server/pull/1155 Handle flake8-errmsg
+2022-12-28T18:41:44Z https://github.com/jupyter-server/jupyter_server/issues/1156 Bug in `extension_manger.any_activity()` method in v2 and above
+2022-12-28T18:45:18Z https://github.com/jupyter-server/jupyter_server/pull/1157 Iterate through set of apps in `extension_manager.any_activity` method
+2022-12-29T10:34:22Z https://github.com/jupyter-server/jupyter_server/pull/1158 Fix broken link in warning message
+2022-12-29T16:27:56Z https://github.com/jupyter-server/jupyter_server/pull/1159 Add api docs
+2022-12-29T17:12:25Z https://github.com/jupyter-server/jupyter_server/issues/1160 Auth Log
+2023-01-02T22:33:09Z https://github.com/jupyter-server/jupyter_server/pull/1161 [pre-commit.ci] pre-commit autoupdate
+2023-01-04T12:14:15Z https://github.com/jupyter-server/jupyter_server/pull/1162 Reapply preferred_dir fix, now with better backwards compatability
+2023-01-04T12:54:57Z https://github.com/jupyter-server/jupyter_server/pull/1163 Fix check release
+2023-01-04T14:16:12Z https://github.com/jupyter-server/jupyter_server/issues/1164 UserWarning recommends accessing URL for help that does not exist
+2023-01-05T09:57:40Z https://github.com/jupyter-server/jupyter_server/issues/1165 Decide and stick once and for all if functions are async or not ?
+2023-01-05T16:51:53Z https://github.com/jupyter-server/jupyter_server/issues/1166 Handle JSON formatted logs
+2023-01-06T13:52:05Z https://github.com/jupyter-server/jupyter_server/pull/1167 Backport PR #1162: Reapply preferred_dir fix, now with better backwards compatability
+2023-01-08T21:24:22Z https://github.com/jupyter-server/jupyter_server/pull/1168 Clean up docs build and typing
+2023-01-08T22:24:39Z https://github.com/jupyter-server/jupyter_server/pull/1169 Update example to use hatch
+2023-01-10T23:50:40Z https://github.com/jupyter-server/jupyter_server/issues/1170 wrong jupyter server port number in a specific situation
+2023-01-12T04:42:56Z https://github.com/jupyter-server/jupyter_server/pull/1171 Log how long each extension module takes to import
+2023-01-12T16:40:30Z https://github.com/jupyter-server/jupyter_server/issues/1172 2.0.7 Release Yanked
+2023-01-12T17:12:49Z https://github.com/jupyter-server/jupyter_server/pull/1173 Fix preferred_dir for sync contents manager
+2023-01-12T21:50:33Z https://github.com/jupyter-server/jupyter_server/pull/1174 Update typing and warning handling
+2023-01-12T23:24:36Z https://github.com/jupyter-server/jupyter_server/issues/1175 Add built-in support for generating kernel gateway auth tokens using an external command.
+2023-01-14T00:38:45Z https://github.com/jupyter-server/jupyter_server/pull/1176 Pass in a logger to get_metadata
+2023-01-14T00:47:50Z https://github.com/jupyter-server/jupyter_server/issues/1177 Jupyter Server imports extensions even when they are disabled, slowing down startup
+2023-01-15T17:20:45Z https://github.com/jupyter-server/jupyter_server/pull/1178 Prevent load of disabled (or disabling) extension modules
+2023-01-15T21:36:44Z https://github.com/jupyter-server/jupyter_server/pull/1179 Update jupyter client api docs links
+2023-01-16T09:47:17Z https://github.com/jupyter-server/jupyter_server/pull/1180 only load enabled extension packages
+2023-01-16T16:10:45Z https://github.com/jupyter-server/jupyter_server/issues/1181 `ServerApp.preferred_dir` wrongly set if `root_dir` is overwritten in extension app
+2023-01-18T00:31:16Z https://github.com/jupyter-server/jupyter_server/pull/1182 Don't assume that resources entries are relative
+2023-01-21T17:22:39Z https://github.com/jupyter-server/jupyter_server/pull/1183 Fix docs and examples
+2023-01-21T19:54:27Z https://github.com/jupyter-server/jupyter_server/pull/1184 Update example npm deps
+2023-01-23T09:38:51Z https://github.com/jupyter-server/jupyter_server/pull/1185 Use repr in logging for exception.
+2023-01-23T09:45:26Z https://github.com/jupyter-server/jupyter_server/issues/1186 Don't use F-string in log.level(...)
+2023-01-25T21:45:55Z https://github.com/jupyter-server/jupyter_server/issues/1187 Support both local kernels and remote (via kernel gateway) at the same time.
+2023-01-26T18:55:54Z https://github.com/jupyter-server/jupyter_server/pull/1188 Updates for client 8
+2023-01-28T15:05:43Z https://github.com/jupyter-server/jupyter_server/pull/1189 Adopt more lint rules
+2023-01-30T05:42:57Z https://github.com/jupyter-server/jupyter_server/pull/1190 Enable users to copy both files and directories
+2023-02-01T15:49:31Z https://github.com/jupyter-server/jupyter_server/pull/1192 remove upper bound on anyio
+2023-02-01T19:32:29Z https://github.com/jupyter-server/jupyter_server/pull/1193 Fix get_loader returning None when load_jupyter_server_extension is not found
+2023-02-02T16:21:58Z https://github.com/jupyter-server/jupyter_server/pull/1194 Delete the extra "or" in front of the second url
+2023-02-02T16:23:08Z https://github.com/jupyter-server/jupyter_server/pull/1195 Add top-level LICENSE file
+2023-02-02T20:11:57Z https://github.com/jupyter-server/jupyter_server/pull/1196 Add license 2
+2023-02-02T21:33:19Z https://github.com/jupyter-server/jupyter_server/pull/1197 update LICENSE
+2023-02-03T12:30:40Z https://github.com/jupyter-server/jupyter_server/issues/1198 Exceptions when spawning process(es) with `multiprocessing`
+2023-02-03T19:20:05Z https://github.com/jupyter-server/jupyter_server/pull/1199 Backport PR #1193 to branch 1.x
+2023-02-03T19:32:11Z https://github.com/jupyter-server/jupyter_server/pull/1200 Update jupyterhub security link
+2023-02-03T21:09:17Z https://github.com/jupyter-server/jupyter_server/pull/1201 Backport PR #1200 on branch 1.x (Update jupyterhub security link)
+2023-02-06T18:13:35Z https://github.com/jupyter-server/jupyter_server/issues/1203 Add async post_start method to ExtensionApp
+2023-02-06T22:36:39Z https://github.com/jupyter-server/jupyter_server/pull/1204 Backport PR #1180: Only load enabled extension packages
+2023-02-07T00:31:28Z https://github.com/jupyter-server/jupyter_server/pull/1205 [pre-commit.ci] pre-commit autoupdate
+2023-02-07T08:06:43Z https://github.com/jupyter-server/jupyter_server/pull/1206 Support IPV6 when find a usable http port
+2023-02-07T08:50:39Z https://github.com/jupyter-server/jupyter_server/pull/1207 Support IPV6 when find a usable http port
+2023-02-08T07:03:46Z https://github.com/jupyter-server/jupyter_server/issues/1208 [Question] Where is the kernel's connection_file generated?
+2023-02-09T19:11:56Z https://github.com/jupyter-server/jupyter_server/issues/1209 Jupyter server 2.1 keeps logging out: "Forbidden" when renaming, won't save, sometimes can't connect to kernel
+2023-02-09T19:27:47Z https://github.com/jupyter-server/jupyter_server/issues/1210 Timestamp table activity and logs (for Notebook and JupyterLab)
+2023-02-09T22:00:58Z https://github.com/jupyter-server/jupyter_server/issues/1211 Last opened or executed files
+2023-02-15T10:19:04Z https://github.com/jupyter-server/jupyter_server/pull/1212 redact tokens, etc. in url parameters from request logs
+2023-02-15T13:30:45Z https://github.com/jupyter-server/jupyter_server/issues/1213 server info should include executable
+2023-02-15T14:18:37Z https://github.com/jupyter-server/jupyter_server/pull/1214 Backport PR #1212: Redact tokens, etc. in url parameters from request  logs
+2023-02-15T15:18:21Z https://github.com/jupyter-server/jupyter_server/issues/1215 Interesting test fail on 2.3.0 in `test_connection`
+2023-02-18T04:19:10Z https://github.com/jupyter-server/jupyter_server/issues/1216 Incorrect Content-Type header set for SVG files when served from Gateway
+2023-02-18T04:23:08Z https://github.com/jupyter-server/jupyter_server/pull/1217 fix Content-Type header set for SVG files
+2023-02-20T12:54:06Z https://github.com/jupyter-server/jupyter_server/pull/1218 Clean up license
+2023-02-21T17:08:01Z https://github.com/jupyter-server/jupyter_server/pull/1219 Ensure content-type properly reflects gateway kernelspec resources
+2023-02-22T10:51:45Z https://github.com/jupyter-server/jupyter_server/issues/1220 Localize the anonymous user names
+2023-02-22T16:23:22Z https://github.com/jupyter-server/jupyter_server/pull/1221 Enable JS 2.0 (authenticated) extensions to work with classic notebook servers
+2023-02-24T13:01:17Z https://github.com/jupyter-server/jupyter_server/pull/1222 Fix ci failures
+2023-03-02T10:38:02Z https://github.com/jupyter-server/jupyter_server/pull/1223 fix priority of deprecated NotebookApp.notebook_dir behind ServerApp.root_dir
+2023-03-02T11:03:28Z https://github.com/jupyter-server/jupyter_server/issues/1224 Do not check if hidden if hidden files are allowed
+2023-03-02T16:55:06Z https://github.com/jupyter-server/jupyter_server/pull/1225 Fix docs build
+2023-03-03T21:47:24Z https://github.com/jupyter-server/jupyter_server/pull/1226 Optimize hidden checks
+2023-03-03T21:58:53Z https://github.com/jupyter-server/jupyter_server/pull/1227 Skip dir size check if not enumerable
+2023-03-04T14:17:12Z https://github.com/jupyter-server/jupyter_server/issues/1228 There is a problem with configuring jupyter server
+2023-03-06T15:38:52Z https://github.com/jupyter-server/jupyter_server/pull/1229 Fix port selection
+2023-03-06T18:27:25Z https://github.com/jupyter-server/jupyter_server/pull/1230 Update ruff
+2023-03-06T22:24:57Z https://github.com/jupyter-server/jupyter_server/issues/1231 Propagate Enterprise Gateway Error Messages to Frontend Users
+2023-03-06T23:58:15Z https://github.com/jupyter-server/jupyter_server/issues/1232 2.4.0: pyest is failing
+2023-03-07T18:26:25Z https://github.com/jupyter-server/jupyter_server/pull/1233 Added error propagation to gateway_request function
+2023-03-07T22:12:04Z https://github.com/jupyter-server/jupyter_server/pull/1234 Backport PR #1233 on branch 1.x (Added error propagation to gateway_request function)
+2023-03-08T16:25:23Z https://github.com/jupyter-server/jupyter_server/issues/1235 Jupyter Server RAM footprint increases with usage- Shut Down not working properly
+2023-03-13T21:22:24Z https://github.com/jupyter-server/jupyter_server/pull/1236 Enable KernelSpecResourceHandler to be async
+2023-03-16T18:29:07Z https://github.com/jupyter-server/jupyter_server/issues/1237 2.5.0: pytest is failing in some units
+2023-03-21T01:36:28Z https://github.com/jupyter-server/jupyter_server/issues/1238 Issues trying to calculate schema file location for new event schema
+2023-03-21T03:56:15Z https://github.com/jupyter-server/jupyter_server/pull/1239 Fix calculation of schema location
+2023-03-22T10:32:32Z https://github.com/jupyter-server/jupyter_server/issues/1240 Add 'kernel_restarts' prometheus metric
+2023-03-22T13:46:25Z https://github.com/jupyter-server/jupyter_server/pull/1241 add metric for kernel restarts
+2023-03-22T22:15:45Z https://github.com/jupyter-server/jupyter_server/pull/1242 Fix italics in operators security sections
+2023-03-23T15:11:12Z https://github.com/jupyter-server/jupyter_server/pull/1243 Re-enable websocket ping/pong from the server
+2023-03-23T19:28:13Z https://github.com/jupyter-server/jupyter_server/issues/1244 Jupytext's Contents Manager is not called on text files
+2023-03-26T06:15:49Z https://github.com/jupyter-server/jupyter_server/issues/1245 New anon users generated ad infinitum when using IdentityProvider token
+2023-03-26T23:24:25Z https://github.com/jupyter-server/jupyter_server/pull/1246 chore: move `babel` and `eslint` configuration under `package.json`
+2023-03-27T06:34:05Z https://github.com/jupyter-server/jupyter_server/issues/1247 POST /api/kernels/{kernel_id}/interrupt 500 Response. "Kernel is in a pending state. Cannot interrupt."
+2023-03-27T16:02:26Z https://github.com/jupyter-server/jupyter_server/pull/1248 chore: delete `.gitmodules`
+2023-03-27T19:04:46Z https://github.com/jupyter-server/jupyter_server/pull/1249 Register websocket handler from same module as kernel handlers
+2023-03-29T16:05:22Z https://github.com/jupyter-server/jupyter_server/issues/1250 Flow authenticated user model to managers in each request
+2023-03-30T04:19:42Z https://github.com/jupyter-server/jupyter_server/pull/1251 Define a CURRENT_JUPYTER_HANDLER context var
+2023-03-31T22:43:31Z https://github.com/jupyter-server/jupyter_server/pull/1252 Event emitters using Jupyter events for GatewayClient and GatewayMappingKernelManager
+2023-03-31T22:56:24Z https://github.com/jupyter-server/jupyter_server/issues/1253 Add event emitters using Jupyter events for GatewayClient and GatewayMappingKernelManager
+2023-04-03T09:34:58Z https://github.com/jupyter-server/jupyter_server/pull/1254 Hides messages for generating anonymous users.
+2023-04-04T01:26:59Z https://github.com/jupyter-server/jupyter_server/pull/1255 [pre-commit.ci] pre-commit autoupdate
+2023-04-07T00:57:21Z https://github.com/jupyter-server/jupyter_server/pull/1256 Gateway manager retry kernel updates
+2023-04-13T14:48:48Z https://github.com/jupyter-server/jupyter_server/pull/1257 Fix coverage handling
+2023-04-14T16:13:38Z https://github.com/jupyter-server/jupyter_server/pull/1258 Extends the IP documentation
+2023-04-17T18:39:42Z https://github.com/jupyter-server/jupyter_server/pull/1259 Add utility methods to User class
+2023-04-17T20:48:40Z https://github.com/jupyter-server/jupyter_server/pull/1260 Document event logging
+2023-04-20T00:17:30Z https://github.com/jupyter-server/jupyter_server/pull/1261 Merge the gateway handlers into the standard handlers.
+2023-04-24T09:14:45Z https://github.com/jupyter-server/jupyter_server/pull/1262 Fix typo
+2023-04-24T15:34:24Z https://github.com/jupyter-server/jupyter_server/pull/1263 V1.24.0 ocean
+2023-04-25T19:10:26Z https://github.com/jupyter-server/jupyter_server/pull/1264 Make the kernel_websocket_protocol flag reusable.
+2023-04-26T13:49:35Z https://github.com/jupyter-server/jupyter_server/issues/1265 'NoneType' object has no attribute 'kernel_ws_protocol'
+2023-05-02T00:20:28Z https://github.com/jupyter-server/jupyter_server/pull/1266 [pre-commit.ci] pre-commit autoupdate
+2023-05-02T03:40:51Z https://github.com/jupyter-server/jupyter_server/pull/1267 Add support for renaming kernelspecs on the fly.
+2023-05-02T15:01:18Z https://github.com/jupyter-server/jupyter_server/pull/1268 Allows immutable cache for static files in a directory
+2023-05-05T21:48:53Z https://github.com/jupyter-server/jupyter_server/pull/1269 Use Python 3.9 for the readthedocs builds
+2023-05-08T19:47:36Z https://github.com/jupyter-server/jupyter_server/pull/1270 Fix typo in docs
+2023-05-10T21:04:22Z https://github.com/jupyter-server/jupyter_server/pull/1271 Kernelspec Caching
+2023-05-11T04:44:26Z https://github.com/jupyter-server/jupyter_server/pull/1272 Set settings["page_config_data"]["nbclassic_installed"] if nbclassic is installed
+2023-05-11T08:20:12Z https://github.com/jupyter-server/jupyter_server/issues/1273 `server list --json` is no longer valid json?
+2023-05-12T06:41:15Z https://github.com/jupyter-server/jupyter_server/issues/1274 Proposal: Restore Notebook execution progress when a browser page is reload
+2023-05-12T10:05:54Z https://github.com/jupyter-server/jupyter_server/pull/1275 write server list to stdout
+2023-05-12T10:09:07Z https://github.com/jupyter-server/jupyter_server/pull/1276 Don't instantiate an unused Future in gateway connection trait
+2023-05-15T21:00:35Z https://github.com/jupyter-server/jupyter_server/pull/1277 Update docutils requirement from <0.20 to <0.21
+2023-05-15T22:16:11Z https://github.com/jupyter-server/jupyter_server/pull/1278 Remove distuils and mistune pins
+2023-05-18T13:28:39Z https://github.com/jupyter-server/jupyter_server/issues/1279 Repeated log messages: "Generating new user for token-authenticated request"
+2023-05-21T12:02:56Z https://github.com/jupyter-server/jupyter_server/issues/1280 Resolve server absolute path to server or kernel-relative path
+2023-05-23T11:35:57Z https://github.com/jupyter-server/jupyter_server/pull/1281 Fix DeprecationWarning from pytest-console-scripts
+2023-05-25T15:12:56Z https://github.com/jupyter-server/jupyter_server/pull/1282 Try testing against python 3.12
+2023-05-26T08:31:58Z https://github.com/jupyter-server/jupyter_server/pull/1283 Enabling absolute checkpoint dir
+2023-05-29T14:18:58Z https://github.com/jupyter-server/jupyter_server/issues/1284 GET /api/me permissions query parameter
+2023-06-02T04:45:34Z https://github.com/jupyter-server/jupyter_server/issues/1285 Unable to open Jupyter Lab - file location on Windows 10 has changed.
+2023-06-06T00:00:58Z https://github.com/jupyter-server/jupyter_server/pull/1286 [pre-commit.ci] pre-commit autoupdate
+2023-06-16T22:08:00Z https://github.com/jupyter-server/jupyter_server/issues/1287 Missing events from gateway client
+2023-06-16T23:11:57Z https://github.com/jupyter-server/jupyter_server/pull/1288 Add missing events to gateway client
+2023-06-19T13:36:46Z https://github.com/jupyter-server/jupyter_server/pull/1289 Handle test failures
+2023-06-21T06:49:52Z https://github.com/jupyter-server/jupyter_server/issues/1290 Move to Trash on Linux has an inaccurate condition
+2023-06-21T08:11:56Z https://github.com/jupyter-server/jupyter_server/pull/1291 send2trash now supports deleting directories (#1290)
+2023-06-23T14:37:20Z https://github.com/jupyter-server/jupyter_server/pull/1292 Remove frontend doc
+2023-06-29T18:36:28Z https://github.com/jupyter-server/jupyter_server/issues/1293 last_api_activity never updates in v2.x.x
+2023-06-29T18:51:21Z https://github.com/jupyter-server/jupyter_server/pull/1294 Reference current_user to detect auth
+2023-07-04T01:17:42Z https://github.com/jupyter-server/jupyter_server/pull/1295 [pre-commit.ci] pre-commit autoupdate
+2023-07-04T12:23:14Z https://github.com/jupyter-server/jupyter_server/issues/1296 datetime.datetime.utcnow() and datetime.datetime.utcfromtimestamp() are deprecated in Python 3.12
+2023-07-06T10:08:50Z https://github.com/jupyter-server/jupyter_server/pull/1297 docs: fix broken hyperlink to Tornado
+2023-07-06T14:27:15Z https://github.com/jupyter-server/jupyter_server/pull/1298 Update notes link
+2023-07-07T21:33:49Z https://github.com/jupyter-server/jupyter_server/issues/1299 kernel_actions/v1 spec expects fields that are not available
+2023-07-07T22:12:30Z https://github.com/jupyter-server/jupyter_server/pull/1300 Make kernel_id as optional field and allow None as a value
+2023-07-13T11:38:50Z https://github.com/jupyter-server/jupyter_server/issues/1301 Discrepancy between logged server URL and the URL in the `jpserver-*-open.html` file
+2023-07-17T16:59:33Z https://github.com/jupyter-server/jupyter_server/issues/1302 CI fails due to jsonschema.RefResolver being deprecated
+2023-07-24T16:24:20Z https://github.com/jupyter-server/jupyter_server/pull/1303 Handle Iopub welcome message for jep#65
+2023-07-25T10:00:13Z https://github.com/jupyter-server/jupyter_server/issues/1304 Broken link in documentation
+2023-07-26T07:04:21Z https://github.com/jupyter-server/jupyter_server/pull/1305 Support external kernels
+2023-07-26T08:59:33Z https://github.com/jupyter-server/jupyter_server/pull/1306 Rename notebook.auth.security.passwd->jupyter_server.auth.passwd in docs
+2023-07-26T09:42:25Z https://github.com/jupyter-server/jupyter_server/pull/1307 Fix broken link in doc
+2023-07-31T01:39:54Z https://github.com/jupyter-server/jupyter_server/pull/1308 Assert return value of `expected_http_error`
+2023-08-01T13:52:33Z https://github.com/jupyter-server/jupyter_server/issues/1309 Jupyter Server cannot recognize contents_manager_class class in the config.py file
+2023-08-08T10:40:45Z https://github.com/jupyter-server/jupyter_server/issues/1310 websocket subprotocol negotiation when using gateway
+2023-08-09T07:52:47Z https://github.com/jupyter-server/jupyter_server/pull/1311 Force legacy ws subprotocol when using gateway
+2023-08-11T14:28:33Z https://github.com/jupyter-server/jupyter_server/pull/1312 Add root `/api/` endpoint to REST spec
+2023-08-12T12:41:22Z https://github.com/jupyter-server/jupyter_server/issues/1313 On notebook download, custom ContentsManager raises StaticFileHandler.initialize() exception
+2023-08-14T21:50:15Z https://github.com/jupyter-server/jupyter_server/pull/1314 Add Restart In Place API Support
+2023-08-15T07:44:21Z https://github.com/jupyter-server/jupyter_server/pull/1315 accessing API version should not count as activity
+2023-08-20T22:20:05Z https://github.com/jupyter-server/jupyter_server/issues/1316 Should Support Serving Metrics On an Alternate Port
+2023-08-29T04:41:34Z https://github.com/jupyter-server/jupyter_server/pull/1318 Add debug log statements for file path
+2023-08-29T06:00:04Z https://github.com/jupyter-server/jupyter_server/pull/1319 Update handlers.py added path logging
+2023-09-04T15:09:16Z https://github.com/jupyter-server/jupyter_server/pull/1320 Avoid showing "No answer for 5s" when shutdown is slow
+2023-09-04T20:52:41Z https://github.com/jupyter-server/jupyter_server/pull/1321 Bump actions/checkout from 3 to 4
+2023-09-05T02:28:35Z https://github.com/jupyter-server/jupyter_server/pull/1322 [pre-commit.ci] pre-commit autoupdate
+2023-09-05T07:39:32Z https://github.com/jupyter-server/jupyter_server/issues/1323 Authentication and Authorization not working through config file of jupyter Server
+2023-09-09T02:42:24Z https://github.com/jupyter-server/jupyter_server/pull/1324 Adopt sp-repo-review
+2023-09-18T11:07:10Z https://github.com/jupyter-server/jupyter_server/issues/1325 Notebook not opened in browser when `use_redirect_file=false` set
+2023-09-18T12:27:35Z https://github.com/jupyter-server/jupyter_server/pull/1326 Fix notebook URL opened in browser when redirect file not used
+2023-09-23T15:30:08Z https://github.com/jupyter-server/jupyter_server/issues/1327 Implement ContentsHandler's head request.
+2023-09-23T15:32:54Z https://github.com/jupyter-server/jupyter_server/issues/1328 Don't let ContentsHandler's internal 404 bubble up.
+2023-09-26T13:16:47Z https://github.com/jupyter-server/jupyter_server/issues/1329 async start_extension hook
+2023-09-26T13:45:29Z https://github.com/jupyter-server/jupyter_server/pull/1330 Update typings for traitlets 5.10
+2023-09-28T13:22:31Z https://github.com/jupyter-server/jupyter_server/pull/1331 [WIP] Path resolver API
+2023-09-28T15:38:15Z https://github.com/jupyter-server/jupyter_server/pull/1332 POC: Automatically decorate all handlers as authenticated.
+2023-10-01T17:45:17Z https://github.com/jupyter-server/jupyter_server/pull/1333 Add typings to commonly used APIs
+2023-10-03T03:46:11Z https://github.com/jupyter-server/jupyter_server/pull/1334 chore: update pre-commit hooks
+2023-10-09T21:27:22Z https://github.com/jupyter-server/jupyter_server/issues/1335 Change allow_hidden config default for easier hidden files access
+2023-10-14T19:21:49Z https://github.com/jupyter-server/jupyter_server/pull/1336 Added Logs for get_os_path closes issue
+2023-10-15T00:28:04Z https://github.com/jupyter-server/jupyter_server/pull/1337 Update typings for mypy 1.6
+2023-10-17T16:18:35Z https://github.com/jupyter-server/jupyter_server/issues/1338 can't delete file in jupyterlab
+2023-10-18T20:30:00Z https://github.com/jupyter-server/jupyter_server/issues/1339 GatewayTokenRenewer classes stopped being called with the 2.8.0 release of the `jupyter_server` package.
+2023-10-20T00:10:42Z https://github.com/jupyter-server/jupyter_server/pull/1340 Run Gateway token renewers even if the auth token is empty.
+2023-10-23T13:43:59Z https://github.com/jupyter-server/jupyter_server/pull/1341 Update kernel env to reflect changes in session.
+2023-10-23T22:17:48Z https://github.com/jupyter-server/jupyter_server/pull/1342 Ability to configure cull_idle_timeout with kernelSpec
+2023-10-24T18:51:59Z https://github.com/jupyter-server/jupyter_server/issues/1343 Contents API fetches are cached for too long
+2023-10-25T01:39:29Z https://github.com/jupyter-server/jupyter_server/pull/1344 Update typings and fix tests
+2023-10-25T08:44:04Z https://github.com/jupyter-server/jupyter_server/issues/1345 Latest release 2.9.0 broken on install
+2023-10-25T10:42:11Z https://github.com/jupyter-server/jupyter_server/pull/1346 Revert "Update kernel env to reflect changes in session."
+2023-10-25T10:47:55Z https://github.com/jupyter-server/jupyter_server/pull/1347 Revert "Revert "Update kernel env to reflect changes in session." (#1…
+2023-10-25T11:12:32Z https://github.com/jupyter-server/jupyter_server/issues/1348 NoOpCheckpoints
+2023-11-01T15:21:05Z https://github.com/jupyter-server/jupyter_server/pull/1350 Ypdate typing for traitlets 5.13
+2023-11-02T17:45:16Z https://github.com/jupyter-server/jupyter_server/pull/1351 Clean up lint and typing
+2023-11-03T15:00:44Z https://github.com/jupyter-server/jupyter_server/pull/1352 add spotinst token renewer
+2023-11-05T01:02:18Z https://github.com/jupyter-server/jupyter_server/pull/1353 Clean up config and address warnings
+2023-11-06T12:57:12Z https://github.com/jupyter-server/jupyter_server/pull/1354 Update kernel env to reflect changes in session
+2023-11-06T19:03:30Z https://github.com/jupyter-server/jupyter_server/pull/1355 chore: update pre-commit hooks
+2023-11-07T09:58:33Z https://github.com/jupyter-server/jupyter_server/pull/1356 Add more typings
+2023-11-08T02:43:52Z https://github.com/jupyter-server/jupyter_server/pull/1357 ContentsHandler return 404 rather than raise exc
+2023-11-09T12:56:11Z https://github.com/jupyter-server/jupyter_server/pull/1358 Clean up ruff config
+2023-11-10T02:12:02Z https://github.com/jupyter-server/jupyter_server/pull/1359 Test usage of proactor event loop
+2023-11-14T01:14:11Z https://github.com/jupyter-server/jupyter_server/issues/1360 Navigating in the JupyterLab UI can prevent idle kernels from being culled.
+2023-11-16T11:35:38Z https://github.com/jupyter-server/jupyter_server/pull/1361 typo: ServerApp
+2023-11-16T19:07:33Z https://github.com/jupyter-server/jupyter_server/issues/1362 Remove usages of tornado io_loop in favor of native asyncio
+2023-11-18T09:23:13Z https://github.com/jupyter-server/jupyter_server/pull/1363 Support get file(notebook) md5
+2023-11-19T12:25:13Z https://github.com/jupyter-server/jupyter_server/pull/1364 Update api docs with md5 param
+2023-11-19T13:06:25Z https://github.com/jupyter-server/jupyter_server/pull/1365 Update ruff and typings
