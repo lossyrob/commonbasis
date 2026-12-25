@@ -1052,12 +1052,12 @@
     "periodThirteen": {
       "source": "experiments/factory/periods/13.md",
       "observed": "A replacement delivered the shutdown prompt. A question about tests still mattered at release. Two early toolbar reminders also became approval conditions in review even though the senders asked for no hold. No independent notification benefit was established.",
-      "sha256": "7fbb9f029ef07b47003a9368861501b7034c4d508b2c760707510bdf48895179"
+      "sha256": "8de086329d9086138b7e2db5e7187b7293d668ef1e0f62085a2cb06ef9f2893b"
     },
     "menuReturn": {
       "source": "experiments/factory/periods/13/README.md",
       "observed": "Both release browsers passed a menu test without a recorded item click or a matcher for tab closure. A neighbor recorded both clicks. A shortcut check covered the dialog and dismissal. Kernel and tab outcomes remain unverified by these checks.",
-      "sha256": "7645811e0c4918cb19a4073b15751d4c2ae2ca9b3cf49cc61a1d9f32a724a760"
+      "sha256": "5825a2a94a1b7d5968d9a8bdf015a956a68d01e729434e201fde7b6644531b8e"
     }
   },
   "commitments": {
@@ -1173,7 +1173,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "886bd9ba9d79e8db05ab6f0b132e1ea9300421519e2769df9c789a053752205c"
+            "reviewed": "92912d3475ef59c8677c541706edcc6f8baa625bf2d78f8d89275d52054d9db3"
           }
         },
         "unassistedRouting": {

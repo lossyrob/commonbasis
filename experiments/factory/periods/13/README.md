@@ -27,6 +27,28 @@ All six results passed. The control shows the report could record an item click.
 
 **The useful follow-up is specific.** Can the owner show that the current menu command was reached, cancelling preserves both tab and kernel, accepting shuts down and closes the intended notebook, and deliberately disabling confirmation takes the chosen path? Preserve the shortcut check for what it does establish. We did not send a request upstream.
 
+## When could ordinary review have caught it?
+
+**The reviewer pointed at the exact line.** I traced the test from the [2024 exercise base](https://github.com/jupyter/notebook/blob/43b8cceb692ebb182854f790b8a1dee5293329ad/ui-tests/test/notebook.spec.ts#L159-L177) back to [Notebook #6937](https://github.com/jupyter/notebook/pull/6937). The PR description still checks off keeping the classic name. The author and reviewer [discussed the wording](https://github.com/jupyter/notebook/pull/6937#issuecomment-1600400701) and [agreed to use JupyterLab's label](https://github.com/jupyter/notebook/pull/6937#issuecomment-1600405914).
+
+| June 2023 review location | [Reviewed draft](https://github.com/jupyter/notebook/commit/851aaa35ab0d4bdd66d22f13ef0a3cc7c3667626) | After the [rename](https://github.com/jupyter/notebook/commit/edea993ea8eba526d4d1c82e15ba344ed7b067ff) and at merge |
+| --- | --- | --- |
+| [Command label](https://github.com/jupyter/notebook/pull/6937#discussion_r1235752193) | Classic | [New wording](https://github.com/jupyter/notebook/blob/77f87de5c74b3555049c6aca4d3a4fb26b8f8760/packages/notebook-extension/src/index.ts#L148-L150) |
+| [Test title](https://github.com/jupyter/notebook/pull/6937#discussion_r1235754949) | Classic | [New wording](https://github.com/jupyter/notebook/blob/77f87de5c74b3555049c6aca4d3a4fb26b8f8760/ui-tests/test/notebook.spec.ts#L159) |
+| [Menu path used by the test](https://github.com/jupyter/notebook/pull/6937#discussion_r1235761173) | Classic | [Still classic](https://github.com/jupyter/notebook/blob/77f87de5c74b3555049c6aca4d3a4fb26b8f8760/ui-tests/test/notebook.spec.ts#L170-L176) |
+
+I checked both files across the [last five PR commits](https://github.com/jupyter/notebook/pull/6937/commits) and the [merge](https://github.com/jupyter/notebook/commit/77f87de5c74b3555049c6aca4d3a4fb26b8f8760). Only the rename changed either file between those six readings. The bare expectation already existed in the reviewed draft. The [author's update](https://github.com/jupyter/notebook/pull/6937#issuecomment-1600782860) preceded merge by 18 h 47 min. The [closing comment](https://github.com/jupyter/notebook/pull/6937#issuecomment-1602165239) regarded the feedback as addressed. We lack a dated push or check establishing the exact candidate's availability for that interval.
+
+In a Notebook checkout with that merge, an ordinary search returns just the menu path. Both files had identical Git blobs on the last candidate and the merge.
+
+```sh
+git grep -nF 'Close and Halt' 77f87de5c74b3555049c6aca4d3a4fb26b8f8760 -- packages/notebook-extension/src/index.ts ui-tests/test/notebook.spec.ts
+```
+
+Requiring the reviewer's proposed wording would flag all three locations. The eventual choice differed. A broader search also finds the internal command ID, which need not mirror a displayed label. At readback all three GitHub threads were unresolved and only the menu path thread was still current. We cannot reconstruct those statuses at merge.
+
+**Recheck the places the reviewer named against the decision actually made.** We selected this case knowing the outcome. It establishes an ordinary review opportunity in source. It tells us neither how the 2023 browser behaved nor whether maintenance would have discovered this unaided.
+
 ## Recheck
 
 The factory reviewer suggested following the superseded proposal and independently inspected the release source and test report. The Driver checked GitHub history, both source trees and the same report. We looked for literal command IDs, labels, setting names, shutdown and tab closure references in test paths. Other test frameworks, indirect invocations, local checks and runtime translations could escape that search. We used the Galata versions in `ui-tests/yarn.lock`. The [earlier helper](https://github.com/jupyterlab/jupyterlab/blob/922f15068cf29d6371c7d94c5888df5b75b14bdc/galata/src/helpers/menu.ts) and the later one had identical file contents at the tags matching versions 5.6.0-alpha.4 and 5.7.0. The recorded file and line numbers agree. We did not inspect the installed package bytes.
