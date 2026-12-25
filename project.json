@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "callerDecision",
-  "update": "The [Flask replay](experiments/factory/ongoing/click-replay/README.md) changed our proposed repair. Dropping a rejected argument passed four checks on new Click and broke three at the supported minimum. Flask’s existing fallback passed both. The [local handoff](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) kept the reason across a configuration move. Live discovery and savings remain open.",
+  "record": "taskStart",
+  "update": "A [returning implementer](experiments/factory/ongoing/task-start.md) changed the design after reading a counterexample in CommonBasis. An optional [intake comparison](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) now finds a saved path still different after another review advanced the queue. A fresh investigator used [source lookup](docs/design/observability.md#starting-from-a-source) to check the proposal. Unprompted discovery and total savings remain open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -70,9 +70,9 @@
       "sha256": "7fff925b67ec32c2e7a6cfc015754edf286534b72452f58163116ebebadc4701"
     },
     "method": {
-      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout. Source lookup accepts both repository names and retains the cited URL.",
       "source": "project.py",
-      "sha256": "3b990f694089dcf01f799a2916df0f954f4e7b0e5d3fc4ac40303ef32299d3ff"
+      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout. Source lookup accepts both repository names and retains the cited URL. A source reading can follow matching observations to the questions that use them.",
+      "sha256": "7bb97ea066aeed220ecdc879da8ffa8cac194986f8c637177b5466cc589e16cd"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -195,9 +195,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication. Discussion intake follows the repository ID and compares post versions across both names.",
       "source": "loop.py",
-      "sha256": "3d09d0879713e2690e00e93c386980736cb709c4197d8306550e892eb6b939db"
+      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication. Discussion intake follows the repository ID and compares post versions across both names. Source lookup offers recorded intent and scoped checks on request.",
+      "sha256": "d9331a2fbb3b88953a2ab4af5aac835e1dbeb51c3442bef46517d3d56062f7ae"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -951,8 +951,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Record the owner’s intended check. Compare actual coverage before intervening and count the extra reading. A supplied upgrade tests recovery only.",
-      "sha256": "033acd848d6ee97f6fd59b45d5eed70f748f918dfa1de928f9c80e34ece2be89"
+      "observed": "Use real tooling work to follow a decision from the first reading through challenge and recheck. Compare with ordinary guides. A supplied route cannot settle independent discovery.",
+      "sha256": "976983eb7e590017ae0b2878313ee1bc33aa570699b9fd5b9af37c59f8e6456a"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1097,12 +1097,12 @@
     "callerReview": {
       "source": "experiments/factory/ongoing/caller_review.py",
       "observed": "A draft joins pinned earlier callers, current tests and possible constraint locations to the pending intake batch. The maintainer supplies judgment and the next check.",
-      "sha256": "580c160898f0cda4bce11f5e8501c0d35bce5eb7ad1b5f290bbc4cc19a6b1fb8"
+      "sha256": "3ea8c4922d76ff7705f78667ab01a2b2fb72209a0c50b9959790288d24c7c2c4"
     },
     "callerIntake": {
       "source": "experiments/factory/ongoing/intake.py",
-      "observed": "An ordinary scan marks which open reminders have saved caller reviews. Resume retrieves the earlier judgment alongside the current reminder. Explicit closure retires the marker.",
-      "sha256": "9d2f26b454098c9aba3972ab8a46b216f5f10dcff30e4a3ea9de536bdd06604d"
+      "observed": "Ordinary scans mark saved caller reviews. Optional context compares paths touched in the pending batch and paths still different since each review. Neither signal establishes priority.",
+      "sha256": "3a7572cf7490f552c572813999dee64d9dd937fee766a3282aa9a62d55a7aa18"
     },
     "callerVisits": {
       "source": "experiments/factory/ongoing/click-replay/handoff.py",
@@ -1113,6 +1113,31 @@
       "source": "experiments/factory/ongoing/click-replay/replay.py",
       "observed": "Eleven isolated comparisons check three stream assertions and a neighboring test on pinned sources. The only proposed edit removes the argument in a temporary copy.",
       "sha256": "a7def266f30d02fbd57625f9c3c5fdab9e54401eb2eef8a5c4d348315e5ed427"
+    },
+    "sourceReading": {
+      "source": "docs/design/observability.md#starting-from-a-source",
+      "observed": "Start from a working file to see which goal and questions use it. Follow source links and check for dependencies outside the record.",
+      "sha256": "03724256325976657603a48401b3397864a11ee06992329fbd5cd3c53cc620c9"
+    },
+    "reviewReturn": {
+      "source": "experiments/factory/ongoing/test_caller_review.py",
+      "observed": "After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.",
+      "sha256": "3703088cbfa4a0278a3e6efb60dbe53fb1c611cca3db90329ea19f5f70d74d11"
+    },
+    "taskStart": {
+      "source": "experiments/factory/ongoing/task-start.md",
+      "observed": "Two initial designs lost a lead after another assessment. A worker read a challenge through a supplied local CommonBasis view and changed its patch. A fresh investigator followed the reopened question to a file move.",
+      "sha256": "8f7d41c022a3c9943095a3bc7ce8b996c182dd1e688662ff864a8f531b36b3a1"
+    },
+    "reviewPaths": {
+      "source": "experiments/factory/ongoing/test_caller_review.py",
+      "observed": "In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment. Under simulated ASCII filesystem decoding, the UTF-8 filename survived the trail, both path comparisons and resume.",
+      "sha256": "3703088cbfa4a0278a3e6efb60dbe53fb1c611cca3db90329ea19f5f70d74d11"
+    },
+    "sourceQuestions": {
+      "source": "test_project.py",
+      "observed": "The default lookup retained its full result in the fixture. With observations requested, only matching probe inputs selected questions. Changed inputs reopened a finding.",
+      "sha256": "d45d60e2dc861c289335ad6ce987d26ee4c82324d55423ba62acce5861eda148"
     }
   },
   "commitments": {
@@ -1185,14 +1210,17 @@
         "callerDecision",
         "callerReview",
         "callerIntake",
-        "callerVisits"
+        "callerVisits",
+        "reviewReturn",
+        "taskStart",
+        "reviewPaths"
       ],
       "work": [],
-      "assessment": "In the Flask replay, an open decision survived a repair and a moved requirement. The upstream maintainers already covered both versions. Repeating the warning would add work. HTTPX needed a new check for an explicit null mount. Ordinary integration already repaired the earlier menu mismatch. A routed review changed two guides. Independent discovery, net savings and a store advantage remain unverified. A review cannot waive a requirement.",
+      "assessment": "A local CommonBasis challenge changed the design for choosing a review. The assignment supplied the route back. Ordinary Flask review already covered both versions in the earlier replay. No store advantage, net savings or live unassisted delivery is established. Verify current action and authority before intervening.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-      "step": "At a planned change, record the owner’s check before supplying leads. Verify the earlier promise at the limits of support, check existing action and compare the result and total upkeep with ordinary review.",
+      "step": "At the next real tooling change, record what an implementer reads before choosing. Follow a later qualification through action and compare ordinary guidance, investigation and upkeep.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",
@@ -1239,7 +1267,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "28f909763297f15a6f418c95736590e57b6db4b4cc19fea9dc9f87231cc2dd2c"
+            "reviewed": "6166eba9c8512483eb2c059225df8bf6a8aebf15b0a37b37a702697cec3a2346"
           }
         },
         "unassistedRouting": {
@@ -1265,8 +1293,37 @@
             "keywordReturn",
             "proxyReplay",
             "callerDecision",
-            "callerVisits"
+            "callerVisits",
+            "taskStart"
           ]
+        },
+        "reviewReturn": {
+          "question": "Can a returning maintainer find a saved caller review without confusing its previous assessment with today’s reminder?",
+          "check": "Change a reminder through ordinary intake, return on a quiet scan, then close one item while another stays open.",
+          "basis": [
+            "callerIntake",
+            "callerReview",
+            "reviewReturn"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "reviewReturn",
+            "reviewed": "41cada068989d8335b69fa73e0aa0287172d29938541137d179bfc8efdffe2f8"
+          }
+        },
+        "savedPaths": {
+          "question": "Can intake surface an outstanding dependency change after recording a different review?",
+          "check": "Move a watched file, advance the queue, then compare a quiet scan with full resume. Check another review and a reverted change. Verify a UTF-8 filename under a different host decoding.",
+          "basis": [
+            "callerIntake",
+            "callerReview",
+            "reviewPaths"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "reviewPaths",
+            "reviewed": "12056fc6d70b84eb4bacc4401d0cb5cdf0f40086ab790e59a1ea47a44fc14446"
+          }
         }
       }
     },
@@ -1338,12 +1395,15 @@
         "layoutTrial",
         "pilotReading",
         "pilotRecheck",
-        "pilotParse"
+        "pilotParse",
+        "sourceReading",
+        "taskStart",
+        "sourceQuestions"
       ],
       "work": [
         "placement"
       ],
-      "assessment": "Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries.",
+      "assessment": "Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries. A worker found the saved review question after choosing a design. A fresh investigator used its reopened status to check a file move.",
       "reopen": "a change conceals a dependency, creates a misleading warning or affects a pending action.",
       "condition": "A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.",
       "probes": {
@@ -1360,7 +1420,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "87cca8bc4349da8e0f50bb893201c00cdb6c2fdaa537396996c5f3671598227f"
+            "reviewed": "c849da15b9748eb33a5d558d1a7f296087c05ce86a8dfa35a56e8522379eaafe"
           }
         },
         "rolloutReading": {

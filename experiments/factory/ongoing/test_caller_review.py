@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from unittest.mock import patch
 
 import caller_review
 import intake
@@ -46,10 +47,11 @@ class HandOff(GitHistory):
         path = self.state / "reviewed.json"
         return intake.read(path) if path.exists() else {}
 
-    def scan(self, n, commit):
+    def scan(self, n, commit, *, details=False):
         snapshot = dict(checked=f"2025-03-{n:02}T11:00:00Z",
                         items={"default " + URL: ["main", commit, None], "heads main": commit})
-        return intake.scan(self.state, self.old(), snapshot, self.repo, self.original, None, URL)
+        return intake.scan(self.state, self.old(), snapshot, self.repo, self.original, None, URL,
+                           with_reviews=details)
 
     def draft(self, resume=False):
         return caller_review.draft(self.state, self.repo, self.lib,
@@ -113,9 +115,147 @@ class HandOff(GitHistory):
         self.assertEqual(previous["current_reminder"], reminder)
         self.assertEqual(previous["assessment"], READING)
         intake.record(self.state, quiet["token"], "Verified", {}, {ID: "Both tested"})
-        closed = self.scan(4, other)
+        closed = self.scan(4, other, details=True)
         self.assertNotIn("resume_caller_reviews", closed)
+        self.assertNotIn("caller_review_context", closed)
         self.assertEqual(closed["still_owed"], {"other": "Wait"})
+
+    def test_review_context_uses_oldest_batch_and_distinguishes_saved_reviews(self):
+        self.scan(1, self.original)
+        self.accept(self.draft())
+
+        (self.repo / "requirements-dev.txt").write_text("tool==1\n", encoding="utf-8")
+        second = self.commit("", CALL)
+        self.scan(2, second)
+        other_plan = dict(self.plan, id="dev-tool", distribution="tool", owner="Build reviewer",
+                          decision="When can we update the tool?", when="Before the build change")
+        other = caller_review.draft(self.state, self.repo, self.lib, start=other_plan)
+        self.accept(other)
+
+        (self.repo / "README.md").write_text("Unrelated change", encoding="utf-8")
+        unrelated = self.commit("", CALL)
+        first_batch = self.scan(3, unrelated)
+        self.manifest.write_text("lib==2\n", encoding="utf-8")
+        touched = self.commit("", CALL)
+        self.assertNotIn("caller_review_context", first_batch)
+        queued = self.scan(4, touched, details=True)
+        self.assertTrue(queued["rescan_after_review"])
+        self.assertEqual(queued["token"], first_batch["token"])
+        self.assertEqual(queued["resume_caller_reviews"], ["dev-tool", ID])
+        context = queued["caller_review_context"]
+        self.assertEqual(context[ID], dict(owner=self.plan["owner"], decision=self.plan["decision"],
+                                          when=self.plan["when"], reviewed_at=self.original,
+                                          touched_in_batch=[], changed_since_review=[]))
+        self.assertEqual(context["dev-tool"], dict(owner=other_plan["owner"],
+                                                  decision=other_plan["decision"],
+                                                  when=other_plan["when"], reviewed_at=second,
+                                                  touched_in_batch=[], changed_since_review=[]))
+        self.assertNotIn("caller_review_context", intake.read(self.state / "candidate.json")["report"])
+
+        intake.record(self.state, queued["token"], "Reviewed unrelated work", {}, {})
+        context = self.scan(4, touched, details=True)["caller_review_context"]
+        self.assertEqual(context[ID]["touched_in_batch"], ["requirements.txt"])
+        self.assertEqual(context["dev-tool"]["touched_in_batch"], [])
+
+        # Recording the other review advances intake without revisiting ID.
+        self.accept(caller_review.draft(self.state, self.repo, self.lib, resume="dev-tool"))
+        quiet = self.scan(5, touched, details=True)
+        self.assertFalse(quiet["changed"])
+        context = quiet["caller_review_context"]
+        self.assertEqual(context[ID]["touched_in_batch"], [])
+        self.assertEqual(context[ID]["changed_since_review"], ["requirements.txt"])
+        self.assertEqual(context["dev-tool"]["changed_since_review"], [])
+        self.assertEqual(self.draft(resume=True)["previous"]["changed_paths"], ["requirements.txt"])
+        self.accept(self.draft(resume=True))
+        current = self.scan(6, touched, details=True)
+        self.assertEqual(current["caller_review_context"][ID]["changed_since_review"], [])
+
+    def test_review_context_points_to_old_path_and_resume_finds_replacement(self):
+        self.scan(1, self.original)
+        self.accept(self.draft())
+        self.scan(2, self.original)
+        self.accept(caller_review.draft(self.state, self.repo, self.lib,
+                                        start=dict(self.plan, id="build", distribution="tool")))
+        self.git("mv", "requirements.txt", "requirements-prod.txt")
+        moved = self.commit("", CALL)
+        batch = self.scan(3, moved)
+        intake.record(self.state, batch["token"], "Check before release",
+                      {ID: "Revisit the release check"}, {})
+        quiet = self.scan(4, moved, details=True)
+        self.assertFalse(quiet["changed"])
+        context = quiet["caller_review_context"]
+        self.assertEqual(context["build"]["changed_since_review"], [])
+        self.assertEqual(context[ID]["changed_since_review"], ["requirements.txt"])
+        intake.record(self.state, quiet["token"], "Verified build", {}, {"build": "Unaffected"})
+        remaining = self.scan(5, moved, details=True)
+        self.assertEqual(list(remaining["caller_review_context"]), [ID])
+        prior = self.draft(resume=True)["previous"]
+        self.assertEqual(prior["changed_paths"], ["requirements-prod.txt", "requirements.txt"])
+        self.assertEqual(prior["current_reminder"], "Revisit the release check")
+        self.assertEqual(prior["assessment"], READING)
+
+    def test_review_paths_use_the_same_encoding_as_the_saved_tree(self):
+        # Use the index so the host filesystem need not support this name.
+        name = "requirements-東京.txt"
+
+        def version(data):
+            git = ["git", "-C", str(self.repo)]
+            oid = subprocess.check_output(git + ["hash-object", "-w", "--stdin"],
+                                          env=intake.git_env(), input=data).strip()
+            subprocess.run(git + ["update-index", "-z", "--index-info"], check=True,
+                           env=intake.git_env(), input=b"100644 " + oid + b"\t" + name.encode() + b"\0")
+            self.git("commit", "-qm", "Change pin")
+            return self.git("rev-parse", "HEAD")
+
+        first = version(b"lib==1\n")
+        self.scan(1, first)
+        self.accept(self.draft())
+        later = version(b"lib==2\n")
+        decode = intake.os.fsdecode
+
+        def ascii_host(value):
+            if isinstance(value, bytes):
+                return value.decode("ascii", "surrogateescape")
+            return decode(value)
+
+        with patch.object(intake.os, "fsdecode", ascii_host):
+            batch = self.scan(2, later, details=True)
+            context = batch["caller_review_context"][ID]
+            resumed = self.draft(resume=True)
+        for paths in (batch["commits"][0]["paths"], context["touched_in_batch"],
+                      context["changed_since_review"], resumed["previous"]["changed_paths"]):
+            with self.subTest(paths=paths):
+                self.assertEqual(paths, [name])
+
+    def test_trail_preserves_non_utf8_bytes_in_unrelated_paths(self):
+        with patch.object(intake, "git_output", return_value=b"one-\xff\0two-\xfe\0"):
+            paths = intake.diff_paths(self.repo, self.original, self.original)
+        self.assertEqual([p.encode("utf-8", "surrogateescape") for p in paths],
+                         [b"one-\xff", b"two-\xfe"])
+
+    def test_review_context_keeps_paths_touched_only_in_an_earlier_commit(self):
+        self.scan(1, self.original)
+        self.accept(self.draft())
+        self.manifest.write_text("lib==2\n", encoding="utf-8")
+        self.commit("", CALL)
+        last = self.commit("", FALLBACK)
+        batch = self.scan(2, last, details=True)
+        self.assertEqual([c["paths"] for c in batch["commits"]], [["requirements.txt"], ["test_app.py"]])
+        self.assertEqual(batch["caller_review_context"][ID]["touched_in_batch"],
+                         ["requirements.txt", "test_app.py"])
+
+    def test_review_context_separates_reverts_from_missing_history(self):
+        self.scan(1, self.original)
+        self.accept(self.draft())
+        self.commit("", FALLBACK)
+        reverted = self.commit("", CALL)
+        batch = self.scan(2, reverted, details=True)
+        item = batch["caller_review_context"][ID]
+        self.assertEqual(item["touched_in_batch"], ["test_app.py"])
+        self.assertEqual(item["changed_since_review"], [])
+        saved = self.old()["reviews"]
+        saved[ID]["at"] = "1" * 40
+        self.assertIsNone(intake.review_context(self.repo, batch, saved)[ID]["changed_since_review"])
 
     def test_queued_head_and_stale_or_edited_draft(self):
         self.scan(1, self.original)
@@ -189,6 +329,15 @@ class HandOff(GitHistory):
         self.assertEqual(json.loads(result), {"kept": ID, "rescan": False})
         self.assertEqual(self.old()["reviews"][ID]["assessment"], READING)
         quiet = self.scan(2, newer)
+        activity = self.lib / "activity.json"
+        snapshot = intake.read(self.state / "candidate.json")["snapshot"]
+        intake.save(activity, dict(checked=quiet["activity_at"], items=snapshot["items"]))
+        details = json.loads(subprocess.check_output([
+            sys.executable, "-B", str(Path(intake.__file__)), "--state", str(self.state), "scan",
+            "--repo", str(self.repo), "--repository", URL, "--activity", str(activity), "--review-context"]))
+        self.assertEqual(details["token"], quiet["token"])
+        self.assertEqual(details.pop("caller_review_context")[ID]["changed_since_review"], [])
+        self.assertEqual(details, quiet)
         subprocess.check_call([sys.executable, "-B", str(Path(intake.__file__)),
                                "--state", str(self.state), "record", quiet["token"], "Checked",
                                "--close", ID, "Both versions pass"])

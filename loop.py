@@ -457,7 +457,7 @@ def main(observe_only=False):
     mode.add_argument("--passage", metavar="REF", help="read one exact recorded Markdown passage")
     parser.add_argument("--at", metavar="REV", help="use one commit for --citations or --passage")
     parser.add_argument("--with-observations", action="store_true",
-                        help="also show recorded interpretations of the requested --passage")
+                        help="include recorded interpretations for --passage or intent and checks for --source")
     mode.add_argument("--against", metavar="REV", help="compare this checkout to a prior Git revision's commitments")
     mode.add_argument("--facts", action="store_true", help="only inspect scoped observations and their versions")
     mode.add_argument("--probes", action="store_true", help="inspect conditions, probe findings and review keys")
@@ -469,8 +469,8 @@ def main(observe_only=False):
     reference = args.citations if args.citations is not None else args.passage
     if args.at is not None and reference is None:
         parser.error("--at requires --citations or --passage")
-    if args.with_observations and args.passage is None:
-        parser.error("--with-observations requires --passage")
+    if args.with_observations and args.passage is None and args.source is None:
+        parser.error("--with-observations requires --passage or --source")
     lookup = args.task is not None or args.source is not None or reference is not None or args.incoming
     if observe_only and (lookup or any(vars(args).values())):
         parser.error("Use observe.py without arguments to rebuild the view from a verified pause.")
@@ -509,7 +509,8 @@ def main(observe_only=False):
             elif args.task is not None:
                 result = project.handoff(ROOT, plan, items, args.task)
             else:
-                result = project.source_work(ROOT, plan, items, args.source)
+                result = project.source_work(ROOT, plan, items, args.source,
+                                             with_observations=args.with_observations)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0
         if args.against is not None:

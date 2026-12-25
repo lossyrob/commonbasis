@@ -2,9 +2,9 @@
 
 ## What changed
 
-The [Flask replay](experiments/factory/ongoing/click-replay/README.md) changed our proposed repair. Dropping a rejected argument passed four checks on new Click and broke three at the supported minimum. Flask’s existing fallback passed both. The [local handoff](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) kept the reason across a configuration move. Live discovery and savings remain open.
+A [returning implementer](experiments/factory/ongoing/task-start.md) changed the design after reading a counterexample in CommonBasis. An optional [intake comparison](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) now finds a saved path still different after another review advanced the queue. A fresh investigator used [source lookup](docs/design/observability.md#starting-from-a-source) to check the proposal. Unprompted discovery and total savings remain open.
 
-[Evidence and limits](experiments/factory/ongoing/click-replay/README.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/ongoing/task-start.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -36,6 +36,12 @@ Previous assessment withheld until the evidence is reviewed.
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
   Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.
 
+**Answered** Can a returning maintainer find a saved caller review without confusing its previous assessment with today’s reminder?
+  [Finding](experiments/factory/ongoing/test_caller_review.py) · After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.
+
+**Answered** Can intake surface an outstanding dependency change after recording a different review?
+  [Finding](experiments/factory/ongoing/test_caller_review.py) · In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment. Under simulated ASCII filesystem decoding, the UTF-8 filename survived the trail, both path comparisons and resume.
+
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
 ### Explain what works today
@@ -48,7 +54,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries.
+Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries. A worker found the saved review question after choosing a design. A fresh investigator used its reopened status to check a file move.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 

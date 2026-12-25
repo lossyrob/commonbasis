@@ -66,7 +66,18 @@ python3 -B "$d/caller_review.py" --state "$PRIVATE" --repo "$APP" \
   --library "$LIBRARY" --resume "$ID" > "$NEXT_DRAFT"
 ```
 
-Recording recomputes the draft. Use the same start or resume option when recording it. If newer work is queued, rescan and review it before acting. Every scan carries open reminders in `still_owed`. When a reminder has a saved assessment, its ID also appears in `resume_caller_reviews`, even on a quiet scan. Read that assessment with `status` or use `caller_review.py --resume` with the ID and repositories above to check it against the pending batch before acting. On resume, compare the original plan with the last caller decision and current reminder. The provider commits stay fixed. Use a new ID for a new provider comparison. `previous.changed_paths` checks endpoint differences in matched files since that decision. Read the full intake trail for intermediate reversals and look beyond the matches for replacements.
+Recording recomputes the draft. Use the same start or resume option when recording it. If newer work is queued, rescan and review it before acting. Every scan carries open reminders in `still_owed`. When a reminder has a saved assessment, its ID also appears in `resume_caller_reviews`, even on a quiet scan.
+
+**Which saved review should I open first?** If several are waiting, add `--review-context` to the scan above. This is an ordinary intake scan with extra output. Compare each current reminder with the saved owner, decision and timing in `caller_review_context`. Confirm that the plan still applies. For each ID, the scan compares two sets of changes to paths saved by the last caller assessment.
+
+| Field | What it can tell you |
+| --- | --- |
+| `touched_in_batch` | Which saved paths appear in the oldest pending batch's commit trail, including changes that were later undone. |
+| `changed_since_review` | Which saved paths still differ between `reviewed_at` and the end of that batch, even if another assessment already advanced intake. A `null` means the comparison was unavailable. |
+
+For example, a dependency pin changes, then a maintainer records a different review. The next scan may be quiet while the new pin still needs attention. Check the second list before deciding what to reopen. A path match alone cannot establish relevance. Both lists can miss new paths, earlier reversions, a provider change or a deadline. The option adds up to one local Git comparison per distinct earlier review commit. With identical scan inputs the option leaves the batch token, reminders and order alone. Always use the token from the latest scan. No provider checkout is needed until resume.
+
+Read the saved assessment with `status` or use `caller_review.py --resume` with the ID and repositories above to check it against the pending batch before acting. On resume, compare the original plan with the last caller decision and current reminder. The provider commits stay fixed. Use a new ID for a new provider comparison. `previous.changed_paths` checks endpoint differences in matched files since that decision. Read the full intake trail for intermediate reversals and look beyond the matches for replacements.
 
 A normal intake record leaves open evidence in place. Use its `--close ID EVIDENCE` on a later batch to retire the reminder. The last 30 records can still contain the assessment. The local tools send nothing. Check the owner's latest action and carry a useful recommendation through established review. A saved assessment grants no authority.
 

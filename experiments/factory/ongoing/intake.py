@@ -46,27 +46,34 @@ def git_env():
     return env
 
 
+def git_output(repo, *args):
+    return subprocess.check_output(["git", "-C", str(repo), "--no-replace-objects", *args],
+                                   env=git_env(), stderr=subprocess.PIPE)
+
+
+def diff_paths(repo, before, head):
+    names = git_output(repo, "diff-tree", "--no-ext-diff", "--no-renames", "-r", "--name-only",
+                       "--no-commit-id", "-z", before, head, "--")
+    # Match the UTF-8 names saved by the tree scanner regardless of host
+    # locale. Preserve unrelated non-UTF-8 bytes in the intake trail.
+    return [name.decode("utf-8", "surrogateescape") for name in names.split(b"\0") if name]
+
+
 def commits(repo, start, end):
     """Include direct pushes and intermediate changes, even if later reverted."""
-    def git(*args):
-        return subprocess.check_output(["git", "-C", str(repo), "--no-replace-objects", *args],
-                                       env=git_env(), stderr=subprocess.PIPE)
-
     for oid in (start, end):
         check(re.fullmatch("[0-9a-f]{40}", oid), "Expected full Git object IDs")
-        check(git("cat-file", "-t", oid).strip() == b"commit", "Expected commits")
+        check(git_output(repo, "cat-file", "-t", oid).strip() == b"commit", "Expected commits")
     if start == end:
         return []
-    log = git("rev-list", "--first-parent", "--reverse", start + ".." + end).decode().split()
-    check(log and git("rev-parse", log[0] + "^1").decode().strip() == start,
+    log = git_output(repo, "rev-list", "--first-parent", "--reverse", start + ".." + end).decode().split()
+    check(log and git_output(repo, "rev-parse", log[0] + "^1").decode().strip() == start,
           "Main history diverged. Reconcile before moving the baseline.")
     result = []
     previous = start
     for oid in log:
-        names = git("diff-tree", "--no-ext-diff", "--no-renames", "-r", "--name-only",
-                    "--no-commit-id", "-z", previous, oid)
-        result.append({"commit": oid, "subject": git("show", "-s", "--format=%s", oid).decode().strip(),
-                       "paths": [os.fsdecode(n) for n in names.split(b"\0") if n]})
+        subject = git_output(repo, "show", "-s", "--format=%s", oid).decode().strip()
+        result.append(dict(commit=oid, subject=subject, paths=diff_paths(repo, previous, oid)))
         previous = oid
     return result
 
@@ -152,7 +159,32 @@ def content(snapshot):
     return None if snapshot is None else {k: v for k, v in snapshot.items() if k != "checked"}
 
 
-def scan(root, base, current, repo, baseline, reading, repository):
+def review_context(repo, report, reviews):
+    """Distinguish paths touched in this batch from differences since each review."""
+    touched = {path for entry in report["commits"] for path in entry["paths"]}
+    head = report["to"]
+    endpoints = {head: set()}
+    result = {}
+    for name in sorted(reviews):
+        saved = reviews[name]
+        watch = set(saved["paths"])
+        at, plan = saved["at"], saved["plan"]
+        if at not in endpoints:
+            endpoints[at] = None
+            if re.fullmatch("[0-9a-f]{40}", at):
+                try:
+                    endpoints[at] = set(diff_paths(repo, at + "^{commit}", head))
+                except subprocess.CalledProcessError:
+                    # A missing older commit must not look like a clean comparison.
+                    pass
+        changed = endpoints[at]
+        result[name] = dict(owner=plan["owner"], decision=plan["decision"], when=plan["when"],
+                            reviewed_at=at, touched_in_batch=sorted(watch & touched),
+                            changed_since_review=None if changed is None else sorted(watch & changed))
+    return result
+
+
+def scan(root, base, current, repo, baseline, reading, repository, *, with_reviews=False):
     """Keep observed changes in order even when the watcher advances mid-review."""
     path = root / "candidate.json"
     reviewed = base.get("snapshot")
@@ -187,10 +219,14 @@ def scan(root, base, current, repo, baseline, reading, repository):
         report["resume_caller_reviews"] = sorted(base["reviews"])
     token = first.get("token") or hashlib.sha256(
         json.dumps([base, first["snapshot"], report], sort_keys=True).encode()).hexdigest()
+    output = dict(report, token=token, changed=content(reviewed) != content(first["snapshot"]),
+                  rescan_after_review=bool(later))
+    if with_reviews and base.get("reviews"):
+        # Keep the optional reading out of the saved report and its token.
+        output["caller_review_context"] = review_context(repo, report, base["reviews"])
     save(path, dict(first, token=token, base=base.get("token"), report=report,
                     latest_checked=snapshot["checked"], later=later))
-    return dict(report, token=token, changed=content(reviewed) != content(first["snapshot"]),
-                rescan_after_review=bool(later))
+    return output
 
 
 def record(root, token, summary, keep, close, sweep=False, *, reviews=None):
@@ -239,6 +275,8 @@ def main():
     look.add_argument("--repository", default=ORIGINAL)
     look.add_argument("--since")
     look.add_argument("--view", type=Path)
+    look.add_argument("--review-context", action="store_true",
+                      help="show saved plans and path differences for open caller reviews")
     review = actions.add_parser("record")
     review.add_argument("token")
     review.add_argument("summary")
@@ -259,7 +297,7 @@ def main():
         else:
             reading = read(args.view) if args.view else None
             output = scan(root, state, read(args.activity), args.repo, args.since,
-                          reading, args.repository)
+                          reading, args.repository, with_reviews=args.review_context)
         print(json.dumps(output, indent=2))
     except subprocess.CalledProcessError as exc:
         parser.error(f"Cannot read local Git history. Check the cache and requested commits. {exc}")
