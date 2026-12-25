@@ -10,10 +10,12 @@ import unittest
 import check_reader
 import loop
 import observe
+from experiments.git_fixture import isolate_git
 
 
 class OperatorTests(unittest.TestCase):
     def setUp(self):
+        isolate_git(self)
         self.work = dict(turn=3, limit=1, next_limit=1, scope=["a"], items=[
             dict(id="a", title="A", source="a.md", finish="Check A", evidence="a.md"),
             dict(id="b", title="B", source="b.md", finish="Check B", after=["a"]),
