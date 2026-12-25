@@ -2,9 +2,9 @@
 
 ## What changed
 
-The [Python caller check](experiments/factory/ongoing/README.md#revisit-a-python-api-change) led back to a missing HTTPX test. All 66 selected cases passed when we made the synchronous client drop a caller’s null `mounts` entry. Six environment cases caught a separate lookup fault. Both releases routed correctly. Live delivery remains open.
+The [Flask replay](experiments/factory/ongoing/click-replay/README.md) changed our proposed repair. Dropping a rejected argument passed four checks on new Click and broke three at the supported minimum. Flask’s existing fallback passed both. The [local handoff](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) kept the reason across a configuration move. Live discovery and savings remain open.
 
-[Evidence and limits](experiments/factory/ongoing/proxy-replay/README.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/ongoing/click-replay/README.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. At an existing upgrade or test change, record the intended action and last useful check. Can a maintainer find an unnamed consumer and change that action in time? Compare with ordinary review and count unnecessary interruptions and upkeep. A supplied case tests recovery only.
+- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -34,7 +34,7 @@ Previous assessment withheld until the evidence is reviewed.
   Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
 
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
-  At an existing upgrade or test change, record the intended action and last useful check. Can a maintainer find an unnamed consumer and change that action in time? Compare with ordinary review and count unnecessary interruptions and upkeep. A supplied case tests recovery only.
+  Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
@@ -70,7 +70,7 @@ Revisit when a materially different caller, a consequential miss or a handoff th
 
 ### Reason about how the system behaves
 
-Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter. A ported proxy test lost an explicit null mount. Six environment cases still caught a lookup fault. Only the added host check caught a fault in accepting that null mount, and only the environment cases caught lost environment entries.
+Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter. A ported proxy test lost an explicit null mount. Six environment cases still caught a lookup fault. Only the added host check caught a fault in accepting that null mount, and only the environment cases caught lost environment entries. Flask’s three constructor matches survived a working repair. Removing the argument passed on new Click and broke separate error capture on the supported minimum.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
@@ -88,6 +88,9 @@ Two broker runs confirmed a faulty preview could print both expected rows after 
 
 **Answered** Which faults still trigger the selected HTTPX proxy tests after migration to caller-supplied mounts?
   [Finding](experiments/factory/ongoing/proxy-replay/README.md) · The migrated file missed a fault dropping caller-supplied null mounts. Six environment cases still caught a lookup fault. The added check caught both, but missed a fault confined to environment input.
+
+**Answered** Would removing the rejected argument preserve Flask’s selected CLI stream checks at the Click support floor?
+  [Finding](experiments/factory/ongoing/click-replay/README.md) · The simplest Flask edit broke separate error capture on Click 8.1.3. The existing fallback passed both ends even with three matches. Upstream had already repaired it before release.
 
 Revisit when new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.
 

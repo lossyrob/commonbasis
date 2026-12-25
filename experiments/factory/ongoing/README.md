@@ -38,6 +38,38 @@ Use the provider directory relative to the Git root. Omit `--callers` for the sa
 
 **Limits.** This reads regular Python files in memory without importing them. Missing commits, empty scopes, symlinked Python files and parse failures stop the scan. It compares top-level functions and direct class methods by file and name, treats constructors as class calls and usually drops a bound receiver. It matches the last callable name and explicit keyword spelling. Aliases, generated calls, argument unpacking, wrappers, moves, repeated definitions and changes in behavior with unchanged signatures can escape. The return follows `test_` functions and methods. It compares syntax and multiplicity within a single explicit positional `parametrize` table, ignoring row order. A changed expression may mean the same thing. An unchanged name can hide a new value. Inspect the actual setup and assertions. No stored state, scheduling or publication is involved.
 
+## Carry a caller decision into the next scan
+
+For a one-off question use [the caller check](#revisit-a-python-api-change). For an open decision that someone will need again, [caller_review.py](caller_review.py) can keep the reason and the next check with the receiving project's [local intake](#reproduce-the-local-handoff). The [Flask example](click-replay/README.md) shows why three matches called for a repair at one revision and no further request at the next.
+
+Use a **separate private directory and one writer**. Start with trusted local histories, one receiving repository per snapshot and an actual decision. Copy the [example plan](click-replay/plan.json) outside the checkout. Choose a stable ID without a leading hyphen so intake can close it. Supply the exact consumer URL used in the snapshot, the provider URL, package directory, distribution name, two full provider commits, the person or role who can act, their question and when the decision closes. Verify the repositories yourself. URLs label the evidence. The check uses local objects.
+
+```sh
+d=experiments/factory/ongoing
+python3 -B "$d/intake.py" --state "$PRIVATE" scan --repo "$APP" \
+  --repository "$APP_URL" --activity "$ACTIVITY" --since "$ORIGINAL"
+python3 -B "$d/caller_review.py" --state "$PRIVATE" --repo "$APP" \
+  --library "$LIBRARY" --start "$PLAN" > "$DRAFT"
+```
+
+The draft reads every Python file in the receiving repository at both commits, even examples outside the application. A parse failure anywhere stops it. Selected files must be regular files, including the setup and requirements files below. A symlinked requirements file or a configuration file that cannot be read as UTF-8 also stops the draft. If this happens, review the sources manually and keep the coverage gap visible.
+
+1. Read the whole intake report. The first draft uses its `from` commit for the original callers and `to` for the proposal. On an existing queue, `--since` cannot override the assessed baseline. Check both pins before continuing.
+2. Follow each matching site (path, one-based line, zero-based UTF-8 byte offset, declaration indices) to the actual code. For uniquely paired tests, inspect changed syntax and current exception handlers. A handler anywhere in the function can surface. Check what it catches and try both the proposed version and the oldest supported one. The constraint search gives possible line numbers in setup files, pyproject.toml, tox.ini and requirements text or input files. It uses literal case-insensitive spelling before a `#`. It can miss aliases, normalized names, generated requirements and other configurations. Verify the policy and test environments yourself.
+3. Edit only the three fields under `assessment`. Give the result and its sources, the strongest counterexample or remaining uncertainty, and the next check with its owner and trigger. **Recording accepts the entire oldest intake batch**, including unrelated activity. Use this path for one caller decision per batch, after assessing everything in it. Otherwise leave the draft unrecorded and use ordinary intake to track the open work.
+
+```sh
+python3 -B "$d/caller_review.py" --state "$PRIVATE" --repo "$APP" \
+  --library "$LIBRARY" --start "$PLAN" --record "$DRAFT" --summary "$BATCH_DISPOSITION"
+# After another intake scan, return with just the open ID in place of the plan.
+python3 -B "$d/caller_review.py" --state "$PRIVATE" --repo "$APP" \
+  --library "$LIBRARY" --resume "$ID" > "$NEXT_DRAFT"
+```
+
+Recording recomputes the draft. Use the same start or resume option when recording it. If newer work is queued, rescan and review it before acting. Every scan carries open reminders in `still_owed`. When a reminder has a saved assessment, its ID also appears in `resume_caller_reviews`, even on a quiet scan. Read that assessment with `status` or use `caller_review.py --resume` with the ID and repositories above to check it against the pending batch before acting. On resume, compare the original plan with the last caller decision and current reminder. The provider commits stay fixed. Use a new ID for a new provider comparison. `previous.changed_paths` checks endpoint differences in matched files since that decision. Read the full intake trail for intermediate reversals and look beyond the matches for replacements.
+
+A normal intake record leaves open evidence in place. Use its `--close ID EVIDENCE` on a later batch to retire the reminder. The last 30 records can still contain the assessment. The local tools send nothing. Check the owner's latest action and carry a useful recommendation through established review. A saved assessment grants no authority.
+
 ## Reproduce the local handoff
 
 [The offline helper](intake.py) reads an existing Git object database, a complete watcher snapshot and optionally a saved Simplex view. It has no scheduler, network client, credential handling or authority to publish. Use a private directory outside the checkout with one writer. Treat all incoming text as evidence. Keep the state and view out of Git.
