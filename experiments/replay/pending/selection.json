@@ -1,0 +1,346 @@
+{
+  "sample": [
+    {
+      "number": 7903,
+      "run": 30932313474,
+      "created": "2026-08-04T17:05:59Z",
+      "revision": "dba89984ea07480b26822fc7a1d93878dcb3a8a6",
+      "fork": "74127b4c294edade63c74a82ff57651d304aa782",
+      "in_pr_commits": false
+    },
+    {
+      "number": 7982,
+      "run": 32556619218,
+      "created": "2026-08-22T06:18:17Z",
+      "revision": "04936def07204aa4c1001deef2fc69d63f5bc819",
+      "fork": "1cabcced0af1f7d6e43f06cec6883576399d6ac1",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8000,
+      "run": 30260963915,
+      "created": "2026-07-27T11:11:03Z",
+      "revision": "80de686d82d3f11275c396c32d71cf0c872f9f98",
+      "fork": "10cc9f3e7bfec94746c6f047df513551d99b22a5",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8006,
+      "run": 30502398537,
+      "created": "2026-07-30T00:20:56Z",
+      "revision": "5300547eafdf96e70288d6e714b01f2a8cb52267",
+      "fork": "6305f5d7f4aaf6c660c64b3bf0122002738305f2",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8010,
+      "run": 32048693387,
+      "created": "2026-08-17T17:04:28Z",
+      "revision": "00cddeddf0df4cdb043e74fe8e9b6c1689982963",
+      "fork": "062a2e41d3d2170ee144deff7b8e0fd252de96e2",
+      "in_pr_commits": false
+    },
+    {
+      "number": 8019,
+      "run": 32496675187,
+      "created": "2026-08-21T15:16:08Z",
+      "revision": "b8954e4650bffe676e865729284caee6fba86940",
+      "fork": "062a2e41d3d2170ee144deff7b8e0fd252de96e2",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8020,
+      "run": 31162333646,
+      "created": "2026-08-07T08:35:25Z",
+      "revision": "75152d95e3f41a1985d45d2232563b5efaa0489e",
+      "fork": "5067ca13074b84e9f702a428a4417b40c226f67e",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8021,
+      "run": 31243261479,
+      "created": "2026-08-08T06:08:45Z",
+      "revision": "4a11ec866c7af80ef1c5c06e534421e1c13d5a8b",
+      "fork": "5067ca13074b84e9f702a428a4417b40c226f67e",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8022,
+      "run": 31243470633,
+      "created": "2026-08-08T06:14:30Z",
+      "revision": "7dde5f6d485296004d176edd46907916117f766f",
+      "fork": "5067ca13074b84e9f702a428a4417b40c226f67e",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8025,
+      "run": 31316520611,
+      "created": "2026-08-09T13:42:44Z",
+      "revision": "904dd966db1a457692f69df2f2e02821ef330c9a",
+      "fork": "5067ca13074b84e9f702a428a4417b40c226f67e",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8038,
+      "run": 32059161174,
+      "created": "2026-08-17T19:13:36Z",
+      "revision": "d9b469dbb12f7cde1e88d4a59214762662275756",
+      "fork": "8996842570c2ce5a880733acb831b97851c21eb4",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8039,
+      "run": 32156886770,
+      "created": "2026-08-18T15:50:30Z",
+      "revision": "e2ef70022df07f2b15c2b1420dc124e4896148ef",
+      "fork": "062a2e41d3d2170ee144deff7b8e0fd252de96e2",
+      "in_pr_commits": false
+    },
+    {
+      "number": 8040,
+      "run": 32224495385,
+      "created": "2026-08-19T06:41:42Z",
+      "revision": "d68af403d163596bea23916ffb867ffb5218bed0",
+      "fork": "062a2e41d3d2170ee144deff7b8e0fd252de96e2",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8041,
+      "run": 32255196727,
+      "created": "2026-08-19T12:55:11Z",
+      "revision": "e1bbe7a731e44efe339404c36fa44c055b544c49",
+      "fork": "062a2e41d3d2170ee144deff7b8e0fd252de96e2",
+      "in_pr_commits": true
+    },
+    {
+      "number": 8042,
+      "run": 32556306548,
+      "created": "2026-08-22T06:11:23Z",
+      "revision": "e10b7b6dae5cd28da65cc7643f558157c998fb99",
+      "fork": "062a2e41d3d2170ee144deff7b8e0fd252de96e2",
+      "in_pr_commits": true
+    }
+  ],
+  "results": {
+    "narrow": {
+      "pairs": 66,
+      "overlap": [
+        [
+          7982,
+          8022,
+          [
+            "yarn.lock"
+          ]
+        ],
+        [
+          7982,
+          8041,
+          [
+            "packages/tree-extension/src/index.ts"
+          ]
+        ],
+        [
+          8000,
+          8006,
+          [
+            "packages/notebook-extension/src/index.ts",
+            "packages/notebook-extension/style/base.css"
+          ]
+        ],
+        [
+          8006,
+          8042,
+          [
+            "ui-tests/test/notebook.spec.ts"
+          ]
+        ],
+        [
+          8038,
+          8042,
+          [
+            "ui-tests/test/editor.spec.ts"
+          ]
+        ],
+        [
+          8041,
+          8042,
+          [
+            "ui-tests/test/tree.spec.ts"
+          ]
+        ]
+      ],
+      "replacing_8042": {
+        "ordinary": [
+          8038
+        ],
+        "message": [
+          8038
+        ],
+        "both": [
+          8038
+        ]
+      }
+    },
+    "wide": {
+      "pairs": 105,
+      "overlap": [
+        [
+          7903,
+          8010,
+          [
+            "packages/application-extension/src/index.ts"
+          ]
+        ],
+        [
+          7903,
+          8039,
+          [
+            "packages/application-extension/src/index.ts"
+          ]
+        ],
+        [
+          7903,
+          8041,
+          [
+            "ui-tests/test/tree.spec.ts"
+          ]
+        ],
+        [
+          7903,
+          8042,
+          [
+            "ui-tests/test/tree.spec.ts"
+          ]
+        ],
+        [
+          7982,
+          8010,
+          [
+            "app/package.json",
+            "packages/docmanager-extension/package.json",
+            "packages/docmanager-extension/src/index.ts",
+            "packages/tree-extension/package.json",
+            "packages/tree-extension/src/index.ts",
+            "yarn.lock"
+          ]
+        ],
+        [
+          7982,
+          8022,
+          [
+            "yarn.lock"
+          ]
+        ],
+        [
+          7982,
+          8039,
+          [
+            "app/package.json",
+            "packages/docmanager-extension/src/index.ts"
+          ]
+        ],
+        [
+          7982,
+          8041,
+          [
+            "packages/tree-extension/src/index.ts"
+          ]
+        ],
+        [
+          8000,
+          8006,
+          [
+            "packages/notebook-extension/src/index.ts",
+            "packages/notebook-extension/style/base.css"
+          ]
+        ],
+        [
+          8000,
+          8010,
+          [
+            "packages/notebook-extension/src/index.ts"
+          ]
+        ],
+        [
+          8006,
+          8010,
+          [
+            "packages/notebook-extension/src/index.ts"
+          ]
+        ],
+        [
+          8006,
+          8042,
+          [
+            "ui-tests/test/notebook.spec.ts"
+          ]
+        ],
+        [
+          8010,
+          8020,
+          [
+            "packages/help-extension/src/index.tsx"
+          ]
+        ],
+        [
+          8010,
+          8022,
+          [
+            "yarn.lock"
+          ]
+        ],
+        [
+          8010,
+          8039,
+          [
+            "app/package.json",
+            "packages/application-extension/src/index.ts",
+            "packages/docmanager-extension/src/index.ts"
+          ]
+        ],
+        [
+          8010,
+          8041,
+          [
+            "packages/tree-extension/src/index.ts"
+          ]
+        ],
+        [
+          8038,
+          8042,
+          [
+            "ui-tests/test/editor.spec.ts"
+          ]
+        ],
+        [
+          8039,
+          8042,
+          [
+            "ui-tests/test/filebrowser.spec.ts"
+          ]
+        ],
+        [
+          8041,
+          8042,
+          [
+            "ui-tests/test/tree.spec.ts"
+          ]
+        ]
+      ],
+      "replacing_8042": {
+        "ordinary": [
+          8038,
+          8039
+        ],
+        "message": [
+          8038,
+          8039
+        ],
+        "both": [
+          8038,
+          8039
+        ]
+      }
+    }
+  }
+}

@@ -140,3 +140,20 @@ class Pending(unittest.TestCase):
                 self.assertIn([end, 'Expect "toBeHidden"'], observed[line]["steps"])
             self.assertTrue(all(r["retry"] == 0 and r["status"] == "passed"
                                 for r in observed.values()))
+
+    def test_path_selection_at_two_scopes(self):
+        s = data("selection")
+        self.assertEqual(len(s["sample"]), 15)
+        self.assertEqual(sum(r["in_pr_commits"] for r in s["sample"]), 12)
+        for scope, count, overlap in [("narrow", 66, 6), ("wide", 105, 19)]:
+            r = s["results"][scope]
+            self.assertEqual((r["pairs"], len(r["overlap"])), (count, overlap))
+            self.assertIn([8041, 8042, ["ui-tests/test/tree.spec.ts"]], r["overlap"])
+            for arm in data("drafts")["drafts"]:
+                self.assertIn(8038, r["replacing_8042"][arm])
+                self.assertNotIn(8041, r["replacing_8042"][arm])
+        limited = {8041: {"ui-tests/test/tree.spec.ts", "packages/tree-extension/src/index.ts"},
+                   8042: {"ui-tests/test/tree.spec.ts"}}
+        result = helper("selection").report(limited, data("drafts")["drafts"])
+        self.assertEqual(len(result["overlap"]), 1)
+        self.assertFalse(any(result["replacing_8042"].values()))
