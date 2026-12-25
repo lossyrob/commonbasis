@@ -2,7 +2,7 @@
 
 [Period 14](../../factory/periods/14.md) · [Assignments and effort](method.md) · [What a reviewer could infer](reviews.md)
 
-In Jupyter Notebook, someone working on a terminal test needed to know about a change in another open PR. **The test looked for a command that would still exist, behind a menu item that would no longer name it.** The change also reached one of our three simulated drafts. No one had to be wrong about the checkout they were using.
+In Jupyter Notebook, someone working on a terminal test needed to know about a change in another open PR. **The test looked for a command that would still exist, behind a menu item that would no longer name it.** The change also reached one of our three simulated drafts. The same author wrote both proposals and the intervening #8039. This shows parallel work by one person. No cross-team delivery was observed.
 
 ## What changed while the test was open?
 
@@ -17,6 +17,9 @@ In Jupyter Notebook, someone working on a terminal test needed to know about a c
 | [Aug 21](https://github.com/jupyter/notebook/actions/runs/32480411958) · `ac04a33` and [Aug 22](https://github.com/jupyter/notebook/actions/runs/32556306548) · `e10b7b6` | Test proposal. Both browser jobs succeeded on each run. Last completion Aug 22 at 06:19:04. |
 | [Sep 22](https://github.com/jupyter/notebook/actions/runs/35717344682) · `404b152` | Chromium and Firefox Test steps failed at 10:56:43 and 10:57:01. The jobs timed out during snapshot updates. The run was cancelled. The logs returned HTTP 410 and no artifacts were listed. Cause unknown. |
 | [Sep 22](pair.json) · `52c3a03` → `5ab5fcf` | A second branch update still contained the mismatch. The correction carries a commit time of 11:42:18. The [release helper](https://github.com/jupyter/notebook/blob/0807fcd48a64d9ea712fd0db7e8dfbf40239bc66/ui-tests/test/terminal.spec.ts#L14-L31) uses the new command. |
+| [Sep 22 · repair run](https://github.com/jupyter/notebook/actions/runs/35723617832) · `5ab5fcf` | Created at 11:49:31. Chromium and Firefox Test steps passed at 11:56:48 and 11:57:01 respectively. Both jobs skipped snapshot updates and finished successfully by 11:57:11. |
+
+Five tests used the [affected helper](https://github.com/jupyter/notebook/blob/404b15206fb92b18c402e03c5abb76e22b2eb50b/ui-tests/test/terminal.spec.ts#L15-L123). The [six-file difference](https://github.com/jupyter/notebook/compare/404b15206fb92b18c402e03c5abb76e22b2eb50b...5ab5fcfbd914efd17939a1b40385428a0639aaef) between these heads consists of the selector repair and the five files from [#8039](https://github.com/jupyter/notebook/commit/1c37cc5266804e7b770300b53494ce32c752e52a). That second update changed the test server configuration too. The selector mismatch is a concrete explanation to investigate. We cannot isolate its effect or name which tests failed.
 
 The [job sample](jobs.json) records first attempts and branch heads. A PR workflow can test a merge ref. We have no browser trace of our synthetic combination or proof the individual runs exercised every step. A commit timestamp cannot tell us when someone noticed, pushed or saw the change.
 
@@ -28,7 +31,7 @@ The [three drafts](drafts.json) were written for the real August task before we 
 
 During parallel development a useful note could say *Your pending terminal test selects the old menu command. If #8041 lands, recheck the New dropdown against its wrapper when updating the branch. The old command remains valid for direct calls.* Replacing the selector immediately on the test branch could introduce the opposite mismatch. A speculative proposal can justify preparing a check without changing the current target.
 
-**What maintenance has yet to earn.** Ordinary integration already led to a repair. We selected the pair in hindsight. We have no evidence that earlier interruption would have saved time, prevented a release failure or helped the authors more than an ordinary update. The [assigned August workspace](method.md) included the other PR's description but omitted its branch. That is a limitation of the experiment. Do not score the drafts as failing to inspect code unavailable to them.
+**What maintenance has yet to earn.** Ordinary integration already led to a repair. From the September 22 update commit at 10:41:06 UTC, the first Test step failure took 15m37s, the second 15m55s, the selector commit 61m12s and both green browser jobs 76m05s. That last interval is a generous upper bound on elapsed time a note at the update could have saved in this cycle. Even a correct warning could still require a full run. We measured neither active effort nor a delay in delivery. We selected the pair in hindsight. We have no evidence that earlier interruption would have saved time, prevented a release failure or helped the authors more than an ordinary update. The [assigned August workspace](method.md) included the other PR's description but omitted its branch. That is a limitation of the experiment. Do not score the drafts as failing to inspect code unavailable to them.
 
 ## Recheck
 

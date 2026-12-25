@@ -79,7 +79,19 @@ class Pending(unittest.TestCase):
     def test_ci_before_correction(self):
         rows = data("pair")["observations"]
         attempts = data("jobs")
-        self.assertEqual(len(attempts), 4)
+        self.assertEqual(len(attempts), 5)
+        fixed = attempts[4]
+        self.assertEqual(fixed["head_sha"], rows["repair"]["revision"])
+        self.assertEqual(fixed["run_attempt"], 1)
+        self.assertEqual(fixed["conclusion"], "success")
+        self.assertEqual({j["name"] for j in fixed["jobs"]},
+                         {"ui-tests (chromium)", "ui-tests (firefox)"})
+        for job in fixed["jobs"]:
+            self.assertEqual(job["conclusion"], "success")
+            steps = {s["name"]: s["conclusion"] for s in job["steps"]}
+            self.assertEqual(steps["Test"], "success")
+            self.assertEqual(steps["Update snapshots"], "skipped")
+        self.assertEqual(max(j["completed_at"] for j in fixed["jobs"]), "2026-09-22T11:57:11Z")
         for index, role in [(0, "command"), (2, "test"), (3, "update")]:
             run = attempts[index]
             self.assertEqual(run["head_sha"], rows[role]["revision"])

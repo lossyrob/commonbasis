@@ -1062,12 +1062,12 @@
     "periodFourteen": {
       "source": "experiments/factory/periods/14.md",
       "observed": "A local message overstated editor coverage. All three later drafts proposed checks of the right control. Only one used a menu selector invalidated by concurrent work. Ordinary integration brought the real authors back before merge.",
-      "sha256": "3b5b1f815419e397a6987dcc8f49bf64574a58b7bd074a192f9e265c4f4b1d38"
+      "sha256": "a398a6c92d04fce2fdc00f19de07330b3b8dda3cb94138beb2db8249ff61f2ae"
     },
     "pendingMenus": {
       "source": "experiments/replay/pending/README.md",
       "observed": "Two passing public heads combined cleanly while disagreeing on a command. The real branch update showed the same disagreement. The test selector changed before merge. The failure cause and any benefit of earlier interruption remain unknown.",
-      "sha256": "d047765af3b56170d8ced9691110f655ce7cd9987749e9d77f6cc211a6270a48"
+      "sha256": "e60caefc40fbce7384644a3fad732d22ced4b101785e4d139fa15cdffd1c3f4b"
     }
   },
   "commitments": {
@@ -1185,7 +1185,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "6ab6d40b56ac07f7430420e2929694245abe07fcbcdd7238de63e173e9f1c9a0"
+            "reviewed": "36426587804f50914a45654d8b6d35ed8300ab984e83526daea5802734b862bc"
           }
         },
         "unassistedRouting": {
