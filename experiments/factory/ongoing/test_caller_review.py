@@ -138,6 +138,13 @@ class HandOff(GitHistory):
             self.draft()
         self.assertEqual(self.old(), {})
 
+    def test_new_id_must_be_usable_with_close(self):
+        self.scan(1, self.original)
+        for name in ("--flag", "-v"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "hyphen"):
+                caller_review.draft(self.state, self.repo, self.lib, start=dict(self.plan, id=name))
+        self.assertEqual(self.old(), {})
+
     def test_command_round_trip_and_replace_ref(self):
         newer = self.commit("", FALLBACK)
         self.git("replace", newer, self.original)
@@ -156,3 +163,9 @@ class HandOff(GitHistory):
         result = subprocess.check_output(cmd + ["--record", str(reply), "--summary", "Read"])
         self.assertEqual(json.loads(result), {"kept": ID, "rescan": False})
         self.assertEqual(self.old()["reviews"][ID]["assessment"], READING)
+        quiet = self.scan(2, newer)
+        subprocess.check_call([sys.executable, "-B", str(Path(intake.__file__)),
+                               "--state", str(self.state), "record", quiet["token"], "Checked",
+                               "--close", ID, "Both versions pass"])
+        self.assertNotIn("reviews", self.old())
+        self.assertEqual(self.old()["followups"], {})

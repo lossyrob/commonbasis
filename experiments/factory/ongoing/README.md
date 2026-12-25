@@ -42,7 +42,7 @@ Use the provider directory relative to the Git root. Omit `--callers` for the sa
 
 For a one-off question use [the caller check](#revisit-a-python-api-change). For an open decision that someone will need again, [caller_review.py](caller_review.py) can keep the reason and the next check with the receiving project's [local intake](#reproduce-the-local-handoff). The [Flask example](click-replay/README.md) shows why three matches called for a repair at one revision and no further request at the next.
 
-Use a **separate private directory and one writer**. Start with trusted local histories, one receiving repository per snapshot and an actual decision. Copy the [example plan](click-replay/plan.json) outside the checkout. Supply a stable ID, the exact consumer URL used in the snapshot, the provider URL, package directory, distribution name, two full provider commits, the person or role who can act, their question and when the decision closes. Verify the repositories yourself. URLs label the evidence. The check uses local objects.
+Use a **separate private directory and one writer**. Start with trusted local histories, one receiving repository per snapshot and an actual decision. Copy the [example plan](click-replay/plan.json) outside the checkout. Choose a stable ID without a leading hyphen so intake can close it. Supply the exact consumer URL used in the snapshot, the provider URL, package directory, distribution name, two full provider commits, the person or role who can act, their question and when the decision closes. Verify the repositories yourself. URLs label the evidence. The check uses local objects.
 
 ```sh
 d=experiments/factory/ongoing

@@ -90,6 +90,7 @@ def draft(root, repo, library, *, start=None, resume=None):
     intake.check((start is None) != (resume is None), "Choose start or resume")
     if start is not None:
         require_fields(start, PLAN)
+        intake.check(not start["id"].startswith("-"), "A new ID cannot start with a hyphen")
         intake.check(start["id"] not in old.get("followups", {}), "Follow-up already open")
         plan, original, prior = start, report["from"], None
     else:
