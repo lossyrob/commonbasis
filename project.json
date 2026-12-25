@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "taskStart",
-  "update": "A [returning implementer](experiments/factory/ongoing/task-start.md) changed the design after reading a counterexample in CommonBasis. An optional [intake comparison](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) now finds a saved path still different after another review advanced the queue. A fresh investigator used [source lookup](docs/design/observability.md#starting-from-a-source) to check the proposal. Unprompted discovery and total savings remain open.",
+  "record": "oneItem",
+  "update": "[Read one open item](experiments/factory/ongoing/README.md#return-to-one-open-item) from local state with `status --followup ID`. Two workers independently separated the current reminder from the saved assessment using the guide and code. A later, directed lookup helped locate the test we extended to catch a closed assessment returning under a reused ID.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -951,8 +951,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Use real tooling work to follow a decision from the first reading through challenge and recheck. Compare with ordinary guides. A supplied route cannot settle independent discovery.",
-      "sha256": "976983eb7e590017ae0b2878313ee1bc33aa570699b9fd5b9af37c59f8e6456a"
+      "observed": "Compare early choices with ordinary guides and later evidence. Both workers recovered the reminder distinction without a lookup. Check the next dependency outside the local guide and include upkeep.",
+      "sha256": "4792894a2563194de68407986055896235874a5ed461243dda47cad064617839"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1101,8 +1101,8 @@
     },
     "callerIntake": {
       "source": "experiments/factory/ongoing/intake.py",
-      "observed": "Ordinary scans mark saved caller reviews. Optional context compares paths touched in the pending batch and paths still different since each review. Neither signal establishes priority.",
-      "sha256": "3a7572cf7490f552c572813999dee64d9dd937fee766a3282aa9a62d55a7aa18"
+      "observed": "A focused status read joins an open reminder to any saved caller review by exact ID. Scans still mark saved reviews and optionally compare paths touched in the batch with paths still different since assessment.",
+      "sha256": "d565ce3e19418790936e31adfddb56ce776e26870613056f9b2cff7b95e69bc3"
     },
     "callerVisits": {
       "source": "experiments/factory/ongoing/click-replay/handoff.py",
@@ -1121,8 +1121,8 @@
     },
     "reviewReturn": {
       "source": "experiments/factory/ongoing/test_caller_review.py",
-      "observed": "After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.",
-      "sha256": "3703088cbfa4a0278a3e6efb60dbe53fb1c611cca3db90329ea19f5f70d74d11"
+      "observed": "Resume and focused status showed the earlier assessment beside the revised reminder. Closing one ID left its neighbor readable. Reusing the closed ID for ordinary work returned no review despite the history.",
+      "sha256": "8e2168de2cdb7f02c02976dfdd49fe36766cbda1070355af7f28de6c7f869d43"
     },
     "taskStart": {
       "source": "experiments/factory/ongoing/task-start.md",
@@ -1132,12 +1132,22 @@
     "reviewPaths": {
       "source": "experiments/factory/ongoing/test_caller_review.py",
       "observed": "In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment. Under simulated ASCII filesystem decoding, the UTF-8 filename survived the trail, both path comparisons and resume.",
-      "sha256": "3703088cbfa4a0278a3e6efb60dbe53fb1c611cca3db90329ea19f5f70d74d11"
+      "sha256": "8e2168de2cdb7f02c02976dfdd49fe36766cbda1070355af7f28de6c7f869d43"
     },
     "sourceQuestions": {
       "source": "test_project.py",
       "observed": "The default lookup retained its full result in the fixture. With observations requested, only matching probe inputs selected questions. Changed inputs reopened a finding.",
       "sha256": "d45d60e2dc861c289335ad6ce987d26ee4c82324d55423ba62acce5861eda148"
+    },
+    "oneItem": {
+      "source": "experiments/factory/ongoing/one-item.md",
+      "observed": "Both first designs recovered the distinction between a reminder and a saved review from ordinary sources. A directed lookup later helped locate a test. An added ID reuse case caught a faulty history fallback.",
+      "sha256": "ca86b9c5ec51bbe8bc70c441b8744c2741c57eecd6eac9d8baa4981c9e507eaa"
+    },
+    "offlineStatus": {
+      "source": "experiments/factory/ongoing/test_intake.py",
+      "observed": "With only local saved state, exact selection returned the open reminder and any saved review. Closed and partial IDs failed, plain status kept its shape and saved bytes did not change.",
+      "sha256": "48310f78f42d955c9c7618183680047ea6ade82490ea1844b526597747b6ecd2"
     }
   },
   "commitments": {
@@ -1213,14 +1223,16 @@
         "callerVisits",
         "reviewReturn",
         "taskStart",
-        "reviewPaths"
+        "reviewPaths",
+        "oneItem",
+        "offlineStatus"
       ],
       "work": [],
-      "assessment": "A local CommonBasis challenge changed the design for choosing a review. The assignment supplied the route back. Ordinary Flask review already covered both versions in the earlier replay. No store advantage, net savings or live unassisted delivery is established. Verify current action and authority before intervening.",
+      "assessment": "A local CommonBasis challenge changed the first intake design. On the next task, ordinary guidance and code sufficed for both designs. A directed lookup helped with test selection. The two tasks leave comparative cost, store advantage and live discovery open. Check evidence and authority before acting.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-      "step": "At the next real tooling change, record what an implementer reads before choosing. Follow a later qualification through action and compare ordinary guidance, investigation and upkeep.",
+      "step": "On the next change that crosses components, record whether a qualification outside the local guide reaches the worker before a decision. Compare with ordinary review and count the effort of keeping links current.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",
@@ -1267,7 +1279,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "6166eba9c8512483eb2c059225df8bf6a8aebf15b0a37b37a702697cec3a2346"
+            "reviewed": "c71889db068a69cc1f573c3613505217d354e6035640ff037f5af8b40a455c46"
           }
         },
         "unassistedRouting": {
@@ -1294,21 +1306,23 @@
             "proxyReplay",
             "callerDecision",
             "callerVisits",
-            "taskStart"
+            "taskStart",
+            "oneItem"
           ]
         },
         "reviewReturn": {
           "question": "Can a returning maintainer find a saved caller review without confusing its previous assessment with today’s reminder?",
-          "check": "Change a reminder through ordinary intake, return on a quiet scan, then close one item while another stays open.",
+          "check": "Update a reminder, compare focused status with resume, then close and reuse the ID while another stays open. Check the saved state alone and the unfiltered output.",
           "basis": [
             "callerIntake",
             "callerReview",
-            "reviewReturn"
+            "reviewReturn",
+            "offlineStatus"
           ],
           "finding": {
             "outcome": "Answered",
             "evidence": "reviewReturn",
-            "reviewed": "41cada068989d8335b69fa73e0aa0287172d29938541137d179bfc8efdffe2f8"
+            "reviewed": "37a783c73128e655cebccbb16e83023e6352ae0ceba169a1b694bf4f16a004c7"
           }
         },
         "savedPaths": {
@@ -1322,7 +1336,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "reviewPaths",
-            "reviewed": "12056fc6d70b84eb4bacc4401d0cb5cdf0f40086ab790e59a1ea47a44fc14446"
+            "reviewed": "930829f1b89c3469d86b96f60e4c5ae0c6ba8cd1b6fdc7087ded9d9322293ec9"
           }
         }
       }
