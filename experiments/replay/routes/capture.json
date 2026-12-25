@@ -1,0 +1,1866 @@
+[
+  {
+    "start": "2024-06-25T00:00:00Z",
+    "end": "2024-07-20T00:00:00Z",
+    "revision": 5,
+    "through": 10,
+    "view_bytes": 18856,
+    "doc_bytes": 3595,
+    "sources": {
+      "file-menu-kernel-shutdown": [
+        "https://github.com/jupyter/notebook/issues/7359",
+        "https://github.com/jupyter/notebook/issues/7398",
+        "https://github.com/jupyter/notebook/pull/7384"
+      ],
+      "full-windowing-default": [
+        "https://github.com/jupyter/notebook/pull/7321",
+        "https://github.com/jupyter/notebook/pull/7335",
+        "https://github.com/jupyter/notebook/pull/7337",
+        "https://github.com/jupyter/notebook/pull/7392",
+        "https://github.com/jupyter/notebook/pull/7393"
+      ],
+      "mobile-toolbar-flake": [
+        "https://github.com/jupyter/notebook/issues/7370",
+        "https://github.com/jupyter/notebook/pull/7371"
+      ],
+      "release-baselines": [
+        "https://github.com/jupyter/notebook/issues/7306",
+        "https://github.com/jupyter/notebook/pull/7378"
+      ],
+      "server-page-config-hook": [
+        "https://github.com/jupyter/notebook/pull/7387"
+      ]
+    },
+    "document": [
+      [
+        "https://github.com/jupyter/notebook/issues/7359",
+        "https://github.com/jupyter/notebook/pull/7384",
+        "https://github.com/jupyter/notebook/issues/7398"
+      ],
+      [
+        "https://github.com/jupyter/notebook/issues/6987",
+        "https://github.com/jupyter/notebook/pull/7392",
+        "https://github.com/jupyter/notebook/pull/7393",
+        "https://github.com/jupyter/notebook/issues/7306",
+        "https://github.com/jupyter/notebook/pull/7378"
+      ],
+      [
+        "https://github.com/jupyter/notebook/issues/7373",
+        "https://github.com/jupyter/notebook/issues/7375",
+        "https://github.com/jupyter/notebook/issues/7221",
+        "https://github.com/jupyter/notebook/pull/7354"
+      ],
+      [
+        "https://github.com/jupyter/notebook/issues/7370",
+        "https://github.com/jupyter/notebook/pull/7371"
+      ],
+      [
+        "https://github.com/jupyter/notebook/pull/7387"
+      ]
+    ],
+    "trace_bytes": {
+      "file-menu-kernel-shutdown": 3164,
+      "full-windowing-default": 2758,
+      "mobile-toolbar-flake": 3179,
+      "release-baselines": 2613,
+      "server-page-config-hook": 2264
+    },
+    "lookups": {
+      "https://github.com/jupyter/notebook/issues/7397#issuecomment-2189403970": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7397": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7401#issuecomment-2189407078": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7401": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402#issuecomment-2189412795": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2189422316": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7397#issuecomment-2189444120": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7401#issuecomment-2189525084": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402#issuecomment-2191723048": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192589322": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192590849": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192707036": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7395#issuecomment-2195726124": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7395": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411#issuecomment-2197393561": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7416#issuecomment-2199532091": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7416": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7370#issuecomment-2199872254": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7370": [
+        [
+          "mobile-toolbar-flake"
+        ],
+        97
+      ],
+      "https://github.com/jupyter/notebook/issues/7311": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7361": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402#issuecomment-2203701804": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2203780551": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408#issuecomment-2203794077": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2203800857": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411#issuecomment-2203809377": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7412#issuecomment-2203814989": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7412": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2203840668": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7412#issuecomment-2203855529": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2204102979": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2204152124": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2206192980": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7419#issuecomment-2211652275": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7419": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7419#issuecomment-2211685961": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7221#issuecomment-2211906829": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7221": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2218132826": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408#issuecomment-2218134257": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2218140297": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2218162523": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421#issuecomment-2218215149": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421#issuecomment-2219329182": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2220384319": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2223084470": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408#issuecomment-2223105488": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2223168991": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225213797": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225307792": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225343565": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225400817": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411#issuecomment-2226512435": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421#issuecomment-2226835996": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2229558225": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2229922444": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2231263021": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2231311813": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2231312060": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2231365136": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2231700754": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2231837303": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236212300": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7398": [
+        [
+          "file-menu-kernel-shutdown"
+        ],
+        102
+      ],
+      "https://github.com/jupyter/notebook/pull/7384": [
+        [
+          "file-menu-kernel-shutdown"
+        ],
+        102
+      ],
+      "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236338935": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7398#issuecomment-2239646764": [
+        [],
+        75
+      ]
+    },
+    "arrivals": [
+      {
+        "at": "2024-06-25T16:25:47Z",
+        "updated": "2024-06-25T16:25:47Z",
+        "url": "https://github.com/jupyter/notebook/issues/7397#issuecomment-2189403970",
+        "parent": "https://github.com/jupyter/notebook/issues/7397",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-06-25T16:27:19Z",
+        "updated": "2024-06-25T16:27:19Z",
+        "url": "https://github.com/jupyter/notebook/issues/7401#issuecomment-2189407078",
+        "parent": "https://github.com/jupyter/notebook/issues/7401",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-06-25T16:30:25Z",
+        "updated": "2024-06-25T16:30:25Z",
+        "url": "https://github.com/jupyter/notebook/issues/7402#issuecomment-2189412795",
+        "parent": "https://github.com/jupyter/notebook/issues/7402",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-06-25T16:35:06Z",
+        "updated": "2024-06-25T16:35:06Z",
+        "url": "https://github.com/jupyter/notebook/issues/7407#issuecomment-2189422316",
+        "parent": "https://github.com/jupyter/notebook/issues/7407",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-06-25T16:45:35Z",
+        "updated": "2024-06-25T16:45:35Z",
+        "url": "https://github.com/jupyter/notebook/issues/7397#issuecomment-2189444120",
+        "parent": "https://github.com/jupyter/notebook/issues/7397",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-06-25T17:19:39Z",
+        "updated": "2024-06-25T17:19:39Z",
+        "url": "https://github.com/jupyter/notebook/issues/7401#issuecomment-2189525084",
+        "parent": "https://github.com/jupyter/notebook/issues/7401",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-06-26T13:36:38Z",
+        "updated": "2024-06-26T13:36:38Z",
+        "url": "https://github.com/jupyter/notebook/issues/7402#issuecomment-2191723048",
+        "parent": "https://github.com/jupyter/notebook/issues/7402",
+        "links": [
+          "https://github.com/jupyter/notebook/issues/7402"
+        ],
+        "body": []
+      },
+      {
+        "at": "2024-06-26T20:38:30Z",
+        "updated": "2024-06-26T20:38:30Z",
+        "url": "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192589322",
+        "parent": "https://github.com/jupyter/notebook/issues/7409",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-06-26T20:39:34Z",
+        "updated": "2024-06-26T20:39:34Z",
+        "url": "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192590849",
+        "parent": "https://github.com/jupyter/notebook/issues/7409",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-06-26T22:11:19Z",
+        "updated": "2024-06-26T22:11:19Z",
+        "url": "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192707036",
+        "parent": "https://github.com/jupyter/notebook/issues/7409",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-06-27T21:57:21Z",
+        "updated": "2024-06-27T21:57:21Z",
+        "url": "https://github.com/jupyter/notebook/pull/7395#issuecomment-2195726124",
+        "parent": "https://github.com/jupyter/notebook/pull/7395",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-06-28T17:49:49Z",
+        "updated": "2024-06-28T17:49:49Z",
+        "url": "https://github.com/jupyter/notebook/issues/7411#issuecomment-2197393561",
+        "parent": "https://github.com/jupyter/notebook/issues/7411",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-01T08:20:29Z",
+        "updated": "2024-07-01T08:20:29Z",
+        "url": "https://github.com/jupyter/notebook/pull/7416#issuecomment-2199532091",
+        "parent": "https://github.com/jupyter/notebook/pull/7416",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-01T11:14:37Z",
+        "updated": "2024-07-01T11:14:37Z",
+        "url": "https://github.com/jupyter/notebook/issues/7370#issuecomment-2199872254",
+        "parent": "https://github.com/jupyter/notebook/issues/7370",
+        "links": [
+          "https://github.com/jupyter/notebook/pull/7416"
+        ],
+        "body": [
+          "https://github.com/jupyter/notebook/issues/7311",
+          "https://github.com/jupyter/notebook/pull/7361"
+        ]
+      },
+      {
+        "at": "2024-07-02T16:08:06Z",
+        "updated": "2024-07-02T16:08:06Z",
+        "url": "https://github.com/jupyter/notebook/issues/7402#issuecomment-2203701804",
+        "parent": "https://github.com/jupyter/notebook/issues/7402",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T16:31:03Z",
+        "updated": "2024-07-02T16:31:03Z",
+        "url": "https://github.com/jupyter/notebook/issues/7407#issuecomment-2203780551",
+        "parent": "https://github.com/jupyter/notebook/issues/7407",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T16:36:43Z",
+        "updated": "2024-07-02T16:36:43Z",
+        "url": "https://github.com/jupyter/notebook/issues/7408#issuecomment-2203794077",
+        "parent": "https://github.com/jupyter/notebook/issues/7408",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T16:40:59Z",
+        "updated": "2024-07-02T16:40:59Z",
+        "url": "https://github.com/jupyter/notebook/issues/7409#issuecomment-2203800857",
+        "parent": "https://github.com/jupyter/notebook/issues/7409",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T16:45:38Z",
+        "updated": "2024-07-02T16:45:38Z",
+        "url": "https://github.com/jupyter/notebook/issues/7411#issuecomment-2203809377",
+        "parent": "https://github.com/jupyter/notebook/issues/7411",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T16:48:24Z",
+        "updated": "2024-07-02T16:48:24Z",
+        "url": "https://github.com/jupyter/notebook/issues/7412#issuecomment-2203814989",
+        "parent": "https://github.com/jupyter/notebook/issues/7412",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T16:55:48Z",
+        "updated": "2024-07-02T16:55:48Z",
+        "url": "https://github.com/jupyter/notebook/issues/7415#issuecomment-2203840668",
+        "parent": "https://github.com/jupyter/notebook/issues/7415",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T17:03:51Z",
+        "updated": "2024-07-02T17:08:41Z",
+        "url": "https://github.com/jupyter/notebook/issues/7412#issuecomment-2203855529",
+        "parent": "https://github.com/jupyter/notebook/issues/7412",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T19:11:02Z",
+        "updated": "2024-07-02T19:11:02Z",
+        "url": "https://github.com/jupyter/notebook/issues/7409#issuecomment-2204102979",
+        "parent": "https://github.com/jupyter/notebook/issues/7409",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-02T19:24:19Z",
+        "updated": "2024-07-02T19:31:56Z",
+        "url": "https://github.com/jupyter/notebook/issues/7415#issuecomment-2204152124",
+        "parent": "https://github.com/jupyter/notebook/issues/7415",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-03T14:05:03Z",
+        "updated": "2024-07-03T14:05:03Z",
+        "url": "https://github.com/jupyter/notebook/issues/7407#issuecomment-2206192980",
+        "parent": "https://github.com/jupyter/notebook/issues/7407",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-06T05:31:14Z",
+        "updated": "2024-07-06T05:31:14Z",
+        "url": "https://github.com/jupyter/notebook/pull/7419#issuecomment-2211652275",
+        "parent": "https://github.com/jupyter/notebook/pull/7419",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-06T06:59:35Z",
+        "updated": "2024-07-06T06:59:35Z",
+        "url": "https://github.com/jupyter/notebook/pull/7419#issuecomment-2211685961",
+        "parent": "https://github.com/jupyter/notebook/pull/7419",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-06T19:43:07Z",
+        "updated": "2024-07-06T19:43:07Z",
+        "url": "https://github.com/jupyter/notebook/issues/7221#issuecomment-2211906829",
+        "parent": "https://github.com/jupyter/notebook/issues/7221",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-09T16:23:30Z",
+        "updated": "2024-07-09T16:23:30Z",
+        "url": "https://github.com/jupyter/notebook/issues/7407#issuecomment-2218132826",
+        "parent": "https://github.com/jupyter/notebook/issues/7407",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-09T16:24:20Z",
+        "updated": "2024-07-09T16:24:20Z",
+        "url": "https://github.com/jupyter/notebook/issues/7408#issuecomment-2218134257",
+        "parent": "https://github.com/jupyter/notebook/issues/7408",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-09T16:27:48Z",
+        "updated": "2024-07-09T16:27:48Z",
+        "url": "https://github.com/jupyter/notebook/issues/7409#issuecomment-2218140297",
+        "parent": "https://github.com/jupyter/notebook/issues/7409",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-09T16:37:44Z",
+        "updated": "2024-07-09T16:37:44Z",
+        "url": "https://github.com/jupyter/notebook/issues/7415#issuecomment-2218162523",
+        "parent": "https://github.com/jupyter/notebook/issues/7415",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-09T16:48:46Z",
+        "updated": "2024-07-09T16:48:46Z",
+        "url": "https://github.com/jupyter/notebook/issues/7421#issuecomment-2218215149",
+        "parent": "https://github.com/jupyter/notebook/issues/7421",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-10T01:57:39Z",
+        "updated": "2024-07-10T01:57:39Z",
+        "url": "https://github.com/jupyter/notebook/issues/7421#issuecomment-2219329182",
+        "parent": "https://github.com/jupyter/notebook/issues/7421",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-10T12:26:38Z",
+        "updated": "2024-07-10T12:26:38Z",
+        "url": "https://github.com/jupyter/notebook/issues/7415#issuecomment-2220384319",
+        "parent": "https://github.com/jupyter/notebook/issues/7415",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-11T14:26:52Z",
+        "updated": "2024-07-11T14:26:52Z",
+        "url": "https://github.com/jupyter/notebook/pull/7423#issuecomment-2223084470",
+        "parent": "https://github.com/jupyter/notebook/pull/7423",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-07-11T14:35:26Z",
+        "updated": "2024-07-11T14:35:26Z",
+        "url": "https://github.com/jupyter/notebook/issues/7408#issuecomment-2223105488",
+        "parent": "https://github.com/jupyter/notebook/issues/7408",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-11T15:01:38Z",
+        "updated": "2024-07-11T15:01:38Z",
+        "url": "https://github.com/jupyter/notebook/pull/7423#issuecomment-2223168991",
+        "parent": "https://github.com/jupyter/notebook/pull/7423",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-07-12T09:44:33Z",
+        "updated": "2024-07-12T09:44:33Z",
+        "url": "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225213797",
+        "parent": "https://github.com/jupyter/notebook/pull/7423",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-07-12T10:42:56Z",
+        "updated": "2024-07-12T10:42:56Z",
+        "url": "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225307792",
+        "parent": "https://github.com/jupyter/notebook/pull/7423",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-07-12T11:07:32Z",
+        "updated": "2024-07-12T11:07:32Z",
+        "url": "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225343565",
+        "parent": "https://github.com/jupyter/notebook/pull/7423",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-07-12T11:41:27Z",
+        "updated": "2024-07-12T11:41:27Z",
+        "url": "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225400817",
+        "parent": "https://github.com/jupyter/notebook/pull/7423",
+        "links": [],
+        "body": null
+      },
+      {
+        "at": "2024-07-12T23:11:39Z",
+        "updated": "2024-07-12T23:11:39Z",
+        "url": "https://github.com/jupyter/notebook/issues/7411#issuecomment-2226512435",
+        "parent": "https://github.com/jupyter/notebook/issues/7411",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-13T09:27:55Z",
+        "updated": "2024-07-13T09:27:55Z",
+        "url": "https://github.com/jupyter/notebook/issues/7421#issuecomment-2226835996",
+        "parent": "https://github.com/jupyter/notebook/issues/7421",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-15T22:44:30Z",
+        "updated": "2024-07-15T22:44:30Z",
+        "url": "https://github.com/jupyter/notebook/issues/7426#issuecomment-2229558225",
+        "parent": "https://github.com/jupyter/notebook/issues/7426",
+        "links": [
+          "https://github.com/jupyter/notebook/issues/7421"
+        ],
+        "body": []
+      },
+      {
+        "at": "2024-07-16T03:15:56Z",
+        "updated": "2024-07-16T03:15:56Z",
+        "url": "https://github.com/jupyter/notebook/issues/7426#issuecomment-2229922444",
+        "parent": "https://github.com/jupyter/notebook/issues/7426",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-16T15:41:17Z",
+        "updated": "2024-07-16T15:41:17Z",
+        "url": "https://github.com/jupyter/notebook/issues/7426#issuecomment-2231263021",
+        "parent": "https://github.com/jupyter/notebook/issues/7426",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-16T16:05:53Z",
+        "updated": "2024-07-16T16:05:53Z",
+        "url": "https://github.com/jupyter/notebook/issues/7407#issuecomment-2231311813",
+        "parent": "https://github.com/jupyter/notebook/issues/7407",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-16T16:06:00Z",
+        "updated": "2024-07-16T16:06:00Z",
+        "url": "https://github.com/jupyter/notebook/issues/7415#issuecomment-2231312060",
+        "parent": "https://github.com/jupyter/notebook/issues/7415",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-16T16:35:57Z",
+        "updated": "2024-07-16T16:35:57Z",
+        "url": "https://github.com/jupyter/notebook/issues/7422#issuecomment-2231365136",
+        "parent": "https://github.com/jupyter/notebook/issues/7422",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-16T19:40:28Z",
+        "updated": "2024-07-16T19:40:28Z",
+        "url": "https://github.com/jupyter/notebook/issues/7415#issuecomment-2231700754",
+        "parent": "https://github.com/jupyter/notebook/issues/7415",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-16T21:12:23Z",
+        "updated": "2024-07-16T21:12:23Z",
+        "url": "https://github.com/jupyter/notebook/issues/7407#issuecomment-2231837303",
+        "parent": "https://github.com/jupyter/notebook/issues/7407",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-18T10:55:37Z",
+        "updated": "2024-07-18T10:55:37Z",
+        "url": "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236212300",
+        "parent": "https://github.com/jupyter/notebook/issues/7398",
+        "links": [],
+        "body": [
+          "https://github.com/jupyter/notebook/pull/7384"
+        ]
+      },
+      {
+        "at": "2024-07-18T12:10:02Z",
+        "updated": "2024-07-18T12:10:02Z",
+        "url": "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236338935",
+        "parent": "https://github.com/jupyter/notebook/issues/7398",
+        "links": [
+          "https://github.com/jupyter/notebook/pull/7384"
+        ],
+        "body": [
+          "https://github.com/jupyter/notebook/pull/7384"
+        ]
+      },
+      {
+        "at": "2024-07-19T16:56:59Z",
+        "updated": "2024-07-19T16:56:59Z",
+        "url": "https://github.com/jupyter/notebook/issues/7398#issuecomment-2239646764",
+        "parent": "https://github.com/jupyter/notebook/issues/7398",
+        "links": [
+          "https://github.com/jupyter/notebook/pull/7384"
+        ],
+        "body": [
+          "https://github.com/jupyter/notebook/pull/7384"
+        ]
+      }
+    ],
+    "pulls": [
+      {
+        "url": "https://github.com/jupyter/notebook/pull/7416",
+        "created": "2024-07-01T08:20:13Z",
+        "body": [],
+        "title": "Update to JupyterLab `4.3.0a1`",
+        "index_rows": 455,
+        "index_bytes": 49588,
+        "index_sha256": "9a87147ac14a2740a0167cea42597037c5e95e2592e2942bb1b1bcff5902b828",
+        "previous": [
+          [
+            6967,
+            "Update to JupyterLab 4.0.3"
+          ],
+          [
+            6998,
+            "Update to JupyterLab 4.0.4 packages"
+          ],
+          [
+            7013,
+            "Update to JupyterLab 4.0.5"
+          ],
+          [
+            7049,
+            "Update to JupyterLab 4.0.6"
+          ],
+          [
+            7096,
+            "Update to JupyterLab 4.1"
+          ],
+          [
+            7103,
+            "Update to JupyterLab 4.0.7"
+          ],
+          [
+            7161,
+            "Update to JupyterLab `4.1.0a3`"
+          ],
+          [
+            7196,
+            "Update to JupyterLab 4.1.0b0"
+          ],
+          [
+            7215,
+            "Update to JupyterLab 4.0.11"
+          ],
+          [
+            7222,
+            "Update to JupyterLab 4.1.0b2"
+          ],
+          [
+            7227,
+            "Update to JupyterLab 4.1.0rc0"
+          ],
+          [
+            7230,
+            "Update to JupyterLab 4.1.0rc1"
+          ],
+          [
+            7234,
+            "Update to JupyterLab 4.1.0 final"
+          ],
+          [
+            7256,
+            "Update to JupyterLab 4.1.1"
+          ],
+          [
+            7277,
+            "Update to JupyterLab 4.1.2 packages"
+          ],
+          [
+            7291,
+            "Update to JupyterLab 4.1.5 packages"
+          ],
+          [
+            7307,
+            "Update to JupyterLab 4.2.0a2"
+          ],
+          [
+            7312,
+            "Update to JupyterLab 4.2.0b0"
+          ],
+          [
+            7319,
+            "Update to JupyterLab `4.2.0b1`"
+          ],
+          [
+            7333,
+            "Update to JupyterLab 4.2.0rc0"
+          ],
+          [
+            7357,
+            "Update to JupyterLab 4.2.0"
+          ],
+          [
+            7378,
+            "Update to JupyterLab 4.3.0a0"
+          ]
+        ],
+        "previous_bytes": 740,
+        "references": [
+          "https://github.com/jupyter/notebook/issues/7370"
+        ],
+        "previous_links": [
+          {
+            "at": "2024-05-28T08:59:53Z",
+            "url": "https://github.com/jupyter/notebook/pull/7378#issuecomment-2134696455",
+            "to": "https://github.com/jupyter/notebook/issues/7370"
+          }
+        ],
+        "reference_bytes": {
+          "https://github.com/jupyter/notebook/issues/7370": 4025
+        }
+      },
+      {
+        "url": "https://github.com/jupyter/notebook/pull/7419",
+        "created": "2024-07-06T05:31:01Z",
+        "body": [],
+        "title": "Update migrate_to_notebook7.md",
+        "index_rows": 456,
+        "index_bytes": 49719,
+        "index_sha256": "365f05fef5532f86deae07ac1acb650722311294d17c687a26fd645d53f66392",
+        "previous": []
+      },
+      {
+        "url": "https://github.com/jupyter/notebook/pull/7423",
+        "created": "2024-07-11T14:26:36Z",
+        "body": null,
+        "title": "Update to JupyterLab 4.3.0a2",
+        "index_rows": 460,
+        "index_bytes": 50156,
+        "index_sha256": "14fa8a5a086024f4cd93980b7360eb98703714037bd09029a793ff07a100bf83",
+        "previous": [
+          [
+            6967,
+            "Update to JupyterLab 4.0.3"
+          ],
+          [
+            6998,
+            "Update to JupyterLab 4.0.4 packages"
+          ],
+          [
+            7013,
+            "Update to JupyterLab 4.0.5"
+          ],
+          [
+            7049,
+            "Update to JupyterLab 4.0.6"
+          ],
+          [
+            7096,
+            "Update to JupyterLab 4.1"
+          ],
+          [
+            7103,
+            "Update to JupyterLab 4.0.7"
+          ],
+          [
+            7161,
+            "Update to JupyterLab `4.1.0a3`"
+          ],
+          [
+            7196,
+            "Update to JupyterLab 4.1.0b0"
+          ],
+          [
+            7215,
+            "Update to JupyterLab 4.0.11"
+          ],
+          [
+            7222,
+            "Update to JupyterLab 4.1.0b2"
+          ],
+          [
+            7227,
+            "Update to JupyterLab 4.1.0rc0"
+          ],
+          [
+            7230,
+            "Update to JupyterLab 4.1.0rc1"
+          ],
+          [
+            7234,
+            "Update to JupyterLab 4.1.0 final"
+          ],
+          [
+            7256,
+            "Update to JupyterLab 4.1.1"
+          ],
+          [
+            7277,
+            "Update to JupyterLab 4.1.2 packages"
+          ],
+          [
+            7291,
+            "Update to JupyterLab 4.1.5 packages"
+          ],
+          [
+            7307,
+            "Update to JupyterLab 4.2.0a2"
+          ],
+          [
+            7312,
+            "Update to JupyterLab 4.2.0b0"
+          ],
+          [
+            7319,
+            "Update to JupyterLab `4.2.0b1`"
+          ],
+          [
+            7333,
+            "Update to JupyterLab 4.2.0rc0"
+          ],
+          [
+            7357,
+            "Update to JupyterLab 4.2.0"
+          ],
+          [
+            7378,
+            "Update to JupyterLab 4.3.0a0"
+          ],
+          [
+            7416,
+            "Update to JupyterLab `4.3.0a1`"
+          ]
+        ],
+        "previous_bytes": 536,
+        "references": [],
+        "previous_links": [],
+        "reference_bytes": {}
+      }
+    ],
+    "ratings": [
+      {
+        "index": 12,
+        "claim": "mobile-toolbar-flake",
+        "strength": "material",
+        "why": "The #7416 preview identifies Lab 4.3.0a1 as the next build to inspect for #16409 and retest at 521–526 px."
+      },
+      {
+        "index": 13,
+        "claim": "mobile-toolbar-flake",
+        "strength": "material",
+        "why": "#7370 closed on a likely fix in #7416, with reopening on recurrence and no repeated screenshot results supplied."
+      },
+      {
+        "index": 23,
+        "claim": "release-baselines",
+        "strength": "possible",
+        "why": "The reported 7.2.1 install gives a patch to check against the incomplete artifact list, without a manifest or release record."
+      },
+      {
+        "index": 35,
+        "claim": "mobile-toolbar-flake",
+        "strength": "possible",
+        "why": "The proposed Lab 4.3.0a2 preview offers a fallback test build if #7416 lacks #16409."
+      },
+      {
+        "index": 37,
+        "claim": "mobile-toolbar-flake",
+        "strength": "possible",
+        "why": "The Playwright snapshot update request on #7423 warrants checking for changed mobile expectations if using that preview."
+      },
+      {
+        "index": 52,
+        "claim": "file-menu-kernel-shutdown",
+        "strength": "material",
+        "why": "A prospective contributor volunteers for the confirmation change and asks for guidance before starting."
+      },
+      {
+        "index": 53,
+        "claim": "file-menu-kernel-shutdown",
+        "strength": "material",
+        "why": "The reply invites a draft for a setting restoring the pre-#7384 dialog, leaving the default and cancel behavior to check."
+      },
+      {
+        "index": 54,
+        "claim": "file-menu-kernel-shutdown",
+        "strength": "material",
+        "why": "The contributor reports work underway and plans an early PR, giving maintainers a specific review to watch for."
+      }
+    ],
+    "standing_check": "Confirm the next JupyterLab dependency includes #16409, then rerun the mobile screenshot at the narrow first-load widths and check overflow and scrollbar together.",
+    "doc_toolbar": "Recheck mobile toolbar snapshots after the next Lab bump.",
+    "contrast": {
+      "https://github.com/jupyter/notebook/issues/7427": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7428": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7430": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7368": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7380": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2245700430": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2244615125": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2245717627": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2245719400": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2245723264": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2246713383": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245602634": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245741911": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245754420": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7428#issuecomment-2245768510": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429#issuecomment-2245779083": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429#issuecomment-2246017177": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429#issuecomment-2246078530": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7430#issuecomment-2250095202": [
+        [],
+        75
+      ]
+    }
+  },
+  {
+    "start": "2024-07-20T00:00:00Z",
+    "end": "2024-07-25T11:55:39Z",
+    "revision": 9,
+    "through": 18,
+    "view_bytes": 28851,
+    "doc_bytes": 3762,
+    "sources": {
+      "file-menu-kernel-shutdown": [
+        "https://github.com/jupyter/notebook/issues/7359",
+        "https://github.com/jupyter/notebook/issues/7398",
+        "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236338935",
+        "https://github.com/jupyter/notebook/issues/7398#issuecomment-2239646764",
+        "https://github.com/jupyter/notebook/pull/7384"
+      ],
+      "full-windowing-default": [
+        "https://github.com/jupyter/notebook/issues/7427",
+        "https://github.com/jupyter/notebook/pull/7321",
+        "https://github.com/jupyter/notebook/pull/7335",
+        "https://github.com/jupyter/notebook/pull/7337",
+        "https://github.com/jupyter/notebook/pull/7392",
+        "https://github.com/jupyter/notebook/pull/7393"
+      ],
+      "mobile-toolbar-flake": [
+        "https://github.com/jupyter/notebook/issues/7370",
+        "https://github.com/jupyter/notebook/issues/7370#issuecomment-2199872254",
+        "https://github.com/jupyter/notebook/pull/7371",
+        "https://github.com/jupyter/notebook/pull/7416"
+      ],
+      "release-baselines": [
+        "https://github.com/jupyter/notebook/issues/7306",
+        "https://github.com/jupyter/notebook/issues/7424",
+        "https://github.com/jupyter/notebook/pull/7378",
+        "https://github.com/jupyter/notebook/pull/7416",
+        "https://github.com/jupyter/notebook/pull/7423",
+        "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225307792"
+      ],
+      "server-page-config-hook": [
+        "https://github.com/jupyter/notebook/pull/7387"
+      ]
+    },
+    "document": [
+      [
+        "https://github.com/jupyter/notebook/issues/7398",
+        "https://github.com/jupyter/notebook/issues/7359",
+        "https://github.com/jupyter/notebook/pull/7384"
+      ],
+      [
+        "https://github.com/jupyter/notebook/pull/7392",
+        "https://github.com/jupyter/notebook/issues/6987",
+        "https://github.com/jupyter/notebook/pull/7416",
+        "https://github.com/jupyter/notebook/pull/7393"
+      ],
+      [
+        "https://github.com/jupyter/notebook/pull/7423",
+        "https://github.com/jupyter/notebook/issues/7424",
+        "https://github.com/jupyter/notebook/issues/7370",
+        "https://github.com/jupyter/notebook/pull/7371"
+      ],
+      [
+        "https://github.com/jupyter/notebook/pull/7354",
+        "https://github.com/jupyter/notebook/issues/7373",
+        "https://github.com/jupyter/notebook/issues/7375",
+        "https://github.com/jupyter/notebook/issues/7221"
+      ],
+      [
+        "https://github.com/jupyter/notebook/pull/7387"
+      ]
+    ],
+    "trace_bytes": {
+      "file-menu-kernel-shutdown": 4186,
+      "full-windowing-default": 3888,
+      "mobile-toolbar-flake": 3950,
+      "release-baselines": 5232,
+      "server-page-config-hook": 2263
+    },
+    "lookups": {
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2244615125": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245602634": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7427": [
+        [
+          "full-windowing-default"
+        ],
+        99
+      ],
+      "https://github.com/jupyter/notebook/issues/7380": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2245700430": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2245717627": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2245719400": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2245723264": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245741911": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7368": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245754420": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7428#issuecomment-2245768510": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7428": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429#issuecomment-2245779083": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429#issuecomment-2246017177": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7429#issuecomment-2246078530": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2246713383": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7430#issuecomment-2250095202": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7430": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7398": [
+        [
+          "file-menu-kernel-shutdown"
+        ],
+        102
+      ]
+    },
+    "arrivals": [
+      {
+        "at": "2024-07-23T08:45:29Z",
+        "updated": "2024-07-23T08:45:29Z",
+        "url": "https://github.com/jupyter/notebook/issues/7422#issuecomment-2244615125",
+        "parent": "https://github.com/jupyter/notebook/issues/7422",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T15:44:37Z",
+        "updated": "2024-07-23T15:44:37Z",
+        "url": "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245602634",
+        "parent": "https://github.com/jupyter/notebook/issues/7427",
+        "links": [
+          "https://github.com/jupyter/notebook/issues/7380"
+        ],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T16:28:21Z",
+        "updated": "2024-07-23T16:28:21Z",
+        "url": "https://github.com/jupyter/notebook/issues/7407#issuecomment-2245700430",
+        "parent": "https://github.com/jupyter/notebook/issues/7407",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T16:35:51Z",
+        "updated": "2024-07-23T16:35:51Z",
+        "url": "https://github.com/jupyter/notebook/issues/7422#issuecomment-2245717627",
+        "parent": "https://github.com/jupyter/notebook/issues/7422",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T16:36:20Z",
+        "updated": "2024-07-23T16:36:20Z",
+        "url": "https://github.com/jupyter/notebook/issues/7422#issuecomment-2245719400",
+        "parent": "https://github.com/jupyter/notebook/issues/7422",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T16:37:32Z",
+        "updated": "2024-07-23T16:37:32Z",
+        "url": "https://github.com/jupyter/notebook/issues/7426#issuecomment-2245723264",
+        "parent": "https://github.com/jupyter/notebook/issues/7426",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T16:48:00Z",
+        "updated": "2024-07-23T16:48:00Z",
+        "url": "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245741911",
+        "parent": "https://github.com/jupyter/notebook/issues/7427",
+        "links": [
+          "https://github.com/jupyter/notebook/issues/7368"
+        ],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T16:53:41Z",
+        "updated": "2024-07-23T16:53:41Z",
+        "url": "https://github.com/jupyter/notebook/issues/7427#issuecomment-2245754420",
+        "parent": "https://github.com/jupyter/notebook/issues/7427",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T17:00:26Z",
+        "updated": "2024-07-23T17:00:26Z",
+        "url": "https://github.com/jupyter/notebook/issues/7428#issuecomment-2245768510",
+        "parent": "https://github.com/jupyter/notebook/issues/7428",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T17:05:25Z",
+        "updated": "2024-07-23T17:05:25Z",
+        "url": "https://github.com/jupyter/notebook/issues/7429#issuecomment-2245779083",
+        "parent": "https://github.com/jupyter/notebook/issues/7429",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T18:57:12Z",
+        "updated": "2024-07-23T18:57:12Z",
+        "url": "https://github.com/jupyter/notebook/issues/7429#issuecomment-2246017177",
+        "parent": "https://github.com/jupyter/notebook/issues/7429",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-23T19:10:01Z",
+        "updated": "2024-07-23T19:10:01Z",
+        "url": "https://github.com/jupyter/notebook/issues/7429#issuecomment-2246078530",
+        "parent": "https://github.com/jupyter/notebook/issues/7429",
+        "links": [],
+        "body": []
+      },
+      {
+        "at": "2024-07-24T01:56:04Z",
+        "updated": "2024-07-24T01:56:04Z",
+        "url": "https://github.com/jupyter/notebook/issues/7426#issuecomment-2246713383",
+        "parent": "https://github.com/jupyter/notebook/issues/7426",
+        "links": [
+          "https://github.com/jupyter/notebook/issues/7426"
+        ],
+        "body": []
+      },
+      {
+        "at": "2024-07-25T11:24:51Z",
+        "updated": "2024-07-25T11:24:51Z",
+        "url": "https://github.com/jupyter/notebook/pull/7430#issuecomment-2250095202",
+        "parent": "https://github.com/jupyter/notebook/pull/7430",
+        "links": [],
+        "body": [
+          "https://github.com/jupyter/notebook/issues/7398"
+        ]
+      }
+    ],
+    "pulls": [
+      {
+        "url": "https://github.com/jupyter/notebook/pull/7430",
+        "created": "2024-07-25T11:24:36Z",
+        "body": [
+          "https://github.com/jupyter/notebook/issues/7398"
+        ],
+        "title": "Restore close and shutdown confirmation dialog",
+        "index_rows": 466,
+        "index_bytes": 50819,
+        "index_sha256": "eda0555294e2740810cecf6ef162502b4fe14c92eea3bca23450479a586096f5",
+        "previous": []
+      }
+    ],
+    "ratings": [
+      {
+        "index": 1,
+        "claim": "full-windowing-default",
+        "strength": "possible",
+        "why": "Triage maps only the fourth regression to #7380. Check which item concerns printed-output search before linking that report."
+      },
+      {
+        "index": 7,
+        "claim": "full-windowing-default",
+        "strength": "material",
+        "why": "Triage asks the reporter to retry on 7.2.1 and file remaining problems separately, giving the printed-output search report a specific follow-up."
+      },
+      {
+        "index": 7,
+        "claim": "release-baselines",
+        "strength": "material",
+        "why": "Triage identifies 7.2.1 as the latest release, a specific stable artifact to inspect for #7393. Inclusion remains unverified."
+      },
+      {
+        "index": 13,
+        "claim": "file-menu-kernel-shutdown",
+        "strength": "material",
+        "why": "Open confirmation PR #7430 and its Binder branch provide a review target for the pending default and cancellation checks."
+      }
+    ],
+    "standing_check": "Reopen if it recurs. Record exact versions, first-load width (earlier 521–526 px), and overflow/scrollbar state before adjusting waits.",
+    "doc_toolbar": "Reopen if the mobile toolbar snapshot failure recurs.",
+    "contrast": {
+      "https://github.com/jupyter/notebook/issues/7221": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7311": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7370": [
+        [
+          "mobile-toolbar-flake"
+        ],
+        97
+      ],
+      "https://github.com/jupyter/notebook/issues/7397": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7401": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7412": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7361": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7384": [
+        [
+          "file-menu-kernel-shutdown"
+        ],
+        102
+      ],
+      "https://github.com/jupyter/notebook/pull/7395": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7416": [
+        [
+          "mobile-toolbar-flake",
+          "release-baselines"
+        ],
+        117
+      ],
+      "https://github.com/jupyter/notebook/pull/7419": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423": [
+        [
+          "release-baselines"
+        ],
+        94
+      ],
+      "https://github.com/jupyter/notebook/issues/7221#issuecomment-2211906829": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7370#issuecomment-2199872254": [
+        [
+          "mobile-toolbar-flake"
+        ],
+        97
+      ],
+      "https://github.com/jupyter/notebook/issues/7397#issuecomment-2189403970": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7397#issuecomment-2189444120": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236212300": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236338935": [
+        [
+          "file-menu-kernel-shutdown"
+        ],
+        102
+      ],
+      "https://github.com/jupyter/notebook/issues/7398#issuecomment-2239646764": [
+        [
+          "file-menu-kernel-shutdown"
+        ],
+        102
+      ],
+      "https://github.com/jupyter/notebook/issues/7401#issuecomment-2189407078": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7401#issuecomment-2189525084": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402#issuecomment-2189412795": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402#issuecomment-2191723048": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7402#issuecomment-2203701804": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2189422316": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2203780551": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2206192980": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2218132826": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2231311813": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7407#issuecomment-2231837303": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408#issuecomment-2203794077": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408#issuecomment-2218134257": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7408#issuecomment-2223105488": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192589322": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192590849": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2192707036": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2203800857": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2204102979": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7409#issuecomment-2218140297": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411#issuecomment-2197393561": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411#issuecomment-2203809377": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7411#issuecomment-2226512435": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7412#issuecomment-2203814989": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7412#issuecomment-2203855529": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2203840668": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2204152124": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2218162523": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2220384319": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2231312060": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7415#issuecomment-2231700754": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421#issuecomment-2218215149": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421#issuecomment-2219329182": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7421#issuecomment-2226835996": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7422#issuecomment-2231365136": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2229558225": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2229922444": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/issues/7426#issuecomment-2231263021": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7395#issuecomment-2195726124": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7416#issuecomment-2199532091": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7419#issuecomment-2211652275": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7419#issuecomment-2211685961": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2223084470": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2223168991": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225213797": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225307792": [
+        [
+          "release-baselines"
+        ],
+        94
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225343565": [
+        [],
+        75
+      ],
+      "https://github.com/jupyter/notebook/pull/7423#issuecomment-2225400817": [
+        [],
+        75
+      ]
+    }
+  }
+]
