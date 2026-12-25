@@ -651,8 +651,8 @@
     },
     "instanceTests": {
       "source": "experiments/replay/test_kafka_instance.py",
-      "observed": "Checks include withdrawal, a real deletion and an older proposal touching one input while lacking another.",
-      "sha256": "5e3c30506dc5ea307ee6f379476216763f9fc95bd08ed210d78b3de4e44c9091"
+      "observed": "The UTF-8 review queue checks rejection reasons, withdrawal, a real deletion and an older proposal touching one input while lacking another.",
+      "sha256": "6a078d1fcbb59bfbe2c56fe24a112ff3219be698d6dcccde85d7956a1fafc48c"
     },
     "instanceResult": {
       "source": "docs/iterations/77-instance.md",
