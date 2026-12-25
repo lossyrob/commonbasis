@@ -14,7 +14,7 @@ The [Click change](https://github.com/pallets/click/pull/2523) merged on 3 Novem
 | [At Click 8.2.0](https://github.com/pallets/flask/blob/b78b5a210bde49e7e04b62a2a4f453ca10e0048c/tests/test_cli.py#L398-L443) | 4 passed | 4 passed | No repeat request. |
 | [After the configuration move](https://github.com/pallets/flask/blob/a5f9742398c9429ef84ac8a57b0f3eb418394d9e/pyproject.toml#L200-L208) | 4 passed on 8.2.0 | 4 passed | Follow the minimum to pyproject.toml. |
 
-The [7 November Flask merge](https://github.com/pallets/flask/pull/5630) retained all three calls. The handlers retry without the argument when the constructor raises a deprecation warning or a type error. The [May 2025 move](https://github.com/pallets/flask/pull/5731) removed the earlier minimum input file. The minimum stayed at 8.1.3. One unchanged neighbor, `test_flaskgroup_app_context`, passed in all 11 comparisons. The results cover the listed examples. A different type error could also reach the handler.
+The [7 November Flask merge](https://github.com/pallets/flask/pull/5630) retained all three calls. GitHub records 4 days, 18 hours, 4 minutes and 18 seconds between the Click and Flask merges. The one-commit Flask PR, titled “update env file precedence”, was open for just 18 minutes and 45 seconds. The title gave little reason to look for a CLI test repair. The timestamps bound the visible PR review window. They cannot tell us when the author decided on the fix. The handlers retry without the argument when the constructor raises a deprecation warning or a type error. The [May 2025 move](https://github.com/pallets/flask/pull/5731) removed the earlier minimum input file. The minimum stayed at 8.1.3. One unchanged neighbor, `test_flaskgroup_app_context`, passed in all 11 comparisons. The results cover the listed examples. A different type error could also reach the handler.
 
 ## How we chose the case
 
@@ -39,7 +39,7 @@ d=experiments/factory/ongoing/click-replay
 python3 -B "$d/handoff.py" "$FLASK" "$CLICK"
 ```
 
-[handoff.py](handoff.py) reads Git objects without importing the projects. It uses temporary private intake state and simulated snapshots of the default branch. It checks the matches, handlers, moved constraint, previous finding and incoming reminder. Its scripted assessments depend on the separate behavior comparison below.
+[handoff.py](handoff.py) reads Git objects without importing the projects. It uses temporary private intake state and simulated snapshots of the default branch. It checks the matches, handlers, moved constraint, IDs marked for resume, previous finding and incoming reminder. Its scripted assessments depend on the separate behavior comparison below.
 
 **Only in a trusted, disposable environment**, [replay.py](replay.py) executes historical code. We used CPython 3.11.12 with a clean virtual environment, pytest 8.3.4, Werkzeug 3.1.3, Jinja2 3.1.6, itsdangerous 2.2.0, blinker 1.9.0 and MarkupSafe 3.0.2. Leave Flask and Click uninstalled. The script extracts each pinned source pair and the one test file to a temporary directory, without the project's shared test setup or third-party pytest plugins. It checks the exact test names and expected errors. This isolates Click while holding the other packages fixed. It does not reproduce the full tox matrix.
 

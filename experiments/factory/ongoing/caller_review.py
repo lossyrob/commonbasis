@@ -130,8 +130,8 @@ def record(root, current, edited, summary):
     name = plan["id"]
     saved = dict(plan=plan, original=current["original"], at=current["at"],
                  paths=watched_paths(current["evidence"]), assessment=assessment)
-    # Machine evidence can be regenerated from pins. Keep the compact reason
-    # and trigger in the ordinary intake output, even on an unrelated scan.
+    # Ordinary scans show the reminder and mark this ID for resume.
+    # Resume retrieves the earlier judgment and regenerates evidence from pins.
     note = assessment["next_check"]
     intake.record(root, current["token"], summary, {name: note}, {}, reviews={name: saved})
 

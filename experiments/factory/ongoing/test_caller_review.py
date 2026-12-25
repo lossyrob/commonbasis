@@ -76,6 +76,7 @@ class HandOff(GitHistory):
         intake.record(self.state, scan["token"], "Other review", {"other": "Wait"}, {})
         self.git("mv", "requirements.txt", "pyproject.toml")
         moved = self.commit("", "def test_call(): launch()")
+        self.git("replace", moved, self.original)
         self.scan(3, moved)
         latest = self.draft(resume=True)
         self.assertEqual(latest["previous"]["at"], self.original)
@@ -93,6 +94,28 @@ class HandOff(GitHistory):
         self.assertNotIn("reviews", self.old())
         self.assertIn(ID, self.old()["recent"][-2]["reviews"])
         self.assertEqual(self.old()["followups"], {"other": "Wait"})
+
+    def test_scan_points_to_review_after_unrelated_change_and_new_reminder(self):
+        self.assertNotIn("resume_caller_reviews", self.scan(1, self.original))
+        self.accept(self.draft())
+        (self.repo / "README.md").write_text("Unrelated change", encoding="utf-8")
+        other = self.commit("", CALL)
+        batch = self.scan(2, other)
+        self.assertEqual(batch["resume_caller_reviews"], [ID])
+        self.assertNotIn(READING["counterevidence"], json.dumps(batch))
+        reminder = "Check both versions in the next CI run"
+        intake.record(self.state, batch["token"], "Read", {ID: reminder, "other": "Wait"}, {})
+        quiet = self.scan(3, other)
+        self.assertFalse(quiet["changed"])
+        self.assertEqual(quiet["resume_caller_reviews"], [ID])
+        self.assertEqual(quiet["still_owed"], {ID: reminder, "other": "Wait"})
+        previous = self.draft(resume=True)["previous"]
+        self.assertEqual(previous["current_reminder"], reminder)
+        self.assertEqual(previous["assessment"], READING)
+        intake.record(self.state, quiet["token"], "Verified", {}, {ID: "Both tested"})
+        closed = self.scan(4, other)
+        self.assertNotIn("resume_caller_reviews", closed)
+        self.assertEqual(closed["still_owed"], {"other": "Wait"})
 
     def test_queued_head_and_stale_or_edited_draft(self):
         self.scan(1, self.original)
@@ -121,6 +144,8 @@ class HandOff(GitHistory):
 
     def test_different_repository_and_absent_pin_stop(self):
         self.scan(1, self.original)
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            caller_review.draft(self.state, self.repo, self.lib, start=dict(self.plan, extra="ignored"))
         with self.assertRaisesRegex(ValueError, "receiving repository"):
             caller_review.draft(self.state, self.repo, self.lib, start=dict(self.plan, consumer="other"))
         with self.assertRaises(subprocess.CalledProcessError):

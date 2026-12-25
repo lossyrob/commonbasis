@@ -1092,22 +1092,22 @@
     "callerDecision": {
       "source": "experiments/factory/ongoing/click-replay/README.md",
       "observed": "The simplest Flask edit broke separate error capture on Click 8.1.3. The existing fallback passed both ends even with three matches. Upstream had already repaired it before release.",
-      "sha256": "2aa394b1c9bb43cc25d4a68b25d6e93915c74aec071df80d1ac17077d3ef8278"
+      "sha256": "1f23dddddea625d3a25395b8ff1ef073e4c272dc685b052c19ad02bd1973dad3"
     },
     "callerReview": {
       "source": "experiments/factory/ongoing/caller_review.py",
       "observed": "A draft joins pinned earlier callers, current tests and possible constraint locations to the pending intake batch. The maintainer supplies judgment and the next check.",
-      "sha256": "b1868e001407336db3de2462366478154ef9c4f5c229efa26e41cb7edeaf6ebd"
+      "sha256": "580c160898f0cda4bce11f5e8501c0d35bce5eb7ad1b5f290bbc4cc19a6b1fb8"
     },
     "callerIntake": {
       "source": "experiments/factory/ongoing/intake.py",
-      "observed": "A local follow-up can carry its last assessment through other batches until explicit closure. No owner is contacted.",
-      "sha256": "ecf6f19731ff8f5d4f700f359479c6f408b416f38ee66e149ae2a24884fc29ac"
+      "observed": "An ordinary scan marks which open reminders have saved caller reviews. Resume retrieves the earlier judgment alongside the current reminder. Explicit closure retires the marker.",
+      "sha256": "9d2f26b454098c9aba3972ab8a46b216f5f10dcff30e4a3ea9de536bdd06604d"
     },
     "callerVisits": {
       "source": "experiments/factory/ongoing/click-replay/handoff.py",
       "observed": "Four scripted visits verify return of a scoped finding and reminder and point to the moved minimum. The route and judgments were supplied.",
-      "sha256": "761f193307c6fab4e9bf3520c6526063aa84846912244c1abce698ae45f14087"
+      "sha256": "c9dcbb46b8c44ba9dca503805fbb3becbc1d52c245daea906244cdd735efe443"
     },
     "streamChecks": {
       "source": "experiments/factory/ongoing/click-replay/replay.py",
@@ -1239,7 +1239,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "50de39e6ef2ff24364ed48e7b58813724e8ca1a86da6da0248a631215c58ef50"
+            "reviewed": "28f909763297f15a6f418c95736590e57b6db4b4cc19fea9dc9f87231cc2dd2c"
           }
         },
         "unassistedRouting": {
@@ -1647,7 +1647,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "callerDecision",
-            "reviewed": "73605268ee421e453fe5061f12cd6b9068063a1bd79a6550fd865d165aa827cb"
+            "reviewed": "6d856a061e4f8129ecbcb5db251787c072c3431b759a831effecab250f64e51c"
           }
         }
       }

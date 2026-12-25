@@ -56,7 +56,8 @@ def visit(state, app, lib, plan, index, pin, checked, finding, counter, reminder
     else:
         intake.check(paths["requirements/tests-min.in"] == [5], "Expected original floor")
     if index:
-        intake.check(batch["still_owed"][plan["id"]] == VISITS[index-1][-1]
+        intake.check(batch["resume_caller_reviews"] == [plan["id"]]
+                     and batch["still_owed"][plan["id"]] == VISITS[index-1][-1]
                      and draft["previous"]["assessment"]["finding"] == VISITS[index-1][2],
                      "Previous decision did not reach the next visit")
 

@@ -182,6 +182,9 @@ def scan(root, base, current, repo, baseline, reading, repository):
     first, *later = queue
     report = dict(first["report"], still_owed=base.get("followups", {}),
                   last_assessed=base.get("assessed"), last_sweep=base.get("sweep"))
+    # Identify saved judgments without repeating them as current advice.
+    if base.get("reviews"):
+        report["resume_caller_reviews"] = sorted(base["reviews"])
     token = first.get("token") or hashlib.sha256(
         json.dumps([base, first["snapshot"], report], sort_keys=True).encode()).hexdigest()
     save(path, dict(first, token=token, base=base.get("token"), report=report,
