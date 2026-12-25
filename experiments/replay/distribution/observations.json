@@ -1,0 +1,63 @@
+{
+  "index": {
+    "source": "https://conda.anaconda.org/conda-forge/noarch/repodata.json.zst",
+    "seen": "2026-12-25 01:24:16.552385+00:00",
+    "bytes": 30849809,
+    "headers": {
+      "Content-Length": "30849809",
+      "ETag": "\"6fb160de125dad4c345c4b7af8a5c90e\"",
+      "Last-Modified": "Fri, 25 Dec 2026 00:50:27 GMT",
+      "Date": "Fri, 25 Dec 2026 01:24:14 GMT"
+    }
+  },
+  "lab": {
+    "jupyterlab-4.2.0-pyhd8ed1ab_0.conda": {
+      "name": "jupyterlab",
+      "version": "4.2.0",
+      "timestamp": 1715012272179,
+      "sha256": "3c5373a5cc5ac34614fc1bb75e762bcda16e95fa4655dce295b956f7c488da29",
+      "original": "jupyterlab_server >=2.19.0,<3",
+      "commands_sha256": "705d4f37966893698a19ace0a9ae93222439f2b21cc36938fd421ad5b15c3d10",
+      "imports": true,
+      "index_sha256": "3c5373a5cc5ac34614fc1bb75e762bcda16e95fa4655dce295b956f7c488da29",
+      "upload": "2024-05-06 16:21:39.527000+00:00",
+      "indexed": "jupyterlab_server >=2.27.1,<3"
+    },
+    "jupyterlab-4.2.0-pyhd8ed1ab_1.conda": {
+      "name": "jupyterlab",
+      "version": "4.2.0",
+      "timestamp": 1715435694295,
+      "sha256": "0d0b14a5fc77ad76cd34191b888c8a5ce6060e553ed4d413bd2a2cd6651196ba",
+      "original": "jupyterlab_server >=2.27.1,<3",
+      "commands_sha256": "705d4f37966893698a19ace0a9ae93222439f2b21cc36938fd421ad5b15c3d10",
+      "imports": true,
+      "index_sha256": "0d0b14a5fc77ad76cd34191b888c8a5ce6060e553ed4d413bd2a2cd6651196ba",
+      "upload": "2024-05-11 13:57:51.380000+00:00",
+      "indexed": "jupyterlab_server >=2.27.1,<3"
+    }
+  },
+  "server": {
+    "2.25.1": {
+      "name": "jupyterlab_server",
+      "version": "2.25.1",
+      "timestamp": 1699455046539,
+      "sha256": "5f373d9adc11b6d49bee06a4c6bea9623fff1d2a0b798edc2e3f594680aa18f3",
+      "config_sha256": "11579bea1ac4467b6b29f561e81441d2478eeb9e8b2a38c7bf5a8bfaa04e0996",
+      "defines": false,
+      "index_sha256": "5f373d9adc11b6d49bee06a4c6bea9623fff1d2a0b798edc2e3f594680aa18f3",
+      "upload": "2023-11-08 14:57:27.329000+00:00",
+      "file": "jupyterlab_server-2.25.1-pyhd8ed1ab_0.conda"
+    },
+    "2.27.1": {
+      "name": "jupyterlab_server",
+      "version": "2.27.1",
+      "timestamp": 1713899139823,
+      "sha256": "64d7713782482a28fedd590537ff8edd737a2c736c8384366fb20a83273d233c",
+      "config_sha256": "4f7dfb3947d0612f9ce9141c63a7792710613a85ec9f249937f7a0a3bb7efd64",
+      "defines": true,
+      "index_sha256": "64d7713782482a28fedd590537ff8edd737a2c736c8384366fb20a83273d233c",
+      "upload": "2024-04-23 19:10:13.452000+00:00",
+      "file": "jupyterlab_server-2.27.1-pyhd8ed1ab_0.conda"
+    }
+  }
+}
