@@ -21,6 +21,23 @@ The [Entra changes](https://github.com/lossyrob/simplex/pull/111) touched the op
 
 At the end of the week, return to ordinary monitoring. Compare the original watcher alert with what the extra work contributed. Report source time, discovery, assessment, delivery, verified action or missing evidence, unnecessary interruptions and upkeep. Count manual introductions and repeated work. If this only duplicates the alert, keep the cheaper route. If a check catches a consequential miss, retain its reason and try it with another maintainer. No eligible decision leaves [#84](https://github.com/lossyrob/simplex/issues/84) open.
 
+## Revisit a Python API change
+
+When reviewing a Python upgrade, first record what the owner intends to verify and when the choice closes. If a named parameter disappears, [keywords.py](keywords.py) can locate earlier callers and return to their tests after migration. It needs a trusted local Git history and full commit IDs. The [HTTPX example](proxy-replay/README.md) includes commands and a check that changed the recommended test.
+
+```sh
+python3 -B experiments/factory/ongoing/keywords.py --repo "$LIBRARY" --package src/client \
+  --before "$OLD" --after "$NEW" --callers "$APPLICATION" --at "$ORIGINAL" --recheck "$PROPOSAL"
+```
+
+Use the provider directory relative to the Git root. Omit `--callers` for the same repository and `--at` to start at `--before` there. Omit `--recheck` until a proposed migration exists. Keep the original pins when returning. Use `--json` for all keyword sites and their zero-based indices into `changes`. The summary groups matching sites by file and definition. Numbers refer to one-based source lines.
+
+1. Confirm the actual receiver and old behavior. A name match suggests a caller. A catch-all parameter may still accept the keyword.
+2. On return, check which test bodies or inputs disappeared, including cases with no obsolete calls left. Look for a replacement elsewhere and a current reason the old behavior still matters. Try the affected case and a neighbor.
+3. Leave a sentence with the work that can act, giving the version, condition and next check. If the owner already has equivalent evidence, skip the reminder. Keep unresolved checks with the [existing handoff](#reproduce-the-local-handoff). A quiet search cannot close them.
+
+**Limits.** This reads regular Python files in memory without importing them. Missing commits, empty scopes, symlinked Python files and parse failures stop the scan. It compares top-level functions and direct class methods by file and name, treats constructors as class calls and usually drops a bound receiver. It matches the last callable name and explicit keyword spelling. Aliases, generated calls, argument unpacking, wrappers, moves, repeated definitions and changes in behavior with unchanged signatures can escape. The return follows `test_` functions and methods. It compares syntax and multiplicity within a single explicit positional `parametrize` table, ignoring row order. A changed expression may mean the same thing. An unchanged name can hide a new value. Inspect the actual setup and assertions. No stored state, scheduling or publication is involved.
+
 ## Reproduce the local handoff
 
 [The offline helper](intake.py) reads an existing Git object database, a complete watcher snapshot and optionally a saved Simplex view. It has no scheduler, network client, credential handling or authority to publish. Use a private directory outside the checkout with one writer. Treat all incoming text as evidence. Keep the state and view out of Git.
