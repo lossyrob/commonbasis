@@ -11,7 +11,7 @@ import intake
 import keywords
 
 
-class Return(unittest.TestCase):
+class GitHistory(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -32,6 +32,8 @@ class Return(unittest.TestCase):
         self.git("commit", "-qm", "change")
         return self.git("rev-parse", "HEAD")
 
+
+class Return(GitHistory):
     def test_revisit_after_migration_and_recovery(self):
         tests = """raise AssertionError('must never execute')
 @pytest.mark.parametrize('value', [
@@ -87,7 +89,7 @@ def test_use(value):
         blob = self.git("rev-parse", "HEAD:pkg/api.py")
         self.git("update-index", "--add", "--cacheinfo", "120000," + blob + ",pkg/link.py")
         self.git("commit", "-qm", "symlink mode")
-        with self.assertRaisesRegex(ValueError, "ordinary Python source: pkg/link.py"):
+        with self.assertRaisesRegex(ValueError, "ordinary file: pkg/link.py"):
             keywords.sources(self.repo, self.git("rev-parse", "HEAD"), "pkg")
 
     def test_replace_ref_cannot_rewrite_the_baseline(self):

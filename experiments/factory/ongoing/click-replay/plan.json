@@ -1,0 +1,12 @@
+{
+  "id": "separate-output",
+  "consumer": "https://github.com/pallets/flask",
+  "provider": "https://github.com/pallets/click",
+  "package": "src/click",
+  "distribution": "click",
+  "before": "948d7a707a0abda8ce0a1b39ba87390f11ffcd5e",
+  "after": "0e0c00324a5af35f8995c7ff88df67b0f5594a58",
+  "owner": "Flask CLI reviewer (replay)",
+  "decision": "Can we remove the rejected keyword and retain the CLI output assertions?",
+  "when": "Before accepting the compatibility patch"
+}

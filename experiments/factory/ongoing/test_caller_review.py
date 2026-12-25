@@ -1,0 +1,158 @@
+"""Cross-repository handoffs on synthetic Git histories. No external packages."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import caller_review
+import intake
+from test_keywords import GitHistory
+
+
+URL = "https://example.org/app"
+ID = "upgrade"
+CALL = "def test_call():\n    launch(old=True)\n"
+FALLBACK = """def test_call():
+    try:
+        launch(old=True)
+    except TypeError:
+        launch()
+"""
+READING = dict(finding="The old invocation fails.", counterevidence="The floor still needs it.",
+               next_check="Reviewer checks both versions at integration.")
+
+
+class HandOff(GitHistory):
+    def setUp(self):
+        super().setUp()
+        before = self.commit("def launch(old): pass", "")
+        after = self.commit("def launch(): pass", "")
+        self.lib = self.repo
+        self.repo = self.lib / "app"
+        self.repo.mkdir()
+        self.git("init", "-q")
+        (self.repo / "pkg").mkdir()
+        self.state = self.lib / "private"
+        self.plan = dict(id=ID, consumer=URL, provider="https://example.org/library",
+                         package="pkg", distribution="lib", before=before, after=after,
+                         decision="Drop old?", owner="Reviewer", when="Before integration")
+        self.manifest = self.repo / "requirements.txt"
+        self.manifest.write_text("lib==1\nlib-extra==2\n# lib\n", encoding="utf-8")
+        self.git("add", "requirements.txt")
+        self.original = self.commit("", CALL)
+
+    def old(self):
+        path = self.state / "reviewed.json"
+        return intake.read(path) if path.exists() else {}
+
+    def scan(self, n, commit):
+        snapshot = dict(checked=f"2025-03-{n:02}T11:00:00Z",
+                        items={"default " + URL: ["main", commit, None], "heads main": commit})
+        return intake.scan(self.state, self.old(), snapshot, self.repo, self.original, None, URL)
+
+    def draft(self, resume=False):
+        return caller_review.draft(self.state, self.repo, self.lib,
+                                   **({"resume": ID} if resume else {"start": self.plan}))
+
+    def accept(self, draft):
+        caller_review.record(self.state, draft, dict(draft, assessment=READING), "Read entire batch")
+
+    def test_guarded_return_moved_constraint_and_explicit_close(self):
+        self.scan(1, self.original)
+        self.accept(self.draft())
+        repaired = self.commit("", FALLBACK)
+        scan = self.scan(2, repaired)
+        self.assertEqual(scan["still_owed"][ID], READING["next_check"])
+        later = self.draft(resume=True)
+        info = later["evidence"]
+        self.assertEqual(later["previous"]["assessment"], READING)
+        self.assertEqual(later["previous"]["changed_paths"], ["test_app.py"])
+        self.assertEqual(info["tests"][0]["handlers"], [4])
+        self.assertTrue(info["tests"][0]["syntax_changed"])
+        self.assertEqual(len(info["sites"]), len(info["later_sites"]))
+        self.assertEqual(info["constraints"][self.original]["hits"], {"requirements.txt": [1]})
+        # Assessing something else does not move the last caller assessment.
+        intake.record(self.state, scan["token"], "Other review", {"other": "Wait"}, {})
+        self.git("mv", "requirements.txt", "pyproject.toml")
+        moved = self.commit("", "def test_call(): launch()")
+        self.scan(3, moved)
+        latest = self.draft(resume=True)
+        self.assertEqual(latest["previous"]["at"], self.original)
+        self.assertEqual(latest["previous"]["changed_paths"],
+                         ["pyproject.toml", "requirements.txt", "test_app.py"])
+        self.assertEqual(latest["evidence"]["later_sites"], [])
+        self.assertEqual(latest["evidence"]["constraints"][moved]["hits"], {"pyproject.toml": [1]})
+        self.accept(latest)
+        self.assertEqual(self.old()["reviews"][ID]["original"], self.original)
+        self.assertEqual(self.old()["reviews"][ID]["at"], moved)
+        quiet = self.scan(4, moved)
+        self.assertFalse(quiet["changed"])
+        self.assertIn(ID, quiet["still_owed"])
+        intake.record(self.state, quiet["token"], "Verified", {}, {ID: "Both tested"})
+        self.assertNotIn("reviews", self.old())
+        self.assertIn(ID, self.old()["recent"][-2]["reviews"])
+        self.assertEqual(self.old()["followups"], {"other": "Wait"})
+
+    def test_queued_head_and_stale_or_edited_draft(self):
+        self.scan(1, self.original)
+        first = self.draft()
+        second = self.commit("", FALLBACK)
+        self.scan(2, second)
+        pending = self.draft()
+        self.assertTrue(pending["newer_waiting"])
+        self.assertEqual(pending["at"], self.original)
+        for wrong in (first, dict(pending, token="elsewhere"), dict(pending, evidence={})):
+            with self.assertRaisesRegex(ValueError, "superseded"):
+                caller_review.record(self.state, pending, dict(wrong, assessment=READING), "no")
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            caller_review.record(self.state, pending, pending, "no")
+        self.assertEqual(self.old(), {})
+        self.accept(pending)
+        with self.assertRaisesRegex(ValueError, "Already"):
+            self.draft(resume=True)
+        self.scan(3, second)
+        with self.assertRaisesRegex(ValueError, "already open"):
+            self.draft()
+        self.assertEqual(self.draft(resume=True)["at"], second)
+        with self.assertRaisesRegex(ValueError, "newer scan"):
+            self.accept(first)
+        self.assertEqual(self.old()["snapshot"]["head"], self.original)
+
+    def test_different_repository_and_absent_pin_stop(self):
+        self.scan(1, self.original)
+        with self.assertRaisesRegex(ValueError, "receiving repository"):
+            caller_review.draft(self.state, self.repo, self.lib, start=dict(self.plan, consumer="other"))
+        with self.assertRaises(subprocess.CalledProcessError):
+            caller_review.draft(self.state, self.repo, self.repo, start=self.plan)
+        self.assertEqual(self.old(), {})
+
+    def test_ambiguous_receiver_stops_even_at_same_commit(self):
+        self.scan(1, self.original)
+        path = self.state / "candidate.json"
+        batch = intake.read(path)
+        items = batch["snapshot"]["items"]
+        items["default https://example.org/fork"] = items["default " + URL]
+        intake.save(path, batch)
+        with self.assertRaisesRegex(ValueError, "receiving repository"):
+            self.draft()
+        self.assertEqual(self.old(), {})
+
+    def test_command_round_trip_and_replace_ref(self):
+        newer = self.commit("", FALLBACK)
+        self.git("replace", newer, self.original)
+        self.assertEqual(self.scan(1, newer)["commits"][0]["paths"], ["test_app.py"])
+        plan = self.lib / "plan.json"
+        plan.write_text(json.dumps(self.plan), encoding="utf-8")
+        cmd = [sys.executable, "-B", str(Path(caller_review.__file__)), "--state", str(self.state),
+               "--repo", str(self.repo), "--library", str(self.lib), "--start", str(plan)]
+        draft = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(draft["evidence"]["tests"][0]["handlers"], [4])
+        self.assertFalse(self.old())
+        reply = self.lib / "read.json"
+        edited = deepcopy(draft)
+        edited["assessment"] = READING
+        reply.write_text(json.dumps(edited), encoding="utf-8")
+        result = subprocess.check_output(cmd + ["--record", str(reply), "--summary", "Read"])
+        self.assertEqual(json.loads(result), {"kept": ID, "rescan": False})
+        self.assertEqual(self.old()["reviews"][ID]["assessment"], READING)

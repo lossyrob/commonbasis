@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "proxyReplay",
-  "update": "The [Python caller check](experiments/factory/ongoing/README.md#revisit-a-python-api-change) led back to a missing HTTPX test. All 66 selected cases passed when we made the synchronous client drop a caller’s null `mounts` entry. Six environment cases caught a separate lookup fault. Both releases routed correctly. Live delivery remains open.",
+  "record": "callerDecision",
+  "update": "The [Flask replay](experiments/factory/ongoing/click-replay/README.md) changed our proposed repair. Dropping a rejected argument passed four checks on new Click and broke three at the supported minimum. Flask’s existing fallback passed both. The [local handoff](experiments/factory/ongoing/README.md#carry-a-caller-decision-into-the-next-scan) kept the reason across a configuration move. Live discovery and savings remain open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -951,8 +951,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Start from an actual upgrade or replacement and record the owner’s plan. Keep the known Mac example separate from the test of discovering a dependency without a supplied route.",
-      "sha256": "df58912c1ff3fd40edb9b5bee24e6db177f90de874aa285d584d634f7ff8ca1c"
+      "observed": "Record the owner’s intended check. Compare actual coverage before intervening and count the extra reading. A supplied upgrade tests recovery only.",
+      "sha256": "033acd848d6ee97f6fd59b45d5eed70f748f918dfa1de928f9c80e34ece2be89"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1072,7 +1072,7 @@
     "keywordReturn": {
       "source": "experiments/factory/ongoing/keywords.py",
       "observed": "Compare named parameter removals with earlier Python callers. Revisit their tests at a later commit and report unmatched parameter rows even after the calls change. Names and syntax can mislead.",
-      "sha256": "270ff76b95a9afec39946e1ec0bfdbbdad6287bc9b97b08822cc7558d14acf4d"
+      "sha256": "81b296fbf00e99cd86c8663487c8db96fe32b1da7defb2f40930003a34fb6a01"
     },
     "proxyReplay": {
       "source": "experiments/factory/ongoing/proxy-replay/README.md",
@@ -1088,6 +1088,31 @@
       "source": "experiments/factory/ongoing/proxy-replay/check_routes.py",
       "observed": "With environment reads disabled, check the excluded host’s default transport and its neighbor’s proxy. No requests are sent.",
       "sha256": "36874f8fc7fadf460f7cf54211c4e717f7de2526a28d4933e4dba31824b9d5a5"
+    },
+    "callerDecision": {
+      "source": "experiments/factory/ongoing/click-replay/README.md",
+      "observed": "The simplest Flask edit broke separate error capture on Click 8.1.3. The existing fallback passed both ends even with three matches. Upstream had already repaired it before release.",
+      "sha256": "2aa394b1c9bb43cc25d4a68b25d6e93915c74aec071df80d1ac17077d3ef8278"
+    },
+    "callerReview": {
+      "source": "experiments/factory/ongoing/caller_review.py",
+      "observed": "A draft joins pinned earlier callers, current tests and possible constraint locations to the pending intake batch. The maintainer supplies judgment and the next check.",
+      "sha256": "75b90f66a2fb57afb35614e18b2af76f46de38d94b25814b365cadfd032c77e6"
+    },
+    "callerIntake": {
+      "source": "experiments/factory/ongoing/intake.py",
+      "observed": "A local follow-up can carry its last assessment through other batches until explicit closure. No owner is contacted.",
+      "sha256": "ecf6f19731ff8f5d4f700f359479c6f408b416f38ee66e149ae2a24884fc29ac"
+    },
+    "callerVisits": {
+      "source": "experiments/factory/ongoing/click-replay/handoff.py",
+      "observed": "Four scripted visits verify return of a scoped finding and reminder and point to the moved minimum. The route and judgments were supplied.",
+      "sha256": "761f193307c6fab4e9bf3520c6526063aa84846912244c1abce698ae45f14087"
+    },
+    "streamChecks": {
+      "source": "experiments/factory/ongoing/click-replay/replay.py",
+      "observed": "Eleven isolated comparisons check three stream assertions and a neighboring test on pinned sources. The only proposed edit removes the argument in a temporary copy.",
+      "sha256": "a7def266f30d02fbd57625f9c3c5fdab9e54401eb2eef8a5c4d348315e5ed427"
     }
   },
   "commitments": {
@@ -1156,14 +1181,18 @@
         "periodThirteen",
         "periodFourteen",
         "keywordReturn",
-        "proxyReplay"
+        "proxyReplay",
+        "callerDecision",
+        "callerReview",
+        "callerIntake",
+        "callerVisits"
       ],
       "work": [],
-      "assessment": "Start with the decision that still relies on earlier evidence. In the HTTPX replay, the original callers led to a missing test for a caller-supplied null mount even though the behavior was still documented. This changed the proposed check. Ordinary integration already repaired the earlier menu mismatch. A routed review changed two guides, but no live comparison has established independent discovery or a store advantage. Check current owner action before intervening. A review cannot waive a requirement.",
+      "assessment": "In the Flask replay, an open decision survived a repair and a moved requirement. The upstream maintainers already covered both versions. Repeating the warning would add work. HTTPX needed a new check for an explicit null mount. Ordinary integration already repaired the earlier menu mismatch. A routed review changed two guides. Independent discovery, net savings and a store advantage remain unverified. A review cannot waive a requirement.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-      "step": "At the next planned change, check the earlier promise and whether ordinary work already covers it. Preserve the receiving action, authority, deadline and verified effect.",
+      "step": "At a planned change, record the owner’s check before supplying leads. Verify the earlier promise at the limits of support, check existing action and compare the result and total upkeep with ordinary review.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",
@@ -1203,17 +1232,19 @@
             "periodTwelve",
             "periodThirteen",
             "periodFourteen",
-            "proxyReplay"
+            "proxyReplay",
+            "callerDecision",
+            "callerVisits"
           ],
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "b1ce1d79a5a28f14133a80bbf72559986db008166ea0ba1bf04b03a0487d521d"
+            "reviewed": "50de39e6ef2ff24364ed48e7b58813724e8ca1a86da6da0248a631215c58ef50"
           }
         },
         "unassistedRouting": {
           "question": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-          "check": "At an existing upgrade or test change, record the intended action and last useful check. Can a maintainer find an unnamed consumer and change that action in time? Compare with ordinary review and count unnecessary interruptions and upkeep. A supplied case tests recovery only.",
+          "check": "Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.",
           "basis": [
             "periodFive",
             "researchReturn",
@@ -1232,7 +1263,9 @@
             "periodThirteen",
             "periodFourteen",
             "keywordReturn",
-            "proxyReplay"
+            "proxyReplay",
+            "callerDecision",
+            "callerVisits"
           ]
         }
       }
@@ -1512,10 +1545,12 @@
         "keywordReturn",
         "proxyReplay",
         "proxyRuns",
-        "routePair"
+        "routePair",
+        "callerDecision",
+        "streamChecks"
       ],
       "work": [],
-      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter. A ported proxy test lost an explicit null mount. Six environment cases still caught a lookup fault. Only the added host check caught a fault in accepting that null mount, and only the environment cases caught lost environment entries.",
+      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter. A ported proxy test lost an explicit null mount. Six environment cases still caught a lookup fault. Only the added host check caught a fault in accepting that null mount, and only the environment cases caught lost environment entries. Flask’s three constructor matches survived a working repair. Removing the argument passed on new Click and broke separate error capture on the supported minimum.",
       "reopen": "new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
@@ -1599,7 +1634,20 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "proxyReplay",
-            "reviewed": "17fbaaab91938f988d13284ebf9c015d9f8714b860838259e1fcc0f383ece88c"
+            "reviewed": "4eef3c01f5a8d592355a7bd1db67f97c56e2723f8e90563645f6841a0fbbd462"
+          }
+        },
+        "streamFloor": {
+          "question": "Would removing the rejected argument preserve Flask’s selected CLI stream checks at the Click support floor?",
+          "check": "Compare the direct edit with the real fallback on the provider change and 8.1.3. Check the fallback again at release and after the minimum moves. Include a neighbor.",
+          "basis": [
+            "callerDecision",
+            "streamChecks"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "callerDecision",
+            "reviewed": "73605268ee421e453fe5061f12cd6b9068063a1bd79a6550fd865d165aa827cb"
           }
         }
       }

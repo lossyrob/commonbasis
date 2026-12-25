@@ -49,7 +49,7 @@ def git_env():
 def commits(repo, start, end):
     """Include direct pushes and intermediate changes, even if later reverted."""
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(repo), *args],
+        return subprocess.check_output(["git", "-C", str(repo), "--no-replace-objects", *args],
                                        env=git_env(), stderr=subprocess.PIPE)
 
     for oid in (start, end):
@@ -190,7 +190,7 @@ def scan(root, base, current, repo, baseline, reading, repository):
                 rescan_after_review=bool(later))
 
 
-def record(root, token, summary, keep, close, sweep=False):
+def record(root, token, summary, keep, close, sweep=False, *, reviews=None):
     previous = read(root / "reviewed.json") if (root / "reviewed.json").exists() else {}
     pending = read(root / "candidate.json")
     check(pending["token"] == token and previous.get("token") == pending["base"],
@@ -204,14 +204,26 @@ def record(root, token, summary, keep, close, sweep=False):
         check(name in open_work, "Unknown follow-up " + name)
         del open_work[name]
     open_work.update(keep)
+    # Optional context travels with the open item. A routine scan or a new
+    # reminder must not erase the earlier evidence or silently mark it current.
+    context = dict(previous.get("reviews", {}))
+    for name in close:
+        context.pop(name, None)
+    if reviews:
+        check(set(reviews) <= set(keep), "A review needs an open follow-up")
+        context.update(reviews)
     now = stamp()
     log = previous.get("recent", [])[-29:]
     log.append(dict(activity_at=pending["snapshot"]["checked"], captured=pending["captured"],
                     assessed=now, summary=summary, kept=keep,
                     closed=close, head=pending["snapshot"]["head"], pin=pending["snapshot"]["pin"]))
-    save(root / "reviewed.json", dict(token=token, snapshot=pending["snapshot"],
-                                     followups=open_work, assessed=now, recent=log,
-                                     sweep=now if sweep else previous.get("sweep")))
+    if reviews:
+        log[-1]["reviews"] = reviews
+    result = dict(token=token, snapshot=pending["snapshot"], followups=open_work,
+                  assessed=now, recent=log, sweep=now if sweep else previous.get("sweep"))
+    if context:
+        result["reviews"] = context
+    save(root / "reviewed.json", result)
 
 
 def main():

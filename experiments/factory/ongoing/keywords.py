@@ -13,8 +13,8 @@ import subprocess
 import intake
 
 
-def sources(repo, commit, package=""):
-    """Read regular Python files. Require complete, unambiguous input."""
+def blobs_at(repo, commit, select):
+    """Read matching regular files from one pinned tree."""
     def git(*args, data=None):
         return subprocess.check_output(["git", "-C", str(repo), "--no-replace-objects", *args],
                                        input=data, env=intake.git_env(), stderr=subprocess.PIPE)
@@ -27,24 +27,32 @@ def sources(repo, commit, package=""):
             continue
         meta, name = row.split(b"\t", 1)
         path = name.decode("utf-8")
-        if not path.endswith(".py") or (package and not path.startswith(package + "/")):
+        if not select(path):
             continue
         mode, kind, oid = meta.split()
         if mode not in (b"100644", b"100755") or kind != b"blob":
-            raise ValueError("Expected ordinary Python source: " + path)
+            raise ValueError("Expected ordinary file: " + path)
         blobs[path] = oid
     if not blobs:
-        raise ValueError("No Python sources in scope at " + commit)
+        return {}
     # One batch per tree even when the consumer repository has many files.
     stream = io.BytesIO(git("cat-file", "--batch", data=b"\n".join(blobs.values()) + b"\n"))
     files = {}
     for path, oid in blobs.items():
         actual, kind, size = stream.readline().split()
         if actual != oid or kind != b"blob":
-            raise ValueError("Missing Python blob: " + path)
+            raise ValueError("Missing blob: " + path)
         files[path] = stream.read(int(size))
         if stream.read(1) != b"\n":
             raise ValueError("Truncated blob: " + path)
+    return files
+
+
+def sources(repo, commit, package=""):
+    files = blobs_at(repo, commit, lambda p: p.endswith(".py") and
+                     (not package or p.startswith(package + "/")))
+    if not files:
+        raise ValueError("No Python sources in scope at " + commit)
     return files
 
 
@@ -127,7 +135,7 @@ def rows(test):
     return ast.dump(names), values.elts
 
 
-def revisit(previous, current, sites):
+def revisit(previous, current, sites, context=False):
     """Keep old tests in scope even after the last matching call disappears."""
     old, now = definitions(previous), definitions(current)
     hits = {(s["path"], s["line"], s["column"]) for s in sites if s["matches"]}
@@ -145,6 +153,10 @@ def revisit(previous, current, sites):
         elif len(group) != 1 or len(later) != 1:
             item["review"] = "ambiguous test name"
         else:
+            if context:
+                item["syntax_changed"] = ast.dump(group[0]) != ast.dump(later[0])
+                item["handlers"] = sorted(n.lineno for n in ast.walk(later[0])
+                                          if isinstance(n, ast.ExceptHandler))
             a, b = rows(group[0]), rows(later[0])
             if a is None or b is None or a[0] != b[0]:
                 item["review"] = "inspect body or changed parameterization"
@@ -161,7 +173,7 @@ def revisit(previous, current, sites):
         yield item
 
 
-def scan(repo, package, before, after, callers=None, at=None, recheck=None):
+def scan(repo, package, before, after, callers=None, at=None, recheck=None, *, context=False):
     if not package:
         raise ValueError("Specify a provider directory")
     if callers is not None and not at:
@@ -183,7 +195,7 @@ def scan(repo, package, before, after, callers=None, at=None, recheck=None):
         current = read("recheck", callers or repo, recheck)
         later, dynamic = find(lost, current)
         report.update(later_sites=later, later_calls_with_unpacking=dynamic,
-                      tests=list(revisit(previous, current, sites)))
+                      tests=list(revisit(previous, current, sites, context)))
     return report
 
 
