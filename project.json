@@ -651,8 +651,8 @@
     },
     "instanceTests": {
       "source": "experiments/replay/test_kafka_instance.py",
-      "observed": "The UTF-8 review queue checks rejection reasons, withdrawal, a real deletion and an older proposal touching one input while lacking another.",
-      "sha256": "6a078d1fcbb59bfbe2c56fe24a112ff3219be698d6dcccde85d7956a1fafc48c"
+      "observed": "The isolated Kafka fixture checks UTF-8 review errors, withdrawal, actual deletion and an older proposal touching one input while lacking another.",
+      "sha256": "f47921a67046f4def4382533545c67be4246cc153df0d5ece176d3d27dc9c0f3"
     },
     "instanceResult": {
       "source": "docs/iterations/77-instance.md",
