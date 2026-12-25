@@ -64,14 +64,15 @@ class ForkStatus(unittest.TestCase):
         original = self.queue.read_text(encoding="utf-8")
         entry = original.splitlines()[1]
         for bad, reason in (
-            (original.replace("Open", "Unknown"), "Unrecognized or repeated review: Unknown"),
-            (original + entry, "Unrecognized or repeated review: Open"),
+            (original.replace("Open", "Unknown"), "Unrecognized or repeated review: Unknown · codex/review-19 · Tooling"),
+            (original + entry, "Unrecognized or repeated review: Open · codex/review-19 · Tooling"),
             ("", "Review queue missing or unreadable"),
         ):
             with self.subTest(reason=reason):
                 self.queue.write_text(bad, encoding="utf-8")
-                with self.assertRaisesRegex(ValueError, "^" + reason):
+                with self.assertRaises(ValueError) as caught:
                     status.report(self.root, self.state)
+                self.assertEqual(str(caught.exception), reason)
 
     def test_older_proposal_does_not_delete_later_work_but_actual_deletion_counts(self):
         updated = resume.resume(self.state)
