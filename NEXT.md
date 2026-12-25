@@ -2,9 +2,9 @@
 
 ## What changed
 
-The repository moved to [lossyrob/commonbasis](https://github.com/lossyrob/commonbasis). Use `commonbasis` for new work. On an older managed installation, [upgrade through `simplex` and run `simplex install`](docs/cli.md#install-and-switch-local-builds) to add the new command. Keep original evidence URLs for retries.
+The [Python caller check](experiments/factory/ongoing/README.md#revisit-a-python-api-change) follows tests after an upgrade removes an argument. In HTTPX, all 66 selected tests in the newer proxy file passed with a deliberately broken exception. A targeted check caught it. Both released versions handled the exception correctly. Live delivery remains open.
 
-[Evidence and limits](docs/design/observability.md#following-the-repository-rename) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/ongoing/proxy-replay/README.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. For a dated batch of concurrent proposals, which dependencies can ordinary checks find before the owner acts? Compare with maintenance, preserving the first opportunity, any changed action, missed pairs, unnecessary holds and upkeep. Leave discovery open if the study supplied the route.
+- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. At an existing upgrade or test change, record the intended action and last useful check. Can a maintainer find an unnamed consumer and change that action in time? Compare with ordinary review and count unnecessary interruptions and upkeep. A supplied case tests recovery only.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -34,7 +34,7 @@ Previous assessment withheld until the evidence is reviewed.
   Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
 
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
-  For a dated batch of concurrent proposals, which dependencies can ordinary checks find before the owner acts? Compare with maintenance, preserving the first opportunity, any changed action, missed pairs, unnecessary holds and upkeep. Leave discovery open if the study supplied the route.
+  At an existing upgrade or test change, record the intended action and last useful check. Can a maintainer find an unnamed consumer and change that action in time? Compare with ordinary review and count unnecessary interruptions and upkeep. A supplied case tests recovery only.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
@@ -62,7 +62,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF. An independent review caught a link to pending work before the watcher relayed it. Later review identified newer references in every passing browser comparison. The original checker and an API caller need different advice about the same proposed menu change.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF. An independent review caught a link to pending work before the watcher relayed it. Later review identified newer references in every passing browser comparison. The original checker and an API caller need different advice about the same proposed menu change. A one-line change to the proxy test setup kept a case that the upstream edit removed.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -70,7 +70,7 @@ Revisit when a materially different caller, a consequential miss or a handoff th
 
 ### Reason about how the system behaves
 
-Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter.
+Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter. A ported proxy test kept its assertion and lost the host exception. Only the added check caught that injected fault in the newer file.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 
@@ -85,6 +85,9 @@ Two broker runs confirmed a faulty preview could print both expected rows after 
 
 **Answered** Can the preview rows and an explicit dry run both look correct when omitting the flag writes data?
   [Finding](experiments/replay/kafka/offsets/broker.txt) · The explicit pair passes C. With both flags omitted the expected rows appear but both commits have changed.
+
+**Answered** Would the selected HTTPX proxy tests still catch a dropped host exception after migration?
+  [Finding](experiments/factory/ongoing/proxy-replay/README.md) · Following the prior tests uncovered a missing host exception in a proxy migration. Ordinary work already changed the callers. The comparison changed the proposed test in replay. Its effect on a live owner is unknown.
 
 Revisit when new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.
 

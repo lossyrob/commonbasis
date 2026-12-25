@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "renameRead",
-  "update": "The repository moved to [lossyrob/commonbasis](https://github.com/lossyrob/commonbasis). Use `commonbasis` for new work. On an older managed installation, [upgrade through `simplex` and run `simplex install`](docs/cli.md#install-and-switch-local-builds) to add the new command. Keep original evidence URLs for retries.",
+  "record": "proxyReplay",
+  "update": "The [Python caller check](experiments/factory/ongoing/README.md#revisit-a-python-api-change) follows tests after an upgrade removes an argument. In HTTPX, all 66 selected tests in the newer proxy file passed with a deliberately broken exception. A targeted check caught it. Both released versions handled the exception correctly. Live delivery remains open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -951,8 +951,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Choose concurrent changes before reading outcomes. Compare what existing checks and a conditional note could change while the decision is still open.",
-      "sha256": "b6a102942be7559704ce60e61636132fc5e5488bde242e96b8dfc6282c72e432"
+      "observed": "Start from an actual upgrade or replacement and record the owner’s plan. Keep the known Mac example separate from the test of discovering a dependency without a supplied route.",
+      "sha256": "aaf73a33d535268a0b7eb0e46e7167d7d0d6f381e89cc5c14a36d9c8f080a0e9"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1068,6 +1068,26 @@
       "source": "experiments/replay/pending/README.md",
       "observed": "Two passing public heads combined cleanly while disagreeing on a command. The real branch update showed the same disagreement. The test selector changed before merge. The failure cause and any benefit of earlier interruption remain unknown.",
       "sha256": "e60caefc40fbce7384644a3fad732d22ced4b101785e4d139fa15cdffd1c3f4b"
+    },
+    "keywordReturn": {
+      "source": "experiments/factory/ongoing/keywords.py",
+      "observed": "Compare named parameter removals with earlier Python callers. Revisit their tests at a later commit and report unmatched parameter rows even after the calls change. Names and syntax can mislead.",
+      "sha256": "270ff76b95a9afec39946e1ec0bfdbbdad6287bc9b97b08822cc7558d14acf4d"
+    },
+    "proxyReplay": {
+      "source": "experiments/factory/ongoing/proxy-replay/README.md",
+      "observed": "Following the prior tests uncovered a missing host exception in a proxy migration. Ordinary work already changed the callers. The comparison changed the proposed test in replay. Its effect on a live owner is unknown.",
+      "sha256": "3ebb49f764b0322d3711a8df4833ade42a25d0758a5a5397b4cc3bab5a518ab0"
+    },
+    "proxyRuns": {
+      "source": "experiments/factory/ongoing/proxy-replay/replay.py",
+      "observed": "Seven comparisons isolate removal of an exception and an alternative that retains all 67 selected intermediate cases. The external replay is optional.",
+      "sha256": "d4f7dd6ead0fb2c2ebae95ce0f50cb69acecda3ac9233e7a9c0c9acdc5e50533"
+    },
+    "routePair": {
+      "source": "experiments/factory/ongoing/proxy-replay/check_routes.py",
+      "observed": "Check the default transport for the excluded host and the proxy for its neighbor. No requests are sent.",
+      "sha256": "36874f8fc7fadf460f7cf54211c4e717f7de2526a28d4933e4dba31824b9d5a5"
     }
   },
   "commitments": {
@@ -1134,14 +1154,16 @@
         "periodEleven",
         "periodTwelve",
         "periodThirteen",
-        "periodFourteen"
+        "periodFourteen",
+        "keywordReturn",
+        "proxyReplay"
       ],
       "work": [],
-      "assessment": "Both investigators found the upstream warning. Different test choices exposed different failures. Recheck the exact design a plan used and any later owner action. A routed review changed two guides. No live comparison has established independent discovery or a store advantage. A review still cannot establish authority to waive a check. The two maintained recommendations and an unaided decision all missed different inputs behind a passing comparison. The developer result hid a separate verification obligation. All three scheduled owners recovered the right unit twice, including the unaided owner. Two targeted groups and an ordinary recheck agreed. Which orders applied at dispatch changed the work a later reader would need to recover. A timely review could exchange bookings. A later change could still defeat the plan. Check the receiving decision and its last opportunity to act. Check the condition the recipient can act on. A warning changed a copy of an order before the free option expired. The original stood. All seven scheduled owners repaired the job when the terms changed. A visit initiated by ordinary work remains untested. A question about evidence survived two replacement proposals. Recheck the receiving decision before carrying a reminder into approval. Inspect the actual message as well as the record. A stale note reached the simulated reviewer without establishing a change in implementation.",
+      "assessment": "Start with the decision that still relies on earlier evidence. In the HTTPX replay, the original callers led to a test input that disappeared even though the behavior was still documented. This changed the proposed check. Ordinary integration already repaired the earlier menu mismatch. A routed review changed two guides, but no live comparison has established independent discovery or a store advantage. Check current owner action before intervening. A review cannot waive a requirement.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-      "step": "Carry unfinished reports and verify the source revision. On an arriving change with an unnamed consumer, compare ordinary monitoring with a maintained project. Verify the owner’s action and authority for any exception.",
+      "step": "At the next planned change, check the earlier promise and whether ordinary work already covers it. Preserve the receiving action, authority, deadline and verified effect.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",
@@ -1180,17 +1202,18 @@
             "periodEleven",
             "periodTwelve",
             "periodThirteen",
-            "periodFourteen"
+            "periodFourteen",
+            "proxyReplay"
           ],
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "36426587804f50914a45654d8b6d35ed8300ab984e83526daea5802734b862bc"
+            "reviewed": "d83946a0aeac188a6fbed379002276fa55dd0f6751ca8cc1fa2401d02f629812"
           }
         },
         "unassistedRouting": {
           "question": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-          "check": "For a dated batch of concurrent proposals, which dependencies can ordinary checks find before the owner acts? Compare with maintenance, preserving the first opportunity, any changed action, missed pairs, unnecessary holds and upkeep. Leave discovery open if the study supplied the route.",
+          "check": "At an existing upgrade or test change, record the intended action and last useful check. Can a maintainer find an unnamed consumer and change that action in time? Compare with ordinary review and count unnecessary interruptions and upkeep. A supplied case tests recovery only.",
           "basis": [
             "periodFive",
             "researchReturn",
@@ -1207,7 +1230,9 @@
             "periodEleven",
             "periodTwelve",
             "periodThirteen",
-            "periodFourteen"
+            "periodFourteen",
+            "keywordReturn",
+            "proxyReplay"
           ]
         }
       }
@@ -1412,13 +1437,14 @@
         "periodEleven",
         "periodTwelve",
         "periodThirteen",
-        "periodFourteen"
+        "periodFourteen",
+        "proxyReplay"
       ],
       "work": [
         "field",
         "pilot"
       ],
-      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF. An independent review caught a link to pending work before the watcher relayed it. Later review identified newer references in every passing browser comparison. The original checker and an API caller need different advice about the same proposed menu change.",
+      "assessment": "All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF. An independent review caught a link to pending work before the watcher relayed it. Later review identified newer references in every passing browser comparison. The original checker and an API caller need different advice about the same proposed menu change. A one-line change to the proxy test setup kept a case that the upstream edit removed.",
       "reopen": "a materially different caller, a consequential miss or a handoff that loses a condition changes the decision. Check issue #84 before repeating a comparison.",
       "condition": "Another workflow can challenge a plan using the original evidence and tell us which action should change."
     },
@@ -1482,10 +1508,14 @@
         "offsetResult",
         "profileChange",
         "menuReturn",
-        "pendingMenus"
+        "pendingMenus",
+        "keywordReturn",
+        "proxyReplay",
+        "proxyRuns",
+        "routePair"
       ],
       "work": [],
-      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter.",
+      "assessment": "Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter. A ported proxy test kept its assertion and lost the host exception. Only the added check caught that injected fault in the newer file.",
       "reopen": "new evidence changes the behavior reached by a check. Once v0 can show challenges beside reviewed claims, use the broker case to check that the explicit result and earlier view survive.",
       "condition": "A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.",
       "probes": {
@@ -1555,6 +1585,21 @@
             "outcome": "Answered",
             "evidence": "offsetRuns",
             "reviewed": "104a2df812166df1fb71fe6780aa1651ec491e8da3a5c7d57758591a598846d7"
+          }
+        },
+        "proxyException": {
+          "question": "Would the selected HTTPX proxy tests still catch a dropped host exception after migration?",
+          "check": "Compare the released versions, a fault in each, the intermediate test edits and a retained exception against a neighboring route.",
+          "basis": [
+            "proxyReplay",
+            "proxyRuns",
+            "routePair",
+            "keywordReturn"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "proxyReplay",
+            "reviewed": "a393d7ff9736a3e0e3e804921bfaed0c5f4cbcd1c9864094f12a917016c43086"
           }
         }
       }
