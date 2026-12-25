@@ -81,6 +81,34 @@ def test_use(value):
         with self.assertRaises(SyntaxError):
             keywords.scan(self.repo, "pkg", old, bad, recheck=bad)
 
+    def test_symlinked_python_source_stops_scan(self):
+        # Build the tree in the index so this works without filesystem symlink privileges.
+        self.commit("def run(key): pass", "run(key=1)")
+        blob = self.git("rev-parse", "HEAD:pkg/api.py")
+        self.git("update-index", "--add", "--cacheinfo", "120000," + blob + ",pkg/link.py")
+        self.git("commit", "-qm", "symlink mode")
+        with self.assertRaisesRegex(ValueError, "ordinary Python source: pkg/link.py"):
+            keywords.sources(self.repo, self.git("rev-parse", "HEAD"), "pkg")
+
+    def test_replace_ref_cannot_rewrite_the_baseline(self):
+        before = self.commit("def run(key): pass", "run(key=1)")
+        after = self.commit("def run(): pass", "run()")
+        self.git("replace", before, after)
+        self.assertEqual(self.git("show", before + ":pkg/api.py"), "def run(): pass")
+        report = keywords.scan(self.repo, "pkg", before, after)
+        self.assertEqual([s["keyword"] for s in report["sites"]], ["key"])
+
+    def test_similar_directory_is_only_a_caller(self):
+        sibling = self.repo / "pkg_extra"
+        sibling.mkdir()
+        (sibling / "use.py").write_text("run(key=1)", encoding="utf-8")
+        self.git("add", "pkg_extra")
+        before = self.commit("def run(key): pass", "")
+        after = self.commit("def run(): pass", "")
+        report = keywords.scan(self.repo, "pkg", before, after)
+        self.assertEqual(report["coverage"]["before"]["files"], 1)
+        self.assertEqual([s["path"] for s in report["sites"]], ["pkg_extra/use.py"])
+
     def test_ambiguous_methods_unpacking_and_moves(self):
         before = {"api": ast.parse("""
 class A:

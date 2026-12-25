@@ -6,7 +6,7 @@ This guide is for the research effort. Rust CLI development has its own [design 
 
 ## Next round
 
-**Build reusable checks around real work.** On the next ordinary upgrade or test replacement, ask which earlier guarantee is still needed. Record the intended action first. Recheck callers even if their old API use has disappeared. The [Python helper](factory/ongoing/README.md#revisit-a-python-api-change) found earlier callers in an [HTTPX migration](factory/ongoing/proxy-replay/README.md). Following those tests exposed an omitted routing exception. Keep the check optional. It has yet to change a live owner's decision.
+**Build reusable checks around real work.** On the next ordinary upgrade or test replacement, ask which earlier guarantee is still needed. Record the intended action first. Recheck callers even if their old API use has disappeared. The [Python helper](factory/ongoing/README.md#revisit-a-python-api-change) found earlier callers in an [HTTPX migration](factory/ongoing/proxy-replay/README.md). Following those tests exposed the loss of a case for an explicit null mount. Environment cases still protect the shared lookup. Keep the check optional. It has yet to change a live owner's decision.
 
 [Io's upgrade suggestion](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20740987) separates launcher selection from the unattended read an owner needs. Use that example only if a signed upgrade is already planned. It supplies the consumer and cannot settle independent discovery. Compare the next unsupplied case with ordinary review. A dated batch of concurrent proposals remains an alternative.
 
