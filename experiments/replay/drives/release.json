@@ -1,0 +1,194 @@
+{
+  "run": {
+    "commitHref": "https://github.com/jupyter/notebook/commit/0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+    "commitHash": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+    "buildHref": "https://github.com/jupyter/notebook/actions/runs/49343937342"
+  },
+  "published": "2026-12-14T17:10:30Z",
+  "link": "https://github.com/jupyter/notebook/releases/tag/v7.7.0",
+  "trees": {
+    "test": "4a8b740a53b88d1259a6570be68f600648373f53",
+    "head": "4a8b740a53b88d1259a6570be68f600648373f53",
+    "landed": "4a8b740a53b88d1259a6570be68f600648373f53",
+    "tag": "df884711e9e9535dfd062cf2406886a382942455"
+  },
+  "archive": {
+    "id": 16787611982,
+    "digest": "sha256:87e71e2968816d47645545f6a911ddff95e9995fed276ac3a193d769425c7ae2",
+    "size_in_bytes": 441201,
+    "expires_at": "2027-03-14T17:08:57Z"
+  },
+  "stats": {
+    "total": 208,
+    "expected": 208,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "jobs": [
+    {
+      "name": "Build",
+      "html_url": "https://github.com/jupyter/notebook/actions/runs/49343937342/job/151846488918",
+      "head_sha": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+      "conclusion": "success",
+      "completed_at": "2026-12-14T17:10:19Z"
+    },
+    {
+      "name": "ui-tests (firefox)",
+      "html_url": "https://github.com/jupyter/notebook/actions/runs/49343937342/job/151847543990",
+      "head_sha": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+      "conclusion": "success",
+      "completed_at": "2026-12-14T17:17:37Z"
+    },
+    {
+      "name": "ui-tests (chromium)",
+      "html_url": "https://github.com/jupyter/notebook/actions/runs/49343937342/job/151847544076",
+      "head_sha": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+      "conclusion": "success",
+      "completed_at": "2026-12-14T17:15:49Z"
+    },
+    {
+      "name": "Merge UI Test Reports",
+      "html_url": "https://github.com/jupyter/notebook/actions/runs/49343937342/job/151853185344",
+      "head_sha": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+      "conclusion": "success",
+      "completed_at": "2026-12-14T17:17:52Z"
+    }
+  ],
+  "spec": "test/drives.spec.ts",
+  "tests": [
+    {
+      "id": "466b7770639d8f08a6bb-174af0e7ee69b9cb72d0",
+      "case": "should show the file browser of the drive in a tab",
+      "browser": "chromium",
+      "line": 69,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:12:02.608Z",
+          "retry": 0,
+          "path_equalities": []
+        }
+      ]
+    },
+    {
+      "id": "466b7770639d8f08a6bb-afef2cc0a42e0106efd0",
+      "case": "should create a notebook in the file browser of the current tab",
+      "browser": "chromium",
+      "line": 81,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:12:04.984Z",
+          "retry": 0,
+          "path_equalities": [
+            86,
+            92,
+            97
+          ]
+        }
+      ]
+    },
+    {
+      "id": "466b7770639d8f08a6bb-18eafbf60edcc455c002",
+      "case": "should open a notebook of the drive",
+      "browser": "chromium",
+      "line": 102,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:12:14.609Z",
+          "retry": 0,
+          "path_equalities": [
+            114
+          ]
+        }
+      ]
+    },
+    {
+      "id": "466b7770639d8f08a6bb-d3b76418f124418caa39",
+      "case": "should not show the file browser of the drive on the notebook page",
+      "browser": "chromium",
+      "line": 119,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:12:19.605Z",
+          "retry": 0,
+          "path_equalities": []
+        }
+      ]
+    },
+    {
+      "id": "466b7770639d8f08a6bb-397e01f3f5d612b678cd",
+      "case": "should show the file browser of the drive in a tab",
+      "browser": "firefox",
+      "line": 69,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:11:54.749Z",
+          "retry": 0,
+          "path_equalities": []
+        }
+      ]
+    },
+    {
+      "id": "466b7770639d8f08a6bb-a0fff4e3d97a5243b7cf",
+      "case": "should create a notebook in the file browser of the current tab",
+      "browser": "firefox",
+      "line": 81,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:12:00.230Z",
+          "retry": 0,
+          "path_equalities": [
+            86,
+            92,
+            97
+          ]
+        }
+      ]
+    },
+    {
+      "id": "466b7770639d8f08a6bb-f31bc65f617035a3c677",
+      "case": "should open a notebook of the drive",
+      "browser": "firefox",
+      "line": 102,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:12:13.738Z",
+          "retry": 0,
+          "path_equalities": [
+            114
+          ]
+        }
+      ]
+    },
+    {
+      "id": "466b7770639d8f08a6bb-ee988800bb9aae508196",
+      "case": "should not show the file browser of the drive on the notebook page",
+      "browser": "firefox",
+      "line": 119,
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "startTime": "2026-12-14T17:12:19.852Z",
+          "retry": 0,
+          "path_equalities": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "pre": {
+    "repo": "jupyter/notebook",
+    "commit": "154edfe9f1fb6a9b71d4133962021778aacfc1a9",
+    "sha256": {
+      "packages/tree-extension/src/index.ts": "8314728f7a4d3dcbc4b8846a270ffe105ec0599e3910707c936a46b18b891c33",
+      "packages/application-extension/src/index.ts": "f6d5b0b846a23ed08b06b6e9fcde33c85ed51b3293453d125c29dfe9b4d3a8d6"
+    }
+  },
+  "ci": {
+    "repo": "jupyter/notebook",
+    "commit": "b9af1780bdd8c5e52e15099031ae09b4c7086730",
+    "sha256": {
+      "packages/tree-extension/src/index.ts": "8314728f7a4d3dcbc4b8846a270ffe105ec0599e3910707c936a46b18b891c33",
+      "ui-tests/test/drives.spec.ts": "fd529289008d3aaae071941316a25519498d51cd721187810e34472d951b0c0f",
+      "ui-tests/test/labextensions/test-drive/static/remoteEntry.js": "a7a245cd5ff6a2c1bf88222e4c37cd0f84d1e82caa9f983bbee782bf804ebff5",
+      "packages/application-extension/src/index.ts": "95e74ad2b9f6e79a44122eaca266753dce4f1ab95c6366ea838113b6833004fe"
+    }
+  },
+  "landed": {
+    "repo": "jupyter/notebook",
+    "commit": "6bf27302054e308904059e8a62307a309a41e627",
+    "sha256": {
+      "packages/tree-extension/src/index.ts": "8314728f7a4d3dcbc4b8846a270ffe105ec0599e3910707c936a46b18b891c33",
+      "ui-tests/test/drives.spec.ts": "fd529289008d3aaae071941316a25519498d51cd721187810e34472d951b0c0f",
+      "ui-tests/test/labextensions/test-drive/static/remoteEntry.js": "a7a245cd5ff6a2c1bf88222e4c37cd0f84d1e82caa9f983bbee782bf804ebff5",
+      "packages/application-extension/src/index.ts": "95e74ad2b9f6e79a44122eaca266753dce4f1ab95c6366ea838113b6833004fe",
+      "docs/source/notebook_7_features.md": "f26023dfd7a14ec255f4a50facd7c35e6561a8ffeab380d1ebfb4f70f3af3f11",
+      ".github/workflows/ui-tests.yml": "0f14efe982e29d8803a1e58702b75e512805288d573bcf7565f9af56b8ed3cf1"
+    }
+  },
+  "shipped": {
+    "repo": "jupyter/notebook",
+    "commit": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+    "sha256": {
+      "packages/tree-extension/src/index.ts": "8314728f7a4d3dcbc4b8846a270ffe105ec0599e3910707c936a46b18b891c33",
+      "ui-tests/test/drives.spec.ts": "fd529289008d3aaae071941316a25519498d51cd721187810e34472d951b0c0f",
+      "ui-tests/test/labextensions/test-drive/static/remoteEntry.js": "a7a245cd5ff6a2c1bf88222e4c37cd0f84d1e82caa9f983bbee782bf804ebff5",
+      "packages/application-extension/src/index.ts": "95e74ad2b9f6e79a44122eaca266753dce4f1ab95c6366ea838113b6833004fe",
+      "docs/source/notebook_7_features.md": "f26023dfd7a14ec255f4a50facd7c35e6561a8ffeab380d1ebfb4f70f3af3f11",
+      ".github/workflows/ui-tests.yml": "4f64bae727fc5149856f9d73135c39ddad9667cec312c5b0d102e8dc1c210a6c"
+    }
+  },
+  "current": {
+    "repo": "jupyter/notebook",
+    "commit": "03fb31e32ebb06dfe56bd9c1b5106a729379d4b0",
+    "sha256": {
+      "packages/tree-extension/src/index.ts": "8314728f7a4d3dcbc4b8846a270ffe105ec0599e3910707c936a46b18b891c33",
+      "packages/application-extension/src/index.ts": "95e74ad2b9f6e79a44122eaca266753dce4f1ab95c6366ea838113b6833004fe"
+    }
+  },
+  "lite": {
+    "repo": "jupyterlite/jupyterlite",
+    "commit": "c35ea2a5e23b0d35ee5b615b88dc35e910fb4c4f",
+    "sha256": {
+      "packages/application-extension/schema/site-drive.json": "44bba378f151865ecc8556732a4ace8cbab222b79e5aa88493fde91cd203e13c",
+      "packages/application-extension/src/index.tsx": "48956a1462430328266415510a58d093e9dfe2b2d38425043cbb678997d54a68",
+      "ui-tests/test/kernels.spec.ts": "1833db51ea9f0a7a0fb9d1d2a34025b3420f7b4825979d04f2483829e7436f36",
+      "docs/reference/contents.md": "b4faf0f50f0d7cfe4cbc23161a0af4fb4b5f3fdf983b3e16cbbeeb5747beea85"
+    }
+  },
+  "litenow": {
+    "repo": "jupyterlite/jupyterlite",
+    "commit": "9d0816dfc5b59a5905ec971998616730ce4f579e",
+    "sha256": {
+      "packages/application-extension/schema/site-drive.json": "44bba378f151865ecc8556732a4ace8cbab222b79e5aa88493fde91cd203e13c",
+      "packages/application-extension/src/index.tsx": "9e6408fde10a5c2f8f3a376e534c2552fb4086c3f9f0051503812491255d0f82",
+      "ui-tests/test/kernels.spec.ts": "696208a4859f95dcab74fc5aad91ac00418fcad90f8d5a1e1577369e9bacfed9",
+      "docs/reference/contents.md": "f823053fbedfaf26dc18a81ccc14a9c46e671761c240948d6b968cc46f99194e"
+    }
+  }
+}
