@@ -293,11 +293,13 @@ def main():
             record(root, args.token, args.summary, dict(args.keep), dict(args.close), args.sweep)
             return
         path = root / "reviewed.json"
-        state = read(path) if path.exists() else {}
+        has_state = path.exists()
+        state = read(path) if has_state else {}
         if args.action == "status":
             if args.followup is None:
                 output = {k: v for k, v in state.items() if k != "snapshot"}
             else:
+                check(has_state, "No reviewed.json in the state directory. Check --state.")
                 # A closed ID can be reused. Only the open maps describe this item.
                 followups = state.get("followups", {})
                 check(args.followup in followups, f"Unknown open follow-up {args.followup!r}")

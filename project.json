@@ -1102,7 +1102,7 @@
     "callerIntake": {
       "source": "experiments/factory/ongoing/intake.py",
       "observed": "A focused status read joins an open reminder to any saved caller review by exact ID. Scans still mark saved reviews and optionally compare paths touched in the batch with paths still different since assessment.",
-      "sha256": "d565ce3e19418790936e31adfddb56ce776e26870613056f9b2cff7b95e69bc3"
+      "sha256": "6de5e463df7c90bc0fbcd07fc89b9a51074761973c2e85a225de5c4272461bc3"
     },
     "callerVisits": {
       "source": "experiments/factory/ongoing/click-replay/handoff.py",
@@ -1146,8 +1146,8 @@
     },
     "offlineStatus": {
       "source": "experiments/factory/ongoing/test_intake.py",
-      "observed": "With only local saved state, exact selection returned the open reminder and any saved review. Closed and partial IDs failed, plain status kept its shape and saved bytes did not change.",
-      "sha256": "48310f78f42d955c9c7618183680047ea6ade82490ea1844b526597747b6ecd2"
+      "observed": "Focused status distinguished missing state from an unknown ID. Closed, partial, case-shifted and space-padded IDs failed. An exact open ID returned its reminder and any saved review. Plain status and saved bytes stayed unchanged.",
+      "sha256": "2201ed7298d85ac2aabbd9eb82d2b19f34414eec6be56e0335360054bac57f17"
     }
   },
   "commitments": {
@@ -1322,7 +1322,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "reviewReturn",
-            "reviewed": "37a783c73128e655cebccbb16e83023e6352ae0ceba169a1b694bf4f16a004c7"
+            "reviewed": "231eef28e1f5458650c9a81eac4892981610f2933be65f66aed386d4f44e2041"
           }
         },
         "savedPaths": {
@@ -1336,7 +1336,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "reviewPaths",
-            "reviewed": "930829f1b89c3469d86b96f60e4c5ae0c6ba8cd1b6fdc7087ded9d9322293ec9"
+            "reviewed": "386ee051f60700baa41d48e92df2c0fdc7eef4391efc255384364c26d3a1ab23"
           }
         }
       }

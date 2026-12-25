@@ -29,9 +29,17 @@ class FollowupStatus(unittest.TestCase):
                      reviews={"caller": saved}, recent=[{"closed": {"old": "Checked"}}])
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "reviewed.json"
+            command = [sys.executable, "-B", intake.__file__, "--state", directory, "status"]
+            missing = subprocess.run([*command, "--followup", "caller"], cwd=directory,
+                                     capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 2)
+            self.assertEqual(missing.stdout, "")
+            self.assertIn("No reviewed.json", missing.stderr)
+            self.assertEqual(json.loads(subprocess.check_output(command, cwd=directory)), {})
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
             path.write_text(json.dumps(state), encoding="utf-8")
             before = path.read_bytes()
-            command = [sys.executable, "-B", intake.__file__, "--state", directory, "status"]
 
             for name, reminder, review in (("caller", "Recheck before the upgrade", saved),
                                            ("guide", "Read the guide", None)):
@@ -40,7 +48,7 @@ class FollowupStatus(unittest.TestCase):
                     self.assertEqual(json.loads(result),
                                      dict(id=name, current_reminder=reminder, saved_review=review))
 
-            for name in ("old", "call"):
+            for name in ("old", "call", "CALLER", "caller ", " caller", ""):
                 with self.subTest(name=name):
                     result = subprocess.run([*command, "--followup", name], cwd=directory,
                                             capture_output=True, text=True)
