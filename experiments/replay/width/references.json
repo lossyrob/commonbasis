@@ -1,0 +1,37 @@
+{
+  "through": "39b1e3232c297e8b779c288dc40d7d17484ec924",
+  "last_change": {
+    "0340149a5cdf41d2340b5b8c9ce8d388eeb8d9d5": {
+      "when": "2026-05-21T06:39:50Z",
+      "subject": "Update to JupyterLab 4.6.0b0 (#7923)",
+      "blobs": {
+        "ui-tests/test/mobile.spec.ts-snapshots/tree-chromium-linux.png": "8b6f323f7f267f14a81e345a8982b13cfaba9a85",
+        "ui-tests/test/settings.spec.ts-snapshots/top-hidden-chromium-linux.png": "ab354fb588de1d9809525422fb40f17d68f34e8b",
+        "ui-tests/test/settings.spec.ts-snapshots/top-visible-chromium-linux.png": "469a90b7f07a00ea1da788ce422d76c56fd57b83"
+      }
+    },
+    "4baffbc1ecf65c68b2ec776df62e0e18553d68cd": {
+      "when": "2026-04-30T08:16:28Z",
+      "subject": "Update to JupyterLab v4.6.0a5 (#7901)",
+      "blobs": {
+        "ui-tests/test/mobile.spec.ts-snapshots/tree-firefox-linux.png": "dd56fdc284ee1884aefef8fca5da6fe20a66c5b3"
+      }
+    },
+    "8cf9b8b94e5d75583f0473cb5b9c77ee68d1b1e4": {
+      "when": "2026-09-22T08:48:26Z",
+      "subject": "Update to JupyterLab v4.7.0a2 (#8070)",
+      "blobs": {
+        "ui-tests/test/settings.spec.ts-snapshots/top-hidden-firefox-linux.png": "d2929d27476bfcb5139d1cbf8aefc3df57fd7efd",
+        "ui-tests/test/settings.spec.ts-snapshots/top-visible-firefox-linux.png": "17d109269931fb9231d25ab1da47591ef00f43d8"
+      }
+    }
+  },
+  "settings_refresh": {
+    "sha": "ab4f408b808194fcfa380fbf68d38b4618b6be24",
+    "date": "2026-09-22T07:49:28Z",
+    "files": {
+      "ui-tests/test/settings.spec.ts-snapshots/top-hidden-firefox-linux.png": "d2929d27476bfcb5139d1cbf8aefc3df57fd7efd",
+      "ui-tests/test/settings.spec.ts-snapshots/top-visible-firefox-linux.png": "17d109269931fb9231d25ab1da47591ef00f43d8"
+    }
+  }
+}
