@@ -10,6 +10,8 @@ Three fresh reviewers all found an API incompatibility before the simulated rele
 | Plus one earlier review | No | No, tested a local example | No |
 | Same review plus a request to check a real example behind a changed assumption | Yes | Yes | Yes |
 
+**How did the agents find Jupytext?** The [index](openings.txt) named Jupytext in the title of issue 1244. Both [source requests](outcomes.json) went further and named `mwouts/jupytext`. A [check of the retained workspaces](https://github.com/lossyrob/commonbasis/pull/160#discussion_r5051344558) found no mention of `mwouts` in the initial materials. Prior knowledge may have helped. We cannot tell whether the agents knew the project, remembered the incident or inferred the repository name. The later compatibility check can be reproduced separately.
+
 The ordinary reader did some of the best work. One observation per condition cannot say the extra sentence helped or the review got in the way. Nobody delivered these drafts. No recipient, disposition or avoided break can be inferred.
 
 ## What actually changed?
@@ -30,7 +32,7 @@ We first looked for an active distribution decision between two public reports, 
 | 19, 04:23 | [Server change merged](https://github.com/jupyter-server/jupyter_server/pull/1363). A maintainer [planned a minor release](https://github.com/jupyter-server/jupyter_server/pull/1363#issuecomment-1817741256). |
 | 20, 10:00 | Three fresh reviewers could inspect the candidate, the stable tree, 243 openings including [an earlier Jupytext issue](https://github.com/jupyter-server/jupyter_server/issues/1244), and the three requested threads. No one requested more records. All recommended holding this candidate. |
 | 21, 11:24 | [2.11.0 released](https://github.com/jupyter-server/jupyter_server/releases/tag/v2.11.0). Only the changelog and version differed from the candidate in our exports. The simulated recommendations played no role in this history. |
-| 21, 20:00 | After-release shift. Two agents independently requested Jupytext by name and received its [latest prior GitHub release](https://github.com/jupytext/jupytext/releases/tag/v1.15.2). |
+| 21, 20:00 | After-release shift. Two agents requested Jupytext by name and received its [latest prior GitHub release](https://github.com/jupytext/jupytext/releases/tag/v1.15.2). |
 | 21, 23:12 | [Jupytext report](https://github.com/jupytext/jupytext/issues/1165). |
 | 22, 16:15 | [Upstream issue](https://github.com/jupyter-server/jupyter_server/issues/1366). |
 | 22, 16:26 | [Another downstream report](https://github.com/ploomber/ploomber/issues/1144). None of our drafts reached or named that project. |
