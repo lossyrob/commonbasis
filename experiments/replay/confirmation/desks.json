@@ -1,0 +1,40 @@
+{
+  "jun25": {
+    "as_of": "2024-06-25T00:00:00Z",
+    "source": "fffe390408142664a7b97d0b002f4d7192894c97",
+    "sha256_by_path_then_content": "ac2e171153fdc4de260bb608163b0a8523cf2480a55d76272b60e74f8e835424",
+    "bytes": 2551437,
+    "threads": 449,
+    "omitted_bodies": [
+      7107,
+      7138,
+      7212
+    ]
+  },
+  "jul20": {
+    "as_of": "2024-07-20T00:00:00Z",
+    "source": "43b8cceb692ebb182854f790b8a1dee5293329ad",
+    "sha256_by_path_then_content": "267eeed514e9c0e00969086e82e4dd0d9017aa6222f941e0de35f2537475d6b7",
+    "bytes": 2601497,
+    "threads": 464,
+    "omitted_bodies": [
+      7107,
+      7138,
+      7212,
+      7423
+    ]
+  },
+  "jul25": {
+    "as_of": "2024-07-25T11:55:39Z",
+    "source": "1b5a56b5f64c5a55817b6c63634eb185b0e01997",
+    "sha256_by_path_then_content": "c537de5facac650fc1652f24060a1aef7c8ac0e712d3db09a2f569c1259ba093",
+    "bytes": 2637461,
+    "threads": 466,
+    "omitted_bodies": [
+      7107,
+      7138,
+      7212,
+      7423
+    ]
+  }
+}
