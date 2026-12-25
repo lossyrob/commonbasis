@@ -17,6 +17,12 @@ def instant(value):
 
 
 class Toolbar(unittest.TestCase):
+    def test_archive(self):
+        data = b"".join(p.name.encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n")
+                        for p in sorted(ROOT.glob("*.json")))
+        self.assertEqual(sha256(data).hexdigest(),
+                         "7e080ac88938ebee2c7f45a2fcb7dd93afd1bfeb27efa948cb5effceb80b7570")
+
     def test_revisions(self):
         record = read("evidence")
         h = record["history"]
