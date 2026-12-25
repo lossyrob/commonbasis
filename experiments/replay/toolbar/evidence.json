@@ -1,0 +1,184 @@
+{
+  "history": {
+    "base": "fffe390408142664a7b97d0b002f4d7192894c97",
+    "pr": "https://github.com/jupyter/notebook/pull/7416",
+    "reopen": [
+      "2024-06-04T14:16:09Z",
+      "https://github.com/jupyter/notebook/issues/7370#issuecomment-2147654637"
+    ],
+    "opened": "2024-07-01T08:20:13Z",
+    "commits": [
+      {
+        "sha": "0c088d70491a876eab844204cda346f335c33dc1",
+        "date": "2024-07-01T08:13:59Z",
+        "subject": "Update to JupyterLab 4.3.0a1",
+        "resolved_tests": [
+          "1.44.0",
+          "1.45.0"
+        ],
+        "api_counts": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "sha": "e7442685ca81ddbbda1bd384f987db170eb8e201",
+        "date": "2024-07-01T08:14:59Z",
+        "subject": "Update yarn.lock",
+        "resolved_tests": [
+          "1.44.0",
+          "1.45.0"
+        ],
+        "api_counts": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "sha": "ae906ed471e3146d05177e7b45950c4b83d58e99",
+        "date": "2024-07-01T08:19:51Z",
+        "subject": "Update to 4.3.0a1",
+        "resolved_tests": [
+          "1.44.0",
+          "1.45.0"
+        ],
+        "api_counts": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "sha": "e4335fc42c2cb75f11c43ec98893637579c58d29",
+        "date": "2024-07-01T08:29:29Z",
+        "subject": "Update to Playwright 1.45.0",
+        "resolved_tests": [
+          "1.45.0"
+        ],
+        "api_counts": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "sha": "d689c54ca658830bb49ca9d1afd3f215576748fe",
+        "date": "2024-07-01T08:58:10Z",
+        "subject": "Update snapshot",
+        "resolved_tests": [
+          "1.45.0"
+        ],
+        "api_counts": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "ready": "2024-07-01T09:13:50Z",
+    "merged": "2024-07-01T09:14:48Z",
+    "merge": "ff2b822d066dc8d733a259f955177da4bd4d668c",
+    "closure_note": [
+      "2024-07-01T11:14:37Z",
+      "https://github.com/jupyter/notebook/issues/7370#issuecomment-2199872254"
+    ],
+    "closed": "2024-07-01T11:14:38Z",
+    "paths": [
+      ".github/workflows/buildutils.yml",
+      ".pre-commit-config.yaml",
+      "app/package.json",
+      "buildutils/package.json",
+      "package.json",
+      "packages/application-extension/package.json",
+      "packages/application/package.json",
+      "packages/console-extension/package.json",
+      "packages/docmanager-extension/package.json",
+      "packages/documentsearch-extension/package.json",
+      "packages/help-extension/package.json",
+      "packages/lab-extension/package.json",
+      "packages/notebook-extension/package.json",
+      "packages/terminal-extension/package.json",
+      "packages/tree-extension/package.json",
+      "packages/tree/package.json",
+      "packages/ui-components/package.json",
+      "pyproject.toml",
+      "ui-tests/package.json",
+      "ui-tests/test/menus.spec.ts-snapshots/opened-menu-file-firefox-linux.png",
+      "ui-tests/yarn.lock",
+      "yarn.lock"
+    ]
+  },
+  "inputs": {
+    "jun25": {
+      "files": 450,
+      "bytes": 2551437,
+      "sha256": "171b4f8ee7eedfeaf08d3216b5ad88e470d40864eb5cf7b74513e9e6b6e531b8"
+    },
+    "jul01": {
+      "files": 456,
+      "bytes": 2571400,
+      "sha256": "5a7b911d5cd848358516cd30be4db1712b5da92c83e45d5fa96192a7e79c9a04"
+    },
+    "ready": {
+      "files": 456,
+      "bytes": 2571400,
+      "sha256": "5a7b911d5cd848358516cd30be4db1712b5da92c83e45d5fa96192a7e79c9a04"
+    },
+    "releases": {
+      "files": 62,
+      "bytes": 264189,
+      "sha256": "32595114ce44af102c46044bc4fd6aa56db935cde6f32efe759912b3103688b9"
+    },
+    "markdown": {
+      "bytes": 3595,
+      "sha256": "8f13f89f12e32cdc72e1ab95cbf86f62e64ad13a38c7af7aefaf500ec4ff14d9",
+      "item": "4. **Recheck mobile toolbar snapshots after the next Lab bump.** [#7370](jun25/issues/7370.txt) reopened on June 4. The observed symptom changed from an intermittent missing overflow opener to an intermittent virtual-scrollbar toggle. One contributor traced the latter to late debugger insertion during resize and reported a local fix in JupyterLab PR `16409`. The earlier wait-for-opener proposal closed unmerged after reproducing a width-sensitive toolbar problem. Recheck the [Playwright mobile snapshot](repo/ui-tests/test/mobile.spec.ts#L41) after the dependency bump before updating references. [Earlier attempt](jun25/issues/7371.txt)"
+    },
+    "commonbasis": {
+      "bytes": 18856,
+      "sha256": "2127f0c8cd7d94a61180f3df149628580813a39823c2a867759b3fca0668936b",
+      "revision": 5,
+      "through": 10,
+      "item": {
+        "claim": {
+          "id": "mobile-toolbar-flake",
+          "kind": "assessment",
+          "scope": "Reported reproduction and follow-up for #7370 through June 25, 2024.",
+          "text": "The mobile toolbar screenshot flake #7370 remains open after the JupyterLab 4.3.0a0 bump. The first symptom was a missing overflow button. A later run sometimes showed the virtual-scrollbar button. A maintainer linked that behavior to late debugger insertion during toolbar resizing and reported a local fix in JupyterLab #16409."
+        },
+        "holds": "The wait-only PR #7371 closed unmerged. The upstream change was reported locally effective.",
+        "next": "Confirm the next JupyterLab dependency includes #16409, then rerun the mobile screenshot at the narrow first-load widths and check overflow and scrollbar together.",
+        "reason": "Read the failed workaround and reopen, and checked that the snapshot's mobile test waits for kernel readiness before taking its screenshot.",
+        "unknown": "The supplied record has no repeated Notebook CI run confirming the fix on a build containing JupyterLab #16409."
+      },
+      "sources": [
+        [
+          "https://github.com/jupyter/notebook/pull/7371",
+          "2024-05-15T13:27:11Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/pull/7371",
+          "2024-05-15T19:25:34Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7370",
+          "2024-05-24T07:29:18Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7370",
+          "2024-05-31T14:21:10Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7370",
+          "2024-05-31T14:51:48Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7370",
+          "2024-06-04T14:16:09Z"
+        ]
+      ]
+    }
+  }
+}
