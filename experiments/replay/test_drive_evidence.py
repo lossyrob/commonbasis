@@ -1,5 +1,6 @@
 """Offline checks of the saved report and the limits of its applicability."""
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import unittest
@@ -52,3 +53,27 @@ class DriveEvidence(unittest.TestCase):
             if hit:
                 stage = {"nb": "shipped", "jl": "lite"}[key]
                 self.assertEqual(sources[stage]["sha256"][path], digest)
+
+    def test_release_clock(self):
+        report = read("release")
+        tree = report["trees"]
+        self.assertEqual(tree["test"], tree["head"])
+        self.assertEqual(tree["test"], tree["landed"])
+        self.assertNotEqual(tree["landed"], tree["tag"])
+        self.assertEqual(report["run"]["commitHash"], read("sources")["shipped"]["commit"])
+        self.assertEqual(report["stats"]["total"], 208)
+        self.assertEqual(report["stats"]["expected"], 208)
+        self.assertEqual(len(report["tests"]), 8)
+        for test in report["tests"]:
+            run, = test["attempts"]
+            self.assertEqual((run["retry"], run["status"]), (0, "passed"))
+        paths = [r for r in report["tests"] if r["line"] == 81]
+        self.assertEqual(sorted(r["browser"] for r in paths), ["chromium", "firefox"])
+        for r in paths:
+            run, = r["attempts"]
+            self.assertEqual(run["path_equalities"], [86, 92, 97])
+            self.assertGreater(run["startTime"], report["published"])
+        raw = b"".join(p.name.encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n")
+                       for p in sorted(ROOT.glob("*.json")))
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "5080770cd3af3a56daaef3a7c7d604b9713df46f8d828f8fbbfc70fd5b2d306b")

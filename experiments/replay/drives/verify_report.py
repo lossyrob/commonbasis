@@ -49,7 +49,8 @@ def extract(data, receipt):
 
 
 if __name__ == "__main__":
-    saved = json.loads(Path(__file__).with_name("receipt.json").read_bytes())
+    file = "release.json" if sys.argv[2:] == ["--release"] else "receipt.json"
+    saved = json.loads(Path(__file__).with_name(file).read_bytes())
     path = Path(sys.argv[1])
     check(path.stat().st_size == saved["archive"]["size_in_bytes"], "size")
     print(extract(path.read_bytes(), saved), "test results matched")
