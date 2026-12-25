@@ -30,6 +30,24 @@ class Routes(unittest.TestCase):
                 self.assertTrue(visit["start"] < e["at"] <= e["updated"] <= visit["end"])
                 self.assertTrue(e["url"].startswith(e["parent"] + "#issuecomment-"))
 
+    def test_release_text(self):
+        data = (Path(__file__).parent / "routes" / "release.json").read_bytes()
+        self.assertEqual(sha256(data.replace(b"\r\n", b"\n")).hexdigest(),
+                         "ff4dc51c16d17d9e50f4c3ad97e1515874e89d9354b90df20060fdb32d03266a")
+        r = json.loads(data)
+        self.assertLessEqual(r["published_at"], r["updated_at"])
+        self.assertLess(r["updated_at"], r["opened"])
+        self.assertEqual(r["opened"], capture()[0]["pulls"][0]["created"])
+        self.assertEqual(r["release_lookup"][0], [])
+        self.assertEqual(len(r["results"]), 36)
+        self.assertEqual(len({row[0] for row in r["results"]}), 36)
+        self.assertEqual(sum(row[2] for row in r["results"]), 2722)
+        for number, text, _, exact, _, local, document in r["results"]:
+            self.assertEqual(exact, [])
+            self.assertEqual(text, local)
+            self.assertEqual(text, ["mobile-toolbar-flake"] if number == 16409 else [])
+            self.assertEqual(document, bool(text))
+
     def test_lookup_equivalence(self):
         for prior in capture():
             seen = set()
