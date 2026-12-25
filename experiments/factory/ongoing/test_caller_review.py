@@ -169,6 +169,30 @@ class HandOff(GitHistory):
         current = self.scan(6, touched, details=True)
         self.assertEqual(current["caller_review_context"][ID]["changed_since_review"], [])
 
+    def test_review_context_points_to_old_path_and_resume_finds_replacement(self):
+        self.scan(1, self.original)
+        self.accept(self.draft())
+        self.scan(2, self.original)
+        self.accept(caller_review.draft(self.state, self.repo, self.lib,
+                                        start=dict(self.plan, id="build", distribution="tool")))
+        self.git("mv", "requirements.txt", "requirements-prod.txt")
+        moved = self.commit("", CALL)
+        batch = self.scan(3, moved)
+        intake.record(self.state, batch["token"], "Check before release",
+                      {ID: "Revisit the release check"}, {})
+        quiet = self.scan(4, moved, details=True)
+        self.assertFalse(quiet["changed"])
+        context = quiet["caller_review_context"]
+        self.assertEqual(context["build"]["changed_since_review"], [])
+        self.assertEqual(context[ID]["changed_since_review"], ["requirements.txt"])
+        intake.record(self.state, quiet["token"], "Verified build", {}, {"build": "Unaffected"})
+        remaining = self.scan(5, moved, details=True)
+        self.assertEqual(list(remaining["caller_review_context"]), [ID])
+        prior = self.draft(resume=True)["previous"]
+        self.assertEqual(prior["changed_paths"], ["requirements-prod.txt", "requirements.txt"])
+        self.assertEqual(prior["current_reminder"], "Revisit the release check")
+        self.assertEqual(prior["assessment"], READING)
+
     def test_review_context_separates_reverts_from_missing_history(self):
         self.scan(1, self.original)
         self.accept(self.draft())
