@@ -1,5 +1,6 @@
 """Check the public sample, overlap clock, and path comparisons offline."""
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 import runpy
 import unittest
@@ -44,3 +45,32 @@ class Overlap(unittest.TestCase):
         tree = [(rev[:8], p.split("/")[3]) for rev, p, m in rows if p.startswith("/tree/") and m]
         self.assertEqual(Counter(rev for rev, k in tree), {"781dccba": 4, "8bd1704c": 2})
         self.assertEqual([k for rev, k in tree if rev == "8bd1704c"], ["consoles", "terminals"])
+
+    def test_keyword_inside_another_route(self):
+        rows = list(study["routing"](nested=True))
+        self.assertEqual(len(rows), 48)
+        extras = Counter()
+        for sha, path, matches in rows:
+            outer, inner = path.split("/")[1:3]
+            owner = {"notebooks": "application", "edit": "application",
+                     "consoles": "console", "terminals": "terminal"}[outer]
+            self.assertIn(f"packages/{owner}-extension/src/index.ts", matches)
+            if len(matches) > 1:
+                self.assertEqual(len(matches), 2)
+                extras[sha[:8], inner in {"consoles", "terminals"}] += 1
+        self.assertEqual(extras, {("781dccba", True): 6, ("781dccba", False): 4,
+                                  ("8bd1704c", True): 6})
+
+    def test_selection_checks(self):
+        self.assertEqual(study["candidates"](), study["candidates"](False))
+        records = study["read"]("closures")
+        self.assertEqual(len({v["pr"] for v in records}), 200)
+        self.assertEqual({r["pr"] for r in records if r["by"]}, {6966, 6978, 7113, 7301, 7430})
+        rows = list(study["outcomes"]())
+        self.assertEqual({r["other"] for r in rows if r["draft"]}, {7075, 7212, 7321, 7430})
+        self.assertEqual({r["other"] for r in rows if r["linked_close"]}, {7113, 7430, 7784})
+        files = sorted((Path(__file__).parent / "overlap").glob("*.jsonl"))
+        data = b"".join(p.name.encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n")
+                        for p in files)
+        self.assertEqual(sha256(data).hexdigest(),
+                         "35a36ee54a94327992dfb04be3b0944a2cd32db5b00bea7e173f31fcee8d9cf9")
