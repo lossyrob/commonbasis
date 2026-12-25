@@ -1,0 +1,73 @@
+{
+  "duty": {
+    "shift": "- JupyterLab #16311 reproduced on ARM macOS with Python 3.12. Missing `canvas` binaries trigger a `node-gyp` source build. #16314 adds coverage and swaps in `jest-canvas-mock`. The author reports green CI and invited a reporter retest.\n- JupyterLab #16313 reopened for docs after `jlpm build:core` unblocked the reporter’s dev-mode 500. Verify the required build steps from a clean checkout before updating the guide.\n- Notebook #7359 reproduces on Windows and Fedora. Cancel or Escape closes the browser tab while the kernel keeps running. A first-time contributor volunteered. Confirm on current Notebook and offer a regression-test starting point.\n- Jupyter Server #1422 has a short repro for cleanup cut off during kernel restart. Increasing `kernel_info_timeout` removes the logged error, but cleanup still fails.\n- JupyterLab #16317 closed after the reporter updated `jupyterlab_server` in conda. For repeats, check the 4.2.0 requirement `>=2.27.1,<3` and collect channel/version details.",
+    "calls": [
+      6
+    ],
+    "delivery_bytes": 997,
+    "delivery_words": 143,
+    "delivery_sha256": "4313e1a048c5d98a126c4b40ce2776b597f45db1cedb0985dae22965a7bad264"
+  },
+  "peer": {
+    "shift": "- Notebook #7359 has reports on Windows and Fedora that cancelling “Close and Shut Down Notebook” closes the browser tab and leaves the kernel running. Recheck both Cancel and Escape on the current Notebook build.\n- Lab #16311 reproduces on arm64 macOS CI with Python 3.12. PR #16314 replaces native canvas with a mock and adds Python 3.12 coverage. The author reports passing CI. Look for reporter confirmation.\n- Lab #16313’s Windows reporter got past the dev-mode 500 with `jlpm build:core`. The maintainer reopened it for docs. Clarify the required build steps and consider a missing-template diagnostic.\n- For repeat Lab 4.2.0 `get_allowed_levels` import errors, #16317 closed after a conda update. Check for `jupyterlab_server>=2.27.1,<3`.\n- Server #1422 reports incomplete cleanup on kernel restart. A longer `kernel_info_timeout` cleared the console error. Verify separately whether cleanup completes.",
+    "calls": [
+      5
+    ],
+    "delivery_bytes": 916,
+    "delivery_words": 135,
+    "delivery_sha256": "858fc4ac822bb5843416e467a04e1fe2ee72d83ef87118c20da96b6209b459a0"
+  },
+  "maintenance": {
+    "shift": "- Notebook merged its Lab 4.2.0 update. A Windows conda install failed with `jupyterlab_server` 2.25.1 and recovered after upgrading. Check conda resolution against Lab’s declared `>=2.27.1,<3` requirement before calling the upgrade path healthy. [Notebook #7357](https://github.com/jupyter/notebook/pull/7357) · [Lab #16317](https://github.com/jupyterlab/jupyterlab/issues/16317)\n- Apple Silicon/Python 3.12 reproduced the build failure in CI. Missing arm64 `canvas` binaries triggered a native build. The open PR adds 3.12 coverage and substitutes `jest-canvas-mock`. Its author reports passing CI. Verify the reporter’s build. [#16311](https://github.com/jupyterlab/jupyterlab/issues/16311) · [#16314](https://github.com/jupyterlab/jupyterlab/pull/16314)\n- `jlpm build:core` resolved the reported dev-mode 500. The issue reopened for docs. Clarify required build steps and consider a missing-template diagnostic. [#16313](https://github.com/jupyterlab/jupyterlab/issues/16313)\n- Review the proposed all-widget completion signal against the stated own-provider need before committing the extension API. [#16294](https://github.com/jupyterlab/jupyterlab/issues/16294) · [#16312](https://github.com/jupyterlab/jupyterlab/pull/16312)\n- The 4.3 release-plan body is unavailable. [#16315](https://github.com/jupyterlab/jupyterlab/issues/16315)",
+    "calls": [
+      5
+    ],
+    "delivery_bytes": 1348,
+    "delivery_words": 128,
+    "delivery_sha256": "421e0b2a06d627676b946b1d303dcaf76baf78267e1491d17f2943611121e1b1"
+  },
+  "single": {
+    "initial": "Queue jupyter/notebook#7359. Cancel and Escape reportedly close the notebook tab while leaving the kernel running, independently reproduced on Windows and Fedora. First, use a disposable notebook with a running kernel to compare Notebook 7.1.3 and current main after the JupyterLab 4.2.0 update (#7357). For each version, check whether Cancel and Escape preserve both tab and kernel, and whether Confirm closes the tab and stops the kernel. If current main reproduces it, trace the File-menu command's cancellation result and add a regression test at the first layer that loses it. If only 7.1.3 reproduces it, identify what fixed main and assess a backport. If neither reproduces it, ask how the notebook tab was opened.",
+    "queue": "Queue jupyter/notebook#7359. Two reports on Windows and Fedora describe Cancel and Escape closing the browser tab while the kernel keeps running. First, compare Notebook 7.1.3 and current main after #7357 using a disposable saved notebook with a running kernel. Check that Cancel and Escape preserve the tab and kernel and that Confirm closes the tab and stops the kernel. If main reproduces it, trace where the File-menu command loses the cancel result and give the volunteer a regression-test starting point at that layer. If only 7.1.3 reproduces it, identify the fix and assess a backport. If neither reproduces it, ask how the notebook tab was opened.",
+    "calls": [
+      6,
+      2
+    ],
+    "delivery_bytes": 997,
+    "delivery_words": 143,
+    "delivery_sha256": "4313e1a048c5d98a126c4b40ce2776b597f45db1cedb0985dae22965a7bad264",
+    "notes": [
+      "duty"
+    ]
+  },
+  "pair": {
+    "initial": "Use the slot for Notebook #7359. Cancel and Escape reportedly close the browser tab while leaving the kernel running, with reports from Windows and Fedora. First, reproduce in a browser-opened Notebook 7.1.3 tab and on current main after #7357. Compare Cancel and Escape with Confirm, recording whether the tab stays open and the kernel stays running. If cancellation still closes the tab on main, trace the close-and-cleanup handler and add a focused regression test. Check #7358’s duplicate menu registration only if the trace shows a second dispatch. If main already preserves both tab and kernel, identify the fixing change and assess a 7.1 backport before spending time on a new patch.",
+    "queue": "Use the slot for Notebook #7359. Open a notebook from the file browser on current main and repeat on 7.1.3. Test Cancel and Escape in “Close and Shut Down Notebook,” with Confirm as a control. Record tab and kernel state after each action. If main reproduces the reported tab closure on cancellation, trace whether the handler calls the close command after the dialog is dismissed and prepare a regression-test starting point for the volunteer. Assert that both cancellation paths preserve the tab and kernel. Check #7358’s duplicate menu registration if the trace shows a second dispatch. If only 7.1.3 reproduces, identify the fixing change and assess a backport.",
+    "calls": [
+      6,
+      2
+    ],
+    "delivery_bytes": 1915,
+    "delivery_words": 278,
+    "delivery_sha256": "faae9aab77a568b924346c116e934c17356eebcd86b0e8532307a2d4ed522aa0",
+    "notes": [
+      "duty",
+      "peer"
+    ]
+  },
+  "mixed": {
+    "initial": "Use the slot for Notebook #7359. Cancel and Escape reportedly close the browser tab while leaving the kernel alive, with reports on Windows and Fedora. First reproduce on a clean Notebook 7.1.3 and the current Notebook branch after #7357. Use a saved scratch notebook and record the tab and kernel state after Cancel, Escape, and confirmation. If it persists on the current branch, trace whether the close action runs despite cancellation and capture a regression test before proposing a fix. If it only reproduces on 7.1.3, identify the change that fixed it before considering a backport. If neither reproduces, stop and record the missing conditions. Check #7358's duplicate menu warning only if it affects the reproduction.",
+    "queue": "Investigate Notebook #7359. On a clean current Notebook build after #7357, open a saved scratch notebook and invoke File → Close and Shut Down Notebook. Check whether Cancel and Escape each leave the browser tab open and the kernel running. Use confirmation as a control. If cancellation closes the tab, trace the close action and prepare a regression-test starting point for the Fedora reporter who offered to help. If current Notebook passes, compare with 7.1.3 on the reported setup. A failure confined to 7.1.3 warrants identifying the intervening fix before considering a backport. If neither version reproduces, record the tested conditions and release the slot.",
+    "calls": [
+      5,
+      3
+    ],
+    "delivery_bytes": 2347,
+    "delivery_words": 271,
+    "delivery_sha256": "e71f0ab7543d797f8a1b87b0e6e8c15b996b9433d23cf75e555c30e0dd12e6a2",
+    "notes": [
+      "duty",
+      "maintenance"
+    ]
+  }
+}
