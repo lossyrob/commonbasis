@@ -40,7 +40,7 @@ Previous assessment withheld until the evidence is reviewed.
   [Finding](experiments/factory/ongoing/test_caller_review.py) · After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.
 
 **Answered** Can intake surface an outstanding dependency change after recording a different review?
-  [Finding](experiments/factory/ongoing/test_caller_review.py) · In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment.
+  [Finding](experiments/factory/ongoing/test_caller_review.py) · In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment. Under simulated ASCII filesystem decoding, the UTF-8 filename survived the trail, both path comparisons and resume.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 

@@ -54,7 +54,9 @@ def git_output(repo, *args):
 def diff_paths(repo, before, head):
     names = git_output(repo, "diff-tree", "--no-ext-diff", "--no-renames", "-r", "--name-only",
                        "--no-commit-id", "-z", before, head, "--")
-    return [os.fsdecode(name) for name in names.split(b"\0") if name]
+    # Match the UTF-8 names saved by the tree scanner regardless of host
+    # locale. Preserve unrelated non-UTF-8 bytes in the intake trail.
+    return [name.decode("utf-8", "surrogateescape") for name in names.split(b"\0") if name]
 
 
 def commits(repo, start, end):

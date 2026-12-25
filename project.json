@@ -1102,7 +1102,7 @@
     "callerIntake": {
       "source": "experiments/factory/ongoing/intake.py",
       "observed": "Ordinary scans mark saved caller reviews. Optional context compares paths touched in the pending batch and paths still different since each review. Neither signal establishes priority.",
-      "sha256": "04c69f7e5d1662ac73224743a759f86b9004b85c380bccb6abbcd226754a9777"
+      "sha256": "3a7572cf7490f552c572813999dee64d9dd937fee766a3282aa9a62d55a7aa18"
     },
     "callerVisits": {
       "source": "experiments/factory/ongoing/click-replay/handoff.py",
@@ -1122,17 +1122,17 @@
     "reviewReturn": {
       "source": "experiments/factory/ongoing/test_caller_review.py",
       "observed": "After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.",
-      "sha256": "3617bfb24a590f24a08f8064f29df1b5ed1dc09772689357f254df23c6097329"
+      "sha256": "0a6e0260557ba045ba5e70be74ea9f98e4a12eaf53997dde501830997fda51e6"
     },
     "taskStart": {
       "source": "experiments/factory/ongoing/task-start.md",
       "observed": "Two initial designs lost a lead after another assessment. A worker read a challenge through a supplied local CommonBasis view and changed its patch. A fresh investigator followed the reopened question to a file move.",
-      "sha256": "2adae92a02577235e32e4aa76783d44e4a6ffb489af8ad7281088ad62a51e765"
+      "sha256": "903adce79c5183976f18a12168d82af49d18eb12d9a3a02be02f786963057e91"
     },
     "reviewPaths": {
       "source": "experiments/factory/ongoing/test_caller_review.py",
-      "observed": "In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment.",
-      "sha256": "3617bfb24a590f24a08f8064f29df1b5ed1dc09772689357f254df23c6097329"
+      "observed": "In a quiet scan after a move, only the affected review showed the earlier path as changed. Resume also found the new file. Closing the other item preserved the revised reminder alongside the prior judgment. Under simulated ASCII filesystem decoding, the UTF-8 filename survived the trail, both path comparisons and resume.",
+      "sha256": "0a6e0260557ba045ba5e70be74ea9f98e4a12eaf53997dde501830997fda51e6"
     },
     "sourceQuestions": {
       "source": "test_project.py",
@@ -1308,12 +1308,12 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "reviewReturn",
-            "reviewed": "00202e3a4a4ce8f13d0d8080710fd0cc182c634281282e298dd3f87924cf4450"
+            "reviewed": "824d1c2735b26d7a9aaf2aa2ac4c997f9ac418af9bb59bb5d89ac9795932315c"
           }
         },
         "savedPaths": {
           "question": "Can intake surface an outstanding dependency change after recording a different review?",
-          "check": "Move a watched file, advance the queue, then compare a quiet scan with full resume. Check another review and a reverted change.",
+          "check": "Move a watched file, advance the queue, then compare a quiet scan with full resume. Check another review and a reverted change. Verify a UTF-8 filename under a different host decoding.",
           "basis": [
             "callerIntake",
             "callerReview",
@@ -1322,7 +1322,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "reviewPaths",
-            "reviewed": "c4a470afe0c6fd3a021909118666ab5e1a789c21e8196263d8cb258fdc29acf4"
+            "reviewed": "aeb2646b5ba08a814bf30d286a4b998fb2ad20d0cce27b9f37f617ad2638cfcd"
           }
         }
       }

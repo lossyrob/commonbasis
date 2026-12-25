@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from unittest.mock import patch
 
 import caller_review
 import intake
@@ -192,6 +193,45 @@ class HandOff(GitHistory):
         self.assertEqual(prior["changed_paths"], ["requirements-prod.txt", "requirements.txt"])
         self.assertEqual(prior["current_reminder"], "Revisit the release check")
         self.assertEqual(prior["assessment"], READING)
+
+    def test_review_paths_use_the_same_encoding_as_the_saved_tree(self):
+        # Use the index so the host filesystem need not support this name.
+        name = "requirements-東京.txt"
+
+        def version(data):
+            git = ["git", "-C", str(self.repo)]
+            oid = subprocess.check_output(git + ["hash-object", "-w", "--stdin"],
+                                          env=intake.git_env(), input=data).strip()
+            subprocess.run(git + ["update-index", "-z", "--index-info"], check=True,
+                           env=intake.git_env(), input=b"100644 " + oid + b"\t" + name.encode() + b"\0")
+            self.git("commit", "-qm", "Change pin")
+            return self.git("rev-parse", "HEAD")
+
+        first = version(b"lib==1\n")
+        self.scan(1, first)
+        self.accept(self.draft())
+        later = version(b"lib==2\n")
+        decode = intake.os.fsdecode
+
+        def ascii_host(value):
+            if isinstance(value, bytes):
+                return value.decode("ascii", "surrogateescape")
+            return decode(value)
+
+        with patch.object(intake.os, "fsdecode", ascii_host):
+            batch = self.scan(2, later, details=True)
+            context = batch["caller_review_context"][ID]
+            resumed = self.draft(resume=True)
+        for paths in (batch["commits"][0]["paths"], context["touched_in_batch"],
+                      context["changed_since_review"], resumed["previous"]["changed_paths"]):
+            with self.subTest(paths=paths):
+                self.assertEqual(paths, [name])
+
+    def test_trail_preserves_non_utf8_bytes_in_unrelated_paths(self):
+        with patch.object(intake, "git_output", return_value=b"one-\xff\0two-\xfe\0"):
+            paths = intake.diff_paths(self.repo, self.original, self.original)
+        self.assertEqual([p.encode("utf-8", "surrogateescape") for p in paths],
+                         [b"one-\xff", b"two-\xfe"])
 
     def test_review_context_separates_reverts_from_missing_history(self):
         self.scan(1, self.original)

@@ -28,6 +28,12 @@ A third worker started from `intake.py` with the [combined proposal](https://git
 
 The investigator would reopen the review whose saved requirements file disappeared. The other review had no path differences. Full resume also found the replacement file. Closing the unrelated review left the earlier assessment and updated reminder distinct. This is why a path hint can guide an investigation but cannot replace it. The [tests](test_caller_review.py) cover the underlying cases. We kept the discovery of replacement paths in full resume.
 
+## What independent review caught
+
+The [PR reviewer](https://github.com/lossyrob/commonbasis/pull/176#pullrequestreview-6510255218) found that sharing the Git path reader introduced a regression. The saved tree used UTF-8. The diff reader depended on the host filesystem encoding. With ASCII decoding simulated, a change to `requirements-東京.txt` disappeared from both optional path lists and from full resume. Ordinary UTF-8 testing had passed.
+
+Europa reproduced all three misses and a misdecoded name in the commit trail. The shared reader now decodes Git names as UTF-8 and preserves otherwise undecodable bytes in the trail. Full review still requires a readable UTF-8 tree. The new fixture writes the filename directly to a temporary Git index and checks all four results. Changing these inputs reopened both questions from the intake file before reassessment.
+
 ## Repeat the check
 
 From the repository root, compare the source reading in the two revisions above in separate checkouts and again after the evidence update. The commands use the current checkout. No provider or live project is needed.
