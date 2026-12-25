@@ -27,6 +27,26 @@ class Width(unittest.TestCase):
             self.assertEqual(sha256((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
                              .hexdigest(), digest)
 
+    def test_reference_history(self):
+        raw = (ROOT / "references.json").read_bytes()
+        self.assertEqual(sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
+                         "9c0bbb568878a346c037063f00b12409a32f66d31521f93ed02e35472d58a5d6")
+        refs, h = json.loads(raw), read("history.json")
+        self.assertEqual(refs["through"], h["contributor"][0]["parents"][0])
+        changes = list(refs["last_change"].values())
+        self.assertEqual({k: v for c in changes for k, v in c["blobs"].items()}, h["original"])
+        latest = max(changes, key=lambda c: c["when"])
+        self.assertEqual(latest["blobs"], refs["settings_refresh"]["files"])
+        dates = {k: c["when"][:10] for c in changes for k in c["blobs"]}
+        for name, path in (("tree", "mobile"), ("top-hidden", "settings"),
+                           ("top-visible", "settings")):
+            def day(browser):
+                return dates[f"ui-tests/test/{path}.spec.ts-snapshots/{name}-{browser}-linux.png"]
+            if name == "tree":
+                self.assertEqual((day("firefox"), day("chromium")), ("2026-04-30", "2026-05-21"))
+            else:
+                self.assertEqual((day("chromium"), day("firefox")), ("2026-05-21", "2026-09-22"))
+
     def test_separate_actions(self):
         actions = read("history.json")["actions"]
         start = actions["7423"]["mergedAt"]

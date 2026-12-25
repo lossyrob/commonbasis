@@ -4,7 +4,7 @@
 
 **One upgrade created two different jobs.** Add a file filter after the dependency lands. Retire a temporary allowance in the screenshot tests once the layout is stable. The same maintainer opened both issues. The filter landed the following day. The exception lasted two years and changed twice along the way.
 
-The useful intervention would have been a question at the point someone proposed widening that allowance. **If we remove it for one run, which images differ, and do the same differences repeat?** This would put the reason for the exception in front of the person editing the check. It gives no reason to interrupt everyone working on the file browser.
+Two moments stand out. Someone proposed widening the allowance. A later upgrade refreshed only one browser's references for the same settings checks. The second moment gives a more specific question. **If we remove it for one run, which images differ, and do the same differences repeat?** This would put the reason for the exception in front of the person editing the check. It gives no reason to interrupt everyone working on the file browser.
 
 ## Follow what the owners actually did
 
@@ -29,7 +29,21 @@ The contributor ran a useful comparison in their fork **before opening the upstr
 | [Replace just the three images](https://github.com/VaibhavGaneriwala/notebook/actions/runs/36811780970) | All 156 tests passed. The two failed attempts had produced byte-identical actual images for each case. Those files match the three replacements exactly. |
 | [Same source upstream](https://github.com/jupyter/notebook/actions/runs/36818007427), [refreshed branch](https://github.com/jupyter/notebook/actions/runs/38184902339) and [merged result](https://github.com/jupyter/notebook/actions/runs/38698256773) | All six comparisons passed on their first attempt in all three reports. A separate notebook test file had a retry on main. The other three reference images were unchanged from the parent. |
 
-All three observed differences fit within 400 and exceed 300. The August change also altered how the browser waited and captured the page. Projecting October's numbers back onto the earlier test would assume the same rendered pixels. Even the September and October runs happened on different days in different repositories. The passing report has no corresponding actual images to compare. We cannot date the first divergence, identify its cause or establish a user-visible defect.
+## The passing images were newer
+
+Io [challenged the comparison](https://github.com/lossyrob/commonbasis/pull/171#discussion_r5052755866). Here is when each reference last changed on main before removal, verified by [path and Git blob](references.json).
+
+| Comparison | Failed on October 1 | Passed on October 1 |
+| --- | --- | --- |
+| Mobile tree | Firefox · [April 30](https://github.com/jupyter/notebook/pull/7901) | Chromium · [May 21](https://github.com/jupyter/notebook/pull/7923) |
+| Header hidden | Chromium · May 21 | Firefox · [September 22](https://github.com/jupyter/notebook/pull/8070) |
+| Header visible | Chromium · May 21 | Firefox · September 22 |
+
+**Browser and reference age vary together.** The two Firefox settings references were only nine calendar days old. A passing comparison supports the newer reference under the tested conditions. It cannot show that the layout in that browser stayed the same over the preceding months.
+
+The observable windows for drift relative to these references start at their introduction on main, April 30 for mobile and May 21 for both settings images. All three mismatches were visible by October 1. Those dates bound the age of the specific comparisons. The first instant the rendered layout differed from the reference remains unknown. A reference could already differ when committed.
+
+All three observed differences fit within 400 and exceed 300. The August change also altered how the browser waited and captured the page. Projecting October's numbers back onto the earlier test would assume the same rendered pixels. Even the September and October runs happened on different days in different repositories. The passing report has no corresponding actual images to compare. We cannot establish an earlier pixel count, a cause or a user-visible defect.
 
 ## When would a dependency alert have helped?
 
@@ -40,6 +54,8 @@ The [September upgrade](https://github.com/jupyter/notebook/pull/8070) moved to 
 ## What could maintenance add?
 
 **At the change to 400**, the two files cited in the removal issue were enough to identify a place to look. Following those paths after the original merge yields five later commits through removal. [One](https://github.com/jupyter/notebook/pull/7790/files) left the relevant assertion alone. [Another](https://github.com/jupyter/notebook/pull/7911/files) made the first settings comparison a soft assertion. In the failed October run the second comparison also produced a result. A watch on the pixel limit alone would miss that change. A watch on the whole file still needs interpretation.
+
+**At the September upgrade**, [one commit](https://github.com/jupyter/notebook/commit/ab4f408b808194fcfa380fbf68d38b4618b6be24) replaced exactly the two Firefox settings references. July's upgrade and August's widening had changed none of these six files. This is the sharper point to ask whether the same header states in Chromium still matched their older references without the allowance. No evidence shows what that run would have returned in September.
 
 **At removal**, check for existing work before sending anything. The [issue timeline](https://api.github.com/repos/jupyter/notebook/issues/7476/timeline) already pointed to a [fork PR](https://github.com/VaibhavGaneriwala/notebook/pull/1) at 03:32 UTC. The first green replacement report was created at 03:52, **71 minutes 45 seconds before** the 05:03 upstream opening. Asking the contributor then to try removing the allowance would repeat completed work. A reviewer could still check the replacements against the failed images and the unchanged controls.
 
