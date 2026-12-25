@@ -233,6 +233,17 @@ class HandOff(GitHistory):
         self.assertEqual([p.encode("utf-8", "surrogateescape") for p in paths],
                          [b"one-\xff", b"two-\xfe"])
 
+    def test_review_context_keeps_paths_touched_only_in_an_earlier_commit(self):
+        self.scan(1, self.original)
+        self.accept(self.draft())
+        self.manifest.write_text("lib==2\n", encoding="utf-8")
+        self.commit("", CALL)
+        last = self.commit("", FALLBACK)
+        batch = self.scan(2, last, details=True)
+        self.assertEqual([c["paths"] for c in batch["commits"]], [["requirements.txt"], ["test_app.py"]])
+        self.assertEqual(batch["caller_review_context"][ID]["touched_in_batch"],
+                         ["requirements.txt", "test_app.py"])
+
     def test_review_context_separates_reverts_from_missing_history(self):
         self.scan(1, self.original)
         self.accept(self.draft())

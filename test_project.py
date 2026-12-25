@@ -624,7 +624,13 @@ class ProjectTests(unittest.TestCase):
         self.review(probe, "Gap")
         ref = "service.md#limits"
         original = self.by_source(ref)
-        self.assertNotIn("observations", original)
+        link = dict(role="basis", source=ref, match="exact", status="unchanged")
+        self.assertEqual(original, dict(
+            source=ref, recorded=[], mentions=[], unread_passages=[], scope=project.SOURCE_SCOPE,
+            goals=[dict(id=name, goal=name, via=[link]) for name in ("deploy", "rollback")],
+            outstanding=[dict(id="approval", title="Go live?", source="intent.md", wait="Ask owner",
+                              recheck=["Check both versions together. Other check"],
+                              via=[dict(role="goal", id="deploy")], decision_due=False)]))
         before = {f: f.read_bytes() for f in self.root.iterdir()}
         view = self.source_reading(ref)
         self.assertEqual(original["outstanding"], view["outstanding"])
