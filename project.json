@@ -1047,7 +1047,7 @@
     "periodTwelve": {
       "source": "experiments/factory/periods/12.md",
       "observed": "Two owners with a path check left working paths alone. Three owners without a freshness prompt still fixed the job at a supplied appointment. After a simulated release only one of three shifts drafted a note to the affected extension team. Delivery remains unverified.",
-      "sha256": "a53b9bf8976688cb81fc5732959a7bb623f96c7c5320136f355c6407ff54c58b"
+      "sha256": "671bc9842c59af4ebd07fcf9195c0a60a681ae619f835e26df4004f263a73b35"
     }
   },
   "commitments": {
@@ -1161,7 +1161,7 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "942c91b1a3ee7beb3711f491600a6e9bf845fed5294bb25b4a96aac21cdd803c"
+            "reviewed": "4adab6bea40335d521aabb49d85e33919970a577450f1107f4fd56a9121f512d"
           }
         },
         "unassistedRouting": {
