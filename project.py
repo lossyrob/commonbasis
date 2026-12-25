@@ -460,7 +460,42 @@ def repository_key(source):
     return source
 
 
-def source_work(root, plan, items, source, *, scan=None):
+def _source_reading(row, matched, facts, readings):
+    """Only follow the probe's declared inputs. Sharing a goal is insufficient."""
+    def include(key):
+        fact = facts[key]
+        item = dict(source=fact["source"], status=fact["status"])
+        if fact["status"] == "unchanged":
+            item["observed"] = fact["observed"]
+        readings[key] = item
+
+    include(row["intent"])
+    for key in matched:
+        include(key)
+    result = dict(intent=row["intent"])
+    if "condition" in row:
+        result["condition"] = row["condition"]
+    probes = {}
+    for name, probe in row["probes"].items():
+        inputs = [row["intent"], *probe["basis"]]
+        via = [key for key in inputs if key in matched]
+        if not via:
+            continue
+        item = dict(via=via, question=probe["question"], status=probe["status"], check=probe["check"])
+        if "evidence" in probe:
+            include(probe["evidence"])
+            item["evidence"] = probe["evidence"]
+        stale = [key for key in inputs if facts[key]["status"] != "unchanged"]
+        if stale:
+            item["stale"] = stale
+            for key in stale:
+                include(key)
+        probes[name] = item
+    result["probes"] = probes
+    return result
+
+
+def source_work(root, plan, items, source, *, scan=None, with_observations=False):
     """Trace locally recorded references without fetching any external sources."""
     name, _, anchor = source.partition("#")
     if not name.strip():
@@ -499,16 +534,22 @@ def source_work(root, plan, items, source, *, scan=None):
             if link := citation("decision", check["source"], status=check["status"]):
                 via.setdefault(key, []).append(link)
 
-    goals = []
+    goals, readings = [], {}
     for row in plan["rows"]:
         links = []
         for ref in row["refs"]:
             fact = plan["facts"][ref]
             role = "intent" if ref == row["intent"] else "basis"
             if link := citation(role, fact["source"], status=fact["status"]):
+                if with_observations:
+                    link["observation"] = ref
                 links.append(link)
         if links:
-            goals.append(dict(id=row["id"], goal=row["goal"], via=links))
+            goal = dict(id=row["id"], goal=row["goal"], via=links)
+            if with_observations:
+                matched = [link["observation"] for link in links]
+                goal.update(_source_reading(row, matched, plan["facts"], readings))
+            goals.append(goal)
             for key in row.get("work", []):
                 via.setdefault(key, []).append(dict(role="goal", id=row["id"]))
 
@@ -545,9 +586,14 @@ def source_work(root, plan, items, source, *, scan=None):
     for target, passage, label, status in links:
         if link := citation("mention", target, passage=passage, label=label, status=status):
             mentions.setdefault((passage, target), link)
-    return dict(source=source, outstanding=outstanding, recorded=recorded, goals=goals,
-                mentions=sorted(mentions.values(), key=lambda m: "#" not in m["source"]),
-                unread_passages=unread, scope=SOURCE_SCOPE)
+    result = dict(source=source, outstanding=outstanding, recorded=recorded, goals=goals,
+                  mentions=sorted(mentions.values(), key=lambda m: "#" not in m["source"]),
+                  unread_passages=unread, scope=SOURCE_SCOPE)
+    if with_observations:
+        result["observations"] = readings
+        result["scope"] += (" Recorded readings are interpretations. Verify current sources and look "
+                            "beyond matched probes. Use --probes for all inputs and open questions.")
+    return result
 
 
 def _unordered(record, *fields):

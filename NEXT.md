@@ -36,6 +36,9 @@ Previous assessment withheld until the evidence is reviewed.
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
   Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.
 
+**Answered** Can a returning maintainer find a saved caller review without confusing its previous assessment with today’s reminder?
+  [Finding](experiments/factory/ongoing/test_caller_review.py) · After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.
+
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
 ### Explain what works today

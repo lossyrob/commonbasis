@@ -63,6 +63,16 @@ For instance, `check_reader.py` leads back to [the browser procedure](#checking-
 
 The command recomputes local observations and README intake like [the task lookup](#reading-one-task). It never fetches the supplied link or updates records. Missing links can hide work, and a result cannot establish that evidence still applies. Use `python3 -B loop.py --task ID` for the full question and prerequisites. Check current authority separately.
 
+If you need the reason behind a file, add `--with-observations`. For example, try the local intake helper.
+
+```sh
+python3 -B loop.py --source experiments/factory/ongoing/intake.py --with-observations
+```
+
+Start with the matching goal's `intent` and the observation IDs under `via`. Look up the corresponding sources and recorded interpretations in `observations`. Each goal shows its condition when available. Its `probes` include only questions that use a matched observation or the matched intent. Read the cited evidence before relying on an answer. The view omits the wording of changed or unavailable observations. A question marked `Recheck` can also mean the question or finding changed while the files stayed the same. Its previous verdict is withheld. Check `--probes` for the complete inputs.
+
+These are local readings. A matching path can cover more than the intended change. A goal with no matching questions can still matter. Check the current code, tests and work outside the recorded links. The option leaves ordinary task routing and the separate list of mentions unchanged.
+
 ## Following the repository rename
 
 [CommonBasis](https://github.com/lossyrob/commonbasis) is the same repository as `lossyrob/simplex`.

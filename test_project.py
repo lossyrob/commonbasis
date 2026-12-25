@@ -610,6 +610,71 @@ class ProjectTests(unittest.TestCase):
         read.assert_called_once_with(loop.REPLAY)
         return json.loads(out)
 
+    def source_reading(self, ref):
+        with patch("loop.capture", return_value=b'{"passages":[],"untriaged":[]}'):
+            status, out, err = self.run_cli("--source", ref, "--with-observations")
+        self.assertEqual(status, 0, err)
+        return json.loads(out)
+
+    def test_source_reading_scopes_probes_and_keeps_the_original_route(self):
+        probe = self.add_probe()
+        self.rows["deploy"]["basis"].append("other")
+        self.rows["deploy"]["probes"]["quiet"] = dict(
+            question="Unrelated question", check="Other check", basis=["other"])
+        self.review(probe, "Gap")
+        ref = "service.md#limits"
+        original = self.by_source(ref)
+        self.assertNotIn("observations", original)
+        before = {f: f.read_bytes() for f in self.root.iterdir()}
+        view = self.source_reading(ref)
+        self.assertEqual(original["outstanding"], view["outstanding"])
+        first, second = view["goals"]
+        self.assertEqual(first["via"][0]["observation"], "limits")
+        self.assertEqual(first["intent"], "intent")
+        self.assertEqual(first["condition"], "Both versions fit.")
+        self.assertEqual(list(first["probes"]), ["overlap"])
+        self.assertEqual(first["probes"]["overlap"]["status"], "Gap")
+        self.assertEqual(first["probes"]["overlap"]["evidence"], "limits")
+        self.assertEqual(second["probes"], {})
+        self.assertEqual(set(view["observations"]), {"limits", "intent"})
+        self.assertEqual(view["observations"]["limits"]["observed"], "Account of limits")
+        self.assertEqual(self.source_reading("untracked")["observations"], {})
+        self.assertEqual(before, {f: f.read_bytes() for f in self.root.iterdir()})
+
+    def test_source_reading_rechecks_other_inputs_and_unreviewed_changes(self):
+        probe = self.add_probe()
+        self.rows["deploy"]["basis"].append("other")
+        probe["basis"].append("other")
+        self.review(probe)
+        source = "service.md#other"
+        view = self.source_reading(source)
+        self.assertEqual(view["goals"][0]["probes"]["overlap"]["status"], "Answered")
+        self.assertEqual(view["observations"]["limits"]["source"], "service.md#limits")
+        self.file.write_text("## Other\nX\n", encoding="utf-8")
+        stale = self.source_reading(source)
+        check = stale["goals"][0]["probes"]["overlap"]
+        self.assertEqual(check["status"], "Recheck")
+        self.assertEqual(check["stale"], ["limits"])
+        self.assertNotIn("evidence", check)
+        self.assertNotIn("observed", stale["observations"]["limits"])
+        self.file.write_text("# Service\n## Limits\nSix slots\n## Other\nX\n", encoding="utf-8")
+        probe["check"] = "A different check"
+        self.save()
+        check = self.source_reading("intent.md")["goals"][0]["probes"]["overlap"]
+        self.assertEqual(check["status"], "Recheck")
+        self.assertNotIn("evidence", check)
+        self.assertNotIn("proposed", check)
+        self.assertNotIn("stale", check)
+
+    def test_source_reading_keeps_mentions_separate(self):
+        self.file.write_text("## Limits\n[lead](sample.py)\n## Other\nX\n", encoding="utf-8")
+        view = self.source_reading("sample.py")
+        self.assertEqual(view["mentions"][0]["status"], "changed")
+        self.assertEqual(view["goals"], [])
+        self.assertEqual(view["observations"], {})
+        with self.assertRaises(SystemExit):
+            self.run_cli("--incoming", "--with-observations")
+
     def incoming(self, post, success=True):
         with patch("loop.capture", return_value=b'{"passages":[],"untriaged":[]}'), \
                 patch("sys.stdin", StringIO(json.dumps(post))):

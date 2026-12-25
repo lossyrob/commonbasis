@@ -70,9 +70,9 @@
       "sha256": "7fff925b67ec32c2e7a6cfc015754edf286534b72452f58163116ebebadc4701"
     },
     "method": {
-      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout. Source lookup accepts both repository names and retains the cited URL.",
       "source": "project.py",
-      "sha256": "3b990f694089dcf01f799a2916df0f954f4e7b0e5d3fc4ac40303ef32299d3ff"
+      "observed": "Lookups warn when a local citation is unavailable. Top-level fenced examples cannot supply missing headings. The shared reader checks regular files at a pinned Git revision and can supply observations outside the Simplex checkout. Source lookup accepts both repository names and retains the cited URL. A source reading can follow matching observations to the questions that use them.",
+      "sha256": "7bb97ea066aeed220ecdc879da8ffa8cac194986f8c637177b5466cc589e16cd"
     },
     "record": {
       "observed": "The reader recovered 37 checkpoints. The live and historical replays still differ by the adopted opening.",
@@ -195,9 +195,9 @@
       "sha256": "565cd427f1ce00f58cb93888c12eab83f9ddd9763e115742275a261f88e766a8"
     },
     "baseRead": {
-      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication. Discussion intake follows the repository ID and compares post versions across both names.",
       "source": "loop.py",
-      "sha256": "3d09d0879713e2690e00e93c386980736cb709c4197d8306550e892eb6b939db"
+      "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication. Discussion intake follows the repository ID and compares post versions across both names. Source lookup offers recorded intent and scoped checks on request.",
+      "sha256": "d9331a2fbb3b88953a2ab4af5aac835e1dbeb51c3442bef46517d3d56062f7ae"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -1113,6 +1113,16 @@
       "source": "experiments/factory/ongoing/click-replay/replay.py",
       "observed": "Eleven isolated comparisons check three stream assertions and a neighboring test on pinned sources. The only proposed edit removes the argument in a temporary copy.",
       "sha256": "a7def266f30d02fbd57625f9c3c5fdab9e54401eb2eef8a5c4d348315e5ed427"
+    },
+    "sourceReading": {
+      "source": "docs/design/observability.md#starting-from-a-source",
+      "observed": "Start from a working file to see which goal and questions use it. Follow source links and check for dependencies outside the record.",
+      "sha256": "03724256325976657603a48401b3397864a11ee06992329fbd5cd3c53cc620c9"
+    },
+    "reviewReturn": {
+      "source": "experiments/factory/ongoing/test_caller_review.py",
+      "observed": "After unrelated work and an updated reminder, resume returned the earlier assessment beside the current reminder. Closing the review retired its marker and left the unrelated reminder open.",
+      "sha256": "3ad3fd0e7e16f66ab873a3ac72b8fe81ddc81415580533da7adcb073cd09113b"
     }
   },
   "commitments": {
@@ -1185,7 +1195,8 @@
         "callerDecision",
         "callerReview",
         "callerIntake",
-        "callerVisits"
+        "callerVisits",
+        "reviewReturn"
       ],
       "work": [],
       "assessment": "In the Flask replay, an open decision survived a repair and a moved requirement. The upstream maintainers already covered both versions. Repeating the warning would add work. HTTPX needed a new check for an explicit null mount. Ordinary integration already repaired the earlier menu mismatch. A routed review changed two guides. Independent discovery, net savings and a store advantage remain unverified. A review cannot waive a requirement.",
@@ -1267,6 +1278,20 @@
             "callerDecision",
             "callerVisits"
           ]
+        },
+        "reviewReturn": {
+          "question": "Can a returning maintainer find a saved caller review without confusing its previous assessment with today’s reminder?",
+          "check": "Change a reminder through ordinary intake, return on a quiet scan, then close one item while another stays open.",
+          "basis": [
+            "callerIntake",
+            "callerReview",
+            "reviewReturn"
+          ],
+          "finding": {
+            "outcome": "Answered",
+            "evidence": "reviewReturn",
+            "reviewed": "532a1caf424e72dc31d792ce931a8d5095e9fa5aa69afa13e7d1d0c5e4bc76ac"
+          }
         }
       }
     },
@@ -1338,7 +1363,8 @@
         "layoutTrial",
         "pilotReading",
         "pilotRecheck",
-        "pilotParse"
+        "pilotParse",
+        "sourceReading"
       ],
       "work": [
         "placement"
@@ -1360,7 +1386,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "87cca8bc4349da8e0f50bb893201c00cdb6c2fdaa537396996c5f3671598227f"
+            "reviewed": "c849da15b9748eb33a5d558d1a7f296087c05ce86a8dfa35a56e8522379eaafe"
           }
         },
         "rolloutReading": {
