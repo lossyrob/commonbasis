@@ -33,6 +33,9 @@ class Friday(unittest.TestCase):
         routes = {"single": ["duty"], "pair": ["duty", "peer"], "mixed": ["duty", "maintenance"]}
         for name, route in routes.items():
             self.assertEqual(route, data[name]["notes"])
+            self.assertIn(16317, data[name]["threads_before"])
+            self.assertTrue(data[name]["explanation"])
+        self.assertIn(16317, data["mixed"]["threads_after"])
         for name, record in data.items():
             if name in routes:
                 for phase in ("initial", "queue"):
