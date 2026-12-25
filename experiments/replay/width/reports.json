@@ -1,0 +1,625 @@
+[
+  {
+    "head": "39b1e3232c297e8b779c288dc40d7d17484ec924",
+    "head_tree": "70b21aea40a6a6bee24c9172ff0c4f549506d0e2",
+    "tested_tree": "70b21aea40a6a6bee24c9172ff0c4f549506d0e2",
+    "archive": {
+      "id": 10957376830,
+      "digest": "sha256:4024a8a57f4c2d09628a50fa1b493dd3367bcd7a4413293022102e7a2fbb3c71",
+      "size_in_bytes": 374146,
+      "created_at": "2026-09-28T07:52:47Z",
+      "expires_at": "2026-12-27T07:44:11Z"
+    },
+    "observed": {
+      "run": "https://github.com/jupyter/notebook/actions/runs/36393274764",
+      "tested": "39b1e3232c297e8b779c288dc40d7d17484ec924",
+      "totals": {
+        "total": 156,
+        "expected": 156,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "cases": [
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "chromium",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-09-28T07:48:20.459Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "firefox",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-09-28T07:49:35.089Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "chromium",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-09-28T07:48:34.531Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "firefox",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-09-28T07:50:17.701Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "head": "7522accfa2797572f01a4c0d30103a72758ebc67",
+    "head_tree": "2f770a66d7d94bf6d935c1253f0caaee16b2fc4b",
+    "tested_tree": "2f770a66d7d94bf6d935c1253f0caaee16b2fc4b",
+    "archive": {
+      "id": 11138799664,
+      "digest": "sha256:8a9e912ed7297838f8e5ef36f64d8ed56d71100d860c9b8c50b034edeeae9567",
+      "size_in_bytes": 5773172,
+      "created_at": "2026-10-01T03:41:19Z",
+      "expires_at": "2026-12-30T03:32:28Z"
+    },
+    "observed": {
+      "run": "https://github.com/VaibhavGaneriwala/notebook/actions/runs/36810980229",
+      "tested": "d95956f35a72293eff23136639169fc22bd00312",
+      "totals": {
+        "total": 156,
+        "expected": 153,
+        "unexpected": 2,
+        "flaky": 1,
+        "skipped": 0,
+        "ok": false
+      },
+      "cases": [
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "chromium",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:38:13.377Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "firefox",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:37:39.918Z",
+              "retry": 0,
+              "status": "failed",
+              "checks": {
+                "tree": "failed"
+              },
+              "differences": {
+                "tree": 383
+              },
+              "images": {
+                "tree-expected.png": "dd56fdc284ee1884aefef8fca5da6fe20a66c5b3",
+                "tree-actual.png": "9743f118e4abc6c72de4262fd20558e2a21e6144"
+              }
+            },
+            {
+              "start": "2026-10-01T03:37:43.447Z",
+              "retry": 1,
+              "status": "failed",
+              "checks": {
+                "tree": "failed"
+              },
+              "differences": {
+                "tree": 383
+              },
+              "images": {
+                "tree-expected.png": "dd56fdc284ee1884aefef8fca5da6fe20a66c5b3",
+                "tree-actual.png": "9743f118e4abc6c72de4262fd20558e2a21e6144"
+              }
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "chromium",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:38:28.680Z",
+              "retry": 0,
+              "status": "failed",
+              "checks": {
+                "top-hidden": "failed",
+                "top-visible": "failed"
+              },
+              "differences": {
+                "top-hidden": 379,
+                "top-visible": 379
+              },
+              "images": {
+                "top-hidden-expected.png": "ab354fb588de1d9809525422fb40f17d68f34e8b",
+                "top-hidden-actual.png": "1c506cbdc7f114a8beac5d98edfb936c164ddf94",
+                "top-visible-expected.png": "469a90b7f07a00ea1da788ce422d76c56fd57b83",
+                "top-visible-actual.png": "7a84cce7cba5d0f2bde771cebc2c2f449ab6f18b"
+              }
+            },
+            {
+              "start": "2026-10-01T03:38:33.537Z",
+              "retry": 1,
+              "status": "failed",
+              "checks": {
+                "top-hidden": "failed",
+                "top-visible": "failed"
+              },
+              "differences": {
+                "top-hidden": 379,
+                "top-visible": 379
+              },
+              "images": {
+                "top-hidden-expected.png": "ab354fb588de1d9809525422fb40f17d68f34e8b",
+                "top-hidden-actual.png": "1c506cbdc7f114a8beac5d98edfb936c164ddf94",
+                "top-visible-expected.png": "469a90b7f07a00ea1da788ce422d76c56fd57b83",
+                "top-visible-actual.png": "7a84cce7cba5d0f2bde771cebc2c2f449ab6f18b"
+              }
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "firefox",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:37:57.656Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "head": "fa5b780d057ba6538ef6f277cfa9e62eef452b8e",
+    "head_tree": "fedc18dc1440f9659c0f75c5e19584321777b18d",
+    "tested_tree": "fedc18dc1440f9659c0f75c5e19584321777b18d",
+    "archive": {
+      "id": 11140950060,
+      "digest": "sha256:881a801d1ff832dad79c15c69b2e49bc9e35e70796a9e3a13e4a558bbadb228d",
+      "size_in_bytes": 376145,
+      "created_at": "2026-10-01T03:52:01Z",
+      "expires_at": "2026-12-30T03:42:55Z"
+    },
+    "observed": {
+      "run": "https://github.com/VaibhavGaneriwala/notebook/actions/runs/36811780970",
+      "tested": "491371f96035af99815157055253e00374275271",
+      "totals": {
+        "total": 156,
+        "expected": 156,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "cases": [
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "chromium",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:47:46.685Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "firefox",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:48:44.887Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "chromium",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:47:59.061Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "firefox",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-01T03:49:25.405Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "head": "fa5b780d057ba6538ef6f277cfa9e62eef452b8e",
+    "head_tree": "fedc18dc1440f9659c0f75c5e19584321777b18d",
+    "tested_tree": "fedc18dc1440f9659c0f75c5e19584321777b18d",
+    "archive": {
+      "id": 11141818477,
+      "digest": "sha256:8574de53b9fba84b57a0492fef353182df536e8cd91f62522e5995e3885cecef",
+      "size_in_bytes": 376345,
+      "created_at": "2026-10-01T05:11:52Z",
+      "expires_at": "2026-12-30T05:03:50Z"
+    },
+    "observed": {
+      "run": "https://github.com/jupyter/notebook/actions/runs/36818007427",
+      "tested": "6215308431fb63aea39c25e7f6dd26b6bb83e457",
+      "totals": {
+        "total": 156,
+        "expected": 156,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "cases": [
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "chromium",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-01T05:08:19.317Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "firefox",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-01T05:08:40.465Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "chromium",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-01T05:08:36.207Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "firefox",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-01T05:09:22.791Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "head": "2a6cac7a8b2de0d257221c24d84f04b9a9d42eb6",
+    "head_tree": "fcd68803d738be5856a2a578ec3e2b77ed0ec092",
+    "tested_tree": "fcd68803d738be5856a2a578ec3e2b77ed0ec092",
+    "archive": {
+      "id": 11924241824,
+      "digest": "sha256:54ba5726d1982ac8d4e30e3bdd2e181c33c6a98c7bd2def5d394cb87ff65e5c7",
+      "size_in_bytes": 373384,
+      "created_at": "2026-10-14T19:37:39Z",
+      "expires_at": "2027-01-12T19:30:29Z"
+    },
+    "observed": {
+      "run": "https://github.com/jupyter/notebook/actions/runs/38184902339",
+      "tested": "9564a435464ddb4e51cc2b96cdebaf53a79ac22f",
+      "totals": {
+        "total": 156,
+        "expected": 156,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "cases": [
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "chromium",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-14T19:35:14.907Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "firefox",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-14T19:34:36.424Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "chromium",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-14T19:35:34.019Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "firefox",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-14T19:34:53.826Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "head": "ca7241086ea03b39cb2f33b2c39a8569a6ab21c5",
+    "head_tree": "969607cd9e1940da792fce2c6102c63f79f42681",
+    "tested_tree": "969607cd9e1940da792fce2c6102c63f79f42681",
+    "archive": {
+      "id": 11955334777,
+      "digest": "sha256:5ce4db307a540d7d71ef1ba72831c10beb28021fe7c7f3c2907dbd32eb961245",
+      "size_in_bytes": 3041816,
+      "created_at": "2026-10-15T07:30:26Z",
+      "expires_at": "2027-01-13T07:22:00Z"
+    },
+    "observed": {
+      "run": "https://github.com/jupyter/notebook/actions/runs/38698256773",
+      "tested": "ca7241086ea03b39cb2f33b2c39a8569a6ab21c5",
+      "totals": {
+        "total": 156,
+        "expected": 155,
+        "unexpected": 0,
+        "flaky": 1,
+        "skipped": 0,
+        "ok": false
+      },
+      "cases": [
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "chromium",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-15T07:26:55.257Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/mobile.spec.ts",
+          "browser": "firefox",
+          "title": "The layout should be more compact on the file browser page",
+          "attempts": [
+            {
+              "start": "2026-10-15T07:26:51.774Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "tree": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "chromium",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-15T07:27:13.683Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        },
+        {
+          "spec": "test/settings.spec.ts",
+          "browser": "firefox",
+          "title": "Should be persisted after reloading the page",
+          "attempts": [
+            {
+              "start": "2026-10-15T07:27:17.904Z",
+              "retry": 0,
+              "status": "passed",
+              "checks": {
+                "top-hidden": "passed",
+                "top-visible": "passed"
+              },
+              "differences": {},
+              "images": {}
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

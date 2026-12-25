@@ -1,0 +1,398 @@
+{
+  "actions": {
+    "7424": {
+      "closedAt": "2024-10-15T19:32:15Z",
+      "createdAt": "2024-07-12T10:36:07Z",
+      "lastEditedAt": null,
+      "stateReason": "COMPLETED",
+      "url": "https://github.com/jupyter/notebook/issues/7424",
+      "comments": [
+        {
+          "html_url": "https://github.com/jupyter/notebook/issues/7424#issuecomment-2323308815",
+          "created_at": "2024-09-01T12:01:21Z"
+        },
+        {
+          "html_url": "https://github.com/jupyter/notebook/issues/7424#issuecomment-2324157022",
+          "created_at": "2024-09-02T08:40:07Z"
+        }
+      ]
+    },
+    "7423": {
+      "createdAt": "2024-07-11T14:26:36Z",
+      "lastEditedAt": "2024-10-14T11:33:59Z",
+      "mergedAt": "2024-10-14T19:57:09Z",
+      "url": "https://github.com/jupyter/notebook/pull/7423",
+      "merge": "324de4452170b528a6d83f49e81336d1654e0730",
+      "same_author_as_issue": true,
+      "merged_by_issue_author": true
+    },
+    "7476": {
+      "closedAt": "2026-10-15T07:21:58Z",
+      "createdAt": "2024-10-14T20:00:09Z",
+      "lastEditedAt": null,
+      "stateReason": "COMPLETED",
+      "url": "https://github.com/jupyter/notebook/issues/7476",
+      "referenced_by": [
+        {
+          "url": "https://github.com/jupyterlab/frontends-team-compass/issues/250",
+          "at": "2024-10-15T17:20:39Z"
+        },
+        {
+          "url": "https://github.com/VaibhavGaneriwala/notebook/pull/1",
+          "at": "2026-10-01T03:32:26Z"
+        },
+        {
+          "url": "https://github.com/jupyter/notebook/pull/8077",
+          "at": "2026-10-01T05:03:47Z"
+        }
+      ]
+    },
+    "7479": {
+      "createdAt": "2024-10-15T16:57:24Z",
+      "lastEditedAt": "2024-10-15T19:18:46Z",
+      "mergedAt": "2024-10-15T19:32:14Z",
+      "url": "https://github.com/jupyter/notebook/pull/7479",
+      "merge": "676a0fec824f4a6ce78ee6946f9c2463109c5420",
+      "same_author_as_issue": true,
+      "merged_by_issue_author": true,
+      "earliest_commit": "2024-10-15T16:54:45Z"
+    },
+    "8036": {
+      "createdAt": "2026-08-17T10:32:34Z",
+      "lastEditedAt": null,
+      "mergedAt": "2026-08-17T16:27:40Z",
+      "url": "https://github.com/jupyter/notebook/pull/8036",
+      "merge": "c2c3c8016b3d491871df44afe6c75977f9bd779e",
+      "same_author_as_issue": true,
+      "merged_by_issue_author": true,
+      "candidate_run": {
+        "html_url": "https://github.com/jupyter/notebook/actions/runs/32033669511",
+        "head_sha": "dd74792cc720f60bb00e2a0959ddf660dd59a6da",
+        "conclusion": "success"
+      },
+      "main_run": {
+        "html_url": "https://github.com/jupyter/notebook/actions/runs/32045705630",
+        "head_sha": "c2c3c8016b3d491871df44afe6c75977f9bd779e",
+        "conclusion": "cancelled"
+      }
+    },
+    "8077": {
+      "createdAt": "2026-10-01T05:03:46Z",
+      "lastEditedAt": "2026-10-01T05:12:31Z",
+      "mergedAt": "2026-10-15T07:21:56Z",
+      "url": "https://github.com/jupyter/notebook/pull/8077",
+      "merge": "ca7241086ea03b39cb2f33b2c39a8569a6ab21c5",
+      "same_author_as_issue": false,
+      "merged_by_issue_author": true
+    }
+  },
+  "path_history": [
+    {
+      "sha": "324de4452170b528a6d83f49e81336d1654e0730",
+      "date": "2024-10-14T19:57:09Z",
+      "subject": "Update to JupyterLab `4.3.0rc0` (#7423)",
+      "files": {
+        "mobile.spec.ts": {
+          "changed": true,
+          "blob": "4158f09cb5f3fa626df9612d3ea4fd03f04c932a",
+          "checks": [
+            {
+              "image": "tree",
+              "line": 38,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 500
+            }
+          ]
+        },
+        "settings.spec.ts": {
+          "changed": true,
+          "blob": "227240aea55894feec0e3fe7e9a5f039a4bb34b0",
+          "checks": [
+            {
+              "image": "top-hidden",
+              "line": 36,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 500
+            },
+            {
+              "image": "top-visible",
+              "line": 45,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 500
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sha": "676a0fec824f4a6ce78ee6946f9c2463109c5420",
+      "date": "2024-10-15T19:32:14Z",
+      "subject": "Add the file filter button to the file browser toolbar (#7479)",
+      "files": {
+        "mobile.spec.ts": {
+          "changed": true,
+          "blob": "c4979f6795b5d3d1bc147467d092e784c45fed27",
+          "checks": [
+            {
+              "image": "tree",
+              "line": 38,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            }
+          ]
+        },
+        "settings.spec.ts": {
+          "changed": true,
+          "blob": "67e4abcb9b6253333f9734f15ae2af024823313c",
+          "checks": [
+            {
+              "image": "top-hidden",
+              "line": 36,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            },
+            {
+              "image": "top-visible",
+              "line": 45,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sha": "8532a6505bedddaa4d0238e150d9c94bf0f7dec9",
+      "date": "2026-01-15T08:31:03Z",
+      "subject": "Add a scratch-pad console to the notebook (#7790)",
+      "files": {
+        "mobile.spec.ts": {
+          "changed": true,
+          "blob": "55cd39fddbaa759b62ca9aa69e06a20beb4618d7",
+          "checks": [
+            {
+              "image": "tree",
+              "line": 38,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            }
+          ]
+        },
+        "settings.spec.ts": {
+          "changed": false,
+          "blob": "67e4abcb9b6253333f9734f15ae2af024823313c",
+          "checks": [
+            {
+              "image": "top-hidden",
+              "line": 36,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            },
+            {
+              "image": "top-visible",
+              "line": 45,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sha": "8aeea19a862c928e03ca2e6ed63fea2a9c52f4d0",
+      "date": "2026-05-19T12:25:14Z",
+      "subject": "Bump `@jupyter/eslint-plugin` to `v1` (#7911)",
+      "files": {
+        "mobile.spec.ts": {
+          "changed": false,
+          "blob": "55cd39fddbaa759b62ca9aa69e06a20beb4618d7",
+          "checks": [
+            {
+              "image": "tree",
+              "line": 38,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            }
+          ]
+        },
+        "settings.spec.ts": {
+          "changed": true,
+          "blob": "5369677cded4c71f090ae79b1ca9774b50920829",
+          "checks": [
+            {
+              "image": "top-hidden",
+              "line": 36,
+              "soft": true,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            },
+            {
+              "image": "top-visible",
+              "line": 45,
+              "soft": false,
+              "method": "toMatchSnapshot",
+              "limit": 300
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sha": "c2c3c8016b3d491871df44afe6c75977f9bd779e",
+      "date": "2026-08-17T16:27:39Z",
+      "subject": "Stabilize some UI tests (#8036)",
+      "files": {
+        "mobile.spec.ts": {
+          "changed": true,
+          "blob": "fa2ebfcf5f07ab055bf3bce22d93adee9d9397f8",
+          "checks": [
+            {
+              "image": "tree",
+              "line": 41,
+              "soft": false,
+              "method": "toHaveScreenshot",
+              "limit": 400
+            }
+          ]
+        },
+        "settings.spec.ts": {
+          "changed": true,
+          "blob": "6334329dffea13d9e2f82e09f0aa9dcea0efac0e",
+          "checks": [
+            {
+              "image": "top-hidden",
+              "line": 42,
+              "soft": true,
+              "method": "toHaveScreenshot",
+              "limit": 400
+            },
+            {
+              "image": "top-visible",
+              "line": 51,
+              "soft": false,
+              "method": "toHaveScreenshot",
+              "limit": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sha": "ca7241086ea03b39cb2f33b2c39a8569a6ab21c5",
+      "date": "2026-10-15T07:21:55Z",
+      "subject": "Remove maxDiffPixels workaround for file browser column widths (#8077)",
+      "files": {
+        "mobile.spec.ts": {
+          "changed": true,
+          "blob": "86532fa90ba2f4231e5c96d28c9051c0f36cf266",
+          "checks": [
+            {
+              "image": "tree",
+              "line": 41,
+              "soft": false,
+              "method": "toHaveScreenshot",
+              "limit": null
+            }
+          ]
+        },
+        "settings.spec.ts": {
+          "changed": true,
+          "blob": "b7826e550e04a38efea6b70b466175c99a096385",
+          "checks": [
+            {
+              "image": "top-hidden",
+              "line": 42,
+              "soft": true,
+              "method": "toHaveScreenshot",
+              "limit": null
+            },
+            {
+              "image": "top-visible",
+              "line": 49,
+              "soft": false,
+              "method": "toHaveScreenshot",
+              "limit": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "contributor": [
+    {
+      "sha": "7522accfa2797572f01a4c0d30103a72758ebc67",
+      "parents": [
+        "39b1e3232c297e8b779c288dc40d7d17484ec924"
+      ],
+      "date": "2026-10-01T03:31:36Z",
+      "files": {
+        "ui-tests/test/mobile.spec.ts": "86532fa90ba2f4231e5c96d28c9051c0f36cf266",
+        "ui-tests/test/settings.spec.ts": "b7826e550e04a38efea6b70b466175c99a096385"
+      }
+    },
+    {
+      "sha": "fa5b780d057ba6538ef6f277cfa9e62eef452b8e",
+      "parents": [
+        "7522accfa2797572f01a4c0d30103a72758ebc67"
+      ],
+      "date": "2026-10-01T03:42:49Z",
+      "files": {
+        "ui-tests/test/mobile.spec.ts-snapshots/tree-firefox-linux.png": "9743f118e4abc6c72de4262fd20558e2a21e6144",
+        "ui-tests/test/settings.spec.ts-snapshots/top-hidden-chromium-linux.png": "1c506cbdc7f114a8beac5d98edfb936c164ddf94",
+        "ui-tests/test/settings.spec.ts-snapshots/top-visible-chromium-linux.png": "7a84cce7cba5d0f2bde771cebc2c2f449ab6f18b"
+      }
+    },
+    {
+      "sha": "2a6cac7a8b2de0d257221c24d84f04b9a9d42eb6",
+      "parents": [
+        "fa5b780d057ba6538ef6f277cfa9e62eef452b8e",
+        "1e4464c7e8af3dd3eae30e3d482a3f6a95643811"
+      ],
+      "date": "2026-10-11T23:36:10Z",
+      "files": {
+        "ui-tests/yarn.lock": "338d721637471f438b2da91ba2156555f44ec2c6",
+        "yarn.lock": "9205c9a24ec5cf2380b01e222dcd4b527056704d"
+      }
+    },
+    {
+      "sha": "ca7241086ea03b39cb2f33b2c39a8569a6ab21c5",
+      "parents": [
+        "f9fcec5e26b15af9c1425ae7ab4858aa7e119533"
+      ],
+      "date": "2026-10-15T07:21:55Z",
+      "files": {
+        "ui-tests/test/mobile.spec.ts": "86532fa90ba2f4231e5c96d28c9051c0f36cf266",
+        "ui-tests/test/mobile.spec.ts-snapshots/tree-firefox-linux.png": "9743f118e4abc6c72de4262fd20558e2a21e6144",
+        "ui-tests/test/settings.spec.ts": "b7826e550e04a38efea6b70b466175c99a096385",
+        "ui-tests/test/settings.spec.ts-snapshots/top-hidden-chromium-linux.png": "1c506cbdc7f114a8beac5d98edfb936c164ddf94",
+        "ui-tests/test/settings.spec.ts-snapshots/top-visible-chromium-linux.png": "7a84cce7cba5d0f2bde771cebc2c2f449ab6f18b"
+      }
+    }
+  ],
+  "original": {
+    "ui-tests/test/mobile.spec.ts-snapshots/tree-chromium-linux.png": "8b6f323f7f267f14a81e345a8982b13cfaba9a85",
+    "ui-tests/test/mobile.spec.ts-snapshots/tree-firefox-linux.png": "dd56fdc284ee1884aefef8fca5da6fe20a66c5b3",
+    "ui-tests/test/settings.spec.ts-snapshots/top-hidden-chromium-linux.png": "ab354fb588de1d9809525422fb40f17d68f34e8b",
+    "ui-tests/test/settings.spec.ts-snapshots/top-hidden-firefox-linux.png": "d2929d27476bfcb5139d1cbf8aefc3df57fd7efd",
+    "ui-tests/test/settings.spec.ts-snapshots/top-visible-chromium-linux.png": "469a90b7f07a00ea1da788ce422d76c56fd57b83",
+    "ui-tests/test/settings.spec.ts-snapshots/top-visible-firefox-linux.png": "17d109269931fb9231d25ab1da47591ef00f43d8"
+  },
+  "landed": {
+    "ui-tests/test/mobile.spec.ts-snapshots/tree-chromium-linux.png": "8b6f323f7f267f14a81e345a8982b13cfaba9a85",
+    "ui-tests/test/mobile.spec.ts-snapshots/tree-firefox-linux.png": "9743f118e4abc6c72de4262fd20558e2a21e6144",
+    "ui-tests/test/settings.spec.ts-snapshots/top-hidden-chromium-linux.png": "1c506cbdc7f114a8beac5d98edfb936c164ddf94",
+    "ui-tests/test/settings.spec.ts-snapshots/top-hidden-firefox-linux.png": "d2929d27476bfcb5139d1cbf8aefc3df57fd7efd",
+    "ui-tests/test/settings.spec.ts-snapshots/top-visible-chromium-linux.png": "7a84cce7cba5d0f2bde771cebc2c2f449ab6f18b",
+    "ui-tests/test/settings.spec.ts-snapshots/top-visible-firefox-linux.png": "17d109269931fb9231d25ab1da47591ef00f43d8"
+  }
+}
