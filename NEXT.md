@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. When a check changes or work is replaced, find who still relies on the earlier result. What ordinary activity would bring them back before they act? Compare that route with maintenance. Verify what changed, any needless holds and upkeep. Leave discovery open if the study arranged the visit.
+- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. For a dated batch of concurrent proposals, which dependencies can ordinary checks find before the owner acts? Compare with maintenance, preserving the first opportunity, any changed action, missed pairs, unnecessary holds and upkeep. Leave discovery open if the study supplied the route.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -34,7 +34,7 @@ Previous assessment withheld until the evidence is reviewed.
   Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
 
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
-  When a check changes or work is replaced, find who still relies on the earlier result. What ordinary activity would bring them back before they act? Compare that route with maintenance. Verify what changed, any needless holds and upkeep. Leave discovery open if the study arranged the visit.
+  For a dated batch of concurrent proposals, which dependencies can ordinary checks find before the owner acts? Compare with maintenance, preserving the first opportunity, any changed action, missed pairs, unnecessary holds and upkeep. Leave discovery open if the study supplied the route.
 
 Revisit when work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.
 
@@ -62,7 +62,7 @@ Revisit when a change conceals a dependency, creates a misleading warning or aff
 
 ### Let another workflow challenge the plan
 
-All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF. An independent review caught a link to pending work before the watcher relayed it. Later review identified newer references in every passing browser comparison.
+All twelve follow-up jobs exercised a mode reachable by their named caller. The case with an omitted flag came from test automation. Deployed exposure remains unverified. A fresh engineer challenged the joint preview despite four matches. A separate reader upheld the objection. A test booking and a hold could both fit the instructions. The simulated owner supplied a narrower testing decision. No release was established. Reply records led us to check the wrong versions in a replay. A review corrected two studies. We did not observe action by readers of the earlier result. A separate release record changed the interpretation of a deadline. The exact grant terms remain open. A green command skipped a test on the new default. The opt-in test caught a deliberately introduced failure. Four reporting steps recovered the correct totals but returned success below the minimum with input at EOF. An independent review caught a link to pending work before the watcher relayed it. Later review identified newer references in every passing browser comparison. The original checker and an API caller need different advice about the same proposed menu change.
 
 **Condition** Another workflow can challenge a plan using the original evidence and tell us which action should change.
 
@@ -70,7 +70,7 @@ Revisit when a materially different caller, a consequential miss or a handoff th
 
 ### Reason about how the system behaves
 
-Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test.
+Two broker runs confirmed a faulty preview could print both expected rows after writing the offsets. The explicit rehearsal still passed. The equivalent edit passed both sequences. The shared handoff remains untested. In the list preview the same outputs hid different inputs. A changed default exposed both mismatches. The released menu check passed in both browsers. A neighboring test recorded the item clicks missing from the shutdown test. A command remained callable while the menu stopped advertising it. The test selector depended on the latter.
 
 **Condition** A worker can distinguish a test that reached the relevant state from a check that passed without reaching it.
 

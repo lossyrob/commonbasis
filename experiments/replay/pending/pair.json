@@ -1,0 +1,81 @@
+{
+  "command_files": [
+    "packages/tree-extension/src/index.ts",
+    "ui-tests/test/tree.spec.ts"
+  ],
+  "test_files": [
+    "ui-tests/test/editor.spec.ts",
+    "ui-tests/test/filebrowser.spec.ts",
+    "ui-tests/test/help.spec.ts",
+    "ui-tests/test/notebook.spec.ts",
+    "ui-tests/test/terminal.spec.ts",
+    "ui-tests/test/topbar.spec.ts",
+    "ui-tests/test/tree.spec.ts"
+  ],
+  "repair_files": [
+    "ui-tests/test/terminal.spec.ts"
+  ],
+  "observations": {
+    "base": {
+      "revision": "062a2e41d3d2170ee144deff7b8e0fd252de96e2",
+      "menu": "terminal:create-new",
+      "selector": null,
+      "equal": null
+    },
+    "command": {
+      "revision": "e1bbe7a731e44efe339404c36fa44c055b544c49",
+      "menu": "filebrowser:create-new-terminal",
+      "selector": null,
+      "equal": null
+    },
+    "test": {
+      "revision": "e10b7b6dae5cd28da65cc7643f558157c998fb99",
+      "menu": "terminal:create-new",
+      "selector": "terminal:create-new",
+      "equal": true,
+      "literal_present": true
+    },
+    "combined": {
+      "revision": "b1b0575bbdc93428e1c783c29bf685d6f2183a71",
+      "menu": "filebrowser:create-new-terminal",
+      "selector": "terminal:create-new",
+      "equal": false,
+      "literal_present": true
+    },
+    "update": {
+      "revision": "404b15206fb92b18c402e03c5abb76e22b2eb50b",
+      "menu": "filebrowser:create-new-terminal",
+      "selector": "terminal:create-new",
+      "equal": false,
+      "literal_present": true
+    },
+    "before_repair": {
+      "revision": "52c3a03881e7dd639dddbfb79ede6d6a4aad96bd",
+      "menu": "filebrowser:create-new-terminal",
+      "selector": "terminal:create-new",
+      "equal": false,
+      "literal_present": true
+    },
+    "repair": {
+      "revision": "5ab5fcfbd914efd17939a1b40385428a0639aaef",
+      "menu": "filebrowser:create-new-terminal",
+      "selector": "filebrowser:create-new-terminal",
+      "equal": true,
+      "literal_present": true
+    },
+    "land": {
+      "revision": "6f2cf2c0ad5f0a18b1db6345a6147f454fd8da62",
+      "menu": "filebrowser:create-new-terminal",
+      "selector": "filebrowser:create-new-terminal",
+      "equal": true,
+      "literal_present": true
+    },
+    "release": {
+      "revision": "0807fcd48a64d9ea712fd0db7e8dfbf40239bc66",
+      "menu": "filebrowser:create-new-terminal",
+      "selector": "filebrowser:create-new-terminal",
+      "equal": true,
+      "literal_present": true
+    }
+  }
+}

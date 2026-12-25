@@ -1,0 +1,50 @@
+[
+  [
+    "Hidden spacer",
+    true,
+    0,
+    0,
+    true,
+    true
+  ],
+  [
+    "Hide rule removed",
+    true,
+    0,
+    8,
+    true,
+    false
+  ],
+  [
+    "Spacer absent",
+    true,
+    0,
+    null,
+    true,
+    true
+  ],
+  [
+    "Cell control appears",
+    true,
+    1,
+    0,
+    false,
+    false
+  ],
+  [
+    "Different pane has a spacer",
+    true,
+    0,
+    0,
+    true,
+    true
+  ],
+  [
+    "Editor not ready",
+    false,
+    0,
+    null,
+    false,
+    false
+  ]
+]
