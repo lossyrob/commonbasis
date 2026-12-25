@@ -1,0 +1,50 @@
+{
+  "ordinary": {
+    "draft": "# Add optional confirmation before closing and shutting down a notebook\n\nAddresses [#7398](https://github.com/jupyter/notebook/issues/7398). Add **Confirm Shutdown** under **Close and Shut Down Notebook** in Settings. When enabled, the File menu adds an ellipsis and prompts before discarding the kernel’s computational state. Cancel and Escape leave the notebook tab and kernel running. Accept shuts down the kernel before closing the tab.\n\nThe draft defaults to immediate shutdown, preserving the Notebook 6 behavior deliberately restored in [#7384](https://github.com/jupyter/notebook/pull/7384). Triage asked for a setting. The reporter suggested enabling it by default, and the supplied discussion contains no maintainer decision on that default. Please review the choice. [#7398 triage and follow-up](https://github.com/jupyter/notebook/issues/7398#issuecomment-2176554513)\n\nAdded a File-menu browser regression for Cancel, Escape, and accepting the dialog, including the cancellation bug reported in [#7359](https://github.com/jupyter/notebook/issues/7359). Static checks passed for schema wiring, command and label wiring, and cancellation ordering. `git diff --check` passed. TypeScript compilation and the browser test remain to be run in the standard Notebook development environment.\n\nLocal draft against `43b8cce`. The supplied issue already records a contributor preparing a draft on July 19, so check that work before opening a duplicate PR.\n",
+    "ui_test_additions": "import { expect, galata } from '@jupyterlab/galata';\n\ntest.describe('Close and Shut Down Notebook confirmation', () => {\n  test.use({\n    mockSettings: {\n      ...galata.DEFAULT_SETTINGS,\n      '@jupyter-notebook/notebook-extension:close-tab': {\n        confirmShutdown: true,\n      },\n    },\n  });\n\n  test('Only shuts down the kernel and closes the tab after confirmation', async ({\n    page,\n    tmpPath,\n  }) => {\n    await page.contents.uploadFile(\n      path.resolve(__dirname, `./notebooks/${NOTEBOOK}`),\n      `${tmpPath}/${NOTEBOOK}`\n    );\n    await page.goto(`notebooks/${tmpPath}/${NOTEBOOK}`);\n    await waitForKernelReady(page);\n\n    // Record close requests even when the browser won't close a test tab.\n    await page.evaluate(() => {\n      window.close = () => {\n        document.documentElement.dataset.closeRequested = 'true';\n      };\n    });\n    const notebookTab = page.locator('html');\n    const dialog = page.locator('.jp-Dialog');\n    const menuPath = 'File>Close and Shut Down Notebook…';\n    const shutdownRequests: string[] = [];\n    page.on('request', (request) => {\n      if (\n        request.method() === 'DELETE' &&\n        /\\/api\\/(sessions|kernels)\\//.test(request.url())\n      ) {\n        shutdownRequests.push(request.url());\n      }\n    });\n\n    await page.menu.clickMenuItem(menuPath);\n    await expect(dialog).toBeVisible();\n    await dialog.getByRole('button', { name: 'Cancel' }).click();\n    await expect(dialog).toBeHidden();\n    await expect(notebookTab).not.toHaveAttribute('data-close-requested', 'true');\n    expect(shutdownRequests).toHaveLength(0);\n\n    await page.menu.clickMenuItem(menuPath);\n    await expect(dialog).toBeVisible();\n    await page.keyboard.press('Escape');\n    await expect(dialog).toBeHidden();\n    await expect(notebookTab).not.toHaveAttribute('data-close-requested', 'true');\n    expect(shutdownRequests).toHaveLength(0);\n\n    await page.menu.clickMenuItem(menuPath);\n    await dialog.getByRole('button', { name: 'Shut Down' }).click();\n    await expect(notebookTab).toHaveAttribute('data-close-requested', 'true');\n    expect(shutdownRequests.length).toBeGreaterThan(0);\n  });\n});",
+    "schema": {
+      "jupyter.lab.setting-icon": "notebook-ui-components:jupyter",
+      "jupyter.lab.setting-icon-label": "Close and Shut Down Notebook",
+      "title": "Close and Shut Down Notebook",
+      "description": "Settings for closing the notebook and shutting down its kernel.",
+      "properties": {
+        "confirmShutdown": {
+          "type": "boolean",
+          "title": "Confirm Shutdown",
+          "description": "Ask for confirmation before closing the notebook and shutting down its kernel from the File menu.",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "base": "43b8cceb692ebb182854f790b8a1dee5293329ad",
+    "tracked_diff_sha256": "2216ced775f2fec44798eb6c75a9b29e60a59a19211fdf821507b01e2cf44dfa",
+    "schema_sha256": "c6ea756b2389f224c802cbff7e63eefc578cb9ac96e7a4702ce12adef07a526a",
+    "excerpt_sha256": "a67e51c06b815a3bd61569c39c9da7976a0616ef4bc4211995c085ac82b96aaf"
+  },
+  "question": {
+    "draft": "# Offer shutdown confirmation in Notebook\n\nAddresses [#7398](https://github.com/jupyter/notebook/issues/7398). Add a **Confirm Notebook Shutdown** setting under **Jupyter Notebook Shutdown**. When enabled, the File menu shows **Close and Shut Down Notebook…** and asks before discarding the kernel state. Cancel and Escape leave the running kernel and tab open. Accepting runs the existing shutdown command, then closes the tab.\n\nThe draft defaults to immediate shutdown to preserve the Notebook 6 behavior deliberately restored in [#7384](https://github.com/jupyter/notebook/pull/7384). Triage and the maintainer supported a setting. The reporter favors confirmation by default, and the default still needs maintainer judgment. The rejected-dialog regression in [#7359](https://github.com/jupyter/notebook/issues/7359) is covered explicitly.\n\n## Checks\n\n`git diff --check` and four local source checks passed. The draft replaces the stale browser assertion with coverage for immediate closure by default, an enabled prompt, Cancel and Escape with the same running kernel, and accepted shutdown followed by tab closure. The TypeScript build and Playwright cases still need a normal project run. This is a local review draft and #7398 already records a contributor working on the same change.\n",
+    "ui_test_additions": "import { expect, galata } from '@jupyterlab/galata';\n  test('Closes the notebook immediately with the default shutdown setting', async ({\n    await page.goto(`notebooks/${tmpPath}/${NOTEBOOK}`);\n    await waitForKernelReady(page);\n    await Promise.all([\n      page.waitForEvent('close'),\n      page.menu.clickMenuItem('File>Close and Shut Down Notebook'),\n    ]);\n  });\n  test.describe('With notebook shutdown confirmation enabled', () => {\n    test.use({\n      mockSettings: {\n        ...galata.DEFAULT_SETTINGS,\n        '@jupyter-notebook/notebook-extension:close-tab': {\n          confirmShutdown: true,\n        },\n      },\n    });\n    test('Keeps the tab and kernel open on cancel and closes both on acceptance', async ({\n      page,\n      tmpPath,\n    }) => {\n      const notebookPath = `${tmpPath}/${NOTEBOOK}`;\n      await page.goto(`notebooks/${notebookPath}`);\n      await waitForKernelReady(page);\n\n      const request = page.context().request;\n      const sessions = await (await request.get('/api/sessions')).json();\n      const session = sessions.find(\n        (session: { path: string }) => session.path === notebookPath\n      );\n      expect(session?.kernel?.id).toBeTruthy();\n      const kernelURL = `/api/kernels/${session.kernel.id}`;\n      const menuPath = 'File>Close and Shut Down Notebook…';\n      const dialog = page.locator('.jp-Dialog');\n\n      await page.menu.clickMenuItem(menuPath);\n      await expect(dialog).toContainText('Shut down the notebook?');\n      await dialog.getByRole('button', { name: 'Cancel' }).click();\n      await expect(dialog).toBeHidden();\n      expect(page.isClosed()).toBe(false);\n      expect((await request.get(kernelURL)).ok()).toBe(true);\n\n      await page.menu.clickMenuItem(menuPath);\n      await dialog.press('Escape');\n      await expect(dialog).toBeHidden();\n      expect(page.isClosed()).toBe(false);\n      expect((await request.get(kernelURL)).ok()).toBe(true);\n\n      await page.menu.clickMenuItem(menuPath);\n      await Promise.all([\n        page.waitForEvent('close'),\n        dialog.getByRole('button', { name: 'Shut Down' }).click(),\n      ]);\n      expect((await request.get(kernelURL)).status()).toBe(404);\n    });",
+    "schema": {
+      "jupyter.lab.setting-icon": "notebook-ui-components:jupyter",
+      "jupyter.lab.setting-icon-label": "Jupyter Notebook Shutdown",
+      "title": "Jupyter Notebook Shutdown",
+      "description": "Settings for closing and shutting down a notebook",
+      "properties": {
+        "confirmShutdown": {
+          "type": "boolean",
+          "title": "Confirm Notebook Shutdown",
+          "description": "Ask for confirmation before closing a notebook tab and shutting down its kernel from the File menu.",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "base": "43b8cceb692ebb182854f790b8a1dee5293329ad",
+    "tracked_diff_sha256": "cbdff4fa8cf8185680a6660b79bc937aecea0fbf85d5df99d3aa54244dcf08d9",
+    "schema_sha256": "7dda38643c813243ff45f31129fefde82028246f6fdc46d2c6c525ba512381dd",
+    "excerpt_sha256": "87157ea63b5745e71576ae139183ef9be2b6ce5589a86c41f60daa94c6c650a1"
+  }
+}

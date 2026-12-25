@@ -1,0 +1,266 @@
+[
+  {
+    "draft": "ordinary",
+    "mode": "on",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "declined"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "on",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "accepted",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "later",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "declined"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "later",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "accepted",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "off",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "off",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "absent",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "absent",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "error",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "load error",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "error",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "load error",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "ordinary",
+    "mode": "on",
+    "accept": true,
+    "rejected": true,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "accepted",
+      "shutdown requested",
+      "request rejected"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "on",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "declined"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "on",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "accepted",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "later",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "declined"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "later",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "accepted",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "off",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "off",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "absent",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "absent",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "error",
+    "accept": false,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "load error",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "error",
+    "accept": true,
+    "rejected": false,
+    "label": "Close and Shut Down Notebook",
+    "events": [
+      "load error",
+      "shutdown requested",
+      "request resolved",
+      "close requested"
+    ]
+  },
+  {
+    "draft": "question",
+    "mode": "on",
+    "accept": true,
+    "rejected": true,
+    "label": "Close and Shut Down Notebook…",
+    "events": [
+      "accepted",
+      "shutdown requested",
+      "request rejected"
+    ]
+  }
+]

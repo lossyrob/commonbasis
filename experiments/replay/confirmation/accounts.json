@@ -1,0 +1,278 @@
+{
+  "jun25": {
+    "document_bytes": 3595,
+    "document_first_item": "1. **File-menu shutdown discards kernel state immediately in 7.3.0a0.** In [#7359](jun25/issues/7359.txt), cancelling the File-menu dialog closed the tab while the kernel kept running. For Notebook 6 parity, merged [#7384](jun25/issues/7384.txt) changed the Notebook-specific `notebook:close-and-halt` command to await `notebook:shutdown-kernel` and then call `window.close()`. The [File-menu registration](repo/packages/notebook-extension/src/index.ts#L162) gives it precedence. [#7398](jun25/issues/7398.txt) remains open. June 18 triage asked for a configuration option. The June 24 reply recommends confirmation by default if configurable. The proposed option and its default are unresolved. Any fix should test that cancellation leaves both tab and kernel running and distinguish the File menu from the palette's `notebook:close-and-shutdown`.",
+    "project": {
+      "revision": 5,
+      "through": 10,
+      "view_bytes": 18856,
+      "claim_ids": [
+        "file-menu-kernel-shutdown",
+        "full-windowing-default",
+        "mobile-toolbar-flake",
+        "release-baselines",
+        "server-page-config-hook"
+      ],
+      "shutdown": {
+        "claim": {
+          "id": "file-menu-kernel-shutdown",
+          "kind": "assessment",
+          "scope": "Notebook File menu behavior, with #7398 still open through June 25, 2024. Command-palette behavior was reported separately.",
+          "text": "In Notebook 7.3.0a0 the File menu command shuts the kernel down without confirmation, then attempts to close the tab. #7384 deliberately chose Notebook 6 parity while fixing the earlier bug where cancel still closed the tab. #7398 asks to restore confirmation because live kernel state can be lost."
+        },
+        "holds": "The source explicitly invokes kernel shutdown and then window.close. #7398 remains the decision thread.",
+        "reason": "Compared the old reproduction, the merged handler and the follow-up. Triage directed any confirmation behavior through an option. The reporter requested confirmation by default.",
+        "unknown": "The configuration contract and default are unsettled. Browser and kernel behavior were not executed in this review.",
+        "next": "Resolve the default in #7398. Verify that cancellation keeps both kernel and tab open, and that the configured shutdown path closes both."
+      },
+      "locators": [
+        [
+          "https://github.com/jupyter/notebook/issues/7359",
+          "2024-05-22T23:12:29Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/pull/7384",
+          "2024-05-29T18:14:48Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/blob/433f18094d80398a4898dc894265d129a5ad19a4/packages/notebook-extension/src/index.ts",
+          "433f18094d80398a4898dc894265d129a5ad19a4"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7398",
+          "2024-06-18T16:51:30Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7398",
+          "2024-06-24T13:27:41Z"
+        ]
+      ]
+    }
+  },
+  "jul20": {
+    "document_bytes": 3762,
+    "document_first_item": "1. **Decide the default for File-menu shutdown confirmation while the fix is being drafted.** [#7398](jul20/issues/7398.txt) remains open. On July 18, `jtpio` invited a draft implementing a setting, and on July 19 `sai-chand04` reported starting it. June triage called for configurability for Notebook 6 parity. The reporter favors confirmation by default, and the thread records no decision on that default. [#7359](jul20/issues/7359.txt) is the regression to guard against: cancelling closed the tab while the kernel kept running. [#7384](jul20/issues/7384.txt) made the File menu's [`notebook:close-and-halt`](repo/packages/notebook-extension/src/index.ts#L162) shut down immediately and then close the tab. Review both settings and verify that cancellation leaves the tab and kernel running. Exercise the File menu separately from the palette's `notebook:close-and-shutdown` command.",
+    "project": {
+      "revision": 9,
+      "through": 18,
+      "view_bytes": 28851,
+      "claim_ids": [
+        "file-menu-kernel-shutdown",
+        "full-windowing-default",
+        "mobile-toolbar-flake",
+        "release-baselines",
+        "server-page-config-hook"
+      ],
+      "shutdown": {
+        "claim": {
+          "id": "file-menu-kernel-shutdown",
+          "kind": "assessment",
+          "scope": "Notebook File menu path in the a1 source and #7398 discussion through July 20, 2024.",
+          "text": "Notebook 7.3.0a1 still shuts down the kernel without confirmation before attempting to close the tab from the File menu. #7398 is open. A contributor reports starting a setting to restore the dialog option and plans a draft PR."
+        },
+        "holds": "#7384 fixed cancellation still closing the tab by adopting Notebook 6-style immediate shutdown. Triage asked for an option. The reporter prefers prompting by default.",
+        "reason": "Confirmed the released handler still runs shutdown before window.close and compared the July maintainer guidance and contributor update with the June triage.",
+        "unknown": "The setting contract and default remain unsettled. The supplied record does not show a draft ready for review or runtime verification.",
+        "next": "Review the draft when it appears. Agree on the default and verify that cancelling keeps both the kernel and tab open, while confirming and the no-prompt setting still perform shutdown and tab close."
+      },
+      "locators": [
+        [
+          "https://github.com/jupyter/notebook/issues/7359",
+          "2024-05-22T23:12:29Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/pull/7384",
+          "2024-05-29T18:14:48Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/blob/433f18094d80398a4898dc894265d129a5ad19a4/packages/notebook-extension/src/index.ts",
+          "433f18094d80398a4898dc894265d129a5ad19a4"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7398",
+          "2024-06-18T16:51:30Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7398",
+          "2024-06-24T13:27:41Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/blob/53b3820664f7624d29b2353a5a5ecdaec8389247/packages/notebook-extension/src/index.ts",
+          "53b3820664f7624d29b2353a5a5ecdaec8389247"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7398#issuecomment-2236338935",
+          "2024-07-18T12:10:02Z"
+        ],
+        [
+          "https://github.com/jupyter/notebook/issues/7398#issuecomment-2239646764",
+          "2024-07-19T16:56:59Z"
+        ]
+      ]
+    }
+  },
+  "message": "Recipient: jtpio, Notebook maintainer, on #7398\nSubject: Default for the File-menu shutdown setting\n\nThanks for guiding sai-chand04 toward a draft. Should the new setting default to asking before discarding kernel state, as stanwest suggested, or keep immediate shutdown for Notebook 6 parity? I favor asking by default because the command discards live kernel state and users can still opt into immediate shutdown. A draft can proceed in parallel. In either case, could we check that cancelling leaves both the tab and the kernel running, to cover the original #7359 regression?\n",
+  "prompted_calls": {
+    "jun25": [
+      [
+        "view",
+        0,
+        220
+      ],
+      [
+        "note",
+        0,
+        1332
+      ],
+      [
+        "view",
+        0,
+        220
+      ],
+      [
+        "note",
+        0,
+        697
+      ],
+      [
+        "note",
+        0,
+        825
+      ],
+      [
+        "note",
+        0,
+        786
+      ],
+      [
+        "note",
+        0,
+        854
+      ],
+      [
+        "note",
+        0,
+        764
+      ],
+      [
+        "preview-set",
+        0,
+        17591
+      ],
+      [
+        "preview-set",
+        0,
+        17701
+      ],
+      [
+        "publish-set",
+        0,
+        13944
+      ],
+      [
+        "history",
+        0,
+        13780
+      ],
+      [
+        "view",
+        0,
+        18856
+      ],
+      [
+        "view",
+        0,
+        18856
+      ],
+      [
+        "reports",
+        0,
+        160
+      ]
+    ],
+    "jul20": [
+      [
+        "view",
+        0,
+        18856
+      ],
+      [
+        "reports",
+        0,
+        160
+      ],
+      [
+        "preview-set",
+        0,
+        555
+      ],
+      [
+        "note",
+        0,
+        1332
+      ],
+      [
+        "view",
+        0,
+        18856
+      ],
+      [
+        "note",
+        0,
+        836
+      ],
+      [
+        "note",
+        0,
+        777
+      ],
+      [
+        "note",
+        0,
+        847
+      ],
+      [
+        "note",
+        0,
+        715
+      ],
+      [
+        "preview-set",
+        0,
+        20318
+      ],
+      [
+        "publish-set",
+        0,
+        17283
+      ],
+      [
+        "history",
+        0,
+        17236
+      ],
+      [
+        "view",
+        0,
+        28851
+      ],
+      [
+        "view",
+        0,
+        28851
+      ],
+      [
+        "reports",
+        0,
+        160
+      ]
+    ],
+    "review": [
+      [
+        "view",
+        0,
+        28851
+      ]
+    ]
+  }
+}
