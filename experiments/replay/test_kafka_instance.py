@@ -35,7 +35,7 @@ class ForkStatus(unittest.TestCase):
         probe = entry["probes"]["ran"]
         probe["finding"]["reviewed"] = project.probe_review(entry, probe, self.state["facts"])
         self.queue = self.root / "product/reviews.md"
-        self.queue.write_text("# Product reviews\nOpen · codex/review-19 · Tooling\n")
+        self.queue.write_text("# Product reviews\nOpen · codex/review-19 · Tooling\n", encoding="utf-8")
         self.git("add", ".")
         self.git("commit", "-qm", "Base")
         self.git("switch", "-qc", "codex/review-19")
@@ -50,7 +50,8 @@ class ForkStatus(unittest.TestCase):
         self.assertEqual(proposal["order"], ["execution"])
         self.assertEqual(proposal["rows"][-1]["probes"]["ran"]["status"], "Recheck")
         self.assertEqual(current["rows"][-1]["probes"]["ran"]["status"], "Answered")
-        self.queue.write_text(self.queue.read_text().replace("Open", "Withdrawn"))
+        original = self.queue.read_text(encoding="utf-8")
+        self.queue.write_text(original.replace("Open", "Withdrawn"), encoding="utf-8")
         output = status.report(self.root, self.state)
         self.assertIn("Withdrawn codex/review-19", output)
         self.assertNotIn("Recheck", output)
@@ -58,11 +59,17 @@ class ForkStatus(unittest.TestCase):
         self.assertIn("missing or ambiguous", status.report(self.root, self.state))
 
     def test_do_not_report_a_quiet_queue_on_an_unsupported_or_duplicate_entry(self):
-        original = self.queue.read_text()
-        for bad in (original.replace("Open", "Unknown"), original + original.splitlines()[1], ""):
-            self.queue.write_text(bad)
-            with self.assertRaises(ValueError):
-                status.report(self.root, self.state)
+        original = self.queue.read_text(encoding="utf-8")
+        entry = original.splitlines()[1]
+        for bad, reason in (
+            (original.replace("Open", "Unknown"), "Unrecognized or repeated review: Unknown"),
+            (original + entry, "Unrecognized or repeated review: Open"),
+            ("", "Review queue missing or unreadable"),
+        ):
+            with self.subTest(reason=reason):
+                self.queue.write_text(bad, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "^" + reason):
+                    status.report(self.root, self.state)
 
     def test_older_proposal_does_not_delete_later_work_but_actual_deletion_counts(self):
         updated = resume.resume(self.state)
@@ -75,7 +82,7 @@ class ForkStatus(unittest.TestCase):
         self.git("rm", "product/append.rs")
         self.git("commit", "-qm", "Drop the candidate")
         self.git("switch", "-q", "codex/product")
-        with self.queue.open("a") as f:
+        with self.queue.open("a", encoding="utf-8") as f:
             f.write("Open · codex/review-20 · Drop candidate\n")
         current, older, removal = status.report(self.root, updated).split("Proposal only")
         self.assertIn("Compare APPEND responses", current)
