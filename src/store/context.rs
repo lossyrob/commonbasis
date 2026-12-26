@@ -277,7 +277,7 @@ impl Store {
                 }
             }
         }
-        let mut account = self
+        let (mut account, _) = self
             .account_tracking(project, through, true, &mut selections)
             .await?;
         let reviewed = match &search {

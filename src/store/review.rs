@@ -10,8 +10,10 @@ use uuid::Uuid;
 
 mod changes;
 mod sets;
+mod withdrawal;
 pub use changes::{ChangesPage, ProjectEvent};
 pub use sets::{SetPreview, SetPublication};
+pub use withdrawal::WithdrawalRead;
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -784,17 +786,18 @@ impl Store {
         project: &Project,
         revision: i64,
         through: i64,
-    ) -> Result<BTreeMap<String, Vec<Receipt>>> {
+    ) -> Result<(BTreeMap<String, Vec<Receipt>>, HashMap<Uuid, Receipt>)> {
         let watched = claim_inputs(&mut self.db, &project.id, revision, None).await?;
         let selected: Vec<_> = watched
             .values()
             .flat_map(|scopes| scopes.keys().copied())
             .collect();
         let linked = related(&mut self.db, &project.id, through, &selected).await?;
-        watched
+        let challenges = watched
             .into_iter()
             .map(|(id, prior)| Ok((id, linked.challenges(prior)?)))
-            .collect()
+            .collect::<Result<_>>()?;
+        Ok((challenges, linked.records))
     }
 
     async fn pending_page(
@@ -877,7 +880,8 @@ impl Store {
                 });
             }
         }
-        for (claim, challenges) in self.claim_challenges(project, revision, through).await? {
+        let (by_claim, _) = self.claim_challenges(project, revision, through).await?;
+        for (claim, challenges) in by_claim {
             for challenge in challenges {
                 reviews
                     .entry(challenge.receipt)
@@ -926,8 +930,10 @@ impl Store {
         through: i64,
         pending: bool,
     ) -> Result<Account> {
-        self.account_tracking(project, through, pending, &mut Selections::new())
-            .await
+        let (account, _) = self
+            .account_tracking(project, through, pending, &mut Selections::new())
+            .await?;
+        Ok(account)
     }
 
     pub(super) async fn account_tracking(
@@ -936,7 +942,7 @@ impl Store {
         through: i64,
         pending: bool,
         selections: &mut Selections,
-    ) -> Result<Account> {
+    ) -> Result<(Account, HashMap<Uuid, Receipt>)> {
         let history = self.history(project, through).await?;
         let revision = history.last().map_or(0, |r| r.revision);
         let mut claims = BTreeMap::new();
@@ -979,13 +985,18 @@ impl Store {
                 },
             );
         }
+        // The challenge walk already reads the original input receipts.
+        // A withdrawal trace can show them without a query per input.
+        let mut inputs = HashMap::new();
         if pending && !claims.is_empty() {
-            let mut challenges = self.claim_challenges(project, revision, through).await?;
+            let (mut challenges, receipts) =
+                self.claim_challenges(project, revision, through).await?;
+            inputs = receipts;
             for (id, claim) in &mut claims {
                 claim.challenges = Some(challenges.remove(id).context("missing claim inputs")?);
             }
         }
-        Ok(Account {
+        let account = Account {
             revision,
             pin: if pending {
                 format!("at:{}:{revision}:{through}", project.id)
@@ -995,6 +1006,7 @@ impl Store {
             claims,
             considered,
             considered_parts,
-        })
+        };
+        Ok((account, inputs))
     }
 }
