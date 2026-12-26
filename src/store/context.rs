@@ -121,11 +121,14 @@ impl Query {
                 receipt == id.to_string() || matches!(&link, Some((target, _)) if target == id)
             }
             Self::Text(text) => {
+                // Search what the contributor supplied, not the encoding
+                // shared by every suggestion or the embedded receipt ID.
+                let locator = match &link {
+                    Some((_, Target::Source(value) | Target::Topic(value))) => Some(value.as_str()),
+                    None => finding.source.as_deref(),
+                };
                 finding.note.to_lowercase().contains(text)
-                    || finding
-                        .source
-                        .as_ref()
-                        .is_some_and(|s| s.to_lowercase().contains(text))
+                    || locator.is_some_and(|s| s.to_lowercase().contains(text))
             }
         };
         if !matched {

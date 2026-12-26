@@ -302,8 +302,8 @@ pub fn exercise(writer: &Path, reader: &Path) {
 
     let suggestion = link["receipt"].as_str().unwrap();
     let proof_before = read(&["trace", "cold-proof"]);
-    read(&["note", "Different build", "--challenges", suggestion]);
-    read(&["note", "Wrong release", "--withdraws", suggestion]);
+    let early = read(&["note", "Different build", "--challenges", suggestion]);
+    let withdrawal = read(&["note", "Wrong release", "--withdraws", suggestion]);
     let still_direct = read(&["context", "--receipt", cold]);
     assert_eq!(still_direct["matches"].as_array().unwrap().len(), 1);
     assert_eq!(still_direct["matches"][0]["receipt"], cold);
@@ -329,6 +329,67 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(
         read(&["trace", "cold-proof"])["records"],
         proof_before["records"]
+    );
+
+    // Whole review of the suggestion leaves its replies to be addressed
+    // on the claim about relevance. Test both sides of publication.
+    let mut relevance = change(
+        10,
+        suggestion,
+        json!({"id":"release-scope","kind":"assessment","text":"The cold check covers a different build.","scope":"release"}),
+        "manifest",
+        "release build 9",
+    );
+    relevance["inputs"][0]["disposition"] = "no_change".into();
+    relevance["inputs"][0]["reason"] =
+        "The suggestion was withdrawn. Keep release coverage open.".into();
+    publish(&relevance);
+    let late = read(&["note", "The manifest is stale", "--challenges", suggestion]);
+    let pending = read(&["reports", "--pending", "--limit", "500"]);
+    let rows = pending["reports"].as_array().unwrap();
+    assert!(pending["next_cursor"].is_null());
+    assert!(!rows.iter().any(|r| r["arrival"] == link));
+    for reply in [&early, &withdrawal, &late] {
+        let report = rows.iter().find(|r| r["arrival"] == *reply).unwrap();
+        assert_eq!(report["open_challenges"], json!(["release-scope"]));
+    }
+    let reviewed = read(&["context", "--topic", "release"]);
+    assert_eq!(
+        reviewed["notes"][1]["whole_review"]["claim"],
+        "release-scope"
+    );
+    assert_eq!(reviewed["matches"], json!([]));
+    let account = read(&[]);
+    assert_eq!(
+        account["claims"]["release-scope"]["challenges"],
+        json!([early, withdrawal, late])
+    );
+    assert_eq!(account["claims"]["cold-proof"]["challenges"], json!([]));
+
+    // Counterexample in this disposable project. Even no_change on the
+    // underlying proof makes it follow objections to the selected suggestion.
+    let other = read(&["relate", cold, "Use this at handoff", "--topic", "handoff"]);
+    let objection = read(&[
+        "note",
+        "Wrong platform",
+        "--challenges",
+        other["receipt"].as_str().unwrap(),
+    ]);
+    let mut misplaced = proof.clone();
+    misplaced["base"] = 11.into();
+    misplaced["inputs"] =
+        json!([{"receipt":other["receipt"],"disposition":"no_change","reason":"Scope differs."}]);
+    publish(&misplaced);
+    assert_eq!(
+        read(&[])["claims"]["cold-proof"]["challenges"],
+        json!([objection])
+    );
+    let mut later = proof;
+    later["base"] = 12.into();
+    publish(&later);
+    assert_eq!(
+        read(&["reports", objection["receipt"].as_str().unwrap()])["reports"][0]["open_challenges"],
+        json!(["cold-proof"])
     );
 }
 

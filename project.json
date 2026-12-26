@@ -1151,18 +1151,18 @@
     },
     "contributionContext": {
       "source": "experiments/factory/ongoing/contribution-context.md",
-      "observed": "A guide author used a supplied file lookup to recover an observation filed against a PR. Four suggested connections added four pending items. A correction moved down the test queue and stayed actionable.",
-      "sha256": "a3559889873e0f7ea0b28aaa5777fb7a5068e8af91d832adb4ef58d9537c5c93"
+      "observed": "A supplied file lookup brought a PR observation to the guide author. Four suggested connections added four pending items. One later reply became visible under both the test and review code through an existing suggestion.",
+      "sha256": "ecd8e276de0aeaee8f71d0fafd827f45b66ea8929752d1e5710e56b26facd661"
     },
     "contextChecks": {
       "source": "tests/context/mod.rs",
-      "observed": "The handoff checks cover a source miss, suggested connections to a source and topic, nested replies, separate withdrawals, retry and the same page after new arrivals.",
-      "sha256": "de5aa74017d8f36b2059e9a21181e112f61d419d246a8b2b237ebd9da736ebdc"
+      "observed": "The handoff checks cover exact matches, text in reasons and destinations, exclusions for locator encoding, nested replies, withdrawals, retries and replay after new arrivals.",
+      "sha256": "48a2d25f4c07a284f2270c91cf1db4a2aaf225c5432a0d227d78272362ba0f05"
     },
     "contextReviews": {
       "source": "tests/navigation/mod.rs",
-      "observed": "A review of part of a note remains separate from a whole review. A suggestion leaves the original preview unchanged and stays pending alongside the later correction.",
-      "sha256": "d0ccf4a65deb970be934e5c4e19e0df62facd9935fed09cf3a8a86f5441bc867"
+      "observed": "Review on a distinct claim kept earlier objections, a withdrawal and a later challenge there. Selecting another suggestion on the proof with no_change attached its objection to the proof even after a later revision omitted it.",
+      "sha256": "28309ff8d49b6a14d6c4061a0cc6651204af82002acc3602043938f994a59473"
     }
   },
   "commitments": {

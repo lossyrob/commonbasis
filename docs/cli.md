@@ -401,7 +401,7 @@ Use the full view `pin` from the first result to compare readings. A revision pi
 | `--source PATH` | Exact original locator or suggested source, including case and fragments | Current claims citing this exact evidence locator |
 | `--topic LABEL` | Exact suggested topic or scenario | None. Try a text search for reviewed wording. |
 | `--receipt UUID` | The receipt and suggestions naming it | Current claims selecting that input |
-| `"text"` | Case-insensitive substring in a note or locator, including reasons and topic labels | Same as `find TEXT` |
+| `"text"` | Case-insensitive substring in note text or an ordinary locator. For suggestions, only the reason and destination participate. | Same as `find TEXT` |
 
 Read `matches` in event order. A direct hit names the matching receipt. A hit with `via` names the original and gives the suggestion's receipt and target separately. Its event is when someone suggested the connection. A whole withdrawal on either receipt moves the hit to `withdrawn_matches`. The two `withdrawn` flags tell you which receipt was withdrawn. Withdrawing one suggestion leaves other routes available. Check replies for corrections, challenges and partial withdrawals.
 
@@ -426,6 +426,16 @@ commonbasis --expect-destination FINGERPRINT context --topic "Friday cutover"
 Each suggestion is a separate pending note. Choose places where it could change what someone checks. The last command takes a fresh view. The old pin will still show the miss. If a link is misleading, reply to **the suggestion receipt** with `note "Reason" --challenges SUGGESTION`. The submitting account can use `--withdraws` and suggest a better target. Reply to the original when disputing the report itself. Use the usual [submission and retry procedure](#revisit-a-finding), including the original project UUID and request key on retry.
 
 The CLI never saves searches as project events. If an important miss has no known report, an authorized contributor can leave a short `note` describing the decision, what remains unknown and a safe source. Avoid copying private queries or logs. Later, connect a discovery and check the old and new views. [Our first use](../experiments/factory/ongoing/contribution-context.md) shows the cost of those extra notes.
+
+### Review a suggested connection
+
+Suppose a maintainer has reviewed the retry log into a proof called `retry`. A contributor suggests using it for restart coverage. A second reader objects that both requests ran in the same process. A withdrawal moves that route into history. The suggestion and withdrawal each still take a place in `reports --pending`, as does the objection until evaluated.
+
+If there is no decision to record about restart coverage, leave the suggestion pending and allow for the cost of reading it again. If the applicability question deserves a [reviewed claim](#publish-a-reviewed-claim), use a distinct assessment such as `restart-coverage`. Cite the worker log and explain what the retry test leaves open. Select the **suggestion receipt** as a whole input on that assessment. For a withdrawn suggestion, use `no_change` and explain why. Inspect the preview for existing replies before publishing.
+
+After publication, check `reports SUGGESTION` for whole coverage. The suggestion can leave the queue while unresolved replies remain. Check `reports REPLY` for `open_challenges` and compare `trace restart-coverage` with `trace retry` at the same fresh view pin. Outstanding earlier objections and later challenges, corrections or withdrawals follow the assessment. Evaluate those replies separately when warranted.
+
+**The claim you select matters.** Putting the suggestion on `retry` instead, even as `no_change`, makes the proof track those disputes. A later revision omitting that input still watches it. Only select the suggestion on a claim that should carry objections to that use.
 
 ## Follow a decision in both directions
 

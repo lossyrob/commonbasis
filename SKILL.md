@@ -187,6 +187,25 @@ preview's top-level `digest` for `DIGEST`, not a passage hash. Verify the
 returned revision, request, digest and change in `history`. Compare a fresh
 view with `view --at PIN`. Check `coverage` and `open_challenges` separately.
 
+### Review a suggestion
+
+Read the original, the suggestion (`via.receipt`) and their replies. A
+withdrawal changes discovery but adds its own pending receipt. If there
+is no claim worth making about where the report applies, leave the
+suggestion pending. It will appear on future review passes.
+
+To evaluate applicability separately, select the **whole suggestion**
+on a distinct claim about that use, such as `restart-coverage`. Cite
+evidence for that scope. Explain `no_change` for a withdrawn suggestion.
+Check the preview, then verify `reports SUGGESTION`, `reports REPLY`
+and both claims after publication. Unresolved earlier and later challenges,
+corrections and withdrawals follow the selecting claim. Each reply needs
+its own disposition.
+
+Selecting the suggestion on the underlying proof, even with `no_change`,
+attaches those disputes to the proof. Omitting it on a later revision
+does not remove that history. Never select it just to empty the queue.
+
 ### Publish related claims together
 
 Use a set only when you can review the whole sequence. Put 1 to 64 complete

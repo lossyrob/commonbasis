@@ -23,6 +23,10 @@ I recorded that observation under the test file. A suggestion to `src/store/revi
 
 We now return the selector and page size for private replay. A whole withdrawal puts the affected hit in a separate history list. A page of withdrawn suggestions can still lead to a current match on the next page. The project receives no automatic record of the query.
 
+[Io's product review](https://github.com/lossyrob/commonbasis/pull/178#discussion_r5057975505) exposed a second cost. We had checked what happens after reviewing the original report. We had stopped before reviewing the suggestion itself. Recording `no_change` on the underlying proof attached disputes about relevance to that proof. The [maintainer procedure](../../../docs/cli.md#review-a-suggested-connection) now explains when to leave a suggestion pending and how to review the proposed use separately. Text search also skips the encoding shared by every suggestion so that looking for “topic” does not retrieve every suggested topic.
+
+I added the review finding as one reply to the queue observation. At event 16, both `tests/navigation/mod.rs` and `src/store/review.rs` returned it. The first path matched the original observation directly. The second used the suggestion already present at event 15. Replaying event 15 on each path omitted the new reply. This update cost one pending reply and no new links.
+
 ## What we checked
 
 The [handoff checks](../../../tests/context/mod.rs) cover exact targets, text and receipt lookup, retries, project boundaries, nested replies, independent withdrawals and replay through a page break. A separate disposable SQLite check compared the new build with the [previous build](https://github.com/lossyrob/commonbasis/tree/1533ce8dd57706502ea93af83cbcfb32322270a9). Both returned the same view, retried receipt and preview including its digest. After 500 intervening notes, a later challenge was present on the first page and the second matching event was available on the next page. This checks behavior at a batch boundary. It gives no performance bound.

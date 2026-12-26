@@ -124,6 +124,19 @@ pub fn exercise(writer: &Path, reader: &Path) {
     let text = read(&["context", "APRÈS"]);
     assert_eq!(text["matches"], by_topic["matches"]);
     assert_eq!(text["selector"], json!({"text":"APRÈS"}));
+    for scheme_word in ["commonbasis", "relevance", "v1", "topic", "source", receipt] {
+        assert_eq!(read(&["context", scheme_word])["matches"], json!([]));
+    }
+    for term in ["ci:retry", "check cache"] {
+        assert_eq!(
+            read(&["context", term])["matches"][0]["via"]["receipt"],
+            via
+        );
+    }
+    assert_eq!(
+        read(&["context", "REVIEW/7"])["matches"][0]["receipt"],
+        receipt
+    );
     assert_eq!(
         read(&["context", "--topic", "Restart"])["matches"],
         json!([])

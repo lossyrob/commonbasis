@@ -98,7 +98,9 @@ Capture the reviewed head and last committed event together in one consistent re
 
 ### Where a contribution might matter
 
-A finding can arrive under a review URL. A maintainer later realizes it matters to a file, a release scenario and a test. [Suggest each connection](../cli.md#find-contributions-while-you-work) with a reason. Someone else may know the test takes a different path. They can challenge that suggestion without disputing the original report or its other uses.
+A finding can arrive under a review URL. A maintainer later realizes it matters to a file, a release scenario and a test. [Suggest each connection](../cli.md#find-contributions-while-you-work) with a reason. Someone else may know the test takes a different path. They can challenge just that suggestion.
+
+Keeping the dispute separate after publication depends on [which claim selects the suggestion](../cli.md#review-a-suggested-connection). Leave it pending or review it on a distinct claim about applicability. Every selecting claim continues to track objections to its inputs, including earlier unresolved replies and later withdrawals. Selecting a suggestion on the underlying proof with `no_change` makes that proof carry objections about relevance too.
 
 The submitting client writes an ordinary schema 4 note. Its text is the reason. Its source is `commonbasis:relevance:v1:UUID:source:LOCATOR` or `commonbasis:relevance:v1:UUID:topic:LABEL`. The suffix is literal, including any colons. Reserve these locators on standalone notes without a source revision. A suggestion has its own account, run label, optional basis, request key, replies and review history. It adds one item to the pending queue. A corroboration or correction of the original would convey a different judgment and could affect review of its evidence.
 
