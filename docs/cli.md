@@ -492,6 +492,26 @@ After publication, check `reports SUGGESTION` for whole coverage. The suggestion
 
 **The claim you select matters.** Putting the suggestion on `retry` instead, even as `no_change`, makes the proof track those disputes. A later revision omitting that input still watches it. Only select the suggestion on a claim that should carry objections to that use.
 
+## Follow a withdrawal
+
+Can an owner still skip a repeat after someone withdraws the original test report? Start with the [return after a gap](#return-after-a-gap). Finish paging. For a receipt event with `finding.relation.withdraws`, use the **new event's** `receipt` and the full end `pin`.
+
+```sh
+commonbasis --expect-destination FINGERPRINT trace --withdrawal RECEIPT --at PIN
+```
+
+Omit `--at` for a fresh read. Keep the returned pin for follow-ups. A revision alone omits arrivals, so this mode rejects revision pins. The command needs no claim ID and makes no decision.
+
+1. Compare `withdrawal` with `report`, the receipt it names. Check the reason and any `finding.part`. The target could itself be a reply or a suggested connection. Read the thread with `view RECEIPT --at PIN` when the surrounding discussion matters.
+2. At distance zero, `open_challenges` names claims with this withdrawal still open. `selected_at` gives the last revision of each claim that evaluated the withdrawal itself, including excerpts and `no_change`. A claim can appear in both. Check `reports RECEIPT --at PIN` for the judgments. A withdrawal of a disjoint excerpt need not affect the claim at all.
+3. Read `records` and `links` out to two steps in either direction. Follow the reasons, direction and kind. A mention alone doesn't create a prerequisite. Where `target_changed` is true, compare the cited revision N using `history --after-revision N_MINUS_ONE --limit 1 --at PIN` with the current target. Check the claim ID and revision. The trace follows current links only.
+4. Match `records[ID].change.inputs[].receipt` to a key in `input_receipts`. Each entry gives the event, actor, run label and finding. Check the input's disposition, source and evidence. A submitting session's `run` label or a different report URL cannot establish independent proof. For a retained artifact, read `evidence INPUT_ID --at PIN`. Compare the original runs, versions and scope against the withdrawal reason. If no bytes were retained, [check the source or archive](#hand-off-evidence-before-review). Keep unverifiable coverage open.
+5. For each relevant ID in `boundary`, use `trace ID --at PIN` to follow another link. Even an empty boundary says nothing about unrecorded dependencies. Check the actual plan. If authorized, [suggest a missing connection](#find-contributions-while-you-work) and verify it from the next reader's starting point. A suggestion doesn't repair proof or add a reviewed link.
+
+The [return cases](../tests/withdrawal.py) use a lab report and an audit digest. Both say build 7 read a build 8 file. Only the lab claim has an open challenge, **even when the audit copied its log byte for byte**. Check both logs. The withdrawn run actually used reader 8. An independent run with reader 7 on the shipping format can still cover rollback. A copy of the withdrawn run or a preview-only test leaves the shipping check open. The same-build cache can continue in all three cases.
+
+This read includes all current input findings for the reached claims. The link depth is bounded, but many claims can watch one receipt and a well-connected requirement can make the result large.
+
 ## Follow a decision in both directions
 
 Suppose a test passed, but the warm run used an old executable. Which plans relied on that result? With the project selected:

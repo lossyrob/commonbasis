@@ -80,18 +80,40 @@ def exercise(home, run):
             "lab": "checks", "audit": "checks", "rollout": "depends_on", "cache": "mentions"}
         audit = result["records"]["audit"]["change"]
         assert audit["claim"]["scope"] == scope
-        report = result["input_receipts"][audit["inputs"][0]["receipt"]]
+        key = audit["inputs"][0]["receipt"]
+        report = result["input_receipts"][key]
         assert f"run {origin}." in report["finding"]["note"]
-        log = cli("evidence", report["receipt"], "--at", page["pin"])["content"]
+        arrival = cli("reports", key, "--at", page["pin"])["reports"][0]["arrival"]
+        assert report == {field: arrival[field] for field in ("actor", "run", "finding", "event")}
+        log = cli("evidence", key, "--at", page["pin"])["content"]
         assert f"run={origin} " in log and f"format={scope} " in log
         assert ("reader=7 " in log) == (origin != "318")
         first = cli("evidence", result["report"]["receipt"], "--at", page["pin"])["content"]
         assert (first == log) == (origin == "318")
-        cli("note", "Recheck the second source too.", "--challenges", report["receipt"])
+        if first == log:
+            # A new reader starts at a checklist that missed the withdrawal.
+            # A suggestion lets them recover the same gap without repairing it.
+            lookup = ["context", "--source", "rollout/checklist"]
+            miss = cli(*lookup)
+            assert not miss["matches"] and not miss["reviewed_ids"]
+            suggested = cli("relate", receipt, "The audit cites the same run as the lab.",
+                            "--source", "rollout/checklist", "--basis", miss["pin"])
+            found = cli(*lookup)
+            hit, = found["matches"]
+            assert hit["via"]["receipt"] == suggested["receipt"]
+            assert hit["receipt"] == receipt
+            recovered = cli("trace", "--withdrawal", hit["receipt"], "--at", found["pin"])
+            assert recovered == dict(result, pin=found["pin"])
+            assert cli(*lookup, "--at", miss["pin"]) == miss
+            pending = cli("reports", "--pending", "--at", found["pin"])
+            assert [r["arrival"]["receipt"] for r in pending["reports"]] == [receipt, suggested["receipt"]]
+        cli("note", "Recheck the second source too.", "--challenges", key)
         assert cli("trace", "--withdrawal", receipt)["records"]["audit"]["challenges"]
         assert cli(*trace) == result
         cli("trace", "--withdrawal", receipt, "--at", start["after"], error="not available")
-        cli("trace", "--withdrawal", report["receipt"], error="expected the receipt")
+        cli("trace", "--withdrawal", key, error="expected the receipt")
+        cli("trace", "--withdrawal", receipt, "--at", f"rev:{start['project']}:6", error="expected a view pin")
+        cli("trace", "lab", "--withdrawal", receipt, error="cannot be used")
 
 
 if __name__ == "__main__":

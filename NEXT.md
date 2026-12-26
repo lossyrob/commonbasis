@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. In the serializer test, a suggested connection exposed a rollback requirement missing from the first result. An earlier report still led to the claim tracking its withdrawal. During development, our working record supplied no new commitment and neither lookup changed the design. Code review exposed the tracking gap.
+[Start from a withdrawal](docs/cli.md#follow-a-withdrawal) with `trace --withdrawal RECEIPT --at PIN`. In three test projects the reports agreed, but the retained logs showed different readers and formats. Only one remaining run covered shipping rollback. An extra suggestion made a missed withdrawal visible from a checklist and added one pending review. No live rollout decision was observed.
 
-[Evidence and limits](tests/context/commitment.rs) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](tests/withdrawal.py) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 

@@ -57,6 +57,17 @@ absolute path on another machine can match and allow a guarded write.
   evidence can leave relevant work undiscovered.
 - `commonbasis find TEXT` searches reviewed claims only. `commonbasis trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
+- For a withdrawal in `changes`, use `commonbasis trace --withdrawal RECEIPT --at PIN`.
+  Use the **new event's receipt** and the return's full end pin. Read the
+  reason and affected excerpt. Compare `open_challenges` with `selected_at`
+  (last review of the withdrawal per claim). Follow `links` to the other
+  checks and the plan. A mention alone establishes no dependency. Trace
+  any relevant `boundary` claim at that pin to go beyond two links.
+  Match each current input ID to `input_receipts`. For attached logs run
+  `commonbasis evidence INPUT_ID --at PIN`. Compare the actual run, versions
+  and scope before relying on another report. Even a claim with no open
+  challenge can repeat the same run. A missing link or inaccessible
+  source leaves a gap.
 - `commonbasis reports --pending` finds reports without a whole review or with
   `open_challenges`, even after replies. Continue with `commonbasis reports --cursor NEXT_CURSOR`.
   Before repeating a request, check current coverage and open challenges with

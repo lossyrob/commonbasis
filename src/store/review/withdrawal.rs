@@ -1,5 +1,6 @@
 //! Start at the new event, even if the reader knows no claim IDs.
 use super::{Account, Project, Reading, Receipt, Relation, Selections, Store};
+use crate::store::Finding;
 use crate::store::navigation::Route;
 use anyhow::{Context, Result, bail, ensure};
 use serde::Serialize;
@@ -24,9 +25,19 @@ pub struct WithdrawalTrace<'a> {
     distance: BTreeMap<&'a str, u8>,
     records: BTreeMap<&'a str, &'a Reading>,
     links: Vec<Route<'a>>,
-    input_receipts: BTreeMap<Uuid, &'a Receipt>,
+    input_receipts: BTreeMap<Uuid, Origin<'a>>,
     boundary: BTreeSet<&'a str>,
     scope: &'static str,
+}
+
+// The map key identifies the receipt at this pin. Leave build and retry
+// details in reports, while keeping the finding and its attribution here.
+#[derive(Serialize)]
+struct Origin<'a> {
+    event: i64,
+    actor: &'a str,
+    run: &'a str,
+    finding: &'a Finding,
 }
 
 impl Store {
@@ -51,7 +62,9 @@ impl Store {
             .account_tracking(project, through, true, &mut selections)
             .await?;
         Ok(WithdrawalRead {
-            selected_at: selections.remove(&withdrawal.receipt).unwrap(),
+            selected_at: selections
+                .remove(&withdrawal.receipt)
+                .context("missing withdrawal selection history")?,
             withdrawal,
             report,
             account,
@@ -128,7 +141,15 @@ impl WithdrawalRead {
                     .receipts
                     .get(&input.receipt)
                     .context("missing input at this pin")?;
-                input_receipts.insert(input.receipt, receipt);
+                input_receipts.insert(
+                    input.receipt,
+                    Origin {
+                        event: receipt.event,
+                        actor: &receipt.actor,
+                        run: &receipt.run,
+                        finding: &receipt.finding,
+                    },
+                );
             }
             records.insert(id, record);
         }

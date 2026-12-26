@@ -120,6 +120,16 @@ pub fn exercise(writer: &Path, reader: &Path) {
         json!([withdrawn])
     );
     assert_eq!(read(&[])["claims"]["run"]["challenges"], json!([]));
+    // This claim selected another part of the same receipt.
+    let disjoint = read(&[
+        "trace",
+        "--withdrawal",
+        withdrawn["receipt"].as_str().unwrap(),
+    ]);
+    assert_eq!(disjoint["withdrawal"], withdrawn);
+    assert_eq!(disjoint["report"], note);
+    assert_eq!(disjoint["distance"], json!({}));
+    assert_eq!(disjoint["records"], json!({}));
 
     let by_input = read(&["context", "--receipt", receipt]);
     assert_eq!(by_input["reviewed_ids"], json!(["run"]));
@@ -425,6 +435,43 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(
         read(&["reports", objection["receipt"].as_str().unwrap()])["reports"][0]["open_challenges"],
         json!(["cold-proof"])
+    );
+
+    // The latest proof omitted the suggestion selected in revision 12.
+    // Its withdrawal still reaches that claim, even after evaluation.
+    let w = read(&[
+        "note",
+        "Wrong target",
+        "--withdraws",
+        other["receipt"].as_str().unwrap(),
+    ]);
+    let id = w["receipt"].as_str().unwrap();
+    let opened = read(&["trace", "--withdrawal", id]);
+    assert_eq!(opened["open_challenges"], json!(["cold-proof"]));
+    assert_eq!(opened["selected_at"], json!({}));
+    assert_eq!(opened["records"]["cold-proof"]["last_reviewed"], 13);
+    misplaced["base"] = 13.into();
+    misplaced["inputs"][0]["receipt"] = w["receipt"].clone();
+    publish(&misplaced);
+    later["base"] = 14.into();
+    publish(&later);
+    let assessed = read(&["trace", "--withdrawal", id]);
+    assert_eq!(assessed["open_challenges"], json!([]));
+    assert_eq!(assessed["selected_at"], json!({"cold-proof":14}));
+    assert_eq!(assessed["records"]["cold-proof"]["last_reviewed"], 15);
+    assert_eq!(
+        assessed["records"]["cold-proof"]["challenges"],
+        json!([objection])
+    );
+    assert_eq!(
+        read(&[
+            "trace",
+            "--withdrawal",
+            id,
+            "--at",
+            opened["pin"].as_str().unwrap()
+        ]),
+        opened
     );
 }
 
