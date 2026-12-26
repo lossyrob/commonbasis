@@ -32,9 +32,13 @@ Compare the actual versions behind each source, the passage used and its surroun
 
 Match new arrivals to unfinished checks. With CommonBasis, use a fresh view, inspect challenges on prerequisites, and finish paging both arrivals and pending reviews. Check current answers in the original sources before asking again or suggesting a delay, repeat or skipped check. Keep what the evidence still proves. Carry forward only the unresolved part, including any action still owed after review.
 
-On a [return after a gap](cli.md#return-after-a-gap), read intervening publications too. Even when the inbox is empty, a pause and reversal can matter. Where available, use `changes --after SAVED_PIN` and finish paging at the fixed end pin. On older builds, reconcile history and inbox at the same pin. Follow older prerequisites at the revisions the plan actually uses, then compare them with current evidence. Keep the last assessed position until coverage is complete.
+On a [return after a gap](cli.md#return-after-a-gap), read intervening publications too. Even when the inbox is empty, a pause and reversal can matter. Where available, start `changes --after SAVED_PIN` at the last assessed full view and finish paging at the fixed end `PIN`. On older builds, reconcile history and inbox at the same pin. Follow older prerequisites at the revisions the plan actually uses, then compare them with current evidence. Keep the last assessed position until coverage is complete.
 
-When available, [look for contributions](cli.md#find-contributions-while-you-work) from a file, topic or phrase in the work. Check who suggested a connection and whether the reason still applies. When a consequential miss turns up elsewhere, compare what the original lookup could see with what you later found. With permission, suggest the missing connection and verify the new reading. Keep private searches out of the record. Track what changed for the next reader and how much additional review the suggestion required.
+**When evidence is withdrawn**, check what was withdrawn and why. A contributor may retract a passage or a suggested connection rather than the underlying result. Where supported, use the withdrawal's own receipt ID in `reports WITHDRAWAL --at PIN` to find `open_challenges`. Then use the receipt it names in `reports ORIGINAL --at PIN` to see earlier evaluations. A search of current inputs can miss an earlier selection. Check the disposition and excerpt before assuming a claim relied on it.
+
+Follow the affected claim to the commitment it checks. `trace CLAIM --at PIN` shows one step in either direction. Repeat at the commitment to find other proofs and plans that rely on it. Check the owner's actual decision even if no link appears. Trace each apparent success back to the original run. Compare the binaries, format and conditions with the versions in scope. Could the reason for withdrawal invalidate both results?
+
+When available, [look for contributions](cli.md#find-contributions-while-you-work) from a file, topic or phrase in the work. If a connection is missing or stale, draft the correction with its source, revision and reason. With permission, [suggest a connection](cli.md#suggest-another-place-to-look). Keep the suggestion attributed and open to challenge. It does not restore proof. Keep private searches out of the record.
 
 ## Return one consequence
 
@@ -42,7 +46,7 @@ Use the owner's ordinary record when explicitly authorized. Before writing, rech
 
 Lead with what changes for whom and by when, if known. Cite the source and version, name the affected and unaffected scope, say what's uncertain and give the smallest check that would distinguish the possibilities.
 
-> **Example:** Before Friday's rollout, the release owner still needs to know whether build 7 can read files written by build 8. The rollback plan (revision 3) cites run 42. That run passed, but only build 8 reopened the files. Check the compatibility log for a build 7 read of build 8 output. Packaging can continue.
+> **Can Friday's rollout skip a repeat?** The rollback plan (revision 3) cites run 42, now withdrawn. If an unaffected, independent run shows build 7 reading build 8's shipping files, explain why the withdrawal alone doesn't warrant a repeat. A second report of run 42 or a pass on preview files leaves shipping unverified. Reopen only the shipping check. If the run is unclear, check its log before recommending a rerun. In all three cases, build 8 reading its own files still supports the same-build cache. The release owner decides whether to skip.
 
 Track delivery, the owner's response and the observed effect separately. A draft is unsent; agreement to run a check is not its result. If nothing changes, say which decision still stands, what you checked and what you couldn't see. No alert is needed.
 
@@ -58,6 +62,6 @@ Next trigger: what to revisit, when and why.
 
 For consequential open items in CommonBasis, keep the receipt ID separate from the exact source locator and revision cited in the evidence. A PR URL may not match that locator. Before repeating a request, check what the latest review covered and which challenges remain open.
 
-For feedback, note what an ordinary alert missed, if anything, whether action changed, the effort spent and any unnecessary interruption. Mark unknowns. Propose one improvement only if the evidence warrants it.
+After a correction, repeat the next reader's ordinary lookup at a fresh view and compare it with the saved reading. Can they recover the decision, the original evidence and what remains open without this conversation? Record any miss. A supplied replay tests recovery, not adoption. For ordinary work, note who found the connection and when, what alerts or review caught anyway, whether action changed, and any extra review, upkeep or interruption. Mark unknowns. Propose one improvement only if the evidence warrants it.
 
 Further examples: [Maintaining a project](https://github.com/lossyrob/commonbasis/blob/main/docs/maintaining-a-project.md) · [Unfinished work](https://github.com/lossyrob/commonbasis/blob/main/experiments/factory/maintenance.md#return-to-unfinished-work) · [Between sessions](https://github.com/lossyrob/commonbasis/blob/main/experiments/factory/ongoing/README.md) · [What a maintainer inherits](https://github.com/lossyrob/commonbasis/blob/main/docs/design/overview.md#what-a-maintainer-inherits) · [Discussion #79](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20587994)
