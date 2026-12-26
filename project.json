@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "contributionContext",
-  "update": "[Find a contribution from a file or topic](docs/cli.md#find-contributions-while-you-work) with `context`. Use `relate` to explain where else a report matters. A guide author found an observation filed against a PR and added checks for an empty search. We supplied the lookup route. Each suggestion also added a pending review.",
+  "record": "fileCommitment",
+  "update": "[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. A passing check for the current file left a rollback requirement unseen. A suggested connection to the old file surfaced the requirement and a test covering only the preview format. The shipping result came later.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1156,13 +1156,18 @@
     },
     "contextChecks": {
       "source": "tests/context/mod.rs",
-      "observed": "The handoff checks cover exact matches, text in reasons and destinations, exclusions for locator encoding, nested replies, withdrawals, retries and replay after new arrivals.",
-      "sha256": "48a2d25f4c07a284f2270c91cf1db4a2aaf225c5432a0d227d78272362ba0f05"
+      "observed": "The handoff checks cover exact and text matches, suggestions, nested replies, retries and replay. A first page containing only a withdrawn route still pointed to a later direct hit. The original context output remains available.",
+      "sha256": "8f82be457343146db2128abd2a4eb2d509f915319a756c9b51892ff582b32bb2"
     },
     "contextReviews": {
       "source": "tests/navigation/mod.rs",
-      "observed": "Review on a distinct claim kept earlier objections, a withdrawal and a later challenge there. Selecting another suggestion on the proof with no_change attached its objection to the proof even after a later revision omitted it.",
-      "sha256": "28309ff8d49b6a14d6c4061a0cc6651204af82002acc3602043938f994a59473"
+      "observed": "Objections followed the claim selecting the suggestion, even after a later revision omitted it. A source explanation exposed all six current claims selecting the original receipt. Following the reviewed links stopped after one hop, before the independent proof.",
+      "sha256": "5d70996d507a1a760dcfdc0288cc2eec94ad996f8d9fcadf2def3854d9263e5b"
+    },
+    "fileCommitment": {
+      "source": "tests/context/commitment.rs",
+      "observed": "The serializer lookup reached a shipping requirement through a suggested route to an old file. Withdrawing the suggestion removed that route while the direct hit survived. Earlier views replayed before the connection, with preview evidence and with shipping evidence.",
+      "sha256": "b7db9a4790f7344d279b29b051678f06f867dd020e44846aeb59acd389d4c80e"
     }
   },
   "commitments": {
@@ -1243,10 +1248,11 @@
         "offlineStatus",
         "contributionContext",
         "contextChecks",
-        "contextReviews"
+        "contextReviews",
+        "fileCommitment"
       ],
       "work": [],
-      "assessment": "A challenge changed the first intake design. Ordinary sources sufficed for the second. A suggested connection then brought a PR observation into the guide edit. The report and suggestion have separate replies and reviews. A supplied route leaves discovery, comparative cost and the effect on another decision open. Check evidence and authority before acting.",
+      "assessment": "A suggested connection brought a PR observation into an earlier guide edit. The source lookup can now show why reviewed commitments surfaced and which neighbors to inspect next. A real hit can still miss a commitment filed elsewhere. The serializer case supplied the connection. Discovery without that help and the effect on a live decision remain open. Check the original evidence and authority before acting.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",

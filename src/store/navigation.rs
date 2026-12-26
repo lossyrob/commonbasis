@@ -151,6 +151,17 @@ pub struct Route<'a> {
     pub target_changed: bool,
 }
 
+impl<'a> Route<'a> {
+    pub(super) fn new(from: &'a str, link: &'a Link, target: &Reading) -> Self {
+        Self {
+            from,
+            link,
+            target_last_reviewed: target.last_reviewed,
+            target_changed: target.last_reviewed != link.revision,
+        }
+    }
+}
+
 #[derive(Serialize)]
 pub struct Trace<'a> {
     pub pin: &'a str,
@@ -188,12 +199,7 @@ impl Account {
                     .claims
                     .get(&link.target)
                     .context("missing link target at this pin")?;
-                let route = Route {
-                    from,
-                    link,
-                    target_last_reviewed: target.last_reviewed,
-                    target_changed: target.last_reviewed != link.revision,
-                };
+                let route = Route::new(from, link, target);
                 if from == focus {
                     trace.records.insert(&link.target, target);
                     trace.outgoing.push(route);

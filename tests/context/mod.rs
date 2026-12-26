@@ -3,7 +3,11 @@ use serde_json::{Value, json};
 use std::path::Path;
 use uuid::Uuid;
 
+mod commitment;
+
 pub fn exercise(writer: &Path, reader: &Path) {
+    commitment::exercise(writer, reader);
+
     let create = || {
         ok(
             writer,
@@ -30,6 +34,22 @@ pub fn exercise(writer: &Path, reader: &Path) {
     ]);
     let receipt = original["receipt"].as_str().unwrap();
     let miss = read(&["context", "--source", path]);
+    assert!(miss.get("explanation").is_none());
+    let mut explained = read(&["context", "--source", path, "--explain"]);
+    let detail = explained
+        .as_object_mut()
+        .unwrap()
+        .remove("explanation")
+        .unwrap();
+    assert_eq!(explained, miss);
+    assert_eq!(detail["routes"], json!([{"source":path,"evidence_ids":[]}]));
+    assert_eq!(detail["records"], json!({}));
+    for args in [&["--topic", topic][..], &["--receipt", receipt], &["Cache"]] {
+        reject(
+            &[&["context", "--explain"][..], args].concat(),
+            "cannot be used",
+        );
+    }
     assert_eq!(miss["selector"], json!({"source":path}));
     assert_eq!(miss["limit"], 20);
     let other_miss = read(&["context", "--topic", path]);
@@ -205,6 +225,24 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(first["matches"], json!([]));
     assert_eq!(first["withdrawn_matches"], fresh["withdrawn_matches"]);
     assert_eq!(first["next_after"], link["event"]);
+    let partial = read(&["context", "--source", path, "--explain", "--limit", "1"]);
+    assert_eq!(partial["explanation"], detail);
+    assert_eq!(partial["next_after"], first["next_after"]);
+    let rest = read(&[
+        "context",
+        "--source",
+        path,
+        "--explain",
+        "--at",
+        partial["pin"].as_str().unwrap(),
+        "--after",
+        &partial["next_after"].to_string(),
+    ]);
+    assert_eq!(
+        rest["explanation"]["routes"][1],
+        json!({"receipt":direct["receipt"],"input_ids":[]})
+    );
+    assert_eq!(rest["next_after"], Value::Null);
     assert_eq!(fresh["notes"].as_array().unwrap().len(), 7);
     write(&["note", "Stale report", "--withdraws", receipt]);
     let fresh = read(&["context", "--topic", topic]);

@@ -1,13 +1,16 @@
 //! Read relevance suggestions without turning them into evidence or into
 //! replies that would change the review of the original finding.
 use super::navigation::Search;
-use super::review::Evaluation;
+use super::review::{Account, Evaluation};
 use super::{Finding, Project, Receipt, Relation, Store};
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use sqlx::{Row, query};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use uuid::Uuid;
+
+mod explain;
+pub use explain::ExplainedContext;
 
 // The source of a suggestion is the receipt-to-context connection itself.
 // Keep it in an ordinary v4 locator. Older clients can read the reason and
@@ -73,6 +76,19 @@ pub struct ContextPage {
     pub notes: Vec<Note>,
     pub next_after: Option<i64>,
     pub scope: &'static str,
+}
+
+/// Retain the same reviewed snapshot for an optional explanation. The
+/// page already contains the evaluations for its selected threads.
+pub struct ContextRead {
+    page: ContextPage,
+    account: Account,
+}
+
+impl ContextRead {
+    pub fn into_page(self) -> ContextPage {
+        self.page
+    }
 }
 
 #[derive(Serialize)]
@@ -164,6 +180,20 @@ impl Store {
         after: i64,
         limit: i64,
     ) -> Result<ContextPage> {
+        Ok(self
+            .context_read(project, selector, through, after, limit)
+            .await?
+            .page)
+    }
+
+    pub async fn context_read(
+        &mut self,
+        project: &Project,
+        selector: Query,
+        through: i64,
+        after: i64,
+        limit: i64,
+    ) -> Result<ContextRead> {
         ensure!(
             (0..=project.last_event).contains(&through) && (0..=through).contains(&after),
             "invalid context range"
@@ -272,10 +302,10 @@ impl Store {
         let (withdrawn_matches, matches) = matches
             .into_iter()
             .partition(|hit| hit.withdrawn || hit.via.as_ref().is_some_and(|via| via.withdrawn));
-        Ok(ContextPage {
+        let page = ContextPage {
             project: project.id.clone(),
             selector,
-            pin: account.pin,
+            pin: account.pin.clone(),
             through,
             after,
             limit,
@@ -285,6 +315,7 @@ impl Store {
             withdrawn_matches,
             notes,
             scope: "Contributions and connections are leads. Only whole withdrawals are flagged. Check replies, excerpts and review scope. Missing matches do not establish absence.",
-        })
+        };
+        Ok(ContextRead { page, account })
     }
 }

@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Find a contribution from a file or topic](docs/cli.md#find-contributions-while-you-work) with `context`. Use `relate` to explain where else a report matters. A guide author found an observation filed against a PR and added checks for an empty search. We supplied the lookup route. Each suggestion also added a pending review.
+[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. A passing check for the current file left a rollback requirement unseen. A suggested connection to the old file surfaced the requirement and a test covering only the preview format. The shipping result came later.
 
-[Evidence and limits](experiments/factory/ongoing/contribution-context.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](tests/context/commitment.rs) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 

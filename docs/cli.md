@@ -413,6 +413,28 @@ Keep the output private. Even an empty result contains the selector and its valu
 
 **When a search misses**, check the destination, range, spelling, old paths and fragments. Try text from a nearby test or the issue, then check the source itself. Search follows one explicit connection at a time. It cannot infer aliases, search attachment bytes or find material no one recorded. A silent lookup leaves coverage open.
 
+### From a file to a reviewed commitment
+
+Which checks still matter if you change a serializer? Start with the current file. Add `--explain` to the exact source query to read the commitments behind the matches at one full view pin.
+
+```sh
+commonbasis --expect-destination FINGERPRINT context --source src/serializer.rs --explain
+commonbasis --expect-destination FINGERPRINT context --source src/serializer.rs --explain --at PIN --after NEXT_AFTER
+```
+
+Repeat the second command only while `next_after` is present. Keep the same file, destination and pin. Each page adds an `explanation` to the ordinary result.
+
+| Field | How to read it |
+| --- | --- |
+| `routes` | The first row shows the exact file and current claims citing it as evidence, even when the list is empty. Each remaining row corresponds to a live match on this page. `input_ids` lists current claims selecting the matching receipt. |
+| Routes with `via` | Inspect the suggestion in `notes` for its author and reason. `via_input_ids` lists claims selecting that suggestion. The original receipt's `source` (possibly null) and `evidence_ids` show the additional exact locator lookup. Sharing a locator can surface evidence from another revision. Check the revision and passage. |
+| `records` | Read each claim's scope, inputs, disposition, evidence, unknowns, next check and outstanding challenges. A selected input can be an excerpt or a decision to leave a claim unchanged. A suggestion remains a separate contribution. |
+| `links`, `neighbors` | Each link touching a claim reached by a route gives its direction, kind, reason and cited revision. Neighbor IDs mark the limit of this one-hop search. Continue with `trace CLAIM --at PIN`. A mention or a changed target alone gives no reason to block work. |
+
+The [serializer example](../tests/context/commitment.rs) shows how a convincing hit can hide a gap. Build 8 reads its own files. That check matters to a same-build cache. It leaves open whether build 7 can read files written by 8 after rollback. A suggested connection leads to the old file and a passing downgrade test **for the preview format**. Only the later shipping test answers the shipping question. Inspect the unreviewed warning separately.
+
+Withdrawing that suggestion removes the route to the old file. The current file still matches. Check `withdrawn_matches`, earlier names and other sources even on a hit. The search follows one recorded suggestion per match. It does not infer aliases, expand every reply in a thread into another route or visit every dependency. Only matching events are paged. Many claims, long threads or a widely cited source can make one page large. Omit `--explain` for the original smaller result.
+
 ### Suggest another place to look
 
 Suppose you found a report under the test log. The author saw both requests handled by the same process. With permission to contribute, use its receipt and the view you checked.

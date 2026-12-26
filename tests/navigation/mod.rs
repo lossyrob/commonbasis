@@ -240,6 +240,13 @@ pub fn exercise(writer: &Path, reader: &Path) {
         json!(["cold-proof"])
     );
     let trace = read(&["trace", "run", "--at", now]);
+    let file = read(&["context", "--source", "run.log", "--explain", "--at", now]);
+    let why = &file["explanation"];
+    assert_eq!(why["records"], trace["records"]);
+    assert_eq!(why["links"], trace["incoming"]);
+    assert_eq!(why["neighbors"], json!(["cold", "warm"]));
+    // The separate proof is one hop further from run. Follow it at the same pin.
+    assert!(why["records"].get("cold-proof").is_none());
     assert_eq!(trace["incoming"].as_array().unwrap().len(), 2);
     assert!(
         trace["incoming"]
@@ -368,7 +375,7 @@ pub fn exercise(writer: &Path, reader: &Path) {
 
     // Counterexample in this disposable project. Even no_change on the
     // underlying proof makes it follow objections to the selected suggestion.
-    let other = read(&["relate", cold, "Use this at handoff", "--topic", "handoff"]);
+    let other = read(&["relate", cold, "Use this at handoff", "--source", "handoff"]);
     let objection = read(&[
         "note",
         "Wrong platform",
@@ -380,6 +387,21 @@ pub fn exercise(writer: &Path, reader: &Path) {
     misplaced["inputs"] =
         json!([{"receipt":other["receipt"],"disposition":"no_change","reason":"Scope differs."}]);
     publish(&misplaced);
+    let check = || read(&["context", "--source", "handoff", "--explain"]);
+    let here = check();
+    let route = &here["explanation"]["routes"][1];
+    assert_eq!(route["via_input_ids"], json!(["cold-proof"]));
+    assert_eq!(
+        route["input_ids"],
+        read(&["find", "--receipt", cold])["ids"]
+    );
+    assert_eq!(route["input_ids"].as_array().unwrap().len(), 6);
+    assert_eq!(route["source"], Value::Null);
+    assert_eq!(route["evidence_ids"], json!([]));
+    assert_eq!(
+        here["explanation"]["records"]["cold-proof"]["challenges"],
+        json!([objection])
+    );
     assert_eq!(
         read(&[])["claims"]["cold-proof"]["challenges"],
         json!([objection])
@@ -387,6 +409,15 @@ pub fn exercise(writer: &Path, reader: &Path) {
     let mut later = proof;
     later["base"] = 12.into();
     publish(&later);
+    let again = check();
+    assert_eq!(
+        again["explanation"]["routes"][1]["via_input_ids"],
+        json!([])
+    );
+    assert_eq!(
+        again["explanation"]["records"]["cold-proof"]["challenges"],
+        json!([objection])
+    );
     assert_eq!(
         read(&["reports", objection["receipt"].as_str().unwrap()])["reports"][0]["open_challenges"],
         json!(["cold-proof"])

@@ -85,6 +85,9 @@ enum Command {
     Context {
         #[command(flatten)]
         query: ContextArgs,
+        /// Show why reviewed claims surfaced for this source, with evidence and adjacent links.
+        #[arg(long, conflicts_with_all = ["text", "topic", "receipt"])]
+        explain: bool,
         /// Full view pin including arrivals.
         #[arg(long)]
         at: Option<String>,
@@ -465,6 +468,7 @@ async fn run(cli: Cli) -> Result<Value> {
         Command::Project { .. } => json!(project),
         Command::Context {
             query,
+            explain,
             at,
             after,
             limit,
@@ -480,11 +484,14 @@ async fn run(cli: Cli) -> Result<Value> {
                 Some(pin) => store.cutoff(&project, &pin, false).await?,
                 None => project.last_event,
             };
-            json!(
-                store
-                    .context(&project, query, through, after.unwrap_or(0), limit)
-                    .await?
-            )
+            let read = store
+                .context_read(&project, query, through, after.unwrap_or(0), limit)
+                .await?;
+            if explain {
+                json!(read.explain_source()?)
+            } else {
+                json!(read.into_page())
+            }
         }
         Command::Trace { id, at } => {
             let account = reading(&mut store, &project, at.as_deref()).await?;
