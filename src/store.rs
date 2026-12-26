@@ -759,6 +759,13 @@ mod tests {
         let original = store.receipt(&p, id).await?;
         assert!(original.received_under.is_none());
         assert!(original.finding.basis.is_none());
+        let migrated = store.project(&p.id).await?;
+        let page = store.changes_page(&migrated, None, None, None, 1).await?;
+        assert_eq!(page.read_through, 1);
+        assert!(
+            matches!(page.events.as_slice(), [review::ProjectEvent::Receipt(r)]
+            if r.receipt == original.receipt && r.received_under.is_none())
+        );
         let retry = store
             .submit(&p, serde_json::from_str(note)?, key, "new", "test")
             .await?;

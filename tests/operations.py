@@ -845,9 +845,11 @@ def local_recovery(home, launcher):
         db.commit()
         other(*changes, error="inconsistent event sequence")
         db.execute("UPDATE simplex_receipt SET event=3 WHERE event=4")
-        db.execute("UPDATE simplex_receipt SET received_under=0 WHERE event=3")
-        db.commit()
-        other(*changes, error="inconsistent receipt revision")
+        # Once a publication exists, even a missing arrival revision is inconsistent.
+        for invalid in (0, None):
+            db.execute("UPDATE simplex_receipt SET received_under=? WHERE event=3", (invalid,))
+            db.commit()
+            other(*changes, error="inconsistent receipt revision")
         db.execute("UPDATE simplex_receipt SET received_under=1 WHERE event=3")
         db.execute("UPDATE simplex_receipt SET event=8 WHERE event=6")
         db.commit()

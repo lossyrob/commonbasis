@@ -136,8 +136,11 @@ impl Store {
                 "inconsistent event sequence after {previous}"
             );
             match event {
+                // Schema 1 receipts lack this field and predate all
+                // publications. Preserve the unknown value in the output.
                 ProjectEvent::Receipt(r) => ensure!(
-                    r.received_under.is_none_or(|base| base == reviewed),
+                    r.received_under
+                        .map_or(reviewed == 0, |base| base == reviewed),
                     "inconsistent receipt revision at event {}",
                     r.event
                 ),

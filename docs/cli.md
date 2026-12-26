@@ -380,7 +380,7 @@ The first read fixes an inclusive end `pin`, even for an empty range. Use `--at 
 
 For example, after assessing event 9, a suggestion arrives at 10 and a maintainer publishes a two-member set at 11 and 12. With `--limit 1`, the first page has `read_through: 10` and `through: 12`. A new objection at 13 waits for the next pass. Finish both publication pages and inspect `view --at PIN` before acting. A page can end in the middle of a committed set.
 
-The reader checks the pins, boundary events, event sequence and revision progression over the requested pages. It can discover a gap on a later page. Keep the previous assessment on a failed read, interruption, repeated cursor, conflicting overlap or uncertain restore. A cursor cannot prove which pages someone processed. Check `reports --pending --at PIN` separately, including on a quiet return. Save the new end pin only after assessing the complete interval and carrying forward unfinished work.
+The reader checks the pins, boundary events, event sequence and revision progression over the requested pages. A missing `received_under` is allowed only before the first publication, when a migrated receipt could predate that field. The reader can discover a gap on a later page. Keep the previous assessment on a failed read, interruption, repeated cursor, conflicting overlap or uncertain restore. A cursor cannot prove which pages someone processed. Check `reports --pending --at PIN` separately, including on a quiet return. Save the new end pin only after assessing the complete interval and carrying forward unfinished work.
 
 ### Reading the streams separately
 
