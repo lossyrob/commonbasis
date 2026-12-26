@@ -17,6 +17,8 @@ import tempfile
 import time
 import uuid
 
+import withdrawal
+
 
 def binary(profile):
     metadata = subprocess.check_output(["cargo", "metadata", "--locked", "--no-deps", "--format-version=1"])
@@ -833,6 +835,7 @@ def local_recovery(home, launcher):
 
     reviewed_set(home, run, other, keys, expected, interrupt)
     return_after_gap(home, run)
+    withdrawal.exercise(home, run)
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
         # Corrupt only the disposable restore. A page must not decode the whole prefix.
@@ -917,6 +920,7 @@ def postgres_recovery(container, url, ca, password):
 
         reviewed_set(home, original, restored, keys, expected, interrupt)
         return_after_gap(home, original)
+        withdrawal.exercise(home, original)
         standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")
 

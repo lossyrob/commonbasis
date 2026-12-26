@@ -98,9 +98,14 @@ enum Command {
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },
-    /// Follow one hop in both directions at a fixed view or revision.
+    /// Follow a claim one hop, or a withdrawal through two reviewed links.
     Trace {
-        id: String,
+        #[arg(required_unless_present = "withdrawal")]
+        id: Option<String>,
+        /// Receipt of the withdrawal itself, from changes or inbox.
+        #[arg(long, conflicts_with = "id")]
+        withdrawal: Option<Uuid>,
+        /// A withdrawal requires a full view pin if supplied.
         #[arg(long)]
         at: Option<String>,
     },
@@ -508,9 +513,21 @@ async fn run(cli: Cli) -> Result<Value> {
                 json!(read.into_page())
             }
         }
-        Command::Trace { id, at } => {
+        Command::Trace {
+            withdrawal: Some(id),
+            at,
+            ..
+        } => {
+            let through = match at {
+                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                None => project.last_event,
+            };
+            let read = store.withdrawal_read(&project, id, through).await?;
+            json!(read.trace()?)
+        }
+        Command::Trace { id, at, .. } => {
             let account = reading(&mut store, &project, at.as_deref()).await?;
-            json!(account.trace(&id)?)
+            json!(account.trace(&id.context("expected a claim or withdrawal")?)?)
         }
         Command::Find { query, at } => {
             let search = match (&query.text, &query.source, query.receipt) {
