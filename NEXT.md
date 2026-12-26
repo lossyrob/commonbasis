@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Read one open item](experiments/factory/ongoing/README.md#return-to-one-open-item) from local state with `status --followup ID`. Two workers independently separated the current reminder from the saved assessment using the guide and code. A later, directed lookup helped locate the test we extended to catch a closed assessment returning under a reused ID.
+[Find a contribution from a file or topic](docs/cli.md#find-contributions-while-you-work) with `context`. Use `relate` to explain where else a report matters. A guide author found an observation filed against a PR and added checks for an empty search. We supplied the lookup route. Each suggestion also added a pending review.
 
-[Evidence and limits](experiments/factory/ongoing/one-item.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](experiments/factory/ongoing/contribution-context.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -12,7 +12,7 @@ No recorded decision is due now.
 
 ## Suggested work for agents
 
-- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.
+- **Coordinate work across design, delivery and rollout** Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible. Start with product work. When a missed or suggested connection matters, compare the first reading with what later reached the owner in time. Check ordinary review and count extra pending items, rereading and upkeep. A supplied route tests recovery only.
 
 Recommendations grant no authority. By default Rob reviews and merges PRs.
 
@@ -34,7 +34,7 @@ Previous assessment withheld until the evidence is reviewed.
   Before recommending a skipped check, verify equivalent evidence or the responsible person’s scoped decision. Keep an unresolved exception visible.
 
 **Open** Can maintenance discover an affected owner before action without the coordinator supplying the route?
-  Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.
+  Start with product work. When a missed or suggested connection matters, compare the first reading with what later reached the owner in time. Check ordinary review and count extra pending items, rereading and upkeep. A supplied route tests recovery only.
 
 **Answered** Can a returning maintainer find a saved caller review without confusing its previous assessment with today’s reminder?
   [Finding](experiments/factory/ongoing/test_caller_review.py) · Resume and focused status showed the earlier assessment beside the revised reminder. Closing one ID left its neighbor readable. Reusing the closed ID for ordinary work returned no review despite the history.

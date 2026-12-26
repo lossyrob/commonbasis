@@ -121,6 +121,19 @@ pub fn exercise(writer: &Path, reader: &Path) {
     );
     assert_eq!(read(&[])["claims"]["run"]["challenges"], json!([]));
 
+    let by_input = read(&["context", "--receipt", receipt]);
+    assert_eq!(by_input["reviewed_ids"], json!(["run"]));
+    assert_eq!(by_input["matches"][0]["withdrawn"], false);
+    assert_eq!(by_input["notes"][0]["whole_review"], Value::Null);
+    assert_eq!(
+        by_input["notes"][0]["part_reviews"],
+        scoped["considered_parts"][receipt]
+    );
+    assert_eq!(by_input["notes"][1]["arrival"], withdrawn);
+    let by_evidence = read(&["context", "--source", "run.log"]);
+    assert_eq!(by_evidence["reviewed_ids"], json!(["run"]));
+    assert_eq!(by_evidence["matches"], json!([]));
+
     let independent = read(&["note", "Cold build ID matches."]);
     let cold = independent["receipt"].as_str().unwrap();
     let proof = change(
@@ -130,7 +143,15 @@ pub fn exercise(writer: &Path, reader: &Path) {
         "cold.log",
         "build 8",
     );
+    let before = preview(&proof);
+    let link = read(&["relate", cold, "Check the package", "--topic", "release"]);
+    assert_eq!(preview(&proof), before);
     publish(&proof);
+    let release = read(&["context", "--topic", "release"]);
+    assert_eq!(release["notes"][0]["whole_review"]["revision"], 2);
+    assert_eq!(release["notes"][1]["arrival"], link);
+    assert_eq!(release["notes"][1]["whole_review"], Value::Null);
+    assert_eq!(release["reviewed_ids"], json!([]));
     let goal = read(&["note", "Verify the source before the demo."]);
     let intent = change(
         2,
@@ -201,8 +222,11 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(pending["reports"][0]["arrival"], note);
     assert_eq!(pending["reports"][0]["coverage"], "partial");
     assert_eq!(pending["reports"][1]["arrival"], withdrawn);
-    assert_eq!(pending["reports"][2]["arrival"], correction);
-    assert_eq!(pending["reports"][2]["open_challenges"], json!(["run"]));
+    // Reviewing the report did not settle the later suggestion about its use.
+    assert_eq!(pending["reports"][2]["arrival"], link);
+    assert_eq!(pending["reports"][2]["open_challenges"], json!([]));
+    assert_eq!(pending["reports"][3]["arrival"], correction);
+    assert_eq!(pending["reports"][3]["open_challenges"], json!(["run"]));
     assert_eq!(read(&["find", "identity confirmed"])["ids"], json!(["run"]));
     let now = current["pin"].as_str().unwrap();
     let from_source = read(&["find", "--source", "run.log", "--at", now]);

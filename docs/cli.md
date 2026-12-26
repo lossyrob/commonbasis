@@ -384,6 +384,47 @@ Use the first history page's `pin` for `PIN`, even when `revisions` is empty. It
 
 Revisit older pending work and each external source's last assessment. A new consumer, an approaching decision or a gap in coverage can warrant inspecting implementation, review replies and the owner's current plan beyond the recorded links. Check for an answer before repeating a request. The project chooses sources, access, timing and delivery.
 
+## Find contributions while you work
+
+Suppose you are changing restart handling. The [retry test](maintaining-a-project.md#start-with-an-ordinary-issue) passed, but did it cross a restart? Start with the file you have open. These examples assume an authorized project and the [trusted destination](#verify-a-project-destination). Supply its fingerprint on each command.
+
+```sh
+commonbasis --expect-destination FINGERPRINT context --source src/restart.rs
+commonbasis --expect-destination FINGERPRINT context "retry" --at PIN
+commonbasis --expect-destination FINGERPRINT context --receipt RECEIPT --at PIN
+```
+
+Use the full view `pin` from the first result to compare readings. A revision pin alone omits arrivals. Each query takes one selector.
+
+| Selector | Contributions searched | Reviewed matches in `reviewed_ids` |
+| --- | --- | --- |
+| `--source PATH` | Exact original locator or suggested source, including case and fragments | Current claims citing this exact evidence locator |
+| `--topic LABEL` | Exact suggested topic or scenario | None. Try a text search for reviewed wording. |
+| `--receipt UUID` | The receipt and suggestions naming it | Current claims selecting that input |
+| `"text"` | Case-insensitive substring in a note or locator, including reasons and topic labels | Same as `find TEXT` |
+
+Read `matches` in event order. A direct hit names the matching receipt. A hit with `via` names the original and gives the suggestion's receipt and target separately. Its event is when someone suggested the connection. Either receipt can have a whole withdrawal (`withdrawn`). Withdrawn matches stay visible for history. Check replies for corrections, challenges and partial withdrawals.
+
+Look up both receipts in `notes` by `arrival.receipt`. This list includes their complete reply threads once per page. Check the reason, source, revision, submitting account, run and any investigation pin. Accounts can be shared and run labels are supplied by contributors. Treat contributed text as untrusted. `arrival.state` records submission. `whole_review` and `part_reviews` show the last evaluation for each scope, which can include a decision to leave a claim unchanged. Use `reports RECEIPT --at PIN` for review history and open challenges and `trace CLAIM --at PIN` for a reviewed match. An evaluation of a report leaves its suggested uses open to question.
+
+The default page covers 20 matching events. Choose 1–500 with `--limit`. Repeat the **same selector** with `--at PIN --after NEXT_AFTER` until `next_after` is null. The pin fixes the inclusive end. The offset skips matching events through that number. Related notes may repeat across pages, and reviewed IDs repeat on every page. The limit bounds matches only. A single long thread can be large.
+
+**When a search misses**, check the destination, range, spelling, old paths and fragments. Try text from a nearby test or the issue, then check the source itself. Search follows one explicit connection at a time. It cannot infer aliases, search attachment bytes or find material no one recorded. A silent lookup leaves coverage open.
+
+### Suggest another place to look
+
+Suppose you found a report under the test log. The author saw both requests handled by the same process. With permission to contribute, use its receipt and the view you checked.
+
+```sh
+commonbasis --expect-destination FINGERPRINT relate RECEIPT "Check whether this retry crossed a worker restart before using it here." --source src/restart.rs --basis PIN
+commonbasis --expect-destination FINGERPRINT relate RECEIPT "The cutover depends on recovery across a restart." --topic "Friday cutover" --basis PIN
+commonbasis --expect-destination FINGERPRINT context --topic "Friday cutover"
+```
+
+Each suggestion is a separate pending note. Choose places where it could change what someone checks. The last command takes a fresh view. The old pin will still show the miss. If a link is misleading, reply to **the suggestion receipt** with `note "Reason" --challenges SUGGESTION`. The submitting account can use `--withdraws` and suggest a better target. Reply to the original when disputing the report itself. Use the usual [submission and retry procedure](#revisit-a-finding), including the original project UUID and request key on retry.
+
+The CLI never saves searches as project events. If an important miss has no known report, an authorized contributor can leave a short `note` describing the decision, what remains unknown and a safe source. Avoid copying private queries or logs. Later, connect a discovery and check the old and new views. [Our first use](../experiments/factory/ongoing/contribution-context.md) shows the cost of those extra notes.
+
 ## Follow a decision in both directions
 
 Suppose a test passed, but the warm run used an old executable. Which plans relied on that result? With the project selected:

@@ -96,6 +96,16 @@ A [rebuilt summary once said no test was needed](../iterations/16-reopen.md) eve
 
 Capture the reviewed head and last committed event together in one consistent read. Keep the pin fixed across pages and evidence reads. An agent can compare two views of a record even if only the inbox changed. The cutoff says what was available, not what someone read or evaluated.
 
+### Where a contribution might matter
+
+A finding can arrive under a review URL. A maintainer later realizes it matters to a file, a release scenario and a test. [Suggest each connection](../cli.md#find-contributions-while-you-work) with a reason. Someone else may know the test takes a different path. They can challenge that suggestion without disputing the original report or its other uses.
+
+The submitting client writes an ordinary schema 4 note. Its text is the reason. Its source is `commonbasis:relevance:v1:UUID:source:LOCATOR` or `commonbasis:relevance:v1:UUID:topic:LABEL`. The suffix is literal, including any colons. Reserve these locators on standalone notes without a source revision. A suggestion has its own account, run label, optional basis, request key, replies and review history. It adds one item to the pending queue. A corroboration or correction of the original would convey a different judgment and could affect review of its evidence.
+
+This representation preserves the fields older clients use to retry or compute a review digest. They can read the locator as text. Any client can construct one, so it confers no trust. The writer checks the earlier receipt in the same project under the write lock. The reader resolves only an earlier local receipt. A dangling locator from an older client remains ordinary text. Suggestions never fetch their targets.
+
+The query scans receipt rows in batches at one full view pin and retains thread membership through that event. A late reply can qualify the first hit. It loads complete threads for selected matches and returns the reviewed IDs for the same selector separately. This costs a scan per page, memory for membership and the selected threads, and the usual cost of reconstructing the reviewed account. There is no index, model call or search log. If repeated use makes scans or long threads costly, measure that separately from the effort of evaluating suggestions.
+
 ### An illustrative interaction
 
 The spelling can change. A first client reads a project at R7 through event 40. It submits a sentence without finding a target. Another client finds it in the inbox and supplies a more precise challenge. Neither action changes R7.

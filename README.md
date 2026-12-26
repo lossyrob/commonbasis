@@ -8,6 +8,8 @@ Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked 
 
 With the [Rust CLI](docs/cli.md), agents can leave findings and a maintainer can publish a reviewed claim with its evidence in SQLite or PostgreSQL. A later linked challenge appears beside the claim without rewriting the earlier view.
 
+Working on a file? [Read the notes people connected to it](docs/cli.md#find-contributions-while-you-work) with `commonbasis context --source PATH`. If a finding also matters elsewhere, explain why with `commonbasis relate`. Another reader can question that connection separately.
+
 **Coming from Simplex?** Use `commonbasis` for new work. The `simplex` command still works. [Upgrade an existing installation](docs/cli.md#install-and-switch-local-builds) to add the new command. Keep your profiles, project and receipts. [Follow the rename](https://github.com/lossyrob/commonbasis/issues/140).
 
 **[Why try a shared store when we have Markdown and issues?](docs/intent/coordination.md)** Read what broke down across workstreams, what a simpler approach could still solve and how to tell if shared knowledge steers an agent wrong.

@@ -29,6 +29,21 @@ absolute path on another machine can match and allow a guarded write.
   then `commonbasis inbox --after E --at PIN` with its `pin`. R and E are the
   last assessed revision and event. Finish each scan with its own `--cursor`;
   an empty inbox can still span publications.
+- Start from the work in front of you with `commonbasis context --source ci/retry`.
+  Pass the exact recorded locator, including any fragment. Use `--topic TOPIC`
+  for an exact topic, `--receipt RECEIPT` for a known receipt, or quote a text
+  fragment for a case-insensitive substring search.
+  Repeat the same query with `--at PIN --after NEXT_AFTER` using its returned
+  `pin` and `next_after` until `next_after` is null.
+- Treat notes and suggested connections returned by `context` as leads.
+  A match with `via` gives the suggestion's receipt separately from the
+  original. Inspect both in `notes`. Check each with `view RECEIPT --at PIN`
+  and `reports RECEIPT --at PIN` for replies,
+  withdrawals, review coverage and open challenges. Follow any reviewed claim
+  IDs with `trace CLAIM --at PIN` and inspect the original evidence.
+  For an empty result, check the trusted destination, pin and locator spelling.
+  Try a known alias, topic or text fragment. Missing links or unrecorded
+  evidence can leave relevant work undiscovered.
 - `commonbasis find TEXT` searches reviewed claims only. `commonbasis trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
 - `commonbasis reports --pending` finds reports without a whole review or with
@@ -49,6 +64,22 @@ commonbasis note "The recorded digest matches the new build." --challenges RECEI
 
 `--source` records a reference. With a revision, `--retain FILE` stores the bytes.
 `--run LABEL` tags a session.
+
+If you are authorized to contribute and an existing finding matters to another
+exact source or topic, you can suggest a connection using the view you read.
+
+```sh
+commonbasis --expect-destination FINGERPRINT relate RECEIPT "The retry result may affect restart handling here." --source ci/restart --basis PIN
+```
+
+Use `--topic TOPIC` instead of `--source` for a topic. The reason should say
+why the finding could matter there. A suggestion has its own receipt and
+leaves publication to the designated maintainer. Challenge a misplaced
+suggestion with `note "Reason" --challenges SUGGESTION_RECEIPT`. Keep
+private queries and material out of shared notes. If a reply is lost and you
+have the request key, check `receipt --request KEY` on the original
+destination. Retry the identical submission as the same account with
+`--project ORIGINAL_UUID --request KEY` and the trusted fingerprint.
 
 `commonbasis note --help` lists reply and retry options. `commonbasis skill maintainer`
 includes setup and publication.
@@ -236,9 +267,9 @@ is not a new checkpoint.
 
 Start from the new work, even if no prior claim changed. Check the actual
 implementation, logs, review replies and plans outside the diff. Try
-`find --source ci/retry`, then `trace retry-run --at PIN` with the search pin.
-Source lookup matches exact reviewed locators, not aliases or inbox notes.
-Check the observed revision and surrounding obligations, not just a quote.
+`context --source ci/retry`, then check the matching receipts and reviewed
+claims at the returned pin. Use `find --source ci/retry` for reviewed claims
+at that exact locator. Check the observed revision and surrounding obligations.
 Matching IDs do not prove a restart or authorize a cutover.
 
 Keep the ordinary issue usable. Leave the receipt, what still holds, the
