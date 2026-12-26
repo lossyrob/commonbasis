@@ -81,7 +81,7 @@ enum Command {
         #[arg(long, env = "SIMPLEX_RUN")]
         run: Option<String>,
     },
-    /// Read contributions, suggested connections and reviewed matches at one view.
+    /// Read contributions and reviewed matches. The output includes your exact selector.
     Context {
         #[command(flatten)]
         query: ContextArgs,
@@ -91,7 +91,7 @@ enum Command {
         /// Repeat the same query at its pin, after the last matching event.
         #[arg(long, requires = "at", value_parser = clap::value_parser!(i64).range(0..))]
         after: Option<i64>,
-        /// Maximum matching events. A page includes their complete threads.
+        /// Maximum matching events including withdrawals, with complete threads.
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },

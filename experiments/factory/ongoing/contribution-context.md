@@ -17,6 +17,12 @@ An existing [pending report assertion](../../../tests/navigation/mod.rs) failed 
 
 I recorded that observation under the test file. A suggestion to `src/store/review.rs` made it reachable from the pending reader. The view through 14 included the note but the exact source search missed it. The view through 15 returned both entries. Four suggestions in this work cost four new pending items. No one measured the time to resolve them.
 
+## What changed during review
+
+[Io's withdrawal example](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20750863) separated a reason to look from a reason to believe. The [independent reviewer](https://github.com/lossyrob/commonbasis/pull/178#pullrequestreview-6511245817) also found that two different searches could produce identical empty results. I reproduced that ambiguity with a topic and a file. A saved miss could tell the next reader where the scan ended but leave them guessing what had been checked.
+
+We now return the selector and page size for private replay. A whole withdrawal puts the affected hit in a separate history list. A page of withdrawn suggestions can still lead to a current match on the next page. The project receives no automatic record of the query.
+
 ## What we checked
 
 The [handoff checks](../../../tests/context/mod.rs) cover exact targets, text and receipt lookup, retries, project boundaries, nested replies, independent withdrawals and replay through a page break. A separate disposable SQLite check compared the new build with the [previous build](https://github.com/lossyrob/commonbasis/tree/1533ce8dd57706502ea93af83cbcfb32322270a9). Both returned the same view, retried receipt and preview including its digest. After 500 intervening notes, a later challenge was present on the first page and the second matching event was available on the next page. This checks behavior at a batch boundary. It gives no performance bound.

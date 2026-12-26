@@ -1152,17 +1152,17 @@
     "contributionContext": {
       "source": "experiments/factory/ongoing/contribution-context.md",
       "observed": "A guide author used a supplied file lookup to recover an observation filed against a PR. Four suggested connections added four pending items. A correction moved down the test queue and stayed actionable.",
-      "sha256": "cc0c0591dcaba472517cbea8ee2c2788d327c35402df24f0ccf5f53e9ef1c564"
+      "sha256": "a3559889873e0f7ea0b28aaa5777fb7a5068e8af91d832adb4ef58d9537c5c93"
     },
     "contextChecks": {
       "source": "tests/context/mod.rs",
       "observed": "The handoff checks cover a source miss, suggested connections to a source and topic, nested replies, separate withdrawals, retry and the same page after new arrivals.",
-      "sha256": "25195da37121737dad1c1ad1038d788843f6d4bfe72ba858f994164d9ea26247"
+      "sha256": "de5aa74017d8f36b2059e9a21181e112f61d419d246a8b2b237ebd9da736ebdc"
     },
     "contextReviews": {
       "source": "tests/navigation/mod.rs",
       "observed": "A review of part of a note remains separate from a whole review. A suggestion leaves the original preview unchanged and stays pending alongside the later correction.",
-      "sha256": "97daf471a1b8a466f86bbf2ba92802337a9d4b65c28ea970202f2cc2a8931f4c"
+      "sha256": "d0ccf4a65deb970be934e5c4e19e0df62facd9935fed09cf3a8a86f5441bc867"
     }
   },
   "commitments": {

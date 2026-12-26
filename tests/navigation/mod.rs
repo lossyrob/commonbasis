@@ -299,6 +299,37 @@ pub fn exercise(writer: &Path, reader: &Path) {
         "missing_history"
     );
     assert_eq!(read(&["trace", "run", "--at", now]), trace);
+
+    let suggestion = link["receipt"].as_str().unwrap();
+    let proof_before = read(&["trace", "cold-proof"]);
+    read(&["note", "Different build", "--challenges", suggestion]);
+    read(&["note", "Wrong release", "--withdraws", suggestion]);
+    let still_direct = read(&["context", "--receipt", cold]);
+    assert_eq!(still_direct["matches"].as_array().unwrap().len(), 1);
+    assert_eq!(still_direct["matches"][0]["receipt"], cold);
+    assert_eq!(still_direct["matches"][0]["via"], Value::Null);
+    assert_eq!(
+        still_direct["withdrawn_matches"][0]["via"]["receipt"],
+        suggestion
+    );
+    assert_eq!(
+        read(&["context", "--topic", "release"])["matches"],
+        json!([])
+    );
+    assert_eq!(
+        read(&[
+            "context",
+            "--topic",
+            "release",
+            "--at",
+            release["pin"].as_str().unwrap()
+        ]),
+        release
+    );
+    assert_eq!(
+        read(&["trace", "cold-proof"])["records"],
+        proof_before["records"]
+    );
 }
 
 pub fn reports(writer: &Path, reader: &Path) {

@@ -30,6 +30,12 @@ pub fn exercise(writer: &Path, reader: &Path) {
     ]);
     let receipt = original["receipt"].as_str().unwrap();
     let miss = read(&["context", "--source", path]);
+    assert_eq!(miss["selector"], json!({"source":path}));
+    assert_eq!(miss["limit"], 20);
+    let other_miss = read(&["context", "--topic", path]);
+    assert_eq!(other_miss["pin"], miss["pin"]);
+    assert_eq!(other_miss["selector"], json!({"topic":path}));
+    assert_eq!(other_miss["matches"], json!([]));
     assert_eq!(miss["matches"], json!([]));
     assert_eq!(miss["reviewed_ids"], json!([]));
     let basis = miss["pin"].as_str().unwrap();
@@ -115,7 +121,9 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(by_topic["matches"][0]["via"]["receipt"], label["receipt"]);
     assert_eq!(by_topic["notes"][0]["arrival"], original);
     assert_eq!(by_topic["notes"][1]["arrival"], label);
-    assert_eq!(read(&["context", "APRÈS"])["matches"], by_topic["matches"]);
+    let text = read(&["context", "APRÈS"]);
+    assert_eq!(text["matches"], by_topic["matches"]);
+    assert_eq!(text["selector"], json!({"text":"APRÈS"}));
     assert_eq!(
         read(&["context", "--topic", "Restart"])["matches"],
         json!([])
@@ -123,6 +131,7 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(read(&["context", "--source", path, "--at", basis]), miss);
     assert_eq!(read(&["view", receipt])["threads"][0]["replies"], json!([]));
     let related = read(&["context", "--receipt", receipt]);
+    assert_eq!(related["selector"], json!({"receipt":receipt}));
     assert_eq!(related["matches"].as_array().unwrap().len(), 3);
     assert_eq!(related["notes"].as_array().unwrap().len(), 3);
     assert_eq!(related["matches"][0]["via"], Value::Null);
@@ -175,12 +184,18 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(next["next_after"], Value::Null);
     assert_eq!(next["notes"].as_array().unwrap().len(), 2);
     let fresh = read(&["context", "--source", path]);
-    assert_eq!(fresh["matches"].as_array().unwrap().len(), 3);
-    assert_eq!(fresh["matches"][0]["withdrawn"], false);
-    assert_eq!(fresh["matches"][0]["via"]["withdrawn"], true);
+    assert_eq!(fresh["matches"].as_array().unwrap().len(), 2);
+    assert_eq!(fresh["matches"][0]["receipt"], direct["receipt"]);
+    assert_eq!(fresh["withdrawn_matches"][0]["withdrawn"], false);
+    assert_eq!(fresh["withdrawn_matches"][0]["via"]["withdrawn"], true);
+    let first = read(&["context", "--source", path, "--limit", "1"]);
+    assert_eq!(first["matches"], json!([]));
+    assert_eq!(first["withdrawn_matches"], fresh["withdrawn_matches"]);
+    assert_eq!(first["next_after"], link["event"]);
     assert_eq!(fresh["notes"].as_array().unwrap().len(), 7);
     write(&["note", "Stale report", "--withdraws", receipt]);
     let fresh = read(&["context", "--topic", topic]);
-    assert_eq!(fresh["matches"][0]["withdrawn"], true);
-    assert_eq!(fresh["matches"][0]["via"]["withdrawn"], false);
+    assert_eq!(fresh["matches"], json!([]));
+    assert_eq!(fresh["withdrawn_matches"][0]["withdrawn"], true);
+    assert_eq!(fresh["withdrawn_matches"][0]["via"]["withdrawn"], false);
 }

@@ -33,13 +33,14 @@ absolute path on another machine can match and allow a guarded write.
   Pass the exact recorded locator, including any fragment. Use `--topic TOPIC`
   for an exact topic, `--receipt RECEIPT` for a known receipt, or quote a text
   fragment for a case-insensitive substring search.
-  Repeat the same query with `--at PIN --after NEXT_AFTER` using its returned
-  `pin` and `next_after` until `next_after` is null.
+  The output includes your `selector`, even for a miss. Keep it private.
+  Repeat the same query with `--at PIN --after NEXT_AFTER` until `next_after`
+  is null, even when a page contains only `withdrawn_matches`.
 - Treat notes and suggested connections returned by `context` as leads.
   A match with `via` gives the suggestion's receipt separately from the
   original. Inspect both in `notes`. Check each with `view RECEIPT --at PIN`
-  and `reports RECEIPT --at PIN` for replies,
-  withdrawals, review coverage and open challenges. Follow any reviewed claim
+  and `reports RECEIPT --at PIN` for replies, partial withdrawals, review
+  coverage and open challenges. Follow any reviewed claim
   IDs with `trace CLAIM --at PIN` and inspect the original evidence.
   For an empty result, check the trusted destination, pin and locator spelling.
   Try a known alias, topic or text fragment. Missing links or unrecorded
@@ -73,8 +74,8 @@ commonbasis --expect-destination FINGERPRINT relate RECEIPT "The retry result ma
 ```
 
 Use `--topic TOPIC` instead of `--source` for a topic. The reason should say
-why the finding could matter there. A suggestion has its own receipt and
-leaves publication to the designated maintainer. Challenge a misplaced
+why the finding could matter there. Each suggestion adds a pending note
+with its own receipt. Leave publication to the designated maintainer. Challenge a misplaced
 suggestion with `note "Reason" --challenges SUGGESTION_RECEIPT`. Keep
 private queries and material out of shared notes. If a reply is lost and you
 have the request key, check `receipt --request KEY` on the original

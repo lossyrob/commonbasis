@@ -50,6 +50,8 @@ pub(super) fn connection(finding: &Finding) -> Option<(Uuid, Target)> {
     Some((id.parse().ok()?, target))
 }
 
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Query {
     Text(String),
     Source(String),
@@ -60,11 +62,14 @@ pub enum Query {
 #[derive(Serialize)]
 pub struct ContextPage {
     pub project: String,
+    pub selector: Query,
     pub pin: String,
     pub through: i64,
     pub after: i64,
+    pub limit: i64,
     pub reviewed_ids: Vec<String>,
     pub matches: Vec<Hit>,
+    pub withdrawn_matches: Vec<Hit>,
     pub notes: Vec<Note>,
     pub next_after: Option<i64>,
     pub scope: &'static str,
@@ -151,7 +156,7 @@ impl Store {
     pub async fn context(
         &mut self,
         project: &Project,
-        mut selector: Query,
+        selector: Query,
         through: i64,
         after: i64,
         limit: i64,
@@ -165,7 +170,10 @@ impl Store {
             "expected a page size from 1 to 500"
         );
         let mut account = self.account(project, through, true).await?;
-        let reviewed = match &mut selector {
+        // Keep the exact selector for replay, even for a miss. Never put
+        // query text in the project or a continuation token.
+        let mut search = selector.clone();
+        let reviewed = match &mut search {
             Query::Text(s) => {
                 *s = s.to_lowercase();
                 account.find(Search::Text(s))?
@@ -209,7 +217,7 @@ impl Store {
                 events.push((event, root));
                 if event > after && next_after.is_none() {
                     let finding: Finding = serde_json::from_str(row.try_get("finding")?)?;
-                    if let Some(hit) = selector.hit(&id, event, &finding, &roots) {
+                    if let Some(hit) = search.hit(&id, event, &finding, &roots) {
                         if matches.len() == limit as usize {
                             next_after = matches.last().map(|h: &Hit| h.event);
                         } else {
@@ -256,14 +264,22 @@ impl Store {
                 via.withdrawn = withdrawn.contains(&via.receipt);
             }
         }
+        // Classify after reading complete threads. A later withdrawal
+        // changes how we present the hit, never the page boundary.
+        let (withdrawn_matches, matches) = matches
+            .into_iter()
+            .partition(|hit| hit.withdrawn || hit.via.as_ref().is_some_and(|via| via.withdrawn));
         Ok(ContextPage {
             project: project.id.clone(),
+            selector,
             pin: account.pin,
             through,
             after,
+            limit,
             next_after,
             reviewed_ids,
             matches,
+            withdrawn_matches,
             notes,
             scope: "Contributions and connections are leads. Only whole withdrawals are flagged. Check replies, excerpts and review scope. Missing matches do not establish absence.",
         })
