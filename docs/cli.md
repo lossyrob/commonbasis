@@ -360,9 +360,35 @@ Save the `pin` from `view`. Then run `commonbasis --project PROJECT note "C also
 
 ## Return after a gap
 
-An empty inbox means no new **receipts** in the range. A maintainer may still have published a pause and a reversal, leaving the same current wording. Use this procedure or adapt it to the project. The CLI does not save an assessment or decide when to wake a reader.
+An empty inbox means no new **receipts** in the range. A maintainer may still have published a pause and a reversal, leaving the same current wording. Use `changes` to read both receipts and publications in project event order. The CLI does not save an assessment or decide when to wake a reader.
 
-**Fix one end point.** Keep the [trusted destination](#verify-a-project-destination), project UUID and last assessed view position: reviewed revision `R` and project event `E`. Use zero for both on a first pass. With the same project selected throughout, run:
+Start from the last **assessed** full view pin at the [trusted destination](#verify-a-project-destination). Omit `--after` for a first pass from event zero. With the same backend and project selected, run the first command and repeat the second while `next_cursor` is present.
+
+```sh
+commonbasis --expect-destination FINGERPRINT changes --after SAVED_PIN --limit 50
+commonbasis --expect-destination FINGERPRINT changes --cursor NEXT_CURSOR
+```
+
+The first read fixes an inclusive end `pin`, even for an empty range. Use `--at PIN` with the same starting point to replay it. Both pins must include arrivals (`at:PROJECT:REVISION:EVENT`). A revision alone cannot distinguish two views with different arrivals. The cursor carries the project, page position and end pin. Use it alone or with a new `--limit` of 1 to 500 events. The default is 50. Keep the destination guard on every read.
+
+| Page field | How to use it |
+| --- | --- |
+| `pin`, `revision`, `through` | The fixed end of the entire scan. Check that it stays the same across pages. |
+| `after`, `after_revision` | Exclusive event and revision positions before this page. Check continuity against the preceding page. |
+| `events` | Each `kind` is `receipt` or `publication`. The rest of the fields match an inbox or history entry. Count each event once. |
+| `read_through`, `next_cursor` | Last event returned, or `after` for an empty range. Continue until the cursor is null. |
+
+For example, after assessing event 9, a suggestion arrives at 10 and a maintainer publishes a two-member set at 11 and 12. With `--limit 1`, the first page has `read_through: 10` and `through: 12`. A new objection at 13 waits for the next pass. Finish both publication pages and inspect `view --at PIN` before acting. A page can end in the middle of a committed set.
+
+The reader checks the pins, boundary events, event sequence and revision progression over the requested pages. A missing `received_under` is allowed only before the first publication, when a migrated receipt could predate that field. The reader can discover a gap on a later page. A cursor cannot prove which pages someone processed.
+
+Keep the previous assessment on a failed read, interruption, repeated cursor, conflicting overlap or uncertain restore. A pin records positions. If a restore replaces receipts at events 3–5, a saved pin through 5 can still pass and `changes --after` will skip the replacements. Check the original store for post-backup events before resuming.
+
+Check `reports --pending --at PIN` separately, including on a quiet return. Save the new end pin only after assessing the complete interval and carrying forward unfinished work.
+
+### Reading the streams separately
+
+For a single stream or a client without `changes`, keep the project UUID and last assessed reviewed revision `R` and project event `E`. Use zero for both on a first pass. These commands let you reconstruct the same range by hand.
 
 ```sh
 commonbasis --expect-destination FINGERPRINT history --after-revision R --limit 50
@@ -377,6 +403,8 @@ Use the first history page's `pin` for `PIN`, even when `revisions` is empty. It
 - `history` and `history --at PIN` without paging options still return full history and accept a view or revision pin. `--after-revision` or `--limit` opts into pages, starting after revision zero by default. Paged history and pinned inbox require a **view** pin if `--at` is supplied. Limits are 1 to 500 records, default 50, not byte limits.
 - Merge `revisions` and `receipts` by event. Expect one record for every event from `E + 1` through `through`, and consecutive revisions from `R + 1` through `revision`. Count an identical replay only once. Preserve intermediate reversals. `reports --pending` is a separate review queue, not a third stream of events.
 - On a gap, conflicting overlap, repeated cursor, incomplete read or uncertain [restore](#recover-a-store), keep the previous assessment. Record what is missing and recover or restart from there. Do not advance to the observed end until the complete range is assessed. Keep any unresolved action, owner, source version, receipt and next check even then.
+
+### Assess the whole range
 
 **Check the committed end state.** A page can split a [reviewed set](#publish-a-reviewed-set). Use `view --at PIN` after collecting the range. Do not act on the first member alone. Without the original set record, adjacent revisions prove neither a group nor separate opportunities to act.
 
@@ -531,6 +559,12 @@ On Windows, a fresh install from either executable in [the first dual-command bu
 Both names reached the same project, including its earlier reading, reviewed history, retained bytes and open challenge. Retrying the original publication did not add a revision. After `commonbasis rollback`, both names ran the older client and recovered a receipt written by the new one.
 
 An independent [Apple silicon rehearsal](https://github.com/lossyrob/simplex/issues/140#issuecomment-8012833660) used the proposed repository name. Both commands worked before the first upgrade and recovered the original receipt after rollback on an older installation. These checks cover one older build and disposable homes, not every historical client, profile or signed upgrade.
+
+### Ordered return result
+
+In the [operations check](../tests/operations.py), fresh SQLite clients read a suggestion and a two-member publication one event at a time. The end stayed at event 12. A challenge at 13 appeared on the next pass. A different range contained only publications. Another preserved a pause and its reversal. An older pending report still needed attention. The [return example from the project](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20660094) explains why the inbox alone can miss a decision.
+
+During development, a local project held a [reply at event 16](../experiments/factory/ongoing/contribution-context.md#what-changed-during-review) about which claim inherits a suggestion’s objections. Starting from the view through 15, `changes` returned that reply even though the reviewed revision stayed at zero. The output was 1,197 bytes in one call. Separate history and pinned inbox reads returned the same information in 1,326 bytes across two calls. These are single-run output sizes. They do not measure token cost, remote latency or time saved. The file lookup recovered the review warning, but the [coordination discussion](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20748024) already called for a separate pending check.
 
 ### Pinned return result
 

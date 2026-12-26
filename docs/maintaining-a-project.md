@@ -71,7 +71,7 @@ commonbasis view --at PIN
 ```
 
 - The trace reaches `retry` and `cutover`. Check the challenge on `run` even if the dependent work has no challenge of its own and the reviewed revision is unchanged.
-- Check incoming reports, including unlinked ones, with `commonbasis inbox`. Follow `commonbasis inbox --cursor NEXT_CURSOR` until `next_cursor` is null. Save `through` only after processing the whole scan. Use `commonbasis inbox --after THROUGH` for the next scan.
+- On a [return after a gap](cli.md#return-after-a-gap), use `commonbasis changes --after SAVED_PIN` to read unlinked reports and intervening publications together. Finish paging with `changes --cursor NEXT_CURSOR` before assessing the result. Use `commonbasis inbox` for arrivals alone.
 - Check [unfinished reviews](cli.md#what-still-needs-evaluation) with `commonbasis reports --pending`. Follow `commonbasis reports --cursor NEXT_CURSOR` until `next_cursor` is null. Use `commonbasis reports RECEIPT --at PIN` to reconstruct an earlier review. Before requesting work again, run `commonbasis reports RECEIPT` without a pin and check both `coverage` and `open_challenges`. A reply alone does not evaluate the original.
 - Look outside CommonBasis. Check newer issue comments, open PRs and the owner's latest plan. Another team may rely on this test without a recorded link. The CLI has no watcher. A person, scheduled job or agent workflow supplies the return visit.
 

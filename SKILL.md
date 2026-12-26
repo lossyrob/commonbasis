@@ -25,10 +25,10 @@ absolute path on another machine can match and allow a guarded write.
 - `commonbasis history` shows the publishing account (`reviewer`). A receipt’s `actor` is the
   submitting account. People and agents can share both. A review records
   an interpretation and does not establish who authorized an action.
-- For a bounded return, use `commonbasis history --after-revision R --limit 50`,
-  then `commonbasis inbox --after E --at PIN` with its `pin`. R and E are the
-  last assessed revision and event. Finish each scan with its own `--cursor`;
-  an empty inbox can still span publications.
+- For a bounded return, use `commonbasis changes --after SAVED_PIN` with
+  the last assessed full view pin. Omit `--after` on a first pass. Follow
+  `changes --cursor NEXT_CURSOR` until null. Check both receipts and
+  publications. An empty inbox can still span a reversal.
 - Start from the work in front of you with `commonbasis context --source ci/retry`.
   Pass the exact recorded locator, including any fragment. Use `--topic TOPIC`
   for an exact topic, `--receipt RECEIPT` for a known receipt, or quote a text
@@ -266,24 +266,30 @@ inspect history and review again rather than accepting a new digest blindly.
 
 ### One way to return
 
-Start from the last **assessed** revision R and event E for the verified
-project, not the last page seen. Use zero for both if starting from scratch.
-Save the history page's `pin`, `revision` and `through` as **observed**.
+Start at the last **assessed** full view pin for the verified project.
+The first page fixes the **observed** end `PIN`, even on a quiet return.
 
 ```sh
-commonbasis --expect-destination FINGERPRINT history --after-revision R --limit 50
-commonbasis --expect-destination FINGERPRINT inbox --after E --at PIN
+commonbasis --expect-destination FINGERPRINT changes --after SAVED_PIN --limit 50
+commonbasis --expect-destination FINGERPRINT changes --cursor NEXT_CURSOR
 commonbasis --expect-destination FINGERPRINT reports --pending --at PIN
+commonbasis --expect-destination FINGERPRINT view --at PIN
 ```
 
-Continue each command separately with `--cursor NEXT_CURSOR` and the same
-destination until null. Reconcile history and inbox by `event`: account for
-every event after E through `through` once and every revision after R through
-`revision`. Count identical retries once. On missing history, conflicting
-overlap, an interrupted scan or uncertain restore, keep the old assessment
-and record the gap. Advance only after assessing the complete interval.
-Use the committed end view, not a page break, to act. Adjacent revisions
-do not prove set membership or separate opportunities to act.
+Use the cursor command only when `next_cursor` is present. Repeat with
+the same destination until null. Check that the end `pin` stays fixed and
+each page's `after` equals the previous `read_through`. The end `through`
+can be far ahead. Count each event once. A page may split a published set.
+Check the committed end view before acting. Use `changes --after SAVED_PIN
+--at PIN` to replay the range. Keep the previous assessment on a gap,
+conflicting overlap, interruption or uncertain restore. A pin can still
+match when a restore replaces receipts at the same positions. Check the
+original store for post-backup events before resuming.
+
+Page pending reports separately with their own cursor. Advance the saved
+pin only after assessing the full interval and carrying forward unresolved
+work. For a single stream, `history --after-revision R --at PIN` and
+`inbox --after E --at PIN` still take revision and event numbers respectively.
 
 Even on a quiet return, revisit older open work and unfinished assessments
 per source. Follow dependencies by claim **and cited revision**. For revision
