@@ -34,6 +34,8 @@ Match new arrivals to unfinished checks. With CommonBasis, use a fresh view, ins
 
 On a [return after a gap](https://github.com/lossyrob/commonbasis/blob/main/docs/cli.md#return-after-a-gap), read intervening publications too. Even when the inbox is empty, a pause and reversal can matter. Use the same end pin for both scans. A page break is not a decision point. Follow older prerequisites at the revisions the plan actually uses, then compare them with current evidence. Keep the last assessed position until coverage is complete.
 
+When available, [look for contributions](cli.md#find-contributions-while-you-work) from a file, topic or phrase in the work. Check who suggested a connection and whether the reason still applies. When a consequential miss turns up elsewhere, compare what the original lookup could see with what you later found. With permission, suggest the missing connection and verify the new reading. Keep private searches out of the record. Track what changed for the next reader and how much additional review the suggestion required.
+
 ## Return one consequence
 
 Use the owner's ordinary record when explicitly authorized. Before writing, recheck the exact destination and latest evidence. Follow the existing review and publication procedure for any shared update. Otherwise stay read-only and return a draft. Do not open an issue for every observation or impose a hold.

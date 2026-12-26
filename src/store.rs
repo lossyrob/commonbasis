@@ -5,6 +5,7 @@ use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
 use std::collections::HashMap;
 use uuid::Uuid;
 
+pub mod context;
 pub mod evidence;
 pub mod navigation;
 pub mod review;
@@ -371,6 +372,17 @@ impl Store {
             "request_conflict: key used for publication"
         );
         let received_under = review::head(&mut tx, &project.id, event - 1).await?;
+        if let Some((id, _)) = context::connection(&finding) {
+            let original = query("SELECT id FROM simplex_receipt WHERE project_id=$1 AND id=$2")
+                .bind(&project.id)
+                .bind(id.to_string())
+                .fetch_optional(&mut *tx)
+                .await?;
+            ensure!(
+                original.is_some(),
+                "no such contribution in this project: {id}"
+            );
+        }
         if let Some(pin) = &finding.basis {
             review::cutoff(&mut tx, project, pin, true).await?;
         }

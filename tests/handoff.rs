@@ -8,6 +8,7 @@ use std::{
 use tempfile::TempDir;
 use uuid::Uuid;
 
+mod context;
 mod navigation;
 
 fn client(home: &Path) -> Command {
@@ -357,6 +358,7 @@ fn local_handoff() {
     portable_evidence(&home, &home);
     navigation::exercise(&home, &home);
     navigation::reports(&home, &home);
+    context::exercise(&home, &home);
     ok(&home, &["migrate"]);
     rejected(&home, &["--project", "absent", "inbox"], "unknown project");
 }
@@ -473,6 +475,7 @@ fn postgres_handoff() {
     portable_evidence(a.path(), b.path());
     navigation::exercise(a.path(), b.path());
     navigation::reports(a.path(), b.path());
+    context::exercise(a.path(), b.path());
     assert!(!b.path().join("simplex.sqlite").exists());
 }
 

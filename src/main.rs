@@ -8,6 +8,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use config::{Backend, Config};
 use serde_json::{Value, json};
+use simplex::store::context::{Query, Target};
 use simplex::store::evidence::{Attachment, read_bytes};
 use simplex::store::navigation::Search;
 use simplex::store::review::{Change, ReportFilter};
@@ -64,6 +65,36 @@ enum Command {
     Destination,
     /// Leave an unreviewed finding. No target or source required.
     Note(Note),
+    /// Suggest where an existing contribution matters, with a reason.
+    Relate {
+        receipt: Uuid,
+        reason: String,
+        #[command(flatten)]
+        target: TargetArgs,
+        /// View used to make the connection.
+        #[arg(long)]
+        basis: Option<String>,
+        /// Retry an identical submission with the original project UUID.
+        #[arg(long)]
+        request: Option<Uuid>,
+        /// Contributor-supplied run label.
+        #[arg(long, env = "SIMPLEX_RUN")]
+        run: Option<String>,
+    },
+    /// Read contributions and reviewed matches. The output includes your exact selector.
+    Context {
+        #[command(flatten)]
+        query: ContextArgs,
+        /// Full view pin including arrivals.
+        #[arg(long)]
+        at: Option<String>,
+        /// Repeat the same query at its pin, after the last matching event.
+        #[arg(long, requires = "at", value_parser = clap::value_parser!(i64).range(0..))]
+        after: Option<i64>,
+        /// Maximum matching events including withdrawals, with complete threads.
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
+        limit: i64,
+    },
     /// Follow one hop in both directions at a fixed view or revision.
     Trace {
         id: String,
@@ -182,7 +213,7 @@ enum ProjectAction {
     Show { selector: Option<String> },
 }
 
-#[derive(Args)]
+#[derive(Args, Default)]
 struct Note {
     text: String,
     /// The view pin used in the investigation, if known.
@@ -231,6 +262,33 @@ struct FindArgs {
     text: Option<String>,
     #[arg(long)]
     source: Option<String>,
+    #[arg(long)]
+    receipt: Option<Uuid>,
+}
+
+#[derive(Args)]
+#[group(required = true, multiple = false)]
+struct TargetArgs {
+    /// Exact locator where the finding could matter.
+    #[arg(long)]
+    source: Option<String>,
+    /// Exact topic or scenario label.
+    #[arg(long)]
+    topic: Option<String>,
+}
+
+#[derive(Args)]
+#[group(required = true, multiple = false)]
+struct ContextArgs {
+    /// Case-insensitive substring of a note, locator, topic or reviewed account.
+    text: Option<String>,
+    /// Exact source locator or suggested destination.
+    #[arg(long)]
+    source: Option<String>,
+    /// Exact suggested topic or scenario label.
+    #[arg(long)]
+    topic: Option<String>,
+    /// Original contribution or connection UUID.
     #[arg(long)]
     receipt: Option<Uuid>,
 }
@@ -376,8 +434,58 @@ async fn run(cli: Cli) -> Result<Value> {
             return Ok(json!({"project":project.id, "destination":destination}));
         }
     }
+    // A connection is a separately reviewable note. Preserve the usual
+    // destination, request, provenance and submission checks.
+    let command = match command {
+        Command::Relate {
+            receipt,
+            reason,
+            target,
+            basis,
+            request,
+            run,
+        } => {
+            let target = match (target.source, target.topic) {
+                (Some(s), None) => Target::Source(s),
+                (None, Some(t)) => Target::Topic(t),
+                _ => unreachable!("clap requires one relevance target"),
+            };
+            Command::Note(Note {
+                text: reason,
+                source: Some(target.locator(receipt)?),
+                basis,
+                request,
+                run,
+                ..Note::default()
+            })
+        }
+        other => other,
+    };
     Ok(match command {
         Command::Project { .. } => json!(project),
+        Command::Context {
+            query,
+            at,
+            after,
+            limit,
+        } => {
+            let query = match (query.text, query.source, query.topic, query.receipt) {
+                (Some(text), None, None, None) => Query::Text(text),
+                (None, Some(s), None, None) => Query::Source(s),
+                (None, None, Some(t), None) => Query::Topic(t),
+                (None, None, None, Some(id)) => Query::Receipt(id),
+                _ => unreachable!("clap requires one context selector"),
+            };
+            let through = match at {
+                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                None => project.last_event,
+            };
+            json!(
+                store
+                    .context(&project, query, through, after.unwrap_or(0), limit)
+                    .await?
+            )
+        }
         Command::Trace { id, at } => {
             let account = reading(&mut store, &project, at.as_deref()).await?;
             json!(account.trace(&id)?)

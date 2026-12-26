@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "oneItem",
-  "update": "[Read one open item](experiments/factory/ongoing/README.md#return-to-one-open-item) from local state with `status --followup ID`. Two workers independently separated the current reminder from the saved assessment using the guide and code. A later, directed lookup helped locate the test we extended to catch a closed assessment returning under a reused ID.",
+  "record": "contributionContext",
+  "update": "[Find a contribution from a file or topic](docs/cli.md#find-contributions-while-you-work) with `context`. Use `relate` to explain where else a report matters. A guide author found an observation filed against a PR and added checks for an empty search. We supplied the lookup route. Each suggestion also added a pending review.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening gives the project its CommonBasis name and preserves the earlier purpose. The migration note points returning readers to the same project and receipts. Both catalog proposals remain pending.",
-      "sha256": "ff799ec6270727c4b34717e64689e3976023fa8aa246feb8041e122151c86fe1"
+      "observed": "The opening preserves the CommonBasis purpose, the operator role and the migration route. It adds file lookup and suggestions. Both catalog proposals remain pending.",
+      "sha256": "c485f3cd7a2eb093c91e21e5aebc2960316e9852b050079e1ca4db1306b5bc98"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -676,8 +676,8 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "Fresh processes exercise publication, corrections, evidence lookup, navigation and report review on SQLite and, in the separate TLS run, PostgreSQL.",
-      "sha256": "be1c747207b1058177f748635f009261f66389a756d7f519fce594a816eda71f"
+      "observed": "Fresh processes exercise publication, corrections, evidence lookup, navigation, report review and suggested connections on SQLite and in a separate TLS PostgreSQL run.",
+      "sha256": "7b240240ca768b04dc2e711b897d9bfb0b07056008c2281cb5cb003fa6738362"
     },
     "cliReports": {
       "source": "docs/cli.md#report-review-result",
@@ -951,8 +951,8 @@
     },
     "handoffSafety": {
       "source": "experiments/README.md#next-round",
-      "observed": "Compare early choices with ordinary guides and later evidence. Both workers recovered the reminder distinction without a lookup. Check the next dependency outside the local guide and include upkeep.",
-      "sha256": "4792894a2563194de68407986055896235874a5ed461243dda47cad064617839"
+      "observed": "Choose product work first. Follow real misses and costs back to decisions. A supplied lookup helped the guide author. It leaves independent discovery and the value over ordinary review open.",
+      "sha256": "1e2672671dea38397d53e7f21d8a2d6cbf66beba031529abd9f89343d5785d74"
     },
     "periodFive": {
       "source": "experiments/factory/periods/05.md",
@@ -1148,6 +1148,21 @@
       "source": "experiments/factory/ongoing/test_intake.py",
       "observed": "Focused status distinguished missing state from an unknown ID. Closed, partial, case-shifted and space-padded IDs failed. An exact open ID returned its reminder and any saved review. Plain status and saved bytes stayed unchanged.",
       "sha256": "2201ed7298d85ac2aabbd9eb82d2b19f34414eec6be56e0335360054bac57f17"
+    },
+    "contributionContext": {
+      "source": "experiments/factory/ongoing/contribution-context.md",
+      "observed": "A supplied file lookup brought a PR observation to the guide author. Four suggested connections added four pending items. One later reply became visible under both the test and review code through an existing suggestion.",
+      "sha256": "ecd8e276de0aeaee8f71d0fafd827f45b66ea8929752d1e5710e56b26facd661"
+    },
+    "contextChecks": {
+      "source": "tests/context/mod.rs",
+      "observed": "The handoff checks cover exact matches, text in reasons and destinations, exclusions for locator encoding, nested replies, withdrawals, retries and replay after new arrivals.",
+      "sha256": "48a2d25f4c07a284f2270c91cf1db4a2aaf225c5432a0d227d78272362ba0f05"
+    },
+    "contextReviews": {
+      "source": "tests/navigation/mod.rs",
+      "observed": "Review on a distinct claim kept earlier objections, a withdrawal and a later challenge there. Selecting another suggestion on the proof with no_change attached its objection to the proof even after a later revision omitted it.",
+      "sha256": "28309ff8d49b6a14d6c4061a0cc6651204af82002acc3602043938f994a59473"
     }
   },
   "commitments": {
@@ -1225,14 +1240,17 @@
         "taskStart",
         "reviewPaths",
         "oneItem",
-        "offlineStatus"
+        "offlineStatus",
+        "contributionContext",
+        "contextChecks",
+        "contextReviews"
       ],
       "work": [],
-      "assessment": "A local CommonBasis challenge changed the first intake design. On the next task, ordinary guidance and code sufficed for both designs. A directed lookup helped with test selection. The two tasks leave comparative cost, store advantage and live discovery open. Check evidence and authority before acting.",
+      "assessment": "A challenge changed the first intake design. Ordinary sources sufficed for the second. A suggested connection then brought a PR observation into the guide edit. The report and suggestion have separate replies and reviews. A supplied route leaves discovery, comparative cost and the effect on another decision open. Check evidence and authority before acting.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-      "step": "On the next change that crosses components, record whether a qualification outside the local guide reaches the worker before a decision. Compare with ordinary review and count the effort of keeping links current.",
+      "step": "Choose the next change for its product value. Revisit a consequential miss or a costly suggestion in that work. Inspect what the first reading could see, what changed in time, what ordinary sources supplied and what it cost to maintain.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",
@@ -1279,12 +1297,12 @@
           "finding": {
             "outcome": "Gap",
             "evidence": "accountAuthority",
-            "reviewed": "c71889db068a69cc1f573c3613505217d354e6035640ff037f5af8b40a455c46"
+            "reviewed": "af4378629e05ee1f4988faaf0b994aa934b802cc56fd0d9e9b653c37611b5344"
           }
         },
         "unassistedRouting": {
           "question": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-          "check": "Start from ordinary work before naming a consumer. Record when the owner can last act, what changed in time and what ordinary review already supplied. Count needless reminders, rereading and upkeep. Scripted visits test recovery only.",
+          "check": "Start with product work. When a missed or suggested connection matters, compare the first reading with what later reached the owner in time. Check ordinary review and count extra pending items, rereading and upkeep. A supplied route tests recovery only.",
           "basis": [
             "periodFive",
             "researchReturn",
@@ -1307,7 +1325,8 @@
             "callerDecision",
             "callerVisits",
             "taskStart",
-            "oneItem"
+            "oneItem",
+            "contributionContext"
           ]
         },
         "reviewReturn": {
