@@ -8,7 +8,9 @@ use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use uuid::Uuid;
 
+mod changes;
 mod sets;
+pub use changes::{ChangesPage, ProjectEvent};
 pub use sets::{SetPreview, SetPublication};
 
 #[derive(Serialize, Deserialize, PartialEq)]
