@@ -30,11 +30,19 @@ Start with the owner's intended action, its conditions, the last useful time to 
 
 Compare the actual versions behind each source, the passage used and its surrounding context. A quote can survive a new exception. Distinguish what was proposed, what was decided, what was implemented and what effect was verified. Check who could decide and for what scope; a shared login alone cannot establish consent.
 
-Match new arrivals to unfinished checks. With CommonBasis, use a fresh view, inspect challenges on prerequisites, and finish paging both arrivals and pending reviews. Check current answers in the original sources before asking again or suggesting a delay, repeat or skipped check. Keep what the evidence still proves. Carry forward only the unresolved part, including any action still owed after review.
+Match new arrivals to unfinished checks. Inspect challenges on prerequisites. Check current answers in the original sources before asking again or suggesting a delay, repeat or skipped check. Keep what the evidence still proves and carry forward any action still owed after review.
 
-On a [return after a gap](cli.md#return-after-a-gap), read intervening publications too. Even when the inbox is empty, a pause and reversal can matter. Where available, use `changes --after SAVED_PIN` and finish paging at the fixed end pin. On older builds, reconcile history and inbox at the same pin. Follow older prerequisites at the revisions the plan actually uses, then compare them with current evidence. Keep the last assessed position until coverage is complete.
+On a [return after a gap](cli.md#return-after-a-gap), read intervening publications too. An empty inbox can hide a pause and reversal. With CommonBasis, start `changes --after SAVED_PIN` at the last assessed full view. Finish paging at the fixed end `PIN`. On older builds, reconcile history and inbox at the same pin. Separately finish `reports --pending --at PIN` where available, even on a quiet return. Compare the revisions the plan cites with current evidence. Keep the last assessed position until coverage is complete.
 
-When available, [look for contributions](cli.md#find-contributions-while-you-work) from a file, topic or phrase in the work. Check who suggested a connection and whether the reason still applies. When a consequential miss turns up elsewhere, compare what the original lookup could see with what you later found. With permission, suggest the missing connection and verify the new reading. Keep private searches out of the record. Track what changed for the next reader and how much additional review the suggestion required.
+**When evidence is withdrawn**, check what was retracted and why. It might be just a passage or a suggested connection. Use the commands your client supports or follow the same questions through the original sources.
+
+1. **Find the affected claims.** Reuse complete rows from the pending scan at `PIN`. Otherwise use the withdrawal's own receipt ID in `reports WITHDRAWAL --at PIN` and the receipt it names in `reports ORIGINAL --at PIN`. Check `open_challenges` and both reports' `evaluations`. A review can clear a challenge without changing the plan.
+2. **Follow the decision.** `trace CLAIM --at PIN` shows one step in either direction. Follow the proof to the commitment it checks. Trace again there for other proofs and dependent plans. Continue to the owner's actual plan, even beyond the recorded links. A mention alone is not a dependency.
+3. **Check each run.** If a current claim omits an earlier input, look up the evaluation's claim and revision in [pinned history](cli.md#assess-the-whole-range). Check the disposition and excerpt in `change.inputs`. Take the relevant input's `receipt`, inspect `reports INPUT_ID --at PIN` if needed and read [retained logs](cli.md#hand-off-evidence-before-review) with `evidence INPUT_ID --at PIN`. Otherwise check the authorized original at the cited revision or mark the gap.
+
+Compare run IDs, binaries, formats and conditions. Could the reason for withdrawal affect both results? Different session labels, two citations or an unchallenged claim do not establish independence.
+
+When available, [look for contributions](cli.md#find-contributions-while-you-work) from a file, topic or phrase in the work. Check who suggested a connection and whether the reason still applies. For a missing or stale link, draft a correction with its source, revision and reason. With permission, [suggest a connection](cli.md#suggest-another-place-to-look). It remains open to challenge and does not restore proof. Keep private searches out of the record.
 
 ## Return one consequence
 
@@ -42,7 +50,7 @@ Use the owner's ordinary record when explicitly authorized. Before writing, rech
 
 Lead with what changes for whom and by when, if known. Cite the source and version, name the affected and unaffected scope, say what's uncertain and give the smallest check that would distinguish the possibilities.
 
-> **Example:** Before Friday's rollout, the release owner still needs to know whether build 7 can read files written by build 8. The rollback plan (revision 3) cites run 42. That run passed, but only build 8 reopened the files. Check the compatibility log for a build 7 read of build 8 output. Packaging can continue.
+> **Can Friday's rollout skip a repeat?** The rollback plan (revision 3) cites run 42. Its report was withdrawn: the log shows reader 8, not 7. If an unaffected, independent run shows build 7 reading build 8's shipping files, the withdrawal alone doesn't warrant a repeat. A republication of run 42 or a pass on preview files leaves shipping unverified. Reopen only the shipping question and look for other applicable evidence before recommending a rerun. The release owner decides. Build 8's own read still supports the same-build cache in all three cases.
 
 Track delivery, the owner's response and the observed effect separately. A draft is unsent; agreement to run a check is not its result. If nothing changes, say which decision still stands, what you checked and what you couldn't see. No alert is needed.
 
@@ -58,6 +66,8 @@ Next trigger: what to revisit, when and why.
 
 For consequential open items in CommonBasis, keep the receipt ID separate from the exact source locator and revision cited in the evidence. A PR URL may not match that locator. Before repeating a request, check what the latest review covered and which challenges remain open.
 
-For feedback, note what an ordinary alert missed, if anything, whether action changed, the effort spent and any unnecessary interruption. Mark unknowns. Propose one improvement only if the evidence warrants it.
+After a correction, repeat the next reader's ordinary lookup at a fresh view and compare it with the saved reading. Can they recover the decision, the original evidence and what remains open without this conversation? Record any miss. A supplied replay tests recovery, not adoption.
+
+For feedback, use the route agreed at kickoff. In ordinary work, note who found the connection and when, what alerts or review caught anyway, whether action changed, and any extra review, upkeep or interruption. Mark unknowns. Propose one improvement only if the evidence warrants it.
 
 Further examples: [Maintaining a project](https://github.com/lossyrob/commonbasis/blob/main/docs/maintaining-a-project.md) · [Unfinished work](https://github.com/lossyrob/commonbasis/blob/main/experiments/factory/maintenance.md#return-to-unfinished-work) · [Between sessions](https://github.com/lossyrob/commonbasis/blob/main/experiments/factory/ongoing/README.md) · [What a maintainer inherits](https://github.com/lossyrob/commonbasis/blob/main/docs/design/overview.md#what-a-maintainer-inherits) · [Discussion #79](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20587994)
