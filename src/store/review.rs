@@ -169,6 +169,12 @@ pub struct Account {
 pub(super) type Selections = HashMap<String, BTreeMap<String, i64>>;
 
 #[derive(Serialize)]
+pub(super) struct EarlierInputs {
+    revision: i64,
+    inputs: Vec<Input>,
+}
+
+#[derive(Serialize)]
 pub struct Evaluation {
     pub revision: i64,
     pub claim: String,
@@ -931,7 +937,7 @@ impl Store {
         pending: bool,
     ) -> Result<Account> {
         let (account, _) = self
-            .account_tracking(project, through, pending, &mut Selections::new())
+            .account_tracking(project, through, pending, &mut Selections::new(), None)
             .await?;
         Ok(account)
     }
@@ -942,6 +948,7 @@ impl Store {
         through: i64,
         pending: bool,
         selections: &mut Selections,
+        mut earlier: Option<&mut BTreeMap<String, Vec<EarlierInputs>>>,
     ) -> Result<(Account, HashMap<Uuid, Receipt>)> {
         let history = self.history(project, through).await?;
         let revision = history.last().map_or(0, |r| r.revision);
@@ -969,7 +976,7 @@ impl Store {
                     considered.insert(receipt, evaluation);
                 }
             }
-            claims.insert(
+            let previous = claims.insert(
                 item.change.claim.id.clone(),
                 Reading {
                     last_reviewed: item.revision,
@@ -984,6 +991,18 @@ impl Store {
                     challenges: None,
                 },
             );
+            // A replacement only lists the inputs evaluated in that review.
+            // Preserve prior choices for withdrawal reads, including repeated
+            // selections with different excerpts or dispositions.
+            if let (Some(history), Some(old)) = (earlier.as_deref_mut(), previous) {
+                history
+                    .entry(old.change.claim.id)
+                    .or_default()
+                    .push(EarlierInputs {
+                        revision: old.last_reviewed,
+                        inputs: old.change.inputs,
+                    });
+            }
         }
         // The challenge walk already reads the original input receipts.
         // A withdrawal trace can show them without a query per input.

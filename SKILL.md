@@ -63,11 +63,14 @@ absolute path on another machine can match and allow a guarded write.
   (last review of the withdrawal per claim). Follow `links` to the other
   checks and the plan. A mention alone establishes no dependency. Trace
   any relevant `boundary` claim at that pin to go beyond two links.
-  Match each current input ID to `input_receipts`. For attached logs run
+  Check each claim's `challenges` for later replies even after review.
+  Check `earlier_inputs` when present. A new summary can omit the original
+  log. Follow earlier selections to their revisions in `history`. Match
+  relevant input IDs to `input_receipts`. For attached logs run
   `commonbasis evidence INPUT_ID --at PIN`. Compare the actual run, versions
   and scope before relying on another report. Even a claim with no open
-  challenge can repeat the same run. A missing link or inaccessible
-  source leaves a gap.
+  challenge can repeat the same run. Search the report's exact source
+  at that pin for citations outside the links. Missing evidence leaves a gap.
 - `commonbasis reports --pending` finds reports without a whole review or with
   `open_challenges`, even after replies. Continue with `commonbasis reports --cursor NEXT_CURSOR`.
   Before repeating a request, check current coverage and open challenges with

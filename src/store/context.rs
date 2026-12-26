@@ -278,7 +278,7 @@ impl Store {
             }
         }
         let (mut account, _) = self
-            .account_tracking(project, through, true, &mut selections)
+            .account_tracking(project, through, true, &mut selections, None)
             .await?;
         let reviewed = match &search {
             Query::Text(s) => account.find(Search::Text(s))?,

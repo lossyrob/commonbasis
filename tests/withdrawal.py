@@ -8,7 +8,7 @@ import tempfile
 CASES = [("north", "421", "shipping"), ("west", "318", "shipping"), ("east", "512", "preview")]
 
 
-def seed(home, run, name, other_run, other_format):
+def seed(home, run, name, other_run, other_format, *, summary=False):
     project = run("project", "create", name)["id"]
     token = run("--project", project, "destination")["destination"]
 
@@ -57,13 +57,21 @@ def seed(home, run, name, other_run, other_format):
     path = home / "withdrawal.json"
     path.write_text(json.dumps(items), encoding="utf-8")
     saved = cli("publish-set", path, "--digest", cli("preview-set", path)["digest"])["pin"]
+    if summary:
+        # A normal later review selects only a summary without the original bytes.
+        add("audit", "proof", passed, other_format, "audit/summary",
+            "The audit summary still says passed.", [check])
+        path.write_text(json.dumps(items[-1]), encoding="utf-8")
+        cli("publish", path, "--digest", cli("preview", path)["digest"])
+        saved = cli("view")["pin"]
     cli("note", "Run 318 used the wrong reader. Disregard all copies.", "--withdraws", first)
     return cli, dict(project=project, destination=token, after=saved)
 
 
 def exercise(home, run):
     for name, origin, scope in CASES:
-        cli, start = seed(home, run, name, origin, scope)
+        summary = scope == "shipping"
+        cli, start = seed(home, run, name, origin, scope, summary=summary)
         page = cli("changes", "--after", start["after"])
         event, = page["events"]
         assert event["kind"] == "receipt" and page["next_cursor"] is None
@@ -81,6 +89,17 @@ def exercise(home, run):
         audit = result["records"]["audit"]["change"]
         assert audit["claim"]["scope"] == scope
         key = audit["inputs"][0]["receipt"]
+        if summary:
+            assert result["records"]["audit"]["last_reviewed"] == 7
+            cli("evidence", key, "--at", page["pin"], error="evidence_unavailable")
+            prior, = result["earlier_inputs"]["audit"]
+            assert prior["revision"] == 3
+            original, = cli("history", "--after-revision", "2", "--limit", "1",
+                            "--at", page["pin"])["revisions"]
+            assert prior["inputs"] == original["change"]["inputs"]
+            key = prior["inputs"][0]["receipt"]
+        else:
+            assert "earlier_inputs" not in result
         report = result["input_receipts"][key]
         assert f"run {origin}." in report["finding"]["note"]
         arrival = cli("reports", key, "--at", page["pin"])["reports"][0]["arrival"]

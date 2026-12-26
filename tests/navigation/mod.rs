@@ -459,9 +459,25 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(assessed["open_challenges"], json!([]));
     assert_eq!(assessed["selected_at"], json!({"cold-proof":14}));
     assert_eq!(assessed["records"]["cold-proof"]["last_reviewed"], 15);
+    let previous = assessed["earlier_inputs"]["cold-proof"].as_array().unwrap();
+    assert_eq!(
+        previous.last().unwrap(),
+        &json!({"revision":14, "inputs":misplaced["inputs"]})
+    );
+    assert_eq!(
+        previous.iter().find(|i| i["revision"] == 12).unwrap()["inputs"][0]["receipt"],
+        other["receipt"]
+    );
     assert_eq!(
         assessed["records"]["cold-proof"]["challenges"],
         json!([objection])
+    );
+    let followup = read(&["note", "Still disputed", "--challenges", id]);
+    let disputed = read(&["trace", "--withdrawal", id]);
+    assert_eq!(disputed["open_challenges"], json!([]));
+    assert_eq!(
+        disputed["records"]["cold-proof"]["challenges"],
+        json!([objection, followup])
     );
     assert_eq!(
         read(&[

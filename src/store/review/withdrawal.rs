@@ -1,5 +1,5 @@
 //! Start at the new event, even if the reader knows no claim IDs.
-use super::{Account, Project, Reading, Receipt, Relation, Selections, Store};
+use super::{Account, EarlierInputs, Project, Reading, Receipt, Relation, Selections, Store};
 use crate::store::Finding;
 use crate::store::navigation::Route;
 use anyhow::{Context, Result, bail, ensure};
@@ -12,6 +12,7 @@ pub struct WithdrawalRead {
     report: Receipt,
     selected_at: BTreeMap<String, i64>,
     account: Account,
+    earlier: BTreeMap<String, Vec<EarlierInputs>>,
     receipts: HashMap<Uuid, Receipt>,
 }
 
@@ -25,6 +26,8 @@ pub struct WithdrawalTrace<'a> {
     distance: BTreeMap<&'a str, u8>,
     records: BTreeMap<&'a str, &'a Reading>,
     links: Vec<Route<'a>>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    earlier_inputs: BTreeMap<&'a str, &'a [EarlierInputs]>,
     input_receipts: BTreeMap<Uuid, Origin<'a>>,
     boundary: BTreeSet<&'a str>,
     scope: &'static str,
@@ -58,8 +61,9 @@ impl Store {
         let report = self.receipt(project, target).await?;
         ensure!(report.event < withdrawal.event, "invalid withdrawal target");
         let mut selections = Selections::from([(withdrawal.receipt.clone(), BTreeMap::new())]);
+        let mut earlier = BTreeMap::new();
         let (account, receipts) = self
-            .account_tracking(project, through, true, &mut selections)
+            .account_tracking(project, through, true, &mut selections, Some(&mut earlier))
             .await?;
         Ok(WithdrawalRead {
             selected_at: selections
@@ -68,6 +72,7 @@ impl Store {
             withdrawal,
             report,
             account,
+            earlier,
             receipts,
         })
     }
@@ -133,10 +138,20 @@ impl WithdrawalRead {
             }
         }
         let mut input_receipts = BTreeMap::new();
+        let mut earlier_inputs = BTreeMap::new();
         let mut records = BTreeMap::new();
         for &id in distance.keys() {
             let record = claims.get(id).context("missing claim at this pin")?;
-            for input in &record.change.inputs {
+            let past = self.earlier.get(id).map(Vec::as_slice).unwrap_or_default();
+            if !past.is_empty() {
+                earlier_inputs.insert(id, past);
+            }
+            for input in record
+                .change
+                .inputs
+                .iter()
+                .chain(past.iter().flat_map(|r| &r.inputs))
+            {
                 let receipt = self
                     .receipts
                     .get(&input.receipt)
@@ -162,6 +177,7 @@ impl WithdrawalRead {
             distance,
             records,
             links,
+            earlier_inputs,
             input_receipts,
             boundary,
             scope: "Two current links in either direction from claims challenged by or selecting this withdrawal. Trace boundary claims at this pin for more. Check cited revisions and original runs. Missing links can hide work. Distinct receipts do not establish independent proof.",
