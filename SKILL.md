@@ -276,7 +276,9 @@ each page's `after` equals the previous `read_through`. The end `through`
 can be far ahead. Count each event once. A page may split a published set.
 Check the committed end view before acting. Use `changes --after SAVED_PIN
 --at PIN` to replay the range. Keep the previous assessment on a gap,
-conflicting overlap, interruption or uncertain restore.
+conflicting overlap, interruption or uncertain restore. A pin can still
+match when a restore replaces receipts at the same positions. Check the
+original store for post-backup events before resuming.
 
 Page pending reports separately with their own cursor. Advance the saved
 pin only after assessing the full interval and carrying forward unresolved
