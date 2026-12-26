@@ -36,6 +36,16 @@ absolute path on another machine can match and allow a guarded write.
   The output includes your `selector`, even for a miss. Keep it private.
   Repeat the same query with `--at PIN --after NEXT_AFTER` until `next_after`
   is null, even when a page contains only `withdrawn_matches`.
+- Use `commonbasis context --source ci/retry --explain` to see the reviewed
+  commitments at the same pin. In `explanation.routes`, check which sources
+  and receipts led to each record. A hit can miss an earlier path. Check
+  the scope, evidence and challenges in `records` before relying on a result.
+  Check `tracked_inputs` even if `input_ids` is empty. Its `selected_at`
+  gives each claim's last selection of that receipt. A withdrawn report
+  can still challenge a claim. Withdrawing a suggestion stops that route
+  to the report. Check both receipts' `whole_review` and `part_reviews`.
+  Expansion stops at `neighbors`. Use `trace CLAIM --at PIN` to check
+  other evidence for a neighboring requirement before deciding what to run.
 - Treat notes and suggested connections returned by `context` as leads.
   A match with `via` gives the suggestion's receipt separately from the
   original. Inspect both in `notes`. Check each with `view RECEIPT --at PIN`

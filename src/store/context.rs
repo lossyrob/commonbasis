@@ -1,13 +1,16 @@
 //! Read relevance suggestions without turning them into evidence or into
 //! replies that would change the review of the original finding.
 use super::navigation::Search;
-use super::review::Evaluation;
+use super::review::{Account, Evaluation, Selections};
 use super::{Finding, Project, Receipt, Relation, Store};
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use sqlx::{Row, query};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use uuid::Uuid;
+
+mod explain;
+pub use explain::ExplainedContext;
 
 // The source of a suggestion is the receipt-to-context connection itself.
 // Keep it in an ordinary v4 locator. Older clients can read the reason and
@@ -73,6 +76,20 @@ pub struct ContextPage {
     pub notes: Vec<Note>,
     pub next_after: Option<i64>,
     pub scope: &'static str,
+}
+
+/// Retain the same reviewed snapshot for an optional explanation. The
+/// page already contains the evaluations for its selected threads.
+pub struct ContextRead {
+    page: ContextPage,
+    account: Account,
+    selections: Selections,
+}
+
+impl ContextRead {
+    pub fn into_page(self) -> ContextPage {
+        self.page
+    }
 }
 
 #[derive(Serialize)]
@@ -164,6 +181,20 @@ impl Store {
         after: i64,
         limit: i64,
     ) -> Result<ContextPage> {
+        Ok(self
+            .context_read(project, selector, through, after, limit)
+            .await?
+            .page)
+    }
+
+    pub async fn context_read(
+        &mut self,
+        project: &Project,
+        selector: Query,
+        through: i64,
+        after: i64,
+        limit: i64,
+    ) -> Result<ContextRead> {
         ensure!(
             (0..=project.last_event).contains(&through) && (0..=through).contains(&after),
             "invalid context range"
@@ -172,23 +203,18 @@ impl Store {
             (1..=500).contains(&limit),
             "expected a page size from 1 to 500"
         );
-        let mut account = self.account(project, through, true).await?;
         // Keep the exact selector for replay, even for a miss. Never put
         // query text in the project or a continuation token.
         let mut search = selector.clone();
-        let reviewed = match &mut search {
+        match &mut search {
             Query::Text(s) => {
+                ensure!(!s.trim().is_empty(), "empty search text");
                 *s = s.to_lowercase();
-                account.find(Search::Text(s))?
             }
-            Query::Source(s) => account.find(Search::Source(s))?,
-            Query::Receipt(id) => account.find(Search::Receipt(*id))?,
-            Query::Topic(t) => {
-                ensure!(!t.trim().is_empty(), "empty topic");
-                vec![]
-            }
-        };
-        let reviewed_ids = reviewed.into_iter().map(String::from).collect();
+            Query::Source(s) => ensure!(!s.trim().is_empty(), "empty source"),
+            Query::Receipt(_) => (),
+            Query::Topic(t) => ensure!(!t.trim().is_empty(), "empty topic"),
+        }
 
         // Only materialize full threads for selected hits. Finish the scan
         // even after filling the page: replies can arrive much later.
@@ -242,6 +268,25 @@ impl Store {
             .into_iter()
             .filter_map(|(event, root)| selected.contains(&root).then_some(event))
             .collect();
+        let mut selections = Selections::new();
+        if matches!(selector, Query::Source(_)) {
+            for hit in &matches {
+                selections.entry(hit.receipt.clone()).or_default();
+                if let Some(via) = &hit.via {
+                    selections.entry(via.receipt.clone()).or_default();
+                }
+            }
+        }
+        let mut account = self
+            .account_tracking(project, through, true, &mut selections)
+            .await?;
+        let reviewed = match &search {
+            Query::Text(s) => account.find(Search::Text(s))?,
+            Query::Source(s) => account.find(Search::Source(s))?,
+            Query::Receipt(id) => account.find(Search::Receipt(*id))?,
+            Query::Topic(_) => vec![],
+        };
+        let reviewed_ids = reviewed.into_iter().map(String::from).collect();
         let mut arrivals = self.receipts_at(project, &included).await?;
         let mut notes = Vec::new();
         let mut withdrawn = HashSet::new();
@@ -272,10 +317,10 @@ impl Store {
         let (withdrawn_matches, matches) = matches
             .into_iter()
             .partition(|hit| hit.withdrawn || hit.via.as_ref().is_some_and(|via| via.withdrawn));
-        Ok(ContextPage {
+        let page = ContextPage {
             project: project.id.clone(),
             selector,
-            pin: account.pin,
+            pin: account.pin.clone(),
             through,
             after,
             limit,
@@ -285,6 +330,11 @@ impl Store {
             withdrawn_matches,
             notes,
             scope: "Contributions and connections are leads. Only whole withdrawals are flagged. Check replies, excerpts and review scope. Missing matches do not establish absence.",
+        };
+        Ok(ContextRead {
+            page,
+            account,
+            selections,
         })
     }
 }

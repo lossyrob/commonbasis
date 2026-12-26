@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Read arrivals and publications together](docs/cli.md#return-after-a-gap) with `changes --after SAVED_PIN`. A fresh reader resumed between two members of a publication without losing the second or including a later objection. The last event read and the end of the range are separate. Assess the whole interval and check pending work before advancing the saved pin.
+[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. In the serializer test, a suggested connection exposed a rollback requirement missing from the first result. An earlier report still led to the claim tracking its withdrawal. During development, our working record supplied no new commitment and neither lookup changed the design. Code review exposed the tracking gap.
 
-[Evidence and limits](docs/cli.md#ordered-return-result) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](tests/context/commitment.rs) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
