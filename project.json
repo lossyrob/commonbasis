@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
   "record": "fileCommitment",
-  "update": "[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. A passing check for the current file left a rollback requirement unseen. A suggested connection to the old file surfaced the requirement and a test covering only the preview format. The shipping result came later.",
+  "update": "[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. In the serializer test, a suggested connection exposed a rollback requirement missing from the first result. An earlier report still led to the claim tracking its withdrawal. During development, our working record supplied no new commitment and neither lookup changed the design. Code review exposed the tracking gap.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1162,12 +1162,12 @@
     "contextReviews": {
       "source": "tests/navigation/mod.rs",
       "observed": "Objections followed the claim selecting the suggestion, even after a later revision omitted it. A source explanation exposed all six current claims selecting the original receipt. Following the reviewed links stopped after one hop, before the independent proof.",
-      "sha256": "5d70996d507a1a760dcfdc0288cc2eec94ad996f8d9fcadf2def3854d9263e5b"
+      "sha256": "29ae1f2458deb8dc343bd5ecddd8c660d7f5640f32da14cc265c7433af61ca39"
     },
     "fileCommitment": {
       "source": "tests/context/commitment.rs",
-      "observed": "The serializer lookup reached a shipping requirement through a suggested route to an old file. Withdrawing the suggestion removed that route while the direct hit survived. Earlier views replayed before the connection, with preview evidence and with shipping evidence.",
-      "sha256": "b7db9a4790f7344d279b29b051678f06f867dd020e44846aeb59acd389d4c80e"
+      "observed": "In the serializer test a preview and a shipping result differed in scope. A withdrawn report still exposed the challenged proof and its requirement. Withdrawing the suggestion removed that route. A new review citing only a CI log still tracked challenges to a report selected earlier. All five saved views replayed.",
+      "sha256": "36e7dffec52eedd460cb4a804c2af1b3ab25b9ecff3afb04ac8172ba50f0c273"
     },
     "orderedReturn": {
       "source": "docs/cli.md#ordered-return-result",
@@ -1257,7 +1257,7 @@
         "fileCommitment"
       ],
       "work": [],
-      "assessment": "A suggested connection brought a PR observation into an earlier guide edit. The source lookup can now show why reviewed commitments surfaced and which neighbors to inspect next. A real hit can still miss a commitment filed elsewhere. The serializer case supplied the connection. Discovery without that help and the effect on a live decision remain open. Check the original evidence and authority before acting.",
+      "assessment": "A suggested connection brought a PR observation into an earlier guide edit. In the serializer example, a real hit still missed a requirement. The file lookup now exposes earlier selections and challenges, including when a report was withdrawn. Review identified this gap. The example supplied the connection. Discovery without that help and the effect on a live decision remain open. Check the original evidence and authority before acting.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",

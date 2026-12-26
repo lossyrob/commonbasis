@@ -144,6 +144,27 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(proof["claim"]["scope"], "shipping");
     assert_eq!(proof["evidence"][0]["passage"], "8 to 7 passed on shipping");
 
+    // Withdraw the report but leave the suggestion intact. The claim
+    // still watches the earlier selection, even after a new publication.
+    let first = preview["receipt"].as_str().unwrap();
+    let retraction = write(&["note", "Wrong preview binary.", "--withdraws", first]);
+    let questioned = explain(&[]);
+    assert_eq!(questioned["withdrawn_matches"][0]["withdrawn"], true);
+    let why = &questioned["explanation"];
+    assert_eq!(why["routes"], partial["explanation"]["routes"]);
+    assert_eq!(
+        why["tracked_inputs"][first],
+        json!({"withdrawn":true,"selected_at":{"downgrade":4}})
+    );
+    assert_eq!(
+        why["records"]["downgrade"]["challenges"],
+        json!([retraction])
+    );
+    assert_eq!(
+        why["records"]["rollback"]["change"]["claim"]["text"],
+        requirement
+    );
+
     write(&[
         "note",
         "The code moved again.",
@@ -159,7 +180,37 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(after["routes"], partial["explanation"]["routes"]);
     assert!(after["records"].get("rollback").is_none());
     assert!(after["records"].get("downgrade").is_none());
-    for saved in [partial, linked, fresh] {
+    assert!(after["tracked_inputs"].get(first).is_none());
+
+    // A new review names only its new input and a different evidence file.
+    // No live evidence locator can recover this commitment from the file.
+    publish(
+        5,
+        "CI.log",
+        "New self-read passed.",
+        json!({"id":"round-trip","kind":"proof","text":round_trip,"scope":"shipping"}),
+        "Keep checking the release flags.",
+    );
+    let original = self_read["receipt"].as_str().unwrap();
+    let late = write(&[
+        "note",
+        "Recheck the original artifact.",
+        "--challenges",
+        original,
+    ]);
+    let now = explain(&[]);
+    assert_eq!(now["reviewed_ids"], json!([]));
+    let why = &now["explanation"];
+    assert_eq!(why["routes"][1]["input_ids"], json!([]));
+    assert_eq!(
+        why["tracked_inputs"][original],
+        json!({"withdrawn":false,"selected_at":{"round-trip":1}})
+    );
+    let record = &why["records"]["round-trip"];
+    assert_eq!(record["last_reviewed"], 6);
+    assert_eq!(record["challenges"], json!([warning, late]));
+    assert_eq!(why["neighbors"], json!(["cache"]));
+    for saved in [partial, linked, fresh, questioned, withdrawn] {
         assert_eq!(explain(&["--at", saved["pin"].as_str().unwrap()]), saved);
     }
 }

@@ -161,6 +161,11 @@ pub struct Account {
     pub considered_parts: BTreeMap<String, BTreeMap<String, Evaluation>>,
 }
 
+// For requested receipts only, remember each claim's last selection at
+// this cutoff. Current claim inputs and the last evaluation across all
+// claims both omit earlier selections that still attract challenges.
+pub(super) type Selections = HashMap<String, BTreeMap<String, i64>>;
+
 #[derive(Serialize)]
 pub struct Evaluation {
     pub revision: i64,
@@ -921,6 +926,17 @@ impl Store {
         through: i64,
         pending: bool,
     ) -> Result<Account> {
+        self.account_tracking(project, through, pending, &mut Selections::new())
+            .await
+    }
+
+    pub(super) async fn account_tracking(
+        &mut self,
+        project: &Project,
+        through: i64,
+        pending: bool,
+        selections: &mut Selections,
+    ) -> Result<Account> {
         let history = self.history(project, through).await?;
         let revision = history.last().map_or(0, |r| r.revision);
         let mut claims = BTreeMap::new();
@@ -935,6 +951,9 @@ impl Store {
                     reason: input.reason.clone(),
                 };
                 let receipt = input.receipt.to_string();
+                if let Some(claims) = selections.get_mut(&receipt) {
+                    claims.insert(item.change.claim.id.clone(), item.revision);
+                }
                 if let Some(part) = &input.part {
                     considered_parts
                         .entry(receipt)

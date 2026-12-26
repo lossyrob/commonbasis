@@ -411,6 +411,10 @@ pub fn exercise(writer: &Path, reader: &Path) {
     publish(&later);
     let again = check();
     assert_eq!(
+        again["explanation"]["tracked_inputs"][other["receipt"].as_str().unwrap()]["selected_at"],
+        json!({"cold-proof":12})
+    );
+    assert_eq!(
         again["explanation"]["routes"][1]["via_input_ids"],
         json!([])
     );

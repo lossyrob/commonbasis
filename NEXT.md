@@ -2,7 +2,7 @@
 
 ## What changed
 
-[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. A passing check for the current file left a rollback requirement unseen. A suggested connection to the old file surfaced the requirement and a test covering only the preview format. The shipping result came later.
+[Start with a file](docs/cli.md#from-a-file-to-a-reviewed-commitment) using `context --source PATH --explain`. In the serializer test, a suggested connection exposed a rollback requirement missing from the first result. An earlier report still led to the claim tracking its withdrawal. During development, our working record supplied no new commitment and neither lookup changed the design. Code review exposed the tracking gap.
 
 [Evidence and limits](tests/context/commitment.rs) · [Research process](experiments/README.md#next-round)
 

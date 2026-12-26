@@ -15,10 +15,17 @@ pub struct ExplainedContext<'a> {
 #[derive(Serialize)]
 struct Explanation<'a> {
     routes: Vec<Lookup<'a>>,
+    tracked_inputs: BTreeMap<&'a str, Tracked<'a>>,
     records: BTreeMap<&'a str, &'a Reading>,
     links: Vec<Route<'a>>,
     neighbors: BTreeSet<&'a str>,
     scope: &'static str,
+}
+
+#[derive(Serialize)]
+struct Tracked<'a> {
+    withdrawn: bool,
+    selected_at: &'a BTreeMap<String, i64>,
 }
 
 #[derive(Serialize)]
@@ -56,30 +63,56 @@ impl ContextRead {
             .map(|n| (n.arrival.receipt.as_str(), &n.arrival.finding))
             .collect();
 
-        // A receipt may be selected by several current claims. Its latest
-        // evaluation alone cannot tell us which of them still cite it.
+        // A withdrawn suggestion stops the path to the original. A
+        // withdrawn report can still put a claim in question. Include
+        // those claims through their selections, never as live hits.
         let claims = &self.account.claims;
-        let mut inputs = HashMap::<String, BTreeSet<&str>>::new();
+        let mut tracked_inputs = BTreeMap::new();
+        let mut roots: BTreeSet<_> = page.reviewed_ids.iter().map(String::as_str).collect();
+        let mut track = |receipt: &str, withdrawn| {
+            if let Some((id, selected_at)) = self
+                .selections
+                .get_key_value(receipt)
+                .filter(|(_, s)| !s.is_empty())
+            {
+                roots.extend(selected_at.keys().map(String::as_str));
+                tracked_inputs.insert(
+                    id.as_str(),
+                    Tracked {
+                        withdrawn,
+                        selected_at,
+                    },
+                );
+            }
+        };
+        for hit in page.matches.iter().chain(&page.withdrawn_matches) {
+            if let Some(via) = &hit.via {
+                track(&via.receipt, via.withdrawn);
+                if via.withdrawn {
+                    continue;
+                }
+            }
+            track(&hit.receipt, hit.withdrawn);
+        }
+        let current = |receipt: &str| {
+            self.selections[receipt]
+                .iter()
+                .filter(|(id, rev)| claims[*id].last_reviewed == **rev)
+                .map(|(id, _)| id.as_str())
+                .collect()
+        };
         let mut sources = HashMap::<&str, BTreeSet<&str>>::new();
         for (id, record) in claims {
-            for input in &record.change.inputs {
-                inputs
-                    .entry(input.receipt.to_string())
-                    .or_default()
-                    .insert(id);
-            }
             for evidence in &record.change.evidence {
                 sources.entry(&evidence.source).or_default().insert(id);
             }
         }
-        let mut roots: BTreeSet<_> = page.reviewed_ids.iter().map(String::as_str).collect();
         let mut routes = vec![Lookup::Source {
             source,
             evidence_ids: &page.reviewed_ids,
         }];
         for hit in &page.matches {
-            let input_ids = inputs.get(&hit.receipt).cloned().unwrap_or_default();
-            roots.extend(&input_ids);
+            let input_ids = current(&hit.receipt);
             let suggestion = if let Some(via) = &hit.via {
                 let original = notes
                     .get(hit.receipt.as_str())
@@ -89,9 +122,8 @@ impl ContextRead {
                     .and_then(|s| sources.get(s))
                     .cloned()
                     .unwrap_or_default();
-                let via_input_ids = inputs.get(&via.receipt).cloned().unwrap_or_default();
+                let via_input_ids = current(&via.receipt);
                 roots.extend(&evidence_ids);
-                roots.extend(&via_input_ids);
                 Some(Suggested {
                     via: &via.receipt,
                     via_input_ids,
@@ -131,10 +163,11 @@ impl ContextRead {
             page,
             explanation: Explanation {
                 routes,
+                tracked_inputs,
                 records,
                 links,
                 neighbors,
-                scope: "Exact source and current input selections for live matches on this page. One suggestion and one adjacent claim link in either direction. No inferred aliases. Check next_after and withdrawn_matches.",
+                scope: "Exact source, one live suggestion and one adjacent claim link in either direction. Check tracked_inputs for earlier selections and withdrawn reports on this page. No inferred aliases. Check next_after and withdrawn_matches.",
             },
         })
     }
