@@ -134,6 +134,21 @@ enum Command {
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },
+    /// Read arrivals and publications together in project event order.
+    Changes {
+        /// Start strictly after this full view pin. Default to the beginning.
+        #[arg(long)]
+        after: Option<String>,
+        /// Inclusive end view pin. Default to the current view on the first page.
+        #[arg(long)]
+        at: Option<String>,
+        /// Continue after the last returned event at the original end pin.
+        #[arg(long, conflicts_with_all = ["after", "at"])]
+        cursor: Option<String>,
+        /// Maximum combined events. A page can end inside a published set.
+        #[arg(long, default_value_t = 50, value_parser = clap::value_parser!(i64).range(1..=500))]
+        limit: i64,
+    },
     /// Show accepted changes and their inputs in revision order.
     History {
         /// Stop at a view pin. Unpaged history also accepts a revision pin.
@@ -500,6 +515,23 @@ async fn run(cli: Cli) -> Result<Value> {
             let account = reading(&mut store, &project, at.as_deref()).await?;
             json!({"pin":account.pin, "ids":account.find(search)?})
         }
+        Command::Changes {
+            after,
+            at,
+            cursor,
+            limit,
+        } => {
+            let page = store
+                .changes_page(
+                    &project,
+                    after.as_deref(),
+                    at.as_deref(),
+                    cursor.as_deref(),
+                    limit,
+                )
+                .await?;
+            json!(page)
+        }
         Command::History {
             at,
             after_revision: None,
@@ -681,6 +713,10 @@ async fn run(cli: Cli) -> Result<Value> {
                     (after, store.cutoff(&project, pin, false).await?, Some(pin))
                 }
                 Some(cursor) => {
+                    ensure!(
+                        !cursor.starts_with("changes:"),
+                        "expected an inbox cursor; use changes --cursor for a changes cursor"
+                    );
                     ensure!(
                         !cursor.starts_with("history:"),
                         "expected an inbox cursor; use history --cursor for a history cursor"

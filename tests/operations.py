@@ -453,7 +453,8 @@ def check_destination(home, original, restored, keys, expected):
     assert copy["project"] == trusted["project"] == project
     assert copy["destination"] != trusted["destination"]
     assert original(*args, *guard, "project", "show") == expected["project"]
-    for command, options in [("history", ["--limit", "1"]),
+    for command, options in [("changes", ["--limit", "1"]),
+                             ("history", ["--limit", "1"]),
                              ("inbox", ["--at", expected["view"]["pin"], "--limit", "1"])]:
         cursor = original(*args, *guard, command, *options)["next_cursor"]
         restored(*args, *guard, command, "--cursor", cursor, error="destination_mismatch")
@@ -592,6 +593,9 @@ def return_after_gap(home, run):
 
     empty = cli("history", "--limit", "1")
     assert empty["pin"] == cli("view")["pin"] and not empty["revisions"] and not empty["next_cursor"]
+    initial = cli("changes")
+    assert initial["pin"] == empty["pin"] and initial["read_through"] == initial["through"] == 0
+    assert initial["events"] == [] and initial["next_cursor"] is None
     pending = cli("note", "Older question still open.")["receipt"]
     plan = cli("note", "Plan a rollout.")["receipt"]
     proof = cli("note", "Only the old build passed.")["receipt"]
@@ -654,6 +658,17 @@ def return_after_gap(home, run):
     assert [r["receipt"] for r in arrivals["receipts"]] == [later["receipt"]]
     assert [r["event"] for r in arrivals["receipts"] + delta["revisions"]] == [7, 8, 9]
 
+    # A quiet inbox can span an entire publication set. A reversal must
+    # survive even when the plan ends with its original wording.
+    reviews = cli("changes", "--after", assessed["pin"], "--at", pin)
+    assert reviews["events"] == [dict(p, kind="publication") for p in pair["revisions"]]
+    assert reviews["read_through"] == 6 and reviews["next_cursor"] is None
+    mixed = cli("changes", "--after", pin)
+    assert mixed["pin"] == delta["pin"]
+    assert mixed["events"] == [dict(arrivals["receipts"][0], kind="receipt"),
+                               dict(pause, kind="publication"), dict(resume, kind="publication")]
+    assert cli("changes", "--after", mixed["pin"])["events"] == []
+
     # A quiet return still needs plan@3 -> proof@2 -> plan@1, not just the latest plan.
     assert not cli("history", "--at", pin, "--after-revision", "3")["revisions"]
     link = cli("trace", "plan", "--at", pin)["outgoing"][0]["link"]
@@ -683,6 +698,50 @@ def return_after_gap(home, run):
         cli(command, "--cursor", cursor + ":extra", error="invalid")
         cli(command, "--at", f"at:{project}:2:6", "--limit", "1", error="invalid view pin")
         cli(command, "--limit", "501", error="invalid value")
+
+    # From a saved view, interleave a suggestion and a two-member publication.
+    # Resume at both kinds of event, including inside the committed set.
+    start = mixed["pin"]
+    suggestion = cli("relate", proof, "Check rollout", "--topic", "release")
+    assert suggestion.pop("format") == 1
+    path.write_text(json.dumps([change(5, "proof", "Retest build 8.", proof, "plan"),
+                                change(6, "plan", "Ship build 8.", plan, "proof")]), encoding="utf-8")
+    published = cli("publish-set", path, "--digest", cli("preview-set", path)["digest"])
+    end = published["pin"]
+    first = cli("changes", "--after", start, "--limit", "1")
+    assert first["events"] == [dict(suggestion, kind="receipt")]
+    reply = cli("note", "Only for a cold rollout.", "--challenges", suggestion["receipt"])
+    assert reply.pop("format") == 1
+    cursor = first["next_cursor"]
+    second = cli("changes", "--cursor", cursor, "--limit", "1")
+    third = cli("changes", "--cursor", second["next_cursor"], "--limit", "1")
+    for page, progress, base in [(first, 10, 5), (second, 11, 5), (third, 12, 6)]:
+        assert page["pin"] == end and page["revision"] == 7 and page["through"] == 12
+        assert page["after"] == progress - 1 and page["after_revision"] == base
+        assert page["read_through"] == progress and page["events"][0]["event"] == progress
+    assert second["events"] + third["events"] == [dict(p, kind="publication") for p in published["revisions"]]
+    assert third["next_cursor"] is None
+    assert cli("changes", "--after", start, "--at", end, "--limit", "1") == first
+    assert cli("changes", "--cursor", cursor, "--limit", "1") == second
+    assert cli("changes", "--cursor", cursor)["events"] == second["events"] + third["events"]
+    fresh = cli("changes", "--after", end)
+    assert fresh["events"] == [dict(reply, kind="receipt")] and fresh["revision"] == 7
+    assert fresh["pin"] == cli("view")["pin"]
+    assert cli("reports", "--pending", "--at", end)["reports"][0]["arrival"]["receipt"] == pending
+    run("--project", other, "changes", "--cursor", cursor, error="different project")
+    run("--project", other, "changes", "--after", end, error="different project")
+    cli("changes", "--cursor", history_cursor, error="changes cursor")
+    cli("inbox", "--cursor", cursor, error="inbox cursor")
+    cli("changes", "--cursor", cursor + ":extra", error="invalid")
+    cli("changes", "--cursor", f"changes:7:12:{end}", error="invalid changes cursor")
+    cli("changes", "--cursor", f"changes:6:10:{end}", error="invalid view pin")
+    cli("changes", "--after", end, "--at", start, error="inconsistent changes range")
+    for option in ("--after", "--at"):
+        cli("changes", option, rev, error="expected a view pin")
+        cli("changes", option, f"at:{project}:2:6", error="invalid view pin")
+        cli("changes", option, end, "--cursor", cursor, error="cannot be used")
+    for limit in ("0", "501"):
+        cli("changes", "--limit", limit, error="invalid value")
 
 
 def standalone_maintainer(home, exe, run):
@@ -777,13 +836,41 @@ def local_recovery(home, launcher):
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
         # Corrupt only the disposable restore. A page must not decode the whole prefix.
+        changes = ["--project", keys[0], "changes"]
+        valid = other(*changes)
+        # reviewed_set published a single member on this copy after the restore.
+        assert [e["event"] for e in valid["events"]] == list(range(1, 8))
+        # One hole and one cross-stream duplicate preserve the row count.
+        db.execute("UPDATE simplex_receipt SET event=4 WHERE event=3")
+        db.commit()
+        other(*changes, error="inconsistent event sequence")
+        db.execute("UPDATE simplex_receipt SET event=3 WHERE event=4")
+        db.execute("UPDATE simplex_receipt SET received_under=0 WHERE event=3")
+        db.commit()
+        other(*changes, error="inconsistent receipt revision")
+        db.execute("UPDATE simplex_receipt SET received_under=1 WHERE event=3")
+        db.execute("UPDATE simplex_receipt SET event=8 WHERE event=6")
+        db.commit()
+        earlier = expected["view"]["pin"]
+        other(*changes, "--after", earlier, "--at", earlier, error="boundary event")
+        db.execute("UPDATE simplex_receipt SET event=6 WHERE event=8")
+        raw = db.execute("SELECT change_json FROM simplex_revision WHERE revision=2").fetchone()[0]
+        bad = dict(json.loads(raw), base=0)
+        db.execute("UPDATE simplex_revision SET change_json=? WHERE revision=2", (json.dumps(bad),))
+        db.commit()
+        other(*changes, error="inconsistent publication")
+        db.execute("UPDATE simplex_revision SET change_json=? WHERE revision=2", (raw,))
         db.execute("UPDATE simplex_revision SET change_json='{}' WHERE revision=1")
         db.commit()
+        assert other(*changes, "--limit", "1")["events"] == valid["events"][:1]
+        assert other(*changes, "--after", f"at:{keys[0]}:1:2")["events"] == valid["events"][2:]
+        other(*changes, "--limit", "2", error="missing field")
         args = ["--project", keys[0], "history"]
         assert other(*args, "--after-revision", "1")["revisions"][0]["revision"] == 2
         other(*args, "--limit", "1", error="missing field")
         db.execute("DELETE FROM simplex_revision WHERE revision=2")
         db.commit()
+        other(*changes, "--after", f"at:{keys[0]}:1:2", error="missing or duplicate project event")
         other(*args, "--after-revision", "1", error="incomplete reviewed history")
         other(*args, "--after-revision", "2", error="missing history")
         db.execute("INSERT INTO simplex_schema VALUES(5,'future')")

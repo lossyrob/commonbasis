@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Find a contribution from a file or topic](docs/cli.md#find-contributions-while-you-work) with `context`. Use `relate` to explain where else a report matters. A guide author found an observation filed against a PR and added checks for an empty search. We supplied the lookup route. Each suggestion also added a pending review.
+[Read arrivals and publications together](docs/cli.md#return-after-a-gap) with `changes --after SAVED_PIN`. A fresh reader resumed between two members of a publication without losing the second or including a later objection. The last event read and the end of the range are separate. Assess the whole interval and check pending work before advancing the saved pin.
 
-[Evidence and limits](experiments/factory/ongoing/contribution-context.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/cli.md#ordered-return-result) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -54,7 +54,7 @@ Revisit when a command, supported environment or user report changes the guidanc
 
 ### Resume work from the evidence
 
-Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page publications and receipts at one pin. Seeing the end position does not mean the interval was assessed. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries. A worker found the saved review question after choosing a design. A fresh investigator used its reopened status to check a file move.
+Both commands recovered receipts after rollback to one older managed build. Keep original source locators on retries. A returning reader can page receipts and publications together from a saved view. The end stays fixed across pages. A page can split a publication set. Assess the full range and check pending reviews separately. Older open work can still depend on an earlier revision. A maintainer with the reviewed file, digest and verified destination can retry a set without duplicating revisions. A disposition covers the named claim and scope, not every outstanding challenge. A new client recovered the earlier reading and a later challenge after restoring each synthetic store. External references still need an accessible archive. Missing headings still stop the checkpoint. Pending evidence can have a path but no remote link. For a change to the reader, verify the path is displayed under the conditions that actually changed. The portfolio reviewer reached all 29 recorded inputs. A parser concern changed the rehearsal preparation and left the rollout decisions intact. Live intake recognized the renamed repository and matched every reviewed discussion entry. Use CommonBasis links for new work and keep original locators for exact retries. A worker found the saved review question after choosing a design. A fresh investigator used its reopened status to check a file move.
 
 **Condition** A worker resuming a task can reach the local evidence cited for a recorded result or see that the destination needs repair.
 
