@@ -1227,12 +1227,12 @@
     "workstreamReturn": {
       "source": "docs/workstreams.md",
       "observed": "One project event identifies the stream. Later contributions distinguish the starting point, adopted revision, accepted scope, request and answer. A maintainer can follow a specific borrowed check in both directions and verify reported authority separately.",
-      "sha256": "361d672872de0773569413563aa8d2aeb13dfa06f38d2197cc1d42039c68207e"
+      "sha256": "3624ee6f075ddb8902398cadad233a7dff755fa8bc13bf912d339bf099d9bb9f"
     },
     "workstreamChecks": {
       "source": "tests/workstream.py",
-      "observed": "A correction on a method from an unadopted proposal reaches the comparison and its dependent. Rollout and a citation alone leave that comparison unchanged. An answer stays with its original request. A redesign inherits neither the old objection nor the old pass.",
-      "sha256": "b5ecedc1125ae83802f094dde19e2f2fa14c32d05b403549e17f07375aabd86b"
+      "observed": "A correction on a method from an unadopted proposal reaches the comparison and its dependent. Rollout and a citation alone leave that comparison unchanged. An answer stays with its original request. A redesign inherits neither the old objection nor the old pass. An earlier input lost from the current selection reaches the proposal through its publication. The exported review includes both submission attempts and a separate receipt lookup.",
+      "sha256": "49c28266e99e4f7840b0ebd3197111d10ac5f7c2e37025e5ce581df999bcf6bf"
     }
   },
   "commitments": {

@@ -129,7 +129,6 @@ def exercise(home, run, other=None):
                read("activity", "--session-filter", "designer")["attempts"]
                if a["operation"] == "workstream-record" and a["status"] == "ok")
 
-
     def receipt(page, event):
         return next(e["receipt"] for e in page["entries"] if e["event"] == event)
 
@@ -148,8 +147,9 @@ def exercise(home, run, other=None):
     assert {"disputed": correction} in disputed["reconsider"]
     assert contested["streams"][str(method)]["objections"][str(correction)] == [challenge["event"]]
 
-    def publish(base, text):
-        item = write("note", text, "--source", "source.md")
+    def publish(base, text, item=None):
+        if item is None:
+            item = write("note", text, "--source", "source.md")
         draft = dict(
             project=project, base=base,
             claim=dict(id="retention", kind="condition", text=text, scope="comparison"),
@@ -174,7 +174,30 @@ def exercise(home, run, other=None):
     publish(1, "Keep the second report.")
     assert status(lookup("guide.md"), uses, "supported")["reconsider"] == [{"claim": "retention"}]
     assert saved == lookup("guide.md", at=saved["pin"])
+    old = input_note["receipt"]
+    missing = read("workstream", "--receipt", old)
+    assert not missing["entries"]
+    at = ["--at", missing["pin"]]
+    trace = read("context", "--receipt", old, "--explain", *at)
+    rev = trace["explanation"]["tracked_inputs"][old]["selected_at"]["retention"]
+    pub, = read("history", "--after-revision", str(rev - 1), "--limit", "1", *at)["revisions"]
+    assert read("workstream", "--event", str(pub["event"]), *at)["matched"] == [uses]
     proposal(check("foreign"), as_of="at:" + str(uuid.uuid4()) + ":0:0", error="different project")
-    proposal(check("limit"),
-             why="x" * 65536, error="64 KiB")
+    proposal(check("limit"), why="x" * 65536, error="64 KiB")
     proposal(check("unknown"), as_of=f"rev:{project}:1", error="view pin")
+
+    # A review can select a workstream receipt. Both submissions (including
+    # a retry) should be reachable from its input on the exported activity page.
+    selected = receipt(contested, method)
+    publish(2, "Use the independent comparison.", read("receipt", selected))
+    page = home / "workstream-activity.html"
+    exported = read("activity", "--receipt", selected, "--html", page)
+    assert exported["next_after"] is None
+    data = page.read_text(encoding="utf-8").split('<script id="activity" type="application/json">')[1]
+    calls = json.loads(data.split("</script>")[0])["attempts"]
+    for op, field in [("preview", "candidate"), ("publish", "change")]:
+        review, = [a for a in calls if a["operation"] == op]
+        assert review["result"][field]["inputs"][0]["receipt"] == selected
+    attempts = [a for a in calls if a["result"].get("receipt") == selected]
+    assert [(a["operation"], a["result"].get("already_at_observed_head")) for a in attempts] == [
+        ("workstream-record", False), ("workstream-record", True), ("receipt", None)]
