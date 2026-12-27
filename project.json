@@ -1222,7 +1222,7 @@
     "developmentBuilds": {
       "source": "docs/development.md",
       "observed": "An optional development executable preserves the managed selection. Recorded client names and revisions identify calls across clients. One Mac rejected unattended access by a second self-signed build even with matching requirements. Check continuity on the actual client pair.",
-      "sha256": "144f1dd6443b540f3b61dbb1dbcca53969eba8867169dfb3bdb7a390ff977d4f"
+      "sha256": "98da9993a865f41cbce127adafe7ad887c3ca790a2402c1bf831a6a9d27665db"
     }
   },
   "commitments": {

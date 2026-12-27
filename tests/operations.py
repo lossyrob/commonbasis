@@ -60,6 +60,10 @@ def development(home, release):
     exe = binary("debug").with_name("commonbasis-dev" + release.suffix)
     home.mkdir()
     dev = client(home, exe)
+    help_text = subprocess.check_output([exe, "--help"]).decode()
+    for command in ("install", "upgrade", "rollback"):
+        assert f"\n  {command} " not in help_text
+    assert subprocess.check_output([exe, "--version"]).startswith(b"commonbasis-dev ")
     version = dev("version")
     assert version["channel"] == "development" and version["install"] is None
     assert version["build"] == sha256(exe.read_bytes()).hexdigest()
