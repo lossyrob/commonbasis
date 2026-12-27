@@ -18,6 +18,7 @@ import time
 import uuid
 
 import corrections
+import participation
 import reconsider
 import withdrawal
 
@@ -845,6 +846,7 @@ def local_recovery(home, launcher):
     withdrawal.exercise(home, run)
     corrections.exercise(home, run)
     reconsider.exercise(home, run)
+    participation.exercise(home, run)
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
         # Corrupt only the disposable restore. A page must not decode the whole prefix.
@@ -932,6 +934,12 @@ def postgres_recovery(container, url, ca, password):
         withdrawal.exercise(home, original)
         corrections.exercise(home, original)
         reconsider.exercise(home, original)
+        # A different machine can have a different profile name and no access to
+        # the first client's files. Only the shared database links the sessions.
+        second = home / "second-client"
+        second.mkdir()
+        client(second, exe)("backend", "add", "team", "--postgres", url, "--ca-cert", ca)
+        participation.exercise(second, original, client(second, exe, "team", password))
         standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")
 

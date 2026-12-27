@@ -1,3 +1,4 @@
+mod activity;
 mod config;
 mod credentials;
 mod install;
@@ -18,7 +19,12 @@ use std::{env, fs::File};
 use uuid::Uuid;
 
 #[derive(Parser)]
-#[command(name = "commonbasis", version, about)]
+#[command(
+    name = "commonbasis",
+    version,
+    about,
+    after_help = "Project reads and writes can save exact queries and result metadata to the selected store, including misses. Inspect with activity status. Set COMMONBASIS_ACTIVITY=off to pause for this client."
+)]
 struct Cli {
     #[arg(long, global = true, env = "SIMPLEX_BACKEND")]
     backend: Option<String>,
@@ -30,6 +36,12 @@ struct Cli {
     /// Require a macOS Keychain profile and read it without prompting (15s timeout).
     #[arg(long, global = true)]
     unattended_keychain: bool,
+    /// Identify this session in the project's shared activity history.
+    #[arg(long, global = true, env = "SIMPLEX_SESSION")]
+    session: Option<String>,
+    /// Group related activity attempts, pages or retries under a supplied label.
+    #[arg(long, global = true, env = "SIMPLEX_OPERATION")]
+    operation_id: Option<String>,
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -54,8 +66,12 @@ enum Command {
         #[command(subcommand)]
         action: Backend,
     },
-    /// Initialize the selected database (maintainer only).
-    Migrate,
+    /// Initialize or migrate a store. New stores include shared activity for ALL projects.
+    Migrate {
+        /// Add shared activity to an existing store for ALL projects, including exact search terms.
+        #[arg(long)]
+        activity: bool,
+    },
     /// Create a project or check its identity.
     Project {
         #[command(subcommand)]
@@ -63,6 +79,8 @@ enum Command {
     },
     /// Fingerprint the selected store and project without revealing connection details.
     Destination,
+    /// Inspect project participation across sessions, or export an offline timeline.
+    Activity(Box<activity::Options>),
     /// Leave an unreviewed finding. No target or source required.
     Note(Note),
     /// Suggest where an existing contribution matters, with a reason.
@@ -360,7 +378,7 @@ fn pinned_cursor<'a>(cursor: &'a str, kind: &str) -> Result<(i64, &'a str)> {
     Ok((after, pin))
 }
 
-async fn run(cli: Cli) -> Result<Value> {
+async fn run(cli: Cli, observation: &mut Option<activity::Capture>) -> Result<Value> {
     let command = cli.command.unwrap_or(Command::View {
         id: None,
         cursor: None,
@@ -376,7 +394,7 @@ async fn run(cli: Cli) -> Result<Value> {
                     | Command::Upgrade { .. }
                     | Command::Rollback
                     | Command::Backend { .. }
-                    | Command::Migrate
+                    | Command::Migrate { .. }
                     | Command::Project {
                         action: ProjectAction::Create { .. }
                     }
@@ -407,7 +425,8 @@ async fn run(cli: Cli) -> Result<Value> {
     }
     let config = Config::load(&home)?;
     let mode = match command {
-        Command::Migrate => SchemaMode::Migrate,
+        Command::Migrate { activity: true } => SchemaMode::MigrateWithActivity,
+        Command::Migrate { activity: false } => SchemaMode::Migrate,
         Command::Project {
             action: ProjectAction::Create { .. },
         } => SchemaMode::CreateLocal,
@@ -418,7 +437,7 @@ async fn run(cli: Cli) -> Result<Value> {
     drop(url);
     let mut selector = cli.project;
     match command {
-        Command::Migrate => return Ok(json!({"schema": SCHEMA})),
+        Command::Migrate { .. } => return Ok(json!({"schema": SCHEMA})),
         Command::Project {
             action: ProjectAction::Create { ref name },
         } => {
@@ -433,11 +452,62 @@ async fn run(cli: Cli) -> Result<Value> {
     }
     let selector = selector.context("use --project NAME_OR_UUID or SIMPLEX_PROJECT")?;
     let project = store.project(&selector).await?;
+    let expected = cli.expect_destination.as_deref();
+    let guarded = expected.is_some();
+    let checked = if let Some(expected) = expected {
+        Some(store.check_destination(&project, expected).await?)
+    } else {
+        None
+    };
+    if matches!(command, Command::Destination | Command::Activity(_)) {
+        let destination = match checked {
+            Some(v) => v,
+            None => store.destination(&project).await?,
+        };
+        if let Command::Activity(options) = command {
+            return options
+                .execute(
+                    &mut store,
+                    &project,
+                    destination,
+                    guarded,
+                    activity::session(cli.session, &project.id),
+                )
+                .await;
+        }
+        return Ok(json!({"project":project.id,"destination":destination}));
+    }
+    if matches!(command, Command::Project { .. }) {
+        return Ok(json!(project));
+    }
+    let request = activity::request(&command);
+    let result = execute(command, &mut store, &project, &selector, expected).await;
+    if let Some(request) = request {
+        let destination = match checked {
+            Some(v) => Some(v),
+            None => store.destination(&project).await.ok(),
+        };
+        *observation = Some(activity::Capture {
+            store,
+            session: activity::session(cli.session, &project.id),
+            project,
+            destination,
+            group: cli.operation_id,
+            request,
+        });
+    }
+    result
+}
+
+async fn execute(
+    command: Command,
+    store: &mut Store,
+    project: &simplex::store::Project,
+    selector: &str,
+    expected: Option<&str>,
+) -> Result<Value> {
     if let Command::PreviewSet { file } | Command::PublishSet { file, .. } = &command {
-        let expected = cli
-            .expect_destination
-            .as_deref()
-            .context("change sets require --expect-destination")?;
+        let expected = expected.context("change sets require --expect-destination")?;
         let mut changes: Vec<Change> =
             serde_json::from_reader(File::open(file).context("cannot read change set")?)
                 .context("invalid change set")?;
@@ -447,21 +517,12 @@ async fn run(cli: Cli) -> Result<Value> {
         return if let Command::PublishSet { digest, .. } = &command {
             Ok(json!(
                 store
-                    .publish_set(&project, changes, expected, digest)
+                    .publish_set(project, changes, expected, digest)
                     .await?
             ))
         } else {
-            Ok(json!(store.preview_set(&project, changes, expected).await?))
+            Ok(json!(store.preview_set(project, changes, expected).await?))
         };
-    }
-    if cli.expect_destination.is_some() || matches!(command, Command::Destination) {
-        let destination = match cli.expect_destination {
-            Some(expected) => store.check_destination(&project, &expected).await?,
-            None => store.destination(&project).await?,
-        };
-        if matches!(command, Command::Destination) {
-            return Ok(json!({"project":project.id, "destination":destination}));
-        }
     }
     // A connection is a separately reviewable note. Preserve the usual
     // destination, request, provenance and submission checks.
@@ -491,7 +552,6 @@ async fn run(cli: Cli) -> Result<Value> {
         other => other,
     };
     Ok(match command {
-        Command::Project { .. } => json!(project),
         Command::Context {
             query,
             explain,
@@ -507,21 +567,17 @@ async fn run(cli: Cli) -> Result<Value> {
                 _ => unreachable!("clap requires one context selector"),
             };
             let through = match at {
-                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                Some(pin) => store.cutoff(project, &pin, false).await?,
                 None => project.last_event,
             };
             let after = after.unwrap_or(0);
             if explain {
                 let read = store
-                    .context_read(&project, query, through, after, limit)
+                    .context_read(project, query, through, after, limit)
                     .await?;
                 json!(read.explain()?)
             } else {
-                json!(
-                    store
-                        .context(&project, query, through, after, limit)
-                        .await?
-                )
+                json!(store.context(project, query, through, after, limit).await?)
             }
         }
         Command::Trace {
@@ -530,10 +586,10 @@ async fn run(cli: Cli) -> Result<Value> {
             ..
         } => {
             let through = match at {
-                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                Some(pin) => store.cutoff(project, &pin, false).await?,
                 None => project.last_event,
             };
-            let read = store.withdrawal_read(&project, id, through).await?;
+            let read = store.withdrawal_read(project, id, through).await?;
             json!(read.trace()?)
         }
         Command::Trace {
@@ -543,13 +599,13 @@ async fn run(cli: Cli) -> Result<Value> {
             ..
         } => {
             let through = match at {
-                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                Some(pin) => store.cutoff(project, &pin, false).await?,
                 None => project.last_event,
             };
-            json!(store.plan(&project, &id, through).await?)
+            json!(store.plan(project, &id, through).await?)
         }
         Command::Trace { id, at, .. } => {
-            let account = reading(&mut store, &project, at.as_deref()).await?;
+            let account = reading(store, project, at.as_deref()).await?;
             json!(account.trace(&id.context("expected a claim or withdrawal")?)?)
         }
         Command::Find { query, at } => {
@@ -565,7 +621,7 @@ async fn run(cli: Cli) -> Result<Value> {
                 (None, None, None, true) => Search::ChangedTargets,
                 _ => unreachable!("clap requires one search selector"),
             };
-            let account = reading(&mut store, &project, at.as_deref()).await?;
+            let account = reading(store, project, at.as_deref()).await?;
             json!({"pin":account.pin, "ids":account.find(search)?})
         }
         Command::Changes {
@@ -576,7 +632,7 @@ async fn run(cli: Cli) -> Result<Value> {
         } => {
             let page = store
                 .changes_page(
-                    &project,
+                    project,
                     after.as_deref(),
                     at.as_deref(),
                     cursor.as_deref(),
@@ -592,10 +648,10 @@ async fn run(cli: Cli) -> Result<Value> {
             limit: None,
         } => {
             let through = match at {
-                Some(pin) => store.cutoff(&project, &pin, true).await?,
+                Some(pin) => store.cutoff(project, &pin, true).await?,
                 None => project.last_event,
             };
-            json!({"project":project.id, "revisions":store.history(&project,through).await?})
+            json!({"project":project.id, "revisions":store.history(project,through).await?})
         }
         Command::History {
             at,
@@ -611,7 +667,7 @@ async fn run(cli: Cli) -> Result<Value> {
                 None => (after_revision.unwrap_or(0), at.as_deref()),
             };
             let page = store
-                .history_page(&project, after, pin, limit.unwrap_or(50))
+                .history_page(project, after, pin, limit.unwrap_or(50))
                 .await?;
             ensure!(
                 cursor.is_none() || !page.revisions.is_empty(),
@@ -619,7 +675,7 @@ async fn run(cli: Cli) -> Result<Value> {
             );
             json!(page)
         }
-        Command::Preview { file } => json!(store.preview(&project, read_change(&file)?).await?),
+        Command::Preview { file } => json!(store.preview(project, read_change(&file)?).await?),
         Command::Publish {
             file,
             digest,
@@ -628,7 +684,7 @@ async fn run(cli: Cli) -> Result<Value> {
             let change = read_change(&file)?;
             let key = request.unwrap_or_else(Uuid::new_v4);
             eprintln!("project={} request={key}", project.id);
-            json!(store.publish(&project, change, &digest, key).await?)
+            json!(store.publish(project, change, &digest, key).await?)
         }
         Command::View {
             id,
@@ -647,25 +703,25 @@ async fn run(cli: Cli) -> Result<Value> {
                 None => (
                     0,
                     match at {
-                        Some(pin) => store.cutoff(&project, &pin, reviewed_only).await?,
+                        Some(pin) => store.cutoff(project, &pin, reviewed_only).await?,
                         None => project.last_event,
                     },
                 ),
             };
             if reviewed_only {
                 return Ok(
-                    json!({"project":project.id,"reviewed_only":true,"account":store.account(&project,through,false).await?}),
+                    json!({"project":project.id,"reviewed_only":true,"account":store.account(project,through,false).await?}),
                 );
             }
-            json!(store.view(&project, id, offset, through, limit).await?)
+            json!(store.view(project, id, offset, through, limit).await?)
         }
         Command::Evidence { id, archive, at } => {
             let through = match at {
-                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                Some(pin) => store.cutoff(project, &pin, false).await?,
                 None => project.last_event,
             };
             let (finding, bytes) = store
-                .evidence(&project, id, through, archive.as_deref())
+                .evidence(project, id, through, archive.as_deref())
                 .await?;
             let (encoding, content) = match std::str::from_utf8(&bytes) {
                 Ok(text) => ("utf-8", text.to_owned()),
@@ -677,7 +733,7 @@ async fn run(cli: Cli) -> Result<Value> {
         }
         Command::Note(n) => {
             ensure!(
-                n.request.is_none() || Uuid::parse_str(&selector).is_ok(),
+                n.request.is_none() || Uuid::parse_str(selector).is_ok(),
                 "use the original project UUID with --request to avoid retrying against a different store"
             );
             let request = n.request.unwrap_or_else(Uuid::new_v4);
@@ -709,7 +765,7 @@ async fn run(cli: Cli) -> Result<Value> {
             json!(
                 store
                     .submit_with_content(
-                        &project,
+                        project,
                         finding,
                         request,
                         &run,
@@ -743,14 +799,14 @@ async fn run(cli: Cli) -> Result<Value> {
                     None => ReportFilter::All,
                 };
                 let through = match at {
-                    Some(pin) => store.cutoff(&project, &pin, false).await?,
+                    Some(pin) => store.cutoff(project, &pin, false).await?,
                     None => project.last_event,
                 };
                 (filter, 0, through)
             };
             json!(
                 store
-                    .reports(&project, filter, after, through, limit)
+                    .reports(project, filter, after, through, limit)
                     .await?
             )
         }
@@ -763,7 +819,7 @@ async fn run(cli: Cli) -> Result<Value> {
             let (after, through, pin) = match cursor.as_deref() {
                 Some(token) if token.starts_with("inbox:") => {
                     let (after, pin) = pinned_cursor(token, "inbox")?;
-                    (after, store.cutoff(&project, pin, false).await?, Some(pin))
+                    (after, store.cutoff(project, pin, false).await?, Some(pin))
                 }
                 Some(cursor) => {
                     ensure!(
@@ -787,13 +843,13 @@ async fn run(cli: Cli) -> Result<Value> {
                 }
                 None => {
                     let through = match at.as_deref() {
-                        Some(pin) => store.cutoff(&project, pin, false).await?,
+                        Some(pin) => store.cutoff(project, pin, false).await?,
                         None => project.last_event,
                     };
                     (after.unwrap_or(0), through, at.as_deref())
                 }
             };
-            let (receipts, next) = store.inbox_page(&project, after, through, limit).await?;
+            let (receipts, next) = store.inbox_page(project, after, through, limit).await?;
             if let Some(pin) = pin {
                 ensure!(
                     cursor.is_none() || !receipts.is_empty(),
@@ -810,8 +866,8 @@ async fn run(cli: Cli) -> Result<Value> {
             }
         }
         Command::Receipt(args) => match (args.id, args.request) {
-            (Some(id), None) => json!(store.receipt(&project, id).await?),
-            (None, Some(key)) => json!(store.request(&project, key).await?),
+            (Some(id), None) => json!(store.receipt(project, id).await?),
+            (None, Some(key)) => json!(store.request(project, key).await?),
             _ => unreachable!("clap requires exactly one identifier"),
         },
         _ => unreachable!("handled before selecting a project"),
@@ -841,15 +897,45 @@ async fn main() -> std::process::ExitCode {
         print!("{}", if audience.is_some() { guide } else { basic });
         return std::process::ExitCode::SUCCESS;
     }
-    match run(cli).await {
-        Ok(mut data) => {
+    use std::io::Write;
+    let started = std::time::Instant::now();
+    let mut capture = None;
+    let mut result = run(cli, &mut capture).await;
+    let output = match &mut result {
+        Ok(data) => {
             data["format"] = json!(1);
-            println!("{data}");
-            std::process::ExitCode::SUCCESS
+            Some(data.to_string())
         }
         Err(error) => {
-            eprintln!("{}", json!({"format":1, "error":format!("{error:#}")}));
-            std::process::ExitCode::FAILURE
+            eprintln!("{}", json!({"format":1,"error":format!("{error:#}")}));
+            None
         }
+    };
+    let written = output.as_ref().is_some_and(|s| {
+        let mut out = std::io::stdout().lock();
+        writeln!(out, "{s}").and_then(|_| out.flush()).is_ok()
+    });
+    if let Some(capture) = capture
+        && capture
+            .finish(
+                &result,
+                output.as_deref(),
+                written,
+                started.elapsed().as_millis() as u64,
+            )
+            .await
+            .is_err()
+    {
+        // Never print a database error or imply a successful write failed.
+        let _ = writeln!(
+            std::io::stderr(),
+            "{}",
+            json!({"format":1,"warning":"activity unavailable; project result unchanged"})
+        );
+    }
+    if written {
+        std::process::ExitCode::SUCCESS
+    } else {
+        std::process::ExitCode::FAILURE
     }
 }
