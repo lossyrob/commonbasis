@@ -101,6 +101,12 @@ const page = JSON.parse(get("activity").textContent);
 const calls = [...page.attempts].sort((a,b) => b.seq - a.seq);
 const byId = new Map(calls.map(a => [a.id,a]));
 const session = a => a.session ?? "Unlabelled";
+function clientLabel(client) {
+  if (!client) return "Client unrecorded";
+  const commit = String(client.commit || "unknown");
+  const state = client.tree === "clean" ? "" : " · " + (client.tree || "unknown tree");
+  return (client.name || "Unknown client") + " · " + commit.slice(0,12) + state;
+}
 function utc(ms) {
   const date = new Date(ms);
   return Number.isNaN(date.valueOf()) ? "Invalid time" : date.toISOString().replace("T"," ").slice(0,-1);
@@ -260,6 +266,11 @@ function detail(a) {
   const list = add(body,"dl");
   field(list,"Actor",a.actor);
   field(list,"Session",session(a));
+  field(list,"Client",a.client?.name ?? "Unrecorded");
+  field(list,"Version",a.client?.version);
+  field(list,"Commit",a.client?.commit);
+  field(list,"Source tree",a.client?.tree);
+  field(list,"Target",a.client?.target);
   field(list,"Started",utc(a.started_ms) + " UTC");
   field(list,"Elapsed",metric(a.elapsed_ms,"ms"));
   field(list,"Output",metric(a.bytes,"bytes"));
@@ -340,6 +351,7 @@ function render(chosen) {
       || (r?.event ? "Event " + r.event + (r.relation ? " · " + Object.keys(r.relation)[0] : "") : null);
     if (subject) add(button,"span",subject,"subject");
     add(button,"small",a.actor + " · " + session(a));
+    add(button,"small",clientLabel(a.client));
     if (a.statements.length) add(button,"small","Recorded statements · " + a.statements.length);
     add(button,"small",utc(a.started_ms) + " · " + metric(a.elapsed_ms,"ms"));
     button.onclick = () => {

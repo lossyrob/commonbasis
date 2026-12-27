@@ -211,8 +211,18 @@ fn bind_launcher_lifetime() -> Result<()> {
     Ok(())
 }
 
+pub fn development() -> bool {
+    env!("CARGO_BIN_NAME") == "commonbasis-dev"
+}
+
 pub fn dispatch() -> Result<()> {
     let exe = executable()?;
+    // Older stable installers also run the staged copy inside versions/
+    // before selecting it. Reject that probe even if the file was renamed.
+    ensure!(
+        !development() || location(&exe).is_none(),
+        "run commonbasis-dev outside the managed installation"
+    );
     let Some((root, Role::Launcher)) = location(&exe) else {
         return Ok(());
     };
@@ -379,6 +389,10 @@ pub enum Action {
 }
 
 pub fn switch(action: Action) -> Result<Value> {
+    ensure!(
+        !development(),
+        "commonbasis-dev cannot change the managed installation"
+    );
     let root = root()?;
     let bin = root.join("bin");
     let bin_name = bin.to_str().context("installation path must be UTF-8")?;

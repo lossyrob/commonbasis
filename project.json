@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "outcomePlan",
-  "update": "[Compare proposed outcomes and reported results](docs/outcomes.md) from a receiving file or plan. Check what each consumer still needs, follow uncovered dependencies and keep the evidence cutoff alongside the project pin. [Activity](docs/activity.md) can help reconstruct a return. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "record": "developmentBuilds",
+  "update": "[Try a development client alongside stable](docs/development.md) on the same project. Keep the verified installation and rollback available. Compare calls by client and revision in the [activity reader](docs/activity.md). Use [outcome reconciliation](docs/outcomes.md) to check what a receiving plan still needs. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1218,6 +1218,11 @@
       "source": "tests/reconcile.py",
       "observed": "The same final client checks leave three possible readings of the intervening call. An explicit deferral and a later result change reciprocal coverage while the local check holds. An omitted rollback dependency reaches two consumers. A historical mention adds no prerequisite.",
       "sha256": "c20ed0a7ed39d04a2322a11a79ba79a80736a7e3144a80bc48cbaac81227ccfd"
+    },
+    "developmentBuilds": {
+      "source": "docs/development.md",
+      "observed": "An optional development executable preserves the managed selection. Recorded client names and revisions identify calls across clients. On one Mac a second self-signed build needed interaction. Apple Development builds B and C read unattended after approval for A. Both stable names retained their original selection and rollback.",
+      "sha256": "3dfa131fb0a0304d612c8de59d6ba32ede38b3d2619587bd3bad0b789f007e60"
     }
   },
   "commitments": {
@@ -1430,6 +1435,7 @@
       "intent": "purpose",
       "basis": [
         "cliNames",
+        "developmentBuilds",
         "cliMaintainer",
         "cliKeychain",
         "cliProfiles",
@@ -1446,7 +1452,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store.",
+      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. The separate development target can compare pinned reads without switching stable. On one Mac a second self-signed development build needed interaction. With Apple Development, two further builds read unattended after initial approval. Recheck after certificate changes. Managed release upgrades and Windows profile continuity need separate evidence. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },

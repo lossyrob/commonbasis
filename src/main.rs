@@ -20,7 +20,7 @@ use uuid::Uuid;
 
 #[derive(Parser)]
 #[command(
-    name = "commonbasis",
+    name = if install::development() { "commonbasis-dev" } else { "commonbasis" },
     version,
     about,
     after_help = "Project reads and writes can save exact queries and result metadata to the selected store, including misses. Inspect with activity status. Set COMMONBASIS_ACTIVITY=off to pause for this client."
@@ -53,13 +53,16 @@ enum Command {
     /// Print build identity and supported schema as JSON.
     Version,
     /// Install both CommonBasis commands in the existing per-user home.
+    #[command(hide = install::development())]
     Install,
     /// Verify and select a trusted local build, without changing any store.
+    #[command(hide = install::development())]
     Upgrade {
         #[arg(long)]
         from: PathBuf,
     },
     /// Switch to the previous verified build without rolling back data.
+    #[command(hide = install::development())]
     Rollback,
     /// Register or select a local connection profile.
     Backend {
@@ -418,11 +421,15 @@ async fn run(cli: Cli, observation: &mut Option<activity::Capture>) -> Result<Va
         "--expect-destination requires an existing project command"
     );
     if matches!(command, Command::Version) {
-        return Ok(json!({
+        let mut version = json!({
             "version": env!("CARGO_PKG_VERSION"), "commit": env!("SIMPLEX_REVISION"),
             "tree": env!("SIMPLEX_TREE"), "target": env!("SIMPLEX_TARGET"),
             "build": build_id()?, "schema": SCHEMA, "install": install::status()?,
-        }));
+        });
+        if install::development() {
+            version["channel"] = json!("development");
+        }
+        return Ok(version);
     }
     match command {
         Command::Install => return install::switch(install::Action::Install),
