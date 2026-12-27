@@ -44,7 +44,9 @@ def exercise(home, run, other=None):
 
     # The maintainer can see the reader's attempts. Neither first page proves
     # completion or reliance, even though both led to the same reviewed claim.
-    first, retry = maintainer("activity", "--operation-filter", "inspect")["attempts"]
+    filtered = maintainer("activity", "--operation-filter", "inspect")
+    assert filtered["filter"] == {"operation_id": "inspect"}
+    first, retry = filtered["attempts"]
     assert first["id"] != retry["id"] and first["seq"] < retry["seq"]
     for attempt in (first, retry):
         assert attempt["session"] == "reader" and attempt["request"]["selector"] == {"source": source}
@@ -84,3 +86,136 @@ def exercise(home, run, other=None):
     target, = maintainer("activity", "--attempt", origin["statements"][0]["to"])["attempts"]
     assert maintainer("activity", "--receipt", target["result"]["receipt"])["attempts"][-1] == published
     assert maintainer(*lookup, "--at", origin["pin"]) == page
+
+    # A retry from a second session returns the original receipt and actor.
+    replay = maintainer("note", "The run used preview files.", "--corrects", report,
+                        "--basis", page["pin"], "--request", correction["request"], "--run", "new-run")
+    assert replay == correction
+    history = reader("activity", "--receipt", correction["receipt"])["attempts"]
+    retry_note = history[-1]
+    assert retry_note["session"] == "maintainer" and retry_note["request"]["run"] == "new-run"
+    assert retry_note["result"]["run"] == note["result"]["run"] == correction["run"]
+    assert retry_note["result"]["already_at_observed_head"]
+    assert not note["result"]["already_at_observed_head"]
+
+    # Unknown influence, explicit accounts and cross-project boundaries.
+    reader("activity", "record", first["id"], "--kind", "received", "--receipt", later,
+           "--source", "reader", error="absent from source")
+    run(*separate, "activity", "record", first["id"], "--kind", "received",
+        "--source", "reader", error="unknown attempt")
+    prior = reader("activity")
+    reader("activity", "record", retry["id"], "--kind", "independent", "--source", "decision/earlier")
+    reader("activity", "record", first["id"], "--kind", "clipped", "--source", "caller/log")
+    assert reader("activity", "--through", str(prior["through"])) == prior
+    revised = reader("activity", "--attempt", retry["id"])["attempts"][0]
+    assert [s["kind"] for s in revised["statements"]] == ["independent"]
+    assert reader("activity", "--revision", "2")["attempts"] == [published]
+    start = reader("activity", "--limit", "2")
+    assert start["next_after"] and start["through"] > start["next_after"]
+    payload = "</script><img src=x onerror=alert(1)>"
+    maintainer("find", payload)
+    rest = reader("activity", "--after", str(start["next_after"]), "--through", str(start["through"]))
+    assert start["attempts"] + rest["attempts"] == reader(
+        "activity", "--through", str(start["through"]))["attempts"]
+    latest = reader("activity")
+    assert latest["attempts"][-1]["request"]["selector"] == {"text": payload}
+    html = home / "activity.html"
+    exported = reader("activity", "--html", html)
+    assert exported["exported"] == len(latest["attempts"])
+    doc = html.read_text(encoding="utf-8")
+    assert payload not in doc
+    data = doc.split('<script id="activity" type="application/json">')[1].split("</script>")[0]
+    assert json.loads(data)["attempts"] == latest["attempts"]
+    reader("activity", "--html", html, error="expected a new file")
+
+    # Clear only a disposable third project, with an unchanged high-water
+    # mark and the expected destination. Retain the main case for readers.
+    third, guard = create("disposable-history")
+    sample = partial(run, *guard)
+    saved = sample("note", "Keep this report.")
+    before = sample("view")
+    end = str(sample("activity")["through"])
+    sample("receipt", saved["receipt"])
+    sample("activity", "clear", "--through", end, error="activity changed")
+    current = sample("activity")
+    high = str(current["through"])
+    run("--project", third, "activity", "clear", "--through", high, error="require --expect")
+    sample("activity", "clear", "--through", high)
+    empty = sample("activity")
+    assert not empty["attempts"] and empty["cleared_through"] == int(high)
+    sample("activity", "--through", end, error="cleared activity")
+    assert sample("view", "--at", before["pin"]) == before
+    assert sample("activity")["attempts"][0]["seq"] > int(high)
+    assert reader("activity") == latest and len(run(*separate, "activity")["attempts"]) == 1
+    return project, args[-1]
+
+
+def upgrade(home, run, exe):
+    """Old schema 4, a failed migration and a failed capture in a disposable home."""
+    from contextlib import closing
+    import os
+    import sqlite3
+    import subprocess
+
+    a = run("project", "create", "a")["id"]
+    b = run("project", "create", "b")["id"]
+    args = ["--project", a]
+    second = ["--project", b]
+    lookup = ["context", "--source", "distinctive-path"]
+    receipt = run(*args, "note", "Original report.")
+    view = run(*args, *lookup)
+    with closing(sqlite3.connect(home / "simplex.sqlite")) as db:
+        db.executescript("""
+            DROP TABLE simplex_activity_statement;
+            DROP TABLE simplex_activity_ref;
+            DROP TABLE simplex_activity;
+            DROP TABLE simplex_activity_head;
+            DROP TABLE simplex_activity_schema;
+        """)
+        run("migrate")
+        for project in (args, second):
+            assert not run(*project, "activity", "status")["tables_visible"]
+        assert run(*args, *lookup) == view
+        run(*args, "activity", error="activity unavailable")
+        db.execute("CREATE TABLE simplex_activity_statement (project_id TEXT)")
+        db.commit()
+        run("migrate", "--activity", error="already exists")
+        assert not run(*args, "activity", "status")["tables_visible"]
+        db.execute("DROP TABLE simplex_activity_statement")
+        db.commit()
+        run("migrate", "--activity")
+        run("migrate", "--activity")
+        for project in (args, second):
+            status = run(*project, "activity", "status")
+            assert status["tables_visible"] and status["client_capture"]
+            assert "all projects" in status["scope"] and "backups" in status["scope"]
+            assert not run(*project, "activity")["attempts"]
+        assert run(*args, *lookup) == view
+        env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND="local",
+                   COMMONBASIS_ACTIVITY="off")
+        flags = subprocess.check_output([exe, *args, "activity", "status"], env=env, cwd=home, timeout=45)
+        assert json.loads(flags) == {**run(*args, "activity", "status"), "client_capture": False}
+        paused = subprocess.check_output([exe, *args, *lookup], env=env, cwd=home, timeout=45)
+        assert json.loads(paused) == view
+        recorded = run(*args, "activity")
+        assert len(recorded["attempts"]) == 1
+        db.executescript("""
+            CREATE TRIGGER stop_capture BEFORE INSERT ON simplex_activity
+            BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END;
+        """)
+        env.pop("COMMONBASIS_ACTIVITY")
+        for command, expected in [(lookup, view),
+                                  (["note", "Original report.", "--request", receipt["request"]], receipt)]:
+            result = subprocess.run([exe, *args, *command], env=env, capture_output=True,
+                                    cwd=home, check=True, timeout=45)
+            assert json.loads(result.stdout) == expected
+            assert b"activity unavailable" in result.stderr and b"synthetic failure" not in result.stderr
+        assert run(*args, "activity") == recorded
+        db.execute("DROP TRIGGER stop_capture")
+        db.commit()
+        assert run(*args, *lookup) == view
+        assert not run(*second, "activity")["attempts"]
+        db.execute("UPDATE simplex_activity_schema SET checksum='unknown'")
+        db.commit()
+        run("migrate", "--activity", error="incompatible activity schema")
+        assert run(*args, *lookup) == view

@@ -122,7 +122,11 @@ impl Options {
         if let Some(Action::Status) = &self.action {
             return Ok(
                 json!({"project":project.id,"destination":destination,"tables_visible":installed,
-                "client_capture":!paused(),"scope":"Automatic for all projects in a provisioned store, subject to writer access. Includes exact queries and misses. Activity can be incomplete."}),
+                "client_capture":!paused(),"scope":concat!(
+                    "client_capture means this client will attempt capture. Neither flag confirms a write. ",
+                    "Automatic for all projects in a provisioned store, including exact queries and misses. ",
+                    "Activity is shared with the database audience. Clearing a project affects all clients ",
+                    "and leaves backups and offline copies intact.")}),
             );
         }
         ensure!(

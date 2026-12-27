@@ -2,9 +2,9 @@
 
 ## What changed
 
-[The cancellation test repair reached main](docs/iterations/ci-cancellation.md#when-to-reopen). Preserve diagnostics on the next test edit or interruption. [Return to a saved plan](docs/cli.md#return-to-one-plan) when a summary drops the original decision. Check the file too. The owner may have answered elsewhere.
+[Follow a lookup through a correction and review](docs/activity.md) across clients of one store. Check capture scope before searching. [Return to the saved plan](docs/cli.md#return-to-one-plan) and verify any claim of influence against the source. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
 
-[Evidence and limits](docs/iterations/ci-cancellation.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/activity.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
@@ -46,7 +46,7 @@ Revisit when work diverges from a shared decision, someone has to relay an impli
 
 ### Explain what works today
 
-Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role.
+Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. Signed upgrades still need a live test. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store.
 
 **Condition** A reader can follow the documented launch instructions for this checkout.
 

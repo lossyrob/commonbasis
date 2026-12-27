@@ -115,10 +115,6 @@ pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
         Command::Publish { request, .. } => ("publish", json!({"request":request})),
         Command::PreviewSet { .. } => ("preview-set", json!({})),
         Command::PublishSet { .. } => ("publish-set", json!({})),
-        Command::Project {
-            action: crate::ProjectAction::Show { .. },
-        } => ("project", json!({})),
-        Command::Destination => ("destination", json!({})),
         _ => return None,
     };
     compact(&mut fields);

@@ -33,6 +33,7 @@ def client(home, exe, backend="local", password=None):
     env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND=backend)
     env.pop("SIMPLEX_PROJECT", None)
     env.pop("SIMPLEX_RUN", None)
+    env.pop("COMMONBASIS_ACTIVITY", None)
     if password is not None:
         env["SIMPLEX_PG_PASSWORD"] = password
 
@@ -951,3 +952,6 @@ if __name__ == "__main__":
         dual_commands(root / "primary", release, debug)
         installed = installation(root, release, debug)
         local_recovery(root, installed)
+        history = root / "activity upgrade"
+        history.mkdir()
+        participation.upgrade(history, client(history, release), release)

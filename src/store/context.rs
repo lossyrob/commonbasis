@@ -217,8 +217,8 @@ impl Store {
             (1..=500).contains(&limit),
             "expected a page size from 1 to 500"
         );
-        // Keep the exact selector for replay, even for a miss. Never put
-        // query text in the project or a continuation token.
+        // Keep the exact selector for replay, even for a miss. The CLI can
+        // save it in shared activity, outside events and continuation tokens.
         let mut search = selector.clone();
         match &mut search {
             Query::Text(s) => {

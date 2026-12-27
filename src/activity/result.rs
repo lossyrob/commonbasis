@@ -401,8 +401,6 @@ pub(super) fn project(op: &str, data: &Value) -> Value {
         }
         "inbox" => json!({"count":rows(&data["receipts"]).len(),
             "arrivals":each(&data["receipts"], |r| index.receipt(r))}),
-        "project" => fields(data, &["id", "last_event"]),
-        "destination" => fields(data, &["project", "destination"]),
         _ => json!({}),
     };
     if data.get("next_after").is_some() || data.get("next_cursor").is_some() {

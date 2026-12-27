@@ -250,25 +250,30 @@ impl Store {
             "SELECT seq,detail FROM simplex_activity WHERE project_id=$1 AND seq>$2 AND seq<=$3",
         );
         let mut args = Vec::new();
-        match filter {
-            Filter::All => (),
+        let selection = match filter {
+            Filter::All => Value::Null,
             Filter::Attempt(id) => {
                 sql.push_str(" AND attempt=$5");
                 args.push(id.to_string());
+                json!({"attempt":id})
             }
             Filter::Session(s) => {
                 sql.push_str(" AND session_label=$5");
                 args.push(s.to_owned());
+                json!({"session":s})
             }
             Filter::Operation(s) => {
                 sql.push_str(" AND operation_id=$5");
                 args.push(s.to_owned());
+                json!({"operation_id":s})
             }
             Filter::Reference(kind, value) => {
                 sql.push_str(" AND seq IN (SELECT seq FROM simplex_activity_ref WHERE project_id=$1 AND kind=$5 AND value=$6)");
+                let selected = json!({(kind):value});
                 args.extend([kind.to_owned(), value]);
+                selected
             }
-        }
+        };
         sql.push_str(" ORDER BY seq LIMIT $4");
         let mut q = query(&sql)
             .bind(&project.id)
@@ -324,7 +329,7 @@ impl Store {
             (rows.len() > limit as usize).then(|| attempts[limit as usize - 1]["seq"].clone());
         Ok(
             json!({"project":project.id,"after":after,"through":end,"cleared_through":cleared,
-            "attempts":attempts,"next_after":next,
+            "attempts":attempts,"next_after":next,"filter":selection,"limit":limit,
             "scope":"Recorded attempts in this project, in capture order. Missing, interrupted, disabled or failed capture can leave gaps. Shared references are leads. Output and timing alone cannot establish receipt, attention or reliance."}),
         )
     }

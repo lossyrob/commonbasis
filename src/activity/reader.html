@@ -136,6 +136,7 @@ function badge(parent,a) {
 
 get("range").textContent = "Capture sequence after " + page.after + " through " + page.through;
 const warnings = [];
+if (page.filter) warnings.push("Export limited to " + JSON.stringify(page.filter) + ".");
 if (page.paused) warnings.push("The exporting client has capture paused.");
 if (page.cleared_through > 0) warnings.push("Activity cleared through " + page.cleared_through + ".");
 if (page.after > 0) warnings.push("This page excludes earlier calls.");
@@ -200,6 +201,20 @@ function jump(parent,current,id) {
 }
 
 function connections(parent,a) {
+  const r = a.result;
+  const claim = r?.change || r?.candidate;
+  if (claim?.inputs?.length) {
+    add(parent,"h3",r.candidate ? "Proposed inputs" : "Reviewed inputs");
+    for (const item of claim.inputs) {
+      const selection = add(parent,"div",null,"statement");
+      add(selection,"b",item.disposition + (item.partial ? " · excerpt" : ""));
+      add(selection,"p",item.receipt);
+      const matches = calls.filter(other => ["note","relate"].includes(other.operation) &&
+        other.result?.receipt === item.receipt);
+      for (const other of matches) jump(selection,a,other.id);
+      if (!matches.length) add(selection,"p","No submission attempt on this page.","muted");
+    }
+  }
   add(parent,"h3","Recorded statements");
   add(parent,"p","Statements record a participant’s account. A result alone cannot tell us who saw or relied on it.","muted");
   if (!a.statements.length) add(parent,"p","No statement recorded for this call.");
@@ -251,14 +266,29 @@ function detail(a) {
   field(list,"Pin",a.pin);
   field(list,"Through",a.through);
   field(list,"Result count",a.result?.count);
-  add(body,"h3","Request");
-  const request = add(body,"dl");
-  for (const [key,value] of Object.entries(a.request)) {
-    if (key === "selector") {
-      for (const [name,term] of Object.entries(value)) field(request,name,JSON.stringify(term));
-    } else field(request,key,JSON.stringify(value));
+  const r = a.result;
+  if (r) {
+    field(list,"Claim",(r.change || r.candidate)?.id);
+    field(list,"Revision",r.revision);
+    field(list,"Event",r.event);
+    field(list,"Receipt",r.receipt);
+    field(list,"Original run",r.run);
+    if (r.already_at_observed_head) add(body,"p","This event already existed when the client opened the project. This call did not create it.","notice");
+    if (r.reviewed_ids) {
+      field(list,"Reviewed IDs",r.reviewed_ids.join(", ") || "None");
+      field(list,"File or query hits",r.matches.length + " live · " + r.withdrawn_matches.length + " withdrawn");
+      for (const hit of r.matches) field(list,hit.via ? "Suggested" : "Direct",hit.receipt + (hit.via ? " via " + hit.via.receipt : ""));
+    }
   }
-  if (!request.children.length) add(body,"p","No parameters recorded.","muted");
+  if (Object.keys(a.request).length) {
+    add(body,"h3","Request");
+    const request = add(body,"dl");
+    for (const [key,value] of Object.entries(a.request)) {
+      if (key === "selector") {
+        for (const [name,term] of Object.entries(value)) field(request,name,JSON.stringify(term));
+      } else field(request,key,JSON.stringify(value));
+    }
+  }
   const ids = add(body,"details");
   add(ids,"summary","Call IDs, pagination and result references");
   const values = add(ids,"dl");
@@ -302,7 +332,11 @@ function render(chosen) {
     add(row,"b","#" + a.seq + " " + a.operation);
     badge(row,a);
     const selector = a.request.selector;
-    const subject = selector ? Object.entries(selector).map(([k,v]) => k + " · " + v).join(" · ") : a.request.id;
+    const r = a.result;
+    const claim = r?.change || r?.candidate;
+    const subject = selector ? Object.entries(selector).map(([k,v]) => k + " · " + v).join(" · ")
+      : a.request.id || (claim ? [claim.kind,claim.id].filter(Boolean).join(" · ") : null)
+      || (r?.event ? "Event " + r.event + (r.relation ? " · " + Object.keys(r.relation)[0] : "") : null);
     if (subject) add(button,"span",subject,"subject");
     add(button,"small",a.actor + " · " + session(a));
     if (a.statements.length) add(button,"small","Recorded statements · " + a.statements.length);
