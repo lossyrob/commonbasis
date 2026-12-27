@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Follow a lookup through a correction and review](docs/activity.md) across clients of one store. Check capture scope before searching. [Return to the saved plan](docs/cli.md#return-to-one-plan) and verify any claim of influence against the source. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
+[Compare proposed outcomes and reported results](docs/outcomes.md) from a receiving file or plan. Check what each consumer still needs, follow uncovered dependencies and keep the evidence cutoff alongside the project pin. [Activity](docs/activity.md) can help reconstruct a return. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
 
-[Evidence and limits](docs/activity.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/outcomes.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 

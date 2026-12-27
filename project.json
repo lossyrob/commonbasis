@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "participationReturn",
-  "update": "[Follow a lookup through a correction and review](docs/activity.md) across clients of one store. Check capture scope before searching. [Return to the saved plan](docs/cli.md#return-to-one-plan) and verify any claim of influence against the source. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "record": "outcomePlan",
+  "update": "[Compare proposed outcomes and reported results](docs/outcomes.md) from a receiving file or plan. Check what each consumer still needs, follow uncovered dependencies and keep the evidence cutoff alongside the project pin. [Activity](docs/activity.md) can help reconstruct a return. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening keeps the project purpose, operator role and migration route. It calls out exact query capture before file lookup. Both catalog proposals remain pending.",
-      "sha256": "b841a49bebfe3e2d784680f7b7b5a7dcf2c363c3a4be54b5fc100b516acf60f0"
+      "observed": "The opening keeps the project purpose, operator role, capture notice and migration route. It links a receiving plan to the outcome comparison. Both catalog proposals remain pending.",
+      "sha256": "0f40282a7c3e16b1d25a78c58af1752653154b2b37721b20d2f36f5bc74b60f7"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -1208,6 +1208,16 @@
       "source": "tests/participation.py",
       "observed": "A two-session replay checks the decision in both directions, repeated partial pages, an identical path in another project, a failed read and two attempts returning one receipt. The SQLite upgrade check covers old stores and interrupted capture.",
       "sha256": "66d10a2bb43c6c86da1538013d01adce191f6011ebe091bf4ad22c0885335590"
+    },
+    "outcomePlan": {
+      "source": "docs/outcomes.md",
+      "observed": "A receiving plan can compare alternatives and trace evidence at a separate result cutoff. Direct reviewed prerequisites can suggest checks beyond those named by the author. Reported results and proposed coverage leave readiness with the receiving team.",
+      "sha256": "f2880e4c054a425ad317bd5e8547df2e42e7afdf560afc01b22115a453956b5c"
+    },
+    "outcomeChecks": {
+      "source": "tests/reconcile.py",
+      "observed": "The same final client checks leave three possible readings of the intervening call. An explicit deferral and a later result change reciprocal coverage while the local check holds. An omitted rollback dependency reaches two consumers. A historical mention adds no prerequisite.",
+      "sha256": "c20ed0a7ed39d04a2322a11a79ba79a80736a7e3144a80bc48cbaac81227ccfd"
     }
   },
   "commitments": {
@@ -1296,10 +1306,12 @@
         "reconsiderPlans",
         "returnToPlan",
         "participationReturn",
-        "participationChecks"
+        "participationChecks",
+        "outcomePlan",
+        "outcomeChecks"
       ],
       "work": [],
-      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
+      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",

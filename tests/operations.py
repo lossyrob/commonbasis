@@ -20,6 +20,7 @@ import uuid
 import corrections
 import participation
 import reconsider
+import reconcile
 import withdrawal
 
 
@@ -847,6 +848,7 @@ def local_recovery(home, launcher):
     withdrawal.exercise(home, run)
     corrections.exercise(home, run)
     reconsider.exercise(home, run)
+    reconcile.exercise(home, run)
     participation.exercise(home, run)
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
@@ -940,6 +942,7 @@ def postgres_recovery(container, url, ca, password):
         second = home / "second-client"
         second.mkdir()
         client(second, exe)("backend", "add", "team", "--postgres", url, "--ca-cert", ca)
+        reconcile.exercise(home, original, client(second, exe, "team", password))
         participation.exercise(second, original, client(second, exe, "team", password))
         standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")

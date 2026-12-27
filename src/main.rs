@@ -116,6 +116,21 @@ enum Command {
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },
+    /// Compare proposed outcomes and reported evidence for each downstream use.
+    Reconcile {
+        /// Local JSON plan. Use context --source PATH to find a retained plan instead.
+        #[arg(required_unless_present = "receipt")]
+        file: Option<PathBuf>,
+        /// Read the exact plan retained on this note, including its evidence history.
+        #[arg(long, conflicts_with = "file")]
+        receipt: Option<Uuid>,
+        /// Full project view pin for the return. Defaults to the current view.
+        #[arg(long)]
+        at: Option<String>,
+        /// Include the first N results in the plan. Zero projects proposals alone.
+        #[arg(long)]
+        results_through: Option<usize>,
+    },
     /// Follow a claim, compare a plan over time, or trace a withdrawal.
     Trace {
         #[arg(required_unless_present = "withdrawal")]
@@ -552,6 +567,27 @@ async fn execute(
         other => other,
     };
     Ok(match command {
+        Command::Reconcile {
+            file,
+            receipt,
+            at,
+            results_through,
+        } => {
+            use simplex::store::reconcile::Input;
+            let through = match at {
+                Some(pin) => store.cutoff(project, &pin, false).await?,
+                None => project.last_event,
+            };
+            let input = match receipt {
+                Some(id) => Input::Receipt(id),
+                None => Input::File(file.as_deref().context("missing plan")?),
+            };
+            json!(
+                store
+                    .reconcile(project, input, through, results_through)
+                    .await?
+            )
+        }
         Command::Context {
             query,
             explain,

@@ -12,6 +12,8 @@ With the [Rust CLI](docs/cli.md), agents can leave findings and a maintainer can
 
 Working on a file? [Read the notes people connected to it](docs/cli.md#find-contributions-while-you-work) with `commonbasis context --source PATH`. Add [`--explain`](docs/cli.md#recover-a-decision-made-on-a-reply) to see which claims a reviewer evaluated against a report or a reply. If a finding also matters elsewhere, explain why with `commonbasis relate`. Another reader can question that connection separately.
 
+Comparing ways to deliver a change? [Reconcile an outcome plan](docs/outcomes.md) with `commonbasis reconcile PLAN.json`. See what each option leaves out and which checks a receiving team can still use.
+
 **Coming from Simplex?** Use `commonbasis` for new work. The `simplex` command still works. [Upgrade an existing installation](docs/cli.md#install-and-switch-local-builds) to add the new command. Keep your profiles, project and receipts. [Follow the rename](https://github.com/lossyrob/commonbasis/issues/140).
 
 **[Why try a shared store when we have Markdown and issues?](docs/intent/coordination.md)** Read what broke down across workstreams, what a simpler approach could still solve and how to tell if shared knowledge steers an agent wrong.
