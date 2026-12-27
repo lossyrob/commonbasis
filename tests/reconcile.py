@@ -155,7 +155,26 @@ def exercise(home, run, other=None):
         author("reconcile", write(bad), error=term)
 
     reject("duplicate plan entry", lambda p: p["uses"].append(p["uses"][0]))
-    reject("split this comparison", lambda p: p["outcomes"][1].update(id="x" * 257))
+    reject("256 bytes", lambda p: p["outcomes"][1].update(id="x" * 257))
+    reject("256 bytes", lambda p: p["proposals"][0].update(id="long" * 1024))
+    reject("256 bytes", lambda p: p["uses"][1].update(consumer="é" * 129))
+    reject("256 bytes", lambda p: p["outcomes"][0].update(claims=["x" * 257]))
+
+    def many_uses(p):
+        p["uses"] = [dict(consumer=str(n), needs=["reverse", "forward", "interval"])
+                     for n in range(13000)]
+
+    reject("split this comparison", many_uses)
+    # A small matrix with a dense prerequisite graph must also stop at the
+    # visit limit. The comparison has only 500 * 40 * 2 = 40,000 cells.
+    def repeated_edges(p):
+        p["results"] = []
+        p["outcomes"] = [dict(id=str(i), change="Change", check="Check",
+                              requires=list(map(str, range(i)))) for i in range(40)]
+        p["uses"] = [dict(consumer=str(n), needs=["39"]) for n in range(500)]
+        p["proposals"] = [dict(id=name, offers=[]) for name in ("A", "B")]
+
+    reject("fewer dependency references", repeated_edges)
     reject("cyclic", lambda p: p["outcomes"][1].update(requires=["reverse"]))
     reject("unknown outcome", lambda p: p["proposals"][1]["offers"].append("absent"))
     reject("unknown claim", lambda p: p["outcomes"][0].update(claims=["other"]))

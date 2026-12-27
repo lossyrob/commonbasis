@@ -124,6 +124,10 @@ fn unique<'a>(values: impl IntoIterator<Item = &'a String>) -> Result<BTreeSet<&
     let mut seen = BTreeSet::new();
     for value in values {
         present(value)?;
+        ensure!(
+            value.len() <= 256,
+            "plan IDs and consumer names must fit in 256 bytes"
+        );
         ensure!(seen.insert(value.as_str()), "duplicate plan entry: {value}");
     }
     Ok(seen)
@@ -152,10 +156,7 @@ impl Plan {
             .len()
             .saturating_mul(self.uses.len())
             .saturating_mul(self.proposals.len());
-        ensure!(
-            cells <= 100_000 && ids.iter().all(|id| id.len() <= 256),
-            "split this comparison into smaller plans or shorten outcome IDs"
-        );
+        ensure!(cells <= 100_000, "split this comparison into smaller plans");
         for u in &self.uses {
             ensure!(!u.needs.is_empty(), "empty consumer needs");
             check(&u.needs)?;
@@ -226,6 +227,16 @@ impl Plan {
         let latest = self.validate()?;
         let outcomes = self.index()?;
         let mut consumers = BTreeMap::new();
+        // A single shared outcome can reach many claims, each with many
+        // dependencies. Count visits before expanding the per-consumer sets.
+        // Existing project IDs can be longer than the plan's bounded labels.
+        let mut remaining = 100_000usize;
+        let mut visit = |units| -> Result<()> {
+            remaining = remaining
+                .checked_sub(units)
+                .context("split this comparison into fewer dependency references")?;
+            Ok(())
+        };
         let mut used = BTreeSet::new();
         for u in &self.uses {
             let mut comparison = Comparison::default();
@@ -237,6 +248,7 @@ impl Plan {
                 }
                 used.insert(id);
                 let outcome = outcomes[id.as_str()];
+                visit(outcome.requires.len() + outcome.claims.len())?;
                 pending.extend(&outcome.requires);
                 mapped.extend(&outcome.claims);
 
@@ -270,6 +282,7 @@ impl Plan {
                 // A reviewed dependency can reveal work missing from every option.
                 // A mention is not a prerequisite. Never assign or discharge work here.
                 for link in &now.change.claim.links {
+                    visit(1 + link.target.len() / 256)?;
                     if link.kind != LinkKind::DependsOn {
                         continue;
                     }

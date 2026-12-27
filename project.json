@@ -1212,12 +1212,12 @@
     "outcomePlan": {
       "source": "docs/outcomes.md",
       "observed": "A receiving plan can compare alternatives and trace evidence at a separate result cutoff. Direct reviewed prerequisites can suggest checks beyond those named by the author. Reported results and proposed coverage leave readiness with the receiving team.",
-      "sha256": "7e56bb41ec7b8b842e6e4496c166ec34a13315f2ff0cfbcfd1e7ac76e8c8a2f4"
+      "sha256": "330455da82bae7362624a1f2306df0bb064f295b5cf1f1854c38631e90fe669d"
     },
     "outcomeChecks": {
       "source": "tests/reconcile.py",
       "observed": "The same final client checks leave three possible readings of the intervening call. An explicit deferral and a later result change reciprocal coverage while the local check holds. An omitted rollback dependency reaches two consumers. A historical mention adds no prerequisite.",
-      "sha256": "429153e344627b7c5d2eab058529d22c2e912f852c96d23ee186c9c2570d9bcd"
+      "sha256": "7a810ea99c25c6d8d4243ba600838f460e357b9571322b5ddfb4913633962972"
     }
   },
   "commitments": {
