@@ -1221,8 +1221,8 @@
     },
     "developmentBuilds": {
       "source": "docs/development.md",
-      "observed": "An optional development executable preserves the managed selection. Recorded client names and revisions identify calls across clients. One Mac rejected unattended access by a second self-signed build even with matching requirements. Check continuity on the actual client pair.",
-      "sha256": "98da9993a865f41cbce127adafe7ad887c3ca790a2402c1bf831a6a9d27665db"
+      "observed": "An optional development executable preserves the managed selection. Recorded client names and revisions identify calls across clients. On one Mac a second self-signed build needed interaction. Apple Development builds B and C read unattended after approval for A. Both stable names retained their original selection and rollback.",
+      "sha256": "3dfa131fb0a0304d612c8de59d6ba32ede38b3d2619587bd3bad0b789f007e60"
     }
   },
   "commitments": {
@@ -1452,7 +1452,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. The separate development target can compare pinned reads without switching stable. On the same Mac a self-signed development A retained access after copying, but B needed interaction. Check the signing route and the specific builds before relying on unattended reads. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store.",
+      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. The separate development target can compare pinned reads without switching stable. On one Mac a second self-signed development build needed interaction. With Apple Development, two further builds read unattended after initial approval. Recheck after certificate changes. Managed release upgrades and Windows profile continuity need separate evidence. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },

@@ -45,3 +45,7 @@ Read `activity --session-filter LABEL` on that project. Check all pages at one c
 The [native operations test](../tests/operations.py) checks both directions of accidental switching, reads the same pin from both clients and compares the exported activity with the stored attempts.
 
 On one Mac, a locally self-signed A worked unattended after approval, even when copied to a different directory. B had the same identifier, leaf certificate and designated requirement but could not read unattended. [Apple's Keychain implementation](https://github.com/apple-oss-distributions/Security/blob/main/securityd/src/clientid.cpp#L176-L274) can still assign a separate partition per code hash. A matching designated requirement alone does not establish continuity.
+
+On the same Mac, [the Apple Development check](https://github.com/lossyrob/commonbasis/pull/192#issuecomment-8114523795) succeeded. After initial approval for A, two unattended reads passed. Stable `4321bb3` → A `a338409` → B `f402fa8` → A → stable returned the same two reviewed links and identical output digests at one pin. B needed no further approval. Both stable names retained the original selection and rollback. A third development revision, `8388388`, also read unattended and exported all five calls through the separate development command.
+
+This checks one user, Mac and signing identity. Recheck after certificate changes. Windows profile continuity and a signed upgrade of the managed release each need their own evidence.
