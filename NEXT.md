@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Try a development client alongside stable](docs/development.md) on the same project. Keep the verified installation and rollback available. Compare calls by client and revision in the [activity reader](docs/activity.md). Use [outcome reconciliation](docs/outcomes.md) to check what a receiving plan still needs. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
+[Return to a workstream](docs/workstreams.md) from a file, issue or correction. Verify the adopted proposal, accepted scope and original evidence before revisiting a dependent check. Use [outcome plans](docs/outcomes.md) to compare alternatives. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
 
-[Evidence and limits](docs/development.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/workstreams.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 

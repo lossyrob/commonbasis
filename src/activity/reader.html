@@ -215,8 +215,10 @@ function connections(parent,a) {
       const selection = add(parent,"div",null,"statement");
       add(selection,"b",item.disposition + (item.partial ? " · excerpt" : ""));
       add(selection,"p",item.receipt);
-      const matches = calls.filter(other => ["note","relate"].includes(other.operation) &&
-        other.result?.receipt === item.receipt);
+      // A submission records whether the event already existed. Both the
+      // original and a retry qualify. A direct receipt lookup lacks this field.
+      const matches = calls.filter(other => typeof other.result?.already_at_observed_head === "boolean" &&
+        other.result.receipt === item.receipt);
       for (const other of matches) jump(selection,a,other.id);
       if (!matches.length) add(selection,"p","No submission attempt on this page.","muted");
     }

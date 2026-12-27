@@ -26,6 +26,16 @@ pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
             compact(&mut selector);
             ("find", json!({"selector":selector,"at":at}))
         }
+        Command::Workstream { query, at, request } => {
+            if query.record.is_some() {
+                ("workstream-record", json!({"request":request}))
+            } else {
+                (
+                    "workstream",
+                    json!({"source":query.source,"event":query.event,"receipt":query.receipt,"at":at}),
+                )
+            }
+        }
         Command::Reconcile {
             receipt,
             at,

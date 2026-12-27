@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "developmentBuilds",
-  "update": "[Try a development client alongside stable](docs/development.md) on the same project. Keep the verified installation and rollback available. Compare calls by client and revision in the [activity reader](docs/activity.md). Use [outcome reconciliation](docs/outcomes.md) to check what a receiving plan still needs. Preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "record": "workstreamReturn",
+  "update": "[Return to a workstream](docs/workstreams.md) from a file, issue or correction. Verify the adopted proposal, accepted scope and original evidence before revisiting a dependent check. Use [outcome plans](docs/outcomes.md) to compare alternatives. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1223,6 +1223,16 @@
       "source": "docs/development.md",
       "observed": "An optional development executable preserves the managed selection. Recorded client names and revisions identify calls across clients. On one Mac a second self-signed build needed interaction. Apple Development builds B and C read unattended after approval for A. Both stable names retained their original selection and rollback.",
       "sha256": "3dfa131fb0a0304d612c8de59d6ba32ede38b3d2619587bd3bad0b789f007e60"
+    },
+    "workstreamReturn": {
+      "source": "docs/workstreams.md",
+      "observed": "One project event identifies the stream. Later contributions distinguish the starting point, adopted revision, accepted scope, request and answer. A maintainer can follow a specific borrowed check in both directions and verify reported authority separately.",
+      "sha256": "1f0375d43ab07be6137b16c4a26d807b96b977043f6ec4b2c4512faed362cf7c"
+    },
+    "workstreamChecks": {
+      "source": "tests/workstream.py",
+      "observed": "A correction on a method from an unadopted proposal reaches the comparison and its dependent. Rollout and a citation alone leave that comparison unchanged. An answer stays with its original request. A redesign inherits neither the old objection nor the old pass. An earlier input lost from the current selection reaches the proposal through its publication. The exported review includes both submission attempts and a separate receipt lookup. Project-wide invalid entries stay visible without masking a search miss.",
+      "sha256": "78c77dc953bcd5dae826c7ec68ae31bd51004c93459735826db30f2d6d26e811"
     }
   },
   "commitments": {
@@ -1313,10 +1323,12 @@
         "participationReturn",
         "participationChecks",
         "outcomePlan",
-        "outcomeChecks"
+        "outcomeChecks",
+        "workstreamReturn",
+        "workstreamChecks"
       ],
       "work": [],
-      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
+      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",

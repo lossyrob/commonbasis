@@ -349,6 +349,22 @@ pub(super) fn project(op: &str, data: &Value) -> Value {
             "incoming": index.routes(&data["incoming"]), "outgoing": index.routes(&data["outgoing"])}),
         "plan" => json!({"focus":data["focus"], "plan":index.timeline(&data["plan"]),
             "targets":keyed(&data["targets"], |_, t| index.timeline(t))}),
+        "workstream-record" => index.receipt(data),
+        "workstream" => {
+            let mut projection = fields(data, &["matched", "streams", "invalid"]);
+            projection["entries"] = each(&data["entries"], |e| {
+                index.receipt_id(&e["receipt"]);
+                let mut item = fields(e, &["stream", "event", "receipt", "basis"]);
+                item["kind"] = e["entry"]["action"]["kind"].clone();
+                item
+            });
+            projection["replies"] = each(&data["replies"], |r| index.receipt(r));
+            projection["records"] = index.records(&data["records"]);
+            projection["checks"] = data["checks"].clone();
+            // Invalid markers are project-wide diagnostics, independent of this selector.
+            projection["miss"] = json!(rows(&data["entries"]).is_empty());
+            projection
+        }
         "reconcile" => {
             for entry in rows(&data["thread"]) {
                 index.receipt_id(&entry["receipt"]);
