@@ -229,7 +229,12 @@ pub(crate) struct Capture {
 }
 
 fn paused() -> bool {
-    env::var("COMMONBASIS_ACTIVITY").as_deref() == Ok("off")
+    env::var("COMMONBASIS_ACTIVITY").is_ok_and(|value| {
+        matches!(
+            value.trim().to_ascii_lowercase().as_str(),
+            "" | "off" | "false" | "no" | "0"
+        )
+    })
 }
 
 pub(crate) fn request(command: &Command) -> Option<(&'static str, Value)> {

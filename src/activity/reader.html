@@ -272,6 +272,7 @@ function detail(a) {
     field(list,"Revision",r.revision);
     field(list,"Event",r.event);
     field(list,"Receipt",r.receipt);
+    field(list,"Original actor",r.actor);
     field(list,"Original run",r.run);
     if (r.already_at_observed_head) add(body,"p","This event already existed when the client opened the project. This call did not create it.","notice");
     if (r.reviewed_ids) {

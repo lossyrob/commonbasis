@@ -1202,12 +1202,12 @@
     "participationReturn": {
       "source": "docs/activity.md",
       "observed": "A returning reader can follow the reported use of a file lookup through a correction and review across clients of one project store. Activity is separate from reviewed history. Exact selectors reach the database. A missing capture or a shared ID cannot establish who relied on a result.",
-      "sha256": "f068fc8ba88f57595cdb9a4e0aeb8805ef73c8fae4b349f1035c14939508c79b"
+      "sha256": "c6d616a0552a6d01b8169f80f777bcf27e2ccc57ffe7c21e30bc06ac38c37384"
     },
     "participationChecks": {
       "source": "tests/participation.py",
       "observed": "A two-session replay checks the decision in both directions, repeated partial pages, an identical path in another project, a failed read and two attempts returning one receipt. The SQLite upgrade check covers old stores and interrupted capture.",
-      "sha256": "856166b5438347b853911705e904160e7f654b30e2e99855044990fb68aaef48"
+      "sha256": "66d10a2bb43c6c86da1538013d01adce191f6011ebe091bf4ad22c0885335590"
     }
   },
   "commitments": {

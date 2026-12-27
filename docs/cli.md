@@ -4,7 +4,7 @@
 
 One client can submit a sentence and another can discover it without a receipt ID. A maintainer can publish a **reviewed claim** with the evidence and reasoning behind it. A fresh view shows later challenges beside the claim. Reading never consumes a note. CommonBasis does not judge the evidence, send notifications or synchronize stores.
 
-**Before a lookup** run `commonbasis activity status` with your selected project. New stores and those upgraded with `migrate --activity` save calls automatically for **all projects**. Exact searches, including misses, can reach other clients and backups. Set `COMMONBASIS_ACTIVITY=off` to pause this client. [Follow the work across sessions](activity.md) with `commonbasis activity`.
+**Before a lookup** run `commonbasis activity status` with your selected project. New stores and those upgraded with `migrate --activity` save calls automatically for **all projects**. Exact searches, including misses, can reach other clients and backups. On a store without activity tables the client warns on stderr after each capture attempt. Set `COMMONBASIS_ACTIVITY=off` to pause this client and silence that warning. [Follow the work across sessions](activity.md) with `commonbasis activity`.
 
 Use synthetic examples or material approved for the selected store. All participants using one login share its access. Run labels distinguish sessions, not independent witnesses. Notes persist; there is no redaction command.
 
@@ -342,7 +342,7 @@ commonbasis --expect-destination FINGERPRINT preview-set changes.json
 commonbasis --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
 ```
 
-**Review before publishing.** Preview reads one event cutoff (`through`) without writing. Inspect each `changes` entry as a single preview, including `candidate`, `inputs` and `challenges`. Save the file and preview privately. The top-level `digest` binds the destination, reviewer and ordered member digests. Only use that value for `SET_DIGEST`. The ordered `requests` are stable member UUIDs, not additional approvals.
+**Review before publishing.** Preview reads one event cutoff (`through`) without changing project events. The client can still write [activity](activity.md). Inspect each `changes` entry as a single preview, including `candidate`, `inputs` and `challenges`. Save the file and preview privately. The top-level `digest` binds the destination, reviewer and ordered member digests. Only use that value for `SET_DIGEST`. The ordered `requests` are stable member UUIDs, not additional approvals.
 
 **What gets rechecked?** Publication takes one project write lock and rechecks every member before inserting anything into history. A changed member, stale base or new challenge, correction or withdrawal affecting a member's selected or previously reviewed inputs stops the set. Excerpt scope still matters. Unrelated arrivals are neither selected nor a reason to reject the set.
 

@@ -13,7 +13,7 @@ commonbasis --backend NAME --project UUID --expect-destination FINGERPRINT activ
 ```
 
 - `tables_visible` checks the activity schema marker at this destination. It cannot guarantee the next insert will succeed. If false, check setup and permissions. An incompatible marker raises an error.
-- `client_capture` says whether this client attempts capture. Set `COMMONBASIS_ACTIVITY=off` in the calling environment for work that must avoid activity writes. Other clients keep their own settings. Older clients can leave gaps.
+- `client_capture` says whether this client attempts capture. Set `COMMONBASIS_ACTIVITY=off` in the calling environment for work that must avoid activity writes. Use the exact value `off` and confirm `client_capture` is false. The CLI also recognizes `0`, `false`, `no` and an empty value, ignoring case and surrounding spaces. Unset or other values enable capture. Other clients keep their own settings. Older clients can leave gaps.
 - Backups of the database can include activity. Exports can contain exact selectors, actors, source references and result identities. Treat both like the original store. Keep credentials out of selectors, labels and sources.
 
 ## Prepare the store
@@ -22,7 +22,9 @@ New stores include activity automatically. An existing store keeps its setting o
 
 The maintainer should stop clients, back up the whole store and check the [project schema upgrade instructions](cli.md). Run `commonbasis --backend NAME migrate --activity` once with schema permissions. Check `activity status` from another client and verify a harmless lookup appears. The activity tables have a separate version and checksum. They leave project schema 4 in place. Compatible older binaries ignore them. Reverting the client leaves stored activity in place. To restore a backup, use a separate destination and account for later work and diverging history.
 
-Use PostgreSQL for shared sessions. A project in SQLite keeps its activity in that same SQLite database. Clients never fall back to a private log or synchronize stores. If capture fails the CLI warns on stderr and preserves the project command's result. Check an existing receipt or retry using the original request key before resubmitting work.
+Use PostgreSQL for shared sessions. A project in SQLite keeps its activity in that same SQLite database. Clients never fall back to a private log or synchronize stores. An upgraded client attempts capture by default **even on an existing store without activity tables**. Each such project call emits an `activity unavailable` warning on stderr. A failed capture on an upgraded store gives the same warning. This keeps coverage gaps visible. Leave the store unchanged and set `COMMONBASIS_ACTIVITY=off` for clients that should skip capture and its warning.
+
+The warning leaves project stdout and success or failure intact. For `note` it follows the request line on stderr. Parse that line separately. A warning alone gives no reason to resubmit. If the response was lost, check the original store and account before retrying.
 
 ## Follow one decision
 
@@ -52,7 +54,9 @@ commonbasis --session reader --expect-destination FINGERPRINT activity record LO
   --to SUBMISSION_UUID --kind relied --receipt REPORT_UUID --source review/42
 ```
 
-Give a session a recognizable `--session` or `SIMPLEX_SESSION`. The fallback is `SIMPLEX_RUN`, then a project-specific digest of a valid Codex thread UUID if available, otherwise unknown. For pages or retries, reuse `--operation-id` or `SIMPLEX_OPERATION`. Labels and actor names are leads. Independent clients can use identical labels. Each captured attempt gets its own UUID. A retry can return a receipt with another run and actor. Compare the returned receipt, request key and original event before crediting a submission.
+Give a session a recognizable `--session` or `SIMPLEX_SESSION`. The fallback is `SIMPLEX_RUN`, then a project-specific digest of a valid Codex thread UUID if available, otherwise unknown. For pages or retries, reuse `--operation-id` or `SIMPLEX_OPERATION`. Labels and actor names are leads. Independent clients can use identical labels. Each captured attempt gets its own UUID.
+
+**Retry from the original account.** An identical note submitted under the same request key, project and account returns the original receipt and run, even from a second session. Reusing that key from a different account files a separate report. A direct receipt read can show another contributor in `result.actor` while `actor` identifies the caller. Compare the account, project, key, receipt and original event before crediting a submission.
 
 Ordinary notes and reviews need no extra input. When there is evidence, use `activity record` to attribute a statement about a successful attempt. Cite the source. Optionally identify one returned receipt or claim and a related attempt in this project. Report `received`, `clipped`, `consulted`, `relied`, `rejected` or `independent`. A statement appears on both linked attempts. Count it once by project and statement sequence. Statements can disagree. A reference can be indirect. Check the route and original evidence. The CLI verifies membership and records the speaker's account. It cannot verify what they saw, why they acted or whether their source supports the account.
 

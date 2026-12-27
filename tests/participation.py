@@ -168,6 +168,25 @@ def upgrade(home, run, exe):
     lookup = ["context", "--source", "distinctive-path"]
     receipt = run(*args, "note", "Original report.")
     view = run(*args, *lookup)
+    env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND="local")
+    env.pop("COMMONBASIS_ACTIVITY", None)
+    env.pop("SIMPLEX_RUN", None)
+    retry = ["note", "Original report.", "--request", receipt["request"]]
+
+    def invoke(*command):
+        return subprocess.run([exe, *args, *command], env=env, capture_output=True,
+                              cwd=home, check=True, timeout=45)
+
+    def warned():
+        for command, expected in [(lookup, view), (retry, receipt)]:
+            result = invoke(*command)
+            assert json.loads(result.stdout) == expected
+            lines = result.stderr.decode().splitlines()
+            if command == retry:
+                assert lines.pop(0) == f"project={a} request={receipt['request']}"
+            assert len(lines) == 1
+            assert json.loads(lines[0]) == {"format": 1, "warning": "activity unavailable; project result unchanged"}
+
     with closing(sqlite3.connect(home / "simplex.sqlite")) as db:
         db.executescript("""
             DROP TABLE simplex_activity_statement;
@@ -179,7 +198,11 @@ def upgrade(home, run, exe):
         run("migrate")
         for project in (args, second):
             assert not run(*project, "activity", "status")["tables_visible"]
-        assert run(*args, *lookup) == view
+        warned()
+        env["COMMONBASIS_ACTIVITY"] = "off"
+        quiet = invoke(*lookup)
+        assert not quiet.stderr and json.loads(quiet.stdout) == view
+        env.pop("COMMONBASIS_ACTIVITY")
         run(*args, "activity", error="activity unavailable")
         db.execute("CREATE TABLE simplex_activity_statement (project_id TEXT)")
         db.commit()
@@ -195,31 +218,38 @@ def upgrade(home, run, exe):
             assert "all projects" in status["scope"] and "backups" in status["scope"]
             assert not run(*project, "activity")["attempts"]
         assert run(*args, *lookup) == view
-        env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND="local",
-                   COMMONBASIS_ACTIVITY="off")
-        flags = subprocess.check_output([exe, *args, "activity", "status"], env=env, cwd=home, timeout=45)
-        assert json.loads(flags) == {**run(*args, "activity", "status"), "client_capture": False}
-        paused = subprocess.check_output([exe, *args, *lookup], env=env, cwd=home, timeout=45)
-        assert json.loads(paused) == view
+        enabled = run(*args, "activity", "status")
+        for value in ("off", "OFF", " Off ", "0", "false", "no", ""):
+            env["COMMONBASIS_ACTIVITY"] = value
+            assert json.loads(invoke("activity", "status").stdout) == {**enabled, "client_capture": False}
+            assert json.loads(invoke(*lookup).stdout) == view
+        env.pop("COMMONBASIS_ACTIVITY")
         recorded = run(*args, "activity")
         assert len(recorded["attempts"]) == 1
         db.executescript("""
             CREATE TRIGGER stop_capture BEFORE INSERT ON simplex_activity
             BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END;
         """)
-        env.pop("COMMONBASIS_ACTIVITY")
-        for command, expected in [(lookup, view),
-                                  (["note", "Original report.", "--request", receipt["request"]], receipt)]:
-            result = subprocess.run([exe, *args, *command], env=env, capture_output=True,
-                                    cwd=home, check=True, timeout=45)
-            assert json.loads(result.stdout) == expected
-            assert b"activity unavailable" in result.stderr and b"synthetic failure" not in result.stderr
+        warned()
         assert run(*args, "activity") == recorded
         db.execute("DROP TRIGGER stop_capture")
         db.commit()
         assert run(*args, *lookup) == view
         assert not run(*second, "activity")["attempts"]
+        # Simulate a previous account in this disposable SQLite database.
+        previous = "previous-" + receipt["actor"]
+        db.execute("UPDATE simplex_receipt SET actor=? WHERE id=?", (previous, receipt["receipt"]))
+        db.commit()
+        old = run(*args, "receipt", receipt["receipt"])
+        assert old["actor"] == previous
+        another = run(*args, *retry)
+        assert another["actor"] == receipt["actor"] and another["receipt"] != old["receipt"]
+        assert run(*args, "receipt", "--request", receipt["request"]) == another
+        read, new, _ = run(*args, "activity")["attempts"][-3:]
+        assert read["actor"] == new["actor"] == another["actor"]
+        assert read["result"]["actor"] == previous and new["result"]["actor"] == another["actor"]
+        assert not new["result"]["already_at_observed_head"]
         db.execute("UPDATE simplex_activity_schema SET checksum='unknown'")
         db.commit()
         run("migrate", "--activity", error="incompatible activity schema")
-        assert run(*args, *lookup) == view
+        assert run(*args, *retry) == another
