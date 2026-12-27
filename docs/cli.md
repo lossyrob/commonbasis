@@ -79,6 +79,8 @@ If `simplex` is missing, run `install` from its original trusted launcher build.
 
 On Unix the selected build replaces the launcher process. During an installation probe, Ctrl-C or `SIGTERM` stops the probe group and leaves the previous selection in place. On Windows the launcher uses a job object so terminating the launcher also stops the selected build. If the host forbids that binding, startup fails before a writer can run. Cancellation cannot undo a committed transaction: recover the announced request key before retrying.
 
+[Try an intermediate build alongside stable](development.md) with the optional `commonbasis-dev` target. Keep ordinary operations and rollback on the managed installation.
+
 ## Recover a store
 
 Back up the database separately from the executable and profile configuration. Keep backups private: they contain the original notes and retained evidence. A reference-only receipt still needs the external archive.
