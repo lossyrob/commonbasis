@@ -898,6 +898,7 @@ async fn main() -> std::process::ExitCode {
         return std::process::ExitCode::SUCCESS;
     }
     use std::io::Write;
+    let started_ms = activity::now();
     let started = std::time::Instant::now();
     let mut capture = None;
     let mut result = run(cli, &mut capture).await;
@@ -921,6 +922,7 @@ async fn main() -> std::process::ExitCode {
                 &result,
                 output.as_deref(),
                 written,
+                started_ms,
                 started.elapsed().as_millis() as u64,
             )
             .await

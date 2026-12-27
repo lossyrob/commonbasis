@@ -240,9 +240,11 @@ impl Store {
             (0, 0)
         };
         let end = through.unwrap_or(last);
+        // A first page starts at zero and discloses any cleared prefix. A
+        // continuation must still have its range, even at the exact clear end.
         ensure!(
             (cleared..=last).contains(&end)
-                && (0..=end).contains(&after)
+                && (after == 0 || (cleared..=end).contains(&after))
                 && (1..=500).contains(&limit),
             "invalid or cleared activity range"
         );

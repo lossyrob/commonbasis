@@ -91,7 +91,7 @@ enum Kind {
     Independent,
 }
 
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
@@ -266,6 +266,7 @@ impl Capture {
         outcome: &Result<Value>,
         output: Option<&str>,
         written: bool,
+        started_ms: u64,
         elapsed: u64,
     ) -> Result<()> {
         let (op, request) = self.request;
@@ -301,7 +302,7 @@ impl Capture {
                 through = Some(self.project.last_event);
             }
         }
-        let entry = json!({"id":id, "started_ms":now().saturating_sub(elapsed),"elapsed_ms":elapsed,
+        let entry = json!({"id":id, "started_ms":started_ms,"elapsed_ms":elapsed,
             "actor":self.store.actor(),"session":self.session,"operation":op,"operation_id":self.group,
             "destination":self.destination,"observed_head":self.project.last_event,
             "client":{"name":env!("CARGO_BIN_NAME"),"version":env!("CARGO_PKG_VERSION"),

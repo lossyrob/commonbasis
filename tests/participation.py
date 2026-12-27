@@ -137,15 +137,19 @@ def exercise(home, run, other=None):
     end = str(sample("activity")["through"])
     sample("receipt", saved["receipt"])
     sample("activity", "clear", "--through", end, error="activity changed")
-    current = sample("activity")
+    current = sample("activity", "--limit", "1")
+    resume = str(current["next_after"])
     high = str(current["through"])
     run("--project", third, "activity", "clear", "--through", high, error="require --expect")
     sample("activity", "clear", "--through", high)
     empty = sample("activity")
     assert not empty["attempts"] and empty["cleared_through"] == int(high)
     sample("activity", "--through", end, error="cleared activity")
+    sample("activity", "--after", resume, "--through", high, error="cleared activity")
     assert sample("view", "--at", before["pin"]) == before
-    assert sample("activity")["attempts"][0]["seq"] > int(high)
+    fresh = sample("activity")
+    assert fresh["attempts"][0]["seq"] > int(high)
+    assert sample("activity", "--after", high, "--through", str(fresh["through"]))["attempts"] == fresh["attempts"]
     assert reader("activity") == latest and len(run(*separate, "activity")["attempts"]) == 1
     return project, args[-1]
 
