@@ -149,6 +149,21 @@ def exercise(home, run, other=None):
         assert returned["plan"]["results"][audit["latest"]["interval"] - 1]["state"] == state
     assert len({row["prefix_sha256"] for row in variants}) == 3
 
+    # Two calls can return identical bytes on different clients. Their
+    # capture results can both be true. Do not supersede one with the other.
+    paired = deepcopy(plan)
+    paired["outcomes"].append(dict(id="older-call", change="The older call is recorded.",
+                                   check="Compare caller/18 and its matching capture."))
+    paired["uses"].append(dict(consumer="older-audit", needs=["older-call", "forward", "reverse"]))
+    paired["results"].extend([
+        dict(variants[0]["plan"]["results"][1]),
+        dict(variants[1]["plan"]["results"][1], outcome="older-call", source="caller/18")])
+    pair = author("reconcile", write(paired), "--at", basis)["consumers"]
+    assert not pair["audit"]["unproven"] and pair["audit"]["latest"]["interval"] == 5
+    assert pair["older-audit"]["unproven"] == ["older-call"]
+    assert pair["older-audit"]["latest"]["older-call"] == 6
+    assert pair["both"] == final["consumers"]["both"]
+
     def reject(term, edit):
         bad = deepcopy(plan)
         edit(bad)

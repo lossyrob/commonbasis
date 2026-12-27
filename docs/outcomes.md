@@ -69,6 +69,8 @@ The result cutoff counts entries in the supplied order independently of the proj
 
 `latest` maps each reported outcome to its **one-based** position in `plan.results`. Append a replacement by naming the previous position for that outcome in `replaces`. Keep the actor, source, version and reason for each judgment. Use `observed` for a report that the scoped check succeeded, `contradicted` for contrary evidence, `deferred` for an explicit decision to wait and `unknown` for unresolved evidence. Only a latest `observed` report removes an ID from `unproven`. Check the originals before relying on the report. CommonBasis cannot authenticate these attributions or fetch those sources.
 
+**Can both reports be true at once?** Suppose two clients each made a lookup during the switch. They returned identical bytes. Only one client recorded its call. Give the calls separate outcome IDs and name the one each consumer needs. Results belong to outcomes across the plan, regardless of which proposal offered them. Reserve `replaces` for revising a judgment about the same occurrence. Keep independent evidence and disagreements visible when explaining that revision.
+
 Keep the returned `pin`, `results_through` and `prefix_sha256` together. The digest identifies the parsed plan including just that prefix. Compare it on replay. The count alone cannot detect edits. If the design or constraints change, preserve the old plan and reassess whether earlier results apply. A prefix of today's file cannot reconstruct yesterday's design.
 
 ## Share a plan through the existing inbox
