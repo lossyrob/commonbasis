@@ -53,6 +53,37 @@ def client(home, exe, backend="local", password=None):
     return run
 
 
+def development(home, release):
+    # Keep normal Cargo builds and release packaging independent of this target.
+    subprocess.run(["cargo", "build", "--locked", "--features", "development",
+                    "--bin", "commonbasis-dev"], check=True)
+    exe = binary("debug").with_name("commonbasis-dev" + release.suffix)
+    home.mkdir()
+    dev = client(home, exe)
+    version = dev("version")
+    assert version["channel"] == "development" and version["install"] is None
+    assert version["build"] == sha256(exe.read_bytes()).hexdigest()
+    error = "commonbasis-dev cannot change the managed installation"
+    dev("install", error=error)
+    assert not (home / "simplex-install").exists()
+    folder = Path(client(home, release)("install")["bin"])
+    stable = client(home, folder / ("commonbasis" + release.suffix))
+    before = stable("version")
+    assert before["install"]["current"] == before["build"]
+    dev("upgrade", "--from", release, error=error)
+    dev("rollback", error=error)
+    stable("upgrade", "--from", exe, error="staged version failed")
+    assert stable("version") == before
+    project = stable("project", "create", "two builds")["id"]
+    args = ["--project", project, "--session", "comparison"]
+    first = stable(*args, "context", "--source", "src/install.rs")
+    assert dev(*args, "context", "--source", "src/install.rs", "--at", first["pin"]) == first
+    one, two = stable(*args, "activity", "--session-filter", "comparison")["attempts"]
+    assert one["client"]["name"] == "simplex" and two["client"]["name"] == "commonbasis-dev"
+    assert two["client"]["commit"] == version["commit"]
+    assert one["pin"] == two["pin"] == first["pin"]
+
+
 def dual_commands(home, release, debug):
     primary = release.with_name("commonbasis" + release.suffix)
     new = client(home, primary)
@@ -952,6 +983,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="simplex test ") as temp:
         root = Path(temp)
         release, debug = binary("release"), binary("debug")
+        development(root / "development", release)
         dual_commands(root / "primary", release, debug)
         installed = installation(root, release, debug)
         local_recovery(root, installed)

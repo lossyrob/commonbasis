@@ -11,6 +11,16 @@ description = "CommonBasis: share project findings across independent agent sess
 name = "commonbasis"
 path = "src/commonbasis.rs"
 
+[features]
+development = []
+
+[[bin]]
+name = "commonbasis-dev"
+path = "src/development.rs"
+required-features = ["development"]
+test = false
+bench = false
+
 [dependencies]
 anyhow = "1"
 base64 = "0.22"

@@ -418,11 +418,15 @@ async fn run(cli: Cli, observation: &mut Option<activity::Capture>) -> Result<Va
         "--expect-destination requires an existing project command"
     );
     if matches!(command, Command::Version) {
-        return Ok(json!({
+        let mut version = json!({
             "version": env!("CARGO_PKG_VERSION"), "commit": env!("SIMPLEX_REVISION"),
             "tree": env!("SIMPLEX_TREE"), "target": env!("SIMPLEX_TARGET"),
             "build": build_id()?, "schema": SCHEMA, "install": install::status()?,
-        }));
+        });
+        if install::development() {
+            version["channel"] = json!("development");
+        }
+        return Ok(version);
     }
     match command {
         Command::Install => return install::switch(install::Action::Install),
