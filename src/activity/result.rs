@@ -349,6 +349,25 @@ pub(super) fn project(op: &str, data: &Value) -> Value {
             "incoming": index.routes(&data["incoming"]), "outgoing": index.routes(&data["outgoing"])}),
         "plan" => json!({"focus":data["focus"], "plan":index.timeline(&data["plan"]),
             "targets":keyed(&data["targets"], |_, t| index.timeline(t))}),
+        "reconcile" => {
+            for id in rows(&data["thread"]) {
+                index.receipt_id(id);
+            }
+            let mut projection = fields(
+                data,
+                &[
+                    "receipt",
+                    "thread",
+                    "results_through",
+                    "prefix_sha256",
+                    "other_source_claims",
+                ],
+            );
+            projection["basis"] = data["plan"]["basis"].clone();
+            projection["records"] = index.records(&data["records"]);
+            projection["original"] = index.records(&data["original"]);
+            projection
+        }
         "withdrawal" => index.withdrawal(data),
         "note" | "relate" | "receipt" => index.receipt(data),
         "preview" => index.preview(data),

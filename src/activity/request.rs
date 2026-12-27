@@ -26,6 +26,15 @@ pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
             compact(&mut selector);
             ("find", json!({"selector":selector,"at":at}))
         }
+        Command::Reconcile {
+            receipt,
+            at,
+            results_through,
+            ..
+        } => (
+            "reconcile",
+            json!({"receipt":receipt, "at":at, "results_through":results_through}),
+        ),
         Command::Trace {
             id,
             withdrawal,

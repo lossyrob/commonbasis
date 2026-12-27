@@ -9,6 +9,7 @@ pub mod activity;
 pub mod context;
 pub mod evidence;
 pub mod navigation;
+pub mod reconcile;
 pub mod review;
 pub const SCHEMA: i64 = 4;
 const INTAKE: &str = include_str!("../migrations/001-intake.sql");
