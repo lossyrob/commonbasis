@@ -82,6 +82,11 @@ def development(home, release):
     assert one["client"]["name"] == "simplex" and two["client"]["name"] == "commonbasis-dev"
     assert two["client"]["commit"] == version["commit"]
     assert one["pin"] == two["pin"] == first["pin"]
+    export = home / "comparison.html"
+    dev(*args, "activity", "--session-filter", "comparison", "--html", export)
+    html = export.read_text(encoding="utf-8")
+    data = html.split('<script id="activity" type="application/json">')[1].split("</script>")[0]
+    assert json.loads(data)["attempts"] == [one, two]
 
 
 def dual_commands(home, release, debug):
