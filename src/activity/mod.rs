@@ -286,7 +286,7 @@ impl Capture {
         } else {
             Value::Null
         };
-        if matches!(op, "note" | "relate" | "publish")
+        if matches!(op, "note" | "relate" | "publish" | "workstream-record")
             && let Some(event) = data["event"].as_i64()
         {
             result["already_at_observed_head"] = json!(event <= self.project.last_event);

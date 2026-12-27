@@ -119,6 +119,17 @@ enum Command {
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },
+    /// Recover proposed work, reported decisions and evidence, or contribute one attributed entry.
+    Workstream {
+        #[command(flatten)]
+        query: WorkArgs,
+        /// Replay the full project view pin, including pending findings.
+        #[arg(long, conflicts_with = "record")]
+        at: Option<String>,
+        /// Reuse on retry with the same entry, project UUID and trusted destination.
+        #[arg(long, requires = "record")]
+        request: Option<Uuid>,
+    },
     /// Compare proposed outcomes and reported evidence for each downstream use.
     Reconcile {
         /// Local JSON plan. Use context --source PATH to find a retained plan instead.
@@ -316,6 +327,23 @@ struct ReceiptArgs {
     id: Option<Uuid>,
     #[arg(long)]
     request: Option<Uuid>,
+}
+
+#[derive(Args)]
+#[group(required = true, multiple = false)]
+struct WorkArgs {
+    /// Exact file, issue or other source.
+    #[arg(long)]
+    source: Option<String>,
+    /// Any entry or reply in this project.
+    #[arg(long)]
+    receipt: Option<Uuid>,
+    /// A project event number (the first proposal identifies the workstream).
+    #[arg(long, value_parser = clap::value_parser!(i64).range(1..))]
+    event: Option<i64>,
+    /// Submit a JSON entry as an unreviewed note. Requires --request.
+    #[arg(long, requires = "request")]
+    record: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -549,6 +577,35 @@ async fn execute(
     // A connection is a separately reviewable note. Preserve the usual
     // destination, request, provenance and submission checks.
     let command = match command {
+        Command::Workstream {
+            query: WorkArgs {
+                record: Some(path), ..
+            },
+            request,
+            ..
+        } => {
+            ensure!(
+                expected.is_some() && Uuid::parse_str(selector).is_ok(),
+                "workstream entries require the project UUID and --expect-destination"
+            );
+            let draft =
+                serde_json::from_slice(&read_bytes(&path)?).context("invalid workstream entry")?;
+            let finding = store.work_finding(project, draft).await?;
+            let request = request.context("workstream entry requires --request")?;
+            eprintln!("project={} request={request}", project.id);
+            return Ok(json!(
+                store
+                    .submit(
+                        project,
+                        finding,
+                        request,
+                        &std::env::var("SIMPLEX_RUN")
+                            .unwrap_or_else(|_| Uuid::new_v4().to_string()),
+                        &build_id()?
+                    )
+                    .await?
+            ));
+        }
         Command::Relate {
             receipt,
             reason,
@@ -574,6 +631,21 @@ async fn execute(
         other => other,
     };
     Ok(match command {
+        Command::Workstream { query, at, .. } => {
+            use simplex::store::workstream::Query;
+            let through = match at {
+                Some(pin) => store.cutoff(project, &pin, false).await?,
+                None => project.last_event,
+            };
+            let selector = if let Some(event) = query.event {
+                Query::Event(event)
+            } else if let Some(receipt) = query.receipt {
+                Query::Receipt(receipt)
+            } else {
+                Query::Source(query.source.context("missing workstream selector")?)
+            };
+            json!(store.workstream(project, selector, through).await?)
+        }
         Command::Reconcile {
             file,
             receipt,

@@ -11,6 +11,7 @@ pub mod evidence;
 pub mod navigation;
 pub mod reconcile;
 pub mod review;
+pub mod workstream;
 pub const SCHEMA: i64 = 4;
 const INTAKE: &str = include_str!("../migrations/001-intake.sql");
 const REVIEW: &str = include_str!("../migrations/002-review.sql");

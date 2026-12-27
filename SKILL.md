@@ -72,6 +72,13 @@ absolute path on another machine can match and allow a guarded write.
   evidence can leave relevant work undiscovered.
 - `commonbasis find TEXT` searches reviewed claims only. `commonbasis trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
+- To return to work from an affected file or issue, try
+  `commonbasis workstream --source PATH`. Use `--event N` or `--receipt UUID`
+  for the other end of a handoff. Follow the reported adoption to its proposal
+  and scope, check who accepted, and read objections and the evidence behind
+  each `reconsider`. Empty results cover declared routes only. A late answer
+  belongs to its request. Confirm authority and effect separately. See
+  [workstreams](docs/workstreams.md) before contributing an entry.
 - For a proposed change with several consumers, compare an outcome plan with
   `commonbasis reconcile PLAN.json --results-through 0`. Start a return at the
   receiving file with `context --source PATH`. For a retained plan, use
