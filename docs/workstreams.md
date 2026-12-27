@@ -1,0 +1,84 @@
+# Return to a workstream
+
+A team adopted a comparison test. Its expected output came from a proposal the team never adopted. Someone reports that the expected and actual outputs used the same parser. Which check needs a second look? Who can change the test? Does an earlier “done” apply?
+
+## Start from the work
+
+On a verified [project and destination](cli.md), check [activity capture](activity.md) before looking up sensitive material. Start with the **exact** file or issue URL. Use the returned full `pin` to compare another route at the same cutoff. Substitute the event number or receipt UUID from your project.
+
+```sh
+commonbasis workstream --source consumer.rs
+commonbasis workstream --receipt UUID --at PIN
+commonbasis workstream --event N --at PIN
+```
+
+1. Follow `matched` into `entries` or `replies`. Each workstream has the project event number of its first proposal. Match `streams[stream].adoptions` keys to adoption events and their values to the acceptances of **that adoption**. Inspect the referenced proposal, discretion, escalation conditions and accepted scope. An empty list of acceptances leaves that responsibility unconfirmed here. A proposal or selection alone leaves adoption open.
+2. Check `objections` before relying on any entry. The keys are entry events, the values are reply events. Read the original thread. Someone can report a decision made elsewhere. The receipt's store actor and the reported `by` can differ. Verify authority at the source, especially on a shared login.
+3. Look up the **adopted proposal event** in `checks`. Read its reports and reasons to `reconsider`. For a borrowed check, follow the exact source proposal and check, even if there are later versions. Read the reason on the receiving check's `uses` edge. Inspect the test run and the origin of the reference.
+4. Follow `requests` from each question to its answer events. Check the proposal, check and external revision on the original request. An old answer stays there. Verify the effect before recording an assessment or relying on the result.
+
+In the [comparison example](../tests/workstream.py), the maintainer can ask for an independently derived reference and repeat just that comparison. The delivery check depends on it. The control used only the reporting format and has its own reference. A separate rollout delay does not affect either comparison. The original match remains a reported observation. Independence needs review. A redesign that drops the dependency also needs its own evidence.
+
+## Contribute one change
+
+Every entry is an ordinary, **unreviewed** note. Use an authorized project, its UUID and a previously verified destination. Get a full `at:` pin from `workstream` or `view` before drafting. Save a fresh request UUID and the original file for [retries](cli.md). Keep the same backend and project on every call.
+
+```sh
+commonbasis --project UUID --expect-destination FINGERPRINT workstream --record entry.json --request REQUEST_UUID
+```
+
+For example, replace `PIN` with that full pin and give the real source revision. The source can be a commit path, issue or discussion. The client records the locator without opening it.
+
+```json
+{
+  "source": "consumer.rs",
+  "revision": "design-v1",
+  "basis": "PIN",
+  "entry": {
+    "by": "test team",
+    "reason": "Choose a reference before spending time on a live trial.",
+    "action": {
+      "kind": "proposal",
+      "intent": "Establish whether the new reader agrees with an independent reference.",
+      "checks": [{
+        "id": "comparison",
+        "consumer": "release maintainer",
+        "outcome": "The expected output was produced independently.",
+        "verify": "Trace both outputs to their original parser and run."
+      }]
+    }
+  }
+}
+```
+
+Save the receipt and its project `event`. Refresh the pin before referring to that event. Each additional entry has its own source, revision, basis, reported author and reason. Replace just the action shape as needed. References below are project event numbers visible at the entry's basis.
+
+| Action kind | Required information | What it records |
+| --- | --- | --- |
+| `proposal` | `intent`, `checks` | Start a stream or supply `revises` with a prior proposal event in that stream. Provide the complete revised design. Forks can coexist. |
+| `select` | `proposal` | Choose a starting point. Explain alternatives and why the order matters in the reason. |
+| `adopt` | `proposal`, `discretion`, `escalate` | Report adopting this version. Optionally name the adoption it `replaces` in this stream. |
+| `accept` | `adoption`, `scope` | Record who accepted which responsibility. |
+| `request` | `proposal`, `check`, `ask` | Identify the decision or check someone was asked to make. |
+| `answer` | `request`, `reply` | Preserve the answer to that exact request. |
+| `assess` | `proposal`, `check`, `state`, `next` | Report `observed`, `contradicted`, `unknown` or `deferred`. Give the actual evidence, limits and next owner. Optionally name the assessment it `replaces` for that same version and check. |
+
+A check can also carry these lists.
+
+- `requires` names earlier checks in this version by ID. Reserve it for real dependencies. To learn from a failed prototype, make answering the question a check of its own. A failure that reached the intended condition can answer it. A setup error leaves it open. Keep proof that the prototype works and authority to go live separate. Record staffing preferences in the rationale.
+- `uses` names contributions. For example, `[{"proposal":8,"check":"oracle","reason":"Supplies the expected output","relies":true}]` borrows one promise from proposal 8. Use `false` for a reference that should aid discovery without propagating a concern.
+- `claims` names reviewed claim IDs relied on at the proposal's basis. Read the current `records` and compare with the original view. Use [outcome reconciliation](outcomes.md) for a portable plan, alternative coverage and additional reviewed dependencies. Workstreams follow explicitly named claims.
+
+## Interpret changes
+
+- Keep three cutoffs straight. The read pin bounds all project arrivals. Each entry's basis says which arrivals its author could reference. Its source revision identifies the external evidence or decision. Neither pin proves an external change was observed.
+- No assessment carries automatically to another proposal. Give a fresh assessment with a reason if an old observation still applies. Preserve the original result. Changing an adoption leaves earlier acceptances on the earlier adoption.
+- A replacement suppresses only the named event from the summary. History remains in `entries`. Competing replacements coexist. A challenge, correction or withdrawal anywhere in a replacement's reply thread keeps it from suppressing its predecessor. A corroboration alone raises no objection. Inspect even a lone disputed report. The reader never settles a disagreement.
+- `reported` is null for no current assessment or several. A single report retains its stated value alongside any prompt to revisit it. An objection on the proposal or a current report, competing reports, or a changed or challenged named claim prompts review. A prerequisite or relied-on check without one observed, unflagged report prompts its dependents. An empty `reconsider` list alone says nothing about success.
+- A returning director can continue independent work and route the smallest outstanding question to the person who can decide. Check the source of “proceed” and its scope. A later “done” can answer a question without authorizing a new one. CommonBasis does not schedule work or publish reviewed claims from these entries.
+
+## Coverage and cost
+
+The reader scans project history and receipts through the pin. Exact entry and reply matches, current reviewed evidence, selected inputs, open claim objections and publication events can lead to a proposal. `matched` includes the referencing proposal for a reviewed route. The reader follows declared borrowing in both directions across revisions and includes each connected entry once. A shared method can bring in several streams. The result has no pagination. Check `invalid` for project events with malformed marked entries. An empty result cannot rule out work recorded another way. Try [ordinary context and history](cli.md) as well.
+
+The versioned note marker is `commonbasis:workstream:v1` followed by a newline and JSON. Older clients see a note. A proposal supports 1–256 checks with unique IDs up to 128 bytes. The encoded note is limited to 64 KiB and its source, revision and basis together to 8192 bytes. There is no store migration. [Activity](activity.md) can join a `workstream-record` attempt or a `workstream` return to its receipts. The lookup records the selector, returned identities and assessment references. Inspect the receipts for the rationale. A returned result cannot establish reliance.
