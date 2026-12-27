@@ -120,8 +120,16 @@ def exercise(home, run, other=None):
     add("answer", request=decision, reply="Done", error="expected a request")
     add("adopt", proposal=method, discretion="x", escalate="y", replaces=decision,
         error="same workstream")
-    write("note", "commonbasis:workstream:v1\nmalformed")
-    assert lookup()["invalid"]
+    # Invalid events describe the whole project, even after withdrawal.
+    # They must not turn an unrelated empty search into a hit in activity.
+    bad = write("note", "commonbasis:workstream:v1\nmalformed", "--source", "bad.md")
+    assert lookup()["invalid"] == [bad["event"]]
+    write("note", "Wrong format", "--withdraws", bad["receipt"])
+    assert not lookup("missing.rs")["entries"]
+    calls = read("activity", "--session-filter", "receiver", "--limit", "500")["attempts"]
+    hit, miss = [call["result"] for call in calls[-2:]]
+    assert hit["invalid"] == miss["invalid"] == [bad["event"]]
+    assert hit["miss"] is False and miss["miss"] is True
     history = read("activity", "--receipt", target)["attempts"]
     assert {a["operation"] for a in history} >= {"workstream", "workstream-record"}
     assert "private rationale" not in json.dumps(history)

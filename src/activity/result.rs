@@ -361,8 +361,8 @@ pub(super) fn project(op: &str, data: &Value) -> Value {
             projection["replies"] = each(&data["replies"], |r| index.receipt(r));
             projection["records"] = index.records(&data["records"]);
             projection["checks"] = data["checks"].clone();
-            projection["miss"] =
-                json!(rows(&data["entries"]).is_empty() && rows(&data["invalid"]).is_empty());
+            // Invalid markers are project-wide diagnostics, independent of this selector.
+            projection["miss"] = json!(rows(&data["entries"]).is_empty());
             projection
         }
         "reconcile" => {
