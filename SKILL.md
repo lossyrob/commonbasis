@@ -72,6 +72,13 @@ absolute path on another machine can match and allow a guarded write.
   evidence can leave relevant work undiscovered.
 - `commonbasis find TEXT` searches reviewed claims only. `commonbasis trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
+- For a proposed change with several consumers, compare an outcome plan with
+  `commonbasis reconcile PLAN.json --results-through 0`. Start a return at the
+  receiving file with `context --source PATH`. For a retained plan, use
+  `commonbasis reconcile --receipt UUID --at PIN`. Check the thread, what each
+  option omits, changed claims and the underlying evidence. Record the plan
+  version, result count and digest alongside the project pin. A report of
+  success cannot authorize downstream work. See [outcome plans](docs/outcomes.md).
 - To find plans that may still rely on an earlier assessment, run
   `commonbasis find --changed-targets --at PIN` at the end of the return.
   Trace each relevant ID at that pin. Inspect outgoing links with

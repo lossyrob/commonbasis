@@ -350,8 +350,8 @@ pub(super) fn project(op: &str, data: &Value) -> Value {
         "plan" => json!({"focus":data["focus"], "plan":index.timeline(&data["plan"]),
             "targets":keyed(&data["targets"], |_, t| index.timeline(t))}),
         "reconcile" => {
-            for id in rows(&data["thread"]) {
-                index.receipt_id(id);
+            for entry in rows(&data["thread"]) {
+                index.receipt_id(&entry["receipt"]);
             }
             let mut projection = fields(
                 data,

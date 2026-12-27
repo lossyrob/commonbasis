@@ -2,7 +2,7 @@
 //! The input is a plan, never a reviewed change or a scheduling instruction.
 use super::navigation::{LinkKind, Search};
 use super::review::{Account, Reading};
-use super::{Project, Store, evidence};
+use super::{Project, Relation, Store, evidence};
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -76,12 +76,31 @@ pub struct Reconciliation {
     prefix_sha256: String,
     plan: Plan,
     receipt: Option<Uuid>,
-    thread: Vec<String>,
+    thread: Vec<ThreadEntry>,
+    suggested_checks: BTreeMap<String, Check>,
     records: BTreeMap<String, Reading>,
     original: BTreeMap<String, Reading>,
     other_source_claims: BTreeSet<String>,
     consumers: BTreeMap<String, Comparison>,
     scope: &'static str,
+}
+
+#[derive(Serialize)]
+struct ThreadEntry {
+    receipt: String,
+    event: i64,
+    relation: Option<Relation>,
+    partial: bool,
+}
+
+// Offer a check once, with the reason and the consumers who may need it.
+// The owner still decides whether it applies or is already covered.
+#[derive(Serialize)]
+struct Check {
+    revision: i64,
+    question: String,
+    recorded_next: String,
+    consumers: BTreeSet<String>,
 }
 
 #[derive(Serialize, Default)]
@@ -127,6 +146,16 @@ impl Plan {
         );
         unique(self.uses.iter().map(|u| &u.consumer))?;
         unique(self.proposals.iter().map(|p| &p.id))?;
+        // A small retained file can expand to a large cross-product. Reject
+        // oversized comparisons before copying outcome IDs for every option.
+        let cells = ids
+            .len()
+            .saturating_mul(self.uses.len())
+            .saturating_mul(self.proposals.len());
+        ensure!(
+            cells <= 100_000 && ids.iter().all(|id| id.len() <= 256),
+            "split this comparison into smaller plans or shorten outcome IDs"
+        );
         for u in &self.uses {
             ensure!(!u.needs.is_empty(), "empty consumer needs");
             check(&u.needs)?;
@@ -307,7 +336,12 @@ impl Store {
                     if r.receipt == id.to_string() {
                         ensure!(r.event > basis, "proposal basis must precede receipt");
                     }
-                    thread.push(r.receipt);
+                    thread.push(ThreadEntry {
+                        receipt: r.receipt,
+                        event: r.event,
+                        relation: r.finding.relation,
+                        partial: r.finding.part.is_some(),
+                    });
                 }
             }
             view.account
@@ -331,8 +365,22 @@ impl Store {
             }
         }
         wanted.extend(other_source_claims.iter().cloned());
-        for comparison in consumers.values() {
-            wanted.extend(comparison.unmapped_dependencies.iter().cloned());
+        let mut suggested_checks = BTreeMap::new();
+        for (consumer, comparison) in &consumers {
+            for id in &comparison.unmapped_dependencies {
+                wanted.insert(id.clone());
+                let target = &current.claims[id];
+                let check = suggested_checks.entry(id.clone()).or_insert_with(|| Check {
+                    revision: target.last_reviewed,
+                    question: format!(
+                        "Does this prerequisite apply here, and what covers it? {}",
+                        target.change.claim.text
+                    ),
+                    recorded_next: target.change.next.clone(),
+                    consumers: BTreeSet::new(),
+                });
+                check.consumers.insert(consumer.clone());
+            }
         }
         current.claims.retain(|id, _| wanted.contains(id));
         original.claims.retain(|id, before| {
@@ -348,6 +396,7 @@ impl Store {
             plan,
             receipt,
             thread,
+            suggested_checks,
             consumers,
             records: current.claims,
             original: original.claims,

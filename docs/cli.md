@@ -10,6 +10,8 @@ Use synthetic examples or material approved for the selected store. All particip
 
 [Maintaining a project](maintaining-a-project.md) follows a release commitment from an ordinary issue through a changed finding and back to the owner’s plan.
 
+[Compare proposed outcomes](outcomes.md) with `commonbasis reconcile PLAN.json`. Follow a plan from a receiving file and check which uses still lack evidence after delivery.
+
 ## Try it locally
 
 With rustup and a native linker, build from the repository root. The toolchain and crate versions are pinned. Use `target/release/commonbasis` on Unix or `.\target\release\commonbasis.exe` in PowerShell wherever the examples say `commonbasis`. Cargo builds both names; `cargo run` defaults to `commonbasis`. Separately compiled executables can have different digests.
