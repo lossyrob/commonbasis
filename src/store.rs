@@ -5,6 +5,7 @@ use sqlx::{AnyConnection, Connection, Row, any::AnyRow, query, query_scalar};
 use std::collections::HashMap;
 use uuid::Uuid;
 
+pub mod activity;
 pub mod context;
 pub mod evidence;
 pub mod navigation;
@@ -118,6 +119,7 @@ pub enum SchemaMode {
     Check,
     CreateLocal,
     Migrate,
+    MigrateWithActivity,
 }
 
 impl Store {
@@ -191,8 +193,8 @@ impl Store {
 
     async fn check_schema(&mut self, mode: SchemaMode) -> Result<()> {
         let postgres = self.postgres_endpoint.is_some();
-        let initialize =
-            mode == SchemaMode::Migrate || (!postgres && mode == SchemaMode::CreateLocal);
+        let upgrade = matches!(mode, SchemaMode::Migrate | SchemaMode::MigrateWithActivity);
+        let initialize = upgrade || (!postgres && mode == SchemaMode::CreateLocal);
         let migrations = [INTAKE, REVIEW, EVIDENCE, PARTS];
         let checksums =
             migrations.map(|sql| format!("{:x}", Sha256::digest(sql.replace("\r\n", "\n"))));
@@ -241,7 +243,7 @@ impl Store {
         }
         for i in rows.len()..migrations.len() {
             ensure!(
-                fresh || mode == SchemaMode::Migrate,
+                fresh || upgrade,
                 "store schema {}; this client requires version {SCHEMA}; contact the maintainer",
                 rows.len()
             );
@@ -251,6 +253,9 @@ impl Store {
                 .bind(&checksums[i])
                 .execute(&mut *tx)
                 .await?;
+        }
+        if fresh || mode == SchemaMode::MigrateWithActivity {
+            activity::provision(&mut tx, postgres).await?;
         }
         tx.commit().await?;
         Ok(())

@@ -10,6 +10,17 @@ for the examples below, or pass `--backend NAME --project UUID` on each call.
 An Entra profile uses the current Azure CLI sign-in. If that fails, stop and
 report it. Do not log in, switch accounts or fall back to another store.
 
+Before a sensitive lookup, run `commonbasis activity status`. New stores and
+stores upgraded with `migrate --activity` save project calls automatically,
+including exact searches and misses. Other clients using the database can
+read them. Backups and exports can retain them. For work that requires no
+activity writes, set `COMMONBASIS_ACTIVITY=off` for the client. This also
+silences the warning on each capture attempt in a store without activity.
+A warning after a request line does not imply the submission failed. Use
+`--session LABEL` across calls and `--operation-id LABEL` across pages or
+retries. `commonbasis activity` shows recorded attempts. Gaps are possible.
+Output alone cannot show what a participant read or used.
+
 For a verified handoff, compare `commonbasis destination` with the expected
 project UUID and fingerprint from a trusted source. Pass `--expect-destination FINGERPRINT`
 on every project command, especially `note` and retries. A copied store can

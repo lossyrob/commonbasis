@@ -20,6 +20,8 @@ Confirm the scope, sources, trigger, role and routes before acting. If unclear, 
 
 If using CommonBasis, run `commonbasis version` and `commonbasis skill` on the trusted executable. On older installations that only provide `simplex`, run `simplex version` and `simplex skill` instead. Follow that version's instructions. Verify the intended store before connecting and match the returned project name and UUID before using project data. Never infer the destination from a default or create a substitute. On a mismatch, stop using that destination and report the gap.
 
+When a read-only assignment rules out database writes, set `COMMONBASIS_ACTIVITY=off` before project reads. Clients with [activity](activity.md) can save exact queries without changing project events. Check `activity status` on those clients.
+
 ## Run one pass
 
 Start with the owner's intended action, its conditions, the last useful time to change it and what can proceed independently. Record unknowns. Use all three ways in:

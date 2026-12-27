@@ -4,6 +4,8 @@
 
 One client can submit a sentence and another can discover it without a receipt ID. A maintainer can publish a **reviewed claim** with the evidence and reasoning behind it. A fresh view shows later challenges beside the claim. Reading never consumes a note. CommonBasis does not judge the evidence, send notifications or synchronize stores.
 
+**Before a lookup** run `commonbasis activity status` with your selected project. New stores and those upgraded with `migrate --activity` save calls automatically for **all projects**. Exact searches, including misses, can reach other clients and backups. On a store without activity tables the client warns on stderr after each capture attempt. Set `COMMONBASIS_ACTIVITY=off` to pause this client and silence that warning. [Follow the work across sessions](activity.md) with `commonbasis activity`.
+
 Use synthetic examples or material approved for the selected store. All participants using one login share its access. Run labels distinguish sessions, not independent witnesses. Notes persist; there is no redaction command.
 
 [Maintaining a project](maintaining-a-project.md) follows a release commitment from an ordinary issue through a changed finding and back to the owner’s plan.
@@ -204,7 +206,7 @@ Upgrade all clients sharing a home before adding a managed profile. Even builds 
 
 Build on each machine. Use an existing disposable PostgreSQL database with a trusted TLS certificate. Configure each machine locally; the names `lab` and `team` are arbitrary. The example below uses environment-backed profiles. With `--postgres`, the URL must name a user, host and database, with no password, query or fragment. Use `--ca-cert PATH` for a private certificate authority. Hostname verification is required.
 
-**Maintainer on A:** `migrate` creates the tables in the current schema and checks the embedded migrations on subsequent runs. It does not provision a server, database or users.
+**Maintainer on A:** `migrate` creates the tables in the current schema and checks the embedded migrations on subsequent runs. It does not provision a server, database or users. A new store includes activity. An existing store keeps its previous capture setting. See [the separate store-wide upgrade](activity.md#prepare-the-store) before enabling activity there.
 
 ```sh
 commonbasis backend add lab --postgres postgresql://user@db.example.org/simplex
@@ -340,7 +342,7 @@ commonbasis --expect-destination FINGERPRINT preview-set changes.json
 commonbasis --expect-destination FINGERPRINT publish-set changes.json --digest SET_DIGEST
 ```
 
-**Review before publishing.** Preview reads one event cutoff (`through`) without writing. Inspect each `changes` entry as a single preview, including `candidate`, `inputs` and `challenges`. Save the file and preview privately. The top-level `digest` binds the destination, reviewer and ordered member digests. Only use that value for `SET_DIGEST`. The ordered `requests` are stable member UUIDs, not additional approvals.
+**Review before publishing.** Preview reads one event cutoff (`through`) without changing project events. The client can still write [activity](activity.md). Inspect each `changes` entry as a single preview, including `candidate`, `inputs` and `challenges`. Save the file and preview privately. The top-level `digest` binds the destination, reviewer and ordered member digests. Only use that value for `SET_DIGEST`. The ordered `requests` are stable member UUIDs, not additional approvals.
 
 **What gets rechecked?** Publication takes one project write lock and rechecks every member before inserting anything into history. A changed member, stale base or new challenge, correction or withdrawal affecting a member's selected or previously reviewed inputs stops the set. Excerpt scope still matters. Unrelated arrivals are neither selected nor a reason to reject the set.
 
@@ -437,7 +439,7 @@ Look up both receipts in `notes` by `arrival.receipt`. This list includes their 
 
 The default page covers 20 matching events across both lists. Choose 1–500 with `--limit`. Repeat the **same selector** with `--at PIN --after NEXT_AFTER` until `next_after` is null, even if every match on a page was withdrawn. The pin fixes the inclusive end. The offset skips matching events through that number. Related notes may repeat across pages, and reviewed IDs repeat on every page. A single long thread can be large.
 
-Keep the output private. Even an empty result contains the selector and its value. For a private replay use `selector`, `pin`, `after` and `limit` at the same trusted destination. UUIDs use canonical spelling. The CLI never writes the query to the project.
+Keep the output private. Even an empty result contains the selector and its value. For a private replay use `selector`, `pin`, `after` and `limit` at the same trusted destination. UUIDs use canonical spelling. The exact query can appear in [shared activity](activity.md), separately from project events.
 
 **When a search misses**, check the destination, range, spelling, old paths and fragments. Try text from a nearby test or the issue, then check the source itself. Search follows one explicit connection at a time. It cannot infer aliases, search attachment bytes or find material no one recorded. A silent lookup leaves coverage open.
 
@@ -493,7 +495,7 @@ commonbasis --expect-destination FINGERPRINT context --topic "Friday cutover"
 
 Each suggestion is a separate pending note. Choose places where it could change what someone checks. The last command takes a fresh view. The old pin will still show the miss. If a link is misleading, reply to **the suggestion receipt** with `note "Reason" --challenges SUGGESTION`. The submitting account can use `--withdraws` and suggest a better target. Reply to the original when disputing the report itself. Use the usual [submission and retry procedure](#revisit-a-finding), including the original project UUID and request key on retry.
 
-The CLI never saves searches as project events. If an important miss has no known report, an authorized contributor can leave a short `note` describing the decision, what remains unknown and a safe source. Avoid copying private queries or logs. Later, connect a discovery and check the old and new views. [Our first use](../experiments/factory/ongoing/contribution-context.md) shows the cost of those extra notes.
+Searches can be saved in [activity](activity.md) in this database. They never advance project events. If an important miss has no known report, an authorized contributor can leave a short `note` describing the decision, what remains unknown and a safe source. Avoid copying private queries or logs. Later, connect a discovery and check the old and new views. [Our first use](../experiments/factory/ongoing/contribution-context.md) shows the cost of those extra notes.
 
 ### Review a suggested connection
 

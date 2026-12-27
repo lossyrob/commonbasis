@@ -106,7 +106,7 @@ The submitting client writes an ordinary schema 4 note. Its text is the reason. 
 
 This representation preserves the fields older clients use to retry or compute a review digest. They can read the locator as text. Any client can construct one, so it confers no trust. The writer checks the earlier receipt in the same project under the write lock. The reader resolves only an earlier local receipt. A dangling locator from an older client remains ordinary text. Suggestions never fetch their targets.
 
-The query scans receipt rows in batches at one full view pin and retains thread membership through that event. A late reply can qualify the first hit. It loads complete threads for selected matches and returns the reviewed IDs for the same selector separately. This costs a scan per page, memory for membership and the selected threads, and the usual cost of reconstructing the reviewed account. There is no index, model call or search log. If repeated use makes scans or long threads costly, measure that separately from the effort of evaluating suggestions.
+The query scans receipt rows in batches at one full view pin and retains thread membership through that event. A late reply can qualify the first hit. It loads complete threads for selected matches and returns the reviewed IDs for the same selector separately. This costs a scan per page, memory for membership and the selected threads, and the usual cost of reconstructing the reviewed account. The scan needs no index or model call. The CLI can record the selector and returned identities in [shared activity](../activity.md) in this store, separate from the project events. If repeated use makes scans or long threads costly, measure that separately from the effort of evaluating suggestions.
 
 ### An illustrative interaction
 
@@ -176,7 +176,7 @@ Before fixing the link schema or hierarchy, revisit [when a relationship needs i
 
 **Correct.** A correction gets its own receipt and advances the affected input's review version atomically. Before publication it invalidates a preview using that input; after publication it appears alongside the affected conclusion. Unlinked reports remain discoverable without blocking publication.
 
-**Preview.** Keep the preview read-only. Bind its digest to the project, base revision, selected input versions, proposed edits and explicitly supplied passage bytes by hash. Never implicitly read a file or fetch a link.
+**Preview.** Keep the preview read-only with respect to project events. The CLI can save activity about the attempt, including proposed identifiers and a digest. Bind the preview digest to the project, base revision, selected input versions, proposed edits and explicitly supplied passage bytes by hash. Never implicitly read a file or fetch a link.
 
 **Publish.** Serialize all project writes before checking current state: acquire the project row lock in PostgreSQL or start an immediate write transaction in SQLite. Allocate event numbers under that same lock. Check the retry key first, then verify the expected head, input versions, references and hashes. In that transaction record new evidence, reviewed changes, explanations and dispositions, advance the head and save the retry result. Enforce one successor per parent. On conflict require fresh review. Never silently rebase.
 
