@@ -14,6 +14,8 @@ Use synthetic examples or material approved for the selected store. All particip
 
 [Discover project context](discovery.md) with `commonbasis discover "Who can integrate this change?"`. Combine a question with a file, topic, receipt, claim or workstream event. Check which starting points matched, why a record surfaced and which decisions need verification.
 
+[Revisit a source](revisit.md) with `commonbasis revisit --source PATH --since SAVED_PIN`. Recover earlier citations, changes and open objections even when the latest summary omits a decision.
+
 [Return to a workstream](workstreams.md) with `commonbasis workstream --source PATH`. Recover the proposal people adopted, who accepted responsibility and which checks a correction affects.
 
 ## Try it locally

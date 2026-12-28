@@ -2,6 +2,8 @@
 
 A handoff says “proceed”. Which version did the person agree to? A later note says “done”. What did it answer? Start with the question or something you already have. You do not need to guess the maintainer's filing system.
 
+Already have a file or issue and a saved view? [Revisit the source](revisit.md) to check what changed, including decisions that dropped the citation.
+
 On the [verified project](cli.md), check `commonbasis activity status` before searching. Exact questions and selectors, including misses, can reach other clients and backups. Use the original locator, including any fragment. Substitute your own project values.
 
 ```sh

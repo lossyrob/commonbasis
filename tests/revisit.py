@@ -96,6 +96,19 @@ def exercise(home, run, earlier, other=None):
     assert route["anchor"]["withdrawn"] and not route["anchor_at_start"]["withdrawn"]
     assert lookup("--at", pending["pin"]) == pending
 
+    # One hop follows a dependency in either direction. It cannot make
+    # every other user of a shared check relevant to the owner reply.
+    outward = read("revisit", "--source", "owner/reply", "--since", saved, "--at", end)
+    assert by_claim(outward).keys() == {"choice", "repair", "check"}
+    assert by_claim(outward)["check"]["anchor"] is None
+    assert by_claim(outward, "link").keys() == {"repair"}
+    control = objections["check"]["relation"]["corrects"]
+    write("relate", control, "Verify this run", "--source", "qa/stop")
+    inward = read("revisit", "--source", "qa/stop", "--since", saved)
+    assert by_claim(inward).keys() == {"repair", "log", "check"}
+    assert by_claim(inward, "link").keys() == {"repair", "log"}
+    assert by_claim(inward)["check"]["anchor_at_start"] is None
+
     attempts = read("activity", "--session-filter", "returning", "--limit", "500")["attempts"]
     reads = [r for r in attempts if r["operation"] == "revisit"]
     assert any(r["result"]["miss"] for r in reads)
