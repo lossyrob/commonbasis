@@ -30,6 +30,20 @@ absolute path on another machine can match and allow a guarded write.
 
 ## Read
 
+- Start with `commonbasis discover "database performance"` or combine a question
+  with `--source PATH`, `--topic subject-ID`, `--claim ID`, `--receipt UUID`
+  or `--event N`. This ranks a union. Check `unmatched`, partial word matches,
+  `via`, changed revisions and thread disputes, even with a useful first hit.
+  Repeat all selectors with `--at PIN --after NEXT_AFTER` until done.
+  Follow reviewed IDs with `trace ID --at PIN`, reports with
+  `context --receipt UUID --explain --at PIN` and work with
+  `workstream --event N --at PIN`. Absence here leaves other routes open.
+- For a reported delegation, follow `delegation[proposal]` to the adoption,
+  scope, acceptances, replacements and original requests. Inspect objections
+  and `disputed_history`. The director checks the governing instruction before
+  acting. Bind “proceed” to that proposal and “done” to its original request.
+  Escalate ambiguity about authority or accepted risk to the decision owner.
+
 - `commonbasis view` shows reviewed claims, outstanding challenges and recent threads.
   `--limit` bounds threads. Continue with `commonbasis view --cursor NEXT_CURSOR`.
   `commonbasis view RECEIPT` shows one thread. `commonbasis view --at PIN` replays a saved view.

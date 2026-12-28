@@ -19,7 +19,7 @@ pub enum Kind {
     Decision,
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[derive(Serialize, Deserialize, PartialEq, Eq, Hash, Clone)]
 #[serde(rename_all = "snake_case")]
 pub enum LinkKind {
     DependsOn,

@@ -7,10 +7,12 @@ use uuid::Uuid;
 
 pub mod activity;
 pub mod context;
+pub mod discover;
 pub mod evidence;
 pub mod navigation;
 pub mod reconcile;
 pub mod review;
+mod terms;
 pub mod workstream;
 pub const SCHEMA: i64 = 4;
 const INTAKE: &str = include_str!("../migrations/001-intake.sql");
