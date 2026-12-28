@@ -153,7 +153,14 @@ impl Guide {
                                 && (!i.exact.is_empty()
                                     || i.via.iter().any(|r| r.route == "selected_input")))
                 })
-                .min_by_key(|i| std::cmp::Reverse(i.matched_terms.len()));
+                .min_by_key(|i| std::cmp::Reverse(i.matched_terms.len()))
+                // Two exact hits can represent independent commitments
+                // even when their selectors are identical.
+                .or_else(|| {
+                    rest.iter()
+                        .copied()
+                        .find(|i| !i.withdrawn && !i.exact.is_empty())
+                });
             if let Some(other) = choice {
                 reads.push(if other.claim.is_some() {
                     Read::review(other, pin)
@@ -161,6 +168,17 @@ impl Guide {
                     Read::work(other, pin)
                 });
             }
+        }
+        // Preserve both the objection and a separate route to reviewed
+        // limits when the page has room. Never displace a review or stream.
+        if reads.len() < 5
+            && let Some((first, rest)) = reports.split_first()
+            && first.live_suggestion.is_none()
+            && let Some(connected) = rest
+                .iter()
+                .find(|i| !i.exact.is_empty() && i.live_suggestion.is_some())
+        {
+            reads.push(Read::explain(connected, pin));
         }
         // Keep a proposal's own leads together ahead of tangential matches.
         reads.sort_by_key(|read| page.iter().position(|i| i.event == read.event));

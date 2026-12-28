@@ -81,6 +81,20 @@ def exercise(home, run, other=None):
     assert first["guide"]["not_on_page"] == ["all_terms_in_one_record"]
     explanation, = [s for s in first["guide"]["reads"] if s["action"] == "explain"]
     assert explanation["suggestion"] == suggestion["event"]
+
+    # Two proposals cite the same file. The disputed one ranks higher,
+    # while only the other has a suggestion leading to reviewed limits.
+    competing = record("release", source, kind="proposal", intent="Sign the shipping build", checks=[
+        dict(id="sign", outcome="Build verified", verify="Check signature", consumer="ops")])
+    write("note", "Wrong archive", "--challenges", competing["receipt"])
+    shared = read("discover", "--source", source)
+    reads = shared["guide"]["reads"]
+    assert len(reads) == 5 and shared["guide"]["other_reads"] > 0
+    for action in ("workstream", "explain"):
+        assert [s["event"] for s in reads if s["action"] == action] == [competing["event"], p]
+    assert follow(shared, "workstream")["delegation"][str(p)]["adoptions"][str(adoption)]["acceptances"] == [accepted]
+    assert subject in follow(shared, "explain")["explanation"]["records"]
+
     write("note", "Wrong sample", "--withdraws", suggestion["receipt"])
 
     # Follow the original instructions after the change, without supplying a
@@ -149,3 +163,10 @@ def exercise(home, run, other=None):
         else:
             assert step["action"] == "history" and identifier not in step["args"]
             assert result["revisions"][0]["change"]["claim"]["id"] == identifier
+
+    # Several reviewed claims cite the same source. Offer two, count
+    # further choices and keep the page budget even with two streams.
+    crowded = read("discover", "--source", source)
+    offers = crowded["guide"]["reads"]
+    assert len(offers) == 5 and crowded["guide"]["other_reads"] > 0
+    assert len({s["event"] for s in offers if s["action"] in ("trace", "history")}) == 2

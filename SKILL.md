@@ -41,7 +41,9 @@ absolute path on another machine can match and allow a guarded write.
   then pass `args` as separate arguments to the same verified client and
   project. Inspect `explanation.records` even with empty `reviewed_ids`.
   For coverage, check `guide.not_on_page` and repeat all selectors with
-  `--at PIN --after NEXT_AFTER` until done.
+  `--at PIN --after NEXT_AFTER` until done. When `other_reads` or an
+  item’s `more_routes` is positive, inspect the other matches. Retry a
+  relevant event alone at this pin to narrow the choices.
   Follow reviewed IDs with `trace ID --at PIN`, reports with
   `context --receipt UUID --explain --at PIN` and work with
   `workstream --event N --at PIN`. Absence here leaves other routes open.
