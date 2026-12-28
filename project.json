@@ -1247,7 +1247,7 @@
     "guidedReturn": {
       "source": "tests/guided.py",
       "observed": "A mixed query puts a proposal first while the pending suggestion falls outside the page. An explained receipt recovers the reviewed scope and a workstream read recovers the reported acceptance. The old steps still replay after a withdrawal.",
-      "sha256": "57e7a863313bbcf9deb7e4c45f7f03007cf9fe438aa7e02face30569072628f2"
+      "sha256": "7ac94fcd6b15f99ff5956859adac017ac10695286a13bd4bed2b39538f592aec"
     }
   },
   "commitments": {

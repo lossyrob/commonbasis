@@ -64,8 +64,13 @@ def exercise(home, run, other=None):
         anchored = read("discover", *selector, "--at", vague["pin"])
         assert any(i["event"] == p for i in anchored["items"])
         assert any(i.get("claim") == subject for i in anchored["items"])
-        assert any(step["action"] == "workstream" and step["event"] == p
-                   for step in anchored["guide"]["reads"])
+        # Select by the question of responsibility, without an event ID.
+        offer, = [step for step in anchored["guide"]["reads"] if step["action"] == "workstream"]
+        returned = read(*offer["args"])
+        assert returned["pin"] == vague["pin"]
+        assert offer["event"] == p
+        if selector[0] == "--source":
+            file_return = returned
 
     first = discover("--at", vague["pin"])
     assert first["next_after"] == 1 and first["items"][0]["event"] == p
@@ -81,6 +86,7 @@ def exercise(home, run, other=None):
     # Follow the original instructions after the change, without supplying a
     # subject ID, source path, acceptance ID or newer pin to the reader.
     stream = follow(first, "workstream")
+    assert stream == file_return
     assert stream["delegation"][str(p)]["adoptions"][str(adoption)]["acceptances"] == [accepted]
     actions = {e["event"]: e["entry"]["action"] for e in stream["entries"]}
     assert actions[adoption]["escalate"] == "Ask before using live data"
