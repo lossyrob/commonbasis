@@ -11,6 +11,9 @@ import time
 import uuid
 
 
+MAX_REFRESH = 8
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -23,10 +26,11 @@ class Reader:
 
     def read(self, command, *args):
         a = self.args
+        guard = [] if command == "version" else [
+            "--backend", a.backend, "--project", a.project, "--expect-destination", a.expect_destination]
         start = time.perf_counter()
         result = subprocess.run(
-            [a.client, "--backend", a.backend, "--project", a.project,
-             "--expect-destination", a.expect_destination, command, *args],
+            [a.client, *guard, command, *args],
             env=dict(os.environ, COMMONBASIS_ACTIVITY="off"),
             timeout=60, capture_output=True)
         self.calls.append(dict(command=command, bytes=len(result.stdout),
@@ -34,7 +38,7 @@ class Reader:
         require(not result.returncode and not result.stderr,
                 f"{command} failed or warned; check the trusted client, destination and cutoffs")
         page = json.loads(result.stdout)
-        require(page["format"] == 1 and page["project"] == a.project,
+        require(page["format"] == 1 and (command == "version" or page["project"] == a.project),
                 "unexpected response format or project")
         return page
 
@@ -80,6 +84,80 @@ class Reader:
                 return dict(coverage="recorded attempts only", through=end,
                             cleared_through=cleared, attempts=len(attempts)), attempts
             require(page["attempts"] and following == after < end, "invalid activity continuation")
+
+    def changes(self, since):
+        """Read the last saved event again as well as the entire suffix."""
+        position_args = ["--after", since, "--at", self.args.at]
+        after = int(since.rsplit(":", 1)[1])
+        while True:
+            page = self.read("changes", "--limit", "500", *position_args)
+            require(page["pin"] == self.args.at and page["after"] == after,
+                    "changes pin or offset changed")
+            for row in page["events"]:
+                after += 1
+                require(row["event"] == after, "incomplete change range")
+                yield row
+            require(page["read_through"] == after, "incorrect change boundary")
+            if page["next_cursor"] is None:
+                require(after == page["through"], "missing changes continuation")
+                return
+            require(page["events"] and after < page["through"], "invalid changes continuation")
+            position_args = ["--cursor", page["next_cursor"]]
+
+
+def update_project(reader, state):
+    """Only newly evaluated inputs and their descendants can change old reports."""
+    args = reader.args
+    saved_pin, history, reports = state
+    end = position(saved_pin, args.project, history)
+    require(end == len(history) + len(reports), "incomplete saved project")
+    require(end <= int(args.at.rsplit(":", 1)[1]), "project rewind")
+    at_publication = bool(history and history[-1]["event"] == end)
+    previous = f"at:{args.project}:{len(history) - int(at_publication)}:{max(0, end - 1)}"
+    changes = reader.changes(previous)
+    if end:
+        overlap = next(changes, None)
+        expected = (dict(history[-1], kind="publication") if at_publication
+                    else dict(reports[-1]["arrival"], kind="receipt"))
+        require(overlap == expected, "project boundary changed")
+
+    history, reports = history.copy(), reports.copy()
+    affected = set()
+    for row in changes:
+        kind = row.pop("kind")
+        if kind == "publication":
+            history.append(row)
+            affected.update(i["receipt"] for i in row["change"]["inputs"])
+        else:
+            require(kind == "receipt", "unknown project event")
+            reports.append({"arrival": row})
+            affected.add(row["receipt"])
+        require(len(affected) <= MAX_REFRESH, "broad report refresh")
+    if not affected:
+        return history, reports
+
+    # Replies follow their parent in event order. Let the native reader
+    # resolve excerpt overlap, older selections and open challenges.
+    for report in reports:
+        row = report["arrival"]
+        parent = row["finding"].get("relation") or {}
+        if any(rid in affected for rid in parent.values()):
+            affected.add(row["receipt"])
+    require(len(affected) <= MAX_REFRESH, "broad report refresh")
+    for i, report in enumerate(reports):
+        row = report["arrival"]
+        rid = row["receipt"]
+        if rid in affected:
+            page = reader.read("reports", rid, "--at", args.at)
+            require(page["pin"] == args.at and len(page["reports"]) == 1,
+                    "missing refreshed report")
+            fresh = page["reports"][0]
+            require(fresh["arrival"] == row,
+                    "refreshed receipt changed")
+            reports[i] = fresh
+            affected.remove(rid)
+    require(not affected, "missing selected receipt")
+    return history, reports
 
 
 def suggestion(finding, earlier):
@@ -367,18 +445,59 @@ def draft_leads(leads, current, subjects, associated, withdrawn):
     return candidates, targets_seen
 
 
-def scan(args):
+def scan_once(args, previous=None, append_only_from=None):
     reader = Reader(args)
-    history = list(reader.pages("history", "revisions"))
-    reports = list(reader.pages("reports", "reports"))
-    coverage, attempts = reader.activity()
     work = json.loads(args.work.read_text(encoding="utf-8")) if args.work else []
     require(isinstance(work, list), "expected a list of upcoming questions")
-    result = discover(args.project, args.at, args.since, history, reports, work, attempts)
-    return dict(project=args.project, destination=args.expect_destination, pin=args.at,
-                since=args.since, activity=coverage, calls=reader.calls, **result,
-                limits="Draft leads only. Verify sources, alternatives, objections and authority. "
-                       "Activity has its own cutoff and can have gaps. No inference of demand or reliance.")
+    reuse = {"mode": "full"}
+    if args.returns:
+        build = reader.read("version")["build"]
+    if previous is not None:
+        try:
+            last_build, state = previous
+            require(append_only_from == state[0], "continuity not confirmed for previous pin")
+            require(build == last_build, "client build changed")
+            history, reports = update_project(reader, state)
+            reuse = dict(mode="suffix", after=append_only_from)
+        except ValueError as error:
+            reuse["reason"] = str(error)
+    if reuse["mode"] == "full":
+        history = list(reader.pages("history", "revisions"))
+        reports = list(reader.pages("reports", "reports"))
+    coverage, attempts = reader.activity()
+    leads = discover(args.project, args.at, args.since, history, reports, work, attempts)
+    result = dict(project=args.project, destination=args.expect_destination, pin=args.at,
+                  since=args.since, activity=coverage, calls=reader.calls, **leads,
+                  limits="Draft leads only. Verify sources, alternatives, objections and authority. "
+                         "Activity has its own cutoff and can have gaps. No inference of demand or reliance.")
+    if not args.returns:
+        return result, None
+    result["reuse"] = reuse
+    return result, (build, (args.at, history, reports))
+
+
+def run(args):
+    result, previous = scan_once(args)
+    print(json.dumps(result, allow_nan=False), flush=True)
+    if not args.returns:
+        return
+    del result
+    for line in sys.stdin:
+        request = json.loads(line)
+        require(isinstance(request, dict) and request.keys() <= {
+            "at", "since", "append_only_from", "activity_through"}, "invalid return fields")
+        require(isinstance(request.get("at"), str) and request["at"].startswith("at:"),
+                "supply a full at pin on every return")
+        require(request.get("since") is None or isinstance(request["since"], str),
+                "expected a full since pin")
+        require(request.get("activity_through") is None or type(request["activity_through"]) is int,
+                "expected an integer activity cutoff")
+        args.at = request["at"]
+        args.since = request.get("since")
+        args.activity_through = request.get("activity_through")
+        result, previous = scan_once(args, previous, request.get("append_only_from"))
+        print(json.dumps(result, allow_nan=False), flush=True)
+        del result
 
 
 def main():
@@ -391,11 +510,13 @@ def main():
     parser.add_argument("--since", help="Earlier full pin for change signals")
     parser.add_argument("--work", type=Path, help="JSON list of upcoming questions and consequences")
     parser.add_argument("--activity-through", type=int, help="Opt in through this separate activity sequence")
+    parser.add_argument("--returns", action="store_true",
+                        help="Read additional authorized cuts as JSON lines on stdin in this process")
     args = parser.parse_args()
     try:
         require(args.client.is_absolute(), "use an absolute client path")
         require(str(uuid.UUID(args.project)) == args.project, "use a project UUID")
-        print(json.dumps(scan(args), allow_nan=False))
+        run(args)
     except (OSError, ValueError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
         sys.exit(f"Subject scan stopped: {error}")
 

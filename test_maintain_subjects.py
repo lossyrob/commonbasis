@@ -5,12 +5,14 @@ from collections import defaultdict
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
 from unittest.mock import Mock
+import uuid
 
 import maintain_subjects as subjects
 
@@ -164,7 +166,7 @@ SOURCE = "work/packaging"
 SUBJECT = "subject-assembly"
 
 
-def exercise(exe, home):
+def exercise(exe, home, compare=0):
     """Never use a caller's store. Only this explicit fixture driver writes."""
     home.mkdir(mode=0o700)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("COMMONBASIS_", "SIMPLEX_", "CODEX_"))}
@@ -247,6 +249,8 @@ def exercise(exe, home):
     package = dict(targets["packaging"], reason="Preserve the original package check for comparison.")
     review(SUBJECT, QUESTION, "Compare the guide-only instruction with the proposed combination.",
            suggestion, "index/assembly", links=[authority, package], phase="maintenance")
+    if compare:
+        return compare_returns(exe, home, guard, env, run, pin, note, review, first, suggestion, compare, cost)
     original = pin()
     for _ in range(12):
         run("--operation-id", "retry", "find", "unrelated search", "--at", original,
@@ -303,8 +307,124 @@ def exercise(exe, home):
                           question=QUESTION, source=SOURCE, earlier=original, later=end)))
 
 
+def compare_returns(exe, home, guard, env, run, pin, note, review, first, suggestion, count, cost):
+    """Compare complete outputs, including ranking and historical evaluations."""
+    start = time.perf_counter()
+    # As in tests/discover_cost.py, bulk-load only unrelated synthetic notes.
+    project = guard[1]
+    db = sqlite3.connect(home / "simplex.sqlite")
+    with db:
+        offset, = db.execute("SELECT last_event FROM simplex_project").fetchone()
+        db.executemany(
+            """INSERT INTO simplex_receipt(project_id,id,event,actor,request_id,run_id,
+               client_build,finding,received_under) VALUES(?,?,?,'fixture',?,'seed','seed',?,3)""",
+            ((project, str(uuid.uuid4()), offset+i+1, str(uuid.uuid4()),
+              json.dumps(dict(note="Unrelated report", source=f"input/{i}"))) for i in range(count)))
+        db.execute("UPDATE simplex_project SET last_event=?", (offset+count,))
+    db.close()
+    for i in range(12):
+        run("--operation-id", "retry", "find", "unrelated search", capture=True)
+    activity = run("activity", "--limit", "1")
+    cutoff = activity["through"]
+    before = pin()
+    print(json.dumps(dict(case="seed", reports=count, activity=cutoff,
+                          ms=round((time.perf_counter()-start)*1000))), flush=True)
+    path = home / "work.json"
+    path.write_text(json.dumps([dict(source=SOURCE, revision="B", question=QUESTION,
+                                      consequence="Confirm the scope before the handoff.")]), encoding="utf-8")
+    cmd = [sys.executable, "-B", Path(subjects.__file__).resolve(), "--client", exe,
+           "--backend", "local", *guard, "--work", path]
+
+    def record(label, raw, started):
+        elapsed = (time.perf_counter()-started)*1000
+        data = json.loads(raw)
+        calls = data.pop("calls")
+        reuse = data.pop("reuse", {})
+        print(json.dumps(dict(case=label, calls=len(calls), cli_bytes=sum(c["bytes"] for c in calls),
+                              stdout=len(raw), ms=round(elapsed, 1), mode=reuse.get("mode", "full"))),
+              flush=True)
+        return data, reuse
+
+    started = time.perf_counter()
+    with subprocess.Popen([*cmd, "--returns", "--at", before, "--since", before,
+                           "--activity-through", str(cutoff)], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, env=env, cwd=home) as proc:
+        initial, _ = record("setup", proc.stdout.readline(), started)
+        previous = before
+
+        def pair(label, at, end, mode="suffix", confirm=True):
+            nonlocal previous
+            query = dict(at=at, since=before, activity_through=end)
+            if confirm:
+                query["append_only_from"] = previous
+            started = time.perf_counter()
+            proc.stdin.write(json.dumps(query).encode()+b"\n")
+            proc.stdin.flush()
+            incremental, reuse = record(label+" return", proc.stdout.readline(), started)
+            started = time.perf_counter()
+            raw = subprocess.check_output([*cmd, "--at", at, "--since", before,
+                                           "--activity-through", str(end)], env=env, cwd=home, timeout=180)
+            full, _ = record(label+" full", raw, started)
+            assert reuse["mode"] == mode and incremental == full, label
+            previous = at
+            return full
+
+        assert pair("quiet", before, cutoff) == initial
+        amendment = note("Combined handoff requires a different owner.", "instructions")
+        review("delegation", "Verify the release owner for request B.", "Combined change.",
+               amendment, "instructions")
+        result = pair("amendment", pin(), cutoff)
+        assert [link["changed"] for link in result["subjects"][SUBJECT]["links"]] == [True, False]
+        assert result["receipts"][first]["evaluations"][0]["revision"] == 1
+        objection = note("Does the earlier scope apply?", "question", "--challenges", first)
+        note("Do not use this route.", "withdrawal", "--withdraws", suggestion)
+        end = pin()
+        run("activity", "record", activity["attempts"][0]["id"], "--kind", "received", "--source", "check")
+        latest = run("activity", "--limit", "1")
+        assert latest["attempts"][0]["statements"]
+        last = latest["through"]
+        final = pair("objection", end, last)
+        assert objection in final["reviewed"]["delegation"]["open_objections"]
+        assert final["subjects"][SUBJECT]["suggestions"][0]["withdrawn"] == [suggestion]
+        assert run("activity")["through"] == last
+        started = time.perf_counter()
+        lead, = final["candidates"][0]["existing_subjects"]
+        trace = run("trace", lead, "--at", end, phase="follow")
+        revision = trace["outgoing"][0]["link"]["revision"]
+        old = run("history", "--after-revision", str(revision-1), "--limit", "1", "--at", end, phase="follow")
+        receipt = old["revisions"][0]["change"]["inputs"][0]["receipt"]
+        evidence = run("context", "--receipt", receipt, "--at", end, phase="follow")
+        assert any(n["arrival"]["receipt"] == objection for n in evidence["notes"])
+        print(json.dumps(dict(case="follow-up", calls=len(cost["follow"]),
+                              ms=round((time.perf_counter()-started)*1000, 1),
+                              cli_bytes=sum(n for n, _ in cost["follow"]))), flush=True)
+        review("delegation", "Keep the limit on combined work.", "Resolve the question.", objection, "review")
+        judged = pair("judgment", pin(), last)
+        assert not judged["reviewed"]["delegation"]["open_objections"]
+        assert judged["receipts"][objection]["evaluations"][0]["revision"] == 5
+        run("activity", "clear", "--through", str(last))
+        cleared = pair("clear", pin(), last)
+        assert cleared["activity"]["cleared_through"] == last and not cleared["activity"]["attempts"]
+        # Model a restore that changes an earlier input without moving either
+        # cutoff. The operator cannot assert continuity after a restore.
+        db = sqlite3.connect(home / "simplex.sqlite")
+        with db:
+            db.execute("UPDATE simplex_receipt SET finding=? WHERE id=?",
+                       (json.dumps(dict(note="Restored content", source="restored")), first))
+        db.close()
+        restored = pair("restore", pin(), last, mode="full", confirm=False)
+        assert restored["receipts"][first]["excerpt"] == "Restored content"
+        proc.stdin.close()
+        assert proc.wait(timeout=30) == 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--example":
+    if len(sys.argv) > 1 and sys.argv[1] == "--compare":
+        if not __debug__ or len(sys.argv) != 4 or int(sys.argv[3]) < 1:
+            sys.exit("Use Python assertions and --compare CLIENT UNRELATED_COUNT")
+        with tempfile.TemporaryDirectory() as tmp:
+            exercise(Path(sys.argv[2]).resolve(strict=True), Path(tmp) / "benchmark", int(sys.argv[3]))
+    elif len(sys.argv) > 1 and sys.argv[1] == "--example":
         if not __debug__ or len(sys.argv) != 4:
             sys.exit("Use Python assertions and --example CLIENT NEW_HOME")
         exercise(Path(sys.argv[2]).resolve(strict=True), Path(sys.argv[3]).absolute())
