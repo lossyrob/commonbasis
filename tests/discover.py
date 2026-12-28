@@ -53,6 +53,10 @@ def exercise(home, run, other=None):
     assert later["total"] == partial_hit["total"] == 4
     topic = find("--topic", subject)
     assert subject not in claims(topic)
+    assert items(topic)[suggest["event"]]["topic"] == subject
+    assert items(topic)[suggest["event"]]["target_event"] == original["event"]
+    # A review reached through a suggestion should not outrank the actual words.
+    assert find("database performance")["items"][0]["event"] == suggest["event"]
     assert route(items(topic)[original["event"]], "suggested_here")["from_event"] == suggest["event"]
     assert "return" in claims(topic)
     report = write("note", "Separate response size from client time")
@@ -109,6 +113,16 @@ def exercise(home, run, other=None):
     find("--source", source, "--at", f"rev:{project}:1", error="revision pin omits arrivals")
     find("the?", error="search terms")
     find("x" * 513, error="512 bytes")
+
+    # A later qualification need not share any words or challenge the first account.
+    question = "Who can merge this guide?"
+    early_note = write("note", question, "--source", "issue/8")
+    answer = write("note", "Within this work delegation.", "--corroborates", early_note["receipt"])
+    first = find(question, "--limit", "1")
+    only, = first["items"]
+    assert only["latest_reply"] == answer["event"] and not only["thread_disputed"]
+    thread = read("context", "--receipt", only["receipt"], "--explain", "--at", first["pin"])
+    assert thread["notes"][-1]["arrival"]["receipt"] == answer["receipt"]
 
     attempts = read("activity", "--session-filter", "receiver", "--limit", "500")["attempts"]
     calls = [c for c in attempts if c["operation"] == "discover" and c["status"] == "ok"]

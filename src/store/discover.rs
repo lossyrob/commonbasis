@@ -50,6 +50,12 @@ struct Item {
     #[serde(skip_serializing_if = "Option::is_none")]
     stream: Option<Event>,
     kind: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    topic: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    target_event: Option<Event>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    latest_reply: Option<Event>,
     actor: String,
     excerpt: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -69,6 +75,8 @@ struct Route {
     from_event: Event,
     route: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
+    input_event: Option<Event>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     revision: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     changed: Option<bool>,
@@ -81,6 +89,7 @@ impl Route {
         Self {
             from_event,
             route,
+            input_event: None,
             revision: None,
             changed: None,
             link: None,
@@ -110,20 +119,30 @@ impl Item {
         }
     }
 
-    fn rank(&self, terms: usize) -> (bool, u8, usize, usize, bool, Event) {
+    fn rank(
+        &self,
+        terms: usize,
+        starts: &BTreeSet<Event>,
+    ) -> (bool, u8, usize, usize, bool, Event) {
         let tier = if !self.exact.is_empty()
             && (self.claim.is_some()
                 || self.exact.contains(&"receipt")
                 || self.exact.contains(&"event"))
         {
             5
-        } else if (self.claim.is_some() && terms > 0 && self.matched_terms.len() == terms)
-            || self.via.iter().any(|v| v.route == "selected_input")
+        } else if self
+            .via
+            .iter()
+            .any(|v| v.route == "selected_input" && starts.contains(&v.from_event))
         {
             4
-        } else if !self.exact.is_empty() || self.via.iter().any(|v| v.route == "suggested_here") {
+        } else if !self.exact.is_empty() || (terms > 0 && self.matched_terms.len() == terms) {
             3
-        } else if terms > 0 && self.matched_terms.len() == terms {
+        } else if self
+            .via
+            .iter()
+            .any(|v| matches!(v.route, "suggested_here" | "selected_input"))
+        {
             2
         } else if !self.via.is_empty() {
             1
@@ -147,6 +166,7 @@ struct Directory {
     receipts: HashMap<String, Event>,
     roots: HashMap<Event, Event>,
     disputed: BTreeSet<Event>,
+    latest_replies: HashMap<Event, Event>,
     suggestions: Vec<(Event, Event)>,
     topics: Vec<(Event, String)>,
     // A starting event may be an earlier publication of a current record.
@@ -180,6 +200,7 @@ impl Directory {
                 .get(&rel.target().to_string())
                 .context("missing reply target")?;
             root = self.roots[&parent];
+            self.latest_replies.insert(root, event);
             if !matches!(rel, Relation::Corroborates(_)) {
                 self.disputed.insert(root);
             }
@@ -197,6 +218,7 @@ impl Directory {
             item.kind = "suggestion";
             let locator = match target {
                 Target::Topic(topic) => {
+                    item.topic = Some(topic.clone());
                     if topic.starts_with("subject-") {
                         self.topics.push((event, topic.clone()));
                     }
@@ -213,6 +235,7 @@ impl Directory {
                 }
             };
             if let Some(&original) = self.receipts.get(&id.to_string()) {
+                item.target_event = Some(original);
                 self.suggestions.push((event, original));
             }
             locator.as_str()
@@ -374,6 +397,7 @@ impl Directory {
         for (&e, &root) in &self.roots {
             let item = self.items.get_mut(&e).unwrap();
             item.thread_disputed = self.disputed.contains(&root);
+            item.latest_reply = self.latest_replies.get(&root).copied();
             if let Some(&from) = threads.get(&root)
                 && from != e
             {
@@ -402,6 +426,7 @@ impl Directory {
                 claim.add(Route {
                     revision: Some(revision),
                     changed: Some(changed),
+                    input_event: Some(input),
                     ..Route::new(from, "input_thread")
                 });
             }
@@ -441,6 +466,7 @@ impl Directory {
                             self.items.get_mut(&to).unwrap().add(Route {
                                 from_event: from,
                                 route,
+                                input_event: None,
                                 link: Some(link.kind.clone()),
                                 revision: Some(link.revision),
                                 changed: Some(link.revision != target.revision),
@@ -486,7 +512,15 @@ impl Directory {
         if terms > 0 && !hits.iter().any(|i| i.matched_terms.len() == terms) {
             unmatched.push("all_terms_in_one_record");
         }
-        hits.sort_unstable_by_key(|i| Reverse(i.rank(terms)));
+        // A review selected through an exact starting point competes with
+        // direct citations. A review reached only through words ranks below
+        // records matching the whole question.
+        let starts = hits
+            .iter()
+            .filter(|i| !i.exact.is_empty())
+            .map(|i| i.event)
+            .collect();
+        hits.sort_by_cached_key(|i| Reverse(i.rank(terms, &starts)));
         Ok(Page {
             selector,
             pin,

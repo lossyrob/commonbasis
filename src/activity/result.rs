@@ -367,6 +367,8 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                         "matched_terms",
                         "via",
                         "more_routes",
+                        "target_event",
+                        "latest_reply",
                         "withdrawn",
                         "thread_disputed",
                     ],
