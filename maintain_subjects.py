@@ -37,6 +37,8 @@ class Reader:
         a = self.args
         guard = [] if command == "version" else [
             "--backend", a.backend, "--project", a.project, "--expect-destination", a.expect_destination]
+        if guard and getattr(a, "unattended_keychain", False):
+            guard.append("--unattended-keychain")
         start = time.perf_counter()
         result = subprocess.run(
             [a.client, *guard, command, *args],
@@ -50,10 +52,13 @@ class Reader:
         require(page["format"] == 1, "unexpected response format")
         if command == "workstream":
             # Unlike reports, workstream identifies the project in its full pin.
-            require(page["pin"] == a.at and page["selector"] == {"event": a.proposal},
+            require(a.at.startswith(f"at:{a.project}:") and page["pin"] == a.at
+                    and page.get("project", a.project) == a.project
+                    and page["selector"] == {"event": a.proposal}
+                    and type(page["selector"]["event"]) is int,
                     "workstream pin or proposal selector changed")
         elif command != "version":
-            require(page["project"] == a.project, "unexpected project")
+            require(page.get("project") == a.project, "unexpected project")
         return page
 
     def pages(self, command, field):
@@ -596,6 +601,8 @@ def main():
     parser.add_argument("--backend", required=True)
     parser.add_argument("--project", required=True)
     parser.add_argument("--expect-destination", required=True)
+    parser.add_argument("--unattended-keychain", action="store_true",
+                        help="Pass the macOS noninteractive Keychain guard to every store read")
     parser.add_argument("--at", required=True, help="Full view pin")
     parser.add_argument("--since", help="Earlier full pin for change signals")
     parser.add_argument("--work", type=Path, help="JSON list of upcoming questions and consequences")

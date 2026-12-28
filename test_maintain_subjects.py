@@ -261,11 +261,56 @@ class ProposalTests(unittest.TestCase):
             subjects.proposal_leads(dict(self.page, invalid=[1]), 1, self.receipts)
         with self.assertRaisesRegex(ValueError, "incomplete"):
             subjects.proposal_leads(dict(self.page, checks={"1": {}}), 1, self.receipts)
-        for page in (dict(self.page, pin="at:p:0:2"), dict(self.page, selector={"event": 2})):
+        for page in (dict(self.page, pin="at:p:0:2"), dict(self.page, pin="at:other:0:1"),
+                     dict(self.page, selector={"event": 2}), dict(self.page, selector={"event": True}),
+                     dict(self.page, selector={"event": 1, "source": "issue"})):
             with patch("subprocess.run", return_value=Mock(
                     stdout=json.dumps(page).encode(), stderr=b"", returncode=0)):
                 with self.assertRaisesRegex(ValueError, "pin or proposal"):
                     subjects.scan(self.args)
+
+    def test_keychain_guard_is_for_store_reads_only_and_project_checks_stay_strict(self):
+        self.args.unattended_keychain = True
+        reader = subjects.Reader(self.args)
+        with patch("subprocess.run") as cli:
+            cli.return_value = Mock(returncode=0, stderr=b"", stdout=b'{"format":1,"build":"test"}')
+            reader.read("version")
+            self.assertEqual(cli.call_args.args[0], ["trusted", "version"])
+            for command in ("workstream", "history", "reports", "changes", "activity"):
+                cli.return_value.stdout = json.dumps(self.page).encode()
+                if command == "workstream":
+                    reader.read(command, "--event", "1", "--at", self.args.at)
+                else:
+                    with self.assertRaisesRegex(ValueError, "unexpected project"):
+                        reader.read(command)
+                self.assertIn("--unattended-keychain", cli.call_args.args[0])
+                self.assertIn("--expect-destination", cli.call_args.args[0])
+                self.assertEqual(cli.call_args.kwargs["env"]["COMMONBASIS_ACTIVITY"], "off")
+
+    def test_return_reads_the_same_event_at_each_cut_even_on_full_fallback(self):
+        self.args.returns = True
+        self.args.activity_through = 7
+        row = dict(event=1, receipt="one", actor="account", run="a",
+                   finding=dict(note="check", source="issue", source_revision="v1", basis="at:p:0:0"))
+        initial = dict(arrival=row, coverage="none", evaluations=[], open_challenges=[])
+        later = dict(initial, arrival=dict(row, event=2, receipt="two"))
+        with patch.object(subjects.Reader, "read", side_effect=[
+                self.page, dict(build="client"), dict(client_capture=False, tables_visible=True),
+                dict(through=7, cleared_through=0, after=0, attempts=[], next_after=None)]), \
+                patch.object(subjects.Reader, "pages", side_effect=[[], [initial]]):
+            first, previous = subjects.scan_once(self.args)
+        self.assess(2, "observed")
+        self.args.at = self.page["pin"]
+        self.args.activity_through = None
+        with patch.object(subjects.Reader, "read", side_effect=[self.page, dict(build="client")]) as read, \
+                patch.object(subjects.Reader, "pages", side_effect=[[], [initial, later]]):
+            second, _ = subjects.scan_once(self.args, previous)
+        read.assert_any_call("workstream", "--event", "1", "--at", "at:p:0:2")
+        self.assertEqual(second["reuse"]["mode"], "full")
+        self.assertEqual(first["activity"]["through"], 7)
+        self.assertEqual(second["activity"]["coverage"], "not requested")
+        self.assertEqual(len(first["proposal"]["leads"]), 2)
+        self.assertEqual([lead["check"] for lead in second["proposal"]["leads"]], ["maintenance"])
 
 
 class ReturnTests(unittest.TestCase):

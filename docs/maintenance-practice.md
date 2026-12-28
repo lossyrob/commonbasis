@@ -93,9 +93,26 @@ The example prints costs to stderr. In one Windows SQLite run on `0b7f5054`, fou
 
 A [fresh reader](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20816112) chose the work locator and recovered both scopes with one explained lookup at each pin. That checks the file route, not discovery from the question alone or whether the subject was necessary.
 
+### Start from a named proposal
+
+Use the exact **proposal event** from the [workstream](workstreams.md), not its issue, adoption, reply or a newer version. You don't have to copy checks into `--work`. Use a trusted client with `workstream --event EVENT --at PIN`, pinned `history` and `reports`, destination verification and capture control. On an existing unattended Mac Keychain profile, add [--unattended-keychain](cli.md#unattended-keychain-reads) to the scanner command. It goes on every store read, not the offline version probe.
+
+```sh
+python3 -B maintain_subjects.py --client ABSOLUTE_CLI --backend NAME --project UUID \
+  --expect-destination FINGERPRINT --at PIN --proposal EVENT
+```
+
+`proposal.leads` contains draft questions, not confirmed upcoming work. `--work` can still supply external plans and keeps its priority. Match each lead's `check` to `proposal.checks` for its definition, reported state and reasons to reconsider. Check the proposal's source revision, author (`by`), submitting account (`actor`), reason and `basis` against the full read `pin`. A consumer isn't an assigned owner. No deadline, reliance, approval or consequence follows from an open check.
+
+- A missing, deferred, unknown, contradicted or competing assessment merits a look. So does an observation the reader flagged for reconsideration. Check what ordinary review already settled. For example, a report that a job passed can leave integration open. A late answer about a different proposal with the same check name doesn't close this one.
+- A single observation without a current prompt isn't a new lead. Follow its `reports` into `proposal.assessments`, including `replaces` and any `disputed_history`. Check `objections` and the original replies at the same pin. A prior dispute alone doesn't reopen a repaired check. A whole withdrawal of the proposal suppresses its leads, not its history.
+- Compare `versions` and `current_adoptions` (adoption event to proposal event) before acting. A named older proposal can still have unanswered checks even when another version applies. `invalid` lists malformed markers across the project. Empty leads cover only this proposal. If the named read fails or the client lacks it, stop or omit `--proposal` for an ordinary scan **without** that coverage. Do not infer missing assessments from raw note text.
+
+The scanner makes one additional guarded workstream read per view, not per check. That read can scan the full project and include connected streams. With `--returns`, the named event stays fixed and the scanner reads it afresh at every pin, even when project inputs are reused. Activity remains optional at its separate cutoff.
+
 ### Check again while reviewing a lead
 
-Use the ordinary command for a single visit, a new process or a small project. If new reports can arrive during one authorized maintenance pass, add `--returns` to the command above. The first full scan still runs. Read its complete JSON line before sending another. Keep the process and trusted client on the same store. No background watch runs and no cache file is written.
+Use an ordinary single scan for a new process or a small project. If new reports can arrive during one authorized maintenance pass, add `--returns` to the scanner command. The first full scan still runs. Read its complete JSON line before sending another. Keep the process and trusted client on the same store. No background watch runs and no cache file is written.
 
 For example, while reviewing an objection at `PIN1`, obtain `PIN2` from the same project. If you **know the earlier history is intact**, send one line on standard input, replacing both placeholders with full view pins:
 
