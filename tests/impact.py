@@ -67,6 +67,103 @@ def prepare(home, run):
                       objection=objection["event"], questioned=questioned)
 
 
+def exercise(home, run, other=None):
+    args, case = prepare(home, run)
+    write = partial(run, *args)
+    read = partial(other or run, *args, "--session", "impact-reader")
+    impact = partial(read, "impact")
+    source = case["source"]
+    current = case["questioned"]
+    locator = ["--source", "workflow.yml"]
+
+    def ids(answer, name):
+        return {row[name]: row for row in answer["items"] if name in row}
+
+    # A caller needn't supply the release plan, owner or a workstream.
+    direct = impact("--source", source)
+    assert direct["pin"] == current and direct["items"][0]["claim"] == "ship"
+    claims = ids(direct, "claim")
+    decision = claims["ship"]
+    assert decision["owner"] == "release lead" and decision["wait"] == "Before candidate freeze"
+    assert [hop.get("link") for hop in decision["path"]] == [None, "checks", "depends_on"]
+    assert decision["path"][0]["source_revision"] == "v1"
+    assert claims["archive"]["route"] == "reference"
+    checks = ids(direct, "check")
+    assert set(checks) == {"qualify", "deliver"}
+    assert checks["qualify"]["reported"] == "observed"
+    assert checks["deliver"]["adoptions"] == [case["adoption"]]
+    assert checks["deliver"]["reported"] is None
+    assert checks["deliver"]["path"][-1]["requires"] == "qualify"
+    starting = impact("--claim", "restore")
+    assert "driver" not in ids(starting, "claim")  # Use trace for other proofs.
+    assert "ship" in ids(starting, "claim")
+    by_event = impact("--event", str(case["assessed"]))
+    assert ids(by_event, "check")["qualify"]["path"][-1]["assessment"] == case["assessed"]
+    assert "ship" in ids(impact("--receipt", case["receipt"]), "claim")
+
+    # Trust comes from the path. The destination may itself be reviewed.
+    assert impact(*locator, "--at", case["before"])["total"] == 0
+    earlier = impact(*locator, "--at", case["suggested"])
+    joined = impact(*locator, "--at", current)
+    assert "thread_objection" not in ids(earlier, "claim")["ship"]["path"][0]
+    ship = ids(joined, "claim")["ship"]
+    assert ship["route"] == "suggested" and ship["path"][0]["thread_objection"] == case["objection"]
+    assert ship["path"][1]["reason"].endswith("if the job moves.")
+    assert ids(joined, "check")["deliver"]["path"][0]["thread_objection"] == case["objection"]
+
+    page = impact(*locator, "--limit", "1")
+    write("note", "Retire this route", "--withdraws", case["suggestion"])
+    rows = []
+    while True:
+        assert page["pin"] == current and page["after"] == len(rows)
+        rows.extend(page["items"])
+        if page["next_after"] is None:
+            break
+        page = impact(*locator, "--at", current, "--after", str(page["next_after"]), "--limit", "1")
+    assert rows == joined["items"]
+    assert ids(impact(*locator), "claim")["ship"]["route"] == "historical"
+    assert ids(impact("--source", source), "claim")["ship"]["route"] == "recorded"
+    assert impact(*locator, "--at", current) == joined
+
+    # A reviewed proof may still depend on the withdrawn original input.
+    changed = write("note", "No independent verification", "--withdraws", case["receipt"])
+    revised = impact("--event", str(changed["event"]))
+    assert ids(revised, "claim")["driver"]["open_challenges"] == 1
+    assert any(hop.get("open_challenge") == changed["event"]
+               for hop in ids(revised, "claim")["ship"]["path"])
+    assert impact("--source", source, "--at", current) == direct
+    # An updated plan no longer depends on restore. Keep the earlier path
+    # available as historical context without transferring its scope.
+    method = write("note", "Use a separate verification instead")["receipt"]
+    draft = dict(project=case["project"], base=4,
+                 claim=dict(id="ship", text="Alternative adopted", scope="revised", kind="decision"),
+                 reason="New agreement", holds="Other changes", unknown="Rollout", next="Follow up",
+                 inputs=[dict(receipt=method, disposition="incorporated", reason="New method")],
+                 evidence=[dict(source="redesign", revision="v2", passage="No dependency", sha256="auto")])
+    path = home / "redesign.json"
+    path.write_text(json.dumps(draft), encoding="utf-8")
+    write("publish", path, "--digest", write("preview", path)["digest"])
+    history = impact("--source", source)
+    revised_plan = ids(history, "claim")["ship"]
+    assert revised_plan["route"] == "historical" and revised_plan["owner"] is None
+    assert revised_plan["revision"] == 5 and revised_plan["path"][-1]["revision"] == 3
+    assert ids(history, "check")["qualify"]["reconsider"] == [{"claim": "ship"}]
+    assert impact("--source", source, "--at", current) == direct
+    impact(*locator, "--after", "1", error="required")
+    impact(*locator, "--after", "500", "--at", current, error="invalid impact offset")
+    impact(*locator, "--claim", "restore", error="cannot be used")
+    impact(*locator, "--at", "rev:" + case["project"] + ":4", error="revision pin")
+
+    calls = read("activity", "--session-filter", "impact-reader")["attempts"]
+    assert any(c["result"] and c["result"]["miss"] for c in calls)
+    saved = next(c for c in calls if c["operation"] == "impact" and c["pin"] == current
+                 and c["result"]["more"])
+    assert saved["request"]["selector"] == {"source": "workflow.yml"}
+    assert saved["result"]["count"] == 1 and case["suggestion"] in saved["result"]["receipts"]
+    assert "Rollout relies" not in json.dumps(saved["result"])
+
+
+
 if __name__ == "__main__":
     import operations
 

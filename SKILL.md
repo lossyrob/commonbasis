@@ -95,6 +95,10 @@ absolute path on another machine can match and allow a guarded write.
   evidence can leave relevant work undiscovered.
 - `commonbasis find TEXT` searches reviewed claims only. `commonbasis trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
+- From a change, try `commonbasis impact --source PATH` or use one event,
+  receipt or claim. Page at the same full pin. Separate references and earlier
+  routes from live dependencies. Check the original proof, applicable version
+  and owner's current plan before interrupting anyone. See [impact](docs/impact.md).
 - With a saved full view and a file or issue, try
   `commonbasis revisit --source PATH --since SAVED_PIN`. Repeat those arguments
   with `--at END_PIN --after NEXT_AFTER` until finished. Check earlier citations,

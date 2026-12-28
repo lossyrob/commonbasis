@@ -91,6 +91,16 @@ def exercise(home, run, other=None):
         {"borrowed": {"proposal": method, "check": "oracle"}}]
     assert status(pending, first, "delivery")["reconsider"] == [{"requires": "comparison"}]
     assert not status(pending, first, "control")["reconsider"]
+    # Impact starts at the correction alone. The other borrowed part and
+    # the same proposal's rollout have different consequences.
+    hit = read("impact", "--source", "correction/1", "--at", pending["pin"])
+    reached = {i["check"]: i for i in hit["items"] if i["kind"] == "check"}
+    assert set(reached) == {"oracle", "comparison", "delivery", "control"}
+    assert reached["comparison"]["adoptions"] == [decision]
+    assert reached["comparison"]["path"][-1]["relies"] is True
+    assert reached["delivery"]["reconsider"] == [{"requires": "comparison"}]
+    assert reached["control"]["route"] == "reference" and not reached["control"]["reconsider"]
+    assert not read("impact", "--source", "correction/1", "--at", prior)["items"]
     basis = pending["pin"]
     correction = assess(method, "oracle", "contradicted", replaces=original, source="correction/2")
     revised = proposal(check("comparison", uses=[reference]), revision="5", revises=first)
