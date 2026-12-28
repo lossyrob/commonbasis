@@ -12,7 +12,7 @@ import uuid
 from typing import NamedTuple
 
 
-# Bound single-report round trips before switching to the paged full scan.
+# Bound single-report round trips, not the number of new standalone notes.
 MAX_REFRESH = 8
 
 
@@ -149,8 +149,14 @@ def update_project(reader, state):
             affected.update(i["receipt"] for i in row["change"]["inputs"])
         else:
             require(kind == "receipt", "unknown project event")
-            reports.append({"arrival": row})
-            affected.add(row["receipt"])
+            # Earlier publications cannot select a future receipt. A new
+            # root is not a challenge, and any later selection in this
+            # interval adds it to affected before we expose the result.
+            if "relation" in row["finding"] and row["finding"]["relation"] is None:
+                reports.append(dict(arrival=row, coverage="none", evaluations=[], open_challenges=[]))
+            else:
+                reports.append({"arrival": row})
+                affected.add(row["receipt"])
         require(len(affected) <= MAX_REFRESH, "broad report refresh")
     if not affected:
         return history, reports

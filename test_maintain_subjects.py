@@ -287,13 +287,15 @@ class ProposalTests(unittest.TestCase):
                 self.assertIn("--expect-destination", cli.call_args.args[0])
                 self.assertEqual(cli.call_args.kwargs["env"]["COMMONBASIS_ACTIVITY"], "off")
 
-    def test_return_reads_the_same_event_at_each_cut_even_on_full_fallback(self):
+    def test_return_reads_the_same_event_on_standalone_arrival_and_full_fallback(self):
         self.args.returns = True
         self.args.activity_through = 7
         row = dict(event=1, receipt="one", actor="account", run="a",
                    finding=dict(note="check", source="issue", source_revision="v1", basis="at:p:0:0"))
         initial = dict(arrival=row, coverage="none", evaluations=[], open_challenges=[])
-        later = dict(initial, arrival=dict(row, event=2, receipt="two"))
+        assessment = dict(row, event=2, receipt="2", finding=dict(
+            note="Checked", relation=None, source="run", source_revision="2", basis="at:p:0:1"))
+        later = dict(initial, arrival=assessment)
         with patch.object(subjects.Reader, "read", side_effect=[
                 self.page, dict(build="client"), dict(client_capture=False, tables_visible=True),
                 dict(through=7, cleared_through=0, after=0, attempts=[], next_after=None)]), \
@@ -302,11 +304,19 @@ class ProposalTests(unittest.TestCase):
         self.assess(2, "observed")
         self.args.at = self.page["pin"]
         self.args.activity_through = None
+        with patch.object(subjects.Reader, "read", side_effect=[
+                self.page, dict(build="client"),
+                dict(pin=self.args.at, after=0, through=2, read_through=2, next_cursor=None,
+                     events=[dict(r, kind="receipt") for r in (row, assessment)])]) as read:
+            reused, _ = subjects.scan_once(self.args, previous, previous.pin)
+        self.assertEqual([c.args[0] for c in read.call_args_list], ["workstream", "version", "changes"])
+        self.assertEqual(reused.pop("reuse")["mode"], "suffix")
         with patch.object(subjects.Reader, "read", side_effect=[self.page, dict(build="client")]) as read, \
                 patch.object(subjects.Reader, "pages", side_effect=[[], [initial, later]]):
             second, _ = subjects.scan_once(self.args, previous)
         read.assert_any_call("workstream", "--event", "1", "--at", "at:p:0:2")
-        self.assertEqual(second["reuse"]["mode"], "full")
+        self.assertEqual(second.pop("reuse")["mode"], "full")
+        self.assertEqual(reused, second)
         self.assertEqual(first["activity"]["through"], 7)
         self.assertEqual(second["activity"]["coverage"], "not requested")
         self.assertEqual(len(first["proposal"]["leads"]), 2)
@@ -416,11 +426,52 @@ class ReturnTests(unittest.TestCase):
                     self.assertEqual(output["reuse"]["mode"], "full")
                     self.assertEqual([c.args[0] for c in pages.call_args_list], ["history", "reports"])
 
-    def test_large_change_falls_back_before_individual_lookups(self):
+    def test_standalone_arrivals_do_not_hide_a_withdrawal_or_force_a_full_scan(self):
+        roots = [dict(self.first, event=i, receipt=f"note-{i}",
+                      finding=dict(note="Pending", source="updates", relation=None))
+                 for i in range(2, 12)]
+        withdrawal = dict(self.first, event=12, receipt="reply",
+                          finding=dict(note="Do not rely on this", relation={"withdraws": "a"}))
+        self.args.at = "at:p:0:12"
+        changes = [dict(r, kind="receipt") for r in [self.first, *roots, withdrawal]]
+        full = [dict(self.report, arrival=r) for r in [self.first, *roots, withdrawal]]
+        with patch.object(subjects.Reader, "changes", return_value=iter(changes)), \
+                patch.object(subjects.Reader, "read", side_effect=[
+                    dict(build="build"), dict(pin=self.args.at, reports=[full[-1]])]) as read:
+            result, state = subjects.scan_once(self.args, self.previous, self.previous.pin)
+        self.assertEqual(state.reports, full)
+        self.assertEqual(read.call_args_list[-1].args, ("reports", "reply", "--at", self.args.at))
+        self.assertEqual(result["reuse"]["mode"], "suffix")
+        self.assertTrue(result["receipts"]["a"]["withdrawn"])
+        self.assertEqual(self.previous.reports, [self.report])
+
+    def test_new_root_selected_on_next_page_uses_native_judgment(self):
+        root = dict(self.first, event=2, receipt="new", finding=dict(note="A and B", relation=None))
+        selected = dict(receipt="new", part="A", disposition="incorporated", reason="Only A")
+        review = publication(1, 3, "limit", "file")
+        review["change"]["inputs"] = [selected]
+        judgment = dict(arrival=root, coverage="partial", open_challenges=[],
+                        evaluations=[dict(selected, revision=1, claim="limit")])
+        self.args.at = "at:p:1:3"
+        with patch.object(subjects.Reader, "read", side_effect=[
+                dict(build="build"),
+                dict(pin=self.args.at, after=0, through=3, read_through=2, next_cursor="next",
+                     events=[dict(self.first, kind="receipt"), dict(root, kind="receipt")]),
+                dict(pin=self.args.at, after=2, through=3, read_through=3, next_cursor=None,
+                     events=[dict(review, kind="publication")]),
+                dict(pin=self.args.at, reports=[judgment])]) as read:
+            result, state = subjects.scan_once(self.args, self.previous, self.previous.pin)
+        self.assertEqual(read.call_args_list[-1].args, ("reports", "new", "--at", self.args.at))
+        self.assertEqual(state.reports[-1], judgment)
+        self.assertEqual(result["receipts"]["new"]["coverage"], "partial")
+        self.assertEqual(result["receipts"]["new"]["evaluations"][0]["part"], "A")
+
+    def test_many_replies_fall_back_before_individual_lookups(self):
         changes = [dict(self.first, kind="receipt")]
         reports = [self.report]
         for i in range(2, subjects.MAX_REFRESH + 3):
-            row = dict(self.first, event=i, receipt=str(i))
+            row = dict(self.first, event=i, receipt=str(i),
+                       finding=dict(note="Open", relation={"challenges": "a"}))
             changes.append(dict(row, kind="receipt"))
             reports.append(dict(self.report, arrival=row))
         self.args.at = f"at:p:0:{len(reports)}"
@@ -625,25 +676,53 @@ def compare_returns(exe, home, guard, env, run, pin, note, review, first, sugges
                                       consequence="Confirm the scope before the handoff.")]), encoding="utf-8")
     cmd = [sys.executable, "-B", Path(subjects.__file__).resolve(), "--client", exe,
            "--backend", "local", *guard, "--work", path]
+    totals = {method: dict(calls=0, cli_bytes=0, ms=0) for method in ("return", "full")}
 
-    def record(label, raw, started):
+    def measure(label, method, calls, size, elapsed, **extra):
+        row = dict(calls=calls, cli_bytes=size, ms=round(elapsed, 1))
+        for key, amount in row.items():
+            totals[method][key] += amount
+        print(json.dumps(dict(case=f"{label} {method}", **row, **extra)), flush=True)
+
+    def record(label, method, raw, started):
         elapsed = (time.perf_counter()-started)*1000
         data = json.loads(raw)
         calls = data.pop("calls")
         reuse = data.pop("reuse", {})
-        print(json.dumps(dict(case=label, calls=len(calls), cli_bytes=sum(c["bytes"] for c in calls),
-                              stdout=len(raw), ms=round(elapsed, 1), mode=reuse.get("mode", "full"))),
-              flush=True)
+        measure(label, method, len(calls), sum(c["bytes"] for c in calls), elapsed,
+                stdout=len(raw), mode=reuse.get("mode", "full"), reason=reuse.get("reason"),
+                pin=data["pin"], since=data["since"], activity_through=data["activity"]["through"],
+                cleared_through=data["activity"]["cleared_through"])
         return data, reuse
+
+    def follow(data, method):
+        started = time.perf_counter()
+        at = data["pin"]
+        lead, = data["candidates"][0]["existing_subjects"]
+        trace = run("trace", lead, "--at", at, phase=method)
+        revision = trace["outgoing"][0]["link"]["revision"]
+        old = run("history", "--after-revision", str(revision-1), "--limit", "1", "--at", at, phase=method)
+        receipt = old["revisions"][0]["change"]["inputs"][0]["receipt"]
+        assert receipt == first
+        evidence = run("context", "--receipt", receipt, "--at", at, phase=method)
+        measure("follow-up", method, len(cost[method]), sum(n for n, _ in cost[method]),
+                (time.perf_counter()-started)*1000, pin=at)
+        return evidence["notes"]
 
     started = time.perf_counter()
     with subprocess.Popen([*cmd, "--returns", "--at", before, "--since", before,
                            "--activity-through", str(cutoff)], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, env=env, cwd=home) as proc:
-        initial, _ = record("setup", proc.stdout.readline(), started)
+        initial, _ = record("setup", "return", proc.stdout.readline(), started)
         previous = before
 
-        def pair(label, at, end, mode="suffix", confirm=True):
+        def fresh(label, at, end):
+            started = time.perf_counter()
+            raw = subprocess.check_output([*cmd, "--at", at, "--since", before,
+                                           "--activity-through", str(end)], env=env, cwd=home, timeout=180)
+            return record(label, "full", raw, started)[0]
+
+        def pair(label, at, end, mode="suffix", confirm=True, follow_to=None):
             nonlocal previous
             query = dict(at=at, since=before, activity_through=end)
             if confirm:
@@ -651,17 +730,18 @@ def compare_returns(exe, home, guard, env, run, pin, note, review, first, sugges
             started = time.perf_counter()
             proc.stdin.write(json.dumps(query).encode()+b"\n")
             proc.stdin.flush()
-            incremental, reuse = record(label+" return", proc.stdout.readline(), started)
-            started = time.perf_counter()
-            raw = subprocess.check_output([*cmd, "--at", at, "--since", before,
-                                           "--activity-through", str(end)], env=env, cwd=home, timeout=180)
-            full, _ = record(label+" full", raw, started)
+            incremental, reuse = record(label, "return", proc.stdout.readline(), started)
+            full = fresh(label, at, end)
             assert reuse["mode"] == mode and incremental == full, label
+            if follow_to:
+                notes = follow(incremental, "return")
+                assert notes == follow(full, "full")
+                assert any(n["arrival"]["receipt"] == follow_to for n in notes)
             previous = at
             return full
 
+        assert fresh("setup", before, cutoff) == initial
         assert pair("quiet", before, cutoff) == initial
-        del initial
         amendment = note("Combined handoff requires a different owner.", "instructions")
         review("delegation", "Verify the release owner for request B.", "Combined change.",
                amendment, "instructions")
@@ -669,6 +749,7 @@ def compare_returns(exe, home, guard, env, run, pin, note, review, first, sugges
         assert [link["changed"] for link in result["subjects"][SUBJECT]["links"]] == [True, False]
         assert result["receipts"][first]["evaluations"][0]["revision"] == 1
         del result
+        pending = [note("Unreviewed handoff note", f"handoff/{i}") for i in range(10)]
         objection = note("Does the earlier scope apply?", "question", "--challenges", first)
         note("Do not use this route.", "withdrawal", "--withdraws", suggestion)
         end = pin()
@@ -676,26 +757,18 @@ def compare_returns(exe, home, guard, env, run, pin, note, review, first, sugges
         latest = run("activity", "--limit", "1")
         assert latest["attempts"][0]["statements"]
         last = latest["through"]
-        final = pair("objection", end, last)
+        final = pair("objection", end, last, follow_to=objection)
+        assert all(final["receipts"][rid]["coverage"] == "none" for rid in pending)
         assert objection in final["reviewed"]["delegation"]["open_objections"]
         assert final["subjects"][SUBJECT]["suggestions"][0]["withdrawn"] == [suggestion]
         assert run("activity")["through"] == last
-        started = time.perf_counter()
-        lead, = final["candidates"][0]["existing_subjects"]
-        trace = run("trace", lead, "--at", end, phase="follow")
-        revision = trace["outgoing"][0]["link"]["revision"]
-        old = run("history", "--after-revision", str(revision-1), "--limit", "1", "--at", end, phase="follow")
-        receipt = old["revisions"][0]["change"]["inputs"][0]["receipt"]
-        evidence = run("context", "--receipt", receipt, "--at", end, phase="follow")
-        assert any(n["arrival"]["receipt"] == objection for n in evidence["notes"])
-        print(json.dumps(dict(case="follow-up", calls=len(cost["follow"]),
-                              ms=round((time.perf_counter()-started)*1000, 1),
-                              cli_bytes=sum(n for n, _ in cost["follow"]))), flush=True)
         del final
         review("delegation", "Keep the limit on combined work.", "Resolve the question.", objection, "review")
         judged = pair("judgment", pin(), last)
         assert not judged["reviewed"]["delegation"]["open_objections"]
         assert judged["receipts"][objection]["evaluations"][0]["revision"] == 5
+        assert pair("rewind", before, cutoff, mode="full") == initial
+        del initial
         run("activity", "clear", "--through", str(last))
         cleared = pair("clear", pin(), last)
         assert cleared["activity"]["cleared_through"] == last and not cleared["activity"]["attempts"]
@@ -708,6 +781,9 @@ def compare_returns(exe, home, guard, env, run, pin, note, review, first, sugges
         assert restored["receipts"][first]["excerpt"] == "Restored content"
         proc.stdin.close()
         assert proc.wait(timeout=30) == 0
+    for method, total in totals.items():
+        total["ms"] = round(total["ms"], 1)
+        print(json.dumps(dict(case=f"total {method}", **total)), flush=True)
     measure_state(argparse.Namespace(client=exe, backend="local", project=guard[1],
                                     expect_destination=guard[3], at=before, since=before,
                                     activity_through=None, work=path, returns=True), env)
