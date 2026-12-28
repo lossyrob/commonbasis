@@ -102,6 +102,8 @@ enum Command {
         #[arg(long, env = "SIMPLEX_RUN")]
         run: Option<String>,
     },
+    /// Follow a change to candidate decisions and workstream checks at one view.
+    Impact(ImpactArgs),
     /// Revisit a source since an earlier view, including lost citations and open objections.
     Revisit(RevisitArgs),
     /// Discover project context and suggested next reads from a question or exact starting points.
@@ -281,6 +283,37 @@ enum ProjectAction {
 // Keep interval arguments in their own builders. In debug builds the
 // generated top-level parser can otherwise exhaust the Windows launcher
 // stack, even for rollback before the selected command runs.
+#[derive(Args)]
+struct ImpactArgs {
+    #[command(flatten)]
+    query: ImpactStart,
+    /// Full project view pin. Defaults to the current view.
+    #[arg(long)]
+    at: Option<String>,
+    /// Continue the same query at the same pin.
+    #[arg(long, requires = "at")]
+    after: Option<usize>,
+    #[arg(long, default_value_t=10, value_parser=clap::value_parser!(u32).range(1..=25))]
+    limit: u32,
+}
+
+#[derive(Args, serde::Serialize)]
+#[group(required = true, multiple = false)]
+struct ImpactStart {
+    /// Exact file, issue, or other recorded locator.
+    #[arg(long)]
+    source: Option<String>,
+    /// Contribution or reply UUID.
+    #[arg(long)]
+    receipt: Option<Uuid>,
+    /// Reviewed claim ID.
+    #[arg(long)]
+    claim: Option<String>,
+    /// Publication or report event number.
+    #[arg(long, value_parser=clap::value_parser!(i64).range(1..))]
+    event: Option<i64>,
+}
+
 #[derive(Args)]
 struct RevisitArgs {
     /// Exact file, issue URL or other recorded source.
@@ -699,6 +732,26 @@ async fn execute(
         other => other,
     };
     Ok(match command {
+        Command::Impact(ImpactArgs {
+            query,
+            at,
+            after,
+            limit,
+        }) => {
+            use simplex::store::workstream::impact::Start;
+            let start = if let Some(id) = query.receipt {
+                Start::Receipt(id)
+            } else if let Some(n) = query.event {
+                Start::Event(n)
+            } else if let Some(id) = query.claim {
+                Start::Claim(id)
+            } else {
+                Start::Source(query.source.context("missing impact selector")?)
+            };
+            store
+                .impact(project, start, at.as_deref(), after.unwrap_or(0), limit)
+                .await?
+        }
         Command::Revisit(RevisitArgs {
             source,
             since,

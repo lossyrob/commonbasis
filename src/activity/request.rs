@@ -15,6 +15,19 @@ pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
             "revisit",
             json!({"selector":{"source":source},"since":since,"at":at,"after":after,"limit":limit}),
         ),
+        Command::Impact(crate::ImpactArgs {
+            query,
+            at,
+            after,
+            limit,
+        }) => {
+            let mut selector = json!(query);
+            compact(&mut selector);
+            (
+                "impact",
+                json!({"selector":selector,"at":at,"after":after,"limit":limit}),
+            )
+        }
         Command::Discover {
             query,
             at,
