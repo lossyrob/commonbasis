@@ -133,11 +133,30 @@ struct Summary {
     objections: BTreeMap<Event, Vec<Event>>,
 }
 
+// Keep the full account by proposal, even when the stream summary moves on.
+// These are event references. Bounds, attribution and basis live in the entries.
+#[derive(Serialize)]
+struct Delegation {
+    stream: Event,
+    revises: Option<Event>,
+    selections: Vec<Event>,
+    adoptions: BTreeMap<Event, Adoption>,
+    requests: Vec<Event>,
+}
+
+#[derive(Serialize)]
+struct Adoption {
+    replaces: Option<Event>,
+    acceptances: Vec<Event>,
+}
+
 #[derive(Serialize, Default)]
 struct Status {
     reports: Vec<Event>,
     reported: Option<State>,
     reconsider: Vec<Cause>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    disputed_history: Vec<Event>,
 }
 
 #[derive(Serialize)]
@@ -156,6 +175,7 @@ pub struct Return {
     selector: Query,
     matched: Vec<Event>,
     streams: BTreeMap<Event, Summary>,
+    delegation: BTreeMap<Event, Delegation>,
     entries: Vec<Report>,
     checks: BTreeMap<Event, BTreeMap<String, Status>>,
     replies: Vec<Receipt>,
@@ -597,6 +617,7 @@ impl Index {
         self.replies
             .retain(|(target, _)| self.entries.contains_key(target));
         let mut streams = BTreeMap::<Event, Summary>::new();
+        let mut delegation = BTreeMap::new();
         let mut checks = Checks::new();
         let mut wanted = BTreeSet::new();
         let mut disputed = BTreeSet::new();
@@ -613,8 +634,12 @@ impl Index {
             }
         }
         let mut replaced = BTreeSet::new();
+        let mut acceptances = BTreeMap::<Event, Vec<Event>>::new();
         for e in self.entries.values() {
             match &e.entry.action {
+                Action::Accept { adoption, .. } => {
+                    acceptances.entry(*adoption).or_default().push(e.event);
+                }
                 Action::Adopt {
                     replaces: Some(old),
                     ..
@@ -631,39 +656,65 @@ impl Index {
         for (&n, e) in &self.entries {
             let s = streams.entry(e.stream).or_default();
             match &e.entry.action {
-                Action::Proposal { checks: cs, .. } => {
+                Action::Proposal {
+                    checks: cs,
+                    revises,
+                    ..
+                } => {
                     s.proposals.push(n);
+                    delegation.insert(
+                        n,
+                        Delegation {
+                            stream: e.stream,
+                            revises: *revises,
+                            selections: vec![],
+                            adoptions: BTreeMap::new(),
+                            requests: vec![],
+                        },
+                    );
                     let list = checks.entry(n).or_default();
                     for c in cs {
                         list.insert(c.id.clone(), Status::default());
                         wanted.extend(c.claims.iter().cloned());
                     }
                 }
-                Action::Select { .. } => s.selections.push(n),
-                Action::Adopt { .. } if !replaced.contains(&n) => {
-                    s.adoptions.entry(n).or_default();
+                Action::Select { proposal } => {
+                    s.selections.push(n);
+                    delegation.get_mut(proposal).unwrap().selections.push(n);
                 }
-                Action::Accept { adoption, .. } => {
-                    if let Some(accepted) = s.adoptions.get_mut(adoption) {
-                        accepted.push(n);
+                Action::Adopt {
+                    proposal, replaces, ..
+                } => {
+                    let accepted = acceptances.remove(&n).unwrap_or_default();
+                    if !replaced.contains(&n) {
+                        s.adoptions.insert(n, accepted.clone());
                     }
+                    delegation.get_mut(proposal).unwrap().adoptions.insert(
+                        n,
+                        Adoption {
+                            replaces: *replaces,
+                            acceptances: accepted,
+                        },
+                    );
                 }
-                Action::Request { .. } => {
+                Action::Accept { .. } => (),
+                Action::Request { proposal, .. } => {
                     s.requests.entry(n).or_default();
+                    delegation.get_mut(proposal).unwrap().requests.push(n);
                 }
                 Action::Answer { request, .. } => s.requests.entry(*request).or_default().push(n),
                 Action::Assess {
                     proposal, check, ..
-                } if !replaced.contains(&n) => {
-                    checks
-                        .get_mut(proposal)
-                        .unwrap()
-                        .get_mut(check)
-                        .unwrap()
-                        .reports
-                        .push(n);
+                } => {
+                    let status = checks.get_mut(proposal).unwrap().get_mut(check).unwrap();
+                    if !replaced.contains(&n) {
+                        status.reports.push(n);
+                    } else if disputed.contains(&n) {
+                        // Keep the objection visible without reopening every
+                        // downstream check forever after a repair.
+                        status.disputed_history.push(n);
+                    }
                 }
-                _ => (),
             }
         }
         records.retain(|id, _| wanted.contains(id));
@@ -673,6 +724,7 @@ impl Index {
             selector,
             matched,
             streams,
+            delegation,
             entries: self.entries.into_values().collect(),
             checks,
             replies: self.replies.into_iter().map(|(_, r)| r).collect(),
@@ -789,5 +841,106 @@ mod tests {
         assert_eq!(later.matched, [1]);
         assert_eq!(later.invalid, [3]);
         Ok(())
+    }
+}
+// Use the same validation as workstream returns while discovery visits each
+// project event once. A malformed marker is still an ordinary contribution.
+#[derive(Default)]
+pub(super) struct StreamIndex(Index);
+
+impl StreamIndex {
+    pub(super) fn published(&mut self, p: &Publication) {
+        self.0
+            .first
+            .entry(p.change.claim.id.clone())
+            .or_insert(p.event);
+    }
+
+    pub(super) fn record(
+        &mut self,
+        row: &Receipt,
+    ) -> Option<(Event, &'static str, &str, Vec<&str>)> {
+        if row.finding.relation.is_some() || !row.finding.note.starts_with(PREFIX) {
+            return None;
+        }
+        let Ok(report) = self.0.parse(row.clone()) else {
+            self.0.invalid.push(row.event);
+            return None;
+        };
+        let report = self.0.entries.entry(row.event).or_insert(report);
+        let kind = match report.entry.action {
+            Action::Proposal { .. } => "proposal",
+            Action::Select { .. } => "select",
+            Action::Adopt { .. } => "adopt",
+            Action::Accept { .. } => "accept",
+            Action::Request { .. } => "request",
+            Action::Answer { .. } => "answer",
+            Action::Assess { .. } => "assess",
+        };
+        Some((
+            report.stream,
+            kind,
+            &report.entry.reason,
+            report
+                .checks()
+                .iter()
+                .flat_map(|c| c.claims.iter().map(String::as_str))
+                .collect(),
+        ))
+    }
+
+    // Only search the values a contributor supplied. JSON keys and the
+    // storage marker otherwise create exact-looking hits across all streams.
+    pub(super) fn words(&self, event: Event) -> Vec<&str> {
+        let entry = &self.0.entries[&event].entry;
+        let mut fields = vec![entry.by.as_str(), entry.reason.as_str()];
+        match &entry.action {
+            Action::Proposal { intent, checks, .. } => {
+                fields.push(intent);
+                for check in checks {
+                    fields.extend([
+                        check.id.as_str(),
+                        &check.consumer,
+                        &check.outcome,
+                        &check.verify,
+                    ]);
+                    fields.extend(
+                        check
+                            .requires
+                            .iter()
+                            .chain(&check.claims)
+                            .map(String::as_str),
+                    );
+                    for use_ in &check.uses {
+                        fields.extend([use_.check.as_str(), &use_.reason]);
+                    }
+                }
+            }
+            Action::Adopt {
+                discretion,
+                escalate,
+                ..
+            } => fields.extend([discretion.as_str(), escalate]),
+            Action::Accept { scope, .. } => fields.push(scope),
+            Action::Request { check, ask, .. } => fields.extend([check.as_str(), ask]),
+            Action::Answer { reply, .. } => fields.push(reply),
+            Action::Assess {
+                check, next, state, ..
+            } => {
+                fields.extend([check.as_str(), next]);
+                fields.push(match state {
+                    State::Observed => "observed",
+                    State::Contradicted => "contradicted",
+                    State::Unknown => "unknown",
+                    State::Deferred => "deferred",
+                });
+            }
+            Action::Select { .. } => (),
+        }
+        fields
+    }
+
+    pub(super) fn invalid_count(&self) -> usize {
+        self.0.invalid.len()
     }
 }

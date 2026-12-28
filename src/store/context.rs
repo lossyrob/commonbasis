@@ -35,6 +35,15 @@ impl Target {
     }
 }
 
+// A legacy locator only becomes a suggestion when the referenced receipt
+// already exists in this project at the suggestion's own event.
+pub(super) fn prior_connection(
+    finding: &Finding,
+    prior: &HashMap<String, i64>,
+) -> Option<(Uuid, Target)> {
+    connection(finding).filter(|(id, _)| prior.contains_key(&id.to_string()))
+}
+
 pub(super) fn connection(finding: &Finding) -> Option<(Uuid, Target)> {
     if finding.relation.is_some() || finding.source_revision.is_some() {
         return None;
@@ -124,9 +133,7 @@ impl Query {
         finding: &Finding,
         roots: &HashMap<String, i64>,
     ) -> Option<Hit> {
-        // Legacy clients can write arbitrary locators. Only resolve a
-        // suggestion to an earlier arrival in this project.
-        let link = connection(finding).filter(|(id, _)| roots.contains_key(&id.to_string()));
+        let link = prior_connection(finding, roots);
         let matched = match self {
             Self::Source(source) => {
                 finding.source.as_ref() == Some(source)

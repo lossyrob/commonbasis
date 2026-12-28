@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Return to a workstream](docs/workstreams.md) from a file, issue or correction. Verify the adopted proposal, accepted scope and original evidence before revisiting a dependent check. Use [outcome plans](docs/outcomes.md) to compare alternatives. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
+[Discover project context](docs/discovery.md) from a question, file, issue or workstream. Check the direct and indirect routes together. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
 
-[Evidence and limits](docs/workstreams.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/discovery.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
