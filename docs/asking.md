@@ -18,14 +18,14 @@ A project can also offer the same role at a messaging address. Send the question
 
 **Keep the independent-client test while measuring where time goes.** At [aa7fab9](https://github.com/lossyrob/commonbasis/commit/aa7fab98119d66e7e2c00ac5fb51873031707bea) the Linux job spent 16m02s of 23m49s in its TLS step. You can check two separate claims.
 
-- [The Rust handoff](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/tests/handoff.rs#L446-L478) is ignored in an ordinary Cargo test run. [The workflow](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/.github/workflows/cli.yml#L48-L64) invokes a separate [driver](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/tests/postgres.py#L65-L80) that runs it.
+- [The Rust handoff](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/tests/handoff.rs#L446-L478) is ignored in an ordinary Cargo test run. [The workflow](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/.github/workflows/cli.yml#L53-L65) invokes a separate [driver](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/tests/postgres.py#L65-L80) that runs it.
 - The same step also [restores the store and exercises client operations](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/tests/operations.py#L949-L999). The job timing alone cannot tell us the cost of restore. Time those groups separately before deciding what to optimize.
 
 For a follow-up, try “Here are the measurements. Draft the proposed change, the checks it must preserve and what we still owe.” A replacement can work from the project and the sources. If the draft never reached the project, provide it or leave its status open.
 
 ## When the project lookup is quiet
 
-A [reader investigating the job](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20842324) found the [P8 integration assessment](https://github.com/lossyrob/commonbasis/issues/202#issuecomment-8143999290) through the **run** URL. The specific job URL missed. These are different locators. If you have access to the CommonBasis project, use the original full view pin in place of `PIN`.
+A [reader investigating the job](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20842628) missed on the specific job URL. After a broader search it confirmed that the **run** URL led directly to the [P8 integration assessment](https://github.com/lossyrob/commonbasis/issues/202#issuecomment-8143999290). These are different locators. If you have access to the CommonBasis project, use the original full view pin in place of `PIN`.
 
 ```sh
 commonbasis discover --source https://github.com/lossyrob/commonbasis/actions/runs/52251271623 --at PIN
@@ -33,5 +33,7 @@ commonbasis workstream --event 170 --at PIN
 ```
 
 At revision 68, event 175, a reviewer had selected two existing assessments. That added a route from the issue to those assessments. At event 176, the integration assessment arrived separately on the run. The exact issue lookup stayed quiet. A reader can verify the public run independently. Replaying the project history requires access to that store.
+
+The [follow-up about PR #204](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20842628) also started with a URL that missed. At revision 68, event 180, the reader used proposal 177 from the PR description. Once the coordinator recorded the return with that PR as its source, the same lookup at event 181 reached the proposal.
 
 When two proposals share an issue, match the proposal event and check before using a return. For a correction, ask for a sourced observation. For a [work proposal](workstreams.md), ask who needs each outcome and what evidence would settle it. For a return, ask what can continue and what still needs verification.
