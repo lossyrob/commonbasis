@@ -59,12 +59,44 @@ class SubjectTests(unittest.TestCase):
         status = dict(client_capture=False, tables_visible=False)
         reader.read = Mock(return_value=status)
         self.assertEqual(reader.activity()[0]["coverage"], "unavailable")
-        page = dict(through=8, cleared_through=5, after=0, attempts=[], next_after=7)
+        page = dict(through=8, cleared_through=5, after=0, attempts=[{"seq": 7}], next_after=7)
         reader.read = Mock(side_effect=[dict(status, tables_visible=True), page,
-                                       dict(page, after=7, next_after=None)])
+                                       dict(page, after=7, attempts=[{"seq": 8}], next_after=None)])
         coverage, _ = reader.activity()
         self.assertEqual(coverage["cleared_through"], 5)
         reader.read.assert_called_with("activity", "--after", "7", "--through", "8", "--limit", "500")
+
+    def test_earlier_selection_is_not_current_citation_or_a_new_link(self):
+        history = []
+        for n, key in enumerate(["limits", "limits", "run"], 1):
+            claim = dict(id=key, text="Check scope", scope="local")
+            change = dict(claim=claim, evidence=[dict(source="new" if n == 2 else "file")],
+                          reason="Why", holds="Here", unknown="Elsewhere", next="Check")
+            history.append(dict(revision=n, event=n+1, change=change, reviewer="reader"))
+        row = dict(event=1, receipt="a", actor="owner", run="one", finding=dict(source="file", note="A"))
+        report = dict(arrival=row, open_challenges=[], coverage="whole", evaluations=[
+            dict(claim="limits", revision=1, disposition="incorporated", reason="Originally")])
+        data = subjects.discover("p", "at:p:3:4", None, history, [report], [], [])
+        item = next(c for c in data["candidates"] if c["anchor"] == {"source": "file"})
+        self.assertEqual([r["via"] for r in item["routes"]], ["citation", "earlier selection"])
+        self.assertEqual([m["target"] for m in item["mentions"]], ["run"])
+
+    def test_withdrawn_topic_and_replacement_remain_distinct(self):
+        original = "a0000000-1111-4444-8888-000000000000"
+        source = f"commonbasis:relevance:v1:{original}:topic:subject-a"
+        reports = []
+        for rid, finding in [(original, dict(note="original")),
+                             ("old", dict(note="earlier reason", source=source)),
+                             ("reply", dict(note="wrong", relation={"withdraws": "old"})),
+                             ("new", dict(note="new reason", source=source))]:
+            row = dict(event=len(reports)+1, receipt=rid, actor="editor", run="test", finding=finding)
+            reports.append(dict(arrival=row, open_challenges=[], coverage="none", evaluations=[]))
+        data = subjects.discover("p", "at:p:0:4", None, [], reports, [], [])
+        item = next(c for c in data["candidates"] if c["anchor"] == {"topic": "subject-a"})
+        self.assertEqual(item["receipts"], [original, "new"])
+        self.assertEqual([s["withdrawn"] for s in item["suggestions"]], [["old"], []])
+        self.assertEqual(data["receipts"]["old"]["excerpt"], "earlier reason")
+        self.assertFalse(data["subjects"])
 
 
 QUESTION = "Who can integrate the combined change after clearance?"
@@ -119,7 +151,7 @@ def exercise(exe, home):
         return revision
 
     def pin():
-        return run("changes", "--limit", "1")["pin"]
+        return run("changes", "--limit", "1", phase="maintenance")["pin"]
 
     def scan(at, *options):
         args = ["--client", exe, "--backend", "local", *guard, "--at", at, *options]
@@ -157,7 +189,8 @@ def exercise(exe, home):
            suggestion, "index/assembly", links=[authority, package], phase="maintenance")
     original = pin()
     for _ in range(12):
-        run("--operation-id", "retry", "find", "unrelated search", "--at", original, capture=True)
+        run("--operation-id", "retry", "find", "unrelated search", "--at", original,
+            capture=True, phase="simulated retries")
     amendment = note("Request B: the combined change needs the release owner.", "instructions")
     amended = review("delegation", "Only the release owner can integrate the combined change.",
                      "Request B, after clearance.", amendment, "instructions")
@@ -170,6 +203,7 @@ def exercise(exe, home):
     assert all(link["changed"] for link in changed["subjects"][SUBJECT]["links"])
     assert changed["reviewed"]["delegation"]["open_objections"] == [objection]
     assert changed["receipts"][late]["relation"] == {"corroborates": first}
+    assert any("changed association" in item["signals"] for item in changed["candidates"])
     retry, = [c for c in changed["candidates"] if "effort" in c]
     assert retry["effort"]["attempts"] == 12
     replacement = dict(authority, revision=amended, reason="Request B changes the scope; verify the objection.")
@@ -180,7 +214,7 @@ def exercise(exe, home):
     links = final["subjects"][SUBJECT]["links"]
     assert [link["changed"] for link in links] == [False, True]
     assert links[0]["open_objections"] == [objection]
-    assert run("activity")["through"] == 12
+    assert run("activity", phase="capture check")["through"] == 12
 
     def returning(at, phase):
         def read(*args):

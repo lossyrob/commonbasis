@@ -62,39 +62,42 @@ class Reader:
         if not status["tables_visible"]:
             return {"coverage": "unavailable"}, []
         after = 0
+        cleared = None
         attempts = []
         while True:
             page = self.read("activity", "--after", str(after), "--through", str(end),
                              "--limit", "500")
-            if after == 0:
+            if cleared is None:
                 cleared = page["cleared_through"]
             require(page["through"] == end and page["cleared_through"] == cleared
                     and page["after"] == after, "activity range changed")
-            attempts.extend(page["attempts"])
+            for attempt in page["attempts"]:
+                require(max(after, cleared) < attempt["seq"] <= end, "unordered activity page")
+                attempts.append(attempt)
+                after = attempt["seq"]
             following = page["next_after"]
             if following is None:
                 return dict(coverage="recorded attempts only", through=end,
                             cleared_through=cleared, attempts=len(attempts)), attempts
-            require(after < following <= end, "invalid activity continuation")
-            after = following
+            require(page["attempts"] and following == after < end, "invalid activity continuation")
 
 
-def topic_route(finding, earlier):
+def suggestion(finding, earlier):
     # A relevance locator only connects to an earlier receipt in this project.
     prefix = "commonbasis:relevance:v1:"
     source = finding.get("source") or ""
     if finding.get("relation") or finding.get("source_revision") is not None or not source.startswith(prefix):
         return None
     original, _, tail = source[len(prefix):].partition(":")
-    kind, _, topic = tail.partition(":")
-    if kind != "topic" or not topic.strip():
+    kind, _, value = tail.partition(":")
+    if kind not in ("topic", "source") or not value.strip():
         return None
     try:
         original = str(uuid.UUID(original))
     except ValueError:
         return None
     if original in earlier:
-        return original, topic
+        return original, kind, value
     return None
 
 
@@ -121,7 +124,8 @@ def effort(attempts):
         row = {key: a[key] for key in ("seq", "id", "session", "operation_id",
                                        "operation", "pin", "status")}
         result = a["result"] or {}
-        row.update({key: result[key] for key in ("count", "total", "more", "miss", "unmatched")
+        row.update({key: result[key] for key in ("count", "total", "more", "miss", "unmatched",
+                                                 "after", "claims", "receipts")
                     if key in result})
         trail.append(row)
     return dict(attempts=len(attempts),
@@ -141,12 +145,54 @@ def position(pin, project, history):
     return int(event)
 
 
+def index_reports(reports):
+    challenges = defaultdict(list)
+    receipts = {}
+    connections = defaultdict(list)
+    withdrawn = set()
+    for report in reports:
+        row = report["arrival"]
+        rid, finding = row["receipt"], row["finding"]
+        require(rid not in receipts, "duplicate receipt")
+        route = suggestion(finding, receipts)
+        if route:
+            original, kind, value = route
+            connections[kind, value].append(dict(original=original, suggestion=rid))
+        receipts[rid] = report
+        relation = finding.get("relation") or {}
+        if "withdraws" in relation and finding.get("part") is None:
+            withdrawn.add(relation["withdraws"])
+        for key in report["open_challenges"]:
+            challenges[key].append(rid)
+    return receipts, connections, challenges, withdrawn
+
+
+def signal(item, reason):
+    if reason not in item["signals"]:
+        item["signals"].append(reason)
+
+
+def add_work(item, current, candidate):
+    candidate["work"].append(item)
+    signal(candidate, "upcoming consequence")
+    terms = item.get("terms", [])
+    require(isinstance(terms, list) and all(isinstance(s, str) and s.strip() for s in terms),
+            "work terms must be nonempty strings")
+    for key, row in current.items():
+        claim = row["change"]["claim"]
+        fields = [claim["text"], claim["scope"], *claim.get("alternatives", [])]
+        matches = [s for s in terms if any(s.casefold() in f.casefold() for f in fields)]
+        if matches:
+            candidate["routes"].append(dict(via="wording only", terms=matches,
+                                            target=key, revision=row["revision"]))
+
+
 def discover(project, pin, since, history, reports, work, attempts):
     end = position(pin, project, history)
     start = position(since, project, history) if since else 0
     require(0 <= start <= end, "invalid prior cutoff")
     events = [r["arrival"]["event"] for r in reports] + [p["event"] for p in history]
-    require(len(events) == end and sorted(events) == list(range(1, end + 1)),
+    require(len(events) == end and all(n == event for n, event in enumerate(sorted(events), 1)),
             "incomplete or duplicate project events")
     current = {}
     revisions = defaultdict(list)
@@ -155,55 +201,18 @@ def discover(project, pin, since, history, reports, work, attempts):
         key = row["change"]["claim"]["id"]
         current[key] = row
         revisions[key].append(n)
-
+    receipts, connections, challenges, withdrawn = index_reports(reports)
     leads = {}
 
     def lead(**anchor):
         return leads.setdefault(tuple(anchor.items()), dict(anchor=anchor, work=[], signals=[],
                                                             routes=[], receipts=[]))
 
-    def signal(item, reason):
-        if reason not in item["signals"]:
-            item["signals"].append(reason)
-
     for item in work:
-        require(all(isinstance(item[k], str) and item[k].strip()
+        require(isinstance(item, dict) and all(isinstance(item.get(k), str) and item[k].strip()
                     for k in ("question", "source", "revision", "consequence")),
                 "work needs a question, source, revision and consequence")
-        candidate = lead(source=item["source"])
-        candidate["work"].append(item)
-        signal(candidate, "upcoming consequence")
-        terms = item.get("terms", [])
-        require(isinstance(terms, list) and all(isinstance(s, str) and s.strip() for s in terms),
-                "work terms must be nonempty strings")
-        for key, row in current.items():
-            claim = row["change"]["claim"]
-            fields = [claim["text"], claim["scope"], *claim.get("alternatives", [])]
-            matches = [s for s in terms if any(s.casefold() in f.casefold() for f in fields)]
-            if matches:
-                candidate["routes"].append(dict(via="wording only", terms=matches,
-                                                target=key, revision=row["revision"]))
-
-    challenges = defaultdict(list)
-    receipts = {}
-    topics = defaultdict(list)
-    withdrawn = set()
-    suggestions = set()
-    for report in reports:
-        row = report["arrival"]
-        rid, finding = row["receipt"], row["finding"]
-        route = topic_route(finding, receipts)
-        if route:
-            original, topic = route
-            topics[topic].append(dict(original=original, suggestion=rid))
-            suggestions.add(rid)
-        receipts[rid] = report
-        relation = finding.get("relation") or {}
-        if "withdraws" in relation and finding.get("part") is None:
-            withdrawn.add(relation["withdraws"])
-        for key in report["open_challenges"]:
-            challenges[key].append(rid)
-    require(len(receipts) == len(reports), "duplicate receipt")
+        add_work(item, current, lead(source=item["source"]))
 
     for key, row in current.items():
         change = row["change"]
@@ -220,6 +229,18 @@ def discover(project, pin, since, history, reports, work, attempts):
             if challenges[key]:
                 signal(item, "open objection")
 
+    def selections(item, rid):
+        for evaluation in receipts[rid]["evaluations"]:
+            key = evaluation["claim"]
+            n = evaluation["revision"]
+            via = "selected" if n == current[key]["revision"] else "earlier selection"
+            item["routes"].append(dict(via=via, receipt=rid, target=key, revision=n,
+                                       disposition=evaluation["disposition"], reason=evaluation["reason"],
+                                       part=evaluation.get("part")))
+            if history[n-1]["event"] > start:
+                signal(item, "input reviewed")
+
+    suggestions = {r["suggestion"] for routes in connections.values() for r in routes}
     for rid, report in receipts.items():
         row = report["arrival"]
         finding = row["finding"]
@@ -234,24 +255,22 @@ def discover(project, pin, since, history, reports, work, attempts):
             signal(item, "incomplete review")
         if report["open_challenges"]:
             signal(item, "open objection")
-        for evaluation in report["evaluations"]:
-            key = evaluation["claim"]
-            n = evaluation["revision"]
-            latest = current[key]
-            via = "selected" if n == latest["revision"] else "earlier selection"
-            item["routes"].append(dict(via=via, receipt=rid, target=key, revision=n,
-                                       disposition=evaluation["disposition"]))
-            if history[n-1]["event"] > start:
-                signal(item, "input reviewed")
+        selections(item, rid)
 
-    for topic, routes in topics.items():
-        item = lead(topic=topic)
+    for (kind, value), routes in connections.items():
+        item = lead(**{kind: value})
+        linked = set(item["receipts"])
         for route in routes:
-            route["withdrawn"] = [rid for rid in (route["original"], route["suggestion"])
-                                  if rid in withdrawn]
-            item["receipts"].extend([route["original"], route["suggestion"]])
+            pair = (route["original"], route["suggestion"])
+            route["withdrawn"] = [rid for rid in pair if rid in withdrawn]
+            if not route["withdrawn"]:
+                for rid in pair:
+                    if rid not in linked:
+                        linked.add(rid)
+                        item["receipts"].append(rid)
+                        selections(item, rid)
         item["suggestions"] = routes
-        signal(item, "suggested topic, not reviewed membership")
+        signal(item, "suggested route, not reviewed membership")
 
     subjects = {}
     associated = defaultdict(set)
@@ -267,7 +286,14 @@ def discover(project, pin, since, history, reports, work, attempts):
                               open_objections=challenges[target]))
             associated[target].add(key)
         subjects[key] = dict(review=row, revisions=revisions[key], links=links,
-                             open_objections=challenges[key], suggestions=topics[key])
+                             open_objections=challenges[key], suggestions=connections["topic", key])
+        item = lead(topic=key)
+        if row["event"] > start:
+            signal(item, "subject reviewed")
+        if any(link["changed"] for link in links):
+            signal(item, "changed association")
+        if challenges[key] or any(link["open_objections"] for link in links):
+            signal(item, "open objection")
 
     trails = defaultdict(list)
     for attempt in attempts:
@@ -279,34 +305,7 @@ def discover(project, pin, since, history, reports, work, attempts):
         item["effort"] = effort(trail)
         signal(item, "retrieval effort, not independent demand")
 
-    candidates = []
-    targets_seen = set()
-    for item in leads.values():
-        if not item["signals"]:
-            continue
-        targets = defaultdict(set)
-        existing = set()
-        topic = item["anchor"].get("topic")
-        if topic in subjects:
-            existing.add(topic)
-        for route in item["routes"]:
-            key = route["target"]
-            targets_seen.add(key)
-            if key in subjects:
-                existing.add(key)
-            elif route["via"] != "earlier selection":
-                targets[key].add(route["via"])
-                existing.update(associated[key])
-        item["mentions"] = [
-            dict(kind="mentions", target=key, revision=current[key]["revision"],
-                 reason=f"Inspect {', '.join(sorted(ways))} for this question: "
-                        + current[key]["change"]["claim"]["text"])
-            for key, ways in sorted(targets.items())]
-        item["existing_subjects"] = sorted(existing)
-        candidates.append(item)
-    candidates.sort(key=lambda c: (not c["work"], "open objection" not in c["signals"],
-                                   "revised claim" not in c["signals"],
-                                   -c.get("effort", {}).get("client_ms", 0)))
+    candidates, targets_seen = draft_leads(leads, current, subjects, associated, withdrawn)
     reviewed = {}
     for key in sorted((targets_seen | associated.keys()) - subjects.keys()):
         row = current[key]
@@ -326,6 +325,41 @@ def discover(project, pin, since, history, reports, work, attempts):
                             coverage=report["coverage"], open_challenges=report["open_challenges"],
                             excerpt=finding["note"][:180], truncated=len(finding["note"]) > 180)
     return dict(candidates=candidates, subjects=subjects, reviewed=reviewed, receipts=sources)
+
+
+def draft_leads(leads, current, subjects, associated, withdrawn):
+    candidates = []
+    targets_seen = set()
+    for item in leads.values():
+        if not item["signals"]:
+            continue
+        targets = defaultdict(set)
+        existing = set()
+        for field in ("topic", "claim"):
+            if item["anchor"].get(field) in subjects:
+                existing.add(item["anchor"][field])
+        for route in item["routes"]:
+            key = route["target"]
+            targets_seen.add(key)
+            if key in subjects:
+                existing.add(key)
+            elif (route["via"] != "earlier selection" and route.get("receipt") not in withdrawn
+                  and route.get("disposition") != "no_change"):
+                targets[key].add(route["via"])
+                existing.update(associated[key])
+        item["mentions"] = [
+            dict(kind="mentions", target=key, revision=current[key]["revision"],
+                 reason=f"Inspect {', '.join(sorted(ways))} for this question: "
+                        + current[key]["change"]["claim"]["text"])
+            for key, ways in sorted(targets.items())]
+        item["existing_subjects"] = sorted(existing)
+        candidates.append(item)
+    candidates.sort(key=lambda c: (not c["work"], "open objection" not in c["signals"],
+                                   "changed association" not in c["signals"],
+                                   "reviewed work or intent" not in c["signals"],
+                                   "revised claim" not in c["signals"],
+                                   -c.get("effort", {}).get("client_ms", 0)))
+    return candidates, targets_seen
 
 
 def scan(args):
