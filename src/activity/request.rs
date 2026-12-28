@@ -5,6 +5,19 @@ use serde_json::{Value, json};
 
 pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
     let (op, mut fields) = match command {
+        Command::Discover {
+            query,
+            at,
+            after,
+            limit,
+        } => {
+            let mut selector = json!(query);
+            compact(&mut selector);
+            (
+                "discover",
+                json!({"selector":selector,"at":at,"after":after,"limit":limit}),
+            )
+        }
         Command::Context {
             query,
             explain,

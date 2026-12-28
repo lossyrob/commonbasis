@@ -18,6 +18,7 @@ import time
 import uuid
 
 import corrections
+import discover
 import participation
 import reconsider
 import reconcile
@@ -891,6 +892,7 @@ def local_recovery(home, launcher):
     reconsider.exercise(home, run)
     reconcile.exercise(home, run)
     workstream.exercise(home, run)
+    discover.exercise(home, run)
     participation.exercise(home, run)
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
@@ -986,6 +988,7 @@ def postgres_recovery(container, url, ca, password):
         client(second, exe)("backend", "add", "team", "--postgres", url, "--ca-cert", ca)
         reconcile.exercise(home, original, client(second, exe, "team", password))
         workstream.exercise(home, original, client(second, exe, "team", password))
+        discover.exercise(home, original, client(second, exe, "team", password))
         participation.exercise(second, original, client(second, exe, "team", password))
         standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")

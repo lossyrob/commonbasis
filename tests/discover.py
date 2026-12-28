@@ -1,0 +1,122 @@
+"""Discover the reviewed decision behind an input, even alongside a direct citation."""
+
+from functools import partial
+import json
+import uuid
+
+
+def exercise(home, run, other=None):
+    project = run("project", "create", "discover")["id"]
+    dest = run("--project", project, "destination")["destination"]
+    args = ["--project", project, "--expect-destination", dest]
+    write = partial(run, *args, "--session", "designer")
+    read = partial(other or run, *args, "--session", "receiver")
+    find = partial(read, "discover")
+    path = home / "discover.json"
+    source = "src/store/workstream.rs"
+    subject = "subject-database-performance"
+
+    def publish(base, key, text, receipt, locator="review", links=()):
+        draft = dict(project=project, base=base, claim=dict(
+            id=key, text=text, kind="decision", scope="local", links=links),
+            inputs=[dict(receipt=receipt, disposition="incorporated", reason="Scope retained")],
+            reason="Evidence from a single test", holds="Existing readers",
+            unknown="private qualification", next="Check the next client",
+            evidence=[dict(source=locator, revision=str(base + 1), passage=text, sha256="auto")])
+        path.write_text(json.dumps(draft), encoding="utf-8")
+        write("publish", path, "--digest", write("preview", path)["digest"])
+
+    def claims(page):
+        return {i["claim"]: i for i in page["items"] if "claim" in i}
+
+    def items(page):
+        return {i["event"]: i for i in page["items"]}
+
+    def route(item, name):
+        return next(v for v in item["via"] if v["route"] == name)
+
+    original = write("note", "private report", "--source", source)
+    publish(0, "return", "Use the original decision", original["receipt"])
+    early = find("--source", source)
+    assert not read("context", "--source", source)["reviewed_ids"]
+    assert route(claims(early)["return"], "selected_input")["from_event"] == original["event"]
+    second = write("note", "Compare lookup cost", "--source", "bench")
+    publish(1, "reduce", "Skip unrelated decoding", second["receipt"], source)
+    assert read("context", "--source", source)["reviewed_ids"] == ["reduce"]
+    partial_hit = find("--source", source, "--limit", "1")
+    assert partial_hit["next_after"] == 1 and partial_hit["items"][0]["claim"] == "reduce"
+    assert partial_hit["items"][0]["exact"] == ["source"]
+    assert find("--source", source, "--at", early["pin"]) == early
+    suggest = write("relate", original["receipt"], "See also the handoff", "--topic", subject)
+    later = find("--source", source, "--limit", "1", "--at", partial_hit["pin"], "--after", "1")
+    assert later["items"][0]["claim"] == "return"
+    assert later["total"] == partial_hit["total"] == 4
+    topic = find("--topic", subject)
+    assert subject not in claims(topic)
+    assert route(items(topic)[original["event"]], "suggested_here")["from_event"] == suggest["event"]
+    assert "return" in claims(topic)
+    report = write("note", "Separate response size from client time")
+    publish(2, subject, "Database performance includes storage costs", report["receipt"], links=[
+        dict(kind="mentions", target="reduce", revision=2, reason="A useful example")])
+    q = "What do we know about database performance?"
+    concept = find(q)
+    assert concept["term_count"] == 2 and concept["items"][0]["claim"] == subject
+    assert concept["items"][0]["matched_terms"] == ["database", "performance"]
+    assert not route(claims(concept)["reduce"], "links_to")["changed"]
+    assert claims(find("--topic", subject))[subject]["exact"] == ["topic"]
+    assert find("--topic", subject, "--at", topic["pin"]) == topic
+    missed = find(q, "--source", "absent", "--claim", subject)
+    assert missed["unmatched"] == ["source"]
+    assert find("database wolves")["unmatched"] == ["all_terms_in_one_record"]
+    assert not find("--source", "absent")["total"]
+    assert not find("--receipt", str(uuid.uuid4()))["items"]
+
+    # Withdraw the suggestion alone. A selected report remains a route by receipt.
+    write("note", "Withdraw this path", "--withdraws", suggest["receipt"])
+    changed = find("--topic", subject)
+    assert items(changed)[suggest["event"]]["withdrawn"]
+    assert original["event"] not in items(changed)
+    correction = write("note", "Wrong comparison", "--challenges", original["receipt"])
+    assert route(claims(find("--receipt", correction["receipt"]))["return"], "input_thread")
+    publish(3, "return", "Use the narrowed result", correction["receipt"])
+    via = claims(find("--source", source))["return"]
+    assert via["revision"] == 4 and via["thread_disputed"]
+    assert route(via, "selected_input")["changed"]
+    assert route(claims(find("--event", "2"))["return"], "earlier_publication")["revision"] == 1
+    publish(4, "reduce", "Use narrower inputs", second["receipt"])
+    new = find("--claim", subject)
+    link = route(claims(new)["reduce"], "links_to")
+    assert link["changed"] and link["revision"] == 2 and link["link"] == "mentions"
+    assert find(q, "--at", concept["pin"]) == concept
+
+    def record(**action):
+        data = dict(source="issue/7", revision="3", basis=read("view")["pin"],
+                    entry=dict(by="lead", reason="private direction", action=action))
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return write("workstream", "--record", path, "--request", str(uuid.uuid4()))["event"]
+
+    p = record(kind="proposal", intent="Review new limits", checks=[
+        dict(id="read", outcome="Record scope", verify="Check evidence", consumer="lead",
+             claims=[subject])])
+    a = record(kind="adopt", proposal=p, discretion="Local only", escalate="Ask for deployment")
+    by_event = find("--event", str(p))
+    assert items(by_event)[a]["stream"] == p
+    assert route(claims(by_event)[subject], "named_in_check")["from_event"] == p
+    assert route(items(find("--claim", subject))[p], "check_names")
+    assert str(a) in read("workstream", "--event", str(p), "--at", by_event["pin"])[
+        "delegation"][str(p)]["adoptions"]
+    find("--source", source, "--after", "99", "--at", early["pin"], error="invalid discover offset")
+    find("--source", source, "--at", f"rev:{project}:1", error="revision pin omits arrivals")
+    find("the?", error="search terms")
+    find("x" * 513, error="512 bytes")
+
+    attempts = read("activity", "--session-filter", "receiver", "--limit", "500")["attempts"]
+    calls = [c for c in attempts if c["operation"] == "discover" and c["status"] == "ok"]
+    assert any(c["result"]["miss"] for c in calls)
+    assert any(c["result"]["more"] and c["result"]["count"] == 1 for c in calls)
+    case = next(c for c in calls if c["request"]["selector"].get("source") == "absent"
+                and c["request"]["selector"].get("text") == q)
+    assert case["result"]["unmatched"] == ["source"] and not case["result"]["miss"]
+    assert "private" not in json.dumps(calls)
+    assert any("return" in c["result"]["claims"] and original["receipt"] in c["result"]["receipts"]
+               for c in calls)

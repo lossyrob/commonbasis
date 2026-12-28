@@ -50,6 +50,12 @@ def exercise(home, run, other=None):
     def status(page, p, key):
         return page["checks"][str(p)][key]
 
+    def report(page, event):
+        return next(e for e in page["entries"] if e["event"] == event)
+
+    def receipt(page, event):
+        return report(page, event)["receipt"]
+
     method = proposal(check("oracle"), check("rollout"), source="unused.md")
     original = assess(method, "oracle", source="run/1")
     foundation = proposal(check("prototype"))
@@ -75,7 +81,7 @@ def exercise(home, run, other=None):
 
     # The method's proposal was never adopted. First an ordinary pending note,
     # then an attributed reassessment. Neither changes the adopted geometry.
-    target = next(e["receipt"] for e in before["entries"] if e["event"] == original)
+    target = receipt(before, original)
     challenge = write("note", "Expected output uses the same parser.",
                       "--challenges", target, "--source", "correction/1")["receipt"]
     pending = lookup("correction/1")
@@ -98,19 +104,57 @@ def exercise(home, run, other=None):
     assert summary["adoptions"] == {str(decision): [accepted]}
     assert summary["requests"] == {str(request): [answer]}
     assert status(page, method, "oracle")["reported"] == "contradicted"
+    assert status(page, method, "oracle")["disputed_history"] == [original]
     assert status(page, first, "comparison")["reports"] == [passed]
     assert status(page, first, "comparison")["reconsider"]
     assert status(page, revised, "comparison") == dict(reports=[], reported=None, reconsider=[])
     assert lookup(at=prior) == before
     assert not lookup("other.rs")["entries"]
-    assert not lookup(at=initial)["entries"]
+    empty = lookup(at=initial)
+    assert not empty["entries"] and not empty["delegation"]
 
+    # Two branches can claim the same predecessor at the same pin. A late
+    # acceptance or answer still belongs to its original adoption or request.
+    branch = proposal(check("comparison"), check("delivery", requires=["comparison"]),
+                      revision="5b", revises=first)
+    fork = basis
     adopt = dict(proposal=revised, discretion="Use fixture", escalate="Live trial", replaces=decision)
     successor = add("adopt", **adopt)
     assert lookup()["streams"][str(foundation)]["adoptions"] == {str(successor): []}
-    # Racing contributions at the same basis cannot silently replace one another.
-    rival = add("adopt", **adopt, as_of=page["pin"], by="other")
-    assert lookup()["streams"][str(foundation)]["adoptions"] == {str(successor): [], str(rival): []}
+    rival = add("adopt", **dict(adopt, proposal=branch), as_of=fork, by="other")
+    late = add("accept", adoption=decision, scope="Read logs only", by="tester", as_of=prior)
+    new = add("request", proposal=revised, check="comparison", ask="Confirm A")
+    done = add("answer", request=request, reply="Done", source="run/old", as_of=prior)
+    returned = lookup("run/old")
+    assert returned["matched"] == [done]
+    delegation = returned["delegation"]
+    assert delegation[str(foundation)] == dict(
+        stream=foundation, revises=None, selections=[selected], adoptions={}, requests=[])
+    assert delegation[str(method)]["adoptions"] == {}
+    assert report(returned, done)["entry"]["action"]["request"] == request
+    old = report(returned, request)["entry"]["action"]
+    assert (old["proposal"], old["check"]) == (first, "comparison")
+    assert delegation[str(first)] == dict(
+        stream=foundation, revises=foundation, selections=[], requests=[request],
+        adoptions={str(decision): dict(replaces=None, acceptances=[accepted, late])})
+    bounds = report(returned, decision)["entry"]["action"]
+    assert (bounds["discretion"], bounds["escalate"]) == ("Design prototype", "Live trial")
+    assert report(returned, late)["entry"]["action"]["scope"] == "Read logs only"
+    for version, chosen in [(revised, successor), (branch, rival)]:
+        assert delegation[str(version)]["revises"] == first
+        assert delegation[str(version)]["adoptions"] == {
+            str(chosen): dict(replaces=decision, acceptances=[])}
+        assert report(returned, chosen)["basis"] == fork
+    assert delegation[str(revised)]["requests"] == [new]
+    stream = returned["streams"][str(foundation)]
+    assert stream["adoptions"] == {str(successor): [], str(rival): []}
+    assert stream["requests"] == {str(request): [answer, done], str(new): []}
+    assert not status(returned, revised, "comparison")["reports"]
+    assert lookup(at=report(returned, done)["basis"]) == before
+    at_choice = read("workstream", "--event", str(first), "--at", fork)
+    assert at_choice["streams"][str(foundation)]["adoptions"] == {str(decision): [accepted]}
+    assert at_choice["delegation"][str(branch)]["adoptions"] == {}
+    assert status(at_choice, method, "oracle")["disputed_history"] == [original]
     assess(revised, "comparison", replaces=passed, error="replace only")
     assess(first, "comparison", as_of=initial, error="after basis")
     proposal(check("x"), check("x"), error="duplicate check")
@@ -140,9 +184,6 @@ def exercise(home, run, other=None):
                read("activity", "--session-filter", "designer")["attempts"]
                if a["operation"] == "workstream-record" and a["status"] == "ok")
 
-    def receipt(page, event):
-        return next(e["receipt"] for e in page["entries"] if e["event"] == event)
-
     contested = lookup()
     write("note", "Wrong version", "--withdraws", receipt(contested, successor))
     assert lookup()["streams"][str(foundation)]["adoptions"] == {str(successor): [], str(rival): []}
@@ -151,12 +192,38 @@ def exercise(home, run, other=None):
     write("note", "Keep the other report", "--corroborates", receipt(contested, passed))
     contested = lookup()
     stream = contested["streams"][str(foundation)]
-    assert stream["adoptions"] == {str(successor): [], str(rival): [], str(decision): [accepted]}
+    assert stream["adoptions"] == {str(successor): [], str(rival): [], str(decision): [accepted, late]}
+    assert contested["delegation"] == delegation
     assert set(stream["objections"]) == {str(successor), str(rival)}
     disputed = status(contested, method, "oracle")
     assert disputed["reported"] is None and disputed["reports"] == [original, correction]
+    assert "disputed_history" not in disputed
     assert {"disputed": correction} in disputed["reconsider"]
     assert contested["streams"][str(method)]["objections"][str(correction)] == [challenge["event"]]
+
+    # A competing adoption of the same version can set different limits.
+    alternate = add("adopt", **dict(adopt, discretion="Read logs only"), as_of=fork)
+    accepted_alternate = add("accept", adoption=alternate, scope="Read logs")
+    assert lookup()["delegation"][str(revised)]["adoptions"] == {
+        str(successor): dict(replaces=decision, acceptances=[]),
+        str(alternate): dict(replaces=decision, acceptances=[accepted_alternate])}
+
+    # A different contributor can report success. Preserve the earlier
+    # objection even after the dependent's active prompt clears.
+    earlier = assess(branch, "comparison", source="run/2")
+    supported = write("note", "Matched", "--corroborates", receipt(lookup(), earlier))
+    disputed = write("note", "Wrong parser", "--challenges", supported["receipt"], "--source", "run/2")
+    basis = lookup("run/2")["pin"]
+    repaired = assess(branch, "comparison", replaces=earlier, source="run/3", by="other")
+    latest = lookup("run/2")
+    assert status(latest, branch, "comparison") == dict(
+        reports=[repaired], reported="observed", reconsider=[], disputed_history=[earlier])
+    assert latest["streams"][str(foundation)]["objections"][str(earlier)] == [disputed["event"]]
+    assert not status(latest, branch, "delivery")["reconsider"]
+    at_repair = lookup("run/2", at=report(latest, repaired)["basis"])
+    assert status(at_repair, branch, "comparison") == dict(
+        reports=[earlier], reported="observed", reconsider=[{"disputed": earlier}])
+    assert status(at_repair, branch, "delivery")["reconsider"] == [{"requires": "comparison"}]
 
     def publish(base, text, item=None):
         if item is None:

@@ -339,6 +339,41 @@ impl Index {
 pub(super) fn project(op: &str, data: &mut Value) -> Value {
     let mut index = Index::default();
     let mut out = match op {
+        "discover" => {
+            let mut projection = fields(
+                data,
+                &["total", "after", "unmatched", "invalid_workstream_entries"],
+            );
+            projection["miss"] = json!(data["total"] == 0);
+            projection["count"] = json!(rows(&data["items"]).len());
+            projection["items"] = each(&data["items"], |item| {
+                index.receipt_id(&item["receipt"]);
+                if let Some(id) = item["claim"].as_str() {
+                    index.claims.insert(id.to_owned());
+                    index.revision(&item["revision"]);
+                }
+                for route in rows(&item["via"]) {
+                    index.revision(&route["revision"]);
+                }
+                fields(
+                    item,
+                    &[
+                        "event",
+                        "receipt",
+                        "claim",
+                        "revision",
+                        "stream",
+                        "exact",
+                        "matched_terms",
+                        "via",
+                        "more_routes",
+                        "withdrawn",
+                        "thread_disputed",
+                    ],
+                )
+            });
+            projection
+        }
         "context" => index.context(data),
         "find" => {
             index.claim_ids(&data["ids"]);
@@ -355,6 +390,7 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
             // than cloning every check a second time for activity.
             let mut projection = fields(data, &["matched", "invalid"]);
             projection["streams"] = data["streams"].take();
+            projection["delegation"] = data["delegation"].take();
             projection["checks"] = data["checks"].take();
             projection["entries"] = each(&data["entries"], |e| {
                 index.receipt_id(&e["receipt"]);

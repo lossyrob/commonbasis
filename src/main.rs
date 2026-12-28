@@ -102,6 +102,20 @@ enum Command {
         #[arg(long, env = "SIMPLEX_RUN")]
         run: Option<String>,
     },
+    /// Discover decisions, qualifications and reports from a question or any combination of starting points.
+    Discover {
+        #[command(flatten)]
+        query: DiscoverArgs,
+        /// Full project view pin, including arrivals.
+        #[arg(long)]
+        at: Option<String>,
+        /// Repeat the same inputs and pin at next_after (rank offset).
+        #[arg(long, requires = "at")]
+        after: Option<usize>,
+        /// Maximum results per page.
+        #[arg(long, default_value_t = 12, value_parser = clap::value_parser!(u32).range(1..=50))]
+        limit: u32,
+    },
     /// Read contributions and reviewed matches. The output includes your exact selector.
     Context {
         #[command(flatten)]
@@ -370,6 +384,28 @@ struct TargetArgs {
     topic: Option<String>,
 }
 
+#[derive(Args, serde::Serialize)]
+#[group(required = true, multiple = true)]
+struct DiscoverArgs {
+    /// Question or words. Results can match only some terms.
+    text: Option<String>,
+    /// Exact locator, such as a file or issue URL.
+    #[arg(long)]
+    source: Option<String>,
+    /// Exact suggested topic or maintained subject ID.
+    #[arg(long)]
+    topic: Option<String>,
+    /// Contribution UUID.
+    #[arg(long)]
+    receipt: Option<Uuid>,
+    /// Reviewed claim ID, including a maintained subject.
+    #[arg(long)]
+    claim: Option<String>,
+    /// Project event, including a workstream proposal.
+    #[arg(long, value_parser = clap::value_parser!(i64).range(1..))]
+    event: Option<i64>,
+}
+
 #[derive(Args)]
 #[group(required = true, multiple = false)]
 struct ContextArgs {
@@ -631,6 +667,26 @@ async fn execute(
         other => other,
     };
     Ok(match command {
+        Command::Discover {
+            query,
+            at,
+            after,
+            limit,
+        } => {
+            let query = simplex::store::discover::Query {
+                text: query.text,
+                source: query.source,
+                topic: query.topic,
+                claim: query.claim,
+                event: query.event,
+                receipt: query.receipt,
+            };
+            json!(
+                store
+                    .discover(project, query, at.as_deref(), after.unwrap_or(0), limit)
+                    .await?
+            )
+        }
         Command::Workstream { query, at, .. } => {
             use simplex::store::workstream::Query;
             let through = match at {
