@@ -17,6 +17,37 @@ commonbasis discover --claim decision --receipt UUID --limit 5 --at PIN --after 
 
 Use the returned full `pin` for every follow-up. Repeat all inputs at that pin with `--after` set to `next_after` until null. This number counts ranked items, not project events. A page defaults to 12 results, up to 50. Replaying an offset requires the same query and client ranking rules. A project pin fixes the evidence, not the software.
 
+## Choose the next read
+
+A reader asking “Can we still proceed?” may need both the limits on the work and the record of who accepted it. In [one return](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20817033) the reviewed limits ranked 41st. A receipt on page one already led there.
+
+Use `guide.reads` to choose a specific check. Each step names a visible `event`, an `action`, the reason (`why`) and an argument array (`args`) with the full pin. Nothing runs automatically. Pick the step that answers the missing part of your question. Reuse a result you already have at this pin.
+
+| Missing information | Action | Where to look |
+| --- | --- | --- |
+| Who accepted this version and what remains uncertain? | `workstream` | Match the proposal in `entries` to its `delegation`, then compare `checks` and objections in `streams`. Confirm the actual instruction. |
+| What else was said about this report? | `explain` | Look through `notes`, `withdrawn_matches` and `explanation.routes`. Follow the routes into `explanation.records` even if `reviewed_ids` is empty. Continue at `next_after` when present. |
+| What supports this decision? | `trace` | Inspect the focused claim in `records`, its scope, inputs and challenges. Check the versions of incoming and outgoing links. |
+| How do I reach a review with an oversized or unsuitable argument? | `history` | Read the single publication by revision. The ID is already in the discovery item. |
+
+For example, from the first item of `discover "Can we still proceed?" --event 143 --limit 1`, choose the workstream step for acceptance and the explanation step for a pending connection. An example using a verified Python client wrapper that forwards individual arguments to the same executable, backend and project:
+
+```python
+page = read("discover", "Can we still proceed?", "--event", "143", "--limit", "1")
+for step in page["guide"]["reads"]:
+    if step["event"] == 143 and step["action"] in ("workstream", "explain"):
+        result = read(*step["args"])
+        assert result["pin"] == page["pin"]
+```
+
+Treat IDs as data. Keep the arguments separate, including any `--` before an ID. Never join them into shell text. The [two-client exercise](../tests/guided.py) follows both steps after a withdrawal. The earlier pin still shows the connection. At the new pin the withdrawal is visible and the subject no longer appears through that route.
+
+**How much did this page cover?** `guide.not_on_page` lists exact selectors and complete word coverage found elsewhere but absent here. For example, `all_terms_in_one_record` there means some other page has a complete word match. The same label in `unmatched` means there is none in the search. Inspect each item's own words and routes. A quiet guide leaves other starting points open.
+
+The guide offers at most five reads per page. It considers a review, a workstream and a receipt separately. A different exact or word match can add a second review or stream. It keeps one representative per stream and favors exact, contested or connected receipts for explanation. `other_reads` counts additional distinct workstreams, reviews and receipt explanations on this page. It excludes later pages and other possible investigations. An optional `suggestion` is the event of a connection to inspect, possibly outside this page. Check for other suggestions and objections. A newer suggestion need not replace an older one.
+
+The guide uses the existing scan. It leaves ranking and pagination unchanged. Activity records the offered actions and event references separately from calls the reader actually makes. Neither proves reliance.
+
 ## Check the route
 
 An item carries a project `event` and a reviewed claim ID or report receipt. The `actor` is the publishing or submitting account. Reviewed items show `claim_scope` beside the excerpt, uncertainty and next check. These previews are clipped after 180 characters. Read the original before relying on one. A selected report is still its author's account, even if a reviewer used it.

@@ -102,7 +102,7 @@ enum Command {
         #[arg(long, env = "SIMPLEX_RUN")]
         run: Option<String>,
     },
-    /// Discover decisions, qualifications and reports from a question or any combination of starting points.
+    /// Discover project context and suggested next reads from a question or exact starting points.
     Discover {
         #[command(flatten)]
         query: DiscoverArgs,
