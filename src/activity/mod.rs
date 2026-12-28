@@ -268,7 +268,7 @@ fn error_class(error: &anyhow::Error) -> &'static str {
 impl Capture {
     pub(crate) async fn finish(
         mut self,
-        outcome: &Result<Value>,
+        outcome: Result<Value>,
         output: Option<&str>,
         written: bool,
         started_ms: u64,
@@ -276,13 +276,14 @@ impl Capture {
     ) -> Result<()> {
         let (op, request) = self.request;
         let id = Uuid::new_v4();
-        let (data, status, error) = match outcome {
+        let success = outcome.is_ok();
+        let (mut data, status, error) = match outcome {
             Ok(data) if written => (data, "ok", None),
             Ok(data) => (data, "output_failed", Some("output_failed")),
-            Err(e) => (&Value::Null, "error", Some(error_class(e))),
+            Err(e) => (Value::Null, "error", Some(error_class(&e))),
         };
-        let mut result = if outcome.is_ok() {
-            result::project(op, data)
+        let mut result = if success {
+            result::project(op, &mut data)
         } else {
             Value::Null
         };
@@ -298,16 +299,13 @@ impl Capture {
         let mut through = data["through"].as_i64();
         // Full history, evidence and legacy inbox replies don't echo pins.
         // Don't treat a receipt's arrival event as the snapshot of a read.
-        if outcome.is_ok()
-            && pin.is_none()
-            && matches!(op, "history" | "evidence" | "inbox" | "preview")
-        {
+        if success && pin.is_none() && matches!(op, "history" | "evidence" | "inbox" | "preview") {
             pin = request.get("at").cloned();
             if pin.is_none() && through.is_none() {
                 through = Some(self.project.last_event);
             }
         }
-        let entry = json!({"id":id, "started_ms":started_ms,"elapsed_ms":elapsed,
+        let mut entry = json!({"id":id, "started_ms":started_ms,"elapsed_ms":elapsed,
             "actor":self.store.actor(),"session":self.session,"operation":op,"operation_id":self.group,
             "destination":self.destination,"observed_head":self.project.last_event,
             "client":{"name":env!("CARGO_BIN_NAME"),"version":env!("CARGO_PKG_VERSION"),
@@ -315,7 +313,8 @@ impl Capture {
             "request":request,"status":status,"error":error,"pin":pin,"through":through,
             "bytes":output.filter(|_|written).map(|s|s.len()+1),
             "json_sha256":output.map(|s|format!("{:x}",Sha256::digest(s.as_bytes()))),
-            "next_after":data["next_after"],"next_cursor":data["next_cursor"],"result":result});
+            "next_after":data["next_after"],"next_cursor":data["next_cursor"]});
+        entry["result"] = result;
         self.store.capture(&self.project, id, &entry).await
     }
 }

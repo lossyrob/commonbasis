@@ -83,6 +83,8 @@ impl Store {
     /// Only call after the project operation and output, on the outgoing
     /// connection. Bound the wait behind other writers on both backends.
     pub async fn capture(&mut self, project: &Project, id: Uuid, entry: &Value) -> Result<()> {
+        // Serialize before taking the writer lock, even for large connected results.
+        let detail = entry.to_string();
         if self.postgres_endpoint.is_none() {
             query("PRAGMA busy_timeout=150")
                 .execute(&mut self.db)
@@ -98,7 +100,7 @@ impl Store {
         query("INSERT INTO simplex_activity (project_id,seq,attempt,session_label,operation_id,detail)
             VALUES ($1,$2,$3,$4,$5,$6)")
             .bind(&project.id).bind(seq).bind(id.to_string()).bind(entry["session"].as_str())
-            .bind(entry["operation_id"].as_str()).bind(entry.to_string()).execute(&mut *tx).await?;
+            .bind(entry["operation_id"].as_str()).bind(detail).execute(&mut *tx).await?;
         // Inverted index by the identities actually returned. Never index
         // the search text or requested ID as if it were a hit.
         let mut refs = Vec::new();

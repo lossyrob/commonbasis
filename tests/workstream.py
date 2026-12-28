@@ -123,11 +123,14 @@ def exercise(home, run, other=None):
     # Invalid events describe the whole project, even after withdrawal.
     # They must not turn an unrelated empty search into a hit in activity.
     bad = write("note", "commonbasis:workstream:v1\nmalformed", "--source", "bad.md")
-    assert lookup()["invalid"] == [bad["event"]]
+    with_invalid = lookup()
+    assert with_invalid["invalid"] == [bad["event"]]
     write("note", "Wrong format", "--withdraws", bad["receipt"])
     assert not lookup("missing.rs")["entries"]
     calls = read("activity", "--session-filter", "receiver", "--limit", "500")["attempts"]
     hit, miss = [call["result"] for call in calls[-2:]]
+    assert hit["checks"] == with_invalid["checks"]
+    assert hit["streams"] == with_invalid["streams"]
     assert hit["invalid"] == miss["invalid"] == [bad["event"]]
     assert hit["miss"] is False and miss["miss"] is True
     history = read("activity", "--receipt", target)["attempts"]
@@ -175,11 +178,13 @@ def exercise(home, run, other=None):
     saved = lookup("guide.md")
     assert saved["matched"] == [uses] and not status(saved, uses, "supported")["reconsider"]
     assert lookup("source.md")["matched"] == [uses]
+    assert read("workstream", "--event", str(input_note["event"]))["matched"] == [uses]
     assert read("workstream", "--receipt", input_note["receipt"])["matched"] == [uses]
     write("note", "Lost the first report", "--challenges", input_note["receipt"],
           "--source", "problem.md")
     assert status(lookup("problem.md"), uses, "supported")["reconsider"] == [{"claim": "retention"}]
     publish(1, "Keep the second report.")
+    assert lookup("problem.md")["matched"] == [uses]
     assert status(lookup("guide.md"), uses, "supported")["reconsider"] == [{"claim": "retention"}]
     assert saved == lookup("guide.md", at=saved["pin"])
     old = input_note["receipt"]
