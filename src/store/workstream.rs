@@ -788,5 +788,6 @@ mod tests {
         let later = store.workstream(&project, Query::Event(1), 3).await?;
         assert_eq!(later.matched, [1]);
         assert_eq!(later.invalid, [3]);
+        Ok(())
     }
 }
