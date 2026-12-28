@@ -49,6 +49,7 @@ def exercise(home, run, other=None):
     partial_hit = find("--source", source, "--limit", "1")
     assert partial_hit["next_after"] == 1 and partial_hit["items"][0]["claim"] == "reduce"
     assert partial_hit["items"][0]["exact"] == ["source"]
+    assert partial_hit["items"][0]["claim_scope"] == "local"
     assert find("--source", source, "--at", early["pin"]) == early
     suggest = write("relate", original["receipt"], "See also the handoff", "--topic", subject)
     later = find("--source", source, "--limit", "1", "--at", partial_hit["pin"], "--after", "1")
@@ -117,6 +118,16 @@ def exercise(home, run, other=None):
     find("the?", error="search terms")
     find("x" * 513, error="512 bytes")
 
+    exact = find("Who can do this?", "--event", str(p))
+    assert exact["items"] == by_event["items"] and exact["term_count"] == 0
+    assert exact["unmatched"] == ["no_search_terms"]
+    request = record(kind="request", proposal=p, check="read", ask="Compare benchmark conditions")
+    assert not find("kind")["items"]
+    words_only = find("request ask")
+    assert words_only["unmatched"] == ["all_terms_in_one_record"]
+    assert request not in items(words_only)  # The adoption actually says "Ask".
+    assert find("benchmark conditions")["items"][0]["event"] == request
+
     # A later qualification need not share any words or challenge the first account.
     question = "Who can merge this guide?"
     early_note = write("note", question, "--source", "issue/8")
@@ -127,10 +138,14 @@ def exercise(home, run, other=None):
     thread = read("context", "--receipt", only["receipt"], "--explain", "--at", first["pin"])
     assert thread["notes"][-1]["arrival"]["receipt"] == answer["receipt"]
 
+    publish(5, "clearance", "Editorial procedures", early_note["receipt"])
+    reviewed, = find("Editorial procedures", "--limit", "1")["items"]
+    assert reviewed["latest_reply"] == answer["event"] and not reviewed["thread_disputed"]
+
     # Word matches fill the preview before the seventh, exact, selected input.
     words = [write("note", "Bluebird")["receipt"] for _ in range(12)]
     key = write("note", "Only this source", "--source", "file.rs")
-    publish(5, "many", "Retain the original scope", [*words[:6], key["receipt"]])
+    publish(6, "many", "Retain the original scope", [*words[:6], key["receipt"]])
     combined = ["Bluebird", "--source", "file.rs", "--limit", "1"]
     ranked = find(*combined)
     winner, = ranked["items"]

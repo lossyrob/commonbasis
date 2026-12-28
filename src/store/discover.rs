@@ -59,6 +59,8 @@ struct Item {
     actor: String,
     excerpt: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    claim_scope: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     qualification: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     next: Option<String>,
@@ -246,7 +248,6 @@ impl Directory {
         } else {
             f.source.as_deref().unwrap_or("")
         };
-        item.matched_terms = terms.matches([f.note.as_str(), locator]);
         item.excerpt = if let Some((stream, kind, reason, claims)) = self.work.record(&row) {
             item.stream = Some(stream);
             item.kind = kind;
@@ -256,6 +257,13 @@ impl Directory {
         } else {
             excerpt(&f.note)
         };
+        if terms.len() > 0 {
+            item.matched_terms = if item.stream.is_some() {
+                terms.matches(self.work.words(event).into_iter().chain([locator]))
+            } else {
+                terms.matches([f.note.as_str(), locator])
+            };
+        }
         self.receipts.insert(row.receipt.clone(), event);
         item.receipt = Some(row.receipt);
         item.actor = excerpt(&row.actor);
@@ -291,6 +299,7 @@ impl Directory {
                 revision: Some(p.revision),
                 actor: excerpt(&p.reviewer),
                 excerpt: excerpt(&claim.text),
+                claim_scope: Some(excerpt(&claim.scope)),
                 qualification: Some(excerpt(&c.unknown)),
                 next: Some(excerpt(&c.next)),
                 ..Default::default()
@@ -421,6 +430,9 @@ impl Directory {
             let changed = revision != current.revision;
             let claim = self.items.get_mut(&current.event).unwrap();
             claim.thread_disputed |= self.disputed.contains(&root);
+            claim.latest_reply = claim
+                .latest_reply
+                .max(self.latest_replies.get(&root).copied());
             if anchors.contains(&input) {
                 claim.via.push(Route {
                     revision: Some(revision),
@@ -516,6 +528,9 @@ impl Directory {
                 unmatched.push(key);
             }
         }
+        if selector.text.is_some() && terms == 0 {
+            unmatched.push("no_search_terms");
+        }
         if terms > 0 && !hits.iter().any(|i| i.matched_terms.len() == terms) {
             unmatched.push("all_terms_in_one_record");
         }
@@ -568,17 +583,13 @@ impl Store {
         ensure!(text.len() <= 512, "question exceeds 512 bytes");
         let terms = Terms::new(text);
         ensure!(
-            selector.text.is_none() || terms.len() > 0,
-            "supply search terms or an exact selector"
-        );
-        ensure!(
             terms.len() > 0
                 || selector.claim.is_some()
                 || selector.source.is_some()
                 || selector.topic.is_some()
                 || selector.receipt.is_some()
                 || selector.event.is_some(),
-            "missing selector"
+            "supply search terms or an exact selector"
         );
         let mut scan = Directory::default();
         let mut page = self.changes_page(project, None, at, None, 500).await?;

@@ -889,6 +889,57 @@ impl StreamIndex {
         ))
     }
 
+    // Only search the values a contributor supplied. JSON keys and the
+    // storage marker otherwise create exact-looking hits across all streams.
+    pub(super) fn words(&self, event: Event) -> Vec<&str> {
+        let entry = &self.0.entries[&event].entry;
+        let mut fields = vec![entry.by.as_str(), entry.reason.as_str()];
+        match &entry.action {
+            Action::Proposal { intent, checks, .. } => {
+                fields.push(intent);
+                for check in checks {
+                    fields.extend([
+                        check.id.as_str(),
+                        &check.consumer,
+                        &check.outcome,
+                        &check.verify,
+                    ]);
+                    fields.extend(
+                        check
+                            .requires
+                            .iter()
+                            .chain(&check.claims)
+                            .map(String::as_str),
+                    );
+                    for use_ in &check.uses {
+                        fields.extend([use_.check.as_str(), &use_.reason]);
+                    }
+                }
+            }
+            Action::Adopt {
+                discretion,
+                escalate,
+                ..
+            } => fields.extend([discretion.as_str(), escalate]),
+            Action::Accept { scope, .. } => fields.push(scope),
+            Action::Request { check, ask, .. } => fields.extend([check.as_str(), ask]),
+            Action::Answer { reply, .. } => fields.push(reply),
+            Action::Assess {
+                check, next, state, ..
+            } => {
+                fields.extend([check.as_str(), next]);
+                fields.push(match state {
+                    State::Observed => "observed",
+                    State::Contradicted => "contradicted",
+                    State::Unknown => "unknown",
+                    State::Deferred => "deferred",
+                });
+            }
+            Action::Select { .. } => (),
+        }
+        fields
+    }
+
     pub(super) fn invalid_count(&self) -> usize {
         self.0.invalid.len()
     }

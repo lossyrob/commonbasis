@@ -1227,7 +1227,7 @@
     "workstreamReturn": {
       "source": "docs/workstreams.md",
       "observed": "Each proposal retains reported selections, adoptions and their acceptances even after a replacement. Compare the exact instruction, objection and request with the current summary and the evidence at the earlier basis. The factory determines who may act.",
-      "sha256": "f1431afb206c7b839ac782e5f8a282e4981e1c7247fad91ffbc8458a22b654c1"
+      "sha256": "d0718becb4419283f25a1eb0216dd3a24f5a946d097fb90ae67b8f391ee21240"
     },
     "workstreamChecks": {
       "source": "tests/workstream.py",
@@ -1237,12 +1237,12 @@
     "discovery": {
       "source": "docs/discovery.md",
       "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission.",
-      "sha256": "2883e91ae3c71ed323d0829477edeb0d04ea13d5e9521f965cd4d795def22749"
+      "sha256": "c8355900d3efc1b768d3c2e961eef30a15e91265a7b30df72264138e33b3e52a"
     },
     "discoveryChecks": {
       "source": "tests/discover.py",
       "observed": "A direct citation leaves an earlier decision discoverable through an input. A later suggestion stays outside a saved page. A withdrawal closes one path while the receipt still reaches a claim. A subject link flags a changed review. A late qualification is reachable from a one-item page.",
-      "sha256": "ffa5de1c4663f643a076e7a19580cb7f9790ba737277a918d8a6ea26f9bf94b2"
+      "sha256": "5020ab371babfd81d527add515dff7f3f01383afc45915953962b66ad056fb3e"
     }
   },
   "commitments": {
