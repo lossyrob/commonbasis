@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "revisit",
-  "update": "[Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "record": "specialist",
+  "update": "[Ask a fresh specialist](docs/asking.md) to investigate a decision or draft a sourced return. Print the instructions offline with `commonbasis skill specialist`. [Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening keeps the project purpose, operator role, capture notice and migration route. It links a receiving plan to the outcome comparison. Both catalog proposals remain pending.",
-      "sha256": "0f40282a7c3e16b1d25a78c58af1752653154b2b37721b20d2f36f5bc74b60f7"
+      "observed": "The opening keeps the purpose, operator role, activity notice and upgrade route. A caller can use a file directly, compare outcomes or ask a fresh specialist for sources. The catalog proposals remain pending.",
+      "sha256": "eceb5826dac2f9ff5f3ed3c429a55f234336807bcdf6da6875031e082f38457e"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -676,8 +676,8 @@
     },
     "cliContract": {
       "source": "tests/handoff.rs",
-      "observed": "Fresh processes exercise publication, corrections, evidence lookup, navigation, report review and suggested connections on SQLite and in a separate TLS PostgreSQL run.",
-      "sha256": "7b240240ca768b04dc2e711b897d9bfb0b07056008c2281cb5cb003fa6738362"
+      "observed": "Fresh clients exercise publication, evidence, navigation, corrections, reviews and connections on SQLite and separately on TLS PostgreSQL. The offline test checks all three embedded guides with an invalid profile.",
+      "sha256": "d7e93ffffd11ce65cde9376c38fb387f2a31ae0002719a48ae738c387e38bed6"
     },
     "cliReports": {
       "source": "docs/cli.md#report-review-result",
@@ -1258,6 +1258,11 @@
       "source": "tests/revisit.py",
       "observed": "A file and a pin recover a decision after its citation disappears. Evaluating one objection on the decision leaves the same objection open on the repair. A later suggestion and withdrawal do not rewrite the earlier view.",
       "sha256": "38c64c664cfb3df95b978f98fa03c2f39c9281bce6829aa273a671db0404b5aa"
+    },
+    "specialist": {
+      "source": "SPECIALIST.md",
+      "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access.",
+      "sha256": "6d310dc923b4a2beb92b8aaaf9e593bacefd90adc331119f26f265fa8c105902"
     }
   },
   "commitments": {
@@ -1355,10 +1360,11 @@
         "discoveryChecks",
         "guidedReturn",
         "revisit",
-        "revisitChecks"
+        "revisitChecks",
+        "specialist"
       ],
       "work": [],
-      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. Revisiting the file across both views now recovers that ID and the separate judgments on a shared objection. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. In the guided return, a receipt on page one led to a reviewed record outside the direct results. The proposed reads cannot establish which evidence a participant used. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
+      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. Revisiting the file across both views now recovers that ID and the separate judgments on a shared objection. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. In the guided return, a receipt on page one led to a reviewed record outside the direct results. The proposed reads cannot establish which evidence a participant used. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. In a CI investigation a reader recovered the integration assessment from the run URL after the job URL missed. The job log alone did not identify which checks could change. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",

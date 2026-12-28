@@ -14,7 +14,7 @@ AUTOMATIC = [LINUX, WINDOWS]
 ALL = [*AUTOMATIC, MACOS]
 LABELS = {"ci:windows": {WINDOWS}, "ci:macos": {MACOS}, "ci:full": set(ALL)}
 
-# SKILL.md is compiled into the CLI. Unknown paths also get native coverage.
+# SKILL.md and SPECIALIST.md are compiled into the CLI. Unknown paths also get native coverage.
 RESEARCH = {
     "docs/", "experiments/", "feedback/", "observer/",
     "AGENTS.md", "LICENSE", "NEXT.md", "README.md", "REVIEW.md",

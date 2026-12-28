@@ -268,6 +268,8 @@ enum Command {
 #[derive(ValueEnum, Clone)]
 enum Audience {
     Maintainer,
+    /// Investigate project evidence and return drafts to the caller.
+    Specialist,
 }
 
 #[derive(Subcommand)]
@@ -1106,7 +1108,12 @@ async fn main() -> std::process::ExitCode {
         let (basic, _) = guide
             .split_once("## Maintainer")
             .expect("embedded maintainer section");
-        print!("{}", if audience.is_some() { guide } else { basic });
+        let instructions = match audience {
+            None => basic,
+            Some(Audience::Maintainer) => guide,
+            Some(Audience::Specialist) => include_str!("../SPECIALIST.md"),
+        };
+        print!("{instructions}");
         return std::process::ExitCode::SUCCESS;
     }
     use std::io::Write;

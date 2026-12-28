@@ -439,7 +439,25 @@ fn profiles_are_explicit_and_offline_commands_ignore_them() {
     let guide = client(home).arg("skill").output().unwrap();
     assert!(guide.status.success());
     let guide = String::from_utf8(guide.stdout).unwrap();
-    assert!(guide.contains("simplex note") && !guide.contains("## Maintainer"));
+    let full = include_str!("../SKILL.md");
+    assert_eq!(guide, full.split_once("## Maintainer").unwrap().0);
+    assert!(guide.contains("simplex note") && guide.contains("skill specialist"));
+    for (role, instructions) in [
+        ("specialist", include_str!("../SPECIALIST.md")),
+        ("maintainer", full),
+    ] {
+        let output = client(home)
+            .current_dir(home)
+            .args(["skill", role])
+            .output()
+            .unwrap();
+        assert!(output.status.success() && output.stderr.is_empty());
+        assert_eq!(output.stdout, instructions.as_bytes());
+    }
+    assert_eq!(
+        fs::read_to_string(home.join("config.toml")).unwrap(),
+        "broken ["
+    );
 }
 
 #[test]
