@@ -1252,12 +1252,12 @@
     "revisit": {
       "source": "docs/revisit.md",
       "observed": "Given an exact source and saved view, compare reviewed versions, the routes visible at each end and objections to prior selections. A one-hop link or a shared file still needs an assessment of actual reliance.",
-      "sha256": "08b835d533e6a02824e1e8ce6a6b2fe5f75ba5da166b27c764b015b77908eb94"
+      "sha256": "cd80cbedbef975a953ae900143d627a42540ba46d882096a998013d14d130805"
     },
     "revisitChecks": {
       "source": "tests/revisit.py",
       "observed": "A file and a pin recover a decision after its citation disappears. Evaluating one objection on the decision leaves the same objection open on the repair. A later suggestion and withdrawal do not rewrite the earlier view.",
-      "sha256": "a830d88cdcfbba294b297b5b0bf5918ecc32b9e6a0e6954bee753a55742d5d74"
+      "sha256": "38c64c664cfb3df95b978f98fa03c2f39c9281bce6829aa273a671db0404b5aa"
     }
   },
   "commitments": {

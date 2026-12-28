@@ -26,6 +26,7 @@ struct Report {
     relation: Option<Relation>,
     partial: bool,
     source_match: bool,
+    locator: Option<String>,
     suggested: Option<Uuid>,
     withdrawn: Option<i64>,
     whole: bool,
@@ -36,10 +37,6 @@ struct Report {
 #[derive(Default)]
 struct Index {
     reports: HashMap<Uuid, Report>,
-    // A suggestion is a historical path, even after its withdrawal. Keep
-    // its own thread distinct from the thread it points at.
-    roots: HashMap<Uuid, Uuid>,
-    prior_roots: HashMap<Uuid, Uuid>,
     history: Vec<Publication>,
 }
 
@@ -55,30 +52,19 @@ impl Index {
                 .context("missing reply target")?;
             root = parent.root;
             if matches!(rel, Relation::Withdraws(_)) && f.part.is_none() {
-                parent.withdrawn = Some(row.event);
+                // A repeat cannot move the withdrawal past a saved view.
+                parent.withdrawn.get_or_insert(row.event);
             }
         }
         let source_match = f.source.as_deref() == Some(source);
-        if source_match {
-            self.roots.insert(root, id);
-        }
-        let mut suggested = None;
-        if let Some((target, Target::Source(name))) = connection(&f)
-            && name == source
-            && let Some(prior) = self.reports.get(&target)
-        {
-            // Prefer a direct hit, then the most recent suggestion.
-            let route = self.roots.entry(prior.root).or_insert(id);
-            if self
-                .reports
-                .get(route)
-                .is_some_and(|r| r.suggested.is_some())
+        let suggested = match connection(&f) {
+            Some((target, Target::Source(name)))
+                if name == source && self.reports.contains_key(&target) =>
             {
-                *route = id;
+                Some(target)
             }
-            self.roots.insert(root, id);
-            suggested = Some(target);
-        }
+            _ => None,
+        };
         self.reports.insert(
             id,
             Report {
@@ -88,6 +74,7 @@ impl Index {
                 relation: f.relation,
                 partial: f.part.is_some(),
                 source_match,
+                locator: f.source,
                 suggested,
                 withdrawn: None,
                 whole: false,
@@ -117,6 +104,28 @@ impl Index {
 enum Route {
     Citation,
     Input(Uuid, Uuid),
+    SuggestedCitation(Uuid, Uuid),
+}
+
+impl Route {
+    fn describe(self, idx: &Index, revision: i64, through: i64) -> Value {
+        match self {
+            Self::Citation => json!({"via": "citation", "revision": revision}),
+            Self::Input(receipt, hit) => {
+                let matched = &idx.reports[&hit];
+                json!({
+                    "via": if matched.suggested.is_some() {"suggestion"} else {"source_thread"},
+                    "revision": revision, "receipt": receipt, "source_receipt": hit,
+                    "source_event": matched.event, "withdrawn": idx.withdrawn(hit, through)
+                })
+            }
+            Self::SuggestedCitation(original, hit) => json!({
+                "via": "suggested_citation", "revision": revision, "original_receipt": original,
+                "source_receipt": hit, "source_event": idx.reports[&hit].event,
+                "withdrawn": idx.withdrawn(hit, through)
+            }),
+        }
+    }
 }
 
 struct Claim<'a> {
@@ -130,8 +139,48 @@ struct Claim<'a> {
 
 type Claims<'a> = BTreeMap<&'a str, Claim<'a>>;
 
+#[derive(Default)]
+struct Routes<'a> {
+    roots: HashMap<Uuid, Uuid>,
+    citations: HashMap<&'a str, (Uuid, Uuid)>,
+}
+
 impl Index {
-    fn claims(&self, source: &str, since: i64) -> Claims<'_> {
+    fn withdrawn(&self, hit: Uuid, through: i64) -> bool {
+        let r = &self.reports[&hit];
+        let withdrawn = |r: &Report| r.withdrawn.is_some_and(|e| e <= through);
+        withdrawn(r) || r.suggested.is_some_and(|id| withdrawn(&self.reports[&id]))
+    }
+
+    fn routes(&self, through: i64) -> Routes<'_> {
+        // Preserve historical routes, but prefer an available route, then
+        // a direct hit, then the latest event when displaying one example.
+        let mut hits: Vec<_> = self
+            .reports
+            .iter()
+            .filter(|(_, r)| r.event <= through && (r.source_match || r.suggested.is_some()))
+            .collect();
+        hits.sort_unstable_by_key(|&(&id, r)| {
+            (!self.withdrawn(id, through), r.source_match, r.event)
+        });
+        let mut routes = Routes::default();
+        for (&id, r) in hits {
+            routes.roots.insert(r.root, id);
+            if let Some(target) = r.suggested {
+                let original = &self.reports[&target];
+                routes.roots.insert(original.root, id);
+                // context --explain also follows evidence citing the
+                // original locator, even without a selected receipt.
+                if let Some(source) = original.locator.as_deref() {
+                    routes.citations.insert(source, (target, id));
+                }
+            }
+        }
+        routes
+    }
+
+    fn claims(&self, source: &str, since: i64, routes: &Routes<'_>) -> Claims<'_> {
+        let prior = self.routes(since);
         let mut claims = BTreeMap::new();
         for row in &self.history {
             let change = &row.change;
@@ -150,21 +199,35 @@ impl Index {
             }
             // A later receipt can make an earlier selection discoverable.
             // Do not present that route as available at the saved view.
-            let route = |roots: &HashMap<Uuid, Uuid>| {
+            let route = |routes: &Routes<'_>| {
                 if change.evidence.iter().any(|e| e.source == source) {
                     return Some(Route::Citation);
                 }
-                change.inputs.iter().find_map(|i| {
-                    let r = &self.reports[&i.receipt];
-                    roots.get(&r.root).map(|&hit| Route::Input(i.receipt, hit))
-                })
+                change
+                    .inputs
+                    .iter()
+                    .find_map(|i| {
+                        let r = &self.reports[&i.receipt];
+                        routes
+                            .roots
+                            .get(&r.root)
+                            .map(|&hit| Route::Input(i.receipt, hit))
+                    })
+                    .or_else(|| {
+                        change.evidence.iter().find_map(|e| {
+                            routes
+                                .citations
+                                .get(e.source.as_str())
+                                .map(|&(original, hit)| Route::SuggestedCitation(original, hit))
+                        })
+                    })
             };
             if row.event <= since
-                && let Some(via) = route(&self.prior_roots)
+                && let Some(via) = route(&prior)
             {
                 entry.prior = Some((row, via));
             }
-            if let Some(via) = route(&self.roots) {
+            if let Some(via) = route(routes) {
                 entry.anchor = Some((row, via));
             }
         }
@@ -186,20 +249,8 @@ impl Item<'_> {
         match self {
             Self::Claim(c) => {
                 let p = c.current;
-                let describe = |through: i64| {
-                    move |(row, route): (&Publication, Route)| match route {
-                        Route::Citation => json!({"via":"citation","revision":row.revision}),
-                        Route::Input(receipt, hit) => {
-                            let matched = &idx.reports[&hit];
-                            json!({"via": if matched.suggested.is_some() {"suggestion"} else {"source_thread"},
-                            "revision":row.revision,"receipt":receipt,"source_receipt":hit,
-                            "source_event":matched.event,"withdrawn":matched.withdrawn.is_some_and(|e|e<=through)
-                                || matched.suggested.is_some_and(|id| idx.reports[&id].withdrawn.is_some_and(|e|e<=through))})
-                        }
-                    }
-                };
-                let anchor = c.anchor.map(describe(i64::MAX));
-                let prior = c.prior.map(describe(since));
+                let anchor = c.anchor.map(|(p, r)| r.describe(idx, p.revision, i64::MAX));
+                let prior = c.prior.map(|(p, r)| r.describe(idx, p.revision, since));
                 json!({"kind":"claim","claim":p.change.claim.id,"event":p.event,
                     "revision":p.revision, "before":c.before.map(|r|r.revision),
                     "updates":c.updates, "anchor":anchor, "anchor_at_start":prior, "claim_kind":p.change.claim.kind,
@@ -290,13 +341,9 @@ impl Store {
         let mut idx = Index::default();
         loop {
             for event in page.events {
-                let n = event.event();
                 match event {
                     ProjectEvent::Receipt(r) => idx.receipt(*r, source)?,
                     ProjectEvent::Publication(p) => idx.publication(*p)?,
-                }
-                if n == start {
-                    idx.prior_roots.clone_from(&idx.roots);
                 }
             }
             let Some(cursor) = page.next_cursor else {
@@ -307,12 +354,13 @@ impl Store {
                 .await?;
         }
 
-        let claims = idx.claims(source, start);
+        let routes = idx.routes(page.through);
+        let claims = idx.claims(source, start, &routes);
         let mut relevant: BTreeSet<_> = claims
             .iter()
             .filter_map(|(&id, c)| c.anchor.map(|_| id))
             .collect();
-        let matched = !relevant.is_empty() || !idx.roots.is_empty();
+        let matched = !relevant.is_empty() || !routes.roots.is_empty();
         let mut items = vec![];
         // One hop in either direction, from a source match only. Do not
         // turn this into a transitive closure as the set grows.
@@ -341,7 +389,7 @@ impl Store {
                 items.push((priority, Reverse(p.event), Item::Link(p, link)));
             }
         }
-        let mut threads: BTreeSet<_> = idx.roots.keys().copied().collect();
+        let mut threads: BTreeSet<_> = routes.roots.keys().copied().collect();
         for p in &idx.history {
             if relevant.contains(p.change.claim.id.as_str()) {
                 for i in &p.change.inputs {

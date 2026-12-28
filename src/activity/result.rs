@@ -408,6 +408,7 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                     index.revision(&anchor["revision"]);
                     index.receipt_id(&anchor["receipt"]);
                     index.receipt_id(&anchor["source_receipt"]);
+                    index.receipt_id(&anchor["original_receipt"]);
                     row[name] = fields(
                         anchor,
                         &[
@@ -415,6 +416,7 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                             "revision",
                             "receipt",
                             "source_receipt",
+                            "original_receipt",
                             "source_event",
                             "withdrawn",
                         ],

@@ -96,6 +96,18 @@ def exercise(home, run, earlier, other=None):
     assert route["anchor"]["withdrawn"] and not route["anchor_at_start"]["withdrawn"]
     assert lookup("--at", pending["pin"]) == pending
 
+    # Repeating a whole withdrawal cannot move the first withdrawal past
+    # a saved view. Compare both routes with a replay at that view.
+    cutoff = retracted["pin"]
+    at_cutoff = read("revisit", "--source", issue, "--since", cutoff, "--at", cutoff)
+    write("note", "Confirm the withdrawal", "--withdraws", suggestion)
+    repeated = read("revisit", "--source", issue, "--since", cutoff)
+    previous = by_claim(at_cutoff)["choice"]["anchor"]
+    assert previous["withdrawn"]
+    assert by_claim(repeated)["choice"]["anchor_at_start"] == previous
+    assert by_claim(repeated)["choice"]["anchor"] == previous
+    assert read("revisit", "--source", issue, "--since", cutoff, "--at", cutoff) == at_cutoff
+
     # One hop follows a dependency in either direction. It cannot make
     # every other user of a shared check relevant to the owner reply.
     outward = read("revisit", "--source", "owner/reply", "--since", saved, "--at", end)
@@ -105,9 +117,12 @@ def exercise(home, run, earlier, other=None):
     control = objections["check"]["relation"]["corrects"]
     write("relate", control, "Verify this run", "--source", "qa/stop")
     inward = read("revisit", "--source", "qa/stop", "--since", saved)
-    assert by_claim(inward).keys() == {"repair", "log", "check"}
+    assert by_claim(inward).keys() == {"repair", "log", "check", "choice"}
     assert by_claim(inward, "link").keys() == {"repair", "log"}
     assert by_claim(inward)["check"]["anchor_at_start"] is None
+
+    # The control also exposes the earlier citation of tests/operations.py.
+    assert by_claim(inward)["choice"]["anchor"]["via"] == "suggested_citation"
 
     attempts = read("activity", "--session-filter", "returning", "--limit", "500")["attempts"]
     reads = [r for r in attempts if r["operation"] == "revisit"]
@@ -145,6 +160,33 @@ def exercise(home, run, earlier, other=None):
             db.execute("UPDATE simplex_project SET last_event=? WHERE id=?", (last, project))
             db.commit()
         assert visit(saved) == baseline
+
+    # The original report never supplied a reviewed input. Only its locator
+    # joins the file suggestion to the separate owner decision.
+    original = write("note", "Same component", "--source", "old.py")["receipt"]
+    owner = write("note", "Owner confirms the boundary")["receipt"]
+    via = write("relate", original, "Moved file", "--source", "new.py")["receipt"]
+    draft["claim"]["id"] = "boundary"
+    draft["inputs"][0].update(receipt=owner, disposition="incorporated")
+    for base, locator in [(13, "old.py"), (14, "elsewhere")]:
+        draft["base"] = base
+        draft["evidence"][0]["source"] = locator
+        path.write_text(json.dumps(draft), encoding="utf-8")
+        write("publish", path, "--digest", write("preview", path)["digest"])
+        if base == 13:
+            earlier = read("context", "--source", "new.py", "--explain")
+            assert "boundary" in earlier["explanation"]["records"]
+    challenge = write("note", "Verify the owner's scope", "--challenges", owner)["receipt"]
+    assert "boundary" not in read("context", "--source", "new.py", "--explain")["explanation"]["records"]
+    returned = read("--operation-id", "moved", "revisit", "--source", "new.py", "--since", earlier["pin"])
+    claim = by_claim(returned)["boundary"]
+    route = claim["anchor_at_start"]
+    assert route == claim["anchor"] and route["revision"] == 14
+    assert route["via"] == "suggested_citation" and route["original_receipt"] == original
+    assert route["source_receipt"] == via and "receipt" not in route and not route["withdrawn"]
+    assert by_claim(returned, "objection")["boundary"]["receipt"] == challenge
+    call, = read("activity", "--operation-filter", "moved")["attempts"]
+    assert by_claim(call["result"])["boundary"]["anchor_at_start"] == route
 
 
 if __name__ == "__main__":
