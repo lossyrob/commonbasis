@@ -113,7 +113,8 @@ def selector(attempt):
     else:
         return None
     # Keep a compound query together: a full page need not match every selector.
-    return tuple((k, fields[k]) for k in ("source", "topic", "text", "receipt", "event", "claim")
+    return tuple((k, fields[k]) for k in ("source", "topic", "text", "receipt", "event", "claim",
+                                        "changed_targets")
                  if fields.get(k) is not None)
 
 
@@ -287,7 +288,7 @@ def discover(project, pin, since, history, reports, work, attempts):
             associated[target].add(key)
         subjects[key] = dict(review=row, revisions=revisions[key], links=links,
                              open_objections=challenges[key], suggestions=connections["topic", key])
-        item = lead(topic=key)
+        item = lead(claim=key)
         if row["event"] > start:
             signal(item, "subject reviewed")
         if any(link["changed"] for link in links):
@@ -318,11 +319,16 @@ def discover(project, pin, since, history, reports, work, attempts):
     for rid, report in receipts.items():
         row = report["arrival"]
         finding = row["finding"]
+        # A later objection may refer to a receipt no longer reached by a
+        # live suggestion or a current selection. Keep the entire review trail.
+        evaluations = [dict(e, reviewer=history[e["revision"]-1]["reviewer"])
+                       for e in report["evaluations"]]
         sources[rid] = dict(event=row["event"], actor=row["actor"], run=row["run"],
                             source=finding.get("source"), revision=finding.get("source_revision"),
                             basis=finding.get("basis"), relation=finding.get("relation"),
                             part=finding.get("part"), withdrawn=rid in withdrawn,
-                            coverage=report["coverage"], open_challenges=report["open_challenges"],
+                            coverage=report["coverage"], evaluations=evaluations,
+                            open_challenges=report["open_challenges"],
                             excerpt=finding["note"][:180], truncated=len(finding["note"]) > 180)
     return dict(candidates=candidates, subjects=subjects, reviewed=reviewed, receipts=sources)
 
@@ -335,9 +341,10 @@ def draft_leads(leads, current, subjects, associated, withdrawn):
             continue
         targets = defaultdict(set)
         existing = set()
-        for field in ("topic", "claim"):
-            if item["anchor"].get(field) in subjects:
-                existing.add(item["anchor"][field])
+        if item["anchor"].get("claim") in subjects:
+            existing.add(item["anchor"]["claim"])
+        if item["anchor"].get("topic") in subjects:
+            item["same_spelling_as"] = item["anchor"]["topic"]
         for route in item["routes"]:
             key = route["target"]
             targets_seen.add(key)

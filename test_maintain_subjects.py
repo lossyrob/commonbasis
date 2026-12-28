@@ -21,6 +21,13 @@ def attempt(n, selector, **result):
                 status="ok", elapsed_ms=5, bytes=50)
 
 
+def publication(n, event, key, source):
+    claim = dict(id=key, text="Check scope", scope="local")
+    change = dict(claim=claim, evidence=[dict(source=source)],
+                  reason="Why", holds="Here", unknown="Elsewhere", next="Check")
+    return dict(revision=n, event=event, change=change, reviewer=f"reader-{n}")
+
+
 class SubjectTests(unittest.TestCase):
     def test_consequence_without_traffic_beats_retries(self):
         work = [dict(question="Can we proceed?", source="next", revision="2",
@@ -67,12 +74,8 @@ class SubjectTests(unittest.TestCase):
         reader.read.assert_called_with("activity", "--after", "7", "--through", "8", "--limit", "500")
 
     def test_earlier_selection_is_not_current_citation_or_a_new_link(self):
-        history = []
-        for n, key in enumerate(["limits", "limits", "run"], 1):
-            claim = dict(id=key, text="Check scope", scope="local")
-            change = dict(claim=claim, evidence=[dict(source="new" if n == 2 else "file")],
-                          reason="Why", holds="Here", unknown="Elsewhere", next="Check")
-            history.append(dict(revision=n, event=n+1, change=change, reviewer="reader"))
+        history = [publication(1, 2, "limits", "file"), publication(2, 3, "limits", "new"),
+                   publication(3, 4, "run", "file")]
         row = dict(event=1, receipt="a", actor="owner", run="one", finding=dict(source="file", note="A"))
         report = dict(arrival=row, open_challenges=[], coverage="whole", evaluations=[
             dict(claim="limits", revision=1, disposition="incorporated", reason="Originally")])
@@ -80,6 +83,29 @@ class SubjectTests(unittest.TestCase):
         item = next(c for c in data["candidates"] if c["anchor"] == {"source": "file"})
         self.assertEqual([r["via"] for r in item["routes"]], ["citation", "earlier selection"])
         self.assertEqual([m["target"] for m in item["mentions"]], ["run"])
+
+        reply = dict(event=5, receipt="b", actor="owner", run="two",
+                     finding=dict(note="Wrong scope", relation={"challenges": "a"}))
+        objection = dict(arrival=reply, open_challenges=["limits"], coverage="none", evaluations=[])
+        later = subjects.discover("p", "at:p:3:5", "at:p:3:4", history, [report, objection], [], [])
+        self.assertEqual(later["reviewed"]["limits"]["open_objections"], ["b"])
+        self.assertEqual(later["receipts"]["a"]["evaluations"],
+                         [dict(report["evaluations"][0], reviewer="reader-1")])
+
+    def test_reviewed_name_is_not_a_topic_hit_and_changed_search_has_cost(self):
+        history = [publication(1, 1, "subject-limits", "instructions")]
+        searches = [dict(attempt(1, {"topic": "subject-limits"}, miss=True), operation="context")]
+        searches.extend(dict(attempt(i, {"changed_targets": True}, miss=True), operation="find")
+                        for i in (2, 3))
+        result = subjects.discover("p", "at:p:1:1", None, history, [], [], searches)
+        claim, topic, changes = [next(c for c in result["candidates"] if k in c["anchor"])
+                                 for k in ("claim", "topic", "changed_targets")]
+        self.assertNotIn("effort", claim)
+        self.assertNotIn("suggestions", topic)
+        self.assertEqual(topic["same_spelling_as"], "subject-limits")
+        self.assertEqual(topic["existing_subjects"], [])
+        self.assertEqual(changes["effort"]["misses"], 2)
+        self.assertEqual(changes["effort"]["known_bytes"], 100)
 
     def test_withdrawn_topic_and_replacement_remain_distinct(self):
         original = "a0000000-1111-4444-8888-000000000000"
@@ -91,11 +117,19 @@ class SubjectTests(unittest.TestCase):
                              ("new", dict(note="new reason", source=source))]:
             row = dict(event=len(reports)+1, receipt=rid, actor="editor", run="test", finding=finding)
             reports.append(dict(arrival=row, open_challenges=[], coverage="none", evaluations=[]))
-        data = subjects.discover("p", "at:p:0:4", None, [], reports, [], [])
+        reports[1].update(coverage="whole", evaluations=[
+            dict(claim="limits", revision=1, disposition="incorporated", reason="Initial use")])
+        reports[2]["arrival"]["event"] = 4
+        reports[2]["open_challenges"] = ["limits"]
+        reports[3]["arrival"]["event"] = 5
+        data = subjects.discover("p", "at:p:1:5", None, [publication(1, 3, "limits", "file")],
+                                 reports, [], [])
         item = next(c for c in data["candidates"] if c["anchor"] == {"topic": "subject-a"})
         self.assertEqual(item["receipts"], [original, "new"])
         self.assertEqual([s["withdrawn"] for s in item["suggestions"]], [["old"], []])
         self.assertEqual(data["receipts"]["old"]["excerpt"], "earlier reason")
+        self.assertEqual(data["receipts"]["old"]["evaluations"][0]["reason"], "Initial use")
+        self.assertEqual(item["mentions"], [])
         self.assertFalse(data["subjects"])
 
 
