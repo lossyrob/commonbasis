@@ -12,7 +12,7 @@ pub enum ProjectEvent {
 }
 
 impl ProjectEvent {
-    fn event(&self) -> i64 {
+    pub(super) fn event(&self) -> i64 {
         match self {
             Self::Receipt(r) => r.event,
             Self::Publication(p) => p.event,

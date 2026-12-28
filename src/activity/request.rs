@@ -5,6 +5,16 @@ use serde_json::{Value, json};
 
 pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
     let (op, mut fields) = match command {
+        Command::Revisit {
+            source,
+            since,
+            at,
+            after,
+            limit,
+        } => (
+            "revisit",
+            json!({"selector":{"source":source},"since":since,"at":at,"after":after,"limit":limit}),
+        ),
         Command::Discover {
             query,
             at,

@@ -102,6 +102,24 @@ enum Command {
         #[arg(long, env = "SIMPLEX_RUN")]
         run: Option<String>,
     },
+    /// Revisit a source since an earlier view, including lost citations and open objections.
+    Revisit {
+        /// Exact file, issue URL or other recorded source.
+        #[arg(long)]
+        source: String,
+        /// Last assessed full view pin, including arrivals.
+        #[arg(long)]
+        since: String,
+        /// Inclusive full end pin. Defaults to the current view.
+        #[arg(long)]
+        at: Option<String>,
+        /// Repeat the same source and pins at next_after.
+        #[arg(long, requires = "at")]
+        after: Option<usize>,
+        /// Maximum facts per page.
+        #[arg(long, default_value_t = 25, value_parser = clap::value_parser!(u32).range(1..=50))]
+        limit: u32,
+    },
     /// Discover project context and suggested next reads from a question or exact starting points.
     Discover {
         #[command(flatten)]
@@ -667,6 +685,17 @@ async fn execute(
         other => other,
     };
     Ok(match command {
+        Command::Revisit {
+            source,
+            since,
+            at,
+            after,
+            limit,
+        } => {
+            store
+                .revisit(project, &source, &since, at.as_deref(), after, limit)
+                .await?
+        }
         Command::Discover {
             query,
             at,
