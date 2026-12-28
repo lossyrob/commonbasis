@@ -182,6 +182,10 @@ destination. Retry the identical submission as the same account with
 `commonbasis note --help` lists reply and retry options. `commonbasis skill maintainer`
 includes setup and publication.
 
+For a fresh read-only investigator, give an agent the output of
+`commonbasis skill specialist`, the project reference and your question.
+Ask for evidence you can check and submit any drafts yourself.
+
 ## Maintainer
 
 ### Install or upgrade

@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
+[Ask a fresh specialist](docs/asking.md) to investigate a decision or draft a sourced return. Print the instructions offline with `commonbasis skill specialist`. [Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).
 
-[Evidence and limits](docs/revisit.md) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](SPECIALIST.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 

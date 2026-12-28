@@ -17,6 +17,7 @@ fn main() {
         "src",
         "migrations",
         "SKILL.md",
+        "SPECIALIST.md",
     ];
     for input in inputs {
         println!("cargo:rerun-if-changed={input}");
