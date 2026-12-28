@@ -34,6 +34,11 @@ def publication(n, event, key, source):
 
 
 class SubjectTests(unittest.TestCase):
+    def test_revisit_counts_toward_source_effort(self):
+        lookup = attempt(1, {"source": "tests/x"})
+        lookup["operation"] = "revisit"
+        self.assertEqual(subjects.selector(lookup), (("source", "tests/x"),))
+
     def test_consequence_without_traffic_beats_retries(self):
         work = [dict(question="Can we proceed?", source="next", revision="2",
                      consequence="The handoff changes who acts")]

@@ -190,7 +190,7 @@ def suggestion(finding, earlier):
 def selector(attempt):
     request = attempt["request"]
     op = attempt["operation"]
-    if op in ("context", "find", "discover"):
+    if op in ("context", "find", "discover", "revisit"):
         fields = request.get("selector", {})
     elif op == "workstream":
         fields = request

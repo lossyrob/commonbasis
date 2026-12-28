@@ -23,6 +23,7 @@ import guided
 import participation
 import reconsider
 import reconcile
+import revisit
 import workstream
 import withdrawal
 
@@ -890,7 +891,7 @@ def local_recovery(home, launcher):
     return_after_gap(home, run)
     withdrawal.exercise(home, run)
     corrections.exercise(home, run)
-    reconsider.exercise(home, run)
+    revisit.exercise(home, run, reconsider.exercise(home, run))
     reconcile.exercise(home, run)
     workstream.exercise(home, run)
     discover.exercise(home, run)
@@ -982,12 +983,13 @@ def postgres_recovery(container, url, ca, password):
         return_after_gap(home, original)
         withdrawal.exercise(home, original)
         corrections.exercise(home, original)
-        reconsider.exercise(home, original)
+        earlier = reconsider.exercise(home, original)
         # A different machine can have a different profile name and no access to
         # the first client's files. Only the shared database links the sessions.
         second = home / "second-client"
         second.mkdir()
         client(second, exe)("backend", "add", "team", "--postgres", url, "--ca-cert", ca)
+        revisit.exercise(home, original, earlier, client(second, exe, "team", password))
         reconcile.exercise(home, original, client(second, exe, "team", password))
         workstream.exercise(home, original, client(second, exe, "team", password))
         discover.exercise(home, original, client(second, exe, "team", password))

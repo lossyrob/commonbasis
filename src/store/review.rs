@@ -10,6 +10,7 @@ use uuid::Uuid;
 
 mod changes;
 mod plan;
+mod revisit;
 mod sets;
 mod withdrawal;
 pub use changes::{ChangesPage, ProjectEvent};

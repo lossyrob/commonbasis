@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "discovery",
-  "update": "[Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "record": "revisit",
+  "update": "[Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1176,8 +1176,8 @@
     },
     "withdrawalTrace": {
       "source": "tests/withdrawal.py",
-      "observed": "The withdrawal reached the requirement, another proof, a release plan and a cache mention. Following the earlier audit input past a later summary recovered independent shipping run 421 in one project and a copy of withdrawn run 318 in another. Run 512 covered preview only. A checklist suggestion exposed the gap without changing any reviewed claim. The earlier view still replayed.",
-      "sha256": "b0b039287793ad1adf6d7afac6eb77595dac6ab70485330f6f773b7d583b7f4e"
+      "observed": "A quiet return from the release source led to a prerequisite whose incoming proof had been withdrawn. The withdrawal reached the requirement, another proof, a release plan and a cache mention. Following the earlier audit input past a later summary recovered independent shipping run 421 in one project and a copy of withdrawn run 318 in another. Run 512 covered preview only. A checklist suggestion exposed the gap without changing any reviewed claim. The earlier view still replayed.",
+      "sha256": "763118ae675eac41005beca090e99deb5ec0d4b9681e02b2bddcf355ad890d7f"
     },
     "replyDecisions": {
       "source": "tests/corrections.py",
@@ -1202,7 +1202,7 @@
     "participationReturn": {
       "source": "docs/activity.md",
       "observed": "A returning reader can follow the reported use of a file lookup through a correction and review across clients of one project store. Activity is separate from reviewed history. Exact selectors reach the database. A missing capture or a shared ID cannot establish who relied on a result.",
-      "sha256": "c6d616a0552a6d01b8169f80f777bcf27e2ccc57ffe7c21e30bc06ac38c37384"
+      "sha256": "1b85c707bf971461a1e77ee3efc62dcc684a452733292244283fd858982ad513"
     },
     "participationChecks": {
       "source": "tests/participation.py",
@@ -1237,7 +1237,7 @@
     "discovery": {
       "source": "docs/discovery.md",
       "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission. A bounded guide identifies missed portions of the current page and offers focused reads at the same pin.",
-      "sha256": "b78b2c56b18a16ce4f288fc87bd5f2d30c4ac255a2ddce8d7cf90f602a83b0f1"
+      "sha256": "f5ccf0348b9833604d342d52c4c58fe0ac2f3bac18cc007329f6de365792d7da"
     },
     "discoveryChecks": {
       "source": "tests/discover.py",
@@ -1248,6 +1248,16 @@
       "source": "tests/guided.py",
       "observed": "A mixed query puts a proposal first while the pending suggestion falls outside the page. An explained receipt recovers the reviewed scope and a workstream read recovers the reported acceptance. The old steps still replay after a withdrawal. With competing proposals on one file the guide preserves the disputed work and the separate suggested route when space permits.",
       "sha256": "3e07dd8c83a3053001c5ecfe7daa46efe4bdef1324f762b305664a984deb95ad"
+    },
+    "revisit": {
+      "source": "docs/revisit.md",
+      "observed": "Given an exact source and saved view, compare reviewed versions, the routes visible at each end and objections to prior selections. A one-hop link or a shared file still needs an assessment of actual reliance.",
+      "sha256": "1adf7d71233f2a52be13243238104574f87589aed71538b053acd2404cb9ff27"
+    },
+    "revisitChecks": {
+      "source": "tests/revisit.py",
+      "observed": "A file and a pin recover a decision after its citation disappears. Evaluating one objection on the decision leaves the same objection open on the repair. A later suggestion and withdrawal do not rewrite the earlier view.",
+      "sha256": "38c64c664cfb3df95b978f98fa03c2f39c9281bce6829aa273a671db0404b5aa"
     }
   },
   "commitments": {
@@ -1343,10 +1353,12 @@
         "workstreamChecks",
         "discovery",
         "discoveryChecks",
-        "guidedReturn"
+        "guidedReturn",
+        "revisit",
+        "revisitChecks"
       ],
       "work": [],
-      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. In the guided return, a receipt on page one led to a reviewed record outside the direct results. The proposed reads cannot establish which evidence a participant used. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
+      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. Revisiting the file across both views now recovers that ID and the separate judgments on a shared objection. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. In the guided return, a receipt on page one led to a reviewed record outside the direct results. The proposed reads cannot establish which evidence a participant used. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",

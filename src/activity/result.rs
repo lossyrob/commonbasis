@@ -339,6 +339,93 @@ impl Index {
 pub(super) fn project(op: &str, data: &mut Value) -> Value {
     let mut index = Index::default();
     let mut out = match op {
+        "revisit" => {
+            let mut out = fields(data, &["total", "after", "matched"]);
+            out["miss"] = json!(data["matched"] == false);
+            out["count"] = json!(rows(&data["items"]).len());
+            out["items"] = each(&data["items"], |item| {
+                for k in ["claim", "target", "selected_by"] {
+                    if let Some(id) = item[k].as_str() {
+                        index.claims.insert(id.to_owned());
+                    }
+                }
+                for k in [
+                    "revision",
+                    "before",
+                    "cited",
+                    "target_before",
+                    "target_current",
+                    "last_selection",
+                ] {
+                    index.revision(&item[k]);
+                }
+                let mut row = fields(
+                    item,
+                    &[
+                        "kind",
+                        "event",
+                        "claim",
+                        "revision",
+                        "before",
+                        "updates",
+                        "relation",
+                        "target",
+                        "cited",
+                        "target_before",
+                        "target_current",
+                        "at_start",
+                        "at_end",
+                        "open_at_start",
+                        "open_at_end",
+                        "receipt",
+                        "root",
+                        "suggested",
+                        "last_selection",
+                        "selections",
+                        "selected_by",
+                        "disposition",
+                        "selection_part",
+                        "part",
+                        "whole_selected",
+                        "withdrawn",
+                        "arrived",
+                        "source_match",
+                    ],
+                );
+                for k in ["receipt", "root", "suggested"] {
+                    index.receipt_id(&item[k]);
+                }
+                if let Some(relation) = item["relation"].as_object() {
+                    for id in relation.values() {
+                        index.receipt_id(id);
+                    }
+                }
+                for name in ["anchor", "anchor_at_start"] {
+                    let anchor = &item[name];
+                    if !anchor.is_object() {
+                        continue;
+                    }
+                    index.revision(&anchor["revision"]);
+                    index.receipt_id(&anchor["receipt"]);
+                    index.receipt_id(&anchor["source_receipt"]);
+                    index.receipt_id(&anchor["original_receipt"]);
+                    row[name] = fields(
+                        anchor,
+                        &[
+                            "via",
+                            "revision",
+                            "receipt",
+                            "source_receipt",
+                            "original_receipt",
+                            "source_event",
+                            "withdrawn",
+                        ],
+                    );
+                }
+                row
+            });
+            out
+        }
         "discover" => {
             let mut projection = fields(
                 data,
