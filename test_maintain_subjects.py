@@ -240,6 +240,33 @@ class ReturnTests(unittest.TestCase):
                 subjects.scan_once(self.args, self.previous, self.previous.pin)
         self.assertEqual(self.previous.reports, [self.report])
 
+    def test_changes_cursor_keeps_the_pin_and_event_sequence(self):
+        self.args.at = "at:p:0:4"
+        rows = [dict(self.first, event=n, receipt=rid) for n, rid in enumerate("abcd", 1)]
+        reports = [dict(self.report, arrival=row) for row in rows]
+        cursor = "changes:0:2:at:p:0:4"
+        for case in ("complete", "different pin", "missing event"):
+            with self.subTest(case=case):
+                events = [dict(row, kind="receipt") for row in rows]
+                first = dict(pin=self.args.at, after=0, through=4, read_through=2,
+                             events=events[:2], next_cursor=cursor)
+                second = dict(pin="at:p:0:5" if case == "different pin" else self.args.at,
+                              after=2, through=4, read_through=4, next_cursor=None,
+                              events=events[3:] if case == "missing event" else events[2:])
+                responses = [dict(build="build"), first, second]
+                responses.extend(dict(pin=self.args.at, reports=[r]) for r in reports[1:])
+                with patch.object(subjects.Reader, "read", side_effect=responses) as read, \
+                        patch.object(subjects.Reader, "pages", side_effect=[[], reports]) as pages:
+                    output, state = subjects.scan_once(self.args, self.previous, self.previous.pin)
+                self.assertEqual(read.call_args_list[2].args, ("changes", "--limit", "500", "--cursor", cursor))
+                self.assertEqual(state.reports, reports)
+                if case == "complete":
+                    self.assertEqual(output["reuse"]["mode"], "suffix")
+                    pages.assert_not_called()
+                else:
+                    self.assertEqual(output["reuse"]["mode"], "full")
+                    self.assertEqual([c.args[0] for c in pages.call_args_list], ["history", "reports"])
+
     def test_large_change_falls_back_before_individual_lookups(self):
         changes = [dict(self.first, kind="receipt")]
         reports = [self.report]
