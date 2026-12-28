@@ -1,7 +1,9 @@
 """Discover the reviewed decision behind an input, even alongside a direct citation."""
 
+from contextlib import closing
 from functools import partial
 import json
+import sqlite3
 import uuid
 
 
@@ -19,7 +21,8 @@ def exercise(home, run, other=None):
     def publish(base, key, text, receipt, locator="review", links=()):
         draft = dict(project=project, base=base, claim=dict(
             id=key, text=text, kind="decision", scope="local", links=links),
-            inputs=[dict(receipt=receipt, disposition="incorporated", reason="Scope retained")],
+            inputs=[dict(receipt=r, disposition="incorporated", reason="Scope retained")
+                    for r in ([receipt] if isinstance(receipt, str) else receipt)],
             reason="Evidence from a single test", holds="Existing readers",
             unknown="private qualification", next="Check the next client",
             evidence=[dict(source=locator, revision=str(base + 1), passage=text, sha256="auto")])
@@ -124,6 +127,39 @@ def exercise(home, run, other=None):
     thread = read("context", "--receipt", only["receipt"], "--explain", "--at", first["pin"])
     assert thread["notes"][-1]["arrival"]["receipt"] == answer["receipt"]
 
+    # Word matches fill the preview before the seventh, exact, selected input.
+    words = [write("note", "Bluebird")["receipt"] for _ in range(12)]
+    key = write("note", "Only this source", "--source", "file.rs")
+    publish(5, "many", "Retain the original scope", [*words[:6], key["receipt"]])
+    combined = ["Bluebird", "--source", "file.rs", "--limit", "1"]
+    ranked = find(*combined)
+    winner, = ranked["items"]
+    assert winner["claim"] == "many" and winner["more_routes"] == 1
+    assert len(winner["via"]) == 6 and winner["via"][0]["from_event"] == key["event"]
+    assert winner["via"][0]["route"] == "selected_input"
+    assert find("Bluebird", "--source", "file.rs")["items"][0] == winner
+
+    # Legacy clients can submit ordinary locators using the reserved prefix.
+    locator = f"commonbasis:relevance:v1:{uuid.uuid4()}:topic:{subject}"
+    write("note", "Ordinary old locator", "--source", locator, error="no such contribution")
+    if other is None:
+        # Current clients reject a missing target. Model a legacy note only in
+        # this disposable SQLite project and check both readers at the same pin.
+        plain = write("note", "Ordinary old locator")
+        with closing(sqlite3.connect(home / "simplex.sqlite")) as db:
+            db.execute("UPDATE simplex_receipt SET finding=? WHERE project_id=? AND id=?",
+                       (json.dumps(dict(plain["finding"], source=locator)), project, plain["receipt"]))
+            db.commit()
+        assert plain["event"] not in items(find("--topic", subject))
+        assert plain["event"] not in items(find("--claim", subject))
+        direct, = find("--source", locator)["items"]
+        assert direct["kind"] == "report" and direct["receipt"] == plain["receipt"]
+        assert "target_event" not in direct and "topic" not in direct
+        assert read("context", "--source", locator)["matches"][0]["receipt"] == plain["receipt"]
+    valid = suggest["finding"]["source"]
+    assert items(find("--source", valid))[suggest["event"]]["target_event"] == original["event"]
+    assert find(*combined, "--at", ranked["pin"]) == ranked
+
     attempts = read("activity", "--session-filter", "receiver", "--limit", "500")["attempts"]
     calls = [c for c in attempts if c["operation"] == "discover" and c["status"] == "ok"]
     assert any(c["result"]["miss"] for c in calls)
@@ -131,6 +167,8 @@ def exercise(home, run, other=None):
     case = next(c for c in calls if c["request"]["selector"].get("source") == "absent"
                 and c["request"]["selector"].get("text") == q)
     assert case["result"]["unmatched"] == ["source"] and not case["result"]["miss"]
+    logged = next(c["result"] for c in calls if c["request"]["selector"].get("text") == "Bluebird")
+    assert logged["items"][0]["via"] == winner["via"] and logged["items"][0]["more_routes"] == 1
     assert "private" not in json.dumps(calls)
     assert any("return" in c["result"]["claims"] and original["receipt"] in c["result"]["receipts"]
                for c in calls)

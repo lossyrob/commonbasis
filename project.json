@@ -1237,12 +1237,12 @@
     "discovery": {
       "source": "docs/discovery.md",
       "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission.",
-      "sha256": "b2f776827100fa14bb9ecbd0774a97ea1415a6dcff9d4ecff4a4da5843a5bf8f"
+      "sha256": "2883e91ae3c71ed323d0829477edeb0d04ea13d5e9521f965cd4d795def22749"
     },
     "discoveryChecks": {
       "source": "tests/discover.py",
       "observed": "A direct citation leaves an earlier decision discoverable through an input. A later suggestion stays outside a saved page. A withdrawal closes one path while the receipt still reaches a claim. A subject link flags a changed review. A late qualification is reachable from a one-item page.",
-      "sha256": "80d0bd56ecf3928c2af1667db3c57a9d8e0752e77f7ae0b6daa98fd4b2ece3c6"
+      "sha256": "ffa5de1c4663f643a076e7a19580cb7f9790ba737277a918d8a6ea26f9bf94b2"
     }
   },
   "commitments": {

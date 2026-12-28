@@ -1,6 +1,6 @@
 //! A ranked directory of routes into the existing readers. The event sequence
 //! fixes both evidence and review cutoffs. No inference of adoption or authority.
-use super::context::{Target, connection};
+use super::context::{Target, prior_connection};
 use super::navigation::LinkKind;
 use super::review::{ProjectEvent, Publication};
 use super::terms::Terms;
@@ -85,6 +85,14 @@ struct Route {
 }
 
 impl Route {
+    fn priority(&self, starts: &BTreeSet<Event>) -> u8 {
+        match self.route {
+            "selected_input" if starts.contains(&self.from_event) => 4,
+            "suggested_here" | "selected_input" => 2,
+            _ => 1,
+        }
+    }
+
     fn new(from_event: Event, route: &'static str) -> Self {
         Self {
             from_event,
@@ -109,14 +117,16 @@ impl Item {
         !self.exact.is_empty() || !self.matched_terms.is_empty()
     }
 
-    fn add(&mut self, reason: Route) {
-        // Keep the directory bounded for a popular subject. Dedicated
-        // readers can expand the inputs, links, and full threads.
-        if self.via.len() < 6 {
-            self.via.push(reason);
-        } else {
-            self.more_routes += 1;
+    // Rank on every route. Only shorten the response after selecting the
+    // page, retaining the strongest explanation even on a popular subject.
+    fn preview(mut self, starts: &BTreeSet<Event>) -> Self {
+        const LIMIT: usize = 6;
+        if self.via.len() > LIMIT {
+            self.more_routes = self.via.len() - LIMIT;
+            self.via.sort_by_key(|r| Reverse(r.priority(starts)));
+            self.via.truncate(LIMIT);
         }
+        self
     }
 
     fn rank(
@@ -124,31 +134,22 @@ impl Item {
         terms: usize,
         starts: &BTreeSet<Event>,
     ) -> (bool, u8, usize, usize, bool, Event) {
-        let tier = if !self.exact.is_empty()
+        let direct = if !self.exact.is_empty()
             && (self.claim.is_some()
                 || self.exact.contains(&"receipt")
                 || self.exact.contains(&"event"))
         {
             5
-        } else if self
-            .via
-            .iter()
-            .any(|v| v.route == "selected_input" && starts.contains(&v.from_event))
-        {
-            4
         } else if !self.exact.is_empty() || (terms > 0 && self.matched_terms.len() == terms) {
             3
-        } else if self
-            .via
-            .iter()
-            .any(|v| matches!(v.route, "suggested_here" | "selected_input"))
-        {
-            2
-        } else if !self.via.is_empty() {
-            1
         } else {
             0
         };
+        let tier = self
+            .via
+            .iter()
+            .map(|r| r.priority(starts))
+            .fold(direct, u8::max);
         (
             !self.withdrawn,
             tier,
@@ -213,7 +214,11 @@ impl Directory {
             item.kind = "reply";
         }
         self.roots.insert(event, root);
-        let target = connection(f);
+        let target = prior_connection(f, &self.receipts);
+        let raw_source = q.source.is_some() && q.source == f.source;
+        if raw_source {
+            item.exact.push("source");
+        }
         let locator = if let Some((id, target)) = &target {
             item.kind = "suggestion";
             let locator = match target {
@@ -228,21 +233,17 @@ impl Directory {
                     topic
                 }
                 Target::Source(source) => {
-                    if q.source.as_ref() == Some(source) {
+                    if !raw_source && q.source.as_ref() == Some(source) {
                         item.exact.push("source");
                     }
                     source
                 }
             };
-            if let Some(&original) = self.receipts.get(&id.to_string()) {
-                item.target_event = Some(original);
-                self.suggestions.push((event, original));
-            }
+            let original = self.receipts[&id.to_string()];
+            item.target_event = Some(original);
+            self.suggestions.push((event, original));
             locator.as_str()
         } else {
-            if q.source.is_some() && q.source == f.source {
-                item.exact.push("source");
-            }
             f.source.as_deref().unwrap_or("")
         };
         item.matched_terms = terms.matches([f.note.as_str(), locator]);
@@ -306,7 +307,7 @@ impl Directory {
                 if *rev == p.revision {
                     item.exact.push("event");
                 } else {
-                    item.add(Route {
+                    item.via.push(Route {
                         revision: Some(*rev),
                         changed: Some(true),
                         ..Route::new(q.event.unwrap(), "earlier_publication")
@@ -358,13 +359,15 @@ impl Directory {
                     self.items
                         .get_mut(event)
                         .unwrap()
-                        .add(Route::new(p.event, "same_topic"));
+                        .via
+                        .push(Route::new(p.event, "same_topic"));
                     anchors.insert(*event);
                 } else if anchors.contains(event) && !self.items[event].withdrawn {
                     self.items
                         .get_mut(&p.event)
                         .unwrap()
-                        .add(Route::new(*event, "same_topic"));
+                        .via
+                        .push(Route::new(*event, "same_topic"));
                 }
             }
         }
@@ -373,13 +376,15 @@ impl Directory {
                 self.items
                     .get_mut(&target)
                     .unwrap()
-                    .add(Route::new(via, "suggested_here"));
+                    .via
+                    .push(Route::new(via, "suggested_here"));
                 anchors.insert(target);
             } else if anchors.contains(&target) {
                 self.items
                     .get_mut(&via)
                     .unwrap()
-                    .add(Route::new(target, "suggestion_for"));
+                    .via
+                    .push(Route::new(target, "suggestion_for"));
             }
         }
 
@@ -401,12 +406,12 @@ impl Directory {
             if let Some(&from) = threads.get(&root)
                 && from != e
             {
-                item.add(Route::new(from, "same_thread"));
+                item.via.push(Route::new(from, "same_thread"));
             }
             if let Some(&from) = item.stream.as_ref().and_then(|s| streams.get(s))
                 && from != e
             {
-                item.add(Route::new(from, "same_stream"));
+                item.via.push(Route::new(from, "same_stream"));
             }
         }
 
@@ -417,13 +422,13 @@ impl Directory {
             let claim = self.items.get_mut(&current.event).unwrap();
             claim.thread_disputed |= self.disputed.contains(&root);
             if anchors.contains(&input) {
-                claim.add(Route {
+                claim.via.push(Route {
                     revision: Some(revision),
                     changed: Some(changed),
                     ..Route::new(input, "selected_input")
                 });
             } else if let Some(&from) = threads.get(&root) {
-                claim.add(Route {
+                claim.via.push(Route {
                     revision: Some(revision),
                     changed: Some(changed),
                     input_event: Some(input),
@@ -431,7 +436,7 @@ impl Directory {
                 });
             }
             if anchors.contains(&current.event) {
-                self.items.get_mut(&input).unwrap().add(Route {
+                self.items.get_mut(&input).unwrap().via.push(Route {
                     revision: Some(revision),
                     changed: Some(changed),
                     ..Route::new(current.event, "reviewed_in")
@@ -445,13 +450,15 @@ impl Directory {
                     self.items
                         .get_mut(&p.event)
                         .unwrap()
-                        .add(Route::new(*entry, "named_in_check"));
+                        .via
+                        .push(Route::new(*entry, "named_in_check"));
                 }
                 if anchors.contains(&p.event) {
                     self.items
                         .get_mut(entry)
                         .unwrap()
-                        .add(Route::new(p.event, "check_names"));
+                        .via
+                        .push(Route::new(p.event, "check_names"));
                 }
             }
         }
@@ -463,7 +470,7 @@ impl Directory {
                         (target.event, p.event, "linked_from"),
                     ] {
                         if anchors.contains(&from) {
-                            self.items.get_mut(&to).unwrap().add(Route {
+                            self.items.get_mut(&to).unwrap().via.push(Route {
                                 from_event: from,
                                 route,
                                 input_event: None,
@@ -530,7 +537,12 @@ impl Directory {
             unmatched,
             invalid_workstream_entries: self.work.invalid_count(),
             next_after: (total - after > limit).then_some(after + limit),
-            items: hits.into_iter().skip(after).take(limit).collect(),
+            items: hits
+                .into_iter()
+                .skip(after)
+                .take(limit)
+                .map(|i| i.preview(&starts))
+                .collect(),
             scope: "Union of exact routes, whole words and nearby records at this pin. Reports and suggestions are attributed, even when selected. Check thread disputes and historical links. Use trace ID, context --receipt UUID --explain or workstream --event N at this pin. Missing routes do not establish absence or permission.",
         })
     }
