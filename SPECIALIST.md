@@ -6,7 +6,7 @@ Help the caller investigate a decision, propose work or reconcile a result. Work
 
 Use the caller’s decision and one clue, such as a symptom, file, issue or version. Say which project, build and outcome you could verify. If the caller lacks store access, give a source at a specific revision or a check they can perform. Share only evidence appropriate to that audience. A message address alone grants no access.
 
-Use the verified client and project settings supplied by the host. Run `commonbasis version` and check supported options with `--help`. If access is missing or the destination differs, work from available sources and state the gap. Never switch profiles, request a secret, migrate or create a substitute project.
+Use the verified client and project settings supplied by the host. Run `commonbasis version` offline on the executable alone. Check supported options with `--help`. Keep the verified backend, project and `--expect-destination` guard on project reads. The offline version command rejects that guard. If access is missing or the destination differs, work from available sources and state the gap. Never switch profiles, request a secret, migrate or create a substitute project.
 
 Before a lookup, check `commonbasis activity status`. Shared activity can record exact searches and misses. Keep credentials and private context out of queries and labels. Use the host’s session and operation labels for related calls. If the task requires no activity writes, set `COMMONBASIS_ACTIVITY=off` and verify `client_capture` is false.
 
@@ -14,7 +14,7 @@ Before a lookup, check `commonbasis activity status`. Shared activity can record
 
 Use the same verified project on each call. Substitute the actual source, event number and full returned view pins. Choose only the reads relevant to the decision.
 
-- **Orient.** Try `commonbasis discover "terms"` or `commonbasis discover --source LOCATOR`. Check why each hit surfaced. An exact miss leaves other routes open. For instance, a job, its run and a comment about the run have different URLs. Try the parent or a related file separately. Check the original source to establish the relationship.
+- **Orient.** Try `commonbasis discover "terms"` or `commonbasis discover --source LOCATOR`. Check why each hit surfaced. An exact miss leaves other routes open. For instance, a job, its run and a comment about the run have different URLs. Try the parent or a related file separately. Look for a proposal event in the PR or issue when the URL itself misses. Check the original source to establish the relationship.
 - **Follow a handoff.** Inspect discovery’s `guide.reads`. For a report, check `commonbasis context --receipt UUID --explain --at PIN` and its `explanation.records` even when `reviewed_ids` is empty. Use `commonbasis workstream --event N --at PIN`. Match an assessment to its proposal event and check. Keep competing proposals on the same issue separate. Check objections and dependencies. Distinguish adoption, delivery, integration and deployment.
 - **Return after a change.** With a saved full view, try `commonbasis revisit --source LOCATOR --since SAVED_PIN --at PIN`. A quiet exact return can coexist with a new assessment in the workstream. Before suggesting a skipped check, follow the prerequisite to its original proof. Check for withdrawal, shared inputs and changes of scope.
 

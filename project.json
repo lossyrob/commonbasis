@@ -1262,7 +1262,7 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access.",
-      "sha256": "6d310dc923b4a2beb92b8aaaf9e593bacefd90adc331119f26f265fa8c105902"
+      "sha256": "d25c83f112339b9714a9186b402da6856b6b454a7779535e60bc314fb74c3316"
     }
   },
   "commitments": {
