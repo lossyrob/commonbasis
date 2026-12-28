@@ -1226,13 +1226,13 @@
     },
     "workstreamReturn": {
       "source": "docs/workstreams.md",
-      "observed": "One project event identifies the stream. Later contributions distinguish the starting point, adopted revision, accepted scope, request and answer. A maintainer can follow a specific borrowed check in both directions and verify reported authority separately.",
-      "sha256": "1f0375d43ab07be6137b16c4a26d807b96b977043f6ec4b2c4512faed362cf7c"
+      "observed": "One project event identifies the stream. Later contributions distinguish the starting point, adopted revision, accepted scope, request and answer. A maintainer can follow a specific borrowed check in both directions and verify reported authority separately. Filtering receipts reduced decoding in the unrelated-history case. Repeated reads still store the full checks map.",
+      "sha256": "0e86ec5763ccbb0c3f1301fcc4963a5dd538deef163745f990f5c2040ede8d87"
     },
     "workstreamChecks": {
       "source": "tests/workstream.py",
       "observed": "A correction on a method from an unadopted proposal reaches the comparison and its dependent. Rollout and a citation alone leave that comparison unchanged. An answer stays with its original request. A redesign inherits neither the old objection nor the old pass. An earlier input lost from the current selection reaches the proposal through its publication. The exported review includes both submission attempts and a separate receipt lookup. Project-wide invalid entries stay visible without masking a search miss.",
-      "sha256": "78c77dc953bcd5dae826c7ec68ae31bd51004c93459735826db30f2d6d26e811"
+      "sha256": "9b8fc5817883dc41b4145569df1a3edf1fac49a1a51e3e49e9b5f581088f3117"
     }
   },
   "commitments": {
