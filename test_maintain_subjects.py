@@ -117,6 +117,22 @@ class SubjectTests(unittest.TestCase):
         self.assertEqual(candidate["existing_subjects"], ["subject-assembly"])
         self.assertEqual(candidate["mentions"], [])
 
+    def test_other_citation_does_not_mask_a_subject_on_the_same_file(self):
+        history = [publication(1, 1, "limits", "instruction"),
+                   publication(2, 2, "participation", "guide.md"),
+                   publication(3, 3, "subject-assembly", "guide.md")]
+        history[-1]["change"]["claim"]["links"] = [
+            dict(kind="mentions", target="limits", revision=1, reason="Check the original")]
+        work = [dict(question="Which limits apply?", source="guide.md", revision="B",
+                     consequence="Confirm the handoff")]
+        result = subjects.discover("p", "at:p:3:3", "at:p:3:3", history, [], work, [])
+        candidate, = result["candidates"]
+        self.assertEqual([(r["via"], r["target"], r["revision"]) for r in candidate["routes"]],
+                         [("citation", "participation", 2), ("citation", "subject-assembly", 3)])
+        self.assertEqual(candidate["existing_subjects"], ["subject-assembly"])
+        self.assertEqual([m["target"] for m in candidate["mentions"]], ["participation"])
+        self.assertFalse(candidate["receipts"])
+
     def test_withdrawn_topic_and_replacement_remain_distinct(self):
         original = "a0000000-1111-4444-8888-000000000000"
         source = f"commonbasis:relevance:v1:{original}:topic:subject-a"
