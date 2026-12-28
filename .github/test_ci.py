@@ -41,7 +41,10 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(self.pr(head, "documentation"), [])
         self.assertEqual(self.pr(head, "ci:macos"), [LINUX, MACOS])
         self.assertEqual(self.pr(head, "ci:full"), ALL)
-        self.assertEqual(self.pr(self.commit({"SKILL.md": "Embedded"})), [LINUX])
+        for guide in ("SKILL.md", "SPECIALIST.md"):
+            self.base = head
+            head = self.commit({guide: "Embedded"})
+            self.assertEqual(self.pr(head), [LINUX])
 
     def test_only_changed_platform_lines_count_and_labels_are_additive(self):
         win = self.commit({"src/store.rs": "#[cfg(windows)]\nfn store() {}"})
