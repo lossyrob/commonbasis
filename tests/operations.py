@@ -995,6 +995,7 @@ def postgres_recovery(container, url, ca, password):
 
 
 if __name__ == "__main__":
+    subprocess.run([sys.executable, "-B", Path(__file__).with_name("test_rc_rehearsal.py")], check=True)
     with tempfile.TemporaryDirectory(prefix="simplex test ") as temp:
         root = Path(temp)
         release, debug = binary("release"), binary("debug")
