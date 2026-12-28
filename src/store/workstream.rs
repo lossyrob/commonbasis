@@ -8,6 +8,8 @@ use sqlx::query;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use uuid::Uuid;
 
+pub mod impact;
+
 const PREFIX: &str = "commonbasis:workstream:v1\n";
 const ENTRY_LIMIT: usize = 64 * 1024;
 type Event = i64;
@@ -135,6 +137,12 @@ struct Summary {
 
 // Keep the full account by proposal, even when the stream summary moves on.
 // These are event references. Bounds, attribution and basis live in the entries.
+struct SummaryIndex {
+    streams: BTreeMap<Event, Summary>,
+    delegation: BTreeMap<Event, Delegation>,
+    checks: Checks,
+}
+
 #[derive(Serialize)]
 struct Delegation {
     stream: Event,
@@ -616,10 +624,37 @@ impl Index {
         self.entries.retain(|_, e| roots.contains(&e.stream));
         self.replies
             .retain(|(target, _)| self.entries.contains_key(target));
+        let wanted: BTreeSet<_> = self
+            .entries
+            .values()
+            .flat_map(Report::checks)
+            .flat_map(|c| &c.claims)
+            .collect();
+        records.retain(|id, _| wanted.contains(id));
+        let SummaryIndex {
+            streams,
+            delegation,
+            checks,
+        } = self.summarize(&records)?;
+        Ok(Return {
+            pin,
+            selector,
+            matched,
+            streams,
+            delegation,
+            entries: self.entries.into_values().collect(),
+            checks,
+            replies: self.replies.into_iter().map(|(_, r)| r).collect(),
+            records,
+            invalid: self.invalid,
+            scope: "Attributed reports. A disputed replacement leaves both accounts in view. Check objections, scope and evidence. Verify the effect separately from the reply. No inferred adoption, authority or readiness. Empty results cover declared routes only.",
+        })
+    }
+
+    fn summarize(&self, records: &Records) -> Result<SummaryIndex> {
         let mut streams = BTreeMap::<Event, Summary>::new();
         let mut delegation = BTreeMap::new();
         let mut checks = Checks::new();
-        let mut wanted = BTreeSet::new();
         let mut disputed = BTreeSet::new();
         for (root, reply) in &self.replies {
             if !matches!(reply.finding.relation, Some(Relation::Corroborates(_))) {
@@ -675,7 +710,6 @@ impl Index {
                     let list = checks.entry(n).or_default();
                     for c in cs {
                         list.insert(c.id.clone(), Status::default());
-                        wanted.extend(c.claims.iter().cloned());
                     }
                 }
                 Action::Select { proposal } => {
@@ -717,20 +751,11 @@ impl Index {
                 }
             }
         }
-        records.retain(|id, _| wanted.contains(id));
-        self.assess(&mut checks, &records, &disputed)?;
-        Ok(Return {
-            pin,
-            selector,
-            matched,
+        self.assess(&mut checks, records, &disputed)?;
+        Ok(SummaryIndex {
             streams,
             delegation,
-            entries: self.entries.into_values().collect(),
             checks,
-            replies: self.replies.into_iter().map(|(_, r)| r).collect(),
-            records,
-            invalid: self.invalid,
-            scope: "Attributed reports. A disputed replacement leaves both accounts in view. Check objections, scope and evidence. Verify the effect separately from the reply. No inferred adoption, authority or readiness. Empty results cover declared routes only.",
         })
     }
 
