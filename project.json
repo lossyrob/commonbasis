@@ -1232,7 +1232,7 @@
     "workstreamChecks": {
       "source": "tests/workstream.py",
       "observed": "A correction on a method from an unadopted proposal reaches the comparison and its dependent. Rollout and a citation alone leave that comparison unchanged. An answer stays with its original request. A redesign inherits neither the old objection nor the old pass. An earlier input lost from the current selection reaches the proposal through its publication. The exported review includes both submission attempts and a separate receipt lookup. Project-wide invalid entries stay visible without masking a search miss. A disputed replacement leaves competing scope visible. A disputed earlier assessment remains discoverable after a new report clears a prompt. The impact read follows the affected checks and separates a reference-only use.",
-      "sha256": "d4d0cd08d1a2b7086616378667396a00b585ffde08346cf1a15959a66fa37d69"
+      "sha256": "5e78b342690159db89afa68c6b1662b006a154fe17355e43a3f62426ab8b529c"
     },
     "discovery": {
       "source": "docs/discovery.md",
@@ -1262,17 +1262,17 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence.",
-      "sha256": "6ec31fbe9fb4a2136a978f02c319696facb438ef6750a9f839003783a2fe5402"
+      "sha256": "607f98cbb68be7c48c6a8c4b628f22e74b4ce4f7e60749fff87434ee80312e9d"
     },
     "impact": {
       "source": "docs/impact.md",
       "observed": "A change can lead through a reviewed proof and its requirement to a plan and reported checks. The reader gives one path per item. Other evidence, ownership and timing need verification.",
-      "sha256": "23aff1f9398cf220eaced993354f48f2e72abf4fae1b8bfe47add142b99db003"
+      "sha256": "a96925ba3f2578a6ad3ffb464d7c099d0f6fe76c4d89983bf32ada694e3dd6b5"
     },
     "impactChecks": {
       "source": "tests/impact.py",
       "observed": "A file leads to release checks through a pending suggestion. An objection is visible on the path. Withdrawal leaves a historical route without removing the original source. An earlier view still replays after a redesign.",
-      "sha256": "796a3f95a446ccfead0a2c25b9d7e68ac23c016d9af083c09e3877859f41859f"
+      "sha256": "8a6cb32c6bddeda0147a29aedf5f120f92149e8cd1b530cb9b4d2cdb61d5fd40"
     }
   },
   "commitments": {

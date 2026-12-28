@@ -115,6 +115,9 @@ def exercise(home, run, other=None):
     assert summary["requests"] == {str(request): [answer]}
     assert status(page, method, "oracle")["reported"] == "contradicted"
     assert status(page, method, "oracle")["disputed_history"] == [original]
+    impacts = read("impact", "--event", str(correction), "--at", page["pin"])
+    oracle = next(i for i in impacts["items"] if i.get("check") == "oracle")
+    assert oracle["disputed_count"] == 1 and oracle["disputed_history"] == [original]
     assert status(page, first, "comparison")["reports"] == [passed]
     assert status(page, first, "comparison")["reconsider"]
     assert status(page, revised, "comparison") == dict(reports=[], reported=None, reconsider=[])

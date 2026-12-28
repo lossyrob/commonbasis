@@ -84,6 +84,9 @@ def exercise(home, run, other=None):
     assert direct["pin"] == current and direct["items"][0]["claim"] == "ship"
     claims = ids(direct, "claim")
     decision = claims["ship"]
+    assert not direct["path_claims"]
+    small = impact("--source", source, "--limit", "1")
+    assert sorted(small["path_claims"].values()) == ["driver", "restore"]
     assert decision["owner"] == "release lead" and decision["wait"] == "Before candidate freeze"
     assert [hop.get("link") for hop in decision["path"]] == [None, "checks", "depends_on"]
     assert decision["path"][0]["source_revision"] == "v1"
@@ -91,6 +94,8 @@ def exercise(home, run, other=None):
     checks = ids(direct, "check")
     assert set(checks) == {"qualify", "deliver"}
     assert checks["qualify"]["reported"] == "observed"
+    assert checks["qualify"]["follow_up"] == [
+        {"assessment": case["assessed"], "next": "Revisit if coverage changes"}]
     assert checks["deliver"]["adoptions"] == [case["adoption"]]
     assert checks["deliver"]["reported"] is None
     assert checks["deliver"]["path"][-1]["requires"] == "qualify"
@@ -112,6 +117,20 @@ def exercise(home, run, other=None):
     assert ids(joined, "check")["deliver"]["path"][0]["thread_objection"] == case["objection"]
 
     page = impact(*locator, "--limit", "1")
+    # An off-page routine prerequisite must not hide a challenged suggestion
+    # further back on a long route. Keep the two follow-ups distinct.
+    checks = [dict(id=str(i), consumer="team", outcome="Qualify", verify="Check the original",
+                   claims=[] if i else ["ship"], requires=[str(i-1)] if i else []) for i in range(12)]
+    deep = dict(source="deep", revision="v1", basis=current, entry=dict(by="tester",
+                reason="Beyond one preview", action=dict(kind="proposal", intent="Long route", checks=checks)))
+    path = home / "deep.json"
+    path.write_text(json.dumps(deep), encoding="utf-8")
+    branch = write("workstream", "--record", path, "--request", str(uuid.uuid4()))["event"]
+    long = impact(*locator, "--limit", "25")
+    last = ids(long, "check")["11"]
+    assert last["event"] == branch and len(last["path"]) == 8 and last["omitted_steps"] == 9
+    assert last["omitted_attention"] == case["objection"]
+    assert last["omitted_reconsider"] == {"proposal": branch, "check": "3"}
     write("note", "Retire this route", "--withdraws", case["suggestion"])
     rows = []
     while True:
@@ -125,9 +144,20 @@ def exercise(home, run, other=None):
     assert ids(impact("--source", source), "claim")["ship"]["route"] == "recorded"
     assert impact(*locator, "--at", current) == joined
 
+    # A cited source can link a suggestion even when the reviewer
+    # never selected this particular report.
+    adjacent = write("note", "File moved", "--source", source)["receipt"]
+    alias = write("relate", adjacent, "Check the old driver", "--source", "other.yml")
+    suggested = ids(impact("--source", "other.yml"), "claim")["ship"]
+    assert suggested["route"] == "suggested"
+    assert suggested["path"][2]["suggested_citation"] == claims["driver"]["event"]
+    assert not any("input" in step for step in suggested["path"])
+    write("note", "Wrong file", "--withdraws", alias["receipt"])
+    assert ids(impact("--source", "other.yml"), "claim")["ship"]["route"] == "historical"
+
     # A reviewed proof may still depend on the withdrawn original input.
     changed = write("note", "No independent verification", "--withdraws", case["receipt"])
-    revised = impact("--event", str(changed["event"]))
+    revised = impact("--event", str(changed["event"]), "--limit", "25")
     assert ids(revised, "claim")["driver"]["open_challenges"] == 1
     assert any(hop.get("open_challenge") == changed["event"]
                for hop in ids(revised, "claim")["ship"]["path"])
@@ -147,7 +177,7 @@ def exercise(home, run, other=None):
     revised_plan = ids(history, "claim")["ship"]
     assert revised_plan["route"] == "historical" and revised_plan["owner"] is None
     assert revised_plan["revision"] == 5 and revised_plan["path"][-1]["revision"] == 3
-    assert ids(history, "check")["qualify"]["reconsider"] == [{"claim": "ship"}]
+    assert ids(history, "check")["qualify"]["reconsider"] == [{"claim_event": revised_plan["event"]}]
     assert impact("--source", source, "--at", current) == direct
     impact(*locator, "--after", "1", error="required")
     impact(*locator, "--after", "500", "--at", current, error="invalid impact offset")
@@ -157,7 +187,7 @@ def exercise(home, run, other=None):
     calls = read("activity", "--session-filter", "impact-reader")["attempts"]
     assert any(c["result"] and c["result"]["miss"] for c in calls)
     saved = next(c for c in calls if c["operation"] == "impact" and c["pin"] == current
-                 and c["result"]["more"])
+                 and c["result"]["more"] and c["request"]["selector"].get("source") == "workflow.yml")
     assert saved["request"]["selector"] == {"source": "workflow.yml"}
     assert saved["result"]["count"] == 1 and case["suggestion"] in saved["result"]["receipts"]
     assert "Rollout relies" not in json.dumps(saved["result"])

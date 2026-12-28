@@ -126,6 +126,7 @@ struct Scan {
     reports: BTreeMap<Event, Receipt>,
     withdrawn: BTreeSet<Event>,
     roots: HashMap<Event, Event>,
+    suggestions: BTreeMap<Event, Event>,
     objections: BTreeMap<Event, Event>,
     revisions: BTreeMap<Event, i64>,
     latest: BTreeMap<String, Event>,
@@ -179,12 +180,7 @@ impl Scan {
                     seed |= *s == name;
                 }
                 let original = self.by_id[&id.to_string()];
-                self.graph.add(
-                    node,
-                    Node::Report(original),
-                    Route::Suggested,
-                    json!({"suggestion":event,"reason":short(&f.note)}),
-                );
+                self.suggestions.insert(event, original);
             }
         }
         if seed {
@@ -200,6 +196,40 @@ impl Scan {
     }
 
     fn reviews(&mut self, query: &Start, revision: i64) -> Result<Records> {
+        // A suggestion can lead to a citation of the original locator
+        // even when nobody selected that receipt. Keep one representative
+        // per locator, preferring a live suggestion, without joining every
+        // report at that locator to every publication.
+        let roots: BTreeSet<_> = self
+            .graph
+            .starts
+            .iter()
+            .filter_map(|s| match s.to {
+                Node::Report(n) => Some(self.roots[&n]),
+                _ => None,
+            })
+            .collect();
+        let mut aliases = BTreeMap::new();
+        for (&event, &original) in &self.suggestions {
+            let tier = if self.withdrawn.contains(&event) || self.withdrawn.contains(&original) {
+                Route::Historical
+            } else {
+                Route::Suggested
+            };
+            self.graph.add(
+                Node::Report(event),
+                Node::Report(original),
+                tier,
+                json!({"suggestion":event,"reason":short(&self.reports[&event].finding.note)}),
+            );
+            if roots.contains(&event)
+                && let Some(name) = &self.reports[&original].finding.source
+            {
+                let candidate = (tier, Reverse(event), original);
+                let best = aliases.entry(name).or_insert(candidate);
+                *best = (*best).min(candidate);
+            }
+        }
         let mut records = Records::new();
         for p in self.history.drain(..) {
             let c = &p.change;
@@ -238,6 +268,13 @@ impl Scan {
                     json!({"input":n,"revision":p.revision,"disposition":i.disposition,
                         "partial":i.part.is_some(),"reason":short(&i.reason)}),
                 );
+            }
+            for evidence in &c.evidence {
+                if let Some(&(tier, _, n)) = aliases.get(&evidence.source) {
+                    self.graph.add(Node::Report(n),here,tier.max(route),
+                        json!({"suggested_citation":p.event,"revision":p.revision,
+                         "locator":short(&evidence.source),"source_revision":short(&evidence.revision)}));
+                }
             }
             for link in &c.claim.links {
                 let other = Node::Claim(self.latest[&link.target]);
@@ -353,27 +390,6 @@ impl Scan {
                 _ => {}
             }
         }
-        // The original and any reply remain inspectable. A withdrawn
-        // suggestion must not supply a current lead about its original.
-        for arcs in self.graph.out.values_mut() {
-            for edge in arcs {
-                if let Node::Report(to) = edge.to
-                    && edge.route == Route::Suggested
-                    && self.withdrawn.contains(&to)
-                {
-                    edge.route = Route::Historical;
-                }
-            }
-        }
-        for &event in &self.withdrawn {
-            if let Some(edges) = self.graph.out.get_mut(&Node::Report(event)) {
-                for e in edges {
-                    if e.route == Route::Suggested {
-                        e.route = Route::Historical;
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -395,7 +411,7 @@ impl View<'_> {
                 {
                     0
                 } else {
-                    3
+                    2
                 }
             }
             Node::Check(n, i) => {
@@ -410,7 +426,7 @@ impl View<'_> {
                 {
                     1
                 } else {
-                    2
+                    3
                 }
             }
             Node::Report(_) => 5,
@@ -456,18 +472,48 @@ impl View<'_> {
                     .filter(|n| stream.adoptions.contains_key(n))
                     .copied()
                     .collect::<Vec<_>>();
+                let follow_up: Vec<_> = s
+                    .reports
+                    .iter()
+                    .take(3)
+                    .filter_map(|event| {
+                        if let Action::Assess { next, .. } =
+                            &self.scan.work.0.entries[event].entry.action
+                        {
+                            Some(json!({"assessment":event,"next":short(next)}))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                let prompts: Vec<_> = s
+                    .reconsider
+                    .iter()
+                    .take(3)
+                    .map(|cause| match cause {
+                        super::Cause::Claim(id) => json!({"claim_event":self.scan.latest[id]}),
+                        _ => json!(cause),
+                    })
+                    .collect();
                 json!({"kind":"check","event":proposal,"check":c.id,"consumer":short(&c.consumer),
                     "source":short(&e.source),"revision_label":short(&e.revision),
                     "outcome":short(&c.outcome),"verify":short(&c.verify),
                     "adoptions":adopted.iter().take(3).collect::<Vec<_>>(),"adoption_count":adopted.len(),
-                    "reported":s.reported,"reports":s.reports.iter().take(3).collect::<Vec<_>>(),
+                    "reported":s.reported,"follow_up":follow_up,"reports":s.reports.iter().take(3).collect::<Vec<_>>(),
                     "report_count":s.reports.len(),"reconsider_count":s.reconsider.len(),
-                    "reconsider":s.reconsider.iter().take(3).collect::<Vec<_>>()})
+                    "disputed_count":s.disputed_history.len(),
+                    "disputed_history":s.disputed_history.iter().take(3).collect::<Vec<_>>(),
+                    "reconsider":prompts})
             }
         }
     }
 
-    fn item(&self, node: Node, seen: &BTreeMap<Node, Visit<'_>>) -> Value {
+    fn item<'a>(
+        &'a self,
+        node: Node,
+        seen: &BTreeMap<Node, Visit<'_>>,
+        path_claims: &mut BTreeMap<Event, &'a str>,
+    ) -> Value {
         let mut item = self.describe(node);
         let v = &seen[&node];
         item["route"] = json!(v.route);
@@ -496,7 +542,7 @@ impl View<'_> {
             }
             if let Node::Claim(e) = n {
                 let record = self.records[&e];
-                detail["claim"] = json!(record.change.claim.id);
+                path_claims.insert(e, &record.change.claim.id);
                 if let Some(first) = record.challenges.as_ref().and_then(|l| l.first()) {
                     detail["open_challenge"] = json!(first.event);
                 }
@@ -506,8 +552,9 @@ impl View<'_> {
         }
         path.reverse();
         // Omitted hops may include the very objection that motivated the
-        // lookup. Keep one pointer even if the report itself is off-page.
+        // lookup. An unassessed prerequisite is a different follow-up.
         let mut omitted = cursor;
+        let mut reconsider = None;
         while let Some(n) = omitted {
             let objection = match n {
                 Node::Report(e) => self.scan.objections.get(&self.scan.roots[&e]).copied(),
@@ -518,7 +565,11 @@ impl View<'_> {
                     .map(|r| r.event),
                 Node::Check(p, i) => {
                     let c = &self.scan.work.0.entries[&p].checks()[i];
-                    (!self.summary.checks[&p][&c.id].reconsider.is_empty()).then_some(p)
+                    if reconsider.is_none() && !self.summary.checks[&p][&c.id].reconsider.is_empty()
+                    {
+                        reconsider = Some(json!({"proposal":p,"check":c.id}));
+                    }
+                    None
                 }
             };
             if let Some(n) = objection {
@@ -526,6 +577,9 @@ impl View<'_> {
                 break;
             }
             omitted = seen[&n].prior;
+        }
+        if let Some(follow_up) = reconsider {
+            item["omitted_reconsider"] = follow_up;
         }
         item["omitted_steps"] = json!(v.distance + 1 - path.len());
         item["prior"] = json!(cursor);
@@ -585,15 +639,25 @@ impl Store {
         ensure!(after <= total, "invalid impact offset");
         let mut order: Vec<_> = seen.keys().copied().collect();
         order.sort_by_cached_key(|k| (seen[k].route, view.rank(*k), seen[k].distance, Reverse(*k)));
+        let mut path_claims = BTreeMap::new();
         let items: Vec<_> = order
             .into_iter()
             .skip(after)
             .take(limit as usize)
-            .map(|n| view.item(n, &seen))
+            .map(|n| view.item(n, &seen, &mut path_claims))
             .collect();
+        // A page carries each full path identifier once. Claim items
+        // already provide their event to ID mapping.
+        for item in &items {
+            if item["kind"] == "reviewed"
+                && let Some(n) = item["event"].as_i64()
+            {
+                path_claims.remove(&n);
+            }
+        }
         let end = after + items.len();
         Ok(
-            json!({"pin":page.pin,"selector":start,"total":total,"after":after,"items":items,
+            json!({"pin":page.pin,"selector":start,"total":total,"after":after,"items":items,"path_claims":path_claims,
             "next_after":(end<total).then_some(end),"invalid_workstream_entries":scan.work.invalid_count(),
             "scope":"Candidate consumers, one recorded path each. Check the diff and the current plan before acting. Review earlier revisions, replies and alternate evidence at this pin. Reports and suggestions are attributed. Verify ownership and timing independently. No match cannot establish safety."}),
         )

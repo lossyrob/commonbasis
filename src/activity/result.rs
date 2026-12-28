@@ -341,34 +341,41 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
     let mut out = match op {
         "impact" => {
             let mut projection = fields(data, &["total", "after", "invalid_workstream_entries"]);
+            if let Some(map) = data["path_claims"].as_object() {
+                index
+                    .claims
+                    .extend(map.values().filter_map(Value::as_str).map(str::to_owned));
+            }
             projection["count"] = json!(rows(&data["items"]).len());
             projection["miss"] = json!(data["total"] == 0);
             projection["items"] = each(&data["items"], |item| {
+                if let Some(id) = item["claim"].as_str() {
+                    index.claims.insert(id.to_owned());
+                }
                 let mut output = fields(
                     item,
                     &[
                         "kind",
                         "event",
                         "receipt",
-                        "claim",
                         "revision",
                         "check",
                         "route",
                         "reported",
                         "report_count",
+                        "disputed_count",
+                        "disputed_history",
                         "reconsider_count",
                         "open_challenges",
                         "withdrawn",
                         "omitted_steps",
                         "omitted_attention",
+                        "omitted_reconsider",
                         "prior",
                     ],
                 );
                 output["path"] = each(&item["path"], |step| {
                     index.receipt_id(&step["receipt"]);
-                    if let Some(id) = step["claim"].as_str() {
-                        index.claims.insert(id.to_owned());
-                    }
                     for key in ["revision", "cited", "target_current"] {
                         index.revision(&step[key]);
                     }
@@ -377,7 +384,6 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                         &[
                             "to",
                             "via",
-                            "claim",
                             "check",
                             "receipt",
                             "link",
@@ -385,6 +391,7 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                             "cited",
                             "target_current",
                             "citation",
+                            "suggested_citation",
                             "input",
                             "publication",
                             "response",
