@@ -50,3 +50,8 @@ security-framework-sys = "2.17"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Credentials", "Win32_System_JobObjects", "Win32_System_Threading"] }
+
+# Fresh CLI processes hash their own executable when issuing a receipt.
+# Keep the application in debug mode during the multi-client tests.
+[profile.dev.package.sha2]
+opt-level = 3
