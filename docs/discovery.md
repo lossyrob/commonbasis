@@ -15,7 +15,40 @@ commonbasis discover --claim decision --receipt UUID --limit 5 --at PIN --after 
 
 **Read the result as a union.** A full page can leave a starting point in `unmatched`. A question can match just one word. Check `matched_terms` against `term_count`. If no record contains every retained word, `unmatched` includes `all_terms_in_one_record`. A miss means this search found no route. Try another expression or the original project artifacts.
 
+**If the results are about the wrong work**, change the starting point. In [one return](https://github.com/lossyrob/commonbasis/issues/198#issuecomment-8139057760), “Can we still proceed?” matched all the words in 11 unrelated notes. The guide could only suggest checks on those notes. At the original pin, “Who can compare importers?” found the proposal. Adding its event to the generic question or starting from the design file also worked. For a new query, start again on page one. A complete word match alone says nothing about relevance.
+
 Use the returned full `pin` for every follow-up. Repeat all inputs at that pin with `--after` set to `next_after` until null. This number counts ranked items, not project events. A page defaults to 12 results, up to 50. Replaying an offset requires the same query and client ranking rules. A project pin fixes the evidence, not the software.
+
+## Choose the next read
+
+A reader asking “Can we still proceed?” may need both the limits on the work and the record of who accepted it. In [one return](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20817033) the reviewed limits ranked 41st. A receipt on page one already led there.
+
+Use `guide.reads` to choose a specific check. Each step names a visible `event`, an `action`, the reason (`why`) and an argument array (`args`) with the full pin. Nothing runs automatically. Pick the step that answers the missing part of your question. Reuse a result you already have at this pin.
+
+| Missing information | Action | Where to look |
+| --- | --- | --- |
+| Who accepted this version and what remains uncertain? | `workstream` | Match the proposal in `entries` to its `delegation`, then compare `checks` and objections in `streams`. Confirm the actual instruction. |
+| What else was said about this report? | `explain` | Look through `notes`, `withdrawn_matches` and `explanation.routes`. Follow the routes into `explanation.records` even if `reviewed_ids` is empty. Continue at `next_after` when present. |
+| What supports this decision? | `trace` | Inspect the focused claim in `records`, its scope, inputs and challenges. Check the versions of incoming and outgoing links. |
+| How do I reach a review with an oversized or unsuitable argument? | `history` | Read the single publication by revision. The ID is already in the discovery item. |
+
+For example, from the first item of `discover "Can we still proceed?" --event 143 --limit 1`, choose the workstream step for acceptance and the explanation step for a pending connection. An example using a verified Python client wrapper that forwards individual arguments to the same executable, backend and project:
+
+```python
+page = read("discover", "Can we still proceed?", "--event", "143", "--limit", "1")
+for step in page["guide"]["reads"]:
+    if step["event"] == 143 and step["action"] in ("workstream", "explain"):
+        result = read(*step["args"])
+        assert result["pin"] == page["pin"]
+```
+
+Treat IDs as data. Keep the arguments separate, including any `--` before an ID. Never join them into shell text. The [two-client exercise](../tests/guided.py) follows both steps after a withdrawal. The earlier pin still shows the connection. At the new pin the withdrawal is visible and the subject no longer appears through that route.
+
+**How much did this page cover?** `guide.not_on_page` lists exact selectors and complete word coverage found elsewhere but absent here. For example, `all_terms_in_one_record` there means some other page has a complete word match. The same label in `unmatched` means there is none in the search. Inspect each item's own words and routes. A quiet guide leaves other starting points open.
+
+The guide offers at most five reads per page. It considers a review, a workstream and a receipt separately. It can add a second review or stream, preferring a different match and otherwise taking another exact hit. Each stream gets one representative. For explanation it favors exact receipts, breaking ties by disputes or withdrawals, then live suggestions, then replies. When space remains, a separate exact receipt with a live suggestion can get a second explanation if the first had none. `other_reads` counts additional distinct workstreams, reviews and receipt explanations on this page. It excludes later pages and other possible investigations. An optional `suggestion` is the event of a connection to inspect, possibly outside this page. Check for other suggestions and objections. A newer suggestion need not replace an older one.
+
+The guide uses the existing scan. It leaves ranking and pagination unchanged. Activity records the offered actions and event references separately from calls the reader actually makes. Neither proves reliance.
 
 ## Check the route
 
@@ -31,6 +64,8 @@ An item carries a project `event` and a reviewed claim ID or report receipt. The
 `exact` lists starting fields. A source can be cited directly in current evidence, recorded on a note or suggested for another receipt. A locator naming a missing or later receipt remains an ordinary source. A topic can name a pending suggestion or the same reviewed `subject-…` ID. A shared name makes the connection visible without making the suggestion reviewed. Use a reasoned `mentions` link at a specific revision to record a reviewed navigation route.
 
 Follow each `via` from `from_event` to the displayed item. Ranking uses all routes. At most six examples are shown per item, keeping the strongest reasons when there are more. `more_routes` counts omitted reasons. There can be additional connections outside the search.
+
+**When a check is missing**, inspect other items and their stream IDs. For example, a dispute on one report can take the last explanation slot while another report leads to a reviewed limit. Retry the other item's event alone with `discover --event N --at PIN`, or use its receipt directly. Likewise, if a comparison hint points to a revision outside the six displayed routes, retry the original publication event alone at that pin. Check the actual revision in history. A guide is a selection of leads, never an inventory.
 
 - `selected_input` leads from a receipt to the current record. `reviewed_in` goes back to an input. The revision is that claim's last selection of the receipt. If `changed`, a later review replaced the claim. Check the selected part and disposition. A reviewer can decline a suggested change.
 - `input_thread` means a member of the same thread was selected. Follow `input_event`. For a report, `latest_reply` names the newest reply anywhere in the thread. For a reviewed item it gives the newest reply across the threads of the claim's current and earlier inputs. Use `context --receipt UUID --explain --at PIN` on the inputs or locate that event in `changes`. Even a corroboration on a later page can narrow an earlier answer. A thread dispute flags a challenge, correction or withdrawal anywhere under the original, even on another part or after a repair. It is a prompt to check applicability. `withdrawn` marks a whole-receipt withdrawal.

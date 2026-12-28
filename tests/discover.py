@@ -43,9 +43,13 @@ def exercise(home, run, other=None):
     early = find("--source", source)
     assert not read("context", "--source", source)["reviewed_ids"]
     assert route(claims(early)["return"], "selected_input")["from_event"] == original["event"]
+    assert early["guide"]["reads"][0]["event"] == claims(early)["return"]["event"]
     second = write("note", "Compare lookup cost", "--source", "bench")
     publish(1, "reduce", "Skip unrelated decoding", second["receipt"], source)
     assert read("context", "--source", source)["reviewed_ids"] == ["reduce"]
+    by_file = find("--source", source)
+    guided = [s for s in by_file["guide"]["reads"] if s["action"] == "trace"]
+    assert [read(*s["args"])["focus"] for s in guided] == ["reduce", "return"]
     partial_hit = find("--source", source, "--limit", "1")
     assert partial_hit["next_after"] == 1 and partial_hit["items"][0]["claim"] == "reduce"
     assert partial_hit["items"][0]["exact"] == ["source"]

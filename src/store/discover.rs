@@ -12,6 +12,8 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use uuid::Uuid;
 
+mod guide;
+
 type Event = i64;
 
 #[derive(Serialize)]
@@ -35,6 +37,7 @@ pub struct Page {
     unmatched: Vec<&'static str>,
     invalid_workstream_entries: usize,
     items: Vec<Item>,
+    guide: guide::Guide,
     scope: &'static str,
 }
 
@@ -54,6 +57,8 @@ struct Item {
     topic: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     target_event: Option<Event>,
+    #[serde(skip)]
+    live_suggestion: Option<Event>,
     #[serde(skip_serializing_if = "Option::is_none")]
     latest_reply: Option<Event>,
     actor: String,
@@ -381,6 +386,9 @@ impl Directory {
             }
         }
         for &(via, target) in &self.suggestions {
+            if !self.items[&via].withdrawn && !self.items[&target].withdrawn {
+                self.items.get_mut(&target).unwrap().live_suggestion = Some(via);
+            }
             if anchors.contains(&via) && !self.items[&via].withdrawn {
                 self.items
                     .get_mut(&target)
@@ -513,7 +521,16 @@ impl Directory {
             .collect();
         let total = hits.len();
         ensure!(after <= total, "invalid discover offset");
+        // A selector can be satisfied elsewhere even on a full page.
+        let starts = hits
+            .iter()
+            .filter(|i| !i.exact.is_empty())
+            .map(|i| i.event)
+            .collect();
+        hits.sort_by_cached_key(|i| Reverse(i.rank(terms, &starts)));
+        let page = &hits[after..(after + limit).min(total)];
         let mut unmatched = Vec::new();
+        let mut not_on_page = Vec::new();
         for (key, set) in [
             ("source", selector.source.is_some()),
             ("claim", selector.claim.is_some()),
@@ -521,31 +538,35 @@ impl Directory {
             ("receipt", selector.receipt.is_some()),
             ("event", selector.event.is_some()),
         ] {
-            if set
-                && !(key == "event" && self.publication_at_event.is_some())
-                && !hits.iter().any(|i| i.exact.contains(&key))
-            {
+            if !set {
+                continue;
+            }
+            let matches = |item: &Item| {
+                item.exact.contains(&key)
+                    || (key == "event" && item.via.iter().any(|r| r.route == "earlier_publication"))
+            };
+            if !hits.iter().any(matches) {
                 unmatched.push(key);
+            } else if !page.iter().any(matches) {
+                not_on_page.push(key);
             }
         }
         if selector.text.is_some() && terms == 0 {
             unmatched.push("no_search_terms");
         }
-        if terms > 0 && !hits.iter().any(|i| i.matched_terms.len() == terms) {
-            unmatched.push("all_terms_in_one_record");
+        if terms > 0 {
+            let complete = |i: &Item| i.matched_terms.len() == terms;
+            if !hits.iter().any(complete) {
+                unmatched.push("all_terms_in_one_record");
+            } else if !page.iter().any(complete) {
+                not_on_page.push("all_terms_in_one_record");
+            }
         }
-        // A review selected through an exact starting point competes with
-        // direct citations. A review reached only through words ranks below
-        // records matching the whole question.
-        let starts = hits
-            .iter()
-            .filter(|i| !i.exact.is_empty())
-            .map(|i| i.event)
-            .collect();
-        hits.sort_by_cached_key(|i| Reverse(i.rank(terms, &starts)));
+        let guide = guide::Guide::for_page(page, &pin, not_on_page);
         Ok(Page {
             selector,
             pin,
+            guide,
             after,
             total,
             term_count: terms,

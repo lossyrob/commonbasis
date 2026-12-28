@@ -344,6 +344,11 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                 data,
                 &["total", "after", "unmatched", "invalid_workstream_entries"],
             );
+            let mut guide = fields(&data["guide"], &["not_on_page", "other_reads"]);
+            guide["reads"] = each(&data["guide"]["reads"], |read| {
+                fields(read, &["event", "action", "suggestion"])
+            });
+            projection["guide"] = guide;
             projection["miss"] = json!(data["total"] == 0);
             projection["count"] = json!(rows(&data["items"]).len());
             projection["items"] = each(&data["items"], |item| {

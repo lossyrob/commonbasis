@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
   "record": "discovery",
-  "update": "[Discover project context](docs/discovery.md) from a question, file, issue or workstream. Check the direct and indirect routes together. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "update": "[Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1236,13 +1236,18 @@
     },
     "discovery": {
       "source": "docs/discovery.md",
-      "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission.",
-      "sha256": "c8355900d3efc1b768d3c2e961eef30a15e91265a7b30df72264138e33b3e52a"
+      "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission. A bounded guide identifies missed portions of the current page and offers focused reads at the same pin.",
+      "sha256": "b78b2c56b18a16ce4f288fc87bd5f2d30c4ac255a2ddce8d7cf90f602a83b0f1"
     },
     "discoveryChecks": {
       "source": "tests/discover.py",
       "observed": "A direct citation leaves an earlier decision discoverable through an input. A later suggestion stays outside a saved page. A withdrawal closes one path while the receipt still reaches a claim. A subject link flags a changed review. A late qualification is reachable from a one-item page.",
-      "sha256": "5020ab371babfd81d527add515dff7f3f01383afc45915953962b66ad056fb3e"
+      "sha256": "23ea2c1e2ee372fbbece2589b0586dd9c75aa0d812a970263c19e9ed09a64b4a"
+    },
+    "guidedReturn": {
+      "source": "tests/guided.py",
+      "observed": "A mixed query puts a proposal first while the pending suggestion falls outside the page. An explained receipt recovers the reviewed scope and a workstream read recovers the reported acceptance. The old steps still replay after a withdrawal. With competing proposals on one file the guide preserves the disputed work and the separate suggested route when space permits.",
+      "sha256": "3e07dd8c83a3053001c5ecfe7daa46efe4bdef1324f762b305664a984deb95ad"
     }
   },
   "commitments": {
@@ -1337,10 +1342,11 @@
         "workstreamReturn",
         "workstreamChecks",
         "discovery",
-        "discoveryChecks"
+        "discoveryChecks",
+        "guidedReturn"
       ],
       "work": [],
-      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
+      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. In the guided return, a receipt on page one led to a reviewed record outside the direct results. The proposed reads cannot establish which evidence a participant used. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
