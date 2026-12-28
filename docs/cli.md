@@ -39,7 +39,7 @@ New receipts record `received_at` at insertion in UTC, for example `2026-12-19T2
 
 ## Install and switch local builds
 
-Use a private, per-user CommonBasis home and **only executables you trust**. On Unix, CommonBasis creates missing directories with owner-only access. It does not change existing permissions. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy. On macOS you can also [verify and install a signed build of main](macos-signing.md). Updates are manual.
+Use a private, per-user CommonBasis home and **only executables you trust**. On Unix, CommonBasis creates missing directories with owner-only access. It does not change existing permissions. Upgrade runs the supplied program to check its identity and embedded guide. A digest verifies the copy. On macOS you can also [verify and install a signed build of main](macos-signing.md). Updates are manual. Before switching, you can [rehearse upgrade and rollback](rc-rehearsal.md) on a temporary SQLite project.
 
 **Coming from a managed Simplex installation?** Use the original installed `simplex` launcher, not a standalone copy. Replace `PATH_TO_COMMONBASIS` with the absolute path to the trusted new executable. Stop on any error.
 
