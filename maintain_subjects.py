@@ -47,8 +47,13 @@ class Reader:
         require(not result.returncode and not result.stderr,
                 f"{command} failed or warned; check the trusted client, destination and cutoffs")
         page = json.loads(result.stdout)
-        require(page["format"] == 1 and (command == "version" or page["project"] == a.project),
-                "unexpected response format or project")
+        require(page["format"] == 1, "unexpected response format")
+        if command == "workstream":
+            # Unlike reports, workstream identifies the project in its full pin.
+            require(page["pin"] == a.at and page["selector"] == {"event": a.proposal},
+                    "workstream pin or proposal selector changed")
+        elif command != "version":
+            require(page["project"] == a.project, "unexpected project")
         return page
 
     def pages(self, command, field):
@@ -453,10 +458,79 @@ def draft_leads(leads, current, subjects, associated, withdrawn):
     return candidates, targets_seen
 
 
+def proposal_leads(page, event, receipts):
+    """Use the reader's exact version and assessment summary, not the newest entry at a source."""
+    entries = {row["event"]: row for row in page["entries"]}
+    require(len(entries) == len(page["entries"]), "duplicate workstream event")
+    require(event not in page["invalid"], "invalid marked proposal at this pin")
+    require(event in page["matched"] and event in entries
+            and entries[event]["entry"]["action"]["kind"] == "proposal",
+            "expected the exact proposal event at this pin")
+    proposal = entries[event]
+    entry = proposal["entry"]
+    action = entry["action"]
+    arrival = receipts.get(proposal["receipt"])
+    require(arrival and arrival["event"] == event and arrival["source"] == proposal["source"]
+            and arrival["revision"] == proposal["revision"] and arrival["basis"] == proposal["basis"],
+            "proposal and pinned report disagree")
+    stream = page["streams"][str(proposal["stream"])]
+    require(event in stream["proposals"], "proposal missing from its stream")
+    statuses = page["checks"][str(event)]
+    checks = action["checks"]
+    require(checks and len(statuses) == len(checks) and set(statuses) == {c["id"] for c in checks},
+            "incomplete proposal check coverage")
+    assessments = {}
+    for n, row in entries.items():
+        report = row["entry"]["action"]
+        if report["kind"] == "assess" and report["proposal"] == event:
+            assessments[str(n)] = row
+
+    leads = []
+    for check in checks:
+        key = check["id"]
+        status = statuses[key]
+        reports = status["reports"]
+        for n in reports + status.get("disputed_history", []):
+            require(str(n) in assessments and assessments[str(n)]["entry"]["action"]["check"] == key,
+                    "assessment does not belong to this proposal and check")
+        reported = assessments[str(reports[0])]["entry"]["action"]["state"] if len(reports) == 1 else None
+        require(status["reported"] == reported, "inconsistent proposal assessment")
+        # A replaced dispute alone doesn't reopen a check. Preserve the old
+        # reports, reasons and objections for inspection alongside the new one.
+        reasons = []
+        if not reports:
+            reasons.append("no current assessment")
+        elif len(reports) > 1:
+            reasons.append("competing assessments")
+        elif reported != "observed":
+            reasons.append(f"reported {reported}")
+        if status["reconsider"]:
+            reasons.append("reader flagged reconsideration")
+        if reasons and not arrival["withdrawn"]:
+            leads.append(dict(check=key, question=check["outcome"], verify=check["verify"], reasons=reasons))
+
+    return dict(event=event, stream=proposal["stream"], source=proposal["source"],
+                revision=proposal["revision"], basis=proposal["basis"], receipt=proposal["receipt"],
+                actor=proposal["actor"], by=entry["by"], reason=entry["reason"], intent=action["intent"],
+                revises=action.get("revises"), versions=stream["proposals"],
+                current_adoptions={n: entries[int(n)]["entry"]["action"]["proposal"]
+                                   for n in stream["adoptions"]},
+                withdrawn=arrival["withdrawn"], objections=stream["objections"],
+                checks={c["id"]: dict(statuses[c["id"]], definition=c) for c in checks},
+                assessments=assessments, leads=leads, invalid=page["invalid"],
+                scope="Draft questions for this proposal only, not confirmed upcoming work. "
+                      "Check the applicable version, source, objections and actual plans. "
+                      "A withdrawn proposal supplies no new leads.")
+
+
 def scan_once(args, previous=None, append_only_from=None):
     reader = Reader(args)
     work = json.loads(args.work.read_text(encoding="utf-8")) if args.work else []
     require(isinstance(work, list), "expected a list of upcoming questions")
+    proposal = getattr(args, "proposal", None)
+    if proposal is not None:
+        require(1 <= proposal <= 2**63 - 1, "expected a positive proposal event")
+        page = reader.read("workstream", "--event", str(proposal), "--at", args.at)
     reuse = {"mode": "full"}
     batch = getattr(args, "returns", False)
     if batch:
@@ -474,6 +548,8 @@ def scan_once(args, previous=None, append_only_from=None):
         reports = list(reader.pages("reports", "reports"))
     coverage, attempts = reader.activity()
     leads = discover(args.project, args.at, args.since, history, reports, work, attempts)
+    if proposal is not None:
+        leads["proposal"] = proposal_leads(page, proposal, leads["receipts"])
     result = dict(project=args.project, destination=args.expect_destination, pin=args.at,
                   since=args.since, activity=coverage, calls=reader.calls, **leads,
                   limits="Draft leads only. Verify sources, alternatives, objections and authority. "
@@ -523,6 +599,8 @@ def main():
     parser.add_argument("--at", required=True, help="Full view pin")
     parser.add_argument("--since", help="Earlier full pin for change signals")
     parser.add_argument("--work", type=Path, help="JSON list of upcoming questions and consequences")
+    parser.add_argument("--proposal", type=int, metavar="EVENT",
+                        help="Draft leads from one proposal at each pin (requires workstream --event)")
     parser.add_argument("--activity-through", type=int, help="Opt in through this separate activity sequence")
     parser.add_argument("--returns", action="store_true",
                         help="Read further authorized pins as JSON lines on stdin. Only supply "

@@ -169,6 +169,105 @@ class SubjectTests(unittest.TestCase):
         self.assertFalse(data["subjects"])
 
 
+class ProposalTests(unittest.TestCase):
+    def setUp(self):
+        self.args = argparse.Namespace(client="trusted", backend="local", project="p", at="at:p:0:1",
+                                       since=None, work=None, activity_through=None, proposal=1,
+                                       expect_destination="verified")
+        checks = [dict(id=key, consumer="reader", outcome="Verify " + key, verify="Read the original")
+                  for key in ("outside", "maintenance")]
+        self.proposal = dict(event=1, stream=1, source="issue", revision="v1", basis="at:p:0:0",
+                             receipt="one", actor="account", entry=dict(by="author", reason="Test the handoff",
+                             action=dict(kind="proposal", intent="Recover the limits", checks=checks)))
+        self.page = dict(format=1, selector={"event": 1}, pin=self.args.at, matched=[1], invalid=[],
+                         entries=[self.proposal], streams={"1": dict(proposals=[1], objections={}, adoptions={})},
+                         checks={"1": {c["id"]: dict(reports=[], reported=None, reconsider=[]) for c in checks}})
+        self.receipts = {"one": dict(event=1, source="issue", revision="v1", basis="at:p:0:0",
+                                     withdrawn=False)}
+
+    def assess(self, event, state, replaces=None):
+        self.page["entries"].append(dict(event=event, stream=1, source="run", revision=str(event),
+            actor="account", receipt=str(event), basis="at:p:0:1",
+            entry=dict(by="tester", reason="Checked the log", action=dict(
+                kind="assess", proposal=1, check="outside", state=state, next="Check scope", replaces=replaces))))
+        self.page["pin"] = f"at:p:0:{event}"
+        self.page["checks"]["1"]["outside"] = dict(reports=[event], reported=state, reconsider=[])
+
+    def test_one_guarded_read_for_all_checks_does_not_promote_work(self):
+        arrival = dict(event=1, receipt="one", actor="account", run="run", finding=dict(
+            source="issue", source_revision="v1", basis="at:p:0:0", note="An ordinary contribution"))
+        report = dict(arrival=arrival, coverage="none", open_challenges=[], evaluations=[])
+        base = dict(format=1, pin=self.args.at, project="p", next_cursor=None)
+        pages = [self.page, dict(base, revisions=[]), dict(base, reports=[report])]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.args.work = Path(tmp) / "work.json"
+            work = dict(source="external", revision="B", question="Can we act?", consequence="Hold the release")
+            self.args.work.write_text(json.dumps([work]))
+            with patch("subprocess.run", side_effect=[
+                    Mock(stdout=json.dumps(page).encode(), stderr=b"", returncode=0) for page in pages]) as cli:
+                result = subjects.scan(self.args)
+        self.assertEqual(cli.call_args_list[0].args[0], [
+            "trusted", "--backend", "local", "--project", "p", "--expect-destination", "verified",
+            "workstream", "--event", "1", "--at", self.args.at])
+        self.assertTrue(all(c.kwargs["env"]["COMMONBASIS_ACTIVITY"] == "off" for c in cli.call_args_list))
+        self.assertEqual([c["command"] for c in result["calls"]], ["workstream", "history", "reports"])
+        self.assertEqual(result["candidates"][0]["work"], [work])
+        self.assertEqual(result["candidates"][1]["work"], [])
+        proposal = result["proposal"]
+        self.assertEqual([item["check"] for item in proposal["leads"]], ["outside", "maintenance"])
+        self.assertEqual((proposal["actor"], proposal["by"]), ("account", "author"))
+        self.assertEqual(proposal["leads"][0]["reasons"], ["no current assessment"])
+        self.assertNotIn("consequence", proposal["leads"][0])
+
+    def test_observed_replacement_retains_dispute_without_reopening_it(self):
+        self.assess(2, "contradicted")
+        self.assess(4, "observed", replaces=2)
+        self.page["streams"]["1"]["objections"] = {"2": [3]}
+        status = self.page["checks"]["1"]["outside"]
+        status["disputed_history"] = [2]
+        proposal = subjects.proposal_leads(self.page, 1, self.receipts)
+        self.assertEqual([lead["check"] for lead in proposal["leads"]], ["maintenance"])
+        self.assertEqual(proposal["checks"]["outside"]["disputed_history"], [2])
+        self.assertEqual(proposal["assessments"]["4"]["entry"]["action"]["replaces"], 2)
+        self.assertEqual(proposal["objections"], {"2": [3]})
+        status["reconsider"] = [{"claim": "scope"}]
+        again = subjects.proposal_leads(self.page, 1, self.receipts)
+        self.assertEqual(again["leads"][0]["reasons"], ["reader flagged reconsideration"])
+        status.update(reports=[2, 4], reported=None, reconsider=[{"disputed": 4}, "multiple_reports"],
+                      disputed_history=[])
+        contested = subjects.proposal_leads(self.page, 1, self.receipts)
+        self.assertIn("competing assessments", contested["leads"][0]["reasons"])
+
+    def test_same_source_and_check_id_do_not_select_a_new_version(self):
+        self.assess(2, "deferred")
+        self.page["entries"].append(dict(self.proposal, event=3, receipt="other", revision="v2"))
+        self.page["streams"]["1"]["proposals"].append(3)
+        self.page["checks"]["3"] = {"outside": dict(reports=[], reported=None, reconsider=[])}
+        self.page["pin"] = "at:p:0:3"
+        proposal = subjects.proposal_leads(self.page, 1, self.receipts)
+        self.assertEqual(proposal["versions"], [1, 3])
+        self.assertEqual(proposal["revision"], "v1")
+        self.assertEqual(proposal["leads"][0]["reasons"], ["reported deferred"])
+        self.receipts["one"]["withdrawn"] = True
+        withdrawn = subjects.proposal_leads(self.page, 1, self.receipts)
+        self.assertTrue(withdrawn["withdrawn"])
+        self.assertEqual(withdrawn["leads"], [])
+        self.assertIn("outside", withdrawn["checks"])
+
+    def test_missing_or_indirect_proposal_is_not_an_empty_success(self):
+        with self.assertRaisesRegex(ValueError, "exact proposal"):
+            subjects.proposal_leads(self.page, 2, self.receipts)
+        with self.assertRaisesRegex(ValueError, "invalid marked"):
+            subjects.proposal_leads(dict(self.page, invalid=[1]), 1, self.receipts)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            subjects.proposal_leads(dict(self.page, checks={"1": {}}), 1, self.receipts)
+        for page in (dict(self.page, pin="at:p:0:2"), dict(self.page, selector={"event": 2})):
+            with patch("subprocess.run", return_value=Mock(
+                    stdout=json.dumps(page).encode(), stderr=b"", returncode=0)):
+                with self.assertRaisesRegex(ValueError, "pin or proposal"):
+                    subjects.scan(self.args)
+
+
 class ReturnTests(unittest.TestCase):
     def setUp(self):
         self.args = argparse.Namespace(project="p", at="at:p:0:1", since=None, work=None,
