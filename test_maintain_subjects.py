@@ -107,6 +107,16 @@ class SubjectTests(unittest.TestCase):
         self.assertEqual(changes["effort"]["misses"], 2)
         self.assertEqual(changes["effort"]["known_bytes"], 100)
 
+    def test_upcoming_file_finds_existing_subject_without_terms_or_traffic(self):
+        history = [publication(1, 1, "subject-assembly", "guide.md")]
+        work = [dict(question="What can proceed?", source="guide.md", revision="B",
+                     consequence="Check the handoff")]
+        result = subjects.discover("p", "at:p:1:1", "at:p:1:1", history, [], work, [])
+        candidate, = result["candidates"]
+        self.assertEqual(candidate["routes"], [dict(via="citation", target="subject-assembly", revision=1)])
+        self.assertEqual(candidate["existing_subjects"], ["subject-assembly"])
+        self.assertEqual(candidate["mentions"], [])
+
     def test_withdrawn_topic_and_replacement_remain_distinct(self):
         original = "a0000000-1111-4444-8888-000000000000"
         source = f"commonbasis:relevance:v1:{original}:topic:subject-a"

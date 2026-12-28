@@ -218,8 +218,6 @@ def discover(project, pin, since, history, reports, work, attempts):
     for key, row in current.items():
         change = row["change"]
         claim = change["claim"]
-        if key.startswith("subject-"):
-            continue
         for source in dict.fromkeys(e["source"] for e in change["evidence"]):
             item = lead(source=source)
             item["routes"].append(dict(via="citation", target=key, revision=row["revision"]))
