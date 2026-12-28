@@ -79,10 +79,45 @@ A check can also carry these lists.
 
 ## Coverage and cost
 
-The reader scans project history and receipts through the pin. Exact entry and reply matches, current reviewed evidence and current input selections, open claim objections and publication events can lead to a proposal. `matched` includes the referencing proposal for a reviewed route. The reader follows declared borrowing in both directions across revisions and includes each connected entry once. A shared method can bring in several streams. The result has no pagination. With capture enabled, each lookup also stores entry identities and the full checks map in activity. Repeated reads of a large connected set can grow the store even when no work changes.
+The reader verifies project history once and still scans receipts through the pin. The database returns replies and possible marked notes, including escaped spellings. The client decodes them and checks the exact marker and selector. For claims named by valid proposals it follows the selected inputs and their replies. Exact entry and reply matches, current reviewed evidence and current input selections, open claim objections and publication events can lead to a proposal. `matched` includes the referencing proposal for a reviewed route.
+
+The reader follows declared borrowing in both directions across revisions and includes each connected entry once. A shared method can bring in several streams. The result has no pagination. With capture enabled, each lookup also stores entry identities and the full checks map in activity. Repeated reads of a large connected set can grow the store even when no work changes.
 
 Activity records a workstream miss when the query returns no valid entries. Check `invalid` separately. It lists malformed marked entries across the whole project through the pin, including those later withdrawn. The same list can accompany a hit or a miss. An empty result cannot rule out work recorded another way. Try [ordinary context and history](cli.md) as well.
 
 An earlier input can disappear from the current selection while a challenge to it still reaches the claim. For the old receipt, run `context --receipt UUID --explain --at PIN`. In `explanation.tracked_inputs`, find the claim's `selected_at` revision N. Inspect `history --after-revision N_MINUS_ONE --limit 1 --at PIN`. Use that publication's event with `workstream --event EVENT --at PIN`. Check which revision the proposal actually relied on.
 
 The versioned note marker is `commonbasis:workstream:v1` followed by a newline and JSON. Older clients see a note. A proposal supports 1–256 checks with unique IDs up to 128 bytes. The encoded note is limited to 64 KiB and its source, revision and basis together to 8192 bytes. There is no store migration. [Activity](activity.md) can join a `workstream-record` attempt or a `workstream` return to its receipts. The lookup records the selector, returned identities and assessment references. Inspect the receipts for the rationale. A returned result cannot establish reliance.
+
+## What a return costs
+
+Choose the read for the question. In the [disposable example](../tests/workstream_cost.py), proposal 128 named a method. Decision 62 incorporated the proposal without citing its file. At the same `62:139` cutoff:
+
+| Question | Calls from the file at the original pin | SQLite / PostgreSQL median ms | SQLite / PostgreSQL output bytes |
+| --- | --- | ---: | ---: |
+| What was proposed? | `workstream --source FILE --at PIN` returns the plan and method, not the downstream decision | 15.3 / 36.1 | 1,687 / 1,691 |
+| What was decided? | `context --source FILE --explain --at PIN` returns the complete change through the input. `reviewed_ids` is empty. | 14.8 / 45.0 | 2,722 / 2,726 |
+| Who published it? | The context call plus `history --after-revision 61 --limit 1 --at PIN` adds event, reviewer, request and digest | 30.4 / 75.7 | 3,639 / 3,647 |
+
+These are independent starting routes. The first two take one call each. The last includes the context call, not a workstream lookup. A later objection to the method reached the check without changing either earlier result.
+
+In a separate paired run, adding 1,000 unrelated receipts and 62 revisions to a five-entry stream made the earlier client decode 1,070 receipts and 124 publications per lookup, including repeats. The new client decoded 8 and 62. Separate untimed probes counted SQLite VM steps (32,139 to 12,793) and PostgreSQL rows returned by project queries (1,265 to 76). The database still inspects unrelated rows. When all 151 entries belonged to the same check, both clients decoded all 151 and the SQLite filter **added** work (2,689 to 3,432 VM steps).
+
+| Workstream lookup | SQLite median ms, old to new | PostgreSQL median ms, old to new | New activity detail over 16, SQLite / PostgreSQL bytes | Physical growth over 16, SQLite / PostgreSQL bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Small | 13.8 to 13.9 | 32.1 to 31.8 | 36,672 / 36,816 | 98,304 / 188,416 |
+| Same stream with unrelated history | 48.6 to 23.1 | 42.4 to 33.5 | 36,849 / 36,992 | 98,304 / 188,416 |
+| Method with 64 consumers | 17.3 to 15.8 | 36.4 to 34.9 | 367,088 / 367,168 | 663,552 / 598,016 |
+| Four versions with 256 checks each | 24.2 to 20.8 | 47.1 to 43.9 | 994,673 / 994,752 | 1,015,808 / 212,992 |
+| 151 entries on one check | 21.1 to 19.0 | 46.8 to 45.7 | 468,481 / 468,560 | 1,073,152 / 1,114,112 |
+
+These local Linux release runs compared `fb8fef99` with `8171c775` on SQLite and local PostgreSQL 16 over TLS. Each timed call started a process. The clients alternated order on separate copies of the same project, with 16 repetitions each with capture enabled (shown) and paused. For the unrelated case, the middle half with capture took 47–54 versus 22–25 ms on SQLite and 40–44 versus 33–37 ms on PostgreSQL. Paused medians were 40.8 versus 11.3 and 37.6 versus 28.3 ms. Startup, connection and other running work affect timings. Small differences do not establish a speedup.
+
+No activity was dropped or deduplicated. For four versions the first SQLite lookup returned 169,857 bytes, stored 62,167 detail bytes and grew the file by 61,440 bytes. Do not multiply that last number by the read count. Detail excludes the reference index. Physical growth measures the closed SQLite file or PostgreSQL activity relations including indexes and compressed storage, not transaction logs.
+
+To repeat, build each trusted revision in a separate clean checkout and target directory with `cargo build --locked --release --bin commonbasis`. Pass absolute paths to the standalone binaries, not installed launchers. The second command requires Docker. The script uses fresh homes and synthetic projects, compares exact responses and captured results, and prints per-call timings and series sizes as JSON lines. It does not instrument the binaries.
+
+```sh
+python3 -B tests/workstream_cost.py BASELINE CANDIDATE
+python3 -B tests/workstream_cost.py BASELINE CANDIDATE --postgres
+```

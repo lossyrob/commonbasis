@@ -1034,7 +1034,7 @@ async fn main() -> std::process::ExitCode {
     if let Some(capture) = capture
         && capture
             .finish(
-                &result,
+                result,
                 output.as_deref(),
                 written,
                 started_ms,

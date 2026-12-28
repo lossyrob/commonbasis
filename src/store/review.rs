@@ -313,6 +313,21 @@ pub(super) async fn cutoff(
 }
 
 impl Publication {
+    pub(super) fn into_reading(self, revision: i64) -> Reading {
+        Reading {
+            last_reviewed: self.revision,
+            carried_forward: self.revision != revision,
+            comparison_result: self
+                .change
+                .claim
+                .comparison
+                .as_ref()
+                .map(Comparison::outcome),
+            change: self.change,
+            challenges: None,
+        }
+    }
+
     fn check_position(&self, project: &Project, base: i64, previous: i64) -> Result<()> {
         ensure!(
             self.revision == base + 1
@@ -801,6 +816,15 @@ impl Store {
         through: i64,
     ) -> Result<(BTreeMap<String, Vec<Receipt>>, HashMap<Uuid, Receipt>)> {
         let watched = claim_inputs(&mut self.db, &project.id, revision, None).await?;
+        self.challenges_for(project, through, watched).await
+    }
+
+    async fn challenges_for(
+        &mut self,
+        project: &Project,
+        through: i64,
+        watched: BTreeMap<String, Scopes>,
+    ) -> Result<(BTreeMap<String, Vec<Receipt>>, HashMap<Uuid, Receipt>)> {
         let selected: Vec<_> = watched
             .values()
             .flat_map(|scopes| scopes.keys().copied())
@@ -811,6 +835,32 @@ impl Store {
             .map(|(id, prior)| Ok((id, linked.challenges(prior)?)))
             .collect::<Result<_>>()?;
         Ok((challenges, linked.records))
+    }
+
+    // An earlier selection still attracts objections even when it is no
+    // longer a direct route to the latest reading.
+    pub(super) async fn attach_challenges(
+        &mut self,
+        project: &Project,
+        revision: i64,
+        through: i64,
+        readings: &mut BTreeMap<String, Reading>,
+    ) -> Result<HashMap<Uuid, Receipt>> {
+        if readings.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let only = if readings.len() == 1 {
+            readings.keys().next().map(String::as_str)
+        } else {
+            None
+        };
+        let mut watched = claim_inputs(&mut self.db, &project.id, revision, only).await?;
+        watched.retain(|id, _| readings.contains_key(id));
+        let (mut challenges, receipts) = self.challenges_for(project, through, watched).await?;
+        for (id, claim) in readings {
+            claim.challenges = Some(challenges.remove(id).context("missing claim inputs")?);
+        }
+        Ok(receipts)
     }
 
     async fn pending_page(
@@ -983,21 +1033,7 @@ impl Store {
                     considered.insert(receipt, evaluation);
                 }
             }
-            let previous = claims.insert(
-                item.change.claim.id.clone(),
-                Reading {
-                    last_reviewed: item.revision,
-                    carried_forward: item.revision != revision,
-                    comparison_result: item
-                        .change
-                        .claim
-                        .comparison
-                        .as_ref()
-                        .map(Comparison::outcome),
-                    change: item.change,
-                    challenges: None,
-                },
-            );
+            let previous = claims.insert(item.change.claim.id.clone(), item.into_reading(revision));
             // A replacement only lists the inputs evaluated in that review.
             // Preserve prior choices for withdrawal reads, including repeated
             // selections with different excerpts or dispositions.
@@ -1013,15 +1049,12 @@ impl Store {
         }
         // The challenge walk already reads the original input receipts.
         // A withdrawal trace can show them without a query per input.
-        let mut inputs = HashMap::new();
-        if pending && !claims.is_empty() {
-            let (mut challenges, receipts) =
-                self.claim_challenges(project, revision, through).await?;
-            inputs = receipts;
-            for (id, claim) in &mut claims {
-                claim.challenges = Some(challenges.remove(id).context("missing claim inputs")?);
-            }
-        }
+        let inputs = if pending {
+            self.attach_challenges(project, revision, through, &mut claims)
+                .await?
+        } else {
+            HashMap::new()
+        };
         let account = Account {
             revision,
             pin: if pending {

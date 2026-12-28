@@ -1,14 +1,17 @@
 //! Workstream entries are attributed, unreviewed findings. References use project
 //! events at the writer's full view pin. No implicit last-writer-wins decisions.
-use super::{Finding, Project, Receipt, Relation, Store, review::Account};
+use super::review::{Publication, Reading};
+use super::{Finding, Project, Receipt, Relation, Store};
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
+use sqlx::query;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use uuid::Uuid;
 
 const PREFIX: &str = "commonbasis:workstream:v1\n";
 const ENTRY_LIMIT: usize = 64 * 1024;
 type Event = i64;
+type Records = BTreeMap<String, Reading>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -156,7 +159,7 @@ pub struct Return {
     entries: Vec<Report>,
     checks: BTreeMap<Event, BTreeMap<String, Status>>,
     replies: Vec<Receipt>,
-    records: BTreeMap<String, super::review::Reading>,
+    records: Records,
     invalid: Vec<Event>,
     scope: &'static str,
 }
@@ -173,7 +176,6 @@ struct Index {
     invalid: Vec<Event>,
     // The publication event when a claim first became available.
     first: HashMap<String, Event>,
-    matched_inputs: BTreeSet<String>,
     matched_claims: BTreeSet<String>,
 }
 
@@ -319,10 +321,16 @@ impl Store {
         &mut self,
         project: &Project,
         through: Event,
+        history: &[Publication],
         selector: Option<&Query>,
     ) -> Result<Index> {
+        ensure!(
+            (0..=project.last_event).contains(&through),
+            "expected 0 <= after <= through <= {}",
+            project.last_event
+        );
         let mut index = Index::default();
-        for published in self.history(project, through).await? {
+        for published in history {
             if matches!(selector, Some(Query::Event(n)) if *n == published.event) {
                 index
                     .matched_claims
@@ -330,20 +338,33 @@ impl Store {
             }
             index
                 .first
-                .entry(published.change.claim.id)
+                .entry(published.change.claim.id.clone())
                 .or_insert(published.event);
         }
         let mut after = 0;
         let mut roots = HashMap::new();
+        // Keep every reply. The ASCII marker in JSON is either literal or
+        // contains a Unicode escape. Decode candidates before deciding which
+        // notes actually start with the marker (including invalid entries).
+        let marker = format!("%{}%", PREFIX.trim_end());
         loop {
-            let (page, next) = self.inbox_page(project, after, through, 256).await?;
+            let page = query(
+                "SELECT * FROM simplex_receipt
+                 WHERE project_id=$1 AND event>$2 AND event<=$3
+                 AND (related_id IS NOT NULL OR finding LIKE $4 OR finding LIKE $5 ESCAPE '!')
+                 ORDER BY event LIMIT 500",
+            )
+            .bind(&project.id)
+            .bind(after)
+            .bind(through)
+            .bind(&marker)
+            .bind(r"%\u%")
+            .fetch_all(&mut self.db)
+            .await?;
+            let done = page.len() < 500;
             for row in page {
+                let row = Receipt::read(row)?;
                 after = row.event;
-                if selector.is_some_and(|q| {
-                    q.matches(row.event, &row.receipt, row.finding.source.as_deref())
-                }) {
-                    index.matched_inputs.insert(row.receipt.clone());
-                }
                 if let Some(rel) = &row.finding.relation {
                     if let Some(&target) = roots.get(&rel.target().to_string()) {
                         roots.insert(row.receipt.clone(), target);
@@ -362,7 +383,7 @@ impl Store {
                     Err(_) => index.invalid.push(after),
                 }
             }
-            if next.is_none() {
+            if done || after == through {
                 break;
             }
         }
@@ -383,7 +404,8 @@ impl Store {
             source.len() + revision.len() + basis.len() <= 8192,
             "workstream locator too long"
         );
-        let index = self.work_index(project, through, None).await?;
+        let history = self.history(project, through).await?;
+        let index = self.work_index(project, through, &history, None).await?;
         index.validate(&entry, through + 1, through)?;
         let note = format!("{PREFIX}{}", serde_json::to_string(&entry)?);
         ensure!(note.len() <= ENTRY_LIMIT, "workstream entry exceeds 64 KiB");
@@ -407,9 +429,35 @@ impl Store {
         if let Query::Source(s) = &selector {
             present(s)?;
         }
-        let index = self.work_index(project, through, Some(&selector)).await?;
-        let account = self.account(project, through, true).await?;
-        index.read(selector, account)
+        let history = self.history(project, through).await?;
+        let revision = history.last().map_or(0, |p| p.revision);
+        let index = self
+            .work_index(project, through, &history, Some(&selector))
+            .await?;
+        // A named claim can discover a stream we haven't reached yet. Use
+        // the latest reading for each such claim from the same verified history.
+        let mut records = Records::new();
+        if !history.is_empty() {
+            let mut named: BTreeSet<_> = index
+                .entries
+                .values()
+                .flat_map(Report::checks)
+                .flat_map(|c| c.claims.iter().map(String::as_str))
+                .collect();
+            for published in history.into_iter().rev() {
+                if named.remove(published.change.claim.id.as_str()) {
+                    records.insert(
+                        published.change.claim.id.clone(),
+                        published.into_reading(revision),
+                    );
+                }
+            }
+        }
+        let inputs = self
+            .attach_challenges(project, revision, through, &mut records)
+            .await?;
+        let pin = format!("at:{}:{revision}:{through}", project.id);
+        index.read(selector, pin, records, &inputs)
     }
 }
 
@@ -450,6 +498,10 @@ impl Index {
 }
 
 impl Query {
+    fn matches_receipt(&self, r: &Receipt) -> bool {
+        self.matches(r.event, &r.receipt, r.finding.source.as_deref())
+    }
+
     fn matches(&self, event: Event, receipt: &str, source: Option<&str>) -> bool {
         match self {
             Query::Source(path) => Some(path.as_str()) == source,
@@ -473,31 +525,36 @@ type Checks = BTreeMap<Event, BTreeMap<String, Status>>;
 impl Index {
     // Find a stream from either end. Follow declared contributions in both
     // directions, with one copy of each entry even in a diamond or cycle.
-    fn discover(&self, selector: &Query, account: &Account) -> (Vec<Event>, BTreeSet<Event>) {
+    fn discover(
+        &self,
+        selector: &Query,
+        records: &Records,
+        inputs: &HashMap<Uuid, Receipt>,
+    ) -> (Vec<Event>, BTreeSet<Event>) {
         let mut hits = BTreeSet::new();
         let mut edges = BTreeMap::<Event, Vec<Event>>::new();
         let mut claims = BTreeSet::new();
         let mut roots = BTreeSet::new();
-        for (id, record) in &account.claims {
+        for (id, record) in records {
             let by_file = matches!(selector,Query::Source(source) if record.change.evidence.iter().any(|e|e.source==*source));
             if by_file
                 || self.matched_claims.contains(id)
-                || record
-                    .change
-                    .inputs
-                    .iter()
-                    .any(|i| self.matched_inputs.contains(&i.receipt.to_string()))
+                || record.change.inputs.iter().any(|i| {
+                    inputs
+                        .get(&i.receipt)
+                        .is_some_and(|r| selector.matches_receipt(r))
+                })
                 || record
                     .challenges
                     .iter()
                     .flatten()
-                    .any(|r| selector.matches(r.event, &r.receipt, r.finding.source.as_deref()))
+                    .any(|r| selector.matches_receipt(r))
             {
                 claims.insert(id);
             }
         }
         for (event, r) in &self.replies {
-            if selector.matches(r.event, &r.receipt, r.finding.source.as_deref()) {
+            if selector.matches_receipt(r) {
                 hits.insert(r.event);
                 roots.insert(self.entries[event].stream);
             }
@@ -528,8 +585,14 @@ impl Index {
         (hits.into_iter().collect(), roots)
     }
 
-    fn read(mut self, selector: Query, mut account: Account) -> Result<Return> {
-        let (matched, roots) = self.discover(&selector, &account);
+    fn read(
+        mut self,
+        selector: Query,
+        pin: String,
+        mut records: Records,
+        inputs: &HashMap<Uuid, Receipt>,
+    ) -> Result<Return> {
+        let (matched, roots) = self.discover(&selector, &records, inputs);
         self.entries.retain(|_, e| roots.contains(&e.stream));
         self.replies
             .retain(|(target, _)| self.entries.contains_key(target));
@@ -603,17 +666,17 @@ impl Index {
                 _ => (),
             }
         }
-        account.claims.retain(|id, _| wanted.contains(id));
-        self.assess(&mut checks, &account, &disputed)?;
+        records.retain(|id, _| wanted.contains(id));
+        self.assess(&mut checks, &records, &disputed)?;
         Ok(Return {
-            pin: account.pin,
+            pin,
             selector,
             matched,
             streams,
             entries: self.entries.into_values().collect(),
             checks,
             replies: self.replies.into_iter().map(|(_, r)| r).collect(),
-            records: account.claims,
+            records,
             invalid: self.invalid,
             scope: "Attributed reports. A disputed replacement leaves both accounts in view. Check objections, scope and evidence. Verify the effect separately from the reply. No inferred adoption, authority or readiness. Empty results cover declared routes only.",
         })
@@ -622,7 +685,7 @@ impl Index {
     fn assess(
         &self,
         checks: &mut Checks,
-        account: &Account,
+        records: &Records,
         disputed: &BTreeSet<Event>,
     ) -> Result<()> {
         // Proposal references run backwards in event order, prerequisites
@@ -638,7 +701,7 @@ impl Index {
             for c in e.checks() {
                 let status = checks.get_mut(&e.event).unwrap().get_mut(&c.id).unwrap();
                 for id in &c.claims {
-                    let record = &account.claims[id];
+                    let record = &records[id];
                     if record.last_reviewed > rev
                         || record.challenges.as_ref().is_some_and(|v| !v.is_empty())
                     {
@@ -675,6 +738,56 @@ impl Index {
                 }
             }
         }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn marker_candidates_preserve_json_encodings_and_cutoffs() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let project = store.create("encoded").await?;
+        let valid = serde_json::json!({
+            "source":"plan", "source_revision":"v1", "basis":format!("at:{}:0:0",project.id),
+            "note":format!("{PREFIX}{}", serde_json::json!({
+                "by":"author","reason":"compare","action":{"kind":"proposal","intent":"check",
+                "checks":[{"id":"one","consumer":"team","outcome":"same","verify":"run"}]}
+            }))
+        });
+        for encoded in [
+            serde_json::to_string_pretty(&valid)?.replace("commonbasis", r"\u0063ommonbasis"),
+            r#"{"note":"see commonbasis:workstream:v1\nnot an entry"}"#.into(),
+            r#"{"source":"elsewhere","note":"commonbasis:workstream:v\u0031\nbroken"}"#.into(),
+        ] {
+            let row = store
+                .submit(
+                    &project,
+                    serde_json::from_str(&encoded)?,
+                    Uuid::new_v4(),
+                    "run",
+                    "test",
+                )
+                .await?;
+            // Preserve the same finding in another JSON writer's encoding.
+            query("UPDATE simplex_receipt SET finding=$1 WHERE project_id=$2 AND id=$3")
+                .bind(encoded)
+                .bind(&project.id)
+                .bind(row.receipt)
+                .execute(&mut store.db)
+                .await?;
+        }
+        let project = store.project(&project.id).await?;
+        let first = store
+            .workstream(&project, Query::Source("plan".into()), 2)
+            .await?;
+        assert_eq!(first.matched, [1]);
+        assert!(first.invalid.is_empty());
+        let later = store.workstream(&project, Query::Event(1), 3).await?;
+        assert_eq!(later.matched, [1]);
+        assert_eq!(later.invalid, [3]);
         Ok(())
     }
 }

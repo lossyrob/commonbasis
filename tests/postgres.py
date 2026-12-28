@@ -49,7 +49,7 @@ def disposable_server(*, dns_only=False):
         subprocess.run([
             "docker", "exec", container, "psql", "-U", "postgres", "-c",
             "ALTER DATABASE postgres SET default_transaction_isolation = 'repeatable read'",
-        ], check=True)
+        ], check=True, stdout=subprocess.DEVNULL)
         port = subprocess.check_output(["docker", "port", container, "5432/tcp"],
                                        text=True).strip().split(":")[-1]
         with tempfile.TemporaryDirectory() as temp:

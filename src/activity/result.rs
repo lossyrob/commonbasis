@@ -336,7 +336,7 @@ impl Index {
     }
 }
 
-pub(super) fn project(op: &str, data: &Value) -> Value {
+pub(super) fn project(op: &str, data: &mut Value) -> Value {
     let mut index = Index::default();
     let mut out = match op {
         "context" => index.context(data),
@@ -351,7 +351,11 @@ pub(super) fn project(op: &str, data: &Value) -> Value {
             "targets":keyed(&data["targets"], |_, t| index.timeline(t))}),
         "workstream-record" => index.receipt(data),
         "workstream" => {
-            let mut projection = fields(data, &["matched", "streams", "invalid"]);
+            // Output is already serialized. Move the complete maps rather
+            // than cloning every check a second time for activity.
+            let mut projection = fields(data, &["matched", "invalid"]);
+            projection["streams"] = data["streams"].take();
+            projection["checks"] = data["checks"].take();
             projection["entries"] = each(&data["entries"], |e| {
                 index.receipt_id(&e["receipt"]);
                 let mut item = fields(e, &["stream", "event", "receipt", "basis"]);
@@ -360,7 +364,6 @@ pub(super) fn project(op: &str, data: &Value) -> Value {
             });
             projection["replies"] = each(&data["replies"], |r| index.receipt(r));
             projection["records"] = index.records(&data["records"]);
-            projection["checks"] = data["checks"].clone();
             // Invalid markers are project-wide diagnostics, independent of this selector.
             projection["miss"] = json!(rows(&data["entries"]).is_empty());
             projection
@@ -459,9 +462,9 @@ mod tests {
     fn an_empty_tail_or_withdrawn_route_is_not_a_miss() {
         let mut page = json!({"after":0, "next_after":null, "reviewed_ids":[], "matches":[],
             "withdrawn_matches":[], "notes":[]});
-        assert_eq!(project("context", &page)["miss"], true);
+        assert_eq!(project("context", &mut page)["miss"], true);
         page["after"] = json!(3);
-        assert_eq!(project("context", &page)["miss"], false);
+        assert_eq!(project("context", &mut page)["miss"], false);
         page["after"] = json!(0);
         page["next_after"] = json!(2);
         page["withdrawn_matches"] = json!([{"event":2, "receipt":A, "withdrawn":false,
@@ -471,7 +474,7 @@ mod tests {
             "part_reviews":{"private excerpt":{"revision":5,"claim":"b","reason":"private reason"}}}]);
         page["explanation"] = json!({"tracked_inputs":{(C):{"reply_under":B,"selected_at":{"a":2}}},
             "routes":[], "records":{"a":{"last_reviewed":7, "change":{"claim":{"id":"a"}}}}});
-        let result = project("context", &page);
+        let result = project("context", &mut page);
         assert_eq!(result["more"], true);
         assert_eq!(result["miss"], false);
         assert_eq!(result["withdrawn_matches"][0]["via"]["withdrawn"], true);
@@ -486,7 +489,7 @@ mod tests {
         let arrival = json!({"kind":"receipt", "receipt":B, "event":4, "actor":"author", "run":"original",
             "received_under":2, "finding":{"source":format!("commonbasis:relevance:v1:{A}:topic:private")}});
         let mut page = json!({"revision":9,"events":[arrival],"next_cursor":"later"});
-        let first = project("changes", &page);
+        let first = project("changes", &mut page);
         assert_eq!(first["revisions"], json!([]));
         assert_eq!(first["receipts"], json!([A, B]));
         assert_eq!(first["events"][0]["run"], "original");
@@ -495,7 +498,7 @@ mod tests {
             "change":{"base":2,"claim":{"id":"new","links":[{"target":"old","revision":1,
             "kind":"mentions","reason":"private"}]}, "inputs":[{"receipt":B, "part":"private",
             "disposition":"incorporated"}],"evidence":[{"passage":"private"}]}}]);
-        let second = project("changes", &page);
+        let second = project("changes", &mut page);
         assert_eq!(second["revisions"], json!([1, 3]));
         assert_eq!(second["claims"], json!(["new", "old"]));
         assert_eq!(second["receipts"], json!([B]));
@@ -505,12 +508,12 @@ mod tests {
 
     #[test]
     fn a_set_preview_can_cite_an_unpublished_member() {
-        let set = json!({"changes":[
+        let mut set = json!({"changes":[
             {"candidate":{"base":1,"claim":{"id":"a"}}},
             {"candidate":{"base":2,"claim":{"id":"b","links":[
                 {"target":"a","revision":2},{"target":"older","revision":1}]}}}
         ]});
-        let result = project("preview-set", &set);
+        let result = project("preview-set", &mut set);
         assert_eq!(result["revisions"], json!([1]));
         assert_eq!(result["changes"][1]["candidate"]["links"][0]["revision"], 2);
     }
