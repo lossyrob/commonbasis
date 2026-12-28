@@ -74,7 +74,7 @@ python3 -B maintain_subjects.py --client ABSOLUTE_CLI --backend NAME --project U
   --expect-destination FINGERPRINT --at PIN --work work.json
 ```
 
-The scanner prints JSON. Keep it private: it can contain search text, excerpts, account labels and retained evidence. It reads all `history` and `reports` pages at the pin. `--since EARLIER_PIN` highlights arrivals and reviews since an earlier full view, not just the most recent page. It does not skip reading old inputs. Do not advance the checkpoint if a read fails or the original store may have been replaced.
+The scanner prints JSON. Keep it private: it can contain search text, excerpts, account labels and retained evidence. A fresh scan reads all `history` and `reports` pages at the pin. `--since EARLIER_PIN` highlights arrivals and reviews since an earlier full view, not just the most recent page. It does not skip reading old inputs. Do not advance the checkpoint if a read fails or the original store may have been replaced.
 
 1. **Choose a candidate.** Start with `candidates[].work` and `signals`. The scanner puts supplied consequences first, even without traffic. It groups by exact locator, not by equivalent meaning or source version. Optional `terms` find literal substrings in reviewed text, scope and alternatives. Inspect the competing scopes in `reviewed`, and check the actual work revision. Wording alone does not connect the records. Look for alternate names and missing primary instructions.
 2. **Test the association.** In `routes`, distinguish a direct citation from an evaluated input. Follow earlier selections at their own revision with `history --after-revision N_MINUS_ONE --limit 1 --at PIN`. `receipts[ID].evaluations` keeps the selecting reviewer, scope and reason even for withdrawn suggestions and unchanged inputs outside the candidate list. Use `reports RECEIPT --at PIN` for the full report and objections. `coverage` describes evaluation, not agreement. Read the original request, reply and source, including any withdrawal. If an ordinary locator and a one-off handoff suffice, stop there.
@@ -92,6 +92,36 @@ Only with permission to read shared [activity](activity.md), add `--activity-thr
 The example prints costs to stderr. In one Windows SQLite run on `0b7f5054`, four scans took 10 CLI calls (42,512 bytes, 720 ms). Getting the five pins, suggesting the route and previewing and publishing two reviews added 10 calls (11,819 bytes, 749 ms). The four return calls above took 11,057 bytes and 282 ms at the earlier pin, 14,523 bytes and 352 ms at the later one. Setup, the twelve simulated retries and the capture check are separate. These are CLI process times and output sizes, not total operator effort, storage costs or evidence of influence. The example leaves its directory for the reader; remove that disposable copy after the check.
 
 A [fresh reader](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20816112) chose the work locator and recovered both scopes with one explained lookup at each pin. That checks the file route, not discovery from the question alone or whether the subject was necessary.
+
+### Check again while reviewing a lead
+
+Use the ordinary command for a single visit, a new process or a small project. If new reports can arrive during one authorized maintenance pass, add `--returns` to the command above. The first full scan still runs. Read its complete JSON line before sending another. Keep the process and trusted client on the same store. No background watch runs and no cache file is written.
+
+For example, while reviewing an objection at `PIN1`, obtain `PIN2` from the same project. If you **know the earlier history is intact**, send one line on standard input, replacing both placeholders with full view pins:
+
+```json
+{"at":"PIN2","since":"PIN1","append_only_from":"PIN1","activity_through":12}
+```
+
+- `at` is the requested view. `since` is the last *assessed* view, not necessarily the previous read. Omit it to consider all arrivals. The scanner rereads the work file and rebuilds the entire report, including older selections and outstanding objections.
+- `append_only_from` asserts that nothing in the previous result's project history has been rewritten or replaced. Use the previous **read** pin here. A valid pin, matching destination and unchanged last event cannot establish this. **Omit the field after a possible restore**, even if the event count is identical. This forces a full scan. An incorrect assertion can hide a change to an earlier input.
+- `activity_through` is a separate authorization and cutoff on each line. Omit it to skip activity. Requested activity is always read afresh, including after a clear. An additional statement about an old lookup can advance this sequence without adding a lookup. Inspect `activity --attempt UUID --through N` for the statement itself; the scanner measures attempts, not reliance.
+
+Check `reuse.mode` on each result. `suffix` means the scanner checked the client build, reread the previous boundary event and followed `changes` to the requested pin. It refreshed new reports, newly selected inputs and their reply descendants using `reports` at that pin. `full` means a fresh read. After setup, `reuse.reason` explains a fallback such as an unconfirmed boundary, rewind, changed build or more than eight affected reports. Eight caps individual lookups; it is not a performance guarantee. A failed full read stops the run. Do not infer missing work from silence. Close stdin when done. Another machine needs only the trusted client, project and cutoffs, not the earlier process.
+
+**Cost of the whole return.** Run `python3 -B test_maintain_subjects.py --compare ABSOLUTE_CLI 5000` with a trusted standalone executable. This creates and removes a disposable SQLite home. It compares every report with a separate fresh invocation, excluding call telemetry and `reuse`. Three Windows runs with the `ca23da3` release-mode client, 5,000 unrelated notes and 12 recorded retries gave these medians. Calls and bytes are from the native CLI. Time includes the scanner returning its full JSON to the caller.
+
+| Read | Same process: calls / bytes / ms | Fresh process: calls / bytes / ms |
+| --- | ---: | ---: |
+| Quiet | 4 / 11,611 / 377 | 14 / 2,291,724 / 1,396 |
+| New input and amended scope | 5 / 14,014 / 425 | 14 / 2,293,408 / 1,276 |
+| Old-input objection and withdrawn suggestion | 6 / 15,084 / 464 | 14 / 2,294,858 / 1,248 |
+| Later judgment of an existing report | 5 / 13,858 / 387 | 14 / 2,295,944 / 1,571 |
+| Possible restore, continuity withheld | 15 / 2,286,215 / 1,253 | 14 / 2,285,978 / 1,320 |
+
+Setup cost 15 calls, 2,291,961 bytes and 1,656 ms, including a build check. Following the objection through the cited review to its input thread added 3 calls, 9,204 bytes and 196 ms. The example follows that identical lead once. Reused quiet reads ranged from 315 to 485 ms, fresh from 1,245 to 1,646 ms. These are local observations, not remote latency estimates. The fallback reread the changed earlier input at the same apparent positions; its extra build check is a cost, not evidence of a speedup.
+
+The scanner still produced about 2.54 MB per result. A separate Python allocation probe with 5,006 project events and activity off measured about 8 MB retained between reads, not total process memory. Activity-heavy projects still pay for the requested activity pages. With only one unrelated note the objection took **six calls instead of four**. [A separate receiving check](https://github.com/lossyrob/commonbasis/issues/198#issuecomment-8139078365) on the small handoff without activity needed **six calls instead of two** for a changed return. This option does not make a cold return cheaper.
 
 ## Return one consequence
 
