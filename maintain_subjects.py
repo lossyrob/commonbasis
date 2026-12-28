@@ -1,0 +1,365 @@
+"""Find questions worth maintaining in an authorized, pinned CommonBasis project."""
+
+import argparse
+from collections import defaultdict
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+class Reader:
+    def __init__(self, args):
+        self.args = args
+        self.calls = []
+
+    def read(self, command, *args):
+        a = self.args
+        start = time.perf_counter()
+        result = subprocess.run(
+            [a.client, "--backend", a.backend, "--project", a.project,
+             "--expect-destination", a.expect_destination, command, *args],
+            env=dict(os.environ, COMMONBASIS_ACTIVITY="off"),
+            timeout=60, capture_output=True)
+        self.calls.append(dict(command=command, bytes=len(result.stdout),
+                               ms=round((time.perf_counter() - start) * 1000, 2)))
+        require(not result.returncode and not result.stderr,
+                f"{command} failed or warned; check the trusted client, destination and cutoffs")
+        page = json.loads(result.stdout)
+        require(page["format"] == 1 and page["project"] == a.project,
+                "unexpected response format or project")
+        return page
+
+    def pages(self, command, field):
+        position = ["--at", self.args.at]
+        cursors = set()
+        while True:
+            page = self.read(command, "--limit", "500", *position)
+            require(page["pin"] == self.args.at, f"{command} pin changed")
+            yield from page[field]
+            cursor = page["next_cursor"]
+            if cursor is None:
+                return
+            require(cursor and cursor not in cursors, f"invalid {command} continuation")
+            cursors.add(cursor)
+            position = ["--cursor", cursor]
+
+    def activity(self):
+        end = self.args.activity_through
+        if end is None:
+            return {"coverage": "not requested"}, []
+        require(end >= 0, "negative activity cutoff")
+        status = self.read("activity", "status")
+        require(not status["client_capture"], "client did not disable capture")
+        if not status["tables_visible"]:
+            return {"coverage": "unavailable"}, []
+        after = 0
+        attempts = []
+        while True:
+            page = self.read("activity", "--after", str(after), "--through", str(end),
+                             "--limit", "500")
+            if after == 0:
+                cleared = page["cleared_through"]
+            require(page["through"] == end and page["cleared_through"] == cleared
+                    and page["after"] == after, "activity range changed")
+            attempts.extend(page["attempts"])
+            following = page["next_after"]
+            if following is None:
+                return dict(coverage="recorded attempts only", through=end,
+                            cleared_through=cleared, attempts=len(attempts)), attempts
+            require(after < following <= end, "invalid activity continuation")
+            after = following
+
+
+def topic_route(finding, earlier):
+    # A relevance locator only connects to an earlier receipt in this project.
+    prefix = "commonbasis:relevance:v1:"
+    source = finding.get("source") or ""
+    if finding.get("relation") or finding.get("source_revision") is not None or not source.startswith(prefix):
+        return None
+    original, _, tail = source[len(prefix):].partition(":")
+    kind, _, topic = tail.partition(":")
+    if kind != "topic" or not topic.strip():
+        return None
+    try:
+        original = str(uuid.UUID(original))
+    except ValueError:
+        return None
+    if original in earlier:
+        return original, topic
+    return None
+
+
+def selector(attempt):
+    request = attempt["request"]
+    op = attempt["operation"]
+    if op in ("context", "find", "discover"):
+        fields = request.get("selector", {})
+    elif op == "workstream":
+        fields = request
+    elif op in ("trace", "plan"):
+        fields = {"claim": request["id"]}
+    else:
+        return None
+    # Keep a compound query together: a full page need not match every selector.
+    return tuple((k, fields[k]) for k in ("source", "topic", "text", "receipt", "event", "claim")
+                 if fields.get(k) is not None)
+
+
+def effort(attempts):
+    # Group the work, not the people. A label can be reused, omitted or changed.
+    trail = []
+    for a in attempts:
+        row = {key: a[key] for key in ("seq", "id", "session", "operation_id",
+                                       "operation", "pin", "status")}
+        result = a["result"] or {}
+        row.update({key: result[key] for key in ("count", "total", "more", "miss", "unmatched")
+                    if key in result})
+        trail.append(row)
+    return dict(attempts=len(attempts),
+                misses=sum(r.get("miss") is True for r in trail),
+                unmatched_attempts=sum(bool(r.get("unmatched")) for r in trail),
+                failures=sum(a["status"] != "ok" for a in attempts),
+                known_bytes=sum(a["bytes"] or 0 for a in attempts),
+                missing_bytes=sum(a["bytes"] is None for a in attempts),
+                client_ms=sum(a["elapsed_ms"] for a in attempts), trail=trail)
+
+
+def position(pin, project, history):
+    kind, identity, revision, event = pin.split(":")
+    require(kind == "at" and identity == project and 0 <= int(revision) <= len(history)
+            and int(revision) == sum(row["event"] <= int(event) for row in history),
+            "expected a consistent full project pin")
+    return int(event)
+
+
+def discover(project, pin, since, history, reports, work, attempts):
+    end = position(pin, project, history)
+    start = position(since, project, history) if since else 0
+    require(0 <= start <= end, "invalid prior cutoff")
+    events = [r["arrival"]["event"] for r in reports] + [p["event"] for p in history]
+    require(len(events) == end and sorted(events) == list(range(1, end + 1)),
+            "incomplete or duplicate project events")
+    current = {}
+    revisions = defaultdict(list)
+    for n, row in enumerate(history, 1):
+        require(row["revision"] == n, "incomplete reviewed sequence")
+        key = row["change"]["claim"]["id"]
+        current[key] = row
+        revisions[key].append(n)
+
+    leads = {}
+
+    def lead(**anchor):
+        return leads.setdefault(tuple(anchor.items()), dict(anchor=anchor, work=[], signals=[],
+                                                            routes=[], receipts=[]))
+
+    def signal(item, reason):
+        if reason not in item["signals"]:
+            item["signals"].append(reason)
+
+    for item in work:
+        require(all(isinstance(item[k], str) and item[k].strip()
+                    for k in ("question", "source", "revision", "consequence")),
+                "work needs a question, source, revision and consequence")
+        candidate = lead(source=item["source"])
+        candidate["work"].append(item)
+        signal(candidate, "upcoming consequence")
+        terms = item.get("terms", [])
+        require(isinstance(terms, list) and all(isinstance(s, str) and s.strip() for s in terms),
+                "work terms must be nonempty strings")
+        for key, row in current.items():
+            claim = row["change"]["claim"]
+            fields = [claim["text"], claim["scope"], *claim.get("alternatives", [])]
+            matches = [s for s in terms if any(s.casefold() in f.casefold() for f in fields)]
+            if matches:
+                candidate["routes"].append(dict(via="wording only", terms=matches,
+                                                target=key, revision=row["revision"]))
+
+    challenges = defaultdict(list)
+    receipts = {}
+    topics = defaultdict(list)
+    withdrawn = set()
+    suggestions = set()
+    for report in reports:
+        row = report["arrival"]
+        rid, finding = row["receipt"], row["finding"]
+        route = topic_route(finding, receipts)
+        if route:
+            original, topic = route
+            topics[topic].append(dict(original=original, suggestion=rid))
+            suggestions.add(rid)
+        receipts[rid] = report
+        relation = finding.get("relation") or {}
+        if "withdraws" in relation and finding.get("part") is None:
+            withdrawn.add(relation["withdraws"])
+        for key in report["open_challenges"]:
+            challenges[key].append(rid)
+    require(len(receipts) == len(reports), "duplicate receipt")
+
+    for key, row in current.items():
+        change = row["change"]
+        claim = change["claim"]
+        if key.startswith("subject-"):
+            continue
+        for source in dict.fromkeys(e["source"] for e in change["evidence"]):
+            item = lead(source=source)
+            item["routes"].append(dict(via="citation", target=key, revision=row["revision"]))
+            if row["event"] > start:
+                signal(item, "revised claim" if len(revisions[key]) > 1 else "new claim")
+            if claim.get("kind") in ("work", "intent", "proposal"):
+                signal(item, "reviewed work or intent")
+            if challenges[key]:
+                signal(item, "open objection")
+
+    for rid, report in receipts.items():
+        row = report["arrival"]
+        finding = row["finding"]
+        source = finding.get("source")
+        if rid in suggestions:
+            continue
+        item = lead(source=source) if source else lead(receipt=rid)
+        item["receipts"].append(rid)
+        if row["event"] > start:
+            signal(item, "reply" if finding.get("relation") else "contribution")
+        if report["coverage"] != "whole":
+            signal(item, "incomplete review")
+        if report["open_challenges"]:
+            signal(item, "open objection")
+        for evaluation in report["evaluations"]:
+            key = evaluation["claim"]
+            n = evaluation["revision"]
+            latest = current[key]
+            via = "selected" if n == latest["revision"] else "earlier selection"
+            item["routes"].append(dict(via=via, receipt=rid, target=key, revision=n,
+                                       disposition=evaluation["disposition"]))
+            if history[n-1]["event"] > start:
+                signal(item, "input reviewed")
+
+    for topic, routes in topics.items():
+        item = lead(topic=topic)
+        for route in routes:
+            route["withdrawn"] = [rid for rid in (route["original"], route["suggestion"])
+                                  if rid in withdrawn]
+            item["receipts"].extend([route["original"], route["suggestion"]])
+        item["suggestions"] = routes
+        signal(item, "suggested topic, not reviewed membership")
+
+    subjects = {}
+    associated = defaultdict(set)
+    for key, row in current.items():
+        if not key.startswith("subject-"):
+            continue
+        links = []
+        for link in row["change"]["claim"].get("links", []):
+            target = link["target"]
+            latest = current[target]["revision"]
+            require(link["revision"] in revisions[target], "invalid reviewed target revision")
+            links.append(dict(link, latest=latest, changed=latest != link["revision"],
+                              open_objections=challenges[target]))
+            associated[target].add(key)
+        subjects[key] = dict(review=row, revisions=revisions[key], links=links,
+                             open_objections=challenges[key], suggestions=topics[key])
+
+    trails = defaultdict(list)
+    for attempt in attempts:
+        anchor = selector(attempt)
+        if anchor:
+            trails[anchor].append(attempt)
+    for anchor, trail in trails.items():
+        item = lead(**dict(anchor))
+        item["effort"] = effort(trail)
+        signal(item, "retrieval effort, not independent demand")
+
+    candidates = []
+    targets_seen = set()
+    for item in leads.values():
+        if not item["signals"]:
+            continue
+        targets = defaultdict(set)
+        existing = set()
+        topic = item["anchor"].get("topic")
+        if topic in subjects:
+            existing.add(topic)
+        for route in item["routes"]:
+            key = route["target"]
+            targets_seen.add(key)
+            if key in subjects:
+                existing.add(key)
+            elif route["via"] != "earlier selection":
+                targets[key].add(route["via"])
+                existing.update(associated[key])
+        item["mentions"] = [
+            dict(kind="mentions", target=key, revision=current[key]["revision"],
+                 reason=f"Inspect {', '.join(sorted(ways))} for this question: "
+                        + current[key]["change"]["claim"]["text"])
+            for key, ways in sorted(targets.items())]
+        item["existing_subjects"] = sorted(existing)
+        candidates.append(item)
+    candidates.sort(key=lambda c: (not c["work"], "open objection" not in c["signals"],
+                                   "revised claim" not in c["signals"],
+                                   -c.get("effort", {}).get("client_ms", 0)))
+    reviewed = {}
+    for key in sorted((targets_seen | associated.keys()) - subjects.keys()):
+        row = current[key]
+        change = row["change"]
+        reviewed[key] = dict(revision=row["revision"], reviewer=row["reviewer"], event=row["event"],
+                             claim=change["claim"], reason=change["reason"], holds=change["holds"],
+                             unknown=change["unknown"], next=change["next"],
+                             revisions=revisions[key], open_objections=challenges[key])
+    sources = {}
+    for rid, report in receipts.items():
+        row = report["arrival"]
+        finding = row["finding"]
+        sources[rid] = dict(event=row["event"], actor=row["actor"], run=row["run"],
+                            source=finding.get("source"), revision=finding.get("source_revision"),
+                            basis=finding.get("basis"), relation=finding.get("relation"),
+                            part=finding.get("part"), withdrawn=rid in withdrawn,
+                            coverage=report["coverage"], open_challenges=report["open_challenges"],
+                            excerpt=finding["note"][:180], truncated=len(finding["note"]) > 180)
+    return dict(candidates=candidates, subjects=subjects, reviewed=reviewed, receipts=sources)
+
+
+def scan(args):
+    reader = Reader(args)
+    history = list(reader.pages("history", "revisions"))
+    reports = list(reader.pages("reports", "reports"))
+    coverage, attempts = reader.activity()
+    work = json.loads(args.work.read_text(encoding="utf-8")) if args.work else []
+    require(isinstance(work, list), "expected a list of upcoming questions")
+    result = discover(args.project, args.at, args.since, history, reports, work, attempts)
+    return dict(project=args.project, destination=args.expect_destination, pin=args.at,
+                since=args.since, activity=coverage, calls=reader.calls, **result,
+                limits="Draft leads only. Verify sources, alternatives, objections and authority. "
+                       "Activity has its own cutoff and can have gaps. No inference of demand or reliance.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--client", type=Path, required=True, help="Absolute path of the trusted CLI")
+    parser.add_argument("--backend", required=True)
+    parser.add_argument("--project", required=True)
+    parser.add_argument("--expect-destination", required=True)
+    parser.add_argument("--at", required=True, help="Full view pin")
+    parser.add_argument("--since", help="Earlier full pin for change signals")
+    parser.add_argument("--work", type=Path, help="JSON list of upcoming questions and consequences")
+    parser.add_argument("--activity-through", type=int, help="Opt in through this separate activity sequence")
+    args = parser.parse_args()
+    try:
+        require(args.client.is_absolute(), "use an absolute client path")
+        require(str(uuid.UUID(args.project)) == args.project, "use a project UUID")
+        print(json.dumps(scan(args), allow_nan=False))
+    except (OSError, ValueError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
+        sys.exit(f"Subject scan stopped: {error}")
+
+
+if __name__ == "__main__":
+    main()

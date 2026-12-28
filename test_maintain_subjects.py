@@ -1,0 +1,218 @@
+"""Offline subject checks and an opt-in, synthetic two-pin CLI handoff."""
+
+import argparse
+from collections import defaultdict
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import Mock
+
+import maintain_subjects as subjects
+
+
+def attempt(n, selector, **result):
+    return dict(id=str(n), seq=n, session="one", operation_id="search", operation="discover",
+                pin="at:p:0:0", request=dict(selector=selector), result=result,
+                status="ok", elapsed_ms=5, bytes=50)
+
+
+class SubjectTests(unittest.TestCase):
+    def test_consequence_without_traffic_beats_retries(self):
+        work = [dict(question="Can we proceed?", source="next", revision="2",
+                     consequence="The handoff changes who acts")]
+        retries = [attempt(i, {"text": "routine"}, miss=True) for i in range(12)]
+        result = subjects.discover("p", "at:p:0:0", None, [], [], work, retries)
+        upcoming, search = result["candidates"]
+        self.assertEqual(upcoming["work"], work)
+        self.assertNotIn("effort", upcoming)
+        self.assertEqual(search["effort"]["misses"], 12)
+        self.assertEqual(search["effort"]["known_bytes"], 600)
+        self.assertEqual(search["effort"]["client_ms"], 60)
+
+    def test_full_page_with_unmatched_exact_selector_is_not_a_miss(self):
+        selector = {"text": "approval", "source": "elsewhere"}
+        full = attempt(1, selector, count=20, total=57, miss=False, more=True,
+                       unmatched=["source"])
+        result = subjects.discover("p", "at:p:0:0", None, [], [], [], [full])
+        item, = result["candidates"]
+        self.assertEqual(item["anchor"], selector)
+        self.assertEqual(item["effort"]["misses"], 0)
+        self.assertEqual(item["effort"]["unmatched_attempts"], 1)
+        self.assertTrue(item["effort"]["trail"][0]["more"])
+
+    def test_pages_hold_pin_and_refuse_missing_coverage(self):
+        reader = subjects.Reader(argparse.Namespace(project="p", at="at:p:0:2"))
+        page = dict(project="p", pin="at:p:0:2", reports=[], next_cursor="next")
+        reader.read = Mock(side_effect=[page, dict(page, pin="at:p:0:3", next_cursor=None)])
+        with self.assertRaisesRegex(ValueError, "pin changed"):
+            list(reader.pages("reports", "reports"))
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            subjects.discover("p", "at:p:0:2", None, [], [], [], [])
+
+    def test_cleared_activity_and_disabled_capture_are_not_zero_demand(self):
+        reader = subjects.Reader(argparse.Namespace(activity_through=8))
+        status = dict(client_capture=False, tables_visible=False)
+        reader.read = Mock(return_value=status)
+        self.assertEqual(reader.activity()[0]["coverage"], "unavailable")
+        page = dict(through=8, cleared_through=5, after=0, attempts=[], next_after=7)
+        reader.read = Mock(side_effect=[dict(status, tables_visible=True), page,
+                                       dict(page, after=7, next_after=None)])
+        coverage, _ = reader.activity()
+        self.assertEqual(coverage["cleared_through"], 5)
+        reader.read.assert_called_with("activity", "--after", "7", "--through", "8", "--limit", "500")
+
+
+QUESTION = "Who can integrate the combined change after clearance?"
+SOURCE = "work/packaging"
+SUBJECT = "subject-assembly"
+
+
+def exercise(exe, home):
+    """Never use a caller's store. Only this explicit fixture driver writes."""
+    home.mkdir(mode=0o700)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("COMMONBASIS_", "SIMPLEX_", "CODEX_"))}
+    env.update(SIMPLEX_HOME=str(home), SIMPLEX_BACKEND="local", COMMONBASIS_ACTIVITY="off")
+    guard = []
+    cost = defaultdict(list)
+
+    def run(*args, phase="setup", capture=False):
+        settings = env.copy()
+        if capture:
+            del settings["COMMONBASIS_ACTIVITY"]
+        start = time.perf_counter()
+        p = subprocess.run([exe, *guard, *args], cwd=home, env=settings, capture_output=True,
+                           timeout=60, check=True)
+        cost[phase].append((len(p.stdout), (time.perf_counter()-start)*1000))
+        assert b"activity unavailable" not in p.stderr
+        return json.loads(p.stdout)
+
+    project = run("project", "create", "handoff")["id"]
+    dest = run("--project", project, "destination")["destination"]
+    guard.extend(["--project", project, "--expect-destination", dest])
+    revision = 0
+
+    def note(text, source, *extra):
+        return run("note", text, "--source", source, *extra)["receipt"]
+
+    def review(key, text, scope, receipt, source, *, links=(), phase="setup"):
+        nonlocal revision
+        subject = key == SUBJECT
+        claim = dict(id=key, text=text, scope=scope, kind="observation" if subject else "decision",
+                     links=links, alternatives=["Separate the guide from the executable change."])
+        change = dict(project=project, base=revision, claim=claim,
+                      inputs=[dict(receipt=receipt, disposition="incorporated", reason=scope)],
+                      evidence=[dict(source=source, revision=str(revision+1), passage=text, sha256="auto")],
+                      reason="Keep the request and applicable scope together.", holds=scope,
+                      unknown="The primary instruction is outside the project.",
+                      next="Confirm the applicable instruction with the owner before acting.")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "change.json"
+            path.write_text(json.dumps(change), encoding="utf-8")
+            digest = run("preview", path, phase=phase)["digest"]
+            pub = run("publish", path, "--digest", digest, phase=phase)
+        revision = pub["revision"]
+        return revision
+
+    def pin():
+        return run("changes", "--limit", "1")["pin"]
+
+    def scan(at, *options):
+        args = ["--client", exe, "--backend", "local", *guard, "--at", at, *options]
+        data = json.loads(subprocess.check_output(
+            [sys.executable, "-B", Path(subjects.__file__).resolve(), *args],
+            cwd=home, env=env, timeout=60))
+        cost["scans"].extend((call["bytes"], call["ms"]) for call in data["calls"])
+        return data
+
+    first = note("Proceed with request A for the guide.", SOURCE)
+    review("delegation", "The editor can integrate the guide after clearance.",
+           "Guide alone; request A.", first, "instructions")
+    separate = note("Check both packages.", "run/1")
+    review("packaging", "Check the combined package.", "A check, not authorization.",
+           separate, SOURCE)
+    before = pin()
+    work = [dict(question=QUESTION, source=SOURCE, revision="B", terms=["integrate"],
+                 consequence="The next operator must choose between proceeding and escalating.")]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "work.json"
+        path.write_text(json.dumps(work), encoding="utf-8")
+        candidate = scan(before, "--work", path)["candidates"][0]
+    assert candidate["work"] == work and "effort" not in candidate
+    targets = {link["target"]: link for link in candidate["mentions"]}
+    assert targets["delegation"]["revision"] == 1 and targets["packaging"]["revision"] == 2
+    # The operator chooses the ID and reasons; the scanner cannot publish.
+    suggestion = run("relate", first, "Check the original scope of request A.",
+                     "--topic", SUBJECT, "--basis", before, phase="maintenance")["receipt"]
+    pending = scan(pin())
+    assert not pending["subjects"]
+    assert any(c["anchor"] == {"topic": SUBJECT} for c in pending["candidates"])
+    authority = dict(targets["delegation"], reason="Compare request A with the proposed handoff.")
+    package = dict(targets["packaging"], reason="Preserve the original package check for comparison.")
+    review(SUBJECT, QUESTION, "Compare the guide-only instruction with the proposed combination.",
+           suggestion, "index/assembly", links=[authority, package], phase="maintenance")
+    original = pin()
+    for _ in range(12):
+        run("--operation-id", "retry", "find", "unrelated search", "--at", original, capture=True)
+    amendment = note("Request B: the combined change needs the release owner.", "instructions")
+    amended = review("delegation", "Only the release owner can integrate the combined change.",
+                     "Request B, after clearance.", amendment, "instructions")
+    later = note("Also exercise another platform.", "run/2")
+    review("packaging", "Repeat the package check on two platforms.", "Verification only.",
+           later, SOURCE)
+    late = note("Done for request A only.", "reply/A", "--corroborates", first)
+    objection = note("Does request B cover this tool version?", "objection", "--challenges", amendment)
+    changed = scan(pin(), "--since", original, "--activity-through", "12")
+    assert all(link["changed"] for link in changed["subjects"][SUBJECT]["links"])
+    assert changed["reviewed"]["delegation"]["open_objections"] == [objection]
+    assert changed["receipts"][late]["relation"] == {"corroborates": first}
+    retry, = [c for c in changed["candidates"] if "effort" in c]
+    assert retry["effort"]["attempts"] == 12
+    replacement = dict(authority, revision=amended, reason="Request B changes the scope; verify the objection.")
+    review(SUBJECT, QUESTION, "Use the amended scope; retain the package link as a historical example.",
+           amendment, "index/assembly", links=[replacement, package], phase="maintenance")
+    end = pin()
+    final = scan(end)
+    links = final["subjects"][SUBJECT]["links"]
+    assert [link["changed"] for link in links] == [False, True]
+    assert links[0]["open_objections"] == [objection]
+    assert run("activity")["through"] == 12
+
+    def returning(at, phase):
+        def read(*args):
+            return run(*args, "--at", at, phase=phase)
+
+        found, = read("find", QUESTION)["ids"]
+        trace = read("trace", found)
+        selected = read("context", "--source", SOURCE, "--explain")
+        assert selected["reviewed_ids"] == ["packaging"]
+        assert selected["explanation"]["tracked_inputs"][first]["selected_at"]["delegation"] == 1
+        thread = read("context", "--receipt", first)
+        if at == end:
+            assert late in [n["arrival"]["receipt"] for n in thread["notes"]]
+            assert trace["records"]["delegation"]["challenges"][0]["receipt"] == objection
+            assert trace["outgoing"][1]["target_changed"]
+        else:
+            assert not trace["records"]["delegation"]["challenges"]
+            assert all(not route["target_changed"] for route in trace["outgoing"])
+
+    returning(original, "earlier return")
+    returning(end, "later return")
+    print(json.dumps({phase: dict(calls=len(rows), bytes=sum(b for b, _ in rows),
+                                  ms=round(sum(ms for _, ms in rows), 1))
+                      for phase, rows in cost.items()}), file=sys.stderr)
+    print(json.dumps(dict(home=str(home), backend="local", project=project, destination=dest,
+                          question=QUESTION, source=SOURCE, earlier=original, later=end)))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--example":
+        if not __debug__ or len(sys.argv) != 4:
+            sys.exit("Use Python assertions and --example CLIENT NEW_HOME")
+        exercise(Path(sys.argv[2]).resolve(strict=True), Path(sys.argv[3]).absolute())
+    else:
+        unittest.main()
