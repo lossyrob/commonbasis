@@ -56,6 +56,43 @@ When available, [look for contributions](cli.md#find-contributions-while-you-wor
 
 If the new reason names the old suggestion, match that ID to `via.receipt` in `withdrawn_matches`. Read that suggestion's replies even if the withdrawal never appeared at the new file. If the replacement is missing or ambiguous, leave it open. Neither order, a shared report nor a shared path establishes replacement. A suggestion starts pending. It is not proof, a reviewed correction or an owner's action.
 
+## Maintain a question people will need again
+
+An editor got a “proceed” for a guide. Now someone wants to integrate the guide and a tool together. A late “done” could answer the first request without addressing the second. That question may be worth maintaining before anyone searches for it. A dozen retries of one lookup might only warrant improving the wording of a single handoff.
+
+**Start without a subject ID.** Use the [standalone scanner](../maintain_subjects.py) only where you may read the full project history and contributions. Verify the client, project and destination as above. Use a full `at:` pin from `view`. Optionally supply upcoming work as a UTF-8 JSON list in `work.json`:
+
+```json
+[{"question":"Who can integrate the combined change after clearance?",
+  "source":"work/packaging","revision":"B",
+  "consequence":"The next operator must choose between proceeding and escalating.",
+  "terms":["integrate"]}]
+```
+
+```sh
+python3 -B maintain_subjects.py --client ABSOLUTE_CLI --backend NAME --project UUID \
+  --expect-destination FINGERPRINT --at PIN --work work.json
+```
+
+The scanner prints JSON. Keep it private: it can contain search text, excerpts, account labels and retained evidence. It reads all `history` and `reports` pages at the pin. `--since EARLIER_PIN` highlights arrivals and reviews since an earlier full view, not just the most recent page. It does not skip reading old inputs. Do not advance the checkpoint if a read fails or the original store may have been replaced.
+
+1. **Choose a candidate.** Start with `candidates[].work` and `signals`. The scanner puts supplied consequences first, even without traffic. It groups by exact locator, not by equivalent meaning or source version. Optional `terms` find literal substrings in reviewed text, scope and alternatives. Inspect the competing scopes in `reviewed`, and check the actual work revision. Wording alone does not connect the records. Look for alternate names and missing primary instructions.
+2. **Test the association.** In `routes`, distinguish a direct citation from an evaluated input. Follow earlier selections at their own revision with `history --after-revision N_MINUS_ONE --limit 1 --at PIN`. `receipts[ID].evaluations` keeps the selecting reviewer, scope and reason even for withdrawn suggestions and unchanged inputs outside the candidate list. Use `reports RECEIPT --at PIN` for the full report and objections. `coverage` describes evaluation, not agreement. Read the original request, reply and source, including any withdrawal. If an ordinary locator and a one-off handoff suffice, stop there.
+3. **Suggest, then review separately.** Check `existing_subjects`, `subjects` and earlier names before choosing a stable ID such as `subject-assembly`. With write authorization, `relate RECEIPT "Reason" --topic subject-assembly --basis PIN` proposes a route. `context --topic subject-assembly --at NEW_PIN` shows suggestions, not reviewed membership. A `same_spelling_as` match is not a topic hit. Keep the original and suggestion IDs separate. Only the authorized reviewer should [publish an ordinary change](cli.md#publish-a-reviewed-claim) under the same claim ID. Include the searchable question, scope, alternatives, attributed input dispositions, evidence passages, reasons, what holds, unknowns and next check. Use an appropriate claim kind. Edit the draft `mentions` reasons to say why each target matters. Use the target's own review revision, not the project head. Do not invent a dependency to improve discovery.
+4. **Revisit the link, not just the title.** Compare `subjects[ID].links` with the cited revision, the latest target and `open_objections`. `changed` means a newer review exists, not that the old link is wrong. A new qualification can matter without any revision change. In the example the amended scope needs a new link. The package check stays at its original revision as a historical comparison. Record why it stays. Check the late reply against its original request and recover the unresolved objection before consulting the applicable primary instruction. The index cannot authorize action.
+
+**Account for effort.** The scanner sets `COMMONBASIS_ACTIVITY=off` on its own CLI calls. A fixed activity end isolates this pass, not the next. Suppressing capture keeps authorized read-only work read-only and avoids recording a bulk scan as future demand. Save `calls` (client stdout bytes and elapsed milliseconds per command), both cutoffs, input revisions and gaps in the authorized handoff. Record time spent reading, resolving disagreements and revising separately.
+
+Only with permission to read shared [activity](activity.md), add `--activity-through N`, using `through` from `activity`, **not** a project event. This is a separate window: attempts may refer to different pins. Check `cleared_through`, failures, missing sizes and unrecorded work. `effort` groups exact selectors across recorded lookups, including retries and pages, not independent people. For separately authorized follow-through, give ordinary CLI calls a distinct `--session` and group retries with `--operation-id`. Save the attempt IDs and compare them with the trail on the next pass. Set known maintenance calls aside when estimating other demand. A label alone neither proves origin nor filters anything.
+
+**Check the particular hit.** On clients with `discover`, `unmatched` describes the whole query. A full page can have `unmatched: ["source"]` with `miss: false`; `all_terms_in_one_record` means no single record covered all retained words. Even an empty list does not mean the first item matched every word. Compare its `matched_terms` with `term_count` and inspect the route at that pin. In a [paired return](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20816122), “Can we still proceed?” had 70 hits. Adding the guide locator brought the reviewed subject to the top. Check its scope before relying on it.
+
+**Check the return.** `python3 -B test_maintain_subjects.py --example ABSOLUTE_CLI NEW_PRIVATE_DIRECTORY` creates a synthetic SQLite project in a **new** directory, not in the usual home. Only this example writes. Give a fresh reader the trusted client and stdout packet, not the fixture or a subject ID. In that isolated home, keep capture off and use the returned backend, project UUID and destination guard throughout. At each pin, try `find "QUESTION" --at PIN` then `trace FOUND_ID --at PIN`. Independently try `context --source SOURCE --explain --at PIN` and inspect the original input's thread with `context --receipt RECEIPT --at PIN`. What changed, what still holds and what remains unverified?
+
+The example prints costs to stderr. In one Windows SQLite run on `0b7f5054`, four scans took 10 CLI calls (42,512 bytes, 720 ms). Getting the five pins, suggesting the route and previewing and publishing two reviews added 10 calls (11,819 bytes, 749 ms). The four return calls above took 11,057 bytes and 282 ms at the earlier pin, 14,523 bytes and 352 ms at the later one. Setup, the twelve simulated retries and the capture check are separate. These are CLI process times and output sizes, not total operator effort, storage costs or evidence of influence. The example leaves its directory for the reader; remove that disposable copy after the check.
+
+A [fresh reader](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20816112) chose the work locator and recovered both scopes with one explained lookup at each pin. That checks the file route, not discovery from the question alone or whether the subject was necessary.
+
 ## Return one consequence
 
 Use the owner's ordinary record when explicitly authorized. Before writing, recheck the exact destination and latest evidence. Follow the existing review and publication procedure for any shared update. Otherwise stay read-only and return a draft. Do not open an issue for every observation or impose a hold.
