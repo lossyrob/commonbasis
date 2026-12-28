@@ -28,6 +28,18 @@ commonbasis reports RECEIPT --at END_PIN
 
 Compare the current plan, earlier selections, cited checks and open challenges. For a proposed or accepted handoff, follow [workstream history](workstreams.md) separately. For the exact sequence, including intervening reviews and short-lived objections, page through `changes --after SAVED_PIN --at END_PIN`.
 
+## Before skipping a check
+
+The last page can still leave a prerequisite's proof outside the result. For each relevant `depends_on` target, use **ordinary trace** to look for incoming checks and their challenges at the same pin. A plan trace focuses on earlier choices and outgoing links. If you find a withdrawal, follow its receipt to [the retained evidence](cli.md). Check earlier inputs when the current review only summarizes a run.
+
+```sh
+commonbasis trace --at END_PIN -- TARGET
+commonbasis trace --withdrawal WITHDRAWAL_RECEIPT --at END_PIN
+commonbasis evidence INPUT_RECEIPT --at END_PIN
+```
+
+In the [rollback cases](../tests/withdrawal.py) a return from `release` shows the same five facts in two projects. Both plans depend on `rollback`. Tracing that target reveals a withdrawn proof. In one project a separate shipping run used the required reader. In the other, the apparent second pass copied the same disqualified run. Only the second case still needs the cross-version check on this evidence. The same-build cache report has its own input and merely mentions rollback.
+
 ## Read the evidence
 
 - **Objection** rows compare open challenges, corrections and withdrawals on each claim at the two endpoints using the plan reader's excerpt rules. Open objections come first, including older ones. An objection received and evaluated between visits may appear only as a report.

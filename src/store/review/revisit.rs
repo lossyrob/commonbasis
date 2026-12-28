@@ -451,7 +451,7 @@ impl Store {
             json!({"source":source,"since":since,"pin":page.pin,"through":page.through,
             "matched":matched,"total":total,"after":after,
             "next_after":(next<total).then_some(next),"items":rows,
-            "scope":"Historical citations and matching input threads, including suggestions. One reviewed link either way from the starting view through the end. Check trace --plan, reports and unlinked work. Shared context, silence and a newer review alone cannot establish reliance or clearance."}),
+            "scope":"Historical citations, input threads and suggestions. One reviewed link either way. Before skipping a check, inspect each prerequisite and its proofs with trace --at PIN -- TARGET. Use trace --plan for earlier choices. Silence cannot clear a check or rule out unlinked work."}),
         )
     }
 }

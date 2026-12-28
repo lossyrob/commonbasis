@@ -99,7 +99,9 @@ absolute path on another machine can match and allow a guarded write.
   `commonbasis revisit --source PATH --since SAVED_PIN`. Repeat those arguments
   with `--at END_PIN --after NEXT_AFTER` until finished. Check earlier citations,
   open objections and plans sharing the source without a link. Trace the affected
-  IDs at that end pin. See [revisiting a source](docs/revisit.md).
+  IDs at that end pin. Before skipping a check, use
+  `commonbasis trace --at END_PIN -- TARGET` on the prerequisite to see incoming
+  proofs beyond the page. See [revisiting a source](docs/revisit.md).
 - To return to work from an affected file or issue, try
   `commonbasis workstream --source PATH`. Use `--event N` or `--receipt UUID`
   for the other end of a handoff. Follow the reported adoption to its proposal

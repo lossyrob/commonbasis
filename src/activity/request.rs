@@ -1,17 +1,17 @@
 //! Construct from parsed project operations. Never log argv, draft contents,
 //! note text, connection settings, retained bytes or raw diagnostics.
-use crate::Command;
+use crate::{ChangesArgs, Command, HistoryArgs, RevisitArgs};
 use serde_json::{Value, json};
 
 pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
     let (op, mut fields) = match command {
-        Command::Revisit {
+        Command::Revisit(RevisitArgs {
             source,
             since,
             at,
             after,
             limit,
-        } => (
+        }) => (
             "revisit",
             json!({"selector":{"source":source},"since":since,"at":at,"after":after,"limit":limit}),
         ),
@@ -103,21 +103,21 @@ pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
             "view",
             json!({"id":id,"cursor":cursor,"at":at,"reviewed_only":reviewed_only,"limit":limit}),
         ),
-        Command::Changes {
+        Command::Changes(ChangesArgs {
             after,
             at,
             cursor,
             limit,
-        } => (
+        }) => (
             "changes",
             json!({"after":after,"at":at,"cursor":cursor,"limit":limit}),
         ),
-        Command::History {
+        Command::History(HistoryArgs {
             after_revision,
             at,
             cursor,
             limit,
-        } => (
+        }) => (
             "history",
             json!({"after_revision":after_revision,"at":at,"cursor":cursor,"limit":limit}),
         ),

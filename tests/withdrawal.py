@@ -76,7 +76,19 @@ def exercise(home, run):
         event, = page["events"]
         assert event["kind"] == "receipt" and page["next_cursor"] is None
         receipt = event["receipt"]
-        trace = ["trace", "--withdrawal", receipt, "--at", page["pin"]]
+        # A quiet release page ends at the dependency. The incoming proof
+        # and its withdrawal are visible from the prerequisite at this pin.
+        returned = cli("revisit", "--source", "release", "--since", start["after"], "--at", page["pin"])
+        assert returned["next_after"] is None and returned["total"] == 5
+        assert "trace --at PIN -- TARGET" in returned["scope"]
+        assert all(row["kind"] in ("claim", "link") for row in returned["items"])
+        dependency, = [row for row in returned["items"]
+                       if row["claim"] == "rollout" and row.get("relation") == "depends_on"]
+        target = cli("trace", "--at", returned["pin"], "--", dependency["target"])
+        withdrawn, = [r["receipt"] for record in target["records"].values()
+                      for r in record["challenges"] if "withdraws" in r["finding"]["relation"]]
+        assert withdrawn == receipt
+        trace = ["trace", "--withdrawal", withdrawn, "--at", returned["pin"]]
         result = cli(*trace)
         assert result["pin"] == page["pin"] and result["withdrawal"]["receipt"] == receipt
         assert result["report"]["receipt"] == event["finding"]["relation"]["withdraws"]

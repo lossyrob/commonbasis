@@ -103,23 +103,7 @@ enum Command {
         run: Option<String>,
     },
     /// Revisit a source since an earlier view, including lost citations and open objections.
-    Revisit {
-        /// Exact file, issue URL or other recorded source.
-        #[arg(long)]
-        source: String,
-        /// Last assessed full view pin, including arrivals.
-        #[arg(long)]
-        since: String,
-        /// Inclusive full end pin. Defaults to the current view.
-        #[arg(long)]
-        at: Option<String>,
-        /// Repeat the same source and pins at next_after.
-        #[arg(long, requires = "at")]
-        after: Option<usize>,
-        /// Maximum facts per page.
-        #[arg(long, default_value_t = 25, value_parser = clap::value_parser!(u32).range(1..=50))]
-        limit: u32,
-    },
+    Revisit(RevisitArgs),
     /// Discover project context and suggested next reads from a question or exact starting points.
     Discover {
         #[command(flatten)]
@@ -225,35 +209,9 @@ enum Command {
         limit: i64,
     },
     /// Read arrivals and publications together in project event order.
-    Changes {
-        /// Start strictly after this full view pin. Default to the beginning.
-        #[arg(long)]
-        after: Option<String>,
-        /// Inclusive end view pin. Default to the current view on the first page.
-        #[arg(long)]
-        at: Option<String>,
-        /// Continue after the last returned event at the original end pin.
-        #[arg(long, conflicts_with_all = ["after", "at"])]
-        cursor: Option<String>,
-        /// Maximum combined events. A page can end inside a published set.
-        #[arg(long, default_value_t = 50, value_parser = clap::value_parser!(i64).range(1..=500))]
-        limit: i64,
-    },
+    Changes(ChangesArgs),
     /// Show accepted changes and their inputs in revision order.
-    History {
-        /// Stop at a view pin. Unpaged history also accepts a revision pin.
-        #[arg(long)]
-        at: Option<String>,
-        /// Page publications strictly after this reviewed revision (not an event).
-        #[arg(long, value_parser = clap::value_parser!(i64).range(0..))]
-        after_revision: Option<i64>,
-        /// Continue a history page at the same pin.
-        #[arg(long, conflicts_with_all = ["after_revision", "at"])]
-        cursor: Option<String>,
-        /// Opt into paging, with 1 to 500 publications per page (default 50).
-        #[arg(long, value_parser = clap::value_parser!(i64).range(1..=500))]
-        limit: Option<i64>,
-    },
+    History(HistoryArgs),
     /// Inspect a change without publishing. Use "sha256": "auto" to hash a passage.
     Preview { file: PathBuf },
     /// Inspect an ordered JSON array of changes. Requires --expect-destination.
@@ -316,6 +274,60 @@ enum Audience {
 enum ProjectAction {
     Create { name: String },
     Show { selector: Option<String> },
+}
+
+// Keep interval arguments in their own builders. In debug builds the
+// generated top-level parser can otherwise exhaust the Windows launcher
+// stack, even for rollback before the selected command runs.
+#[derive(Args)]
+struct RevisitArgs {
+    /// Exact file, issue URL or other recorded source.
+    #[arg(long)]
+    source: String,
+    /// Last assessed full view pin, including arrivals.
+    #[arg(long)]
+    since: String,
+    /// Inclusive full end pin. Defaults to the current view.
+    #[arg(long)]
+    at: Option<String>,
+    /// Repeat the same source and pins at next_after.
+    #[arg(long, requires = "at")]
+    after: Option<usize>,
+    /// Maximum facts per page.
+    #[arg(long, default_value_t = 25, value_parser = clap::value_parser!(u32).range(1..=50))]
+    limit: u32,
+}
+
+#[derive(Args)]
+struct ChangesArgs {
+    /// Start strictly after this full view pin. Default to the beginning.
+    #[arg(long)]
+    after: Option<String>,
+    /// Inclusive end view pin. Default to the current view on the first page.
+    #[arg(long)]
+    at: Option<String>,
+    /// Continue after the last returned event at the original end pin.
+    #[arg(long, conflicts_with_all = ["after", "at"])]
+    cursor: Option<String>,
+    /// Maximum combined events. A page can end inside a published set.
+    #[arg(long, default_value_t = 50, value_parser = clap::value_parser!(i64).range(1..=500))]
+    limit: i64,
+}
+
+#[derive(Args)]
+struct HistoryArgs {
+    /// Stop at a view pin. Unpaged history also accepts a revision pin.
+    #[arg(long)]
+    at: Option<String>,
+    /// Page publications strictly after this reviewed revision (not an event).
+    #[arg(long, value_parser = clap::value_parser!(i64).range(0..))]
+    after_revision: Option<i64>,
+    /// Continue a history page at the same pin.
+    #[arg(long, conflicts_with_all = ["after_revision", "at"])]
+    cursor: Option<String>,
+    /// Opt into paging, with 1 to 500 publications per page (default 50).
+    #[arg(long, value_parser = clap::value_parser!(i64).range(1..=500))]
+    limit: Option<i64>,
 }
 
 #[derive(Args, Default)]
@@ -685,13 +697,13 @@ async fn execute(
         other => other,
     };
     Ok(match command {
-        Command::Revisit {
+        Command::Revisit(RevisitArgs {
             source,
             since,
             at,
             after,
             limit,
-        } => {
+        }) => {
             store
                 .revisit(project, &source, &since, at.as_deref(), after, limit)
                 .await?
@@ -824,12 +836,12 @@ async fn execute(
             let account = reading(store, project, at.as_deref()).await?;
             json!({"pin":account.pin, "ids":account.find(search)?})
         }
-        Command::Changes {
+        Command::Changes(ChangesArgs {
             after,
             at,
             cursor,
             limit,
-        } => {
+        }) => {
             let page = store
                 .changes_page(
                     project,
@@ -841,24 +853,24 @@ async fn execute(
                 .await?;
             json!(page)
         }
-        Command::History {
+        Command::History(HistoryArgs {
             at,
             after_revision: None,
             cursor: None,
             limit: None,
-        } => {
+        }) => {
             let through = match at {
                 Some(pin) => store.cutoff(project, &pin, true).await?,
                 None => project.last_event,
             };
             json!({"project":project.id, "revisions":store.history(project,through).await?})
         }
-        Command::History {
+        Command::History(HistoryArgs {
             at,
             after_revision,
             cursor,
             limit,
-        } => {
+        }) => {
             let (after, pin) = match cursor.as_deref() {
                 Some(token) => {
                     let (after, pin) = pinned_cursor(token, "history")?;

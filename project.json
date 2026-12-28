@@ -1176,8 +1176,8 @@
     },
     "withdrawalTrace": {
       "source": "tests/withdrawal.py",
-      "observed": "The withdrawal reached the requirement, another proof, a release plan and a cache mention. Following the earlier audit input past a later summary recovered independent shipping run 421 in one project and a copy of withdrawn run 318 in another. Run 512 covered preview only. A checklist suggestion exposed the gap without changing any reviewed claim. The earlier view still replayed.",
-      "sha256": "b0b039287793ad1adf6d7afac6eb77595dac6ab70485330f6f773b7d583b7f4e"
+      "observed": "A quiet return from the release source led to a prerequisite whose incoming proof had been withdrawn. The withdrawal reached the requirement, another proof, a release plan and a cache mention. Following the earlier audit input past a later summary recovered independent shipping run 421 in one project and a copy of withdrawn run 318 in another. Run 512 covered preview only. A checklist suggestion exposed the gap without changing any reviewed claim. The earlier view still replayed.",
+      "sha256": "763118ae675eac41005beca090e99deb5ec0d4b9681e02b2bddcf355ad890d7f"
     },
     "replyDecisions": {
       "source": "tests/corrections.py",
@@ -1252,7 +1252,7 @@
     "revisit": {
       "source": "docs/revisit.md",
       "observed": "Given an exact source and saved view, compare reviewed versions, the routes visible at each end and objections to prior selections. A one-hop link or a shared file still needs an assessment of actual reliance.",
-      "sha256": "cd80cbedbef975a953ae900143d627a42540ba46d882096a998013d14d130805"
+      "sha256": "1adf7d71233f2a52be13243238104574f87589aed71538b053acd2404cb9ff27"
     },
     "revisitChecks": {
       "source": "tests/revisit.py",
