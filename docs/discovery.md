@@ -15,6 +15,8 @@ commonbasis discover --claim decision --receipt UUID --limit 5 --at PIN --after 
 
 **Read the result as a union.** A full page can leave a starting point in `unmatched`. A question can match just one word. Check `matched_terms` against `term_count`. If no record contains every retained word, `unmatched` includes `all_terms_in_one_record`. A miss means this search found no route. Try another expression or the original project artifacts.
 
+**If the results are about the wrong work**, change the starting point. In [one return](https://github.com/lossyrob/commonbasis/issues/198#issuecomment-8139057760), “Can we still proceed?” matched all the words in 11 unrelated notes. The guide could only suggest checks on those notes. At the original pin, “Who can compare importers?” found the proposal. Adding its event to the generic question or starting from the design file also worked. For a new query, start again on page one. A complete word match alone says nothing about relevance.
+
 Use the returned full `pin` for every follow-up. Repeat all inputs at that pin with `--after` set to `next_after` until null. This number counts ranked items, not project events. A page defaults to 12 results, up to 50. Replaying an offset requires the same query and client ranking rules. A project pin fixes the evidence, not the software.
 
 ## Choose the next read

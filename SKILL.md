@@ -34,6 +34,9 @@ absolute path on another machine can match and allow a guarded write.
   with `--source PATH`, `--topic subject-ID`, `--claim ID`, `--receipt UUID`
   or `--event N`. This ranks a union. Check `unmatched`, partial word matches,
   `via`, changed revisions and thread disputes, even with a useful first hit.
+  Even a full word match can refer to other work. If none of the hits
+  fits, try specific terms or add the original event or file at the same
+  pin. Reset the page offset for a changed query.
   Choose a focused next read from `guide.reads`. Check its event and reason,
   then pass `args` as separate arguments to the same verified client and
   project. Inspect `explanation.records` even with empty `reviewed_ids`.

@@ -1237,7 +1237,7 @@
     "discovery": {
       "source": "docs/discovery.md",
       "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission. A bounded guide identifies missed portions of the current page and offers focused reads at the same pin.",
-      "sha256": "0bd47ce3e23c1cbe5cedb2a812bd6491adaae164726c691aa3d638239486333a"
+      "sha256": "b648f4443171f49f9e06c1c97eec216e6ee672dac568c5d340a69a18f747c173"
     },
     "discoveryChecks": {
       "source": "tests/discover.py",
@@ -1247,7 +1247,7 @@
     "guidedReturn": {
       "source": "tests/guided.py",
       "observed": "A mixed query puts a proposal first while the pending suggestion falls outside the page. An explained receipt recovers the reviewed scope and a workstream read recovers the reported acceptance. The old steps still replay after a withdrawal.",
-      "sha256": "cc3638318b0d6a52bf954012db4b6b48cb1c39befa5aa2b58d648c87629a7231"
+      "sha256": "57e7a863313bbcf9deb7e4c45f7f03007cf9fe438aa7e02face30569072628f2"
     }
   },
   "commitments": {

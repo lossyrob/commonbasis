@@ -45,7 +45,7 @@ def exercise(home, run, other=None):
     # Alongside the exact event these word matches fill a normal 12-item page.
     for n in range(11):
         write("note", f"Unrelated shipment {n}. {question}")
-    discover = partial(read, "discover", question, "--event", str(p), "--limit", "1")
+    discover = partial(read, "--operation-id", "proposal", "discover", question, "--event", str(p), "--limit", "1")
 
     def follow(page, action):
         step, = [s for s in page["guide"]["reads"] if s["event"] == p and s["action"] == action]
@@ -55,7 +55,19 @@ def exercise(home, run, other=None):
         assert result["pin"] == page["pin"]
         return result
 
-    first = discover()
+    # A complete word match can refer to different work. Change the
+    # query at the same pin and restart pagination from the beginning.
+    vague = read("discover", question)
+    assert not vague["unmatched"] and vague["total"] == 11
+    assert not any(step["action"] == "workstream" for step in vague["guide"]["reads"])
+    for selector in (["Who can compare importers?"], ["--source", source]):
+        anchored = read("discover", *selector, "--at", vague["pin"])
+        assert any(i["event"] == p for i in anchored["items"])
+        assert any(i.get("claim") == subject for i in anchored["items"])
+        assert any(step["action"] == "workstream" and step["event"] == p
+                   for step in anchored["guide"]["reads"])
+
+    first = discover("--at", vague["pin"])
     assert first["next_after"] == 1 and first["items"][0]["event"] == p
     normal = read("discover", question, "--event", str(p), "--at", first["pin"])
     assert len(normal["items"]) == 12 and normal["next_after"] == 12
@@ -105,7 +117,7 @@ def exercise(home, run, other=None):
 
     # Only references to recommended reads are projected. Following them
     # creates separate calls. A recommendation is no evidence of use.
-    calls = read("activity", "--session-filter", "receiver")["attempts"]
+    calls = read("activity", "--operation-filter", "proposal")["attempts"]
     first_saved = next(c["result"] for c in calls if c["operation"] == "discover")
     assert first_saved["guide"]["reads"] == [
         {"event": p, "action": "workstream"},
