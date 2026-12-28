@@ -9,9 +9,18 @@ import subprocess
 import sys
 import time
 import uuid
+from typing import NamedTuple
 
 
+# Bound single-report round trips before switching to the paged full scan.
 MAX_REFRESH = 8
+
+
+class Previous(NamedTuple):
+    pin: str
+    build: str
+    history: list
+    reports: list
 
 
 def require(condition, message):
@@ -108,8 +117,8 @@ class Reader:
 def update_project(reader, state):
     """Only newly evaluated inputs and their descendants can change old reports."""
     args = reader.args
-    saved_pin, history, reports = state
-    end = position(saved_pin, args.project, history)
+    history, reports = state.history, state.reports
+    end = position(state.pin, args.project, history)
     require(end == len(history) + len(reports), "incomplete saved project")
     require(end <= int(args.at.rsplit(":", 1)[1]), "project rewind")
     at_publication = bool(history and history[-1]["event"] == end)
@@ -152,8 +161,7 @@ def update_project(reader, state):
             require(page["pin"] == args.at and len(page["reports"]) == 1,
                     "missing refreshed report")
             fresh = page["reports"][0]
-            require(fresh["arrival"] == row,
-                    "refreshed receipt changed")
+            require(fresh["arrival"] == row, "refreshed receipt changed")
             reports[i] = fresh
             affected.remove(rid)
     require(not affected, "missing selected receipt")
@@ -450,17 +458,17 @@ def scan_once(args, previous=None, append_only_from=None):
     work = json.loads(args.work.read_text(encoding="utf-8")) if args.work else []
     require(isinstance(work, list), "expected a list of upcoming questions")
     reuse = {"mode": "full"}
-    if args.returns:
+    batch = getattr(args, "returns", False)
+    if batch:
         build = reader.read("version")["build"]
-    if previous is not None:
-        try:
-            last_build, state = previous
-            require(append_only_from == state[0], "continuity not confirmed for previous pin")
-            require(build == last_build, "client build changed")
-            history, reports = update_project(reader, state)
-            reuse = dict(mode="suffix", after=append_only_from)
-        except ValueError as error:
-            reuse["reason"] = str(error)
+        if previous is not None:
+            try:
+                require(append_only_from == previous.pin, "continuity not confirmed for previous pin")
+                require(build == previous.build, "client build changed")
+                history, reports = update_project(reader, previous)
+                reuse = dict(mode="suffix", after=append_only_from)
+            except ValueError as error:
+                reuse["reason"] = str(error)
     if reuse["mode"] == "full":
         history = list(reader.pages("history", "revisions"))
         reports = list(reader.pages("reports", "reports"))
@@ -470,17 +478,22 @@ def scan_once(args, previous=None, append_only_from=None):
                   since=args.since, activity=coverage, calls=reader.calls, **leads,
                   limits="Draft leads only. Verify sources, alternatives, objections and authority. "
                          "Activity has its own cutoff and can have gaps. No inference of demand or reliance.")
-    if not args.returns:
+    if not batch:
         return result, None
     result["reuse"] = reuse
-    return result, (build, (args.at, history, reports))
+    return result, Previous(args.at, build, history, reports)
+
+
+def scan(args):
+    return scan_once(args)[0]
 
 
 def run(args):
+    if not args.returns:
+        print(json.dumps(scan(args), allow_nan=False))
+        return
     result, previous = scan_once(args)
     print(json.dumps(result, allow_nan=False), flush=True)
-    if not args.returns:
-        return
     del result
     for line in sys.stdin:
         request = json.loads(line)
@@ -488,7 +501,8 @@ def run(args):
             "at", "since", "append_only_from", "activity_through"}, "invalid return fields")
         require(isinstance(request.get("at"), str) and request["at"].startswith("at:"),
                 "supply a full at pin on every return")
-        require(request.get("since") is None or isinstance(request["since"], str),
+        require(request.get("since") is None or (isinstance(request["since"], str)
+                                                and request["since"].startswith("at:")),
                 "expected a full since pin")
         require(request.get("activity_through") is None or type(request["activity_through"]) is int,
                 "expected an integer activity cutoff")
@@ -511,7 +525,8 @@ def main():
     parser.add_argument("--work", type=Path, help="JSON list of upcoming questions and consequences")
     parser.add_argument("--activity-through", type=int, help="Opt in through this separate activity sequence")
     parser.add_argument("--returns", action="store_true",
-                        help="Read additional authorized cuts as JSON lines on stdin in this process")
+                        help="Read further authorized pins as JSON lines on stdin. Only supply "
+                             "append_only_from when the prior store history is known to be intact.")
     args = parser.parse_args()
     try:
         require(args.client.is_absolute(), "use an absolute client path")
