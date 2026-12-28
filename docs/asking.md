@@ -9,7 +9,7 @@ For a direct lookup, try [discovery](discovery.md). For a simple contribution, a
 ## Give the work to a fresh agent
 
 1. Print the [specialist instructions](../SPECIALIST.md) with `commonbasis skill specialist`. This works offline. On an earlier client, supply that file directly and check the available commands with `--help`.
-2. Give a new agent those instructions, the question and the project reference. Choose the model and effort where your host supports it. If the agent has project access, supply the trusted client path and [verified project settings](cli.md#verify-a-project-destination) through the host. Keep credentials out of messages. Check [activity capture](activity.md) before sending sensitive clues.
+2. Give a new agent those instructions, the question and the project reference. Read-only is an instruction. The agent has the permissions you give it. Choose the model and effort where your host supports it. If the agent has project access, supply the trusted client path and [verified project settings](cli.md#verify-a-project-destination) through the host. Keep credentials out of messages. Check [activity capture](activity.md) before sending sensitive clues.
 3. Ask for a conclusion or next check, a few sources with what each establishes, contrary evidence, gaps and the view used. Check the consequential claim yourself. You decide how to act and whether to submit a draft.
 
 A project can also offer the same role at a messaging address. Send the question to the project’s published address and keep the follow-up with that request. If you have no database access, ask for an accessible revision, a public run or a local check. A project pin alone won’t let you replay the answer.
@@ -25,7 +25,7 @@ For a follow-up, try “Here are the measurements. Draft the proposed change, th
 
 ## When the project lookup is quiet
 
-A [reader investigating the job](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20842628) missed on the specific job URL. After a broader search it confirmed that the **run** URL led directly to the [P8 integration assessment](https://github.com/lossyrob/commonbasis/issues/202#issuecomment-8143999290). These are different locators. If you have access to the CommonBasis project, use the original full view pin in place of `PIN`.
+A reader [missed on the specific job URL](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20842324). After a [broader search](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20842628) it confirmed that the **run** URL led directly to the [P8 integration assessment](https://github.com/lossyrob/commonbasis/issues/202#issuecomment-8143999290). These are different locators. If you have access to the CommonBasis project, use the original full view pin in place of `PIN`.
 
 ```sh
 commonbasis discover --source https://github.com/lossyrob/commonbasis/actions/runs/52251271623 --at PIN

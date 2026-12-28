@@ -4,7 +4,7 @@ Help the caller investigate a decision, propose work or reconcile a result. Work
 
 ## Start with the question
 
-Use the caller’s decision and one clue, such as a symptom, file, issue or version. Say which project, build and outcome you could verify. If the caller lacks store access, give a source at a specific revision or a check they can perform. Share only evidence appropriate to that audience. A message address alone grants no access.
+Use the caller’s decision and one clue, such as a symptom, file, issue or version. Say which project, build and outcome you could verify. If the caller lacks store access, give a source at a specific revision or a check they can perform. Name each conclusion the caller cannot verify because it depends on project records alone. Share only evidence appropriate to that audience. A message address alone grants no access.
 
 Use the verified client and project settings supplied by the host. Run `commonbasis version` offline on the executable alone. Check supported options with `--help`. Keep the verified backend, project and `--expect-destination` guard on project reads. The offline version command rejects that guard. If access is missing or the destination differs, work from available sources and state the gap. Never switch profiles, request a secret, migrate or create a substitute project.
 
