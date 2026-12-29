@@ -1312,27 +1312,27 @@
     "derivationGuide": {
       "source": "docs/derivation.md",
       "observed": "Start from a specific citation or workstream check. Read raw reports and conditional support separately. Evidence definitions, use mappings and coverage are supplied by the investigator.",
-      "sha256": "ccbe05ff2dc183ecfe4949569fe61218dea71c8d5f759fedf3fc43f3c1e42226"
+      "sha256": "23f2e4795b479b6a29bb4c2d4e9e61d1030dab0af43ef4ddf669fa0f521052bd"
     },
     "derivationEntry": {
       "source": "reason.py",
       "observed": "A local reader projects one pinned workstream through native reconciliation and checks which outcomes remain unproven. The supplied receipt verifies the exact proposal.",
-      "sha256": "27b89571671c4a04ece6f82d482facc77a918a1bf7057072cd1a9a2ed8fe20b9"
+      "sha256": "85c52c8016099f6c3125dca77eba5a90ab08a5f2c2928c274f251ca29b6b4028"
     },
     "derivationRules": {
       "source": "relations.py",
       "observed": "Bounded named relations express alternatives, conjunctions and joins across identified observations. A clean witness can survive an objection to a different path.",
-      "sha256": "43fbdc2ee2541e679ac3d0fb96f806be088b911b4581d57f4c9af31a24e60117"
+      "sha256": "dcd60ac469cf5d378b79f5845bf436d1ddaf20452673878a22c2175dc62d0c86"
     },
     "derivationWork": {
       "source": "geometry.py",
       "observed": "An exact citation can still require work after an alternative satisfies the goal. A policy changes attention while leaving the reported work and the projection intact.",
-      "sha256": "eeb5346f9cbb7389f97a81f93757547b654cdc2bea412c7f12e519e82b7e7ec2"
+      "sha256": "2b31b3564c7c53d89f6d7e5538e459592bab6e98e8d60198acbdb0b01c2f59b4"
     },
     "derivationChecks": {
       "source": "tests/derivation.py",
       "observed": "Disposable proposals exercise multiple reports, loss of a cited premise, affected obligations and an outside route relationship on both store paths.",
-      "sha256": "5cdd18bd2ad89072aa4c5144ee5219b0fb58a1b27a22c00d4787e4ef5ed67e47"
+      "sha256": "37f9f41dce9cf0ad4e074ecca0df41fc5ff00be1322eeaed0139e0ba60ab3bb9"
     }
   },
   "commitments": {

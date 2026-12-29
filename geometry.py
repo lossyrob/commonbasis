@@ -19,18 +19,26 @@ def possible(node):
             yield from possible(child)
 
 
-def dependencies(node, evidence):
-    sources = set()
-    rules = {}
+def dependencies(node, engine, model):
+    evidence = engine.data
+    sources, rules, attribution = set(), {}, {}
+    used = {key for proof in node["proofs"] for key in proof}
     for part in walk(node):
         if "rule" in part:
             rules[part["rule"]] = part["version"]
-        for ref in part.get("supporting", []) + part.get("opposing", []):
-            sources.add(ref)
+        sources.update(part.get("supporting", []) + part.get("opposing", []))
+        if "literal" in part:
+            key = part["observation"] + " " + part["literal"]
+            if key in used:
+                attribution[key] = {
+                    s: digest([evidence["sources"][s], evidence.get("arrivals", {}).get(s),
+                               model.get("origins", {}).get(s)]) for s in part["supporting"]
+                }
         if "observation" in part:
             sources.add(part["observation"])
         sources.update(part.get("observations", []))
-    return dict(inputs=sorted(sources), rules=rules,
+    return dict(inputs=sorted(sources), rules=rules, attribution=attribution,
+                coverage=engine.coverage,
                 origins={s: digest(evidence["sources"][s]) for s in sorted(sources & evidence["sources"].keys())})
 
 
@@ -168,7 +176,7 @@ def project(page, proposal, model, evidence, libraries, policy=None, previous=No
             if citation["state"] != "supported":
                 signals.add("citation_due")
         direct = combine("all", [goal] + ([citation] if citation else []), engine.spend)
-        refs = dependencies(direct, evidence)
+        refs = dependencies(direct, engine, model)
         if any(n.get("challenges") or n["state"] == "conflict" for n in walk(direct)):
             signals.add("doubt")
         for node in possible(direct):
@@ -196,14 +204,18 @@ def project(page, proposal, model, evidence, libraries, policy=None, previous=No
             if earlier.get("cite") != now.get("cite"):
                 signals.add("citation_changed")
             if (any(earlier.get(k) != now.get(k) for k in ("goal", "citation"))
-                    or prior["rules"] != refs["rules"] or prior["target"] != engine.target):
+                    or prior["rules"] != refs["rules"] or prior["target"] != engine.target
+                    or prior["coverage"] != engine.coverage):
                 signals.add("requirement_changed")
-            if any(ref in prior["origins"] and prior["origins"][ref] != value
-                   for ref, value in refs["origins"].items()):
+            # Compare the actual sources of retained premises. A replacement
+            # can preserve both the proof and the set of source names.
+            reattributed = sorted(k for k, value in refs["attribution"].items()
+                                  if k in prior["attribution"] and prior["attribution"][k] != value)
+            if reattributed:
                 signals.add("origins_changed")
             if bool(earlier) != bool(now):
                 signals.add("mapping_changed")
-            change = dict(goal=premise_changes(prior["goal"], goal),
+            change = dict(reattributed=reattributed, goal=premise_changes(prior["goal"], goal),
                           route=premise_changes(prior["route"], projected), previous_use=prior["use"])
             if prior["route"]["proofs"] != projected["proofs"]:
                 signals.add("support_changed")

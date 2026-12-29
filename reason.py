@@ -47,11 +47,14 @@ def derive(args):
     require(args.client.is_absolute() and args.client.is_file(), "give an absolute trusted client path")
     data = dict(model=load(args.model)[0], evidence=load(args.evidence)[0],
                 libraries=[load(path)[0] for path in args.library])
-    for path in args.change:
+    replacements = []
+    for position, path in enumerate(args.change, 1):
         amendment = load(path)[0]
         require(isinstance(amendment, dict) and set(amendment) <= {
             "target", "checks", "report_scopes", "challenges", "origins"}, "invalid change")
         model = data["model"]
+        if "challenges" in amendment and model.get("challenges"):
+            replacements.append(dict(change=position, previous=model["challenges"]))
         for key, values in amendment.pop("checks", {}).items():
             model["checks"][key].update(values)
         model.update(amendment)
@@ -89,6 +92,7 @@ def derive(args):
             check["changes"]["spared"] = sorted(set(previous[key]["owed"]) - set(owed))
     answer = dict(format=1, binding=identity, pin=args.at, before=before, inputs=data,
                   policy=policy, workstream=page, checks=checks, reconciliation=compared,
+                  replaced_challenges=replacements,
                   scope="Conditional evidence only. Verify native reports, challenges, gaps and ownership. "
                         "No adoption, readiness, execution or disposition inferred.")
     return dict(answer, digest=digest(answer))
@@ -97,6 +101,8 @@ def derive(args):
 def summary(answer, keys):
     print(answer["scope"])
     print("Proposal", answer["binding"]["proposal"], "at", answer["pin"])
+    for row in answer["replaced_challenges"]:
+        print("Check scope. Change", row["change"], "replaced the prior challenge list.")
     if not keys:
         print("No declared route. Search beyond the supplied links.")
     for key in keys:

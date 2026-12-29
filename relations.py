@@ -92,6 +92,7 @@ class Relations:
             expected = {k for k, t in evidence["inventory"].items() if t == target}
             require(expected == set(identifiers(coverage["members"])), "coverage membership changed")
         self.closed = self.target in complete
+        self.coverage = digest([evidence["scope"], self.target, self.domain, complete.get(self.target)])
         self.challenges = sequence(model.get("challenges", []))
         require(len(self.challenges) <= 100, "too many challenges")
         for issue in self.challenges:
@@ -106,36 +107,48 @@ class Relations:
                 key = next(iter(keys))
                 values = evidence["inventory"] if key == "observation" else evidence["sources"]
                 require(issue[key] in values, "unknown objection target")
-        for name, rule in self.rules.items():
-            self.validate(rule["test"], set(rule["slots"]), {name})
+        self.versions = {}
+        for name in self.rules:
+            self.version(name, set())
+
+    def version(self, name, stack):
+        """Pin meaning transitively, even for imports over an empty domain."""
+        require(name not in stack, "recursive import")
+        if name not in self.versions:
+            rule = self.rules[name]
+            imports = {}
+            self.validate(rule["test"], set(rule["slots"]), stack | {name}, imports)
+            self.versions[name] = digest([rule, imports])
+        return self.versions[name]
 
     def spend(self, n=1):
         self.left -= n
         require(self.left >= 0, "incomplete derivation, reduce the domain or split the question")
 
-    def validate(self, expr, bound, stack):
+    def validate(self, expr, bound, stack, imports):
         self.spend()
         require(sequence(expr), "empty operation")
         op, *args = expr
         if op in ("all", "any"):
             require(args, "empty conjunction or alternative")
             for child in args:
-                self.validate(child, bound, stack)
+                self.validate(child, bound, stack, imports)
         elif op == "some":
             var, child = args
             require(text(var) not in bound, "shadowed variable")
-            self.validate(child, bound | {var}, stack)
+            self.validate(child, bound | {var}, stack, imports)
         elif op == "use":
             name, *variables = args
             require(all(v in bound for v in variables), "unbound import")
             if text(name) in self.rules:
                 rule = self.rules[name]
                 require(len(rule["slots"]) == len(variables), "wrong relation arity")
-                require(name not in stack, "recursive import")
-                self.validate(rule["test"], set(rule["slots"]), stack | {name})
+                imports["use " + name] = self.version(name, stack)
         elif op == "has":
             var, literal = args
-            require(var in bound and text(literal).removeprefix("!") in self.atoms, "unknown predicate")
+            atom = text(literal).removeprefix("!")
+            require(var in bound and atom in self.atoms, "unknown predicate")
+            imports["has " + atom] = self.atoms[atom]
         else:
             require(op in ("same", "before", "distinct", "is"), "unknown operation")
             n = {"same": 3, "before": 3, "distinct": 2, "is": 2}[op]
@@ -176,7 +189,7 @@ class Relations:
         rule = self.rules[name]
         require(len(rule["slots"]) == len(values), "wrong rule arity")
         result = self.evaluate(rule["test"], dict(zip(rule["slots"], values)))
-        return dict(rule=name, version=digest(rule), state=result["state"],
+        return dict(rule=name, version=self.versions[name], state=result["state"],
                     proofs=result["proofs"], because=[result])
 
     def evaluate(self, expr, env):

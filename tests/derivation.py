@@ -95,7 +95,8 @@ def verify(home, exe, writer, backend="local", password=None):
     assert after["checks"]["handoff"]["changes"]["now_owed"] == ["guide"]
     assert after["workstream"] == old["workstream"]
     assert inspect(base, held, *moved, "--source", guide["use"]["source"])["matched"] == ["guide", "handoff"]
-    shared = inspect(base, held, *moved, "--change", EXAMPLE / "shared.json", *policy)
+    shared = inspect(base, held, *moved, "--change", objection, "--change", EXAMPLE / "shared.json", *policy)
+    assert shared["replaced_challenges"] == [dict(change=3, previous=json.loads(objection.read_bytes())["challenges"])]
     assert shared["checks"]["windows"]["owed"] == ["windows"]
     assert shared["checks"]["either"]["owed"] == ["either"]
     assert inspect(base, held) == old

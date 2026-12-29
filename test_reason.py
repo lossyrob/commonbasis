@@ -138,6 +138,38 @@ class Reading(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "recursive"):
             self.read()
 
+    def test_meaning_and_attribution_reversal(self):
+        # A peer with no dependency on installed should stay quiet.
+        self.model["checks"]["both"]["goal"] = "linux-any-v1"
+        initial, plan = project(self.page, 5, self.model, self.data, [self.lib], self.policy)
+        meaning = self.lib["atoms"]["installed"]
+        self.lib["atoms"]["installed"] = "Installed from a signed local package"
+        new, revised = project(self.page, 5, self.model, self.data, [self.lib], self.policy, initial)
+        self.assertNotEqual(plan["results"][1]["revision"], revised["results"][1]["revision"])
+        self.assertEqual(plan["results"][3], revised["results"][3])
+        self.lib["atoms"]["installed"] = meaning
+        for reading in (new, self.read(new)):
+            self.assertIn("requirement_changed", reading["guide"]["signals"])
+            self.assertEqual(reading["guide"]["priority"]["attention"], "inspect")
+            self.assertEqual(reading["both"]["priority"]["attention"], "keep")
+
+        # Change only the attribution of one retained premise. Keep !tls at its source.
+        row = self.data["records"][B8]["claims"]
+        before = deepcopy(self.data)
+        row["98b62d9-local"].remove("installed")
+        row["new"] = ["installed"]
+        self.data["sources"]["new"] = "Independent inspection"
+        changed = self.read(initial)
+        self.data = before
+        for reading in (changed, self.read(changed)):
+            guide = reading["guide"]
+            self.assertIn("origins_changed", guide["signals"])
+            self.assertEqual(guide["changes"]["reattributed"], [B8 + " installed"])
+            self.assertEqual(guide["priority"]["attention"], "inspect")
+            self.assertEqual(guide["goal"]["proofs"], initial["guide"]["goal"]["proofs"])
+            self.assertEqual(reading["windows"]["priority"]["attention"], "keep")
+        self.assertEqual(initial, self.read())
+
     def test_joint_identity(self):
         self.lib["definitions"]["pair-v1"] = dict(
             slots=["a", "b"], author="test", why="compare two distinct exercises in order",
