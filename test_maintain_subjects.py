@@ -51,6 +51,64 @@ class SubjectTests(unittest.TestCase):
         self.assertEqual(search["effort"]["known_bytes"], 600)
         self.assertEqual(search["effort"]["client_ms"], 60)
 
+    def test_impact_pages_and_retries_count_as_effort_not_consequences(self):
+        rows = [dict(attempt(i, {"source": "driver"}, count=1, after=offset, more=True),
+                     operation="impact") for i, offset in enumerate([0, 1, 1], 1)]
+        selectors = [{"receipt": "row"}, {"event": 12}, {"claim": "promise"}]
+        for selector in selectors:
+            rows.append(dict(attempt(len(rows)+1, selector, miss=True, total=0), operation="impact"))
+        rows.append(dict(attempt(7, {}), operation="history"))
+        args = argparse.Namespace(project="p", at="at:p:0:0", expect_destination="verified",
+                                  since=None, change=["driver", "B"], activity_through=None)
+        with tempfile.TemporaryDirectory() as tmp:
+            args.work = Path(tmp) / "work.json"
+            args.work.write_text(json.dumps([dict(question="Ready?", consequence="Wait",
+                                                   source="rare", revision="B")]))
+            with patch.object(subjects.Reader, "pages", side_effect=[[], [], [], []]), \
+                    patch.object(subjects.Reader, "read", side_effect=[
+                        dict(client_capture=False, tables_visible=True),
+                        dict(through=7, cleared_through=0, after=0, attempts=rows, next_after=None)]) as read:
+                off = subjects.scan(args)
+                read.assert_not_called()
+                args.activity_through = 7
+                on = subjects.scan(args)
+        self.assertEqual(off["change"], on["change"])
+        self.assertEqual(off["candidates"], on["candidates"][:1])
+        self.assertEqual(on["candidates"][0]["anchor"], {"source": "rare"})
+        self.assertEqual(on["activity"]["attempts"], 7)
+        source, *others = on["candidates"][1:]
+        self.assertEqual(source["anchor"], {"source": "driver"})
+        self.assertEqual([r["after"] for r in source["effort"]["trail"]], [0, 1, 1])
+        self.assertEqual([c["anchor"] for c in others], selectors)
+        self.assertTrue(all(c["effort"]["misses"] == 1 for c in others))
+
+    def test_impact_effort_preserves_focus_only_when_recorded(self):
+        selector = {"source": "driver"}
+        request = dict(selector=selector, checks=True, at="at:p:0:3", after=2, limit=1)
+        failed = dict(attempt(1, selector), operation="impact", status="error", request=request,
+                      result=None, pin=None)
+        retry = dict(attempt(2, selector, checks_only=True, all_items=6, after=2, count=1),
+                     operation="impact", request=request, pin=request["at"])
+        # Newer readers report the unfiltered count on a checks-only miss.
+        present, absent = [dict(attempt(i, selector, checks_only=True, all_items=n, total=0, miss=True),
+                                operation="impact", request=dict(selector=selector, checks=True))
+                           for i, n in [(3, 1), (4, 0)]]
+        ordinary = dict(attempt(5, selector, total=0, miss=True), operation="impact")
+        data = subjects.discover("p", "at:p:0:0", None, [], [], [], [failed, retry, present, absent, ordinary])
+        candidate, = data["candidates"]
+        effort = candidate["effort"]
+        self.assertEqual((effort["attempts"], effort["failures"], effort["misses"]), (5, 1, 3))
+        failure, success, empty, missing, older = effort["trail"]
+        self.assertEqual(failure["requested"], dict(checks=True, at="at:p:0:3", after=2, limit=1))
+        self.assertEqual(failure["requested"], success["requested"])
+        self.assertIsNone(failure["pin"])
+        self.assertNotIn("after", failure)
+        self.assertTrue(empty["checks_only"] and missing["checks_only"])
+        self.assertEqual([r["all_items"] for r in (success, empty, missing)], [6, 1, 0])
+        for row in (failure, older):
+            self.assertNotIn("all_items", row)
+            self.assertNotIn("checks_only", row)
+
     def test_full_page_with_unmatched_exact_selector_is_not_a_miss(self):
         selector = {"text": "approval", "source": "elsewhere"}
         full = attempt(1, selector, count=20, total=57, miss=False, more=True,
@@ -167,6 +225,104 @@ class SubjectTests(unittest.TestCase):
         self.assertEqual(data["receipts"]["old"]["evaluations"][0]["reason"], "Initial use")
         self.assertEqual(item["mentions"], [])
         self.assertFalse(data["subjects"])
+
+
+class ChangeTests(unittest.TestCase):
+    def test_option_like_change_values_are_literal_and_cannot_override_a_pair(self):
+        argv = ["scanner", "--client", str(Path(__file__).resolve()), "--backend", "local",
+                "--project", str(uuid.uuid4()), "--expect-destination", "verified", "--at", "at:p:0:0"]
+        literal = ["--change-source=--checks", "--change-revision=--returns"]
+        with patch.object(subjects, "run") as run:
+            with patch.object(sys, "argv", argv + literal):
+                subjects.main()
+            parsed = run.call_args.args[0]
+            self.assertEqual(parsed.change, ["--checks", "--returns"])
+            self.assertFalse(parsed.returns)
+            for invalid in (literal[:1], literal[1:], ["--change", "a", "b", *literal]):
+                with patch.object(sys, "argv", argv + invalid), self.assertRaisesRegex(SystemExit, "together"):
+                    subjects.main()
+            run.assert_called_once()
+
+    def report(self, event, rid, source, note, **fields):
+        row = dict(receipt=rid, event=event, actor="author", run="one",
+                   finding=dict(source=source, note=note, **fields))
+        return dict(arrival=row, coverage="none", evaluations=[], open_challenges=[])
+
+    def test_revision_finds_a_handoff_beyond_a_file_hit_without_promoting_it(self):
+        sha = "abc01234" * 5
+        reports = [self.report(1, "older", "jobs/scan.py", "Named lookup", source_revision="A"),
+                   self.report(2, "use", "discussion#2", "Measure returns", source_revision="v1"),
+                   self.report(3, "other", "discussion#20", "Another use"),
+                   self.report(4, "late", "run", "x"*200 + " " + sha)]
+        pub = publication(1, 5, "scope", "discussion#2")
+        pub["change"]["evidence"][0].update(revision="v2", passage="Updated conditions")
+        args = argparse.Namespace(project="p", at="at:p:1:5", since="at:p:1:5",
+                                  expect_destination="verified", work=None, activity_through=None)
+        handoffs = [dict(source="discussion#1", revision="v1", passage="jobs/scan.py at abc0123f"),
+                    dict(source="discussion#2", revision="v1", passage="Do not copy this: `abc0123`"),
+                    dict(source="other", revision="v1", passage=f"not_{sha} or {sha}f")]
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(subjects.Reader, "pages", side_effect=[[pub], reports]*2), \
+                patch.object(subjects.Reader, "read") as read:
+            plain = subjects.scan(args)
+            args.change = ["jobs/scan.py", sha]
+            args.handoffs = Path(tmp) / "sources.json"
+            args.handoffs.write_text(json.dumps(handoffs), encoding="utf-8")
+            result = subjects.scan(args)
+            read.assert_not_called()
+        change = result.pop("change")
+        self.assertEqual(result, plain)
+        self.assertEqual(change["handoffs"], [dict(index=1, source="discussion#2", revision="v1",
+                                                   mention="abc0123", same_commit=False)])
+        self.assertEqual([r["event"] for r in change["records"]], [1, 2, 4, 5])
+        older, use, late, amended = change["records"]
+        self.assertTrue(older["component"])
+        self.assertFalse(use["component"])
+        self.assertEqual(use["handoff"], "same revision")
+        self.assertEqual(late["mention"], sha)
+        self.assertEqual(amended["handoff"], "different or unknown revision")
+        self.assertFalse(change["suggestions"])
+        self.assertNotIn("Do not copy", json.dumps(result))
+
+    def test_commit_metadata_alone_is_a_clue_not_a_component_match(self):
+        sha = "abc01234" * 5
+        reports = [self.report(1, "run", "run/1", "Observed", source_revision=sha.upper())]
+        pub = publication(1, 2, "scope", "run/2")
+        pub["change"]["evidence"][0].update(revision=sha, passage="Limited to returns")
+        handoffs = [dict(source="run/3", revision=sha, passage="Same build")]
+        leads = subjects.discover("p", "at:p:1:2", None, [pub], reports, [], [])
+        change = subjects.change_leads("driver", sha, handoffs, [pub], reports, leads)
+        self.assertEqual([r["event"] for r in change["records"]], [1, 2])
+        for row in change["records"]:
+            self.assertTrue(row["same_commit"])
+            self.assertFalse(row["component"])
+            self.assertIsNone(row["mention"])
+        self.assertTrue(change["handoffs"][0]["same_commit"])
+
+    def test_change_separates_objections_to_a_use_from_the_original_and_replays(self):
+        original = "a0000000-1111-4444-8888-000000000000"
+        route = f"commonbasis:relevance:v1:{original}:source:driver"
+        reports = [self.report(1, original, "run", "Return path was tested at r.2"),
+                   self.report(2, "link", route, "Recheck on a coverage change"),
+                   self.report(3, "why", "reply", "Same client?", relation={"challenges": "link"}),
+                   self.report(4, "other", "reply", "Different claim", relation={"challenges": original}),
+                   self.report(5, "nested", "reply", "Different", relation={"corrects": "why"}),
+                   self.report(6, "retired", "reply", "Moved", relation={"withdraws": "link"})]
+
+        def at(n):
+            leads = subjects.discover("p", f"at:p:0:{n}", None, [], reports[:n], [], [])
+            return subjects.change_leads("driver", "r.2", [], [], reports[:n], leads)
+
+        self.assertEqual(at(1)["records"][0]["receipt"], original)
+        self.assertFalse(at(1)["suggestions"])
+        self.assertEqual(at(6)["suggestions"], [dict(original=original, suggestion="link",
+            withdrawn=["link"], replies=["why", "nested", "retired"])])
+        self.assertEqual(at(3)["suggestions"], [dict(original=original, suggestion="link",
+            withdrawn=[], replies=["why"])])
+
+    def test_incomplete_handoff_cannot_look_like_no_clue(self):
+        with self.assertRaisesRegex(ValueError, "handoff needs"):
+            subjects.change_leads("driver", "r.2", [dict(source="log", passage="r.2")], [], [], {})
 
 
 class ProposalTests(unittest.TestCase):

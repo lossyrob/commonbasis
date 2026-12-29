@@ -5,6 +5,7 @@ from collections import defaultdict
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -206,7 +207,7 @@ def suggestion(finding, earlier):
 def selector(attempt):
     request = attempt["request"]
     op = attempt["operation"]
-    if op in ("context", "find", "discover", "revisit"):
+    if op in ("context", "find", "discover", "revisit", "impact"):
         fields = request.get("selector", {})
     elif op == "workstream":
         fields = request
@@ -228,8 +229,12 @@ def effort(attempts):
                                        "operation", "pin", "status")}
         result = a["result"] or {}
         row.update({key: result[key] for key in ("count", "total", "more", "miss", "unmatched",
-                                                 "after", "claims", "receipts")
+                                                 "after", "claims", "receipts", "checks_only", "all_items")
                     if key in result})
+        if a["operation"] == "impact":
+            # A failed continuation has a request but no resolved pin or page.
+            row["requested"] = {k: a["request"][k] for k in ("at", "after", "limit", "checks")
+                                if k in a["request"]}
         trail.append(row)
     return dict(attempts=len(attempts),
                 misses=sum(r.get("miss") is True for r in trail),
@@ -469,6 +474,73 @@ def draft_leads(leads, current, subjects, associated, withdrawn):
     return candidates, targets_seen
 
 
+def change_leads(source, revision, handoffs, history, reports, leads):
+    """Find places to check, not evidence that the changed code was used."""
+    require(source.strip() and revision.strip(), "expected a changed source and revision")
+    require(isinstance(handoffs, list), "expected a list of handoff passages")
+    # A short Git ID is a clue, not proof. Keep the spelling for verification.
+    git_id = re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", revision) is not None
+    token = r"[0-9a-fA-F]{7,64}" if git_id else re.escape(revision)
+    pattern = re.compile(r"(?<!\w)" + token + r"(?!\w)")
+
+    def mention(text):
+        for match in pattern.finditer(text):
+            if not git_id or revision.lower().startswith(match[0].lower()):
+                return match[0]
+        return None
+
+    def same_commit(version):
+        return git_id and version is not None and version.lower() == revision.lower()
+
+    clues = []
+    locators = defaultdict(set)
+    for n, row in enumerate(handoffs):
+        require(isinstance(row, dict) and all(isinstance(row.get(k), str) and row[k].strip()
+                    for k in ("source", "revision", "passage")), "handoff needs source, revision and passage")
+        match = mention(row["passage"])
+        if match or same_commit(row["revision"]):
+            clues.append(dict(index=n, source=row["source"], revision=row["revision"], mention=match,
+                              same_commit=same_commit(row["revision"])))
+            locators[row["source"]].add(row["revision"])
+
+    records = []
+
+    def inspect(locator, version, text, **identity):
+        match = mention(text)
+        handoff = None
+        if locator in locators:
+            handoff = "same revision" if version in locators[locator] else "different or unknown revision"
+        if locator == source or handoff or match or same_commit(version):
+            records.append(dict(**identity, source=locator, revision=version, mention=match,
+                                component=locator == source, same_commit=same_commit(version), handoff=handoff))
+
+    for report in reports:
+        row = report["arrival"]
+        finding = row["finding"]
+        inspect(finding.get("source"), finding.get("source_revision"), finding["note"],
+                event=row["event"], receipt=row["receipt"])
+    for pub in history:
+        for n, evidence in enumerate(pub["change"]["evidence"]):
+            inspect(evidence["source"], evidence["revision"], evidence["passage"],
+                    event=pub["event"], claim=pub["change"]["claim"]["id"],
+                    review=pub["revision"], evidence=n)
+
+    routes = next((c.get("suggestions", []) for c in leads["candidates"]
+                   if c["anchor"] == {"source": source}), [])
+    # Keep replies to the proposed use separate from replies to its evidence.
+    threads = {route["suggestion"]: [] for route in routes}
+    for rid, receipt in leads["receipts"].items():
+        for parent in (receipt["relation"] or {}).values():
+            if parent in threads:
+                threads[rid] = threads[parent]
+                threads[rid].append(rid)
+    return dict(source=source, revision=revision, handoffs_checked=len(handoffs), handoffs=clues,
+                records=sorted(records, key=lambda r: r["event"]),
+                suggestions=[dict(r, replies=threads[r["suggestion"]]) for r in routes],
+                scope="Inspection only. Exact locators can have other revisions. Verify mentions, "
+                      "uses and objections at their sources. A missing route does not clear a change.")
+
+
 def proposal_leads(page, event, receipts):
     """Use the reader's exact version and assessment summary, not the newest entry at a source."""
     entries = {row["event"]: row for row in page["entries"]}
@@ -538,6 +610,9 @@ def scan_once(args, previous=None, append_only_from=None):
     reader = Reader(args)
     work = json.loads(args.work.read_text(encoding="utf-8")) if args.work else []
     require(isinstance(work, list), "expected a list of upcoming questions")
+    change = getattr(args, "change", None)
+    handoffs = getattr(args, "handoffs", None)
+    require(not handoffs or change, "--handoffs requires --change")
     proposal = getattr(args, "proposal", None)
     if proposal is not None:
         require(1 <= proposal <= 2**63 - 1, "expected a positive proposal event")
@@ -559,6 +634,9 @@ def scan_once(args, previous=None, append_only_from=None):
         reports = list(reader.pages("reports", "reports"))
     coverage, attempts = reader.activity()
     leads = discover(args.project, args.at, args.since, history, reports, work, attempts)
+    if change:
+        passages = json.loads(handoffs.read_text(encoding="utf-8")) if handoffs else []
+        leads["change"] = change_leads(*change, passages, history, reports, leads)
     if proposal is not None:
         leads["proposal"] = proposal_leads(page, proposal, leads["receipts"])
     result = dict(project=args.project, destination=args.expect_destination, pin=args.at,
@@ -612,6 +690,12 @@ def main():
     parser.add_argument("--at", required=True, help="Full view pin")
     parser.add_argument("--since", help="Earlier full pin for change signals")
     parser.add_argument("--work", type=Path, help="JSON list of upcoming questions and consequences")
+    parser.add_argument("--change", nargs=2, metavar=("SOURCE", "REVISION"),
+                        help="Find revision clues and inspect proposed uses of a changed component")
+    parser.add_argument("--change-source", help="Use --change-source=VALUE with --change-revision=VALUE "
+                        "instead of --change for option-like values")
+    parser.add_argument("--change-revision", help="Tested revision for --change-source")
+    parser.add_argument("--handoffs", type=Path, help="Local JSON list of source, revision and passage for --change")
     parser.add_argument("--proposal", type=int, metavar="EVENT",
                         help="Draft leads from one proposal at each pin (requires workstream --event)")
     parser.add_argument("--activity-through", type=int, help="Opt in through this separate activity sequence")
@@ -620,6 +704,10 @@ def main():
                              "append_only_from when the prior store history is known to be intact.")
     args = parser.parse_args()
     try:
+        if args.change_source is not None or args.change_revision is not None:
+            require(args.change is None and args.change_source is not None and args.change_revision is not None,
+                    "supply --change-source and --change-revision together, instead of --change")
+            args.change = [args.change_source, args.change_revision]
         require(args.client.is_absolute(), "use an absolute client path")
         require(str(uuid.UUID(args.project)) == args.project, "use a project UUID")
         run(args)
