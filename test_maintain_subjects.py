@@ -228,6 +228,21 @@ class SubjectTests(unittest.TestCase):
 
 
 class ChangeTests(unittest.TestCase):
+    def test_option_like_change_values_are_literal_and_cannot_override_a_pair(self):
+        argv = ["scanner", "--client", str(Path(__file__).resolve()), "--backend", "local",
+                "--project", str(uuid.uuid4()), "--expect-destination", "verified", "--at", "at:p:0:0"]
+        literal = ["--change-source=--checks", "--change-revision=--returns"]
+        with patch.object(subjects, "run") as run:
+            with patch.object(sys, "argv", argv + literal):
+                subjects.main()
+            parsed = run.call_args.args[0]
+            self.assertEqual(parsed.change, ["--checks", "--returns"])
+            self.assertFalse(parsed.returns)
+            for invalid in (literal[:1], literal[1:], ["--change", "a", "b", *literal]):
+                with patch.object(sys, "argv", argv + invalid), self.assertRaisesRegex(SystemExit, "together"):
+                    subjects.main()
+            run.assert_called_once()
+
     def report(self, event, rid, source, note, **fields):
         row = dict(receipt=rid, event=event, actor="author", run="one",
                    finding=dict(source=source, note=note, **fields))

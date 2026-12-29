@@ -692,6 +692,9 @@ def main():
     parser.add_argument("--work", type=Path, help="JSON list of upcoming questions and consequences")
     parser.add_argument("--change", nargs=2, metavar=("SOURCE", "REVISION"),
                         help="Find revision clues and inspect proposed uses of a changed component")
+    parser.add_argument("--change-source", help="Use --change-source=VALUE with --change-revision=VALUE "
+                        "instead of --change for option-like values")
+    parser.add_argument("--change-revision", help="Tested revision for --change-source")
     parser.add_argument("--handoffs", type=Path, help="Local JSON list of source, revision and passage for --change")
     parser.add_argument("--proposal", type=int, metavar="EVENT",
                         help="Draft leads from one proposal at each pin (requires workstream --event)")
@@ -701,6 +704,10 @@ def main():
                              "append_only_from when the prior store history is known to be intact.")
     args = parser.parse_args()
     try:
+        if args.change_source is not None or args.change_revision is not None:
+            require(args.change is None and args.change_source is not None and args.change_revision is not None,
+                    "supply --change-source and --change-revision together, instead of --change")
+            args.change = [args.change_source, args.change_revision]
         require(args.client.is_absolute(), "use an absolute client path")
         require(str(uuid.UUID(args.project)) == args.project, "use a project UUID")
         run(args)

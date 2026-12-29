@@ -72,6 +72,8 @@ python3 -B maintain_subjects.py --client ABSOLUTE_CLI --backend NAME --project U
   --handoffs handoffs.json
 ```
 
+If either value begins with a dash, use `--change-source=--checks --change-revision=v1` instead of `--change SOURCE REVISION`. The equals signs keep each value attached to its option even on older Python versions.
+
 The scanner adds `change` using the history and reports already read. It neither fetches nor publishes handoffs. Keep the output private. The project pin **does not date external passages**. Save their versions separately and include only evidence available at the decision. `--returns` rereads the local file each time.
 
 1. **Find the clue.** `handoffs_checked` counts all supplied passages. `handoffs` points to matches by zero-based `index`, locator and version. `mention` gives the first matching revision spelling in a passage or note. A full 40- or 64-digit hex ID also finds isolated prefixes of at least seven hex digits. `same_commit` flags the full ID in revision metadata even when the text omits it. Other revisions match literally as separate tokens in text. Verify IDs, repository and exclusions before assuming the same component was tested.
