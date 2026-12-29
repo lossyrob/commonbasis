@@ -52,6 +52,7 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo build --release --locked
+      # Before citing a client and store together, check docs/coverage.md.
       - name: Test native installation and SQLite recovery
         run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B tests/operations.py
       - name: Rehearse Mac packaging and upgrade without signing credentials

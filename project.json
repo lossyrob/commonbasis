@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "investigationChecks",
-  "update": "[Revisit an investigation](docs/investigation.md) with an explicit local SQL read. Compare the same evidence under different definitions and check which sources still support the proposed use. [Find related checks](docs/impact.md#find-related-checks) even when an exact match already leads to a finished plan. [Follow a change](docs/impact.md) to decisions and checks that may rely on it. Compare the path with the actual change and what the owner can still do. [Ask a fresh specialist](docs/asking.md) to investigate a decision or draft a sourced return. Print the instructions offline with `commonbasis skill specialist`. [Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "record": "coverageExample",
+  "update": "[Check which conditions ran together](docs/coverage.md) before citing a test. [Revisit an investigation](docs/investigation.md) with an explicit local SQL read. Compare the same evidence under different definitions and check which sources still support the proposed use. [Find related checks](docs/impact.md#find-related-checks) even when an exact match already leads to a finished plan. [Follow a change](docs/impact.md) to decisions and checks that may rely on it. Compare the path with the actual change and what the owner can still do. [Ask a fresh specialist](docs/asking.md) to investigate a decision or draft a sourced return. Print the instructions offline with `commonbasis skill specialist`. [Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1282,12 +1282,17 @@
     "investigation": {
       "source": "docs/investigation.md",
       "observed": "The optional reader uses an authorized project prefix and separately dated inputs. A later interpretation of earlier evidence can be labeled and challenged. A logical prefix alone cannot establish an observed head.",
-      "sha256": "2bd9648496b2f24ada39a0f73dca3856d4c18af403e45d91fa290033459f86fd"
+      "sha256": "43ca7cf68c4cf6d8e6cf41ff30a7de3ef06cd13de17d23ae34340e5f04951211"
     },
     "investigationChecks": {
       "source": "tests/investigation.py",
       "observed": "The disposable reader checks two evidence cutoffs under two definitions. A withdrawal changes support while the refresh answer holds. A named lookup still needs its own timing under the stricter definition. A rejected query leaves ordinary writes and replay available.",
       "sha256": "2d57884b09d377985c98fee940d957da5fb363ed458b2dfb990681a46e290800"
+    },
+    "coverageExample": {
+      "source": "docs/coverage.md",
+      "observed": "In run 52475526738, attempt 1, the investigation used local SQLite on Windows and Linux. Only Linux supplied the PostgreSQL over TLS example. Removing the Windows observation hypothetically changes the support for SQLite while leaving the Linux example intact.",
+      "sha256": "96e965063d7e8a3b466fbf9c46d8bc2f9f3043657d1e142c9d79378048e86d5d"
     }
   },
   "commitments": {
@@ -1514,6 +1519,7 @@
         "developmentBuilds",
         "investigation",
         "investigationChecks",
+        "coverageExample",
         "cliMaintainer",
         "cliKeychain",
         "cliProfiles",
@@ -1530,7 +1536,7 @@
         "applyopening",
         "adopt"
       ],
-      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. The separate development target can compare pinned reads without switching stable. On one Mac a second self-signed development build needed interaction. With Apple Development, two further builds read unattended after initial approval. Recheck after certificate changes. Managed release upgrades and Windows profile continuity need separate evidence. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store. The optional SQL reader requires a checkout, a trusted client and full access to the selected history. Existing commands keep their behavior.",
+      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. The separate development target can compare pinned reads without switching stable. On one Mac a second self-signed development build needed interaction. With Apple Development, two further builds read unattended after initial approval. Recheck after certificate changes. Managed release upgrades and Windows profile continuity need separate evidence. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store. The optional SQL reader requires a checkout, a trusted client and full access to the selected history. Existing commands keep their behavior. A four-step example lets a reader check joint coverage from the workflow and distinguish a skipped step from missing evidence.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },
