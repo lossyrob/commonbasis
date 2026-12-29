@@ -316,6 +316,11 @@ def main():
             require(atom not in objections, "keep existing objection")
             objections[atom] = text(reason)
         result = compare(model, before, after, args.use, args.target, args.retarget)
+        if args.challenge:
+            applied = any(atom in cell["rows"].get(key, {}).get("objections", {})
+                          for pair in result["readings"].values()
+                          for side, cell in pair.items() if side != "before")
+            require(applied, "challenge reaches no reading: check use, target and premise")
         result["challenge"] = args.challenge
         result["sha256"] = {key: digest for key, (_, digest) in files.items()}
         result["sha256"]["reader"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()

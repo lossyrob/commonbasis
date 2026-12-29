@@ -1297,17 +1297,17 @@
     "comparisonGuide": {
       "source": "docs/comparison.md",
       "observed": "The Linux TLS step passes a debug executable. The installed launcher citation stays with local recovery. The independent activity example changes which lookups can be accounted for while preserving the checked project results.",
-      "sha256": "7c401c87b25aa61e0e018593f3994057f3e1cdad5962ed41211d78fea6c01231"
+      "sha256": "7316ae499f1a41c9ef01ff19e76f674eb9a13ca7e72fb62a32973a108d961878"
     },
     "comparisonReader": {
       "source": "compare.py",
       "observed": "The local comparison separates evidence, meaning and target. It checks per-occurrence predicates under explicit Boolean premises. The author supplies identity, source coverage and applicability.",
-      "sha256": "08941dcfb8f66286653c9744e7fb47107f6c60d48a1d381946c56b79397a2a9a"
+      "sha256": "07e0b89f707b273590dd034ff19da71f3b2d9f7721ebc051ec480149789d3a15"
     },
     "comparisonChecks": {
       "source": "test_compare.py",
       "observed": "The offline tests exercise two actual attempts, two launcher definitions, a fixed target, a changed target, an unresolved objection with unchanged support, conflict, withheld evidence and an unrelated capture question.",
-      "sha256": "7cab30761a1163aa379b1827ebdbb2865dc48961fceeb9be4964c6fc5c9ce2d7"
+      "sha256": "75c981ce9900e8e50a199a8be84445d1033e4fc328c651f327ec44cc1496afb3"
     }
   },
   "commitments": {

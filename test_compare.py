@@ -198,6 +198,22 @@ class ReturnTests(unittest.TestCase):
                 self.assertEqual(result.stdout, b"")
                 self.assertIn(b"only once", result.stderr)
 
+    def test_challenge_must_reach_a_later_reading(self):
+        command = [sys.executable, "-B", ROOT / "compare.py", MODEL, NEW, NEW,
+                   "--use", "linux", "--target", "98b62d9", "--json", "--challenge"]
+        for key, atom in [(L8, "installed"), (NEXT8, "tls")]:
+            with self.subTest(key=key, atom=atom):
+                result = subprocess.run(command + [key, atom, "Check"], capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"reaches no reading", result.stderr)
+        result = subprocess.run(command + [L8, "installed", "Check A8", "--retarget", "8b16f39"],
+                                check=True, capture_output=True)
+        readings = json.loads(result.stdout)["readings"]
+        self.assertEqual(readings["installed"]["retarget"]["disputed"], [L8])
+        self.assertFalse(readings["installed"]["after"]["review"])
+        self.assertFalse(readings["broad"]["retarget"]["review"])
+
     def test_cli_no_partial_answer(self):
         def call(model):
             return subprocess.run([sys.executable, "-B", ROOT / "compare.py", model, OLD, NEW,
