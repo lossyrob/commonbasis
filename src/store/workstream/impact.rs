@@ -535,6 +535,17 @@ impl View<'_> {
                 detail["receipt"] = json!(self.scan.reports[&e].receipt);
                 if let Some(objection) = self.scan.objections.get(&self.scan.roots[&e]) {
                     detail["thread_objection"] = json!(objection);
+                    // The marker is thread-wide. Its reply can target a
+                    // suggested use or another reply, even off this path.
+                    let finding = &self.scan.reports[objection].finding;
+                    if let Some(relation) = &finding.relation {
+                        let target = self.scan.by_id[&relation.target().to_string()];
+                        detail["objection_target"] = json!({
+                            "event": target, "relation": relation,
+                            "suggested_use": self.scan.suggestions.contains_key(&target),
+                            "partial": finding.part.is_some(),
+                        });
+                    }
                 }
                 if self.scan.withdrawn.contains(&e) {
                     detail["withdrawn"] = json!(true);

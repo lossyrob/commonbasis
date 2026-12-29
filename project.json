@@ -1261,13 +1261,13 @@
     },
     "specialist": {
       "source": "SPECIALIST.md",
-      "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection.",
-      "sha256": "b0fbb15cb5d09e5cc303715b45a62d450a31d3741c46eff1e83579a76549ceee"
+      "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection. Verify the direct target of an objection.",
+      "sha256": "f6d2f6cb2ae4761e53c631d76c59c410d622dfe03851a13b3d6cc413e077ca5f"
     },
     "impact": {
       "source": "docs/impact.md",
-      "observed": "A change can lead through a reviewed proof and its requirement to a plan and reported checks. The reader gives one path per item. Other evidence, ownership and timing need verification. A focused page retains the path to each reachable check and points to the relevant proposal events.",
-      "sha256": "83f8b3134feb7034f0e0f5658bd998ad26fe7b274dd6147329de1f74b9fac970"
+      "observed": "A change can lead through a reviewed proof and its requirement to a plan and reported checks. The reader gives one path per item. Other evidence, ownership and timing need verification. A focused page retains the path to each reachable check and points to the relevant proposal events. The path identifies the direct target of the reply flagged in a report thread.",
+      "sha256": "f36f28e820fa3ace8db0a56a9b5391a226f9e7bffb565406bfd8073167369a42"
     },
     "impactChecks": {
       "source": "tests/impact.py",
@@ -1276,8 +1276,8 @@
     },
     "relatedChecks": {
       "source": "tests/related.py",
-      "observed": "A pending use leads to an open check while the exact file match still identifies a finished proposal. The reader can find an objection to the use, a withdrawal and an explicit replacement from the assessment. Older views replay.",
-      "sha256": "784be40d73eea1a5ab00ae7cc89014cbf098919027f88fda2dd7d30eeaad9b94"
+      "observed": "A pending use leads to an open check while the exact file match still identifies a finished proposal. The reader can find an objection to the use, a withdrawal and an explicit replacement from the assessment. Older views replay. A correction of a challenge targets that reply even when the path starts at the suggestion.",
+      "sha256": "40768a49bd5d5d7c561b58a58e55525dd45d2984345238128d74d7a11191d398"
     }
   },
   "commitments": {

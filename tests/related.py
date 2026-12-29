@@ -39,7 +39,7 @@ def prepare(home, run):
     challenge = write("note", "Was the same client used?", "--challenges", link["receipt"])
     return args, dict(older=old, newer=new, assessment=assessment["event"], receipt=assessment["receipt"],
                       source=source, before=before, after=after, disputed=pin(), link=link["receipt"],
-                      suggestion=link["event"], objection=challenge["event"])
+                      suggestion=link["event"], objection=challenge["event"], question=challenge["receipt"])
 
 
 def exercise(home, run, other=None):
@@ -79,7 +79,10 @@ def exercise(home, run, other=None):
     assert not any(s.get("thread_objection") for s in first["path"])
 
     disputed = follow(work(case["disputed"]), "impact")
-    assert disputed["items"][0]["path"][0]["thread_objection"] == case["objection"]
+    hop = disputed["items"][0]["path"][0]
+    assert hop["thread_objection"] == case["objection"]
+    assert hop["objection_target"] == dict(event=case["suggestion"], suggested_use=True,
+                                           relation={"challenges": case["link"]}, partial=False)
     assert not follow(disputed, "workstream", new)["streams"][str(new)]["objections"]
     notes = follow(disputed, "explain")["notes"]
     assert any(n["arrival"]["event"] == case["objection"] for n in notes)
@@ -91,6 +94,15 @@ def exercise(home, run, other=None):
         reverse = follow(result, "explain")
         assert {m["event"] for m in reverse["matches"]} == {case["assessment"], case["suggestion"]}
         assert follow(follow(result, "impact"), "explain") == reverse
+
+    # A later correction of the question is on the same thread. The
+    # target is neither the use at the start of the path nor the report.
+    response = write("note", "The client matched. Check the inputs.", "--corrects", case["question"])
+    replied = read("impact", "--source", source)
+    steps = next(i["path"] for i in replied["items"] if i["event"] == new and i.get("check") == "scale")
+    assert steps[0]["thread_objection"] == response["event"]
+    assert steps[0]["objection_target"] == dict(event=case["objection"], suggested_use=False,
+                                                relation={"corrects": case["question"]}, partial=False)
 
     write("note", "This file now does named lookups only", "--withdraws", case["link"])
     replacement = "--replacement path"
@@ -122,6 +134,9 @@ def exercise(home, run, other=None):
     read("impact", "--checks", "--source", source, "--at", case["after"], "--after", "4",
          error="invalid impact offset")
     calls = read("activity", "--session-filter", "related-reader")["attempts"]
+    captured = next(c for c in calls if c["operation"] == "impact" and c["pin"] == replied["pin"])
+    assert any(step.get("objection_target") == steps[0]["objection_target"]
+               for item in captured["result"]["items"] for step in item["path"])
     saved = next(c for c in calls if c["operation"] == "impact" and c["result"]
                  and c["result"]["more"] and c["pin"] == case["after"])
     assert saved["request"]["checks"] and saved["result"]["checks_only"]

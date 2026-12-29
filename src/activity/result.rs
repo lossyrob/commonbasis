@@ -410,6 +410,7 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                             "disposition",
                             "open_challenge",
                             "thread_objection",
+                            "objection_target",
                             "withdrawn",
                             "relies",
                         ],

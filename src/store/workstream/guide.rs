@@ -58,7 +58,7 @@ impl Guide {
             action: "explain",
             event: None,
             args: vec!["context".into(), selector, "--explain".into(), "--at".into(), pin.into()],
-            why: "Check contributions, proposed uses and replies for this selector. Include withdrawn matches and finish all pages.",
+            why: "Check the original and each proposed use. If someone objected, what did the reply target? Include withdrawals and finish all pages.",
         });
     }
 
