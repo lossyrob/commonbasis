@@ -8,6 +8,7 @@ use sqlx::query;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use uuid::Uuid;
 
+mod guide;
 pub mod impact;
 
 const PREFIX: &str = "commonbasis:workstream:v1\n";
@@ -179,6 +180,7 @@ enum Cause {
 
 #[derive(Serialize)]
 pub struct Return {
+    guide: guide::Guide,
     pin: String,
     selector: Query,
     matched: Vec<Event>,
@@ -636,7 +638,12 @@ impl Index {
             delegation,
             checks,
         } = self.summarize(&records)?;
+        let receipt = match &selector {
+            Query::Event(n) => self.entries.get(n).map(|r| r.receipt.as_str()),
+            _ => None,
+        };
         Ok(Return {
+            guide: guide::Guide::for_work(&selector, &pin, receipt),
             pin,
             selector,
             matched,

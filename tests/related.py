@@ -1,0 +1,134 @@
+"""An older exact match and a later proposal reached via a pending use."""
+from functools import partial
+import json
+from pathlib import Path
+import sys
+import uuid
+
+
+def prepare(home, run):
+    project = run("project", "create", "related")["id"]
+    destination = run("--project", project, "destination")["destination"]
+    args = ["--project", project, "--expect-destination", destination]
+    write = partial(run, *args)
+    path = home / "related.json"
+    source = "jobs/scan.py"
+    pin = lambda: write("view")["pin"]
+
+    def entry(where, kind, **fields):
+        payload = dict(source=where, revision="v1", basis=pin(),
+                       entry=dict(by="operator", reason="Measure the return",
+                                  action=dict(kind=kind, **fields)))
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return write("workstream", "--record", path, "--request", str(uuid.uuid4()))
+
+    def check(name, **fields):
+        return dict(id=name, consumer="reader", outcome=name, verify="Compare the runs", **fields)
+
+    old = entry(source, "proposal", intent="Measure named lookup", checks=[check("integrate")])["event"]
+    entry("earlier", "assess", proposal=old, check="integrate", state="observed",
+          next="Repeat after lookup changes")
+    new = entry("handoff", "proposal", intent="Measure returns", checks=[
+        check("scale"), check("integrate", requires=["scale"]), check("unrelated")])["event"]
+    assessment = entry("run/1", "assess", proposal=new, check="scale", state="observed",
+                       next="Recheck if report refresh changes")
+    before = pin()
+    link = write("relate", assessment["receipt"], "Measures refresh only. Excludes named lookup.",
+                 "--source", source, "--basis", before)
+    after = pin()
+    challenge = write("note", "Was the same client used?", "--challenges", link["receipt"])
+    return args, dict(older=old, newer=new, assessment=assessment["event"], receipt=assessment["receipt"],
+                      source=source, before=before, after=after, disputed=pin(), link=link["receipt"],
+                      suggestion=link["event"], objection=challenge["event"])
+
+
+def exercise(home, run, other=None):
+    args, case = prepare(home, run)
+    write = partial(run, *args)
+    read = partial(other or run, *args, "--session", "related-reader")
+    source, old, new = case["source"], case["older"], case["newer"]
+
+    def follow(page, action, event=None, more=()):
+        chosen, = (r for r in page["guide"]["reads"]
+                   if r["action"] == action and r.get("event") == event)
+        assert chosen["why"] and page["pin"] in chosen["args"]
+        response = read(*chosen["args"], *more)
+        assert response["pin"] == page["pin"]
+        return response
+
+    def work(pin):
+        return read("workstream", "--source", source, "--at", pin)
+
+    def ids(page):
+        return [(i["event"], i["check"], i["reported"]) for i in page["items"]]
+
+    earlier = follow(work(case["before"]), "impact")
+    assert ids(earlier) == [(old, "integrate", "observed")]
+    direct = work(case["after"])
+    assert direct["matched"] == [old] and str(new) not in direct["checks"]
+    page = follow(direct, "impact", more=["--limit", "1"])
+    assert page["checks_only"] and page["total"] == 3 and page["all_items"] > 3
+    assert ids(page) == [(new, "integrate", None)] and page["next_after"] == 1
+    first, = page["items"]
+    assert first["route"] == "suggested" and first["path"][1]["suggestion"] == case["suggestion"]
+    assert first["path"][1]["reason"].endswith("Excludes named lookup.")
+    assert not follow(page, "workstream", new)["checks"][str(new)]["integrate"]["reports"]
+    second = follow(direct, "impact", more=["--after", "1"])
+    assert second["next_after"] is None
+    assert ids(second) == [(old, "integrate", "observed"), (new, "scale", "observed")]
+    assert not any(s.get("thread_objection") for s in first["path"])
+
+    disputed = follow(work(case["disputed"]), "impact")
+    assert disputed["items"][0]["path"][0]["thread_objection"] == case["objection"]
+    assert not follow(disputed, "workstream", new)["streams"][str(new)]["objections"]
+    notes = follow(disputed, "explain")["notes"]
+    assert any(n["arrival"]["event"] == case["objection"] for n in notes)
+
+    # From the assessment, inspect separately proposed uses even if impact
+    # does not lead back to the suggestion. A challenge to one use is local.
+    for selector in (["--receipt", case["receipt"]], ["--event", str(case["assessment"])]):
+        result = read("workstream", *selector, "--at", case["disputed"])
+        reverse = follow(result, "explain")
+        assert {m["event"] for m in reverse["matches"]} == {case["assessment"], case["suggestion"]}
+        assert follow(follow(result, "impact"), "explain") == reverse
+
+    write("note", "This file now does named lookups only", "--withdraws", case["link"])
+    replacement = "--replacement path"
+    write("relate", case["receipt"], "Refresh moved here. Replaces " + case["link"],
+          "--source=" + replacement)
+    last = read("workstream", "--source=" + replacement)
+    assert last["matched"] == []
+    corrected = follow(last, "impact")
+    assert ids(corrected) == [(new, "integrate", None), (new, "scale", "observed")]
+    assert corrected["items"][0]["path"][1]["reason"].endswith(case["link"])
+    retired = follow(work(last["pin"]), "impact")
+    assert ids(retired)[0] == (old, "integrate", "observed")
+    assert all(i["route"] == "historical" for i in retired["items"] if i["event"] == new)
+    assert follow(retired, "explain")["withdrawn_matches"]
+    assert follow(work(case["disputed"]), "impact") == disputed
+    assert follow(work(case["after"]), "impact", more=["--limit", "1"]) == page
+
+    # A present start with no related check is different from no start.
+    write("note", "No dependent work recorded", "--source", "lone")
+    empty = follow(read("workstream", "--source", "lone"), "impact")
+    assert empty["total"] == 0 and empty["all_items"] == 1 and empty["next_after"] is None
+    missing = follow(read("workstream", "--source", "missing"), "impact")
+    assert missing["total"] == missing["all_items"] == 0
+    read("impact", "--checks", "--source", source, "--after", "1", error="required")
+    read("impact", "--checks", "--source", source, "--at", case["after"], "--after", "4",
+         error="invalid impact offset")
+    calls = read("activity", "--session-filter", "related-reader")["attempts"]
+    saved = next(c for c in calls if c["operation"] == "impact" and c["result"]
+                 and c["result"]["more"] and c["pin"] == case["after"])
+    assert saved["request"]["checks"] and saved["result"]["checks_only"]
+    assert saved["result"]["guide"]["reads"][0] == {"action": "workstream", "event": new}
+    assert "Excludes named" not in json.dumps(saved["result"])
+    assert "args" not in json.dumps(saved["result"]["guide"])
+
+
+if __name__ == "__main__":
+    import operations
+
+    home = Path(sys.argv[2]).resolve()
+    home.mkdir()
+    print(json.dumps(prepare(home, operations.client(home, Path(sys.argv[1]).resolve(strict=True)))[1]))

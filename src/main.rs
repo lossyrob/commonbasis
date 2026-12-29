@@ -287,6 +287,9 @@ enum ProjectAction {
 struct ImpactArgs {
     #[command(flatten)]
     query: ImpactStart,
+    /// Follow the same paths but page only workstream checks, with pinned next reads.
+    #[arg(long)]
+    checks: bool,
     /// Full project view pin. Defaults to the current view.
     #[arg(long)]
     at: Option<String>,
@@ -734,6 +737,7 @@ async fn execute(
     Ok(match command {
         Command::Impact(ImpactArgs {
             query,
+            checks,
             at,
             after,
             limit,
@@ -749,7 +753,14 @@ async fn execute(
                 Start::Source(query.source.context("missing impact selector")?)
             };
             store
-                .impact(project, start, at.as_deref(), after.unwrap_or(0), limit)
+                .impact_page(
+                    project,
+                    start,
+                    at.as_deref(),
+                    after.unwrap_or(0),
+                    limit,
+                    checks,
+                )
                 .await?
         }
         Command::Revisit(RevisitArgs {
