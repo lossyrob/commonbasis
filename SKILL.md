@@ -99,6 +99,10 @@ absolute path on another machine can match and allow a guarded write.
   receipt or claim. Page at the same full pin. Separate references and earlier
   routes from live dependencies. Check the original proof, applicable version
   and owner's current plan before interrupting anyone. See [impact](docs/impact.md).
+- Even when a file matches an earlier workstream, try
+  `commonbasis impact --checks --source PATH --at PIN`. Compare the proposal
+  events and check the suggested use from the original assessment receipt.
+  See [related checks](docs/impact.md#find-related-checks).
 - With a saved full view and a file or issue, try
   `commonbasis revisit --source PATH --since SAVED_PIN`. Repeat those arguments
   with `--at END_PIN --after NEXT_AFTER` until finished. Check earlier citations,

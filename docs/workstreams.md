@@ -12,6 +12,8 @@ commonbasis workstream --receipt UUID --at PIN
 commonbasis workstream --event N --at PIN
 ```
 
+Even a hit can lead to an older plan. [Find related checks](impact.md#find-related-checks) with the separate `impact --checks` read in `guide.reads`. The exact matches stay the same. For a receipt or a matched entry’s event, the guide also offers a context read to check proposed uses.
+
 1. Follow `matched` into `entries` or `replies`. An assessment names its proposal event and check. An answer points back to the request that names them. Use that exact proposal event for both `delegation` and `checks`. A check ID may recur in another version.
 2. Read `delegation[proposal]` for the selections, adoptions and requests reported for that version. Follow `revises` to its parent and `stream` to the first proposal. Compare `streams[stream].adoptions` for the current summary across branches.
 3. Check `streams[stream].objections` before relying on any entry. The keys are entry events, the values are reply events. Read the original thread. Someone can report a decision made elsewhere. The receipt's store actor and the reported `by` can differ. Verify authority at the source, especially on a shared login.

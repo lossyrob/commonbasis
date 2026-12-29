@@ -1,5 +1,6 @@
 //! From an exact change to possible consumers. Paths explain relevance, never
 //! the truth of a report, the meaning of a diff or a decision to interrupt.
+use super::guide::Guide;
 use super::{Action, Event, Records, StreamIndex, SummaryIndex};
 use crate::store::context::{Target, prior_connection};
 use crate::store::navigation::{Kind, LinkKind};
@@ -399,6 +400,8 @@ struct View<'a> {
     records: BTreeMap<Event, &'a crate::store::review::Reading>,
 }
 
+const OBSERVED_CHECK: u8 = 4;
+
 impl View<'_> {
     fn rank(&self, node: Node) -> u8 {
         match node {
@@ -418,7 +421,7 @@ impl View<'_> {
                 let e = &self.scan.work.0.entries[&n];
                 let s = &self.summary.checks[&n][&e.checks()[i].id];
                 if s.reported == Some(super::State::Observed) && s.reconsider.is_empty() {
-                    4
+                    OBSERVED_CHECK
                 } else if self.summary.streams[&e.stream]
                     .adoptions
                     .keys()
@@ -532,6 +535,17 @@ impl View<'_> {
                 detail["receipt"] = json!(self.scan.reports[&e].receipt);
                 if let Some(objection) = self.scan.objections.get(&self.scan.roots[&e]) {
                     detail["thread_objection"] = json!(objection);
+                    // The marker is thread-wide. Its reply can target a
+                    // suggested use or another reply, even off this path.
+                    let finding = &self.scan.reports[objection].finding;
+                    if let Some(relation) = &finding.relation {
+                        let target = self.scan.by_id[&relation.target().to_string()];
+                        detail["objection_target"] = json!({
+                            "event": target, "relation": relation,
+                            "suggested_use": self.scan.suggestions.contains_key(&target),
+                            "partial": finding.part.is_some(),
+                        });
+                    }
                 }
                 if self.scan.withdrawn.contains(&e) {
                     detail["withdrawn"] = json!(true);
@@ -597,6 +611,19 @@ impl Store {
         after: usize,
         limit: u32,
     ) -> Result<Value> {
+        self.impact_page(project, start, at, after, limit, false)
+            .await
+    }
+
+    pub async fn impact_page(
+        &mut self,
+        project: &Project,
+        start: Start,
+        at: Option<&str>,
+        after: usize,
+        limit: u32,
+        checks: bool,
+    ) -> Result<Value> {
         ensure!((1..=25).contains(&limit), "expected 1 to 25 results");
         match &start {
             Start::Source(text) | Start::Claim(text) => super::present(text)?,
@@ -635,16 +662,28 @@ impl Store {
             records: records.iter().map(|(id, r)| (scan.latest[id], r)).collect(),
         };
         let seen = scan.graph.walk();
-        let total = seen.len();
+        // Traverse all intermediates first. Offsets and totals belong to
+        // the requested result set, including when no check was reached.
+        let mut order: Vec<_> = seen
+            .keys()
+            .copied()
+            .filter(|k| !checks || matches!(k, Node::Check(..)))
+            .collect();
+        let total = order.len();
         ensure!(after <= total, "invalid impact offset");
-        let mut order: Vec<_> = seen.keys().copied().collect();
-        order.sort_by_cached_key(|k| (seen[k].route, view.rank(*k), seen[k].distance, Reverse(*k)));
+        order.sort_by_cached_key(|k| {
+            let route = seen[k].route;
+            let rank = view.rank(*k);
+            // In the focused view, put unresolved live checks ahead of
+            // settled ones, even if the former use a suggested link.
+            let lower_priority = checks && (route >= Route::Historical || rank == OBSERVED_CHECK);
+            (lower_priority, route, rank, seen[k].distance, Reverse(*k))
+        });
         let mut path_claims = BTreeMap::new();
-        let items: Vec<_> = order
-            .into_iter()
-            .skip(after)
-            .take(limit as usize)
-            .map(|n| view.item(n, &seen, &mut path_claims))
+        let nodes = &order[after..total.min(after + limit as usize)];
+        let items: Vec<_> = nodes
+            .iter()
+            .map(|&n| view.item(n, &seen, &mut path_claims))
             .collect();
         // A page carries each full path identifier once. Claim items
         // already provide their event to ID mapping.
@@ -656,10 +695,33 @@ impl Store {
             }
         }
         let end = after + items.len();
-        Ok(
-            json!({"pin":page.pin,"selector":start,"total":total,"after":after,"items":items,"path_claims":path_claims,
+        let mut result = json!({"pin":page.pin,"selector":start,"total":total,"after":after,"items":items,"path_claims":path_claims,
             "next_after":(end<total).then_some(end),"invalid_workstream_entries":scan.work.invalid_count(),
-            "scope":"Candidate consumers, one recorded path each. Check the diff and the current plan before acting. Review earlier revisions, replies and alternate evidence at this pin. Reports and suggestions are attributed. Verify ownership and timing independently. No match cannot establish safety."}),
-        )
+            "scope":"Candidate consumers, one recorded path each. Verify the diff, scope, owner and timing. Check receipts for attribution, earlier views and other evidence for alternatives. No match cannot establish safety."});
+        if checks {
+            let mut guide = Guide::default();
+            let mut proposals = BTreeSet::new();
+            for &node in nodes {
+                if let Node::Check(event, _) = node
+                    && proposals.insert(event)
+                {
+                    guide.proposal(event, &page.pin);
+                }
+            }
+            match &start {
+                Start::Source(s) => guide.source(s, &page.pin),
+                Start::Receipt(id) => guide.uses(&id.to_string(), &page.pin),
+                Start::Event(n) => {
+                    if let Some(r) = scan.reports.get(n) {
+                        guide.uses(&r.receipt, &page.pin);
+                    }
+                }
+                _ => (),
+            }
+            result["checks_only"] = json!(true);
+            result["all_items"] = json!(seen.len());
+            result["guide"] = json!(guide);
+        }
+        Ok(result)
     }
 }

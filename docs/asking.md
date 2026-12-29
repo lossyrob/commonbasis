@@ -14,6 +14,8 @@ For a direct lookup, try [discovery](discovery.md). For a simple contribution, a
 
 A project can also offer the same role at a messaging address. Send the question to the project’s published address and keep the follow-up with that request. If you have no database access, ask for an accessible revision, a public run or a local check. A project pin alone won’t let you replay the answer.
 
+For example, ask “Does this scanner edit require another measurement?” and give the change. Keep the first answer separate from any later hints. Check which invocation the evidence covers. If a specialist proposes another way to find a report, [look for earlier suggestions and objections](impact.md#find-related-checks) before deciding whether to contribute.
+
 ## Check a real answer
 
 **Keep the independent-client test while measuring where time goes.** At [aa7fab9](https://github.com/lossyrob/commonbasis/commit/aa7fab98119d66e7e2c00ac5fb51873031707bea) the Linux job spent 16m02s of 23m49s in its TLS step. You can check two separate claims.

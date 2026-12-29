@@ -340,7 +340,16 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
     let mut index = Index::default();
     let mut out = match op {
         "impact" => {
-            let mut projection = fields(data, &["total", "after", "invalid_workstream_entries"]);
+            let mut projection = fields(
+                data,
+                &[
+                    "total",
+                    "after",
+                    "invalid_workstream_entries",
+                    "checks_only",
+                    "all_items",
+                ],
+            );
             if let Some(map) = data["path_claims"].as_object() {
                 index
                     .claims
@@ -376,6 +385,11 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                 );
                 output["path"] = each(&item["path"], |step| {
                     index.receipt_id(&step["receipt"]);
+                    if let Some(relation) = step["objection_target"]["relation"].as_object() {
+                        for target in relation.values() {
+                            index.receipt_id(target);
+                        }
+                    }
                     for key in ["revision", "cited", "target_current"] {
                         index.revision(&step[key]);
                     }
@@ -401,6 +415,7 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                             "disposition",
                             "open_challenge",
                             "thread_objection",
+                            "objection_target",
                             "withdrawn",
                             "relies",
                         ],
@@ -642,6 +657,9 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
             "arrivals":each(&data["receipts"], |r| index.receipt(r))}),
         _ => json!({}),
     };
+    if matches!(op, "impact" | "workstream") && data.get("guide").is_some() {
+        out["guide"] = json!({"reads":each(&data["guide"]["reads"], |read| fields(read, &["action", "event"]))});
+    }
     if data.get("next_after").is_some() || data.get("next_cursor").is_some() {
         out["more"] = json!(!data["next_after"].is_null() || !data["next_cursor"].is_null());
     }
