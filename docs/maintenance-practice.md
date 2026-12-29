@@ -205,6 +205,8 @@ Decision: what still holds and why; open check, owner, useful deadline, delivery
 Next trigger: what to revisit, when and why.
 ```
 
+When relying on a test, [check which conditions ran together](coverage.md). Keep the supporting executions with the claim so a successor can see what changed even if the answer holds.
+
 For consequential open items in CommonBasis, keep the receipt ID separate from the exact source locator and revision cited in the evidence. A PR URL may not match that locator. Before repeating a request, check what the latest review covered and which challenges remain open.
 
 After a correction, compare the next reader's ordinary lookup at a fresh view with the saved reading. Can they recover the decision, original evidence and open checks without this conversation? For a changed suggestion, check for the reason from the new file, the intended use from the old file and what still holds elsewhere. Record any miss. A supplied replay tests recovery, not adoption.
