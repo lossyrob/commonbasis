@@ -17,6 +17,7 @@ pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
         ),
         Command::Impact(crate::ImpactArgs {
             query,
+            checks,
             at,
             after,
             limit,
@@ -25,7 +26,7 @@ pub(super) fn describe(command: &Command) -> Option<(&'static str, Value)> {
             compact(&mut selector);
             (
                 "impact",
-                json!({"selector":selector,"at":at,"after":after,"limit":limit}),
+                json!({"selector":selector,"at":at,"after":after,"limit":limit,"checks":checks.then_some(true)}),
             )
         }
         Command::Discover {

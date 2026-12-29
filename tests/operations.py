@@ -24,6 +24,7 @@ import impact
 import participation
 import reconsider
 import reconcile
+import related
 import revisit
 import workstream
 import withdrawal
@@ -895,6 +896,7 @@ def local_recovery(home, launcher):
     revisit.exercise(home, run, reconsider.exercise(home, run))
     reconcile.exercise(home, run)
     impact.exercise(home, run)
+    related.exercise(home, run)
     workstream.exercise(home, run)
     discover.exercise(home, run)
     guided.exercise(home, run)
@@ -994,6 +996,7 @@ def postgres_recovery(container, url, ca, password):
         revisit.exercise(home, original, earlier, client(second, exe, "team", password))
         reconcile.exercise(home, original, client(second, exe, "team", password))
         impact.exercise(home, original, client(second, exe, "team", password))
+        related.exercise(home, original, client(second, exe, "team", password))
         workstream.exercise(home, original, client(second, exe, "team", password))
         discover.exercise(home, original, client(second, exe, "team", password))
         guided.exercise(home, original, client(second, exe, "team", password))
