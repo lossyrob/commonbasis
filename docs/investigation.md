@@ -2,7 +2,7 @@
 
 Before using a timing to justify a change, ask what actually ran. For one known check, start with its source or the native [CLI](cli.md). For a question across histories, try a local SELECT. An investigator decides which runs count and can challenge the definition.
 
-For a small claim, [compare the tests that support it](coverage.md) by hand. The same run can cover two conditions separately while leaving their combination unverified.
+For a small claim, [compare the tests that support it](coverage.md) by hand. The same run can cover two conditions separately while leaving their combination unverified. To [compare small, versioned inventories](comparison.md) without project access, use the separate offline comparison reader.
 
 `investigate.py` is a separate development entry point. It uses Python 3.9+ with SQLite and an absolute, verified [client](development.md) with schema 4, format 1 and the P11 commands. There is no daemon, direct SQL on the project store, change to normal reads or required migration. Use only where reading **the entire project prefix** is authorized. Native reads can cost considerably more than a focused query.
 

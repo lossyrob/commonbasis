@@ -1,0 +1,52 @@
+{
+  "atoms": {
+    "passed": "The investigation.verify exercise at this opportunity completed successfully.",
+    "linux": "The client invoked by the investigation reader at this opportunity ran on Linux.",
+    "windows": "The client invoked by the investigation reader at this opportunity ran on Windows.",
+    "installed": "The reader invoked the CLI through the launcher in the bin directory returned by install for this exercise.",
+    "tls": "The reader's client accessed the project store through PostgreSQL over TLS with full certificate and host verification.",
+    "would_pass": "At this opportunity, investigation.verify would succeed if the reader used the installed launcher with a PostgreSQL project over fully verified TLS. This prediction is unobserved."
+  },
+  "definitions": {
+    "any-v1": {
+      "author": "Europa",
+      "why": "Count successful exercises by any client path within each supplied inventory of native recovery steps (as in docs/coverage.md for run 52475526738, attempt 1). Step results support this reading assuming the pinned code ran with assertions enabled. They give no individual call traces. A successful Windows job alone would wrongly count the skipped W10.",
+      "test": "passed"
+    },
+    "installed-v2": {
+      "author": "WS1 second author (Codex)",
+      "why": "For a claim about the installed entry point, require the same successful exercise to use its launcher, on any platform or store. In tests/operations.py at 8b16f39, installation returns the launcher to local_recovery. tests/investigation.py forwards that executable to the reader. L10 passes via the debug binary in postgres_recovery even though the same job tested installation at L8. It cannot establish launcher coverage.",
+      "test": {"all": ["@any-v1", "installed"]}
+    }
+  },
+  "meanings": {
+    "broad": "any-v1",
+    "installed": "installed-v2"
+  },
+  "uses": {
+    "linux": {
+      "question": "Does any Linux client exercise qualify as an example for the Linux test guide?",
+      "consumer": "Linux test guide author",
+      "next": "Verify the launch path for any disputed exercise before citing its ID and store.",
+      "test": {"all": ["linux", "$criterion"]}
+    },
+    "windows": {
+      "question": "Does any Windows client exercise qualify as evidence for the Windows recovery checklist?",
+      "consumer": "Windows recovery reviewer",
+      "next": "Record the matching Windows path on the checklist. Seek a Windows run if no exercise qualifies.",
+      "test": {"all": ["windows", "$criterion"]}
+    },
+    "linux-tls": {
+      "question": "Does any qualifying Linux client exercise use a PostgreSQL project over verified TLS?",
+      "consumer": "Linux deployment reviewer",
+      "next": "Cite a matching exercise or seek one before claiming coverage of the combined path.",
+      "test": {"all": ["linux", "tls", "$criterion"]}
+    },
+    "hypothesis": {
+      "question": "Would any opportunity succeed with the installed launcher and a PostgreSQL project over verified TLS?",
+      "consumer": "Integration test planner",
+      "next": "Keep the prediction open pending a test of that combination. A skip gives no failure result.",
+      "test": "would_pass"
+    }
+  }
+}

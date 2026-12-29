@@ -62,6 +62,8 @@ Ordinary notes and reviews need no extra input. When there is evidence, use `act
 
 ## Read the limits
 
+[Compare the same activity log before and after a failed capture](comparison.md#check-a-different-claim). One missing call can change the reconstruction without changing the project response.
+
 - Project operations after resolution and the destination check can be captured, including reads, notes, previews and publications. Identity checks, administration, activity inspection, early failures and direct library or database access are outside capture. An interrupted client may leave no trace. Silence cannot establish absence.
 - `observed_head` is the event seen at project selection. Inspect requested controls, resolved `pin` or `through` where available, returned revisions and events separately. Preserve the original store and build for replay. A copied or restored store can diverge. A captured response is a projection of identities, versions and routes. It omits bodies and raw errors. Compare `json_sha256` against the original successful response JSON without its final newline.
 - A successful output means the CLI wrote to its stream. Check `status`, `error`, `result.miss` on searches, `result.more` and continuation fields. A miss is scoped to that selector and snapshot. Caller truncation or reliance requires separate evidence.

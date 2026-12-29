@@ -1,0 +1,44 @@
+{
+  "through": "2026-12-29T07:51:33Z",
+  "scope": "P12 main, attempt 1. Native recovery steps 8 and 10 only. IDs are run/attempt/job/step/exercise. Targets are the commit labels in sources. No individual invocation traces.",
+  "inventory": {
+    "52475526738/1/162337371605/8/verify": "8b16f39",
+    "52475526738/1/162337371605/10/verify": "8b16f39",
+    "52475526738/1/162337371624/8/verify": "8b16f39",
+    "52475526738/1/162337371624/10/verify": "8b16f39"
+  },
+  "sources": {
+    "8b16f39-local": "https://github.com/lossyrob/commonbasis/blob/8b16f3903bfb0eab5e9e17c7079528eb4d7a8908/tests/operations.py#L1015-L1020 and L852-L901. Installed launcher, original SQLite project.",
+    "8b16f39-pg": "https://github.com/lossyrob/commonbasis/blob/8b16f3903bfb0eab5e9e17c7079528eb4d7a8908/tests/operations.py#L955-L1002 and tests/postgres.py L53-L80 at this revision. Direct debug client, original PostgreSQL store via verified TLS.",
+    "8b16f39-client": "https://github.com/lossyrob/commonbasis/blob/8b16f3903bfb0eab5e9e17c7079528eb4d7a8908/tests/investigation.py#L117-L158 and investigate.py L39-L59 at this revision. Assume local subprocess on the runner with assertions enabled.",
+    "8b16f39-jobs": "https://api.github.com/repos/lossyrob/commonbasis/actions/runs/52475526738/attempts/1/jobs and https://github.com/lossyrob/commonbasis/blob/8b16f3903bfb0eab5e9e17c7079528eb4d7a8908/.github/workflows/cli.yml. Infer one investigation.verify exercise per successful recovery step under the pinned code. Skip means no successful exercise at that opportunity."
+  },
+  "records": {
+    "52475526738/1/162337371605/8/verify": {
+      "claims": {
+        "8b16f39-jobs": ["passed"],
+        "8b16f39-client": ["windows", "!linux"],
+        "8b16f39-local": ["installed", "!tls"]
+      }
+    },
+    "52475526738/1/162337371605/10/verify": {
+      "claims": {
+        "8b16f39-jobs": ["!passed"]
+      }
+    },
+    "52475526738/1/162337371624/8/verify": {
+      "claims": {
+        "8b16f39-jobs": ["passed"],
+        "8b16f39-client": ["linux", "!windows"],
+        "8b16f39-local": ["installed", "!tls"]
+      }
+    },
+    "52475526738/1/162337371624/10/verify": {
+      "claims": {
+        "8b16f39-jobs": ["passed"],
+        "8b16f39-client": ["linux", "!windows"],
+        "8b16f39-pg": ["!installed", "tls"]
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "through": "2026-12-29T08:37:48Z",
+  "scope": "Source prediction at 98b62d9, not a timed run. Project a, successful SQLite upgrade fixture through tests/participation.py line 228. Each context --source distinctive-path invocation after provisioning, excluding retries, setup and inspections. Assume assertions enabled, no interference.",
+  "inventory": {
+    "a/220": "98b62d9",
+    "a/225/off": "98b62d9",
+    "a/225/OFF": "98b62d9",
+    "a/225/spaced": "98b62d9",
+    "a/225/zero": "98b62d9",
+    "a/225/false": "98b62d9",
+    "a/225/no": "98b62d9",
+    "a/225/empty": "98b62d9"
+  },
+  "sources": {
+    "setup": "https://github.com/lossyrob/commonbasis/blob/98b62d99e19106f53b5f245fe42140a674717ab2/tests/participation.py#L213-L220. Fresh empty attempts, normal lookup. tests/operations.py L40-L60 clears the pause setting.",
+    "paused": "https://github.com/lossyrob/commonbasis/blob/98b62d99e19106f53b5f245fe42140a674717ab2/tests/participation.py#L222-L226. One call per value, status confirms client capture paused. See src/activity/mod.rs L231-L245.",
+    "log": "https://github.com/lossyrob/commonbasis/blob/98b62d99e19106f53b5f245fe42140a674717ab2/tests/participation.py#L227-L228. One saved attempt after one enabled and seven paused calls. Assume no other operations."
+  },
+  "records": {
+    "a/220": {
+      "claims": {
+        "setup": ["ok", "equal", "enabled"],
+        "log": ["saved"]
+      }
+    },
+    "a/225/off": {
+      "claims": {
+        "paused": ["ok", "equal", "!enabled"],
+        "log": ["!saved"]
+      }
+    },
+    "a/225/OFF": {
+      "claims": {
+        "paused": ["ok", "equal", "!enabled"],
+        "log": ["!saved"]
+      }
+    },
+    "a/225/spaced": {
+      "claims": {
+        "paused": ["ok", "equal", "!enabled"],
+        "log": ["!saved"]
+      }
+    },
+    "a/225/zero": {
+      "claims": {
+        "paused": ["ok", "equal", "!enabled"],
+        "log": ["!saved"]
+      }
+    },
+    "a/225/false": {
+      "claims": {
+        "paused": ["ok", "equal", "!enabled"],
+        "log": ["!saved"]
+      }
+    },
+    "a/225/no": {
+      "claims": {
+        "paused": ["ok", "equal", "!enabled"],
+        "log": ["!saved"]
+      }
+    },
+    "a/225/empty": {
+      "claims": {
+        "paused": ["ok", "equal", "!enabled"],
+        "log": ["!saved"]
+      }
+    }
+  }
+}
