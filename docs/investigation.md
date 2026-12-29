@@ -50,6 +50,13 @@ FROM seen JOIN events e USING(event) LEFT JOIN replies r USING(event)
 ORDER BY e.event
 ```
 
+Two SQLite details matter when checking for missing evidence.
+
+- Parameters are text. Numeric key columns such as `events.event` convert them for comparison, but expressions can lose that behavior. For a verified integer argument, use `json_extract(raw,'$.revision') = CAST(:rev AS INTEGER)` or `kind='publication' AND basis = CAST(:base AS INTEGER)`. Receipt bases are pin strings. Comparing text directly with a JSON number or a publication base can silently miss a row. Validate the argument first because SQLite can convert invalid text to zero.
+- Name a column when counting or testing a recursive result. For the example above, replace the final SELECT with `SELECT count(event) FROM seen`. The reader can refuse `count(*)` or `EXISTS (SELECT 1 FROM seen)` as unauthorized. A refusal leaves the question open.
+
+### Inspect the evidence
+
 - `events.raw` contains the native change or original receipt as JSON. `reviews`, `citations`, `links` and `inputs` preserve each publication, its sources and selected inputs. Join `inputs.target` to the original event. Check `part` on both input and reply. A challenge to an unselected passage can leave the selected passage alone. Check applicability with native `trace` at the same pin.
 - `reports` retains coverage, evaluations and open challenges as returned by the native reader. `suggestions` uses the scanner's v1 locator decoder. An edge records a proposal. Check its replies and original source.
 - `entries`, `checks` and `dependencies` are one v1 interpretation. Read `details` for the complete action and `events` for its origin. `routes` records which proposal selectors returned each entry. Count distinct events for evidence. Inspect `invalid_workstream` before relying on absence. The reader asks for each detected proposal independently, even when connected selectors return the same entries.

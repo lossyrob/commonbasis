@@ -1282,7 +1282,7 @@
     "investigation": {
       "source": "docs/investigation.md",
       "observed": "The optional reader uses an authorized project prefix and separately dated inputs. A later interpretation of earlier evidence can be labeled and challenged. A logical prefix alone cannot establish an observed head.",
-      "sha256": "b2cc1255ed63091e394e85b3528d490eba9c3bbc2d1f2615f0dbd379f94a18af"
+      "sha256": "2bd9648496b2f24ada39a0f73dca3856d4c18af403e45d91fa290033459f86fd"
     },
     "investigationChecks": {
       "source": "tests/investigation.py",
