@@ -400,6 +400,8 @@ struct View<'a> {
     records: BTreeMap<Event, &'a crate::store::review::Reading>,
 }
 
+const OBSERVED_CHECK: u8 = 4;
+
 impl View<'_> {
     fn rank(&self, node: Node) -> u8 {
         match node {
@@ -419,7 +421,7 @@ impl View<'_> {
                 let e = &self.scan.work.0.entries[&n];
                 let s = &self.summary.checks[&n][&e.checks()[i].id];
                 if s.reported == Some(super::State::Observed) && s.reconsider.is_empty() {
-                    4
+                    OBSERVED_CHECK
                 } else if self.summary.streams[&e.stream]
                     .adoptions
                     .keys()
@@ -663,15 +665,14 @@ impl Store {
             let rank = view.rank(*k);
             // In the focused view, put unresolved live checks ahead of
             // settled ones, even if the former use a suggested link.
-            let settled = checks && (route >= Route::Historical || rank == 4);
-            (settled, route, rank, seen[k].distance, Reverse(*k))
+            let lower_priority = checks && (route >= Route::Historical || rank == OBSERVED_CHECK);
+            (lower_priority, route, rank, seen[k].distance, Reverse(*k))
         });
         let mut path_claims = BTreeMap::new();
-        let items: Vec<_> = order
-            .into_iter()
-            .skip(after)
-            .take(limit as usize)
-            .map(|n| view.item(n, &seen, &mut path_claims))
+        let nodes = &order[after..total.min(after + limit as usize)];
+        let items: Vec<_> = nodes
+            .iter()
+            .map(|&n| view.item(n, &seen, &mut path_claims))
             .collect();
         // A page carries each full path identifier once. Claim items
         // already provide their event to ID mapping.
@@ -689,9 +690,10 @@ impl Store {
         if checks {
             let mut guide = Guide::default();
             let mut proposals = BTreeSet::new();
-            for item in &items {
-                let event = item["event"].as_i64().context("missing check proposal")?;
-                if proposals.insert(event) {
+            for &node in nodes {
+                if let Node::Check(event, _) = node
+                    && proposals.insert(event)
+                {
                     guide.proposal(event, &page.pin);
                 }
             }

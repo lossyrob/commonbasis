@@ -102,6 +102,10 @@ def exercise(home, run, other=None):
     starting = impact("--claim", "restore")
     assert "driver" not in ids(starting, "claim")  # Use trace for other proofs.
     assert "ship" in ids(starting, "claim")
+    focused = impact("--checks", "--claim", "restore", "--at", current)
+    assert ids(focused, "check") == ids(starting, "check")
+    assert sorted(focused["path_claims"].values()) == ["restore", "ship"]
+    assert [r["event"] for r in focused["guide"]["reads"]] == [checks["qualify"]["event"]]
     by_event = impact("--event", str(case["assessed"]))
     assert ids(by_event, "check")["qualify"]["path"][-1]["assessment"] == case["assessed"]
     assert "ship" in ids(impact("--receipt", case["receipt"]), "claim")

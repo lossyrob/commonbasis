@@ -9,6 +9,27 @@ commonbasis impact --source tests/postgres.py --at PIN --after NEXT_AFTER
 
 You can also start at `--receipt UUID`, `--event N` (including a reply or earlier publication), or `--claim ID`. Use the first full `pin` on **every** subsequent read. Keep the selector and repeat at `next_after` until null. The default page has 10 items. Use `--limit` from 1 to 25. A revision alone omits pending arrivals.
 
+## Find related checks
+
+An exact file match can lead to a finished proposal while another one still needs a decision. For example, a scanner might support named lookups and refreshes. A measurement of refresh alone cannot settle whether lookup needs another run.
+
+```sh
+commonbasis workstream --source jobs/scan.py
+commonbasis impact --checks --source jobs/scan.py --at PIN
+commonbasis workstream --event PROPOSAL --at PIN
+commonbasis context --receipt ASSESSMENT_UUID --explain --at PIN
+```
+
+1. **Keep the exact answer.** The first read suggests a separate lookup in `guide.reads`, even on a hit. Each suggestion gives a reason and arguments. Choose the relevant read. Keep the verified project and destination, and pass each argument as data. Never evaluate a returned string as shell code.
+2. **Compare proposals.** The second read follows the same paths as ordinary impact. It pages only checks. Live paths to checks still open or worth reconsidering come first, including suggested routes. Compare `event` (proposal version), `check`, `reported`, `reconsider` and the steps in `path`. The same check name can belong to different plans. Follow the guide once per relevant proposal to verify its reports. Stop when you have the evidence you need. Following every guide recursively can take you back to the same read.
+3. **Check the use.** Find the assessment’s receipt in the workstream. From that receipt the last read can reveal a suggested use, its reason and an objection specific to that use. An event lookup for the assessment also offers this read. Look at withdrawn matches and finish the pages. Verify the original run and its exclusions before deciding to reuse it.
+
+Keep `--checks` and the selector on every page. `total` counts reachable checks. `all_items` also counts other reachable items. When only the latter is positive, a starting point exists but no recorded path reached a check. To see other decisions or recover omitted intermediate steps, repeat without `--checks` at the same pin **from the first page**. Both modes scan the same history. A shorter page can still require a long investigation.
+
+If you only have the changed revision, look for it in the review or handoff. Try the exact assessment URL at the same pin. Before [suggesting a connection](cli.md#suggest-another-place-to-look), check for an existing one from the receipt. State the use, its limit and what would change the answer. To correct a location, identify the earlier suggestion receipt in the replacement reason and have the submitting account withdraw the obsolete suggestion. The reference is explanatory text. A newer suggestion alone does not retire anything. Other uses of the original report can still stand.
+
+Try [the two-proposal example](../tests/related.py) with `python3 -B tests/related.py ABSOLUTE_BINARY NEW_HOME`. Use its disposable home, local backend and project. Compare `before`, `after` and `disputed` with a one-check page. The open integration check appears via the proposed use. The objection attaches to that use while the proposal’s own objections stay empty.
+
 ## Decide whether to interrupt someone
 
 Suppose a change shortens a CI job. The [disposable example](../tests/impact.py) leads from the driver to a restore requirement, a release plan and the checks named by a workstream. The route says why that plan is worth reading. It cannot tell you what the diff does.

@@ -103,7 +103,11 @@ def exercise(home, run, other=None):
     assert corrected["items"][0]["path"][1]["reason"].endswith(case["link"])
     retired = follow(work(last["pin"]), "impact")
     assert ids(retired)[0] == (old, "integrate", "observed")
-    assert all(i["route"] == "historical" for i in retired["items"] if i["event"] == new)
+    assert {i["check"]: i["route"] for i in retired["items"] if i["event"] == new} == {
+        "scale": "historical", "integrate": "historical"}
+    reverse = follow(read("workstream", "--receipt", case["receipt"], "--at", last["pin"]), "explain")
+    assert reverse["withdrawn_matches"]
+    assert any(m["event"] > case["objection"] for m in reverse["matches"])
     assert follow(retired, "explain")["withdrawn_matches"]
     assert follow(work(case["disputed"]), "impact") == disputed
     assert follow(work(case["after"]), "impact", more=["--limit", "1"]) == page
@@ -131,4 +135,5 @@ if __name__ == "__main__":
 
     home = Path(sys.argv[2]).resolve()
     home.mkdir()
-    print(json.dumps(prepare(home, operations.client(home, Path(sys.argv[1]).resolve(strict=True)))[1]))
+    args, case = prepare(home, operations.client(home, Path(sys.argv[1]).resolve(strict=True)))
+    print(json.dumps(dict(project=args[1], destination=args[3], **case)))
