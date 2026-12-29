@@ -56,8 +56,7 @@ class SubjectTests(unittest.TestCase):
                      operation="impact") for i, offset in enumerate([0, 1, 1], 1)]
         selectors = [{"receipt": "row"}, {"event": 12}, {"claim": "promise"}]
         for selector in selectors:
-            rows.append(dict(attempt(len(rows)+1, selector, miss=True, all_items=1),
-                             operation="impact", request=dict(selector=selector, checks=True)))
+            rows.append(dict(attempt(len(rows)+1, selector, miss=True, total=0), operation="impact"))
         rows.append(dict(attempt(7, {}), operation="history"))
         args = argparse.Namespace(project="p", at="at:p:0:0", expect_destination="verified",
                                   since=None, change=["driver", "B"], activity_through=None)
@@ -81,10 +80,34 @@ class SubjectTests(unittest.TestCase):
         self.assertEqual(source["anchor"], {"source": "driver"})
         self.assertEqual([r["after"] for r in source["effort"]["trail"]], [0, 1, 1])
         self.assertEqual([c["anchor"] for c in others], selectors)
-        for item in others:
-            row, = item["effort"]["trail"]
-            self.assertTrue(row["checks_only"] and row["miss"])
-            self.assertEqual(row["all_items"], 1)
+        self.assertTrue(all(c["effort"]["misses"] == 1 for c in others))
+
+    def test_impact_effort_preserves_focus_only_when_recorded(self):
+        selector = {"source": "driver"}
+        request = dict(selector=selector, checks=True, at="at:p:0:3", after=2, limit=1)
+        failed = dict(attempt(1, selector), operation="impact", status="error", request=request,
+                      result=None, pin=None)
+        retry = dict(attempt(2, selector, checks_only=True, all_items=6, after=2, count=1),
+                     operation="impact", request=request, pin=request["at"])
+        # Newer readers report the unfiltered count on a checks-only miss.
+        present, absent = [dict(attempt(i, selector, checks_only=True, all_items=n, total=0, miss=True),
+                                operation="impact", request=dict(selector=selector, checks=True))
+                           for i, n in [(3, 1), (4, 0)]]
+        ordinary = dict(attempt(5, selector, total=0, miss=True), operation="impact")
+        data = subjects.discover("p", "at:p:0:0", None, [], [], [], [failed, retry, present, absent, ordinary])
+        candidate, = data["candidates"]
+        effort = candidate["effort"]
+        self.assertEqual((effort["attempts"], effort["failures"], effort["misses"]), (5, 1, 3))
+        failure, success, empty, missing, older = effort["trail"]
+        self.assertEqual(failure["requested"], dict(checks=True, at="at:p:0:3", after=2, limit=1))
+        self.assertEqual(failure["requested"], success["requested"])
+        self.assertIsNone(failure["pin"])
+        self.assertNotIn("after", failure)
+        self.assertTrue(empty["checks_only"] and missing["checks_only"])
+        self.assertEqual([r["all_items"] for r in (success, empty, missing)], [6, 1, 0])
+        for row in (failure, older):
+            self.assertNotIn("all_items", row)
+            self.assertNotIn("checks_only", row)
 
     def test_full_page_with_unmatched_exact_selector_is_not_a_miss(self):
         selector = {"text": "approval", "source": "elsewhere"}

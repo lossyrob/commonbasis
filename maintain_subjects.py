@@ -231,8 +231,10 @@ def effort(attempts):
         row.update({key: result[key] for key in ("count", "total", "more", "miss", "unmatched",
                                                  "after", "claims", "receipts", "checks_only", "all_items")
                     if key in result})
-        if a["operation"] == "impact" and a["request"].get("checks"):
-            row["checks_only"] = True
+        if a["operation"] == "impact":
+            # A failed continuation has a request but no resolved pin or page.
+            row["requested"] = {k: a["request"][k] for k in ("at", "after", "limit", "checks")
+                                if k in a["request"]}
         trail.append(row)
     return dict(attempts=len(attempts),
                 misses=sum(r.get("miss") is True for r in trail),
