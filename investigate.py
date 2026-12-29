@@ -50,7 +50,8 @@ class Client:
         start = time.monotonic()
         result = subprocess.run([a.client, *guards, command, *options], capture_output=True,
                                 timeout=60, env=env)
-        self.calls.append(dict(command=command, bytes=len(result.stdout),
+        self.calls.append(dict(command=command, selector=int(options[1]) if command == "workstream" else None,
+                               bytes=len(result.stdout),
                                ms=round((time.monotonic() - start) * 1000)))
         require(result.returncode == 0 and not result.stderr,
                 f"{command} failed or warned, check the guarded client directly")
@@ -83,13 +84,14 @@ def pages(read, a, command, field):
                     require(row["kind"] == "receipt" and row["project"] == a.project,
                             "unknown event or project")
             require(page["read_through"] == offset, "wrong page boundary")
+        require(isinstance(items, list) and len(items) <= a.page_size, "invalid page")
         yield from items
         cursor = page["next_cursor"]
         if cursor is None:
             if command == "changes":
                 require((offset, revision) == (int(end), int(rev)), "incomplete project history")
             return
-        require(items and cursor and cursor not in seen, "invalid continuation")
+        require(items and cursor and cursor not in seen and len(seen) < int(end), "invalid continuation")
         seen.add(cursor)
         position = ["--cursor", cursor]
 
@@ -145,6 +147,14 @@ def work(read, a, receipts):
             require(checks.setdefault(int(p), cs) == cs, "conflicting connected summaries")
     invalid = invalid or set()
     require(entries.keys() | invalid == marked.keys(), "missing workstream entries")
+    route_set = set(routes)
+    require(len(routes) == len(route_set), "duplicate workstream entry")
+    for n in expected:
+        if n in entries:
+            # A response must include the entire selected stream, even when a
+            # second selector happened to supply the same record.
+            require(all((n, e) in route_set for e, item in entries.items()
+                        if item["stream"] == entries[n]["stream"]), "incomplete workstream response")
     return expected, entries, checks, sorted(invalid), sorted(routes)
 
 
@@ -152,6 +162,7 @@ def collect(read, a):
     events = list(pages(read, a, "changes", "events"))
     receipts = {r["receipt"]: r for r in events if r["kind"] == "receipt"}
     reports = list(pages(read, a, "reports", "reports"))
+    require(len(receipts) == sum(r["kind"] == "receipt" for r in events), "duplicate receipt")
     require([dict(r["arrival"], kind="receipt") for r in reports] == list(receipts.values()),
             "incomplete reports or changed history")
     return (events, reports, *work(read, a, receipts))
@@ -297,6 +308,8 @@ def query(db, imports, sql, params):
                  "like", "lower", "max", "min", "nullif", "json_extract", "json_type", "json_array_length", "replace", "round", "substr",
                  "sum", "trim", "upper", "avg", "row_number", "rank", "dense_rank"}
     db.execute("PRAGMA trusted_schema=OFF")
+    if hasattr(db, "setlimit"):
+        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 2_000_000)
     for name, body in imports.items():
         db.execute(f'CREATE VIEW "{name}" AS {body}')
     db.execute("PRAGMA query_only=ON")
@@ -340,7 +353,17 @@ def investigate(a, read):
         require(sep and name.isidentifier() and name not in params, "use distinct key=value parameters")
         params[name] = value
     sources, inventory = external(a.sources)
+    adapter = digest([p.read_text(encoding="utf-8") for p in
+                      (Path(__file__), Path(__file__).with_name("maintain_subjects.py"))])
+    definition = dict(format=1, adapter=adapter, sql=digest(sql),
+                      definitions={k: digest(v) for k, v in imports.items()})
+    model_id = digest(definition)
+    if a.expect_model is not None:
+        require(model_id == a.expect_model, "reader, scanner or SQL definitions changed")
     version = read("version")
+    if a.expect_build is not None:
+        require(version["build"] == a.expect_build, "client build changed")
+    require(version["schema"] == 4, "expected a schema 4 client")
     bundle = collect(read, a)
     events, reports, selectors, entries, checks, invalid, routes = bundle
     db = sqlite3.connect(":memory:", cached_statements=0)
@@ -350,15 +373,14 @@ def investigate(a, read):
         result = query(db, imports, sql, params)
     finally:
         db.close()
-    adapter = digest([p.read_text(encoding="utf-8") for p in
-                      (Path(__file__), Path(__file__).with_name("maintain_subjects.py"))])
-    recipe = dict(format=1, adapter=adapter, retrospective=a.retrospective,
+    recipe = dict(**definition, model=model_id, retrospective=a.retrospective,
                   engine=sqlite3.sqlite_version, pin=a.at, destination=a.expect_destination,
                   evidence=digest(events), reports=digest(reports), work=digest([entries, checks, invalid, routes]),
-                  selectors=selectors, external=inventory, definitions={k: digest(v) for k, v in imports.items()},
-                  sql=digest(sql), parameters=digest(params), result=digest(result))
+                  selectors=selectors, external=inventory, parameters=digest(params), result=digest(result))
     if a.replay:
-        saved = json.loads(a.replay.read_bytes())["recipe"]
+        prior = json.loads(a.replay.read_bytes())
+        saved = prior["recipe"]
+        require(digest(prior["result"]) == saved["result"], "saved result changed")
         require(saved == recipe, "replay changed: " + ", ".join(
             k for k in recipe if saved.get(k) != recipe[k]))
     return dict(recipe=recipe, client=version, calls=read.calls,
@@ -376,6 +398,8 @@ def main():
     for name in ("client", "backend", "project", "expect-destination", "at"):
         p.add_argument("--" + name, required=True)
     p.add_argument("--unattended-keychain", action="store_true")
+    p.add_argument("--expect-build", help="Require this verified native build digest")
+    p.add_argument("--expect-model", help="Require this reader, scanner, SQL and definitions digest")
     p.add_argument("--page-size", type=int, default=500)
     p.add_argument("--capture", action="store_true", help="Allow native activity on disposable data only")
     p.add_argument("--retrospective", action="store_true", help="Label a later interpretation of earlier inputs")

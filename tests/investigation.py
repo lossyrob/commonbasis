@@ -2,6 +2,9 @@
 import argparse
 from functools import partial
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 import uuid
 
@@ -109,6 +112,86 @@ def exercise(home, run, other=None):
 
     assert not challenges("disjoint") and challenges("overlap") == [case["overlap"]]
     return args, case
+
+
+def verify(home, exe, writer, reader, backend="local", password=None):
+    args, case = exercise(home, writer, reader)
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ, SIMPLEX_HOME=str(home))
+    env.pop("COMMONBASIS_ACTIVITY", None)
+    if password:
+        env["SIMPLEX_PG_PASSWORD"] = password
+
+    def inspect(pin, *extra, error=None):
+        result = subprocess.run(
+            [sys.executable, "-B", "investigate.py", "--client", exe, "--backend", backend,
+             *args, "--at", case["pins"][pin], *extra],
+            cwd=root, env=env, capture_output=True, timeout=90)
+        if error:
+            assert result.returncode and not result.stdout and error.encode() in result.stderr, result.stderr
+            return
+        assert result.returncode == 0, result.stderr
+        return json.loads(result.stdout)
+
+    def model(rule, use="--proposal"):
+        return ["--define", "runs=tools/investigation/runs.sql", "--define",
+                f"comparable=tools/investigation/{rule}.sql", "--sql",
+                "tools/investigation/answer.sql", "--param", f"use={use}"]
+
+    saved = home / "saved.json"
+    for pin, evidence in (("overlap", [1, 1]), ("reduced", [1, 0])):
+        earlier = inspect(pin, *model("broad"))
+        assert earlier["recipe"]["selectors"] == [case["older"], case["newer"]]
+        assert [r[-1] for r in earlier["result"]["rows"]] == evidence
+        later = inspect(pin, *model("exact"), "--retrospective")
+        assert later["recipe"]["retrospective"]
+        assert [r[-1] for r in later["result"]["rows"]] == [0, 0]
+        same = inspect(pin, *model("exact", "--work"))
+        assert [r[-1] for r in same["result"]["rows"]] == evidence
+        saved.write_text(json.dumps(earlier), encoding="utf-8")
+
+    guards = ["--expect-build", earlier["client"]["build"], "--expect-model", earlier["recipe"]["model"]]
+    inspect("reduced", *model("exact"), *guards, error="definitions changed")
+    inspect("reduced", *model("broad"), "--expect-build", "other", error="client build changed")
+    replay = inspect("reduced", *model("broad"), *guards, "--page-size", "2", "--replay", saved)
+    assert replay["recipe"] == earlier["recipe"]
+    inspect("reduced", *model("exact"), "--replay", saved, error="definitions")
+    sql = home / "question.sql"
+    sql.write_text("""
+        SELECT i.part, p.coverage, r.event, r.part
+        FROM inputs i JOIN reports p ON i.target=p.event JOIN replies r ON r.target=i.target
+        ORDER BY r.event""", encoding="utf-8")
+    result = inspect("withdrawn", "--sql", sql, "--capture")
+    assert result["result"]["rows"] == [
+        [case["part"], "partial", case["disjoint"], "(2 s)"],
+        [case["part"], "partial", case["overlap"], "jobs checked (2 s)"]]
+    def attempts(response):
+        return reader(*args, "activity", "--operation-filter", response["activity"]["operation"])["attempts"]
+
+    assert not attempts(replay)
+    recorded = attempts(result)
+    assert len(recorded) == len(result["calls"]) - 1  # version is local
+    assert all(row["status"] == "ok" and row["pin"] == case["pins"]["withdrawn"] for row in recorded)
+    assert reader(*args, "view")["pin"] == case["pins"]["withdrawn"]
+    sql.write_text("DELETE FROM events", encoding="utf-8")
+    inspect("withdrawn", "--sql", sql, error="Incomplete investigation")
+    assert writer(*args, "note", "After reversal")["event"] == case["withdrawal"] + 1
+    inspect("reduced", *model("broad"), "--replay", saved)
+    # Two revisions in one commit. Page 1 of the pair is a logical prefix.
+    draft = dict(project=case["project"], claim=dict(scope="Batch A"),
+                 holds="One batch", reason="Check the run", unknown="Other runs", next="Check again",
+                 inputs=[dict(receipt=case["receipt"], disposition="incorporated", reason="Checked")],
+                 evidence=[dict(source="run/1", revision="v1", passage="Batch A", sha256="auto")])
+    pair = [dict(draft, base=i, claim=dict(draft["claim"], id=f"run-{i}", text=f"Run {i}"))
+            for i in (1, 2)]
+    path = home / "pair.json"
+    path.write_text(json.dumps(pair), encoding="utf-8")
+    preview = writer(*args, "preview-set", path)
+    case["pins"]["pair"] = writer(*args, "publish-set", path, "--digest", preview["digest"])["pin"]
+    sql.write_text("SELECT revision, claim FROM reviews ORDER BY revision", encoding="utf-8")
+    full = inspect("pair", "--sql", sql, "--page-size", "1")
+    assert full["result"]["rows"][-2:] == [[2, "run-1"], [3, "run-2"]]
+    assert "logical prefix" in full["coverage"]["scope"].lower()
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 Leave routine work on the verified `commonbasis` command. To try an intermediate revision, invoke its separate `commonbasis-dev` executable by path. Returning to stable is just the next call to `commonbasis`. There is no development service, selector in the database or change to the scheduled command.
 
+For an optional local SQL investigation, see [Revisit an investigation](investigation.md). It requires a separate invocation.
+
 ## Prepare a trusted revision
 
 1. Check the source and dependencies you intend to run. Record the full commit, the stable client's `version` (including `install` and `build`), project UUID and independently verified [destination](cli.md#verify-a-project-destination). Keep the stable rollback build available.

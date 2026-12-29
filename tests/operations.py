@@ -21,6 +21,7 @@ import corrections
 import discover
 import guided
 import impact
+import investigation
 import participation
 import reconsider
 import reconcile
@@ -897,6 +898,7 @@ def local_recovery(home, launcher):
     reconcile.exercise(home, run)
     impact.exercise(home, run)
     related.exercise(home, run)
+    investigation.verify(home, launcher, run, run)
     workstream.exercise(home, run)
     discover.exercise(home, run)
     guided.exercise(home, run)
@@ -997,6 +999,7 @@ def postgres_recovery(container, url, ca, password):
         reconcile.exercise(home, original, client(second, exe, "team", password))
         impact.exercise(home, original, client(second, exe, "team", password))
         related.exercise(home, original, client(second, exe, "team", password))
+        investigation.verify(second, exe, original, client(second, exe, "team", password), "team", password)
         workstream.exercise(home, original, client(second, exe, "team", password))
         discover.exercise(home, original, client(second, exe, "team", password))
         guided.exercise(home, original, client(second, exe, "team", password))
@@ -1007,6 +1010,7 @@ def postgres_recovery(container, url, ca, password):
 
 if __name__ == "__main__":
     subprocess.run([sys.executable, "-B", Path(__file__).with_name("test_rc_rehearsal.py")], check=True)
+    subprocess.run([sys.executable, "-B", Path(__file__).with_name("test_investigate.py")], check=True)
     with tempfile.TemporaryDirectory(prefix="simplex test ") as temp:
         root = Path(temp)
         release, debug = binary("release"), binary("debug")
