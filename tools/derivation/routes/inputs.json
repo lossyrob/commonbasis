@@ -1,0 +1,63 @@
+{
+  "scope": "Selected-input routes into return and reduce at 2:4 and many at 7:31 or the alternate 8:32. Positions are per destination, one-based before preview. Bounds are availability to rank and guide, independent of response length.",
+  "through": "2026-12-29T17:27:22Z",
+  "sources": {
+    "file": "a451e7d tests/discover.py:17-30,41-61. Original is exact, bench is not an anchor. reduce cites the file directly.",
+    "bird": "a451e7d tests/discover.py:149-159. The first six of twelve words and the file note are selected. Only the file note matches the source.",
+    "continuation": "Assume immediate r8 many reselects just 18-23, same text and evidence, no intervening events. Add --claim many. No dispute or reply.",
+    "order": "a451e7d src/store/discover.rs:184-186,279-292,358-367,435-465. Input-event order, last selection by claim. Positions and revisions transcribed by the author.",
+    "bounds": "a451e7d src/store/discover.rs:516-531,565-580 uses all routes. For these cases 7 suffices. Test the proposed insertion cap by changing the review positions to 6."
+  },
+  "inventory": {
+    "e1":"discover", "e2":"discover", "e3":"discover", "e4":"discover",
+    "e18":"discover", "e19":"discover", "e20":"discover", "e21":"discover", "e22":"discover", "e23":"discover",
+    "e24":"discover", "e25":"discover", "e26":"discover", "e27":"discover", "e28":"discover", "e29":"discover",
+    "e30":"discover", "e31":"discover", "e32":"discover"
+  },
+  "complete": {
+    "discover": {
+      "members":["e1","e2","e3","e4","e18","e19","e20","e21","e22","e23","e24","e25","e26","e27","e28","e29","e30","e31","e32"],
+      "why":"All candidate notes and destinations for just these incoming selected_input comparisons. No earlier input to many. e18-e23 and e30 keep the same destination and order in both many queries. No claim about other route types."
+    }
+  },
+  "records": {
+    "e1":{"claims":{"file":["anchor","exact","selected"]}},
+    "e2":{"claims":{"file":["file-review"],"bounds":["review","!selected"]}},
+    "e3":{"claims":{"file":["!anchor","!exact","selected"]}},
+    "e4":{"claims":{"file":["direct","exact"],"bounds":["review","!selected"]}},
+    "e18":{"claims":{"bird":["anchor","!exact","selected"]}},
+    "e19":{"claims":{"bird":["anchor","!exact","selected"]}},
+    "e20":{"claims":{"bird":["anchor","!exact","selected"]}},
+    "e21":{"claims":{"bird":["anchor","!exact","selected"]}},
+    "e22":{"claims":{"bird":["anchor","!exact","selected"]}},
+    "e23":{"claims":{"bird":["anchor","!exact","selected"]}},
+    "e24":{"claims":{"bird":["anchor","!exact","!selected"]}},
+    "e25":{"claims":{"bird":["anchor","!exact","!selected"]}},
+    "e26":{"claims":{"bird":["anchor","!exact","!selected"]}},
+    "e27":{"claims":{"bird":["anchor","!exact","!selected"]}},
+    "e28":{"claims":{"bird":["anchor","!exact","!selected"]}},
+    "e29":{"claims":{"bird":["anchor","!exact","!selected"]}},
+    "e30":{"claims":{"bird":["anchor","exact","selected"]}},
+    "e31":{"claims":{"bird":["word-query"],"bounds":["review","!selected"]}},
+    "e32":{"claims":{"continuation":["claim-query","exact"],"bounds":["review","!selected"]}}
+  },
+  "attributes": {
+    "e1":{"claim":"return","position":"1","revision":"1"},
+    "e2":{"claim":"return","position":"7","revision":"1"},
+    "e3":{"claim":"reduce","revision":"2"},
+    "e4":{"claim":"reduce","position":"7","revision":"2"},
+    "e18":{"claim":"many","position":"1","revision":"8"},
+    "e19":{"claim":"many","position":"2","revision":"8"},
+    "e20":{"claim":"many","position":"3","revision":"8"},
+    "e21":{"claim":"many","position":"4","revision":"8"},
+    "e22":{"claim":"many","position":"5","revision":"8"},
+    "e23":{"claim":"many","position":"6","revision":"8"},
+    "e30":{"claim":"many","position":"7","revision":"7"},
+    "e31":{"claim":"many","position":"7","revision":"7"},
+    "e32":{"claim":"many","position":"7","revision":"8"}
+  },
+  "notes":[
+    "Input revision denotes last selection at the continuation only for many. The ranking model uses no revision comparison. All seven were selected at 7:31.",
+    "Review position is the available upper bound, input position is the selected route ordinal. See order and bounds. Unselected or unanchored inputs have no route ordinal."
+  ]
+}

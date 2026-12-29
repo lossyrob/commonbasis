@@ -1,0 +1,8 @@
+{
+  "format":1,
+  "target":"discover",
+  "checks":{
+    "comparison":{"goal":"compare","source":"src/store/discover/guide.rs","revision":"a451e7d:57-58","next":"Verify that the trace prompts comparison with the earlier selection."},
+    "fallback":{"goal":"inspect","source":"src/store/discover/guide.rs","revision":"a451e7d:59-60","next":"Check availability of the selected-input fallback separately."}
+  }
+}

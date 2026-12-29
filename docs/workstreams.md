@@ -21,6 +21,8 @@ Even a hit can lead to an older plan. [Find related checks](impact.md#find-relat
 
 In the [comparison example](../tests/workstream.py), the maintainer can ask for an independently derived reference and repeat just that comparison. The delivery check depends on it. The control used only the reporting format and has its own reference. A separate rollout delay does not affect either comparison. The original match remains a reported observation. Independence needs review. A redesign that drops the dependency also needs its own evidence.
 
+To [compute which uses still have support](derivation.md), start with this exact proposal event, its receipt and the full pin. Compare the conditional follow-up against the recorded reports before asking the owner to change anything.
+
 ## Reconstruct a delegation
 
 Suppose a director receives “proceed” for a prototype and later “done” after two competing revisions. **The factory coordinating the work decides who may act.** CommonBasis preserves reports of the instructions and their limits. Verify the original direction before using either reply.

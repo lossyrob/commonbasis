@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "target": "98b62d9",
+  "complete": {
+    "8b16f39": {
+      "members": [
+        "52475526738/1/162337371605/8/verify",
+        "52475526738/1/162337371605/10/verify",
+        "52475526738/1/162337371624/8/verify",
+        "52475526738/1/162337371624/10/verify"
+      ],
+      "why": "Both native jobs in attempt 1, both recovery steps including skips. See docs/coverage.md and the jobs source."
+    },
+    "98b62d9": {
+      "members": [
+        "52483285344/1/162363137023/8/verify",
+        "52483285344/1/162363137023/10/verify",
+        "52483285344/1/162363137091/8/verify",
+        "52483285344/1/162363137091/10/verify"
+      ],
+      "why": "Both native jobs in attempt 1, both recovery steps including skips. See docs/coverage.md and the jobs source."
+    }
+  },
+  "checks": {
+    "either": {
+      "source": "docs/coverage.md",
+      "revision": "WS2-v1",
+      "goal": "either-v1",
+      "next": "Verify one qualifying local exercise."
+    },
+    "guide": {
+      "source": "docs/comparison.md#what-to-cite",
+      "revision": "WS2-v1",
+      "goal": "either-v1",
+      "next": "Check the cited Linux dispatch or replace the citation with a verified Linux example.",
+      "cite": "52483285344/1/162363137091/8/verify",
+      "citation": "linux-installed-v1"
+    },
+    "windows": {
+      "source": "docs/comparison.md#windows-evidence",
+      "revision": "WS2-v1",
+      "goal": "windows-v1",
+      "next": "Check Windows dispatch independently."
+    },
+    "both": {
+      "source": "docs/coverage.md#check-the-handoff",
+      "revision": "WS2-v1",
+      "goal": "both-v1",
+      "next": "Verify Linux and Windows separately."
+    },
+    "joint": {
+      "source": "docs/coverage.md",
+      "revision": "WS2-v1",
+      "goal": "joint-v1",
+      "next": "Find one installed TLS exercise or ask the owner to narrow the claim."
+    }
+  }
+}

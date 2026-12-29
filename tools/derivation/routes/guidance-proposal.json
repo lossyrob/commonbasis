@@ -1,0 +1,8 @@
+{
+  "kind":"proposal",
+  "intent":"Retain the evidence for trace advice after the hypothetical replacement.",
+  "checks":[
+    {"id":"comparison","consumer":"Guide owner","outcome":"Keep a changed selection available for comparison.","verify":"Check for an earlier last selection."},
+    {"id":"fallback","consumer":"Guide owner","outcome":"Keep at least one selected input available.","verify":"Check the lower-priority advice premise independently."}
+  ]
+}

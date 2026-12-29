@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "atoms": {
+    "anchor":"The input is an expansion anchor for this query.",
+    "selected":"A note selected at least once by the named destination by this pin.",
+    "exact":"An exact selector matches this event.",
+    "review":"This event is a current review for the query being compared.",
+    "file-review":"Reviewed return in the early file lookup.",
+    "direct":"Reviewed reduce with a direct citation in the early file lookup.",
+    "word-query":"Reviewed many at the fixture query.",
+    "claim-query":"Reviewed many in the hypothetical continuation."
+  },
+  "definitions": {
+    "available": {
+      "author":"WS2 outside relationship author",
+      "why":"A selected anchor reaches its own current review only within the supplied inclusive input bound. Compare route ordinals, not raw event numbers. Assumes a single matching claim per selected note and fixed ordered routes for these queries.",
+      "slots":["input","destination"],
+      "test":["all",["has","input","selected"],["has","input","anchor"],["has","destination","review"],
+        ["same","input","destination","claim"],
+        ["any",["before","input","destination","position"],["same","input","destination","position"]]]
+    },
+    "exact-input": {
+      "author":"WS2 outside relationship author",
+      "why":"An available selected input from an exact starting event contributes tier 4 under discover.rs:94-101,139-168.",
+      "slots":["destination"],
+      "test":["some","note",["all",["use","available","note","destination"],["has","note","exact"]]]
+    },
+    "ranking": {
+      "author":"WS2 outside relationship author",
+      "why":"Look for tier 4 into the review in the Bluebird query without a claim selector.",
+      "slots":[],
+      "test":["some","d",["all",["is","d","e31"],["has","d","word-query"],["use","exact-input","d"]]]
+    },
+    "second": {
+      "author":"WS2 outside relationship author",
+      "why":"Check the other selected-input route independently at the earlier file pin.",
+      "slots":[],
+      "test":["some","d",["all",["is","d","e2"],["has","d","file-review"],["use","exact-input","d"]]]
+    },
+    "first": {
+      "author":"WS2 outside relationship author",
+      "why":"A direct reviewed source match contributes tier 5 regardless of incoming routes.",
+      "slots":[],
+      "test":["some","d",["all",["is","d","e4"],["has","d","direct"],["has","d","exact"],["has","d","review"]]]
+    },
+    "compare": {
+      "author":"WS2 outside relationship author",
+      "why":"With no dispute or reply, an available selection predating the current review triggers the comparison advice. See guide.rs:55-64. Assume last selections never exceed the current revision.",
+      "slots":[],
+      "test":["some","d",["all",["is","d","e32"],["has","d","claim-query"],
+        ["some","note",["all",["use","available","note","d"],["before","note","d","revision"]]]]]
+    },
+    "inspect": {
+      "author":"WS2 outside relationship author",
+      "why":"The fallback advice requires some available selected input. Apply it only after ruling out higher branches in guide.rs:55-64.",
+      "slots":[],
+      "test":["some","d",["all",["is","d","e32"],["has","d","claim-query"],
+        ["some","note",["use","available","note","d"]]]]
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "material",
+  "author": "WS2 second policy author",
+  "why": "Prioritize the work needed for this use. A surviving alternative can cover the goal but cannot replace a named citation, settle a dispute or discharge a prerequisite. Keep means no extra review under this policy. Native prompts and the owner's obligations still apply.",
+  "rules": [
+    {
+      "any": ["dispute", "claim", "borrowed", "requires"],
+      "attention": "inspect",
+      "reason": "Follow the native objection or dependency to the original work and check its disposition."
+    },
+    {
+      "any": ["scope_unknown"],
+      "attention": "inspect",
+      "reason": "Establish what each report covers before comparing results."
+    },
+    {
+      "any": ["different_scope"],
+      "attention": "inspect",
+      "reason": "Separate the reports by scope and identify which applies to this use."
+    },
+    {
+      "any": ["contradict"],
+      "attention": "inspect",
+      "reason": "Observed and contradicted reports cover the same scope. Ask the owner to resolve the conflict."
+    },
+    {
+      "any": ["mixed"],
+      "attention": "inspect",
+      "reason": "Compare the evidence and outstanding work behind the different assessments of the same scope."
+    },
+    {
+      "any": ["contradicted", "unknown", "deferred", "agree"],
+      "unless": ["observed"],
+      "attention": "inspect",
+      "reason": "Check the unresolved assessment with the owner even if several reports agree."
+    },
+    {
+      "any": ["native", "multiple_reports"],
+      "unless": ["agree"],
+      "attention": "inspect",
+      "reason": "Check the remaining native review prompt."
+    },
+    {
+      "any": ["identity_unknown", "applicability"],
+      "attention": "inspect",
+      "reason": "Establish the identity and scope of the evidence before relying on the result."
+    },
+    {
+      "any": ["disputed_exclusion"],
+      "attention": "inspect",
+      "reason": "Verify the contested reason for ruling out a candidate."
+    },
+    {
+      "any": ["citation_due"],
+      "attention": "inspect",
+      "reason": "Verify or replace the particular citation even if another example covers the goal."
+    },
+    {
+      "any": ["prerequisite_due"],
+      "attention": "inspect",
+      "reason": "Trace the unresolved prerequisite before relying on this dependent check."
+    },
+    {
+      "any": ["goal_due"],
+      "attention": "inspect",
+      "reason": "No sufficient route establishes this requirement. Verify the missing premise or revisit the requirement with its owner."
+    },
+    {
+      "any": ["citation_changed", "moved", "mapping_changed"],
+      "attention": "inspect",
+      "reason": "Verify the evidence at the changed use even if the verdict stayed the same."
+    },
+    {
+      "any": ["requirement_changed", "origins_changed", "verdict_changed"],
+      "attention": "inspect",
+      "reason": "Compare the earlier requirement, evidence and result with the current ones before carrying forward a judgment."
+    },
+    {
+      "any": ["agree"],
+      "attention": "keep",
+      "reason": "Reports agree on an observation in the same stated scope. Preserve the separate reports and the native prompt."
+    },
+    {
+      "any": ["observed", "unreported"],
+      "attention": "keep",
+      "reason": "A sufficient route still covers this use. Keep any doubts about other routes visible and verify owner reports separately."
+    }
+  ],
+  "otherwise": "inspect"
+}

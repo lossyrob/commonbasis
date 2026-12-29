@@ -1,6 +1,6 @@
 # Which evidence can I still cite?
 
-A reviewer wants to cite the Linux TLS test in place of local recovery for an **installed launcher**. What would that substitution lose? This page maintains the [original review question](https://github.com/lossyrob/commonbasis/discussions/215#discussioncomment-20873625). The [workflow](../.github/workflows/cli.yml) leads here through the [coverage guide](coverage.md). See [the decision](#what-to-cite) after checking the evidence yourself.
+A reviewer wants to cite the Linux TLS test in place of local recovery for an **installed launcher**. What would that substitution lose? This page maintains the [original review question](https://github.com/lossyrob/commonbasis/discussions/215#discussioncomment-20873625). The [workflow](../.github/workflows/cli.yml) leads here through the [coverage guide](coverage.md). See the [original decision](#what-to-cite) after checking the evidence yourself. The [maintained citation](launcher.md#citing-an-installed-client) moved. The calculation below preserves the WS1 reading.
 
 Run the optional [local reader](../compare.py) with Python 3.9+ from the checkout. Use `python` or `py -3` on Windows. It reads three trusted files. It never opens a project, contacts a service or runs code from the files. A separate [SQL investigation](investigation.md) needs permission to read the entire project history through its cutoff.
 
@@ -38,6 +38,10 @@ python3 -B compare.py tools/investigation/launcher.json tools/investigation/p13.
 ```
 
 Under that objection B8 still qualifies conditionally. **Before citing B8 for installation, the guide maintainer would need to verify the wrapper's actual dispatch or find another matching execution.** The Linux result under the broad rule survives. No such bypass was observed. This exercise neither changes CI requirements nor establishes release reliance.
+
+## Windows evidence
+
+For the Windows checklist use [the separate Windows exercise](https://github.com/lossyrob/commonbasis/actions/runs/52483285344/job/162363137023#step:8:1) on the second attempt-1 inventory. Check the common step 8 harness as well as this job before carrying it forward.
 
 ## Check a different claim
 

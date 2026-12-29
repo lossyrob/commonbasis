@@ -1,0 +1,9 @@
+{
+  "format":1,
+  "target":"discover",
+  "checks":{
+    "winner":{"goal":"ranking","source":"tests/discover.py","revision":"a451e7d:149-159","next":"Check the winner, preview order and omitted count."},
+    "direct":{"goal":"first","source":"tests/discover.py","revision":"a451e7d:53-56","next":"Verify the direct citation on page one."},
+    "indirect":{"goal":"second","source":"tests/discover.py","revision":"a451e7d:58-61","next":"Verify the second page against the same pin."}
+  }
+}
