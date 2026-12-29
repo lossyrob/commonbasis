@@ -1312,12 +1312,12 @@
     "derivationGuide": {
       "source": "docs/derivation.md",
       "observed": "Start from a specific citation or workstream check. Read raw reports and conditional support separately. Evidence definitions, use mappings and coverage are supplied by the investigator.",
-      "sha256": "23f2e4795b479b6a29bb4c2d4e9e61d1030dab0af43ef4ddf669fa0f521052bd"
+      "sha256": "51b4dd13606799c48e4a5e4967f19ba2a655cde8d560c964ecd51ebb23e2df28"
     },
     "derivationEntry": {
       "source": "reason.py",
       "observed": "A local reader projects one pinned workstream through native reconciliation and checks which outcomes remain unproven. The supplied receipt verifies the exact proposal.",
-      "sha256": "85c52c8016099f6c3125dca77eba5a90ab08a5f2c2928c274f251ca29b6b4028"
+      "sha256": "13e1e403f32eeba04ac3600e82f4c4b64f11b5bf94be91056f7b6a85d17bddaf"
     },
     "derivationRules": {
       "source": "relations.py",
@@ -1332,7 +1332,7 @@
     "derivationChecks": {
       "source": "tests/derivation.py",
       "observed": "Disposable proposals exercise multiple reports, loss of a cited premise, affected obligations and an outside route relationship on both store paths.",
-      "sha256": "37f9f41dce9cf0ad4e074ecca0df41fc5ff00be1322eeaed0139e0ba60ab3bb9"
+      "sha256": "a6f2e889927ee6df600a546e54125bcbad776f3f389413d8f539ba3badefa595"
     }
   },
   "commitments": {

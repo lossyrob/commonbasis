@@ -50,17 +50,18 @@ def verify(home, exe, writer, backend="local", password=None):
     if password:
         env["SIMPLEX_PG_PASSWORD"] = password
 
-    def inspect(model, pin, *extra, error=None, inventory="tools/investigation/p13.json"):
+    def inspect(model, pin, *extra, error=None, inventory="tools/investigation/p13.json", summary=False):
         result = subprocess.run(
             [sys.executable, "-B", "reason.py", model, inventory,
              "--library", EXAMPLE / "launcher.json", "--client", exe, "--backend", backend,
-             *args, "--at", pin, "--json", *extra],
-            cwd=ROOT, env=env, capture_output=True, timeout=90)
+             *args, "--at", pin, *([] if summary else ["--json"]), *extra],
+            cwd=ROOT, env=dict(env, PYTHONIOENCODING="cp1252") if summary else env,
+            capture_output=True, timeout=90)
         if error:
             assert result.returncode and not result.stdout and error.encode() in result.stderr, result.stderr
             return
         assert result.returncode == 0, result.stderr
-        return json.loads(result.stdout)
+        return result.stdout.decode("utf-8") if summary else json.loads(result.stdout)
 
     base = EXAMPLE / "guide.json"
     objection = EXAMPLE / "objection.json"
@@ -87,6 +88,12 @@ def verify(home, exe, writer, backend="local", password=None):
     saved.write_text(json.dumps(old), encoding="utf-8")
     moved = ["--change", EXAMPLE / "current.json", "--before", saved]
     policy = ["--policy", EXAMPLE / "material.json"]
+    # Redirected Windows text output must handle both fixed and supplied Unicode.
+    unicode_use = home / "unicode.json"
+    unicode_use.write_text(json.dumps({"checks": {"guide": {"next": "検証 Δ"}}}), encoding="utf-8")
+    output = inspect(base, held, *moved, "--change", objection, *policy, "--check", "guide",
+                     "--change", unicode_use, summary=True)
+    assert "→ inspect" in output and "検証 Δ" in output and "conditional" in output
     after = inspect(base, held, *moved, "--change", objection, *policy)
     guide = after["checks"]["guide"]
     assert "moved" in guide["signals"] and guide["priority"]["attention"] == "inspect"

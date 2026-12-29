@@ -99,25 +99,31 @@ def derive(args):
 
 
 def summary(answer, keys):
-    print(answer["scope"])
-    print("Proposal", answer["binding"]["proposal"], "at", answer["pin"])
+    lines = []
+
+    def line(*items):
+        lines.append(" ".join(map(str, items)))
+
+    line(answer["scope"])
+    line("Proposal", answer["binding"]["proposal"], "at", answer["pin"])
     for row in answer["replaced_challenges"]:
-        print("Check scope. Change", row["change"], "replaced the prior challenge list.")
+        line("Check scope. Change", row["change"], "replaced the prior challenge list.")
     if not keys:
-        print("No declared route. Search beyond the supplied links.")
+        line("No declared route. Search beyond the supplied links.")
     for key in keys:
         check = answer["checks"][key]
         use = check["use"] or {}
         citation = check["citation"]
-        print(key, use.get("source", "(native)"), "→", check["priority"]["attention"])
-        print("  goal", check["goal"]["state"], "· citation",
+        line(key, use.get("source", "(native)"), "→", check["priority"]["attention"])
+        line("  goal", check["goal"]["state"], "· citation",
               use.get("cite", ""), citation["state"] if citation else "—",
               "· owed", ", ".join(check["owed"]) or "none under these premises")
-        print("  signals", ", ".join(check["signals"]))
+        line("  signals", ", ".join(check["signals"]))
         if check["changes"]:
-            print("  changes", json.dumps(check["changes"], ensure_ascii=False))
-        print("  verify", check["draft"]["next"])
-    print("Use --json for full premises, exclusions, raw prompts, draft actions and native comparison.")
+            line("  changes", json.dumps(check["changes"], ensure_ascii=False))
+        line("  verify", check["draft"]["next"])
+    line("Use --json for full premises, exclusions, raw prompts, draft actions and native comparison.")
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -155,7 +161,7 @@ def main():
             require(len(raw) <= 16000000, "incomplete reading, split the question")
             sys.stdout.buffer.write(raw + b"\n")
         else:
-            summary(answer, keys)
+            sys.stdout.buffer.write(summary(answer, keys).encode("utf-8"))
     except (ValueError, AttributeError, KeyError, IndexError, OSError, OverflowError, TypeError,
             RecursionError, subprocess.TimeoutExpired) as ex:
         p.exit(1, f"Incomplete reading ({args.operation}): {ex}\n")
