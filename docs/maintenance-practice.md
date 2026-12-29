@@ -56,6 +56,37 @@ When available, [look for contributions](cli.md#find-contributions-while-you-wor
 
 If the new reason names the old suggestion, match that ID to `via.receipt` in `withdrawn_matches`. Read that suggestion's replies even if the withdrawal never appeared at the new file. If the replacement is missing or ambiguous, leave it open. Neither order, a shared report nor a shared path establishes replacement. A suggestion starts pending. It is not proof, a reviewed correction or an owner's action.
 
+## Start with a changed component and revision
+
+Read the diff and the invocation that exercised it. What change would make an earlier result unsafe to use? Search ordinary review and handoffs for the **tested revision**, not just the filename or final merge. Stop if those sources suffice.
+
+If authorized to scan the whole project, add `--change SOURCE REVISION` to the [scanner](../maintain_subjects.py). Optionally provide a bounded local copy of handoffs with `--handoffs FILE`. Use a UTF-8 JSON list in reading order. Keep each exact locator (including fragments), the handoff's own revision and the passage. No proposal, owner or expected check is needed.
+
+```json
+[{"source":"run/1","revision":"v1","passage":"Tested standalone note refresh at abc0123. No named lookup."}]
+```
+
+```sh
+python3 -B maintain_subjects.py --client ABSOLUTE_CLI --backend NAME --project UUID \
+  --expect-destination FINGERPRINT --at PIN --change jobs/scan.py abc01234abc01234abc01234abc01234abc01234 \
+  --handoffs handoffs.json
+```
+
+The scanner adds `change` using the history and reports already read. It neither fetches nor publishes handoffs. Keep the output private. The project pin **does not date external passages**. Save their versions separately and include only evidence available at the decision. `--returns` rereads the local file each time.
+
+1. **Find the clue.** `handoffs_checked` counts all supplied passages. `handoffs` points to matches by zero-based `index`, locator and version. `mention` gives the first matching revision spelling in a passage or note. A full 40- or 64-digit hex ID also finds isolated prefixes of at least seven hex digits. Other revisions match literally as separate tokens. Verify short IDs and read the original exclusions.
+2. **Check the use.** `records` lists exact component locators (`component`), locators of matching handoffs (`handoff`) and revision mentions in project event order. Compare `revision` with the relevant source version. A mismatch calls for inspection, not an automatic repeat. For a citation read `history` at `review` and check the zero-based `evidence` position. For a reported assessment use `workstream --event EVENT --at PIN` to verify the exact proposal, check and dependencies. A mention alone cannot establish reliance.
+3. **Check the connection.** Even on an exact hit, inspect `change.suggestions`. Follow `original`, `suggestion` and its `replies` into `receipts`. Check `withdrawn`. Run `context --receipt ORIGINAL --explain --at PIN` in reverse and finish every page. Compare [impact](impact.md) with the exact workstream read. A quiet assessment can coexist with a challenge to its use. No direct suggestion here doesn't rule out impact.
+
+In the authorized handoff, draft the missing or stale step with its source, use, check and revisit condition. Record the reason to decline an alternative and what could reopen it. Count input preparation, discarded leads, pages and follow-ups through verification.
+
+**Known controls, not blind discovery.** In [discussion 79](https://github.com/lossyrob/commonbasis/discussions/79) from 17:00:00 through 20:31:04 UTC on Dec 28, 2026, 30 comments and replies contained 52,093 UTF-8 body bytes. A substring search for `maintain_subjects.py` found seven bodies: six concerned earlier work and one named `test_maintain_subjects.py`. The scanner found three passages for each tested revision. Ordinary revision search works too.
+
+- [The change in #208](https://github.com/lossyrob/commonbasis/commit/73baa27d3d3294dcf9178998449ed089ecfb78cc) avoided repeat reads. The [20:27:52 handoff](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20848073) named the revision and comparison. The [result](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20848116) and [assessment](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20848167) tied it to the scale check. Recheck if the scanner defers work or changes which evidence reaches the reader before reliance. Follow the withdrawal and original objection, not just the first page.
+- [The earlier change in #206](https://github.com/lossyrob/commonbasis/pull/206) added a named workstream read. Its [handoff](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20843178), [two reads](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20843209) and [assessment](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20843324) establish different coverage. Decline the scale timing here: the [driver](https://github.com/lossyrob/commonbasis/blob/73baa27d3d3294dcf9178998449ed089ecfb78cc/test_maintain_subjects.py#L677-L679) used `--work`, not `--proposal`. Reopen with comparable runs including that lookup.
+
+Ordinary review supplied the behavior and exclusions. The missing step was finding the assessment locator. In the [reported replay](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20848698) at `69:193`, 28 discovery items and six impact items from the file missed proposal 187. The [assessment locator](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20857353) led to 191 and 187 with integration open. Suggestion 194 made that use reachable. Only 195 reported integration. [Delivery review](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20849106) did not review the suggestion. Public timestamps date clues, not when anyone saw them.
+
 ## Maintain a question people will need again
 
 An editor got a “proceed” for a guide. Now someone wants to integrate the guide and a tool together. A late “done” could answer the first request without addressing the second. That question may be worth maintaining before anyone searches for it. A dozen retries of one lookup might only warrant improving the wording of a single handoff.
@@ -84,6 +115,8 @@ The scanner prints JSON. Keep it private: it can contain search text, excerpts, 
 **Account for effort.** The scanner sets `COMMONBASIS_ACTIVITY=off` on its own CLI calls. A fixed activity end isolates this pass, not the next. Suppressing capture keeps authorized read-only work read-only and avoids recording a bulk scan as future demand. Save `calls` (client stdout bytes and elapsed milliseconds per command), both cutoffs, input revisions and gaps in the authorized handoff. Record time spent reading, resolving disagreements and revising separately.
 
 Only with permission to read shared [activity](activity.md), add `--activity-through N`, using `through` from `activity`, **not** a project event. This is a separate window: attempts may refer to different pins. Check `cleared_through`, failures, missing sizes and unrecorded work. `effort` groups exact selectors across recorded lookups, including retries and pages, not independent people. For separately authorized follow-through, give ordinary CLI calls a distinct `--session` and group retries with `--operation-id`. Save the attempt IDs and compare them with the trail on the next pass. Set known maintenance calls aside when estimating other demand. A label alone neither proves origin nor filters anything.
+
+Compare the same project pin with activity omitted and with one fixed authorized cutoff. `activity.attempts` includes operations such as history that have no candidate selector. `effort` also groups `impact` by source, receipt, event or claim. Inspect page offsets and the operation on each attempt. A `checks_only` miss with positive `all_items` means no matching checks, not an absent starting point. Repeated pages can raise measured effort without establishing demand or reliance. Supplied consequences stay first; `change` does not use traffic.
 
 **Check the particular hit.** On clients with `discover`, `unmatched` describes the whole query. A full page can have `unmatched: ["source"]` with `miss: false`; `all_terms_in_one_record` means no single record covered all retained words. Even an empty list does not mean the first item matched every word. Compare its `matched_terms` with `term_count` and inspect the route at that pin. In a [paired return](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20816122), “Can we still proceed?” had 70 hits. Adding the guide locator brought the reviewed subject to the top. Check its scope before relying on it.
 
