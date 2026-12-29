@@ -1292,7 +1292,7 @@
     "coverageExample": {
       "source": "docs/coverage.md",
       "observed": "In run 52475526738, attempt 1, the investigation used local SQLite on Windows and Linux. Only Linux supplied the PostgreSQL over TLS example. Removing the Windows observation hypothetically changes the support for SQLite while leaving the Linux example intact.",
-      "sha256": "96e965063d7e8a3b466fbf9c46d8bc2f9f3043657d1e142c9d79378048e86d5d"
+      "sha256": "06149219a6444b61182823f4c3ca02fcf8f5a8541ac54bd84b7a0f606a5fbf7d"
     }
   },
   "commitments": {
