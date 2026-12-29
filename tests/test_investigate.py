@@ -54,6 +54,12 @@ class InvestigationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "wrong workstream"):
             sql.work(lambda *_: answer("workstream", "--event", "1"), args, receipts)
 
+        entries[1]["stream"] = 2
+        entries[1]["entry"]["action"]["checks"][0]["uses"] = [dict(proposal=1, relies=False)]
+        sql.work(answer, args, receipts)
+        with self.assertRaisesRegex(ValueError, "incomplete connected"):
+            sql.work(incomplete, args, receipts)
+
     def test_external_inventory_and_arrival(self):
         row = dict(id="a", locator="file", revision="1", body="earlier result",
                    effective="2025-01-01", available="2025-03-01T00:00:00Z")

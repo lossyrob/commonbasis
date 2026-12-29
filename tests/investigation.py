@@ -173,6 +173,14 @@ def verify(home, exe, writer, reader, backend="local", password=None):
     assert len(recorded) == len(result["calls"]) - 1  # version is local
     assert all(row["status"] == "ok" and row["pin"] == case["pins"]["withdrawn"] for row in recorded)
     assert reader(*args, "view")["pin"] == case["pins"]["withdrawn"]
+    sql.write_text("""
+        SELECT e.event, w.proposal FROM events e JOIN entries w USING(event)
+        JOIN routes r USING(event) JOIN checks c ON c.proposal=w.proposal AND c.check_id=w.check_id
+        WHERE e.event=:n AND w.event=:n AND r.event=:n AND r.selector=:p AND c.proposal=:p""",
+                   encoding="utf-8")
+    numbered = inspect("withdrawn", "--sql", sql, "--param", f"n={case['assessment']}",
+                       "--param", f"p={case['newer']}")
+    assert numbered["result"]["rows"] == [[case["assessment"], case["newer"]]]
     sql.write_text("DELETE FROM events", encoding="utf-8")
     inspect("withdrawn", "--sql", sql, error="Incomplete investigation")
     assert writer(*args, "note", "After reversal")["event"] == case["withdrawal"] + 1

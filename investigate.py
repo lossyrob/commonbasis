@@ -149,12 +149,19 @@ def work(read, a, receipts):
     require(entries.keys() | invalid == marked.keys(), "missing workstream entries")
     route_set = set(routes)
     require(len(routes) == len(route_set), "duplicate workstream entry")
-    for n in expected:
-        if n in entries:
-            # A response must include the entire selected stream, even when a
-            # second selector happened to supply the same record.
-            require(all((n, e) in route_set for e, item in entries.items()
-                        if item["stream"] == entries[n]["stream"]), "incomplete workstream response")
+    # Every entry in a stream and every connected stream must occur on
+    # exactly the same routes. Check both directions, including references.
+    selectors = {e: set() for e in entries}
+    for n, e in routes:
+        selectors[e].add(n)
+    for event, item in entries.items():
+        route = selectors[event]
+        require(route == selectors[item["stream"]], "incomplete workstream response")
+        action = item["entry"]["action"]
+        if action["kind"] == "proposal":
+            for check in action["checks"]:
+                for use in check.get("uses", []):
+                    require(route == selectors[use["proposal"]], "incomplete connected response")
     return expected, entries, checks, sorted(invalid), sorted(routes)
 
 
@@ -171,18 +178,20 @@ def collect(read, a):
 # Preserve history and direct targets. No inferred approval or applicability.
 TABLES = {
     "events": "event INTEGER PRIMARY KEY, kind, receipt, actor, source, source_revision, basis, body, raw",
-    "replies": "event, relation, target, part",
-    "suggestions": "event, target, kind, value",
-    "reviews": "event, revision, claim, scope",
-    "inputs": "event, target, part, disposition, reason",
-    "citations": "event, source, source_revision, passage",
-    "links": "event, relation, target_claim, target_revision, reason",
-    "reports": "event, coverage, evaluations, open_challenges",
-    "entries": "event, stream, author, reason, action, proposal, check_id, state, replaces_event, details",
-    "checks": "proposal, check_id, outcome, consumer, verification, reported, report_count, reports, reconsider, disputed_history",
-    "dependencies": "proposal, check_id, relation, target_proposal, target_check",
-    "routes": "selector, event",
-    "invalid_workstream": "event",
+    "replies": "event INTEGER, relation, target INTEGER, part",
+    "suggestions": "event INTEGER, target INTEGER, kind, value",
+    "reviews": "event INTEGER, revision INTEGER, claim, scope",
+    "inputs": "event INTEGER, target INTEGER, part, disposition, reason",
+    "citations": "event INTEGER, source, source_revision, passage",
+    "links": "event INTEGER, relation, target_claim, target_revision INTEGER, reason",
+    "reports": "event INTEGER, coverage, evaluations, open_challenges",
+    "entries": "event INTEGER, stream INTEGER, author, reason, action, proposal INTEGER, "
+               "check_id, state, replaces_event INTEGER, details",
+    "checks": "proposal INTEGER, check_id, outcome, consumer, verification, reported, "
+              "report_count INTEGER, reports, reconsider, disputed_history",
+    "dependencies": "proposal INTEGER, check_id, relation, target_proposal INTEGER, target_check",
+    "routes": "selector INTEGER, event INTEGER",
+    "invalid_workstream": "event INTEGER",
     "sources": "id, locator, revision, available, effective, body",
     "catalog": "name, columns",
 }
