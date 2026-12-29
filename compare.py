@@ -155,8 +155,8 @@ def holds(tree, world):
 def evaluate(row, tree, atoms, budget):
     """Unknown atoms range over both values. Incompatible assignments stay visible."""
     facts = {}
-    for source, claims in row["claims"].items():
-        for literal in claims:
+    for source, claims in sorted(row["claims"].items()):
+        for literal in sorted(set(claims)):
             if literal.removeprefix("!") in atoms:
                 facts.setdefault(literal, []).append(source)
     conflicts = [a for a in atoms if a in facts and "!" + a in facts]
@@ -284,14 +284,23 @@ def explain(result):
     print("Next:", result["next"])
 
 
+class Once(argparse.Action):
+    """Never silently replace an objection or the question it applies to."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f"specify {option_string} only once")
+        setattr(namespace, self.dest, values)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for name in ("model", "before", "after"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--use", required=True)
-    parser.add_argument("--target", help="limit both readings to this exact target")
-    parser.add_argument("--retarget", help="also try this target on the later inventory")
-    parser.add_argument("--challenge", nargs=3, metavar=("ID", "ATOM", "REASON"),
+    parser.add_argument("--use", action=Once, type=text, required=True)
+    parser.add_argument("--target", action=Once, type=text, help="limit both readings to this exact target")
+    parser.add_argument("--retarget", action=Once, type=text, help="also try this target on the later inventory")
+    parser.add_argument("--challenge", action=Once, nargs=3, metavar=("ID", "ATOM", "REASON"),
                         help="try a hypothetical objection on the later inventory, leaving claims in place")
     parser.add_argument("--json", action="store_true", help="include premises, assignments and input digests")
     args = parser.parse_args()

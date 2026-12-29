@@ -77,6 +77,17 @@ class ReturnTests(unittest.TestCase):
         self.assertEqual(result["readings"]["installed"]["after"]["disputed"], [L8])
         self.assertTrue(result["readings"]["installed"]["after"]["review"])
 
+    def test_multiple_sources_are_unordered(self):
+        for case in (self.old, self.new):
+            case["sources"]["also"] = "independent reading"
+            case["records"][L8]["claims"]["also"] = ["installed"]
+        claims = self.new["records"][L8]["claims"]
+        self.new["records"][L8]["claims"] = dict(reversed(list(claims.items())))
+        result = self.run_case(target="8b16f39")
+        self.assertEqual(result["changes"]["evidence/installed"]["changed"], [])
+        row = result["readings"]["installed"]["after"]["rows"][L8]
+        self.assertEqual(row["premises"]["installed"], ["8b16f39-local", "also"])
+
     def test_incompatible_bindings(self):
         self.new["sources"]["trace"] = "controlled counterexample"
         self.new["records"][L10]["claims"]["trace"] = ["installed"]
@@ -174,6 +185,18 @@ class ReturnTests(unittest.TestCase):
         self.assertTrue(case["readings"]["installed"]["after"]["review"])
         self.assertFalse(case["readings"]["installed"]["before"]["review"])
         self.assertFalse(case["readings"]["broad"]["after"]["review"])
+
+    def test_cli_rejects_silent_replacement(self):
+        command = [sys.executable, "-B", ROOT / "compare.py", MODEL, NEW, NEW,
+                   "--use", "linux", "--target", "98b62d9", "--retarget", "8b16f39",
+                   "--challenge", NEXT8, "installed", "Check B8", "--json"]
+        for extra in (["--challenge", L8, "installed", "Check A8"],
+                      ["--use", "windows"], ["--target=8b16f39"], ["--retarget", "98b62d9"]):
+            with self.subTest(extra=extra):
+                result = subprocess.run(command + extra, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"only once", result.stderr)
 
     def test_cli_no_partial_answer(self):
         def call(model):
