@@ -1,0 +1,9 @@
+{
+  "challenges":[
+    {
+      "atom":"exact",
+      "observation":"e30",
+      "reason":"Hypothetical correction to selector classification only. Question exactness, holding the expansion anchor and selection fixed. Check the literal locator before restoring the premise."
+    }
+  ]
+}

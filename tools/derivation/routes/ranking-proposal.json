@@ -1,0 +1,9 @@
+{
+  "kind":"proposal",
+  "intent":"Preserve discover ordering in two one-item lookups.",
+  "checks":[
+    {"id":"winner","consumer":"Test owner","outcome":"Preserve the tier 4 route to many.","verify":"Check the Bluebird winner and preview."},
+    {"id":"direct","consumer":"File reader","outcome":"Retain the direct reviewed source match.","verify":"Check reduce on page one."},
+    {"id":"indirect","consumer":"File reader","outcome":"Retain the exact input to return.","verify":"Check return at offset one."}
+  ]
+}

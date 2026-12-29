@@ -1,0 +1,45 @@
+{
+  "kind": "proposal",
+  "intent": "Maintain the launcher citation under explicit coverage requirements.",
+  "checks": [
+    {
+      "id": "either",
+      "consumer": "Coverage owner",
+      "outcome": "Demonstrate launcher coverage on either platform.",
+      "verify": "Verify one qualifying local exercise."
+    },
+    {
+      "id": "guide",
+      "consumer": "Guide owner",
+      "outcome": "Support the example and its particular Linux citation.",
+      "verify": "Check the cited Linux dispatch or replace the citation with a verified Linux example."
+    },
+    {
+      "id": "windows",
+      "consumer": "Windows reader",
+      "outcome": "Retain an independent Windows example.",
+      "verify": "Check Windows dispatch independently."
+    },
+    {
+      "id": "both",
+      "consumer": "Cross-platform reader",
+      "outcome": "Verify both client platforms.",
+      "verify": "Verify Linux and Windows separately."
+    },
+    {
+      "id": "joint",
+      "consumer": "TLS reviewer",
+      "outcome": "Establish a joint example.",
+      "verify": "Find one installed TLS exercise or ask the owner to narrow the claim."
+    },
+    {
+      "id": "handoff",
+      "consumer": "Maintainer",
+      "outcome": "Hand off the supported citation.",
+      "verify": "Read the final guide and check its scope.",
+      "requires": [
+        "guide"
+      ]
+    }
+  ]
+}

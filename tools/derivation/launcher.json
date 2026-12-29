@@ -1,0 +1,189 @@
+{
+  "format": 1,
+  "atoms": {
+    "passed": "The investigation.verify exercise at this opportunity completed successfully.",
+    "linux": "The client invoked by the investigation reader at this opportunity ran on Linux.",
+    "windows": "The client invoked by the investigation reader at this opportunity ran on Windows.",
+    "installed": "The reader invoked the CLI through the launcher in the bin directory returned by install for this exercise.",
+    "tls": "The reader's client accessed the project store through PostgreSQL over TLS with full certificate and host verification.",
+    "would_pass": "At this opportunity, investigation.verify would succeed if the reader used the installed launcher with a PostgreSQL project over fully verified TLS. This prediction is unobserved."
+  },
+  "definitions": {
+    "any-v1": {
+      "author": "Europa",
+      "why": "Count successful exercises by any client path within each supplied inventory of native recovery steps (as in docs/coverage.md for run 52475526738, attempt 1). Step results support this reading assuming the pinned code ran with assertions enabled. They give no individual call traces. A successful Windows job alone would wrongly count the skipped W10.",
+      "slots": [
+        "x"
+      ],
+      "test": [
+        "has",
+        "x",
+        "passed"
+      ]
+    },
+    "installed-v2": {
+      "author": "Europa, translating the WS1 second author's installed-v2",
+      "why": "For a claim about the installed entry point, require the same successful exercise to use its launcher, on any platform or store. In tests/operations.py at 8b16f39, installation returns the launcher to local_recovery. tests/investigation.py forwards that executable to the reader. L10 passes via the debug binary in postgres_recovery even though the same job tested installation at L8. It cannot establish launcher coverage.",
+      "slots": [
+        "x"
+      ],
+      "test": [
+        "all",
+        [
+          "use",
+          "any-v1",
+          "x"
+        ],
+        [
+          "has",
+          "x",
+          "installed"
+        ]
+      ]
+    },
+    "linux-installed-v1": {
+      "author": "Europa",
+      "why": "Require the runner OS of this very invocation.",
+      "slots": [
+        "x"
+      ],
+      "test": [
+        "all",
+        [
+          "has",
+          "x",
+          "linux"
+        ],
+        [
+          "use",
+          "installed-v2",
+          "x"
+        ]
+      ]
+    },
+    "linux-v1": {
+      "author": "Europa",
+      "why": "At least one matching launcher exercise.",
+      "slots": [],
+      "test": [
+        "some",
+        "x",
+        [
+          "use",
+          "linux-installed-v1",
+          "x"
+        ]
+      ]
+    },
+    "windows-installed-v1": {
+      "author": "Europa",
+      "why": "Require the runner OS of this very invocation.",
+      "slots": [
+        "x"
+      ],
+      "test": [
+        "all",
+        [
+          "has",
+          "x",
+          "windows"
+        ],
+        [
+          "use",
+          "installed-v2",
+          "x"
+        ]
+      ]
+    },
+    "windows-v1": {
+      "author": "Europa",
+      "why": "At least one matching launcher exercise.",
+      "slots": [],
+      "test": [
+        "some",
+        "x",
+        [
+          "use",
+          "windows-installed-v1",
+          "x"
+        ]
+      ]
+    },
+    "either-v1": {
+      "author": "Europa",
+      "why": "Allow either route independently.",
+      "slots": [],
+      "test": [
+        "any",
+        [
+          "use",
+          "linux-v1"
+        ],
+        [
+          "use",
+          "windows-v1"
+        ]
+      ]
+    },
+    "both-v1": {
+      "author": "Europa",
+      "why": "Include each platform.",
+      "slots": [],
+      "test": [
+        "all",
+        [
+          "use",
+          "linux-v1"
+        ],
+        [
+          "use",
+          "windows-v1"
+        ]
+      ]
+    },
+    "linux-any-v1": {
+      "author": "Europa",
+      "why": "Count successful Linux executions through any entry point.",
+      "slots": [],
+      "test": [
+        "some",
+        "x",
+        [
+          "all",
+          [
+            "has",
+            "x",
+            "linux"
+          ],
+          [
+            "use",
+            "any-v1",
+            "x"
+          ]
+        ]
+      ]
+    },
+    "joint-v1": {
+      "author": "Europa",
+      "why": "Keep both properties on the same invocation.",
+      "slots": [],
+      "test": [
+        "some",
+        "x",
+        [
+          "all",
+          [
+            "has",
+            "x",
+            "tls"
+          ],
+          [
+            "use",
+            "installed-v2",
+            "x"
+          ]
+        ]
+      ]
+    }
+  }
+}

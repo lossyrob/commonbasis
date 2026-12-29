@@ -1,0 +1,8 @@
+{
+  "checks": {
+    "guide": {
+      "source": "docs/launcher.md#citing-an-installed-client",
+      "revision": "WS2-v2"
+    }
+  }
+}

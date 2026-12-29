@@ -18,6 +18,7 @@ import time
 import uuid
 
 import corrections
+import derivation
 import discover
 import guided
 import impact
@@ -899,6 +900,7 @@ def local_recovery(home, launcher):
     impact.exercise(home, run)
     related.exercise(home, run)
     investigation.verify(home, launcher, run, run)
+    derivation.verify(home, launcher, run)
     workstream.exercise(home, run)
     discover.exercise(home, run)
     guided.exercise(home, run)
@@ -1000,6 +1002,7 @@ def postgres_recovery(container, url, ca, password):
         impact.exercise(home, original, client(second, exe, "team", password))
         related.exercise(home, original, client(second, exe, "team", password))
         investigation.verify(second, exe, original, client(second, exe, "team", password), "team", password)
+        derivation.verify(second, exe, original, "team", password)
         workstream.exercise(home, original, client(second, exe, "team", password))
         discover.exercise(home, original, client(second, exe, "team", password))
         guided.exercise(home, original, client(second, exe, "team", password))

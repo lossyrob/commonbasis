@@ -2,7 +2,7 @@
 
 **Can we cite [run 52475526738, attempt 1](https://github.com/lossyrob/commonbasis/actions/runs/52475526738) for the investigation on Windows with PostgreSQL over TLS?** The run exercised Windows with local SQLite and Linux with both stores. **Windows with PostgreSQL over TLS remains unverified here.** Keep the separate results. If a decision depends on the combination, the engineer relying on it should seek a matching execution before citing joint coverage. This gap alone calls for no change to CI.
 
-Can you substitute the Linux TLS check for the local check? [Compare two real revisions and two meanings of coverage](comparison.md) from the workflow, then check [which execution to cite](comparison.md#what-to-cite).
+Can you substitute the Linux TLS check for the local check? [Compare two real revisions and two meanings of coverage](comparison.md) from the workflow, then check [which execution to cite](launcher.md#citing-an-installed-client).
 
 ## Check the handoff
 

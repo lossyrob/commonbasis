@@ -47,6 +47,8 @@ Under `consumers.audit.missing_from`, only `rolling` omits `interval`. Neither p
 - A consumer needs all listed outcomes and their transitive `requires`. Shared prerequisites count once. An offer must name each outcome it covers, including any prerequisites. A promise to deliver the end state does not imply transition coverage.
 - Supply at least one use and one proposal. Every outcome must serve some use. Use distinct IDs and acyclic prerequisites. Split large plans above 100,000 combinations of uses, proposals and outcomes. Each ID and consumer name in the plan is limited to 256 UTF-8 bytes. Across consumers, split a comparison above 100,000 prerequisite, claim mapping and reviewed link visits. Each full 256 bytes of an existing link target costs an extra visit. File and retained inputs have the [evidence size limit](cli.md#hand-off-evidence-before-review).
 
+Already have a workstream? [Project the checks into a comparison](derivation.md) from the original proposal, its prerequisites and evidence for alternative ways of meeting the requirement.
+
 ## Check the plan against project knowledge
 
 The plan's `basis` pins its assumptions. By default the return uses the latest project view. Use `--at PIN` to reproduce a specific return at or after the basis. Both must be full pins from the selected project. Keep the exact file version and destination too.

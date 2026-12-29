@@ -1,0 +1,7 @@
+{
+  "challenges": [{
+    "atom": "installed",
+    "source": "98b62d9-local",
+    "reason": "Hypothetical challenge to the common step 8 inference at B."
+  }]
+}
