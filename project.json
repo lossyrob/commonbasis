@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "coverageExample",
-  "update": "[Check which conditions ran together](docs/coverage.md) before citing a test. [Revisit an investigation](docs/investigation.md) with an explicit local SQL read. Compare the same evidence under different definitions and check which sources still support the proposed use. [Find related checks](docs/impact.md#find-related-checks) even when an exact match already leads to a finished plan. [Follow a change](docs/impact.md) to decisions and checks that may rely on it. Compare the path with the actual change and what the owner can still do. [Ask a fresh specialist](docs/asking.md) to investigate a decision or draft a sourced return. Print the instructions offline with `commonbasis skill specialist`. [Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
+  "record": "comparisonGuide",
+  "update": "[Compare the support for a decision](docs/comparison.md) across two inventories, two definitions and a changed target without project access. [Check which conditions ran together](docs/coverage.md) before citing a test. [Revisit an investigation](docs/investigation.md) with an explicit local SQL read. Compare the same evidence under different definitions and check which sources still support the proposed use. [Find related checks](docs/impact.md#find-related-checks) even when an exact match already leads to a finished plan. [Follow a change](docs/impact.md) to decisions and checks that may rely on it. Compare the path with the actual change and what the owner can still do. [Ask a fresh specialist](docs/asking.md) to investigate a decision or draft a sourced return. Print the instructions offline with `commonbasis skill specialist`. [Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -197,7 +197,7 @@
     "baseRead": {
       "source": "loop.py",
       "observed": "The Git reader can recover citations and passages as well as compare incoming references. It uses regular files from local commits without running earlier code. Full task and source lookups still use the working checkout. The checkpoint resolves local Markdown evidence sections before publication. Discussion intake follows the repository ID and compares post versions across both names. Source lookup offers recorded intent and scoped checks on request.",
-      "sha256": "4867f08f5ae0e811583d5ec3260569291d7eeef4f22de5c1eb90a41ff7102c78"
+      "sha256": "5bd01a632c66e252c059123b66d8a1c46456735d974715813c9f07e6e7b07af0"
     },
     "taskInputs": {
       "observed": "Review follows current open consumers via both revisions. The same task can need a whole file for one conclusion and only a passage for another.",
@@ -1202,7 +1202,7 @@
     "participationReturn": {
       "source": "docs/activity.md",
       "observed": "A returning reader can follow the reported use of a file lookup through a correction and review across clients of one project store. Activity is separate from reviewed history. Exact selectors reach the database. A missing capture or a shared ID cannot establish who relied on a result.",
-      "sha256": "1b85c707bf971461a1e77ee3efc62dcc684a452733292244283fd858982ad513"
+      "sha256": "a958cb08a926325ad93da5ef194e112f57d3afdec9a7a063e694f314277505fc"
     },
     "participationChecks": {
       "source": "tests/participation.py",
@@ -1282,7 +1282,7 @@
     "investigation": {
       "source": "docs/investigation.md",
       "observed": "The optional reader uses an authorized project prefix and separately dated inputs. A later interpretation of earlier evidence can be labeled and challenged. A logical prefix alone cannot establish an observed head.",
-      "sha256": "43ca7cf68c4cf6d8e6cf41ff30a7de3ef06cd13de17d23ae34340e5f04951211"
+      "sha256": "b90e8f918772ed1035995d76b8eae9045550c06c5c31c3ec2bc3a240925090fa"
     },
     "investigationChecks": {
       "source": "tests/investigation.py",
@@ -1292,7 +1292,22 @@
     "coverageExample": {
       "source": "docs/coverage.md",
       "observed": "In run 52475526738, attempt 1, the investigation used local SQLite on Windows and Linux. Only Linux supplied the PostgreSQL over TLS example. Removing the Windows observation hypothetically changes the support for SQLite while leaving the Linux example intact.",
-      "sha256": "06149219a6444b61182823f4c3ca02fcf8f5a8541ac54bd84b7a0f606a5fbf7d"
+      "sha256": "7e994d42b4895b727b8a2239abb7fb7a6dca285b871fadb6e053957f6b7477ea"
+    },
+    "comparisonGuide": {
+      "source": "docs/comparison.md",
+      "observed": "The Linux TLS step passes a debug executable. The installed launcher citation stays with local recovery. The independent activity example changes which lookups can be accounted for while preserving the checked project results.",
+      "sha256": "c99873f6f364204328f07f40629b555f01aea6d8b3e1d9bc738e9a926415f18b"
+    },
+    "comparisonReader": {
+      "source": "compare.py",
+      "observed": "The local comparison separates evidence, meaning and target. It checks per-occurrence predicates under explicit Boolean premises. The author supplies identity, source coverage and applicability.",
+      "sha256": "49efba3198a43bde8e819604517952dfb78ed7f71db900699d48da76e4687728"
+    },
+    "comparisonChecks": {
+      "source": "test_compare.py",
+      "observed": "The offline tests exercise two actual attempts, two launcher definitions, a fixed target, a changed target, an unresolved objection with unchanged support, conflict, withheld evidence and an unrelated capture question.",
+      "sha256": "7dbf3e2156e2c6f0dfe93a9d76093a82cd1eb1736a2a97c577ba8fe8b810dc49"
     }
   },
   "commitments": {
@@ -1530,13 +1545,16 @@
         "guide",
         "record",
         "launcher",
-        "outputs"
+        "outputs",
+        "comparisonGuide",
+        "comparisonReader",
+        "comparisonChecks"
       ],
       "work": [
         "applyopening",
         "adopt"
       ],
-      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. The separate development target can compare pinned reads without switching stable. On one Mac a second self-signed development build needed interaction. With Apple Development, two further builds read unattended after initial approval. Recheck after certificate changes. Managed release upgrades and Windows profile continuity need separate evidence. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store. The optional SQL reader requires a checkout, a trusted client and full access to the selected history. Existing commands keep their behavior. A four-step example lets a reader check joint coverage from the workflow and distinguish a skipped step from missing evidence.",
+      "assessment": "Use commonbasis for new work. Older managed installations need a separate install step after upgrade to add the new command. Both names follow one selection. Leave standalone paths pinned to their original bytes. The embedded maintainer guide covers publication, passage hashing and recovery without a checkout. An optional check distinguishes a separate restore from the intended destination, not every replacement at the same location. The CLI guide distinguishes Entra via an existing Azure CLI sign-in from macOS Keychain, Windows Credential Manager and environment-backed automation. The Entra rehearsal used a synthetic provider. On one Mac, switching ad hoc builds interrupted unattended reads and rollback restored access. The separate development target can compare pinned reads without switching stable. On one Mac a second self-signed development build needed interaction. With Apple Development, two further builds read unattended after initial approval. Recheck after certificate changes. Managed release upgrades and Windows profile continuity need separate evidence. The root and catalog guides offer the same Windows launchers. Two catalog edits remain pending. Native Windows testing of those launchers covers earlier revisions. The opening still describes the same purpose and operator role. The opening warns that exact searches can reach other clients of the store. The optional SQL reader requires a checkout, a trusted client and full access to the selected history. Existing commands keep their behavior. A four-step example lets a reader check joint coverage from the workflow and distinguish a skipped step from missing evidence. A maintainer can compare versioned evidence offline and challenge a premise while keeping the conditional answer. The reader does not verify actual execution or discover missing sources.",
       "reopen": "a command, supported environment or user report changes the guidance.",
       "condition": "A reader can follow the documented launch instructions for this checkout."
     },
@@ -1609,7 +1627,7 @@
           "finding": {
             "outcome": "Answered",
             "evidence": "secondCheck",
-            "reviewed": "2c2eec024f79ffcb2b8fd038794bbf3921b071c59e4bb92b0dffd28fbd5e7d98"
+            "reviewed": "c30f3f589ea2e526980a3fb58d3a9a87bbd02c92dbd8027070d904739bf03bf8"
           }
         },
         "rolloutReading": {

@@ -1,0 +1,47 @@
+{
+  "atoms": {
+    "ok": "The context invocation succeeded.",
+    "equal": "Parsed project output matched the original view.",
+    "enabled": "The client would attempt activity capture.",
+    "saved": "There is a matching persisted attempt."
+  },
+  "definitions": {
+    "successful-v1": {
+      "author": "Europa",
+      "why": "Account for every successful lookup, including intentional pauses.",
+      "test": "ok"
+    },
+    "eligible-v2": {
+      "author": "Europa",
+      "why": "Only enabled clients attempt capture. Several spellings pause it. Being enabled cannot guarantee a successful insert.",
+      "test": {"all": ["@successful-v1", "enabled"]}
+    }
+  },
+  "meanings": {"all": "successful-v1", "enabled": "eligible-v2"},
+  "uses": {
+    "missing": {
+      "question": "Is there a qualifying lookup absent from the activity log?",
+      "consumer": "Engineer reconstructing calls from activity",
+      "next": "For missing calls, seek an independent caller record. A missing entry cannot distinguish failure from a deliberate pause.",
+      "test": {"all": ["$criterion", {"not": "saved"}]}
+    },
+    "mismatch": {
+      "question": "Does any qualifying lookup return a different parsed project result?",
+      "consumer": "Upgrade reviewer",
+      "next": "Check the project response separately from activity diagnostics.",
+      "test": {"all": ["$criterion", {"not": "equal"}]}
+    },
+    "count": {
+      "question": "Which successful calls qualify for the denominator?",
+      "consumer": "Reviewer of the capture claim",
+      "next": "Compare supporting IDs to the saved calls over the same interval.",
+      "test": "$criterion"
+    },
+    "recorded": {
+      "question": "Which qualifying calls have a saved attempt?",
+      "consumer": "Reviewer of the capture claim",
+      "next": "Check the matching invocation, even if the selector and output are identical.",
+      "test": {"all": ["$criterion", "saved"]}
+    }
+  }
+}

@@ -2,6 +2,8 @@
 
 **Can we cite [run 52475526738, attempt 1](https://github.com/lossyrob/commonbasis/actions/runs/52475526738) for the investigation on Windows with PostgreSQL over TLS?** The run exercised Windows with local SQLite and Linux with both stores. **Windows with PostgreSQL over TLS remains unverified here.** Keep the separate results. If a decision depends on the combination, the engineer relying on it should seek a matching execution before citing joint coverage. This gap alone calls for no change to CI.
 
+Can you substitute the Linux TLS check for the local check? [Compare two real revisions and two meanings of coverage](comparison.md) from the workflow, then check [which execution to cite](comparison.md#what-to-cite).
+
 ## Check the handoff
 
 Use the [workflow at `8b16f39`](https://github.com/lossyrob/commonbasis/blob/8b16f3903bfb0eab5e9e17c7079528eb4d7a8908/.github/workflows/cli.yml#L51-L65). In the [attempt’s job inventory](https://api.github.com/repos/lossyrob/commonbasis/actions/runs/52475526738/attempts/1/jobs), check **both** recovery steps in each native job, including skips. Keep the revision, run, attempt, job, step and exercise together. Each ID below identifies one opportunity to run `investigation.verify` in that scope. If a step runs several pairings, give each invocation its own ID.

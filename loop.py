@@ -164,7 +164,7 @@ def checkpoint(notes=None):
                   ("discover", "-s", "experiments/alignment"),
                   ("discover", "-s", "experiments/replay"),
                   ("discover", "-s", "experiments/factory/ongoing"),
-                  ("test_loop", "test_observe", "test_project", "test_maintain_subjects")]:
+                  ("test_loop", "test_observe", "test_project", "test_maintain_subjects", "test_compare")]:
         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
                        cwd=ROOT, check=True)
     compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")
