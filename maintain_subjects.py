@@ -477,7 +477,7 @@ def change_leads(source, revision, handoffs, history, reports, leads):
     require(source.strip() and revision.strip(), "expected a changed source and revision")
     require(isinstance(handoffs, list), "expected a list of handoff passages")
     # A short Git ID is a clue, not proof. Keep the spelling for verification.
-    git_id = re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", revision)
+    git_id = re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", revision) is not None
     token = r"[0-9a-fA-F]{7,64}" if git_id else re.escape(revision)
     pattern = re.compile(r"(?<!\w)" + token + r"(?!\w)")
 
@@ -487,14 +487,18 @@ def change_leads(source, revision, handoffs, history, reports, leads):
                 return match[0]
         return None
 
+    def same_commit(version):
+        return git_id and version is not None and version.lower() == revision.lower()
+
     clues = []
     locators = defaultdict(set)
     for n, row in enumerate(handoffs):
         require(isinstance(row, dict) and all(isinstance(row.get(k), str) and row[k].strip()
                     for k in ("source", "revision", "passage")), "handoff needs source, revision and passage")
         match = mention(row["passage"])
-        if match:
-            clues.append(dict(index=n, source=row["source"], revision=row["revision"], mention=match))
+        if match or same_commit(row["revision"]):
+            clues.append(dict(index=n, source=row["source"], revision=row["revision"], mention=match,
+                              same_commit=same_commit(row["revision"])))
             locators[row["source"]].add(row["revision"])
 
     records = []
@@ -504,9 +508,9 @@ def change_leads(source, revision, handoffs, history, reports, leads):
         handoff = None
         if locator in locators:
             handoff = "same revision" if version in locators[locator] else "different or unknown revision"
-        if locator == source or handoff or match:
+        if locator == source or handoff or match or same_commit(version):
             records.append(dict(**identity, source=locator, revision=version, mention=match,
-                                component=locator == source, handoff=handoff))
+                                component=locator == source, same_commit=same_commit(version), handoff=handoff))
 
     for report in reports:
         row = report["arrival"]

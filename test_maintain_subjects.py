@@ -235,7 +235,7 @@ class ChangeTests(unittest.TestCase):
         change = result.pop("change")
         self.assertEqual(result, plain)
         self.assertEqual(change["handoffs"], [dict(index=1, source="discussion#2", revision="v1",
-                                                   mention="abc0123")])
+                                                   mention="abc0123", same_commit=False)])
         self.assertEqual([r["event"] for r in change["records"]], [1, 2, 4, 5])
         older, use, late, amended = change["records"]
         self.assertTrue(older["component"])
@@ -245,6 +245,21 @@ class ChangeTests(unittest.TestCase):
         self.assertEqual(amended["handoff"], "different or unknown revision")
         self.assertFalse(change["suggestions"])
         self.assertNotIn("Do not copy", json.dumps(result))
+
+    def test_commit_metadata_alone_is_a_clue_not_a_component_match(self):
+        sha = "abc01234" * 5
+        reports = [self.report(1, "run", "run/1", "Observed", source_revision=sha.upper())]
+        pub = publication(1, 2, "scope", "run/2")
+        pub["change"]["evidence"][0].update(revision=sha, passage="Limited to returns")
+        handoffs = [dict(source="run/3", revision=sha, passage="Same build")]
+        leads = subjects.discover("p", "at:p:1:2", None, [pub], reports, [], [])
+        change = subjects.change_leads("driver", sha, handoffs, [pub], reports, leads)
+        self.assertEqual([r["event"] for r in change["records"]], [1, 2])
+        for row in change["records"]:
+            self.assertTrue(row["same_commit"])
+            self.assertFalse(row["component"])
+            self.assertIsNone(row["mention"])
+        self.assertTrue(change["handoffs"][0]["same_commit"])
 
     def test_change_separates_objections_to_a_use_from_the_original_and_replays(self):
         original = "a0000000-1111-4444-8888-000000000000"
