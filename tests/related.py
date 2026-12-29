@@ -97,12 +97,22 @@ def exercise(home, run, other=None):
 
     # A later correction of the question is on the same thread. The
     # target is neither the use at the start of the path nor the report.
-    response = write("note", "The client matched. Check the inputs.", "--corrects", case["question"])
+    response = write("note", "The client matched. Check the inputs.", "--corrects", case["question"],
+                     "--part", "client")
     replied = read("impact", "--source", source)
     steps = next(i["path"] for i in replied["items"] if i["event"] == new and i.get("check") == "scale")
     assert steps[0]["thread_objection"] == response["event"]
     assert steps[0]["objection_target"] == dict(event=case["objection"], suggested_use=False,
-                                                relation={"corrects": case["question"]}, partial=False)
+                                                relation={"corrects": case["question"]}, partial=True)
+
+    focused = read("impact", "--checks", "--source", source, "--limit", "1", "--at", replied["pin"])
+    assert focused["items"][0]["path"][0]["objection_target"] == steps[0]["objection_target"]
+    for target, reply, at in [(hop["objection_target"], case["objection"], case["disputed"]),
+                              (steps[0]["objection_target"], response["event"], replied["pin"])]:
+        target_id, = target["relation"].values()
+        thread, = read("view", target_id, "--at", at)["threads"]
+        notes = {note["event"] for note in [thread["original"], *thread["replies"]]}
+        assert {target["event"], reply} <= notes
 
     write("note", "This file now does named lookups only", "--withdraws", case["link"])
     replacement = "--replacement path"
@@ -137,6 +147,14 @@ def exercise(home, run, other=None):
     captured = next(c for c in calls if c["operation"] == "impact" and c["pin"] == replied["pin"])
     assert any(step.get("objection_target") == steps[0]["objection_target"]
                for item in captured["result"]["items"] for step in item["path"])
+    # The first focused page displays the target ID only inside the
+    # relation. Recover that attempt without a scan or a plan ID.
+    by_question = read("activity", "--receipt", case["question"])["attempts"]
+    first = next(c for c in by_question if c["operation"] == "impact" and c["pin"] == replied["pin"]
+                 and c["request"].get("checks"))
+    assert case["question"] in first["result"]["receipts"]
+    read("activity", "record", first["id"], "--kind", "consulted", "--receipt", case["question"],
+         "--source", "disposable/review")
     saved = next(c for c in calls if c["operation"] == "impact" and c["result"]
                  and c["result"]["more"] and c["pin"] == case["after"])
     assert saved["request"]["checks"] and saved["result"]["checks_only"]

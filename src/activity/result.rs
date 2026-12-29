@@ -385,6 +385,11 @@ pub(super) fn project(op: &str, data: &mut Value) -> Value {
                 );
                 output["path"] = each(&item["path"], |step| {
                     index.receipt_id(&step["receipt"]);
+                    if let Some(relation) = step["objection_target"]["relation"].as_object() {
+                        for target in relation.values() {
+                            index.receipt_id(target);
+                        }
+                    }
                     for key in ["revision", "cited", "target_current"] {
                         index.revision(&step[key]);
                     }

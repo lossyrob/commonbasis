@@ -1267,7 +1267,7 @@
     "impact": {
       "source": "docs/impact.md",
       "observed": "A change can lead through a reviewed proof and its requirement to a plan and reported checks. The reader gives one path per item. Other evidence, ownership and timing need verification. A focused page retains the path to each reachable check and points to the relevant proposal events. The path identifies the direct target of the reply flagged in a report thread.",
-      "sha256": "f36f28e820fa3ace8db0a56a9b5391a226f9e7bffb565406bfd8073167369a42"
+      "sha256": "5f261c179d63fc4401c4fd36f0f8d1adca9e76dee406d077034dbb21876e42ea"
     },
     "impactChecks": {
       "source": "tests/impact.py",
@@ -1276,8 +1276,8 @@
     },
     "relatedChecks": {
       "source": "tests/related.py",
-      "observed": "A pending use leads to an open check while the exact file match still identifies a finished proposal. The reader can find an objection to the use, a withdrawal and an explicit replacement from the assessment. Older views replay. A correction of a challenge targets that reply even when the path starts at the suggestion.",
-      "sha256": "40768a49bd5d5d7c561b58a58e55525dd45d2984345238128d74d7a11191d398"
+      "observed": "A pending use leads to an open check while the exact file match still identifies a finished proposal. The reader can find an objection to the use, a withdrawal and an explicit replacement from the assessment. Older views replay. A correction of a challenge targets that reply even when the path starts at the suggestion. The target receipt recovers the focused read in activity.",
+      "sha256": "d50017334af2b9f45d139282181fd9c22c0f7b3f2a4de6633aa06fd9ccc6cce4"
     }
   },
   "commitments": {
