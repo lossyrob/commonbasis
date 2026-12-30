@@ -13,7 +13,7 @@ from investigate import digest, encode
 from relations import Relations, combine, identifiers, leaf, sequence
 from upkeep import execution_id
 
-EVALUATOR = "relations/support-1"
+EVALUATOR = "relations/support-2"
 
 
 def span(body, part):
@@ -36,6 +36,7 @@ class Candidates:
         self.pending = defaultdict(set)
         self.known = set()
         self.whole = set()
+        self.reviewed = set()
         self.receipts = {}
         self.origins = defaultdict(set)
         self.references = defaultdict(set)
@@ -76,6 +77,8 @@ class Candidates:
                 for target, part, disposition in self.rows(
                         "SELECT target,part,disposition FROM main.inputs WHERE event=? ORDER BY target", n):
                     watched[target].append(part)
+                    if part is None:
+                        self.reviewed.add(target)
                     self.selections.append(dict(event=n, claim=claim, revision=latest, target=target,
                                                 part=part, disposition=disposition))
             if latest != revision:
@@ -216,8 +219,14 @@ class Candidates:
             # the same receipt. Keep that lead until someone checks it.
             unclassified = n not in self.known or (n not in self.whole and any(
                 m.startswith(("execution ", "condition ", "reference ")) for m in why))
-            if receipt in mapped and (self.pending[n] or kind == "objection" or unclassified):
+            # A use or source can also be an explicitly mapped objection.
+            # A whole input for this claim settles its native reply only.
+            settled = (n in self.reviewed and "reply" in ref and not self.pending[n]
+                       and any(m.startswith("reply to ") for m in why)
+                       and not any(m.startswith(("execution ", "condition ", "reference ")) for m in why))
+            if receipt in mapped and not settled:
                 targets = sequence(mapped[receipt])
+                require(targets, "empty objection mapping")
             elif kind == "objection":
                 # A condition label alone does not establish applicability.
                 keys = [key for key, in self.rows(

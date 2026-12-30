@@ -69,6 +69,8 @@ For a [support calculation](support.md) add `"proof":"guide"` with a host-provid
 
 See the [fixed workload and mixed-client check](inquiry-checks.md) for the measured scope and how to repeat it.
 
+Before citing compatibility through this reader, test the exact writer and reader together on each restored backend. First verify what the backup contained. Then verify that the native catalog covers a nonempty prefix and have the older writer add an identifiable report on the copy. Pin through that report. Ask a question whose answer must include it. Compare the receipt, passage, matches, gaps and support with authoritative history at that pin. Repeat after rebuilding the native catalog, starting with an **independently empty private view each time**. Two matching results from the same cache can hide a failed import. A report written to the copy cannot establish what the backup contained.
+
 Require continuous authoritative history to reuse a generation. An equal pin cannot establish this. On suspected divergence, rollback, restore or grant change stop using the old directory and readings. Verify the new destination and account, issue a fresh generation and empty private directory, then rebuild from the authoritative feed. Compare the same question and selected passages to original history at one fixed pin per destination before and after native index rebuild. Keep the [existing original-history checks](exchange.md#check-the-original-comparison-before-relying-on-a-restore). The old exchange reader and native catalog remain separate from this view. Dispose of old directories, snapshots and private readings under the host retention policy.
 
 ## Disposable receiving exercise

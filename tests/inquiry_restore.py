@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 from inquiry_cost import basis, client, disposable_server, postgres, upkeep
 import upkeep_case
+import operations
+from test_support import WEST, recovery
 
 
 def verify(root, old, exe, server):
@@ -87,7 +89,53 @@ def verify(root, old, exe, server):
                     copy.native("rebuild-catalog")
                 assert copy.native("changes", "--limit", "500", "--at", pin)["events"] == baseline["events"]
                 assert read(copy, pin) == expected
+        # An insertion on the restored destination tests a different claim.
+        # An unchanged private cache cannot stand in for either reconstruction.
+        prefix = copy.native("rebuild-catalog")["covered"]
+        assert prefix == len(expected[0]) > 0
+        old_copy = operations.client(other, old, backend, env.get("SIMPLEX_PG_PASSWORD"))
+        args = ["--project", project, "--expect-destination", copy.destination]
+        source = "restore/new-control"
+        note = "Second monitor may start late. " + upkeep.execution_id(dict(WEST, attempt="2"))
+        sent = old_copy(*args, "note", note, "--source", source, "--revision", "r10")
+        assert sent["event"] == prefix + 1
+        at = copy.head()["pin"]
+        history = old_copy(*args, "changes", "--at", at, "--limit", "500")
+        assert not history["next_cursor"] and history["events"][:-1] == expected[0]
+        report = history["events"][-1]
+        assert report["receipt"] == sent["receipt"] and report["finding"]["note"] == note
+        scope = recovery("independent")
+        scope["objections"] = {sent["receipt"]: [dict(source="monitor", atom="separate")]}
+        before = None
+        for repeat in (False, True):
+            if repeat:
+                assert copy.native("rebuild-catalog")["covered"] == sent["event"]
+            native = copy.native("catalog", data=dict(at=at, keys=["source:" + source]))
+            assert native["cost"]["indexed"] == (sent["event"] if repeat else prefix)
+            assert native["cost"]["scanned"] == (0 if repeat else 1)
+            assert native["result"]["reports"][0]["receipt"] == report["receipt"]
+            assert old_copy(*args, "changes", "--at", at, "--limit", "500") == history
+            with TemporaryDirectory(dir=other) as fresh:
+                copy.view = dict(copy.view, directory=fresh, queries={"review": dict(
+                    scope=scope, sql="SELECT event,receipt,body FROM events WHERE source=:file",
+                    params={"file": source})})
+                result = basis.handle(copy, "read", dict(op="query", name="review", at=at))
+                assert not result["gaps"] and result["cost"]["passes"][0]["decoded"] == len(history["events"])
+                assert result["matches"] == [dict(event=report["event"], receipt=report["receipt"], body=note)]
+                raw = basis.handle(copy, "read", dict(op="query", sql="SELECT raw FROM events ORDER BY event",
+                                                      at=at))
+                assert [json.loads(r["raw"]) for r in raw["matches"]] == history["events"]
+                checks = result["support"]["uses"]
+                assert checks["retire"]["goal"]["impact"] == "lost_last"
+                assert checks["presence"]["goal"]["impact"] == "survives"
+                assert any(r["receipt"] == report["receipt"] and r["withhold"]
+                           for r in result["support"]["leads"])
+                result.pop("cost")
+                if repeat:
+                    assert result == before
+                before = result
     print(backend, len(expected[0]), "events, old writer, current query and post-use copy verified")
+    print(backend, "post-restore event", sent["event"], "verified on two empty views")
 
 
 if __name__ == "__main__":

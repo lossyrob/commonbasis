@@ -1357,7 +1357,7 @@
     "knowledgeChecks": {
       "source": "tests/knowledge.py",
       "observed": "Disposable projects exercise receipt recovery, amendment, focused retrieval and replay after restoring a saved selection without its index. Both restores compare an exchange and earlier reply before and after rebuilding the index. The exercise also checks the private reader and maintenance records on the recovered copy.",
-      "sha256": "b3d748e95b72d8573dca7c9a8975796c255ae8589c6bcd04df320fede1455c59"
+      "sha256": "87a270968cc78b4bd41543e9d34d289ec1c20f59e1ca4d519cc7de3ea8f05dd6"
     },
     "exchangeGuide": {
       "source": "docs/exchange.md",
@@ -1382,7 +1382,7 @@
     "inquiryGuide": {
       "source": "docs/inquiry.md",
       "observed": "An authorized specialist can compose a new question, inspect a selected event and revisit a retained reading. Private retention requires a full project grant.",
-      "sha256": "d1b7bf232da912f282b1f04126831c0418cdccece6440ab31f40027dd9098a9e"
+      "sha256": "b65d829eaf8e542ce359b078e936ff7d2cc840462a8ef88780ac2575336a2d03"
     },
     "inquiryHost": {
       "source": "inquiry.py",
@@ -1392,7 +1392,7 @@
     "inquiryFacts": {
       "source": "projection.py",
       "observed": "The private view advances only over a checked interval. Changed decoders require a new import.",
-      "sha256": "62aeb7c85141eb1e77ffbe0f1ed17ec0ef751c93ddb7461640553695c7edb1b7"
+      "sha256": "2a2f5ad00bfc6add7e7abbe7c9539d9743e45847e6090b1830eeaff3a4d75609"
     },
     "inquiryWorker": {
       "source": "query_worker.py",
@@ -1402,7 +1402,7 @@
     "inquirySupport": {
       "source": "support.py",
       "observed": "The author’s row filter cannot remove objections or uses from the separate evidence check. Coverage depends on the supplied population and definitions.",
-      "sha256": "add9258d99ea044abfc3d9956fe7235a3b77891ede62c1a1e78e632f1505b30c"
+      "sha256": "54e150204ac4047ec5dcc40842dba9dc48ed00670224b0263703e6e6db23d167"
     },
     "upkeepGuide": {
       "source": "docs/upkeep.md",
@@ -1417,7 +1417,7 @@
     "inquiryChecks": {
       "source": "docs/inquiry-checks.md",
       "observed": "Controlled counts distinguish new bodies, measurements of native probes and proof visits from cold import.",
-      "sha256": "1e8f5b2c59693f0eccc07887538b7626167bfff19ec97bb6817fa9bbc0752cb2"
+      "sha256": "c27c192850dfd848ae293e8dd7f9f975c36d12e7f4af620240168309b97313a6"
     },
     "changesFeed": {
       "source": "src/store/review/changes.rs",

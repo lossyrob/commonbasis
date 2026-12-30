@@ -255,6 +255,28 @@ class Support(unittest.TestCase):
         scope = recovery()
         prior = self.read(scope)
         self.assertEqual(prior["gaps"], ["unclassified report at event 1"])
+
+    def test_use_receipt_does_not_resolve_an_objection(self):
+        self.note("Another name " + digest(WEST))
+        scope = recovery()
+        scope["objections"] = {"note-1": scope["conditions"]["isolation"]}
+        for use in (False, True):
+            if use:
+                scope["population"]["waiver"]["receipt"] = "note-1"
+            self.assertEqual(self.read(scope)["uses"]["retire"]["goal"]["impact"], "lost_last")
+
+    def test_invalid_predecessor_even_when_listed_as_a_ref(self):
+        ref = "00000000-0000-0000-0000-000000000012"
+        self.note("older prose", receipt=ref)
+        self.record(dict(OBJECTION, previous=ref, refs=[ref]))
+        result = self.read(recovery())
+        self.assertTrue(result["gaps"])
+        self.assertEqual(result["uses"]["retire"]["goal"]["impact"], "unknown")
+
+    def test_selective_and_unclassified_followup(self):
+        self.note("Another name " + digest(WEST))
+        scope = recovery()
+        prior = self.read(scope)
         # An excerpt match does not settle the independent execution lead.
         partial = dict(scope, origins=dict(control=dict(receipt="note-1", part="Another name")))
         self.assertEqual(self.read(partial)["gaps"], prior["gaps"])

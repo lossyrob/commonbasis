@@ -15,7 +15,7 @@ import upkeep
 
 # The adapter digest in investigate.py includes that file and maintain_subjects.py.
 # Leave those readers intact. Never copy computed "current" summaries into history.
-FORMAT = "facts/2"
+FORMAT = "facts/3"
 TABLE = {name: TABLES[name] for name in (
     "events", "replies", "suggestions", "reviews", "inputs", "citations", "links",
     "entries", "dependencies", "catalog")}
@@ -189,9 +189,19 @@ def knowledge(db, event):
                 if column == "refs":
                     require(target(db, member) < n, "forward reference")
                 add(db, table, n, text(member))
-        if value.get("previous") and value["previous"] not in value.get("refs", []):
-            require(target(db, value["previous"]) < n, "missing earlier version")
-            add(db, "refs", n, value["previous"])
+        previous = value.get("previous")
+        if previous:
+            row = db.execute("SELECT e.event,k.payload FROM events e JOIN knowledge k USING(event) "
+                             "WHERE e.receipt=? AND e.source=?", (previous, upkeep.SOURCE)).fetchone()
+            require(row and row[0] < n and upkeep.predecessor(value, json.loads(row[1])),
+                    "wrong predecessor")
+            if previous not in value.get("refs", []):
+                add(db, "refs", n, previous)
+            prior = db.execute("SELECT k.payload FROM refs r JOIN knowledge k USING(event) "
+                               "JOIN events e USING(event) WHERE r.target=? AND e.source=? LIMIT 513",
+                               (previous, upkeep.SOURCE)).fetchall()
+            if len(prior) > 512 or any(json.loads(raw).get("previous") == previous for raw, in prior):
+                add(db, "gaps", n, "competing or unchecked successors")
     elif kind == "manifest":
         require(target(db, value["receipt"]) == value["proposal"] < n, "wrong proposal")
         for part, ref in value["parts"].items():
@@ -242,8 +252,10 @@ def ingest(db, event):
         add(db, "replies", n, relation, prior, f.get("part"))
     if f.get("source") == upkeep.SOURCE and not note.startswith(MARK):
         add(db, "gaps", n, "unresolved upkeep record")
-    elif note.startswith("commonbasis:relevance:v1:"):
-        add(db, "gaps", n, "unresolved marker")
+    elif f.get("relation") and note.startswith(WORK):
+        # Native workstreams consider only roots as entries. A quoted
+        # declaration in a challenge is still a challenge, even if valid.
+        return
     elif note.startswith((WORK, MARK)):
         db.execute("SAVEPOINT decode")
         try:

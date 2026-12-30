@@ -145,7 +145,7 @@ def exercise(home, exe, run, backend):
     import exchange_case
     exchange_case.verify(host, home, run, call)
     import inquiry_case
-    inquiry_case.verify(host, home, call)
+    inquiry_case.verify(host, home, call, write)
     # No package claim appears on the proposal. Native reconciliation
     # still follows the dispatch dependency and its incoming challenges.
     assert reading["alerts"]["guide"] == {"unmapped": ["package"], "reconsider": []}

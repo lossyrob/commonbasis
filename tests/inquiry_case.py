@@ -23,7 +23,7 @@ def question():
                 params={"name": "launcher", "part": "use:guide"}, key=["event"])
 
 
-def verify(host, home, call):
+def verify(host, home, call, write):
     with TemporaryDirectory(dir=home) as directory:
         view = Path(directory) / "grant.json"
         config = grant(host, directory, "original")
@@ -46,9 +46,20 @@ def verify(host, home, call):
         assert other["changes"]["meaning"]["changed"] == [[row["event"]]]
         assert not other["changes"]["evidence"]["changed"]
         assert other["support"]["uses"]["windows"]["goal"]["impact"] == "survives"
-        host.leave("New reader boundary.")
+        # A workstream-shaped quote in a reply must agree with native classification.
+        action = dict(kind="proposal", intent="Check", checks=[
+            dict(id="a", consumer="team", outcome="verify", verify="compare")])
+        quote = "commonbasis:workstream:v1\n" + json.dumps(dict(by="tester", reason="reply", action=action))
+        ordinary = host.leave("New reader boundary.")["receipt"]
+        reply = write("note", quote, "--challenges", ordinary, "--basis", pin,
+                      "--source", "reply-only", "--revision", "v1")
         fresh = call("read", "query", view=view, before=result["reading"], **question())
-        assert fresh["at"] != pin and fresh["cost"]["passes"][0]["decoded"] == 1
+        assert fresh["at"] != pin and fresh["cost"]["passes"][0]["decoded"] == 2
+        native = host.native("workstream", "--source", "reply-only", "--at", fresh["at"])
+        assert not native["entries"] and not native["invalid"]
+        quoted = call("read", "query", view=view, sql="SELECT r.event,w.action FROM replies r "
+                      "LEFT JOIN entries w USING(event) WHERE r.event=:event", params={"event": reply["event"]})
+        assert not quoted["gaps"] and quoted["matches"] == [dict(event=reply["event"], action=None)]
         old = call("read", "replay", view=view, reading=result["reading"])
         assert old["historical"] and old["chain"] == result["chain"] and old["matches"] == [row]
         config["author"] = False

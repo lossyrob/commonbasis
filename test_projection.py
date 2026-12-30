@@ -13,6 +13,8 @@ from test_support import OBJECTION, recovery
 
 
 class Feed:
+    fresh = basis.Host.fresh
+
     def __init__(self, directory):
         self.project = str(uuid.uuid4())
         self.destination = "fixture"
@@ -151,9 +153,13 @@ class Inquiry(TestCase):
         work(1, kind="select", proposal=2)
         work(2, kind="accept", adoption=2, scope="review")
         work(2, kind="request", proposal=2, check="a", ask="proof")
+        parent = self.host.events[1]
+        self.host.append(dict(parent["finding"], relation={"challenges": parent["receipt"]}))
         result = self.query(sql="SELECT event FROM entries ORDER BY event")
         self.assertEqual(result["matches"], [dict(event=2), dict(event=5)])
         self.assertEqual(len(result["gaps"]), 2)
+        self.assertEqual(self.query(sql="SELECT event,target FROM replies")["matches"],
+                         [dict(event=6, target=2)])
 
     def test_grants_and_untrusted_recipe_references(self):
         old = self.query(name="test", save=True)["reading"]
@@ -187,3 +193,14 @@ class Inquiry(TestCase):
             self.query(sql="SELECT 1 AS event UNION ALL SELECT 1", key=["event"])
         with self.assertRaises(ValueError):
             self.query(sql="SELECT event FROM events", definitions={"events": "SELECT 1 AS event"})
+
+    def test_invalid_successor_cannot_clear_a_decision(self):
+        receipt = self.host.events[0]["receipt"]
+        self.host.append(upkeep.finding(dict(OBJECTION, previous=receipt)))
+        pin = self.host.head()["pin"]
+        summary, answer = upkeep.assess(self.host, dict(reader="query", question="test"), pin, None)
+        self.assertTrue(summary["gaps"])
+        self.assertEqual(answer["support"]["uses"]["retire"]["goal"]["impact"], "unknown")
+        self.assertFalse(answer["matches"])
+        detail = basis.handle(self.host, "read", dict(op="inspect-event", event=2, at=pin))
+        self.assertEqual(detail["event"], self.host.events[1])
