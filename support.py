@@ -5,6 +5,7 @@ are host inputs. A project record can raise a question, never supply executable 
 """
 
 from collections import defaultdict
+from copy import deepcopy
 from heapq import heapify, heappop, heappush
 import json
 
@@ -13,6 +14,8 @@ from geometry import walk
 from investigate import digest, encode
 from relations import Relations, combine, identifiers, leaf, sequence
 from upkeep import execution_id
+import evidence as accounts
+import upkeep
 
 EVALUATOR = "relations/support-4"
 
@@ -32,6 +35,7 @@ class Candidates:
         self.db = db
         self.visits = 0
         self.matches = defaultdict(set)
+        self.paths = defaultdict(list)
         self.selections = []
         self.gaps = set()
         # Keep typed identities inside the host. Legacy replies and replay
@@ -46,6 +50,10 @@ class Candidates:
         self.references = defaultdict(set)
         self.attempts = defaultdict(set)
         self.outside = {}
+
+    def found(self, event, label, kind, **details):
+        self.matches[event].add(label)
+        self.paths[event].append(dict(kind=kind, **details))
 
     def review_gap(self, kind, event, message):
         self.gaps.add(message)
@@ -81,7 +89,7 @@ class Candidates:
             latest = None
             for n, latest in self.rows(
                     "SELECT event,revision FROM main.reviews WHERE claim=? ORDER BY event", claim):
-                self.matches[n].add(name)
+                self.found(n, name, "review", claim=claim, revision=latest)
                 self.known.add(n)
                 for target, part, disposition in self.rows(
                         "SELECT target,part,disposition FROM main.inputs WHERE event=? ORDER BY target", n):
@@ -95,7 +103,7 @@ class Candidates:
                 self.whole.add(n)
             if source:
                 self.origins[n].add(source)
-            self.matches[n].add(name)
+            self.found(n, name, "origin" if source else "use", source=source, selection=spec)
             self.known.add(n)
         self.replies(name, watched, source if "claim" in spec else None)
 
@@ -122,7 +130,7 @@ class Candidates:
                 if child in reached:
                     continue
                 reached.add(child)
-                self.matches[child].add("reply to " + name)
+                self.found(child, "reply to " + name, "reply", target=n, relation=relation, part=part)
                 if child not in watched:
                     heappush(queue, child)
                 if relation != "corroborates":
@@ -182,10 +190,11 @@ class Candidates:
             for sql in ("SELECT event FROM main.knowledge WHERE execution_id=?",
                         "SELECT event FROM main.mentions WHERE identity=?"):
                 for n, in self.rows(sql, identity):
-                    self.matches[n].add("execution " + identity)
+                    self.found(n, "execution " + identity, "execution", execution=identity,
+                               opportunities=sorted(keys))
         for condition in sorted(scope.get("conditions", {})):
             for n, in self.rows("SELECT event FROM main.conditions WHERE condition=?", text(condition)):
-                self.matches[n].add("condition " + condition)
+                self.found(n, "condition " + condition, "condition", condition=condition)
 
         # Follow exact incoming receipt references and native replies even for
         # new reports with unfamiliar names. Never use actor/run as evidence ID.
@@ -199,7 +208,7 @@ class Candidates:
             if not receipt:
                 continue
             for parent, in self.rows("SELECT prior FROM main.successors WHERE event=?", n):
-                self.matches[parent].add("earlier account of " + receipt)
+                self.found(parent, "earlier account of " + receipt, "predecessor", successor=receipt)
                 if parent not in seen:
                     queue.append(parent)
                     seen.add(parent)
@@ -207,12 +216,12 @@ class Candidates:
             if len(children) == 2:
                 self.review_gap("fork", n, f"competing successors of event {n}")
             for child, in self.rows("SELECT event FROM main.refs WHERE target=?", receipt):
-                self.matches[child].add("reference " + receipt)
+                self.found(child, "reference " + receipt, "reference", target=receipt)
                 self.references[child].update(self.origins[n])
                 if child not in seen:
                     queue.append(child)
                     seen.add(child)
-            if n not in self.known and not any(m.startswith("reply to ") for m in self.matches[n]):
+            if n not in self.known and not any(p["kind"] == "reply" for p in self.paths[n]):
                 for child in self.replies(receipt, {n: [None]}) - seen:
                     queue.append(child)
                     seen.add(child)
@@ -256,15 +265,15 @@ class Candidates:
             targets = []
             # An excerpt doesn't account for a separate hit elsewhere in
             # the same receipt. Keep that lead until someone checks it.
-            unclassified = n not in self.known or (n not in self.whole and any(
-                m.startswith(("execution ", "condition ", "reference ")) for m in why))
+            paths = {p["kind"] for p in self.paths[n]}
+            separate = paths.intersection(("execution", "condition", "reference"))
+            unclassified = n not in self.known or (n not in self.whole and separate)
             # A use or source can also be an explicitly mapped objection.
             # A whole input for this claim settles its native reply only.
             if receipt in mapped:
                 targets = sequence(mapped[receipt])
                 require(targets, "empty objection mapping")
-                if self.settled[n] and not self.pending[n] and not any(
-                        m.startswith(("execution ", "condition ", "reference ")) for m in why):
+                if self.settled[n] and not self.pending[n] and not separate:
                     targets = [item for item in targets if item.get("source") not in self.settled[n]]
             elif kind == "objection":
                 # A condition label alone does not establish applicability.
@@ -295,7 +304,7 @@ class Candidates:
             elif unclassified and kind in ("receipt", "observation", "interpretation", "refinement"):
                 if receipt in addresses:
                     lead["accounted"] = text(addresses[receipt])
-                elif not all(m.startswith("reply to ") for m in why):
+                elif paths - {"reply"}:
                     self.review_gap("account", n, f"unclassified report at event {n}")
         for missing in mapped.keys() - {r["receipt"] for r in leads}:
             self.gaps.add("objection outside recovered scope " + missing)
@@ -326,16 +335,104 @@ def compare(stated, withheld, closed, gaps, *, could=None):
     return dict(stated=stated, withheld=withheld, impact=impact, possible=possible_route)
 
 
-def derive(scope, issues, gaps):
+def evaluator(scope):
+    return accounts.READER if scope and "accounts" in scope else EVALUATOR
+
+
+def engine(scope, issues, original):
+    model = dict(format=1, target=scope["target"], checks=scope["checks"], challenges=issues)
+    data = original.get("accounts") if "accounts" in scope else None
+    return Relations(scope["evidence"], model, scope["libraries"], reached=data)
+
+
+def premises(tree):
+    """Keep typed operands for every proof, including combined route proofs."""
+    identities = {}
+    for part in walk(tree):
+        if "because" not in part:
+            for route in part["proofs"]:
+                key, = route
+                identities[key] = {k: v for k, v in part.items() if k not in ("state", "proofs")}
+    return {k: identities[k] for route in tree["proofs"] for k in route}
+
+
+def joint(parts, phase, engine):
+    if not engine:
+        return leaf("unknown", "", gap="missing rules")
+    operands = [part[phase] for part in parts]
+    tree = combine("all", operands, engine.spend)
+    result = dict(state=tree["state"], proofs=tree["proofs"])
+    if any("premises" in t for t in operands):
+        result["premises"] = {k: v for t in operands for k, v in t.get("premises", {}).items()}
+    return result
+
+
+def route(node, uses, before, after, gaps, prior=None):
+    parts = [node["goal"], *node["citations"].values(), *(uses[k]["route"] for k in node["requires"])]
+    withheld = joint(parts, "withheld", after)
+    could = all(p["possible"] for p in parts)
+    if prior is None:
+        item = compare(joint(parts, "stated", before), withheld, before and before.closed, gaps, could=could)
+        return explain(item, before and before.closed, gaps)
+    # Scoped reviews discharge gaps for one operand only. Preserve uncertainty
+    # on the others, including every prerequisite outside that treatment.
+    impact = "unknown"
+    if all(p["impact"] == "survives" for p in parts):
+        impact = "survives"
+    elif prior["stated"]["state"] == "supported" and any(p["impact"] == "lost_last" for p in parts):
+        impact = "lost_last"
+    return explain(dict(prior, withheld=withheld, possible=could, impact=impact), after.closed, [])
+
+
+def explain(item, closed, gaps):
+    """An unchanged verdict can mask a change from unresolved ancestry to a known failure."""
+    if "premises" in item["stated"]:
+        if gaps or not closed:
+            item["work"] = "verify_coverage"
+        elif item["impact"] == "survives":
+            item["work"] = "none_under_premises"
+        elif item["impact"] == "lost_last" or item["withheld"]["state"] == "excluded":
+            item["work"] = "repair"
+        else:
+            item["work"] = "investigate"
+    return item
+
+
+def recombine(uses, use, cite, citation, engine):
+    """Change one citation and only routes transitively requiring it."""
+    adjusted = {}
+
+    def visit(name):
+        if name in adjusted:
+            return
+        node = uses[name]
+        for parent in node["requires"]:
+            visit(parent)
+        if name == use:
+            if "premises" in node["citations"][cite]["stated"]:
+                tree = citation["withheld"]
+                citation["withheld"] = dict(tree, premises=premises(tree))
+                explain(citation, engine.closed, [])
+            node = dict(node, citations={**node["citations"], cite: citation})
+        if name == use or any(adjusted[k] is not uses[k] for k in node["requires"]):
+            node = dict(node, route=route(node, adjusted, None, engine, [], node["route"]))
+        adjusted[name] = node
+
+    for name in uses:
+        visit(name)
+    return adjusted
+
+
+def derive(scope, issues, gaps, data=None):
     population = index(scope["population"])
     checks = index(scope["checks"], True)
     require(checks.keys() <= population.keys() and len(population) <= 256, "unexpected or excessive uses")
     evidence = scope["evidence"]
-    model = dict(format=1, target=text(scope["target"]), checks=checks)
+    text(scope["target"])
     libraries = sequence(scope["libraries"])
     if libraries:
-        before = Relations(evidence, model, libraries)
-        after = Relations(evidence, dict(model, challenges=issues), libraries)
+        before = engine(scope, [], dict(accounts=data))
+        after = engine(scope, issues, dict(accounts=data))
         closed = before.closed
     else:
         require(not checks, "rules need a library")
@@ -351,12 +448,18 @@ def derive(scope, issues, gaps):
         if not name or (values and values[0] not in before.domain):
             reason = "missing rule" if not name else "citation outside target"
             empty = leaf("unknown", "", gap=reason)
-            return compare(empty, empty, False, gaps)
+            if data is not None:
+                empty["premises"] = {}
+            return explain(compare(empty, empty, False, gaps), closed, gaps)
         trees = before.rule(text(name), *values), after.rule(name, *values)
         # Count actual bindings, including repeated and nested quantifiers
         # and the fixed citation attempted in each of the two readings.
-        evaluated += 2 * len(values) + sum(1 for tree in trees for node in walk(tree) if "binding" in node)
-        return compare(*trees, closed, gaps)
+        evaluated += 2 * len(values) + sum(("binding" in node) + ("accounts" in node)
+                                            for tree in trees for node in walk(tree))
+        if data is not None:
+            for tree in trees:
+                tree["premises"] = premises(tree)
+        return explain(compare(*trees, closed, gaps), closed, gaps)
 
     uses = {}
 
@@ -378,30 +481,62 @@ def derive(scope, issues, gaps):
         require(rules.keys() <= set(citations), "citation rule outside use")
         goal = evaluate(check.get("goal"))
         cites = {item: evaluate(rules.get(item), item) for item in citations}
-        parts = [goal, *cites.values(), *(uses[p]["route"] for p in required)]
-
-        def joint(engine, name):
-            if not engine:
-                return leaf("unknown", "", gap="missing rules")
-            answer = combine("all", [part[name] for part in parts], engine.spend)
-            # Preserve the DAG. Direct trees and prerequisites are already named.
-            return dict(state=answer["state"], proofs=answer["proofs"])
-
-        route = compare(joint(before, "stated"), joint(after, "withheld"), closed, gaps,
-                        could=all(p["possible"] for p in parts))
-        uses[key] = dict(use=use, goal=goal, citations=cites, requires=required, route=route)
+        node = dict(use=use, goal=goal, citations=cites, requires=required)
+        uses[key] = dict(node, route=route(node, uses, before, after, gaps))
 
     for key in sorted(population):
         visit(key, set())
     return uses, evaluated
 
 
-def check(db, scope, through, *, reviewable=None):
+def normalize(reader, leads, through, context):
+    reached = {}
+    total = 0
+    for lead in leads:
+        receipt = lead["receipt"]
+        if not receipt:
+            continue  # reviews are kept as selections
+        n = lead["event"]
+        (raw,), = reader.rows("SELECT raw FROM main.events WHERE event=?", n)
+        total += len(raw.encode())
+        require(total <= 8_000_000, "split the reached accounts")
+        event = json.loads(raw)
+        require(event["receipt"] == receipt and event["event"] == n and
+                event["project"] == context["project"], "different reached account")
+        finding = event["finding"]
+        try:
+            value = upkeep.decode(event)
+        except ValueError:
+            value = None  # malformed records keep the ordinary gap
+        row = accounts.normalize(context, through, dict(event=n, receipt=receipt, actor=event["actor"],
+                                                       digest=digest(finding), finding=finding, value=value))
+        reasons = []
+        if lead.get("withhold"):
+            reasons.append(dict(kind="withhold", targets=lead["withhold"]))
+        if lead.get("accounted"):
+            reasons.append(dict(kind="accounted", grounds=lead["accounted"]))
+        if ("account", n) in reader.reviewable:
+            reasons.append(dict(kind="unclassified"))
+        if ("fork", n) in reader.reviewable:
+            reasons.append(dict(kind="fork"))
+        if not value and finding["note"].startswith("commonbasis:"):
+            reasons.append(dict(kind="unsupported_account"))
+        if n in reader.known:
+            reasons.append(dict(kind="selected"))
+        reached[receipt] = dict(row, reasons=reasons, paths=sorted(reader.paths[n], key=encode),
+                                open_for=lead["open_for"])
+    return reached
+
+
+def check(db, scope, through, *, reviewable=None, context=None, explain=False):
     """Read the host's complete physical prefix at through, never a later view."""
     fields(scope, "format target evidence libraries population checks executions",
-           ["conditions", "origins", "parts", "challenges", "objections", "accounted", "outside"])
+           ["conditions", "origins", "parts", "challenges", "objections", "accounted", "outside", "accounts"])
     require(type(scope["format"]) is int and scope["format"] == 1, "unsupported proof declaration")
     require(len(encode(scope)) <= 1_000_000, "split the investigation")
+    if explain or "accounts" in scope:
+        # A returned account must keep its dated premise if the host revises it.
+        scope = deepcopy(scope)
     reader = Candidates(db)
     require(list(map(tuple, reader.rows("SELECT pin FROM main._state"))) == [(text(through),)],
             "support cutoff differs from physical prefix")
@@ -410,16 +545,24 @@ def check(db, scope, through, *, reviewable=None):
     if reviewable is not None:
         reviewable.update(reader.reviewable)
     gaps = sorted(reader.gaps)
-    uses, evaluated = derive(scope, issues, gaps)
+    data = None
+    if explain or "accounts" in scope:
+        require(context is not None, "a host grant is required to identify reached accounts")
+        reached = normalize(reader, leads, through, context)
+        data = accounts.accounts(scope, context, through, reached, gaps, reader.selections,
+                                 dict(rows=10000, derivation=30000, combinations=accounts.MAX_CHOICES))
+    uses, evaluated = derive(scope, issues, gaps, data)
     evidence = scope["evidence"]
     target = scope["target"]
     coverage = dict(scope=evidence["scope"], through=evidence["through"], target=target,
                     members=sorted(k for k, t in evidence["inventory"].items() if t == target),
                     complete=evidence.get("complete", {}).get(target))
-    answer = dict(format=1, evaluator=EVALUATOR, through=through, definition=digest(scope), coverage=coverage,
+    answer = dict(format=1, evaluator=evaluator(scope), through=through, definition=digest(scope), coverage=coverage,
                   candidates=reader.visits + evaluated, projection_rows=reader.visits, evaluated=evaluated,
                   decoded=len(reader.outside), gaps=gaps, leads=leads,
                   selections=reader.selections, challenges=issues, uses=uses)
+    if data is not None:
+        answer.update(accounts=data, decoded=answer["decoded"] + len(data["reached"]))
     if reader.outside:
         answer["outside"] = reader.outside
     require(len(encode(answer)) <= 8_000_000, "incomplete support, split the investigation")

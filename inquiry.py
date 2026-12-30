@@ -10,6 +10,8 @@ from investigate import digest, encode
 import projection
 import query_worker
 import support
+import evidence
+import focus_brief
 
 
 ENGINE = "inquiry/2"
@@ -39,8 +41,14 @@ def recipe(config, name=None, *, sql=None, params=None, definitions=None, key=No
 
 def stable(proof):
     if proof is not None:
-        return {k: v for k, v in proof.items()
-                if k not in ("through", "candidates", "decoded", "projection_rows", "evaluated")}
+        result = {k: v for k, v in proof.items()
+                  if k not in ("through", "candidates", "decoded", "projection_rows", "evaluated")}
+        if "accounts" in proof:
+            result["accounts"] = evidence.stable(proof["accounts"])
+            if "leads" in proof:
+                result["leads"] = [r for r in proof["leads"] if not r["receipt"] or
+                                   r["receipt"] in result["accounts"]["reached"]]
+        return result
 
 
 def keyed(keys, matches):
@@ -87,7 +95,7 @@ def evaluate(host, request, at, path, chain, decoder, cost):
         db.execute("PRAGMA trusted_schema=OFF")
         proof = None
         if request["scope"] is not None:
-            proof = support.check(db, request["scope"], at)
+            proof = support.check(db, request["scope"], at, context=host.view)
             gaps = proof["gaps"]
         else:
             gaps = [f"event {event}: {reason}" for event, reason in
@@ -97,9 +105,11 @@ def evaluate(host, request, at, path, chain, decoder, cost):
     cost["candidates"] = proof["candidates"] if proof else 0
     cost["decoded"] += proof["decoded"] if proof else 0
     versions = dict(decoder=decoder, query=digest(request), engine=ENGINE, sqlite=sqlite3.sqlite_version,
-                    evaluator=support.EVALUATOR, definitions=digest(request["definitions"]))
+                    evaluator=support.evaluator(request["scope"]), definitions=digest(request["definitions"]))
     if proof:
         versions["scope"] = proof["definition"]
+        if "accounts" in proof:
+            versions["accounts"] = digest(evidence.stable(proof["accounts"])["versions"])
     return dict(at=at, coverage=host.view["audience"], chain=chain, versions=versions,
                 columns=columns, matches=matches, gaps=sorted(set(gaps)), support=proof,
                 limits="Exploratory rows cover this filter only. A checked result is conditional "
@@ -142,6 +152,9 @@ def saved(host, context, key, expected=None):
     else:
         current = host.view.get("queries", {}).get(request["name"])
         require(current and (not request["scope"] or current.get("scope")), "question grant removed")
+    if "accounts" in (request["scope"] or {}):
+        import focus
+        focus.allowed(host, request, focus.policy(host) if "focus" in host.view else {})
     return request, body["answer"]
 
 
@@ -152,6 +165,40 @@ def replay(host, context, key, costs):
     return request, actual
 
 
+def crossed(old, current, evaluate):
+    """Exchange only rule definitions. Keep the applicable evidence and bindings together."""
+    prior, a = old
+    request, b = current
+    if not any("accounts" in (spec["scope"] or {}) for spec in (prior, request)):
+        fixed = current if prior == request else evaluate(prior, b["at"])
+        return fixed, None
+    require(all("accounts" in (spec["scope"] or {}) for spec in (prior, request)) and
+            prior["scope"]["target"] == request["scope"]["target"] and
+            a["coverage"] == b["coverage"] and all(a["versions"][k] == b["versions"][k] for k in
+            ("engine", "evaluator", "decoder", "sqlite")), "incomparable account readings")
+
+    def cell(facts, rules):
+        spec, answer = facts
+        scope = dict(spec["scope"], **{k: rules["scope"][k] for k in ("libraries", "checks")})
+        mixed = dict(rules, scope=scope)
+        if mixed == spec:
+            return facts
+        pair = evaluate(mixed, answer["at"])
+        require(pair[1]["chain"] == answer["chain"], "different evidence at the same pin")
+        return pair
+
+    fixed = cell(current, prior)
+    retrospective = cell(old, request)
+    matrix = {}
+    for name, (_, value), status in (
+            ("original", old, "saved"), ("evidence", fixed, "hypothetical"),
+            ("rule", retrospective, "retrospective"), ("current", current, "requested")):
+        proof = value["support"]
+        matrix[name] = dict(status=status, versions=proof["accounts"]["versions"],
+                            uses=focus_brief.select(proof, list(proof["uses"])), gaps=proof["gaps"])
+    return fixed, matrix
+
+
 def compare(host, context, before, request, current, costs):
     prior, old = saved(host, context, before, request["name"])
     require(projection.position(old["at"], host.project)[1] <=
@@ -160,11 +207,18 @@ def compare(host, context, before, request, current, costs):
     require(keys == prior["key"], "provide comparable identity keys")
     # First change only the evidence, then only the definitions at the new
     # cutoff. A changed query is itself a change of meaning.
-    same = current if prior == request else read(host, context, prior, current["at"], costs)
-    return dict(before=before, earlier=old["at"], prior_versions=old["versions"],
+    def evaluate(spec, at):
+        return spec, read(host, context, spec, at, costs)
+
+    (_, same), matrix = crossed((prior, old), (request, current), evaluate)
+    result = dict(before=before, earlier=old["at"], prior_versions=old["versions"],
                 decoder_changed=old["versions"]["decoder"] != current["versions"]["decoder"],
                 evidence=delta(keys, old, same), meaning=delta(keys, same, current),
                 previous_support=stable(old["support"]), fixed_support=stable(same["support"]))
+    if matrix:
+        result.update(matrix=matrix, accounts=evidence.changes(old["support"]["accounts"],
+                                                               current["support"]["accounts"]))
+    return result
 
 
 def inspect(host, context, at, event, costs):
@@ -181,8 +235,10 @@ def handle(host, op, request):
     """Called only through the read grant; no path argument comes from the caller."""
     initial = host.cost.copy()
     costs = []
+    permission = digest(host.view)
     try:
-        with projection.locked(host) as context:
+        release = {}
+        with projection.locked(host, release=release) as context:
             head = context[2]
             args = dict(request)
             if op == "replay":
@@ -203,7 +259,11 @@ def handle(host, op, request):
                     result["reading"] = retain(context, query, result)
                 if changes is not None:
                     result["changes"] = changes
-            result.update(head=head, historical=result["at"] != head)
+        head = release["head"]
+        require(result["at"] == head or projection.position(head, host.project)[1] >
+                projection.position(result["at"], host.project)[1], "history changed during read")
+        result.update(head=head, historical=result["at"] != head)
+        require(permission == digest(host.view), "changed query grant")
         result["cost"] = dict(calls=host.cost["calls"] - initial["calls"],
                               bytes=host.cost["bytes"] - initial["bytes"], passes=costs)
         require(len(encode(result)) <= 8_000_000, "narrow the query or support population")

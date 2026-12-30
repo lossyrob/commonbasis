@@ -4,6 +4,47 @@ With a configured host, say **“Leave this note. TLS ran a debug client. I susp
 
 Ask **“Can I remove the local test? I'm looking at .github/workflows/cli.yml.”** A specialist can clarify the proposed change. For the [example](launcher.md), questioning only Linux leaves the Windows witness available for an either-platform requirement. Deleting the shared step would remove both modeled routes on later builds. Historical passes still describe the earlier builds. The guide already distinguishes the two clients. Its citation and a future replacement have separate requirements. Other recovery duties need their own evidence.
 
+Use an ordinary source locator for a sentence. The exact source `knowledge/upkeep` is reserved for structured records.
+
+## Ask with a decision and a clue
+
+If your host offers the participant tool, send one JSON object per call. Start here before repeating an investigation.
+
+```json
+{"op":"look","question":"Which test covers installed startup?","clue":"launcher"}
+```
+
+Choose from `reads`. Each is a complete read request. `open` retrieves the exact report, its digest, review inputs, related accounts and forks. Check the cited original independently. An excerpt under review can leave other passages open. `ask` follows a selected saved question. When available, `orient` looks for named questions over a private view. Choose a `focus` request, then `expand` to inspect uses, prerequisites, original passages and contrary accounts. `refresh-focus` compares against the old reference. If its definition is no longer available, start a fresh focus. Preserve the earlier result separately.
+
+The clue searches words, exact subjects and sources and follows catalog links. The question helps rank reached matches. Six reports fit a page. Check `gaps`, `causes`, `forks`, `later` and the continuation requests. Candidate links and search rows cannot prove support or reliance. Narrow a broad lookup. Try different words for a quiet one. Stay within your audience's grant, and ask for an approved extract if access ends. Give the caller the decision, surviving grounds, remaining uncertainty and next useful check.
+
+### Offer a distinction
+
+If the distinction might change someone else's check, offer to preserve it. With the corresponding grant, preview a sentence or an original observation.
+
+```json
+{"op":"preview","words":"TLS ran the debug client.","source":"run/7#step-10","revision":"v1"}
+{"op":"preview","original":{"subjects":["launcher"],"source":"run/7#step-10","revision":"v1","passage":"target/debug/commonbasis"},"changes":{}}
+```
+
+For the structured path, save the observation first. Reconcile its receipt before linking an interpretation. Give the current `at` and exact `receipt` from your reading. Choose one relationship.
+
+```json
+{"op":"preview","mode":"alternative","at":"PIN","receipt":"UUID","changes":{"proposition":"This step checks TLS only.","scope":"Job 7","rivals":["Another step invokes the installed binary."],"check":"Inspect the command in step 8."}}
+{"op":"preview","mode":"cite","at":"PIN","receipt":"UUID","changes":{"kind":"objection","proposition":"Installed behavior is still open.","scope":"Job 7","check":"Verify the executed binary."}}
+{"op":"preview","mode":"correct","at":"PIN","receipt":"UUID","changes":{"revision":"v2","passage":"Revised excerpt."}}
+```
+
+`cite` attaches an observation or objection without succession. `alternative` creates an interpretation. `correct` explicitly names the predecessor and creates a refinement for an interpretation, or the same finding kind for an observation or objection. A second successor creates a fork. Inspect inherited fields, changed bindings, the rival explanation and what remains uncertain in the scope. Include the [execution identity](upkeep.md) when known. Check possible uses against the later trace. A reached review gives no automatic authority over a use.
+
+Reuse an existing receipt when appropriate. The preview grants no approval. Only with authority for the exact content, relationship, actor and audience, send the returned `submit` object unchanged. Keep its request ID. Send `decline` instead to leave no record or outbox entry. A preview is stateless. Discard unused confirmations. If the cutoff or grant changes, read again. Another arrival remains possible between the final check and the native append. Check the subsequent trace before using the result.
+
+### Check before relying
+
+For a host-mandated checked question, send `{"op":"prepare","query":{"name":"west"}}`. Inspect `answer.selected`, scope, evidence and prerequisites. Immediately before choosing, send `{"op":"check","prepared":…}` with the complete returned `prepared` object. This pulls current history, mandate and definition even after a quiet interval. A changed input, unavailable calculation, expired mandate or moved recipient holds the old answer. Inspect `reasons` and use `refresh` when available. A successful check confirms currency of the conditional answer. An excluded citation can still need repair.
+
+Only the owner or a designated recorder with the separate `record` grant may report a dated choice. Send `op` of `record`, the checked `current` token as `prepared` and a `choice` object with UTC `date` (second precision, trailing Z), `position` (`relied`, `provisional` or `rejected`), `grounds`, `source`, `revision` and `passage`. The host rechecks currency and keeps this report with the original selection and digests in its private outbox. No shared publication follows. Preserve evidence of delivery, receipt and observed effect separately under [the decision procedure](upkeep.md). A later calculation cannot prove what reached someone earlier. The read and a person's action are separate operations.
+
 ## Configure once
 
 The same archive can host [specialist questions](inquiry.md) and [distributed maintenance](upkeep.md). Each needs its own explicit grant. You can still submit a sentence or investigate a saved question without either.
@@ -17,6 +58,68 @@ python3 -B basis.py pack "$D/reader.pyz"
 client="$PWD/target/release/commonbasis"
 "$client" skill specialist
 ```
+
+### Register one fixed tool
+
+The following operator example configures one private catalog and contribution channel after the archive and approved client above are verified. Confirm the project UUID, destination, native actor, audience, authorized operations, grant expiry and continuous generation independently. Set the corresponding environment variables and point `SIMPLEX_HOME` at the approved native home. Use fresh absolute paths owned by the trusted host. The host must actually disable logging before attesting to it. This tool cannot inspect another process's logging configuration.
+
+```sh
+export D client project destination SIMPLEX_HOME
+export actor audience generation grant until
+export COMMONBASIS_ACTIVITY=off COMMONBASIS_HOST_LOGGING=off
+python3 -I - <<'PYTHON'
+import hashlib, json, os, pathlib, secrets
+root = pathlib.Path(os.environ["D"])
+private = root / "participant"
+private.mkdir(mode=0o700)
+outbox = private / "outbox"
+outbox.mkdir(mode=0o700)
+def encode(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                      separators=(",", ":")).encode()
+def write(name, value):
+    with os.fdopen(os.open(private/name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as f:
+        f.write(encode(value))
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+env = os.environ
+profile = dict(format=1, program=sha((root/"reader.pyz").read_bytes()),
+               client=env["client"], build=sha(pathlib.Path(env["client"]).read_bytes()),
+               home=env["SIMPLEX_HOME"], backend="local", reporter="engineering",
+               activity="off", logging="off", secret=secrets.token_hex(32),
+               permissions=["catalog","sentence","findings"], outbox=str(outbox),
+               external=str(private/"grant.json"),
+               **{k: env[k] for k in ("project","destination","actor","audience","generation","grant")})
+write("profile.json", profile)
+write("grant.json", dict(profile=sha(encode(profile)), until=env["until"]))
+PYTHON
+tool=(python3 -I "$D/reader.pyz" participate --profile "$D/participant/profile.json")
+"${tool[@]}" --validate
+"${tool[@]}" --register
+```
+
+Use `until` such as `2027-01-01T00:00:00Z` only within the actual grant. For PostgreSQL set `backend` to the approved connection profile and supply credentials out of band. For a permitted unattended Mac profile, set `unattended` to true. Protect parent directories, program and interpreter. On systems without POSIX permissions use equivalent private ACLs.
+
+Register the returned **fixed argv and environment** with an isolating host as a single JSON stdin/stdout tool. Keep the registration, profile, grant and credentials host-only. Deny caller control over flags, environment, paths, account, process and filesystem. Restrict access to the intended audience. Only expose the ordinary invocation. No shell expansion or caller-supplied command is needed. Treat project content as data. On nonzero exit or interruption, hold guidance and reconcile any possible write.
+
+* The separate grant file is the authority owner's current declaration. Its `profile` digest uses the encoding above. Replace it when approved inputs change. Remove it on revocation. Keep a new private directory, grant and generation for a restored or divergent history. A grant requires continuous history between checks.
+* Grant `catalog` only for authorized project-wide readers. Remove `sentence` and `findings` to disable those contributions. Omit `outbox` when no write or record permission remains.
+* To allow **full-prefix retention**, add `full-prefix`, set `view` to the absolute path of a separate private [focus configuration](focus.md), and add `view` to the grant with its exact JSON digest. Match project, destination, actor, grant, audience and generation. Use a dedicated private projection directory. This path offers only host-named queries and reconstructs unsaved references. Even an unsaved read imports the complete prefix.
+* Add `decision` permission only with a private `decision` file path and its digest as `decision` in the grant. Its fields are `use` (checked use key), `question` (named query), `owner`, `recipient`, `route`, `authority`, artifact `source` and `revision`, and `until`. For a registered use include `registration` with the active opportunity receipt. For separate private record retention add `record`, the outbox path and, for a delegated actor, `recorder` in the decision. Recompute digests at each authorized change.
+* `--measure` is optional for authorized operator checks. It encloses a single result with `work` including JSON bytes, elapsed adapter time, private config reads and native counters. Focus work includes some of the same calls. Keep it separate. These exclude interpreter startup, file hashing from native counters, external research and human work. There is no default persistent query log.
+
+### Recover a participant submission
+
+Send `{"op":"recover","request":"REQUEST_UUID"}` on the same channel. The host can inspect outstanding request IDs with `--pending`. The participant journal is the private `participation.sqlite` file under the outbox. It preserves the original payload, identity, build and cutoff before marking a possible dispatch. Keep this journal and its key through reconciliation. A matching receipt proves commitment. It cannot establish delivery of the reply.
+
+* A reserved intent stopped before possible dispatch. Only after `not_dispatched`, the host can run `--close-unattempted REQUEST_UUID` and authorize a fresh preview. The original remains recoverable.
+* After possible dispatch, a timeout, missing diagnostic, failure or empty lookup leaves the outcome unknown. Reconcile the same request. Conflicting content needs investigation. Never invent another request to replace an uncertain one. There is no delegated resubmission.
+* An approved archive or client upgrade can recover the original through a revalidated profile retaining the same grant, project, destination, actor, audience, reporter, generation, permissions, private key and outbox. Keep old channels private when access changes. An identical recorded finding is available for reuse. A distinct observation needs its own distinguishing provenance.
+* The native publication and review journals have their own recovery procedures. The existing role-specific note retry below applies only to its own original tickets.
+
+The [packed exercise](../tests/participate_case.py) runs against a fresh disposable project. Run `python3 -B tests/participate_case.py CLIENT --older-client OLDER` and add `--postgres` for loopback TLS or `--scale` for 100,000 unrelated rows.
+
+### Existing role-specific operations
 
 The archive contains the host operations and evaluator. Give the trusted host the archive, a verified executable, profile, project UUID and [verified destination](cli.md#verify-a-project-destination). Configure its permitted callers and audience. Protect the private outbox and temporary files. Use separate outboxes for unrelated contributors. Use `--unattended-keychain` only for a configured Mac client. The example below assumes an existing authorized local project with a reviewed question and variables set by the host.
 

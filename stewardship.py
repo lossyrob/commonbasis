@@ -13,6 +13,7 @@ from compare import fields, require, text, unique
 from investigate import digest, encode
 from projection import position
 import upkeep as u
+import owner_evidence
 
 
 OPS = {"extend", "trace", "rule", "recover-rule", "standing", "agenda", "return-use", "log-return"}
@@ -25,9 +26,11 @@ INCOMPLETE = (AttributeError, ValueError, KeyError, TypeError, IndexError, OSErr
               RecursionError, subprocess.SubprocessError)
 
 
-def trace(host, **args):
+def trace(host, *, _boundaries=None, **args):
     """Keep legacy gaps intact. An owner split and an evidence fork have different identities."""
     audit = dict(rounds=[], errors=[], digests={})
+    if _boundaries is not None:
+        audit["boundaries"] = _boundaries
     if "seeds" not in args and args.get("execution"):
         keys = u.lookup_keys(*(args.get(k) for k in
                                ("clue", "receipt", "subject", "condition", "execution", "source", "use")))
@@ -363,22 +366,51 @@ def recover(host, *, request):
                 at=initial["pin"], next="No matching publication at this pin. Check any in-flight dispatch.")
 
 
-def standing(host, *, use, obligation, premise, anchor, at=None, review=None):
+def access(host):
+    return digest([host.project, host.destination, getattr(host, "use_id", None), host.stewardship,
+                   getattr(host, "view", None), VERSION, u.DECODER])
+
+
+class Current:
+    """Only the host creates this short-lived reading, never a caller or saved report."""
+
+    def __init__(self, host, initial, use, assigned, page, permission, boundaries=()):
+        self.host, self.initial, self.use = host, initial, use
+        self.assigned, self.page = assigned, page
+        self.permission, self.boundaries = permission, boundaries
+        self.until = None
+
+    def check(self, host, use, pin):
+        require(self.host is host and self.use == use and self.initial["pin"] == self.page["at"] == pin
+                and self.permission == access(host), "different grant, assignment or cutoff")
+        require(self.until is None or u.clock() <= self.until, "expired while preparing return")
+        return self.assigned
+
+    def interval(self, host, before, pin):
+        self.check(host, self.use, pin)
+        if before not in self.boundaries or pin not in self.boundaries:
+            u.interval(host, before, pin)
+
+
+def standing(host, *, use, obligation, premise, anchor, at=None, review=None, evidence=False):
     """Check the latest claim and authorized scope again at the requested cutoff, even on a quiet read."""
-    return _standing(host, use, obligation, premise, anchor, at, review)
+    return _standing(host, use, obligation, premise, anchor, at, review, evidence=evidence)
 
 
-def _standing(host, use, obligation, premise, anchor, at, review, snapshot=None):
+def _standing(host, use, obligation, premise, anchor, at, review, snapshot=None, evidence=False):
     which = dict(use=use, obligation=obligation, premise=premise, anchor=anchor)
     cid = claim_id(**which)
     require(review is None or (type(review) is int and review > 0), "expected a review revision")
-    initial = snapshot[0] if snapshot else host.head()
+    require(type(evidence) is bool, "expected evidence flag")
+    initial = snapshot.initial if snapshot else host.head()
     cfg = authorize(host, initial["actor"])
     require(use in cfg["uses"], "ungranted use")
     policy = digest(cfg)
     pin = initial["pin"] if at is None else text(at)
     result = dict(at=pin, claim=cid, review=None, terms=None, reasons=[], effective=False,
                   historical=pin != initial["pin"])
+    check = "history"
+    explanation = dict(format=1, selector=which, requested=review)
     try:
         pubs = history(host, pin, cid)
         require(pubs, "no ruling")
@@ -391,40 +423,82 @@ def _standing(host, use, obligation, premise, anchor, at, review, snapshot=None)
         require((base+1, end+1, terms["request_id"], terms["reviewer"]) ==
                 (chosen["revision"], chosen["event"], chosen["request"], chosen["reviewer"]),
                 "mismatched approval cutoff or reviewer")
+        check = "withdrawal"
         require(terms["action"] != "withdraw", "withdrawn")
+        check = "expiry"
         require(u.clock() <= terms["until"], "expired")
+        check = "authority"
+        if evidence:
+            grant = cfg["uses"][use]
+            mandate = delegated(grant, which)
+            if mandate.get("definition") != terms["definition"]:
+                check = "policy"
+            elif (grant.get("registration") != terms["registration"] or
+                  grant["binding"] != terms["binding"]):
+                check = "recipient"
         spec = dict(which, **{k: terms[k] for k in
                              ("action", "request_id", "proposal", "branches", "grounds", "unknown", "next", "until")})
         prior = pubs[-2] if len(pubs) > 1 else None
-        expected, _ = candidate(host, terms["approved"], cfg, spec, prior)
+        expected, approved = candidate(host, terms["approved"], cfg, spec, prior)
         require(encode(expected) == encode(chosen["change"]), "changed authority, original evidence or standing")
-        _, reg, epoch, grant = snapshot[1] if snapshot else assignment(host, pin, use, cfg)
+        check = "recipient"
+        _, reg, epoch, grant = snapshot.check(host, use, pin) if snapshot else assignment(host, pin, use, cfg)
         require(terms["registration"] == epoch and terms["registration_digest"] == digest(reg),
                 "changed use or assignment")
         # Bound the interval separately from the size of the historical prefix.
+        check = "interval"
         _, through = position(pin, host.project)
         require(0 <= through - end <= MAX_INTERVAL, "incomplete interval, renew the review")
-        u.interval(host, terms["approved"], pin)
-        current, _, _ = closure(host, pin, reg, grant, spec, snapshot[2] if snapshot else None)
+        if snapshot:
+            snapshot.interval(host, terms["approved"], pin)
+        else:
+            u.interval(host, terms["approved"], pin)
+        check = "coverage"
+        keys = evidence_keys(reg, grant)
+        page = snapshot.page if snapshot else trace(host, at=pin, seeds=keys)
+        if evidence:
+            explanation.update(owner_evidence.comparison(cfg, approved, page, keys, end))
+            if explanation["current"]["complete"]:
+                check = "contest"
+        current, _, _ = closure(host, pin, reg, grant, spec, page)
+        check = "membership"
         require(current == terms["accounts"], "changed evidence, inspect current accounts")
+        check = "authority"
         final = host.head()
         result.update(head=final["pin"], historical=pin != final["pin"])
         require(final["actor"] == cfg["actor"] and digest(host.stewardship) == policy and
                 delegated(grant, spec)["reviewer"] == terms["reviewer"],
                 "authority changed")
+        check = "currency"
         require(at is not None or not result["historical"], "head advanced, recheck standing")
+        check = "expiry"
         require(u.clock() <= terms["until"], "expired")
+        if snapshot:
+            snapshot.until = terms["until"]
         result.update(terms=terms, effective=True)
     except ValueError as exc:
         result["reasons"].append(str(exc) if type(exc) is ValueError else "unavailable catalog or claim")
     except INCOMPLETE:
         result["reasons"].append("incomplete coverage or invalid review, inspect exact history")
+    if evidence:
+        # A suspended result can also disclose the reached inventory. Check
+        # authority on that path even if closure failed before normal release.
+        if not result["effective"]:
+            final = host.head()
+            require(final["actor"] == cfg["actor"] and digest(host.stewardship) == policy,
+                    "authority changed")
+            result.update(head=final["pin"], historical=pin != final["pin"])
+        explanation.update(blocked_by=None if result["effective"] else check,
+                           current_authority=result["effective"] and not result["historical"])
+        result["catalog"] = explanation
+        require(len(encode(result)) <= 8_000_000, "incomplete catalog, narrow the scope")
     return result
 
 
 def handle(host, role, command):
     args = dict(command)
     op = args.pop("op")
+    require(not any(k.startswith("_") for k in args), "unsupported internal argument")
     if op == "extend" and role in ("read", "contribute"):
         require("submit" not in args, "role controls contribution")
         return extend(host, submit=role == "contribute", **args)
@@ -456,6 +530,7 @@ def agenda(host, *, uses=None, subjects=None):
     head = host.head()
     cfg = authorize(host, head["actor"])
     pin = head["pin"]
+    permission = access(host)
     order = cfg.get("order", list(ORDER))
     u.strings(order)
     require(set(order) == set(ORDER), "expected a priority permutation")
@@ -497,7 +572,8 @@ def agenda(host, *, uses=None, subjects=None):
             checked = []
             for m in grant.get("mandates", []):
                 if any(c.get("anchor") == m["anchor"] for c in open_issues):
-                    status = _standing(host, at=pin, use=use, review=None, snapshot=(head, assigned, result),
+                    read = Current(host, head, use, assigned, result, permission)
+                    status = _standing(host, at=pin, use=use, review=None, snapshot=read,
                                        **{k: m[k] for k in IDENTITY[1:]})
                     checked.append(dict({k: status[k] for k in ("claim", "review", "effective", "reasons")},
                                         **{k: m[k] for k in IDENTITY[1:]}))
@@ -532,30 +608,36 @@ def agenda(host, *, uses=None, subjects=None):
                 scope="Registered uses in the declared catalog. No proof of unrecorded work or owner effect.")
 
 
-def consequence(host, use, pin, selection, name, snapshot):
+def consequence(host, use, pin, selection, name, snapshot, explain):
     if selection is None:
-        require(name is None, "explicitly select a review")
-        return None, None
+        if name is None:
+            return None, None, None
+        import application
+        pair = application.checked(host, name=name, review=None, at=pin, evidence=True, snapshot=snapshot)
+        return dict(question=name, applied=False, reasons=pair["reasons"]), pair, None
     fields(selection, "use obligation premise anchor review")
     require(selection["use"] == use and type(selection["review"]) is int, "wrong review or use")
     if name is not None:
         import application
         app = host.view["focus"]["applications"][text(name)]
         require(app["selector"] == selector(selection), "wrong obligation")
-        pair = application.apply(host, name=name, review=selection["review"], at=pin)
+        require(selection["review"] > 0, "select a reviewed revision")
+        pair = application.checked(host, name=name, review=selection["review"], at=pin,
+                                   evidence=explain, snapshot=snapshot)
         require(pair["at"] == pin and pair["selector"] == selector(selection), "different application")
         return dict(selection=selection, review=pair["review"], applied=pair["applied"],
-                    reasons=pair["reasons"]), pair
-    status = _standing(host, at=pin, snapshot=snapshot, **selection)
+                    reasons=pair["reasons"]), pair, None
+    status = _standing(host, at=pin, snapshot=snapshot, evidence=explain, **selection)
     return dict(selection=selection, review=status["review"], effective=status["effective"],
-                reasons=status["reasons"]), None
+                reasons=status["reasons"]), None, status.get("catalog")
 
 
-def revisit(host, *, use, current, selection=None, name=None):
+def revisit(host, *, use, current, selection=None, name=None, evidence=False, _log=None):
     require(text(use) == host.use_id, "wrong or missing decision grant")
+    require(type(evidence) is bool, "expected evidence flag")
+    permission = access(host)
     initial = host.head()
     cfg = authorize(host, initial["actor"])
-    policy = digest(cfg)
     pin = initial["pin"]
     assigned = assignment(host, pin, use, cfg)
     steps, reg, epoch, grant = assigned
@@ -563,12 +645,16 @@ def revisit(host, *, use, current, selection=None, name=None):
     previous = next((v["assessment"] for _, v in reversed(steps)
                      if v["kind"] == "delivery" and v["assessment"]["decoder"] == VERSION), None)
     since = previous["at"] if previous else reg["assessment"]["at"]
-    require(position(pin, host.project)[1] - position(since, host.project)[1] <= MAX_INTERVAL,
+    require(0 <= position(pin, host.project)[1] - position(since, host.project)[1] <= MAX_INTERVAL,
             "incomplete interval, verify the outstanding handoff")
     keys = evidence_keys(reg, grant)
-    page = trace(host, seeds=keys, at=pin, before=since)
-    disposition, pair = consequence(host, use, pin, selection, name, (initial, assigned, page))
-    evidence = accounts(page)
+    boundaries = set()
+    page = trace(host, seeds=keys, at=pin, before=since, _boundaries=boundaries)
+    read = Current(host, initial, use, assigned, page, permission, boundaries)
+    disposition, pair, catalog = consequence(host, use, pin, selection, name, read, evidence)
+    if _log is not None:
+        _log.append(read)
+    inventory = accounts(page)
     binding = dict(source=current["source"], revision=current["revision"])
     versions = dict(meaning=digest([binding, reg["question"], reg["premises"], name,
                                     pair and pair["proof"]]),
@@ -578,9 +664,20 @@ def revisit(host, *, use, current, selection=None, name=None):
     material = None
     if pair is not None:
         material = {k: pair.get(k) for k in ("original", "under", "gaps", "remaining", "selected", "premise")}
+        if "accounts" in pair and (selection is None or "accounts" in host.view["queries"][pair["question"]]["scope"]):
+            # The full pin stays in the answer. A log or response alone
+            # cannot be the reason to deliver an otherwise identical result.
+            versions["meaning"] = digest([binding, reg["question"], reg["premises"], name])
+            versions.update({"account." + k: v for k, v in pair["accounts"]["versions"].items() if k != "pin"})
+        elif "accounts" in pair:
+            # Opting into an explanation of a v1 question must not create
+            # another delivery. Keep the existing v1 terminal fingerprints.
+            for phase in ("original", "under"):
+                if material.get(phase):
+                    material[phase] = owner_evidence.legacy(material[phase])
     incomplete = [c for c in page["causes"] if c["kind"] not in BLOCKERS]
     summary = dict(at=pin, decoder=VERSION, coverage="Declared catalog and explicit review",
-                   versions=versions, evidence=digest(evidence), matches=len(evidence),
+                   versions=versions, evidence=digest(inventory), matches=len(inventory),
                    support=digest(material), reading=None, gaps=[digest(incomplete)] if incomplete else [])
     u.check_assessment(summary)
     changed = [k for k in versions if not previous or previous["versions"].get(k) != versions[k]]
@@ -589,25 +686,35 @@ def revisit(host, *, use, current, selection=None, name=None):
     last = next((v for _, v in reversed(steps)
                  if v["kind"] == "delivery" and v["assessment"]["decoder"] == VERSION), None)
     repeat = last is not None and last["draft"] == draft
-    stale = host.head() != initial or digest(host.stewardship) != policy
+    result = dict(at=pin, use=use, registration=epoch, current=current, previous=steps[-1][0],
+                  deadline=reg["deadline"], evidence=inventory, changed=changed, disposition=disposition,
+                  causes=page["causes"], assessment=summary, checked=pair, draft=draft, repeat=repeat,
+                  scope="Draft only. Inspect the exact accounts before acting. Catalog leads confer no support.")
+    if evidence or pair and "accounts" in pair:
+        if pair is None:
+            result["catalog"] = catalog or dict(current=owner_evidence.catalog(cfg, page, keys))
+        result["changes"] = owner_evidence.reasons(previous, summary, changed)
+        require(len(encode(result)) <= 8_000_000, "incomplete return, narrow the scope")
+    final = host.head()
+    require(final["actor"] == initial["actor"], "account changed while preparing return")
+    read.check(host, use, pin)
+    stale = final != initial
     expired = u.clock() > reg["deadline"]
-    return dict(at=pin, use=use, registration=epoch, current=current, previous=steps[-1][0],
-                deadline=reg["deadline"], evidence=evidence, changed=changed, disposition=disposition,
-                causes=page["causes"], assessment=summary, checked=pair, draft=draft, repeat=repeat,
-                stale=stale, expired=expired, hold=bool(stale or expired or repeat or incomplete),
-                scope="Draft only. Inspect the exact accounts before acting. Catalog leads confer no support.")
+    result.update(stale=stale, expired=expired, hold=bool(stale or expired or repeat or incomplete))
+    return result
 
 
-def delivery(host, *, use, current, previous, draft, message, report, selection=None, name=None):
+def delivery(host, *, use, current, previous, draft, message, report, selection=None, name=None, evidence=False):
     """Record an actual delivery. A draft, refusal or failed attempt cannot serve as a receipt."""
     fields(message, "survives uncertainty check")
     fields(report, "source revision passage date authority")
     actor, policy = text(host.stewardship["actor"]), digest(host.stewardship)
-    state = revisit(host, use=use, current=current, selection=selection, name=name)
+    log = []
+    state = revisit(host, use=use, current=current, selection=selection, name=name, evidence=evidence, _log=log)
     require(previous == state["previous"] and draft == state["draft"] and not state["repeat"] and
             not state["stale"] and not state["assessment"]["gaps"], "refresh the handoff")
-    steps = u.journey(host, use, state["at"])
-    reg = u.opportunity(steps)
+    read, = log
+    steps, reg, _, _ = read.check(host, use, state["at"])
     require(steps[-1][1]["date"] <= report["date"] and report["authority"] == current["authority"],
             "check action date and current authority")
     value = dict(message, **report, kind="delivery", use=use, subjects=reg["subjects"],
@@ -616,6 +723,7 @@ def delivery(host, *, use, current, previous, draft, message, report, selection=
     head = host.head()
     require(head["pin"] == state["at"] and head["actor"] == actor and digest(host.stewardship) == policy,
             "fresh evidence or authority changed, recheck before recording")
+    read.check(host, use, state["at"])
     result = host.dispatch(note, actor=actor)
     result.update(missed=report["date"] > reg["deadline"],
                   recheck=result["delivery"] != "received" or not u.next_pin(host, state["at"], result["event"]))

@@ -39,3 +39,29 @@ The authorized reader or use owner can now send the exact native review revision
 The computation checks the original evidence independently of the exploratory filter. Only the exact fork and its inspected observations and direct refinements are eligible. Another reached fork still blocks, even on the same condition. For the selected citation the reader recalculates the rule under the named assumption and recombines affected routes. Each other obligation keeps its original status. A mandatory lost citation can defeat a previously supported conjunction. Clearing one citation cannot establish that a prerequisite with an unresolved question is supported.
 
 Use the same explicit selection with `return-use` to prepare an owner handoff. The owner checks the current artifact and audience before acting. Approval, the paired result, a delivery receipt, the recipient’s response and the observed consequence are distinct. See the [fixed exercises and recovery checks](decision-checks.md).
+
+## Check a question without a ruling
+
+Use `checked-baseline` to inspect an already registered decision before any dispute or review. The host grants the named question for this use separately. With the same view and stewardship configuration as above, the host can enable the West question as follows.
+
+```python
+from application import baseline_definition
+
+scope = view["queries"]["west"]["scope"]
+grant = stewardship["uses"]["waiver"]
+grant["questions"] = {"west": baseline_definition(scope, "waiver")}
+```
+
+With the matching `--use-id` and a `read` or `use` grant, send `{"op":"checked-baseline","name":"west"}`. The host checks the current registration, authority, artifact revision, deadline and exact question definition. It ignores the exploratory SQL filter when computing support. The answer has `original`, `review: null` and `applied: false`. The command creates no ruling. For a handoff, add `"name":"west"` to `return-use` and omit `selection`. Keep the same request fields when logging a separately verified delivery.
+
+Inspect each goal, citation, prerequisite and route in `original`. Where the question uses a witness requirement, `trials` shows the attempted accounts, failed and unresolved dimensions, and remaining alternatives. Check `accounts.bindings` against the dated originals. A separate third account can support the goal while a named pair still needs repair. Compare the separate `accounts.versions` for the evidence, attribution, rule, treatment, authority, reader, population, coverage and pin. For a historical comparison give `at` explicitly. Cross old and new definitions only when both named questions remain granted. Label a newer rule on an older pin as a hypothetical reading.
+
+## Explain a suspended ruling
+
+Add `"evidence":true` to `standing`, `apply-review` or `return-use` for an existing definition. A checked question with `accounts` includes this detail automatically. With a checked return, look inside `checked`. The catalog alone can explain a change of membership or authority. It cannot establish support or spare a check.
+
+- Inspect `catalog.blocked_by`, the reconstructed `approved` inventory, `current.reached`, and `arrivals` in the catalog. Each reached identity includes the destination, generation, project, event, actor, receipt and finding digest. Compare the matching keys with the original record. A new account can suspend the review before a new dispute develops.
+- In the [restore exercise](../tests/owner_cases.py), the review published at event 11 still applies at that pin. Event 12 reaches the isolation condition and changes membership. The second fork appears at 15. Event 16 is outside this catalog inventory. `interval.outside_inventory` lists only event numbers after publication in the verified interval of at most 4,096 events. It says nothing about those events' significance or whether a separate proof reached them.
+- Compare the proof's `accounts.reached` with the catalog using `overlap`. The two readers have different search boundaries. A required account missing from either search or an identity mismatch blocks the comparison. Keep an earlier result as history. Use fresh authority for any new destination, generation, registration or changed definition.
+
+A checked return can reuse the current assignment, catalog and verified interval suffix inside a single call. Each call reconstructs the original approval and rechecks current evidence and release authority. A response or effect under a stewardship grant verifies the current assignment and uses the exact predecessor already opened in the same trail. A later call starts fresh. A repeat with no material change still holds the handoff.

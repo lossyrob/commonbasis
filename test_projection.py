@@ -136,7 +136,11 @@ class Inquiry(TestCase):
         old = self.query(name="test", save=True)
         self.assertEqual(old["matches"], [])
         self.assertEqual(old["at"].split(":")[-1], "1")
+        self.assertTrue(old["historical"])
+        self.assertEqual(old["head"], self.host.head()["pin"])
+        self.assertEqual(old["head"].split(":")[-1], "2")
         new = self.query(name="test", before=old["reading"])
+        self.assertFalse(new["historical"])
         self.assertEqual(new["changes"]["evidence"]["added"], [(2,)])
         self.assertEqual(new["support"]["uses"]["retire"]["goal"]["impact"], "lost_last")
         self.assertEqual(self.query(sql="SELECT max(event) AS n FROM events", at=old["at"])["matches"],
