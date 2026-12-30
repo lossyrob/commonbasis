@@ -186,6 +186,30 @@ class Accounts(TestCase):
         self.assertEqual(row["dimensions"]["capture"]["overlap"], ["logA"])
         self.assertEqual(row["failed"], ["capture"])
 
+    def test_changed_execution_on_correction_cannot_certify_independence(self):
+        self.scope["libraries"][0]["definitions"]["pair"]["test"][-1]["named"] = ["A", "C"]
+        rule_change(self.scope)
+        old = self.call("query", name="guide", save=True)
+        self.assertEqual(attempt(self.select())["state"], "supported")
+        original = self.host.events[2]
+        self.host.append(capture("same attempt", previous=original["receipt"]))
+        fix = self.host.events[-1]
+        self.scope["accounted"] = {fix["receipt"]: "C ran on attempt one"}
+        history = self.cfg["bindings"]["C"]
+        history.append(dict(history[0], at=fix["event"], correction=fix["receipt"],
+                            correction_finding=digest(fix["finding"])))
+        for _ in range(2):
+            trial = attempt(self.select())
+            self.assertEqual(trial["state"], "unknown")
+            self.assertEqual(trial["unresolved"], ["execution"])
+            self.assertEqual(trial["dimensions"]["capture"]["state"], "separate")
+            self.assertEqual(trial["dimensions"]["execution"]["origins"]["C"]["correction"],
+                             fix["receipt"])
+        self.assertEqual(attempt(focus_brief.select(self.read(old["at"]), ["guide"]))["state"],
+                         "supported")
+        self.cfg["lineage"]["C"].update(parents=["A"])
+        self.assertEqual(attempt(self.select())["failed"], ["capture"])
+
     def test_ambiguous_missing_stale_or_withdrawn(self):
         self.b["status"] = "withdrawn"
         selected = self.select()

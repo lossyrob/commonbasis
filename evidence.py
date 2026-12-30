@@ -125,6 +125,10 @@ def attribution(scope, reached, at):
                      receipt in (fix["reply"] or {}).values())):
                 item["state"] = "unverified_correction"
                 continue
+            # The correction's own execution need not be the execution of
+            # the corrected report. Neither identity can silently win.
+            if fix["execution"] != row["execution"]:
+                item["execution_unresolved"] = b["correction"]
         item["state"] = b["status"]
         used.update(b["origins"].values())
     # Keep only the lineage reachable from effective declarations in the answer.
@@ -183,6 +187,8 @@ def origins(data, source, dim):
     item = data["bindings"].get(source, {})
     if item.get("state") in ("supplied", "inspected", "reviewed"):
         if dim == "execution":
+            if item.get("execution_unresolved"):
+                return dict(roots=[], complete=False, correction=item["execution_unresolved"])
             execution = data["reached"][item["receipt"]]["execution"]
             if execution:
                 return dict(roots=[execution_id(execution)], complete=True)

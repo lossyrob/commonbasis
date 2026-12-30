@@ -237,7 +237,8 @@ def handle(host, op, request):
     costs = []
     permission = digest(host.view)
     try:
-        with projection.locked(host) as context:
+        release = {}
+        with projection.locked(host, release=release) as context:
             head = context[2]
             args = dict(request)
             if op == "replay":
@@ -258,7 +259,10 @@ def handle(host, op, request):
                     result["reading"] = retain(context, query, result)
                 if changes is not None:
                     result["changes"] = changes
-            result.update(head=head, historical=result["at"] != head)
+        head = release["head"]
+        require(result["at"] == head or projection.position(head, host.project)[1] >
+                projection.position(result["at"], host.project)[1], "history changed during read")
+        result.update(head=head, historical=result["at"] != head)
         require(permission == digest(host.view), "changed query grant")
         result["cost"] = dict(calls=host.cost["calls"] - initial["calls"],
                               bytes=host.cost["bytes"] - initial["bytes"], passes=costs)

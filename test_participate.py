@@ -74,6 +74,16 @@ class Participant(unittest.TestCase):
             g.host.read = lambda *args, **kwargs: dict(reports=[])
         return g
 
+    def test_reserved_upkeep_source_never_issues_confirmation(self):
+        guard = self.guard()
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            participate.handle(guard, dict(op="preview", words="An ordinary note", source=upkeep.SOURCE))
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            basis.plain("An ordinary note", source=upkeep.SOURCE)
+        self.assertFalse(list(self.outbox.iterdir()))
+        self.assertIn("submit", participate.handle(
+            guard, dict(op="preview", words="An ordinary note", source="knowledge/upkeep.md")))
+
     def test_fixed_grant(self):
         for changes in [dict(actor="two"), dict(permissions=["catalog", "unknown"]),
                         dict(permissions=["catalog"]), dict(logging="on"), dict(activity="on"),

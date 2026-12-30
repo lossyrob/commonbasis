@@ -52,8 +52,10 @@ def finding(text, source=None, revision=None):
 
 
 def plain(words, source=None, revision=None):
+    import upkeep
     note = finding(words, source, revision)
-    require(not words.startswith("commonbasis:") and not (source or "").startswith("commonbasis:"),
+    require(source != upkeep.SOURCE and not words.startswith("commonbasis:") and
+            not (source or "").startswith("commonbasis:"),
             "reserved project marker")
     return note
 

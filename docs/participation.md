@@ -4,6 +4,8 @@ With a configured host, say **“Leave this note. TLS ran a debug client. I susp
 
 Ask **“Can I remove the local test? I'm looking at .github/workflows/cli.yml.”** A specialist can clarify the proposed change. For the [example](launcher.md), questioning only Linux leaves the Windows witness available for an either-platform requirement. Deleting the shared step would remove both modeled routes on later builds. Historical passes still describe the earlier builds. The guide already distinguishes the two clients. Its citation and a future replacement have separate requirements. Other recovery duties need their own evidence.
 
+Use an ordinary source locator for a sentence. The exact source `knowledge/upkeep` is reserved for structured records.
+
 ## Ask with a decision and a clue
 
 If your host offers the participant tool, send one JSON object per call. Start here before repeating an investigation.

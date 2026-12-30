@@ -1,6 +1,6 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "participationChecks",
+  "record": "participantMeasurements",
   "update": "[Ask from one clue and preview a contribution](docs/participation.md). [Check the account behind a citation](docs/support.md#which-two-accounts-can-support-one-citation) and [inspect the costs](docs/participation-checks.md). [Inspect the decisive originals together](docs/focus.md), [qualify an earlier reading](docs/stewardship.md) and [compare the effect of one review](docs/application.md). [Ask a new question across records](docs/inquiry.md), [check the surviving support](docs/support.md) and [return a finding to a decision](docs/upkeep.md) with separate grants. [Hand off selected evidence and trace a return](docs/exchange.md) between teams with their own decisions. [Leave a sentence or ask about a saved decision](docs/participation.md) using the opt-in project reader. [Trace a cited premise to the work still owed](docs/derivation.md) under a pinned proposal. [Compare the support for a decision](docs/comparison.md) across two inventories, two definitions and a changed target without project access. [Check which conditions ran together](docs/coverage.md) before citing a test. [Revisit an investigation](docs/investigation.md) with an explicit local SQL read. Compare the same evidence under different definitions and check which sources still support the proposed use. [Find related checks](docs/impact.md#find-related-checks) even when an exact match already leads to a finished plan. [Follow a change](docs/impact.md) to decisions and checks that may rely on it. Compare the path with the actual change and what the owner can still do. [Ask a fresh specialist](docs/asking.md) to investigate a decision or draft a sourced return. Print the instructions offline with `commonbasis skill specialist`. [Revisit a file or issue](docs/revisit.md) from a saved view to recover earlier routes and check later objections. [Discover project context](docs/discovery.md) from a question, file, issue or workstream. Choose a [guided next read](docs/discovery.md#choose-the-next-read) to check scope and acceptance at the same view. [Recover reported delegation](docs/workstreams.md#reconstruct-a-delegation) and verify the original instruction before acting. [Try the development client alongside stable](docs/development.md) and preserve diagnostics at the [next cancellation-test edit or interruption](docs/iterations/ci-cancellation.md#when-to-reopen).",
   "briefs": {
     "adopt": [
@@ -1205,9 +1205,9 @@
       "sha256": "a958cb08a926325ad93da5ef194e112f57d3afdec9a7a063e694f314277505fc"
     },
     "participationChecks": {
-      "source": "docs/participation-checks.md",
-      "observed": "A five-operation checked example used 66 native calls instead of 83 on each store. Record the remaining rechecks and the cost of full comparisons.",
-      "sha256": "e1dbc49fc3e2820b047ed46ed8e2a0003983dc0337f1584baa9f201ad89d1483"
+      "source": "tests/participation.py",
+      "observed": "A two-session replay checks the decision in both directions, repeated partial pages, an identical path in another project, a failed read and two attempts returning one receipt. The SQLite upgrade check covers old stores and interrupted capture.",
+      "sha256": "66d10a2bb43c6c86da1538013d01adce191f6011ebe091bf4ad22c0885335590"
     },
     "outcomePlan": {
       "source": "docs/outcomes.md",
@@ -1337,12 +1337,12 @@
     "participationGuide": {
       "source": "docs/participation.md",
       "observed": "The caller can delegate a short question or leave exact words. Access, retry, review and index installation are distinct decisions. Separate earlier writer coverage from recovery of a saved investigation. The new grants remain optional.",
-      "sha256": "aa50e1dbe2b289099ae9637a3e7de7304458d6cab864a5cb51aa4b409dd26b41"
+      "sha256": "f0fa95135bb41bef3c720ee4ef0a358e805ab84116e3b3bef6b7623c79c5beea"
     },
     "participationReader": {
       "source": "basis.py",
       "observed": "The host keeps a submission ticket, reads an exact selection and changes inputs independently. Projection uses existing rules and native reconciliation. The reader distinguishes a saved name from matching words and surfaces recent returns on the original question. Host dispatch and packing include the private view and decision-limited maintenance. The packed host separates focused reads, conditional application and scoped review.",
-      "sha256": "f5ab6ab6d2aee80301d65ad0043ad8d0265282f7623673e9182ceb63185bae24"
+      "sha256": "421ff1545a03c905b84408429a0ed07aaa6838c12ad91479493c9acdb955baef"
     },
     "participationIndex": {
       "source": "src/store/catalog.rs",
@@ -1387,7 +1387,7 @@
     "inquiryHost": {
       "source": "inquiry.py",
       "observed": "Replay keeps the earlier definitions and cutoff. A fresh comparison separates changes under prior definitions from an alternative reading.",
-      "sha256": "36ad482c973c11bf81d2e74045f61964e8e8671561d6c9f80c0bd544285fd9ed"
+      "sha256": "cbf84ecbb1d2bf0a60fe713a2b2e7dedeb65320f515ad04fdd6318bb61e3088e"
     },
     "inquiryFacts": {
       "source": "projection.py",
@@ -1487,7 +1487,7 @@
     "accountRules": {
       "source": "evidence.py",
       "observed": "A project can require distinct support from named accounts or a count and specify dimensions of separation. Missing origin can leave the result open.",
-      "sha256": "4111086cf211ffd582f642e121546abd51a121f1ff35285804ec3a25765a76ae"
+      "sha256": "99db460015aeb18cecf93e07a5fef27bfe461737068ca0160e6009f540298e27"
     },
     "catalogReasons": {
       "source": "owner_evidence.py",
@@ -1497,12 +1497,17 @@
     "accountGuide": {
       "source": "docs/support.md",
       "observed": "An attribution is a premise. Two reports of one run do not make two opportunities.",
-      "sha256": "f68e71730e978425404df6832a217f76278f230c9eb3f805985619fc515100fa"
+      "sha256": "2fcca5a175a94b24bccb6a08f060eb161b0b1d29dba7ee74fcac34fcc71f570e"
     },
     "crossedChanges": {
       "source": "tests/crossing.py",
       "observed": "Check the citation and alternative under changes of evidence and definition in both orders, with separate owner authority.",
       "sha256": "21bf88d2d6e8da2b390786842b91cacb40a52303bcea57a59c8ae92149c99d25"
+    },
+    "participantMeasurements": {
+      "source": "docs/participation-checks.md",
+      "observed": "A five-operation checked example used 66 native calls instead of 83 on each store. Record the remaining rechecks and the cost of full comparisons.",
+      "sha256": "e1dbc49fc3e2820b047ed46ed8e2a0003983dc0337f1584baa9f201ad89d1483"
     }
   },
   "commitments": {
@@ -1643,7 +1648,8 @@
         "accountRules",
         "catalogReasons",
         "accountGuide",
-        "crossedChanges"
+        "crossedChanges",
+        "participantMeasurements"
       ],
       "work": [],
       "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. Revisiting the file across both views now recovers that ID and the separate judgments on a shared objection. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. In the guided return, a receipt on page one led to a reviewed record outside the direct results. The proposed reads cannot establish which evidence a participant used. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. In a CI investigation a reader recovered the integration assessment from the run URL after the job URL missed. The job log alone did not identify which checks could change. In a rehearsal the driver led to the release plan through the restore requirement. A separate timing archive supplied a reference only. A suggested route could be challenged and withdrawn. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check. A second proposal can remain open behind a completed file match. The disposable reader found it and traced a disputed use back to the assessment. A proposed use still needs source verification. The optional local reader computes support for a workstream use, including alternative witnesses, and feeds its requirements into an outcome comparison. Attention can change without changing either the commitments or the calculated work. The mapping and assumptions need independent review. A specialist can now retrieve a stored question from a clue. A maintainer can review one selection, test a correction and replay the earlier reading on either database. Candidate discovery still depends on the words and links available. An owner's later action needs separate evidence. An opt-in handoff shares selected grounds and alternative routes. A return identifies the edition and use. Verify the actual change in the current artifact separately. A known recipient leaves discovery of an unknown owner open. A private view can recover a new match without changing earlier records. Decision owners can ask for a recheck and distinguish delivery from a verified effect. Undeclared reliance, timeliness outside the checked interval and net savings need independent evidence. A smaller specialist reply can preserve the obligations that remain unknown. Reusing an earlier receipt reduces re-entry in the controlled draft case, while total discovery traffic grows. A scoped ruling can affect one citation without settling another use. The opt-in participant can recover an interrupted submission. In the controlled archive case a definition change alone reopens a citation while a different drill still supports the goal. The owner path uses fewer native calls. Verification of a successor's actual work requires separate evidence.",

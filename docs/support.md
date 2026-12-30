@@ -99,6 +99,8 @@ Run `python3 -B -m unittest test_support` for disposable, in-memory checks. The 
 
 ## Which two accounts can support one citation?
 
+Check the execution on each correction. If the active correction has a different or missing execution relative to the original, `execution_unresolved` identifies the conflicting correction. A requirement for distinct executions stays open until the owner resolves which report to bind. Other dimensions still apply, including any known shared capture.
+
 Suppose A and B recorded the same drill. The guide requires two separate captures. A third account C can keep the recovery goal supported if the citation to A and B needs repair. Counting drill IDs, job IDs or reports alone cannot answer either question.
 
 Run `python3 -B -m unittest test_evidence` for a disposable worked example. [The declaration](../test_evidence.py) binds three reports to **one** opportunity and supplies two rules. [The packed exercise](../tests/crossing.py) instead gives C its own drill as an alternative route. Both examples use controlled premises.
