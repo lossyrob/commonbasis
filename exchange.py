@@ -278,6 +278,8 @@ def handle(host, op, *, packet=None, stream=None, operator=None, at=None, approv
     """Inspect without recording. Require an explicit recipient or author for every write."""
     if op == "inspect":
         return inspect(packet)
+    if op == "exchanges" and stream is None:
+        return host.find_exchanges(at=host.head(at)["pin"], **kwargs)
     check_stream(stream)
     if op == "exchanges":
         return History(host, stream, host.head(at)["pin"]).read(**kwargs)

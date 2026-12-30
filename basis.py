@@ -181,10 +181,29 @@ class Host:
 
     def record_exchange(self, label, value):
         keys = [label]
+        packet = value["packet"]
+        labels = [packet[k] for k in ("origin", "audience", "topic", "question", "use", "artifact") if k in packet]
+        if value["local"].get("name"):
+            labels.append(value["local"]["name"])
+        keys.extend(sorted({"exchange-word:" + w for s in labels for w in tokens(s)}))
+        require(len(keys) <= 256, "narrow the exchange labels")
         if value["direction"] == "in" and value["packet"]["kind"] == "reply":
             keys.append("returned:" + value["local"]["name"])
         obj = dict(kind="exchange", keys=keys, value=value, previous=None)
         return self.dispatch(finding(MARK + encode(obj).decode(), "knowledge/exchange", digest(obj)))
+
+    def find_exchanges(self, clue, at):
+        terms = {"term:exchange-word:" + t for t in tokens(clue)}
+        require(terms, "give an exchange clue")
+        matches = {}
+        for row in self.read(at, terms)["reports"]:
+            obj = unpack(row)
+            require(obj["kind"] == "exchange", "unexpected exchange input")
+            packet = obj["value"]["packet"]
+            stream = {k: packet[k] for k in ("origin", "audience", "topic")}
+            matches[digest(stream)] = dict(op="exchanges", stream=stream, at=at)
+        require(len(encode(matches)) <= 8000, "narrow the exchange clue")
+        return dict(at=at, reads=list(matches.values()), scope="Candidate streams at this cutoff only")
 
     def exchange_entries(self, at, label):
         page = self.read(at, ["term:" + label])

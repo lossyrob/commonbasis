@@ -14,6 +14,8 @@ Changing a test or a shared assumption? [Find decisions and checks it could affe
 
 To [leave a margin note and reuse a saved investigation](docs/participation.md), try the opt-in project reader. A specialist can take a question and one clue.
 
+Working with a team that uses different tools? [Hand off selected evidence and trace a return](docs/exchange.md). Each team can check the premises and keep its own decision.
+
 Need help tracing a decision? [Ask a specialist](docs/asking.md). Give a fresh agent the output of `commonbasis skill specialist`, the project and one clue. Ask for sources you can check yourself.
 
 Working on a file? [Read the notes people connected to it](docs/cli.md#find-contributions-while-you-work) with `commonbasis context --source PATH`. Add [`--explain`](docs/cli.md#recover-a-decision-made-on-a-reply) to see which claims a reviewer evaluated against a report or a reply. If a finding also matters elsewhere, explain why with `commonbasis relate`. Another reader can question that connection separately.

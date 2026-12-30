@@ -1,6 +1,6 @@
 """Product path on both stores. This regression uses two projects, not an independent peer."""
 from copy import deepcopy
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import basis
 import exchange
@@ -13,6 +13,44 @@ def refuses(fn, *args, **kw):
     except ValueError:
         return
     raise AssertionError("expected refusal")
+
+
+def boundaries(first):
+    # A complete count after removing a contrary row proves nothing about
+    # that row. Never derive a public identifier from the private content.
+    hidden = "restricted account and location"
+    inputs = dict(evidence=dict(sources={"s": "public log @7", "private": hidden}),
+                  libraries=[dict(atoms={"passed": "Completed"})])
+    node = dict(literal="passed", observation="internal", supporting=["s"],
+                opposing=["private"], gap=None, challenges=[])
+    options = dict(result=dict(inputs=inputs), observations={"internal": "run7"}, sources=["s"])
+    refuses(exchange.Projection(**options, allow_gaps=False).literal, node)
+    projection = exchange.Projection(**options, allow_gaps=True)
+    fact = projection.literal(node)
+    rule = dict(meaning="Check", imports=[], routes=[[fact]])
+    packet = dict(first, facts=projection.facts, rules={"check": rule})
+    assert all(k not in str(packet) for k in ("internal", "private", hidden))
+    assert exchange.inspect(packet)["rules"]["check"]["state"] == "open"
+    # Independent support survives. A contested negation is still open.
+    packet["facts"]["other"] = dict(observation="run8", meaning="Failed", yes=[], no=["log @8"], open=[])
+    rule["routes"] = [["!" + fact], ["!other"]]
+    status = exchange.inspect(packet)["rules"]["check"]
+    assert status == dict(state="supported", routes=["open", "supported"])
+    # Local meanings survive a shared spelling. Reject joins by alias alone.
+    changed = deepcopy(packet)
+    changed["facts"]["other"]["meaning"] = "Skipped"
+    assert exchange.compare(packet, changed)["facts"] == ["other"]
+    refuses(exchange.inspect, dict(first, rules={"x": dict(rule, test="missing")}))
+    # Two writers can both have previewed the same predecessor. Replay
+    # collapses identical arrivals but refuses a fork, even after rebuild.
+    ledger = Mock()
+    def entries(*packets):
+        return [(dict(receipt=str(i), event=i, actor="reviewer"), dict(packet=p, direction="in"))
+                for i, p in enumerate(packets)]
+    ledger.exchange_entries.return_value = entries(first, first)
+    assert len(exchange.History(ledger, STREAM, "at").records) == 1
+    ledger.exchange_entries.return_value = entries(first, dict(first, edition="z", request="z"))
+    refuses(exchange.History, ledger, STREAM, "at")
 
 
 def verify(host, home, run, call):
@@ -31,6 +69,7 @@ def verify(host, home, run, call):
     host.leave("Recheck installed coverage before sharing.")
     refuses(request, host, "offer", **opts, at=draft["at"], approve=draft["digest"])
     first = issue(host, **opts)
+    boundaries(first)
     old = host.head()["pin"]
     for bad in (dict(first, format="future"), dict(first, extra=True), dict(first, facts={}),
                 dict(first, rules={"x": dict(meaning="unknown", imports=[], routes=[["!missing"]])})):
@@ -74,7 +113,8 @@ def verify(host, home, run, call):
     partial["sources"].remove("98b62d9-local")
     refuses(request, host, "offer", **dict(partial, allow_gaps=False))
     narrower = issue(host, **partial)
-    assert b"tests/operations.py at 8b16f39" not in basis.encode(narrower["facts"])
+    withheld = host.inputs("launcher")["parts"]["evidence"]["sources"]["98b62d9-local"]
+    assert withheld.encode() not in basis.encode(narrower)
     assert exchange.inspect(narrower)["rules"]["windows"]["state"] == "open"
     peer("receive", packet=narrower)
     stale = peer("exchanges", current=dict(edition="a", request="review-a"), edition="b")
@@ -85,6 +125,11 @@ def verify(host, home, run, call):
     refuses(request, host, "receive", packet=dict(report, edition="b"))
     returned = request(host, "receive", packet=report)
     assert returned["historical"] and not returned["reviewed"]
+    found = call("maintain", "exchanges", clue="queue")
+    lookup, = found["reads"]
+    assert lookup["stream"] == STREAM
+    assert basis.handle(host, "maintain", lookup)["latest"] == "b"
+    assert call("maintain", "exchanges", clue="queue", at=old)["reads"] == []
     assert request(host, "receive", packet=report)["delivery"] == "duplicate"
     refuses(request, host, "receive", packet=dict(report, decision="relied"))
     answer = host.ask("launcher")
