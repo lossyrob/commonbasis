@@ -3,7 +3,6 @@ permissions come from the trusted host. Project material is declarative data.
 """
 
 import argparse
-import copy
 import json
 import os
 from pathlib import Path
@@ -102,9 +101,10 @@ class Host:
     def head(self, at=None):
         return self.native("catalog", data=dict(at=at))
 
-    def read(self, at, keys=(), *, follow=False, proposal=None, projection=None):
-        require(keys or proposal, "empty lookup")
-        request = dict(at=at, keys=sorted(set(keys)), follow=follow, proposal=proposal)
+    def read(self, at, keys=(), *, follow=False, replies=False, select=None, proposal=None, projection=None):
+        require(keys or proposal or select, "empty lookup")
+        request = dict(at=at, keys=sorted(set(keys)), follow=follow, replies=replies,
+                       select=select, proposal=proposal)
         if projection is None:
             page = self.native("catalog", data=request)
         else:
@@ -177,7 +177,7 @@ class Host:
         return dict(receipt=result["receipt"], sha256=version)
 
     def objects(self, at, refs, *, follow=False):
-        page = self.read(at, ["receipt:" + r["receipt"] for r in refs.values()], follow=follow)
+        page = self.read(at, ["receipt:" + r["receipt"] for r in refs.values()], replies=follow)
         rows = {r["receipt"]: r for r in page["reports"]}
         found = {}
         for key, ref in refs.items():
@@ -191,14 +191,9 @@ class Host:
     def selected(self, name, at, draft=None):
         if draft is None:
             claim = identifier(name)
-            history = self.read(at, ["claim:" + claim])["history"]
-            require(history, "no reviewed question here")
-            latest = history[-1]
-            inputs = latest["change"]["inputs"]
-            require(inputs and inputs[0]["disposition"] == "incorporated"
-                    and not inputs[0].get("part"), "no full selection")
-            draft = inputs[0]["receipt"]
-        page = self.read(at, ["receipt:" + draft], follow=True)
+            draft = self.read(at, select=claim)["selected"]
+            require(draft, "no reviewed question here")
+        page = self.read(at, ["receipt:" + draft], replies=True)
         root, = [r for r in page["reports"] if r["receipt"] == draft]
         obj = unpack(root)
         m = obj["value"]
@@ -217,6 +212,8 @@ class Host:
             if obj["kind"] == "manifest":
                 name = obj["value"]["name"]
                 hits[name] = sorted(set(obj["keys"]) & {t[5:] for t in terms})
+        if len(encode(hits)) > 6000:
+            return dict(at=at, incomplete=True, next="Narrow the clue to a distinctive word.")
         return dict(at=at, candidates=hits, scope="Exact labels or words across drafts and past versions. Check selection.")
 
 
@@ -253,7 +250,7 @@ class Host:
         labels = sorted(set(aliases + [name] + list(parts["actions"]) +
                             [v["source"] for k, v in parts.items() if k.startswith("use:")]))
         metadata = dict(name=name, proposal=proposal, receipt=receipt, engine=ENGINE,
-                        aliases=aliases, words=words, parts=refs)
+                        aliases=aliases, words=words, parts=refs, sources=labels)
         keys = labels + [w for label in labels for w in tokens(label)]
         keys.extend("uses:" + r["receipt"] for r in refs.values())
         return self.put("manifest", metadata, keys, previous=previous, actor=info["actor"])
@@ -273,8 +270,8 @@ class Host:
             disposition = "incorporated"
             scope = "Conditional reading under the exact versions listed in " + receipt
             prior = unpack(row)["previous"]
-            old = self.read(head, ["claim:" + claim])["history"]
-            require(approve or (old[-1]["change"]["inputs"][0]["receipt"] if old else None) == prior,
+            old = self.read(head, select=claim)["selected"]
+            require(old == prior,
                     "competing selection, inspect and rebase first")
             revision = row["finding"]["source_revision"]
         else:
@@ -309,7 +306,30 @@ class Host:
         action["checks"] = [c for c in action["checks"] if c["id"] in wanted]
         refs = {k: v for k, v in manifest["parts"].items()
                 if not k.startswith("use:") or k[4:] in wanted}
-        data, related = self.objects(at, refs, follow=True)
+        # Start with use bindings. Follow actual rule imports, including
+        # when the caller previews a different goal. Keep the entire declared
+        # observation domain so a formerly excluded witness can become decisive.
+        data, related = self.objects(at, {k: v for k, v in refs.items()
+                                          if not k.startswith("rule:")}, follow=True)
+        changed = changes or {}
+        for k in changed:
+            require(k in refs, "unknown input or outside selected use")
+        rules = {spec[key] for k, value in data.items() if k.startswith("use:")
+                 for spec in [changed.get(k, value)] for key in ("goal", "citation") if key in spec}
+        rules.update(k[5:] for k in changed if k.startswith("rule:"))
+        if not rules:
+            rules.update(k[5:] for k in refs if k.startswith("rule:"))
+        pending = {"rule:" + k for k in rules}
+        while pending:
+            group = {k: refs[k] for k in pending if k in refs and k not in data}
+            if not group:
+                break
+            definitions, trail_rules = self.objects(at, group, follow=True)
+            data.update(definitions)
+            related["reports"].extend(trail_rules["reports"])
+            pending = {"rule:" + name for k, rule in definitions.items()
+                       for name in imports_of(changed.get(k, rule)["test"])}
+        require(any(k.startswith("rule:") for k in data), "missing selected definitions")
         for key, value in (changes or {}).items():
             require(key in data, "unknown input or outside selected use")
             data[key] = value
@@ -319,7 +339,7 @@ class Host:
         if remove is not None:
             producer = data["actions"].get(remove)
             require(producer and producer["target"] == model["target"] and producer["why"].strip(),
-                    "unknown producer or scope, cannot assess removal")
+                    "unknown producer or scope, use a listed removal action for this target")
             omission = producer["members"]
             require(omission and all(evidence["inventory"].get(x) == model["target"] for x in omission),
                     "missing producer membership")
@@ -340,7 +360,7 @@ class Host:
 
     def leads(self, name, manifest, at, check):
         words = {w for label in manifest["words"] for w in tokens(label)}
-        keys = ["word:" + w for w in words] + ["source:" + s for s in manifest["aliases"]]
+        keys = ["word:" + w for w in words] + ["source:" + s for s in manifest.get("sources", manifest["aliases"])]
         if not keys:
             return []
         records = self.read(at, keys, follow=True)
@@ -383,18 +403,42 @@ class Host:
         return [dict(name=unpack(r)["value"]["name"], version=r["receipt"]) for r in hits
                 if unpack(r)["kind"] == "manifest"]
 
+    def why(self, name, at, check, remove=None):
+        """Expand one check at the same pin. Keep a large proof with the host."""
+        result = self.evaluate(name, self.head(at)["pin"], check=check, remove=remove)
+        item = result["checks"][check]
+        sources = result["inputs"]["evidence"]["sources"]
+        detail = dict(at=at, name=name, check=check, selection=result["selection"],
+                      inputs={k: sources[k] for k in item["inputs"] if k in sources},
+                      rules=item["rules"], proofs=item["route"]["proofs"],
+                      prerequisites=item["requires"], work=item["owed"],
+                      producer=result["actions"].get(remove), leads=result["leads"],
+                      replies=result["linked_replies"], priority=item["priority"])
+        if len(encode(detail)) > 16000:
+            return dict(at=at, name=name, incomplete=True, next="Have the maintainer inspect the full explanation.")
+        return detail
+
     def ask(self, name, at=None, *, before=None, explain=False, **params):
+        start = self.cost.copy()
         at = self.head(at)["pin"]
         result = self.evaluate(name, at, **params)
         out = brief(result)
         if before:
             prior = self.evaluate(name, self.head(before)["pin"], check=params.get("check"))
             out["changes"] = differences(prior, result)
-        out["cost"] = dict(self.cost)
+        out["cost"] = {k: self.cost[k] - start[k] for k in self.cost}
         if explain:
             out["explanation"] = result
         return out
 
+
+
+def imports_of(expr):
+    if isinstance(expr, list) and expr:
+        if expr[0] == "use":
+            yield expr[1]
+        for child in expr[1:]:
+            yield from imports_of(child)
 
 
 def unpack(row):
@@ -489,7 +533,9 @@ def brief(r):
         checks[key] = dict(goal=item["goal"]["state"], route=item["route"]["state"],
                            citation=item["citation"]["state"] if item["citation"] else None,
                            owed=item["owed"], signals=item["signals"], next=item["draft"]["next"],
-                           source=use.get("source"), witness=use.get("cite"))
+                           source=use.get("source"), witness=use.get("cite"),
+                           attention=item["priority"]["attention"],
+                           support=item["route"]["proofs"][:1])
     comp = r["reconciliation"]
     alerts = {k: dict(reconsider=c["reconsider"], unmapped=c["unmapped_dependencies"])
               for k, c in comp["consumers"].items() if c["reconsider"] or c["unmapped_dependencies"]}
@@ -499,10 +545,14 @@ def brief(r):
     replies = [x["receipt"] for x in r["linked_replies"]]
     limited = (len(leads) > len(notices) or any(len(x["words"]) > 240 or len(x["evaluations"]) > 2
                                                for x in leads) or bool(replies))
+    producer = r["actions"].get(r["remove"])
     answer = dict(question=r["name"], at=r["at"], selection=r["selection"], engine=r["engine"],
                   draft=r["draft"], proposed=bool(r["proposed"]), target=r["inputs"]["model"]["target"],
-                  removal=r["remove"], excluded=r["excluded"], checks=checks, alerts=alerts,
+                  removal=r["remove"], producer=producer, excluded=r["excluded"], checks=checks, alerts=alerts,
+                  actions=list(r["actions"]), remove_by="action name, never a past witness ID",
                   leads=notices, lead_count=len(leads), replies=replies[:4], incomplete=limited,
+                  attention="Check linked replies first" if replies else
+                            "Check report scope and disposition" if leads else "No matching leads in this search",
                   scope="Conditional on selected inputs. Inspect leads and exceptions before reliance. "
                         "Search covers declared words and sources only. No owner decision inferred.")
     if len(encode(answer)) > 7000:
@@ -519,8 +569,8 @@ def handle(host, role, command):
         require("retry" not in request, "no delegated resubmission")
         return getattr(host, op)(**request)
     if role == "read":
-        if op == "find":
-            return host.find(**request)
+        if op in ("find", "why"):
+            return getattr(host, op)(**request)
         if op == "ask":
             require(request.keys() <= {"name", "at", "before", "check", "remove"}, "unsupported read")
             return host.ask(**request)

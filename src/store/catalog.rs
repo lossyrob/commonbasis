@@ -224,6 +224,9 @@ pub struct Request {
     proposal: Option<i64>,
     #[serde(default)]
     follow: bool,
+    #[serde(default)]
+    replies: bool,
+    select: Option<String>,
 }
 
 impl Store {
@@ -250,6 +253,13 @@ impl Store {
         if let Some(e) = req.proposal {
             keys.insert(format!("work:{e}"));
         }
+        if let Some(claim) = &req.select {
+            ensure!(
+                keys.is_empty() && req.proposal.is_none(),
+                "one selector required"
+            );
+            keys.insert(format!("claim:{claim}"));
+        }
         if keys.is_empty() {
             return Ok(json!({"pin":pin,"actor":self.actor}));
         }
@@ -264,25 +274,36 @@ impl Store {
                 "incomplete: split the lookup"
             );
             let mut add = BTreeSet::new();
-            for key in std::mem::take(&mut keys) {
-                if !seen.insert(key.clone()) {
-                    continue;
-                }
-                if ix.indexed > 0 {
-                    let ids:Vec<i64>=query_scalar("SELECT event FROM simplex_catalog_v1 WHERE project_id=$1 AND term=$2 AND event<=$3 ORDER BY event LIMIT 513")
-                        .bind(&p.id).bind(key_digest(&key)).bind(ix.indexed)
-                        .fetch_all(&mut self.db).await?;
-                    ix.visits += ids.len();
+            let batch = std::mem::take(&mut keys);
+            for key in &batch {
+                if let Some(ids) = ix.tail.get(key) {
                     add.extend(ids);
                 }
-                if let Some(ids) = ix.tail.get(&key) {
-                    add.extend(ids);
-                }
-                ensure!(
-                    add.len() <= MAX && ix.visits <= MAX * 12,
-                    "incomplete: narrow the keys or split the investigation"
-                );
             }
+            if ix.indexed > 0 {
+                let terms = batch.iter().map(|k| key_digest(k)).collect::<Vec<_>>();
+                for group in terms.chunks(200) {
+                    let slots = (3..group.len() + 3)
+                        .map(|n| format!("${n}"))
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    let sql = format!(
+                        "SELECT event FROM simplex_catalog_v1 WHERE project_id=$1 AND term IN ({slots}) AND event<=$2 LIMIT 6145"
+                    );
+                    let mut read = query_scalar(&sql).bind(&p.id).bind(ix.indexed);
+                    for term in group {
+                        read = read.bind(term);
+                    }
+                    let ids: Vec<i64> = read.fetch_all(&mut self.db).await?;
+                    ix.visits += ids.len();
+                    ensure!(
+                        ix.visits <= MAX * 12,
+                        "incomplete: narrow the keys or split the investigation"
+                    );
+                    add.extend(ids);
+                }
+            }
+            seen.extend(batch);
             add.retain(|id| events.insert(*id));
             ensure!(events.len() <= MAX, "incomplete: split the investigation");
             if add.is_empty() {
@@ -307,7 +328,7 @@ impl Store {
                             keys.insert(format!("evidence:{src}"));
                         }
                     }
-                    if req.follow || req.proposal.is_some() {
+                    if req.follow || req.replies || req.proposal.is_some() {
                         keys.insert(format!("reply:{}", r.receipt));
                         if let Some(rel) = &r.finding.relation {
                             keys.insert(format!("receipt:{}", rel.target()));
@@ -337,7 +358,26 @@ impl Store {
             keys.retain(|key| !seen.contains(key));
         }
         let stats = json!({"indexed":ix.indexed,"scanned":ix.through-ix.indexed,"hits":ix.visits,"loaded":events.len(),"keys":seen.len()});
-        let result = if let Some(event) = req.proposal {
+        let result = if let Some(claim) = req.select {
+            let chosen = history
+                .iter()
+                .filter(|r| r.change.claim.id == claim)
+                .max_by_key(|r| r.event);
+            let mut receipt = None;
+            if let Some(r) = chosen {
+                let first = r
+                    .change
+                    .inputs
+                    .first()
+                    .ok_or_else(|| anyhow::anyhow!("empty selection"))?;
+                ensure!(
+                    first.part.is_none() && first.disposition == review::Disposition::Incorporated,
+                    "no full selection"
+                );
+                receipt = Some(first.receipt);
+            }
+            json!({"selected":receipt})
+        } else if let Some(event) = req.proposal {
             ensure!(events.contains(&event), "proposal not found");
             self.scope = Some(
                 events

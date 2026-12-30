@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "tools" / "derivation"
 
 
-def prepare(home, run, proposal, reviewed=False, name="derivation"):
+def prepare(home, run, proposal, reviewed=False, name="derivation", *, prerequisites=None):
     project = run("project", "create", name)["id"]
     dest = run("--project", project, "destination")["destination"]
     args = ["--project", project, "--expect-destination", dest]
@@ -27,10 +27,23 @@ def prepare(home, run, proposal, reviewed=False, name="derivation"):
         return write("workstream", "--record", path, "--request", str(uuid.uuid4()))
 
     if reviewed:
+        links = []
+        if prerequisites is not None:
+            statement = "A package is built before local dispatch."
+            seed = write("note", statement, "--source", "build")["receipt"]
+            dependency = dict(project=project, base=0, claim=dict(id="package", kind="condition",
+                              text=statement, scope="Build"), holds="This workflow", reason=statement,
+                              unknown="Other builds", next="Verify build order.",
+                              inputs=[dict(receipt=seed, disposition="incorporated", reason=statement)],
+                              evidence=[dict(source="build", revision="1", passage=statement, sha256="auto")])
+            path.write_text(json.dumps(dependency), encoding="utf-8")
+            write("publish", path, "--digest", write("preview", path)["digest"])
+            links.append(dict(target="package", revision=1, kind="depends_on", reason="Needs a package."))
+            prerequisites.append(seed)
         statement = "The launcher path applies to both clients."
         note = write("note", statement, "--source", "local")
-        draft = dict(project=project, base=0, claim=dict(id="dispatch", kind="condition",
-                     text=statement, scope="Step 8"), holds="Pinned clients", reason=statement,
+        draft = dict(project=project, base=len(links), claim=dict(id="dispatch", kind="condition",
+                     text=statement, scope="Step 8", links=links), holds="Pinned clients", reason=statement,
                      unknown="Other clients", next="Verify dispatch.",
                      inputs=[dict(receipt=note["receipt"], disposition="incorporated", reason=statement)],
                      evidence=[dict(source="guide", revision="1", passage=statement, sha256="auto")])

@@ -1,0 +1,10 @@
+{
+  "kind":"proposal",
+  "intent":"Check whether the workstream regression illustrates which request a late reply answers.",
+  "checks":[
+    {"id":"early","consumer":"Test maintainer","outcome":"Retain the first answer to the original request.","verify":"Check the link from A to O."},
+    {"id":"late","consumer":"Test maintainer","outcome":"Exercise a reply to the older request after its successor asks the same question.","verify":"Follow the request ID through both proposals and verify the order."},
+    {"id":"guide","consumer":"Guide maintainer","outcome":"Use the original response and late-answer regression to explain returning to a delegation.","verify":"Trace the original request and retain the overlapping example.","requires":["late"]},
+    {"id":"revised","consumer":"Receiver","outcome":"Find a response to the revised request.","verify":"Require a reply linked to the new request."}
+  ]
+}

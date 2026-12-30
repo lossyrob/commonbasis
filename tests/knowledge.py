@@ -2,7 +2,12 @@
 import json
 import os
 from pathlib import Path
+from copy import deepcopy
+from concurrent.futures import ThreadPoolExecutor
+import sqlite3
 import subprocess
+from contextlib import closing
+from tempfile import TemporaryDirectory
 import sys
 from unittest.mock import patch
 
@@ -20,7 +25,9 @@ def load(path):
 
 
 def fixture(home, exe, run, backend):
-    args, record, write = derivation.prepare(home, run, load(D / "proposal.json"), name="knowledge")
+    prerequisites = []
+    args, record, write = derivation.prepare(home, run, load(D / "proposal.json"), reviewed=True,
+                                             name="knowledge", prerequisites=prerequisites)
     config = [str(exe), backend, args[1], args[3]]
     host = basis.Host(*config, journal=home, reporter="caller")
     model = load(D / "guide.json")
@@ -36,7 +43,7 @@ def fixture(home, exe, run, backend):
     ref = host.save("launcher", int(args[5]), args[7], parts, aliases=[".github/workflows/cli.yml"],
                     words=["TLS", "debug", "installed", "launcher"])
     review(host, ref["receipt"])
-    return config, host, write, record
+    return config, host, write, prerequisites[0]
 
 
 def review(host, receipt, **extra):
@@ -45,16 +52,21 @@ def review(host, receipt, **extra):
     return host.review(**request, approve=p["digest"], base=p["base"])
 
 
-def verify(home, exe, run, backend="local", password=None):
+def verify(home, exe, run, backend="local", password=None, *, postgres=None):
     env = dict(SIMPLEX_HOME=str(home))
     if password:
         env["SIMPLEX_PG_PASSWORD"] = password
     with patch.dict(os.environ, env):
-        exercise(home, exe, run, backend)
+        config, old, current = exercise(home, exe, run, backend)
+        if postgres:
+            container, url, ca = postgres
+            postgres_restore(home, exe, container, url, ca, config, old, current)
+        elif backend == "local":
+            sqlite_restore(home, config, old, current)
 
 
 def exercise(home, exe, run, backend):
-    config, host, write, record = fixture(home, exe, run, backend)
+    config, host, write, prerequisite = fixture(home, exe, run, backend)
     program = home / "reader.pyz"
     basis.pack(program)
 
@@ -83,9 +95,14 @@ def exercise(home, exe, run, backend):
     assert call("submit", "recover", request=ack["request"]) == ack
     assert "launcher" in call("read", "find", clue=".github/workflows/cli.yml")["candidates"]
     initial = call("read", "ask", name="launcher", check="guide")
-    assert initial["leads"][0]["words"] == note and not initial["leads"][0]["evaluations"]
+    def ordinary(answer):
+        return next(row for row in answer["leads"] if row["receipt"] == ack["receipt"])
+
+    assert ordinary(initial)["words"] == note and not ordinary(initial)["evaluations"]
     assert list(initial["checks"]) == ["guide"]
     assert initial["checks"]["guide"]["owed"] == []
+    why = call("read", "why", name="launcher", at=initial["at"], check="guide")
+    assert why["proofs"] and why["inputs"]
     assert initial["cost"]["scanned"] > 0
     assert not initial["incomplete"]
     # A lost reply, a changed locator, and an attempt under a different identity.
@@ -110,19 +127,50 @@ def exercise(home, exe, run, backend):
     host.native("rebuild-catalog")
     before = host.head()["pin"]
     reading = call("read", "ask", name="launcher", remove="native")
-    assert reading["leads"][0]["evaluations"][0]["disposition"] == "no_change"
+    assert ordinary(reading)["evaluations"][0]["disposition"] == "no_change"
     assert reading["cost"]["scanned"] == 0 and len(reading["excluded"]) == 2
     for check in ["guide", "either", "windows", "both"]:
         assert check in reading["checks"][check]["owed"]
     call("read", "ask", name="launcher", remove="unknown", error=True)
     host.native("rebuild-catalog")
     assert call("read", "ask", name="launcher", remove="native") == reading
+    # No package claim appears on the proposal. Native reconciliation
+    # still follows the dispatch dependency and its incoming challenges.
+    assert reading["alerts"]["guide"] == {"unmapped": ["package"], "reconsider": []}
+    write("note", "Check the build order.", "--challenges", prerequisite)
+    for _ in range(2):
+        challenged = host.ask("launcher")
+        assert challenged["alerts"]["guide"]["reconsider"] == ["package"], challenged["alerts"]
+        assert "windows" not in challenged["alerts"]
+        host.native("rebuild-catalog")
     # An older producer writes through the ordinary note operation only.
     late = write("note", "TLS invocation needs another look.")["receipt"]
     assert late in {r["receipt"] for r in host.ask("launcher")["leads"]}
     exact = host.inputs("launcher")
     parent = exact["version"]
     changes = {"model": dict(exact["parts"]["model"], **load(D / "objection.json"))}
+    # Revisit the inventory, including candidates that were excluded from
+    # all the proofs for this use.
+    inputs = exact["parts"]
+    candidate = next(k for k in inputs if k.endswith("162363137091/10/verify"))
+    alternate = deepcopy(inputs[candidate])
+    alternate["claims"]["98b62d9-pg"] = ["installed", "tls"]
+    assert host.ask("launcher", check="joint", changes={candidate: alternate})["checks"]["joint"]["goal"] == "supported"
+    assertion = "record:" + inputs["use:guide"]["cite"]
+    withheld = deepcopy(inputs[assertion])
+    withheld["claims"]["98b62d9-local"].remove("installed")
+    withheld["unknown"] = {"installed": "unavailable"}
+    limited = host.ask("launcher", changes={assertion: withheld})["checks"]
+    assert limited["guide"]["citation"] == "unknown" and limited["windows"]["goal"] == "supported"
+    shared = {"model": dict(inputs["model"], **load(D / "shared.json"))}
+    assert host.ask("launcher", changes=shared)["checks"]["windows"]["owed"] == ["windows"]
+    stricter = dict(inputs["use:either"], goal="both-v1")
+    strict = host.ask("launcher", changes=dict(changes, **{"use:either": stricter}))
+    assert strict["checks"]["either"]["owed"] == ["either"]
+    policy = host.ask("launcher", changes=dict(changes, policy=None))
+    assert policy["checks"]["windows"]["owed"] == []
+    exported = basis.handle(host, "maintain", dict(op="export", name="launcher"))
+    assert basis.split(**exported) == inputs
     draft = host.amend("launcher", changes, parent)
     prior = host.ask("launcher", at=before)
     after = host.ask("launcher", draft=draft["receipt"], before=before)
@@ -140,12 +188,87 @@ def exercise(home, exe, run, backend):
     assert len(host.consumers(exact["manifest"]["parts"]["use:guide"]["receipt"])) == 3
     host.native("rebuild-catalog")
     focused = call("read", "ask", name="launcher", check="guide")
-    for i in range(12):
-        write("note", f"unrelated margin {i}")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(write, "note", f"unrelated margin {i}") for i in range(12)]
+        assert len({f.result()["receipt"] for f in futures}) == len(futures)
     host.native("rebuild-catalog")
     grown = call("read", "ask", name="launcher", check="guide")
     for field in ("loaded", "scanned", "keys", "hits", "calls"):
         assert focused["cost"][field] == grown["cost"][field]
     assert grown["checks"] == focused["checks"]
     print("Knowledge round trip", backend, grown["cost"], flush=True)
+    return config, prior, grown
+
+
+def interrupted(host, before, active):
+    try:
+        host.native("rebuild-catalog")
+        raise AssertionError("expected interrupted catalog update")
+    except basis.NativeError as error:
+        assert "stop index" in str(error), error
+    here = host.ask("launcher", check="guide")
+    assert active["checks"] == here["checks"] and not here["cost"]["scanned"]
+    assert host.ask("launcher", at=before["at"])["checks"] == before["checks"]
+
+
+def restored(host, old, current):
+    # Rebind to an explicitly verified copy. Restore is never a retry route.
+    raw = host.ask("launcher", check="guide")
+    assert raw["cost"]["scanned"] and raw["checks"] == current["checks"]
+    assert raw["alerts"] == current["alerts"]
+    assert raw["selection"] == current["selection"] and raw["leads"] == current["leads"]
+    assert raw["at"] == current["at"]
+    host.native("rebuild-catalog")
+    answer = host.ask("launcher", check="guide")
+    assert answer["alerts"] == current["alerts"]
+    assert answer["checks"] == current["checks"] and not answer["cost"]["scanned"]
+    assert host.ask("launcher", at=old["at"])["checks"] == old["checks"]
+    print("Verified restored investigation on", host.base[2], flush=True)
+
+
+def sqlite_restore(home, config, old, current):
+    import operations
+    with TemporaryDirectory() as tmp, closing(sqlite3.connect(home / "simplex.sqlite")) as db:
+        db.executescript("""
+            CREATE TRIGGER block_index BEFORE INSERT ON simplex_catalog_v1
+            BEGIN SELECT RAISE(ABORT, 'stop index'); END;
+        """)
+        interrupted(basis.Host(*config), old, current)
+        db.executescript("DROP TRIGGER block_index;")
+        with closing(sqlite3.connect(Path(tmp) / "simplex.sqlite")) as copy:
+            db.backup(copy)
+            copy.executescript("DROP TABLE simplex_catalog_v1; DROP TABLE simplex_catalog_v1_head;")
+        exe, backend, project, original = config
+        dest = operations.client(Path(tmp), exe)("--project", project, "destination")["destination"]
+        assert dest != original
+        with patch.dict(os.environ, SIMPLEX_HOME=tmp):
+            restored(basis.Host(exe, backend, project, dest), old, current)
+
+
+def postgres_restore(home, exe, container, url, ca, config, old, current):
+    import operations
+
+    def sql(script):
+        subprocess.run(["docker", "exec", container, "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1",
+                        "-c", script], check=True, stdout=subprocess.DEVNULL)
+
+    sql("""
+        CREATE FUNCTION block_index() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'stop index'; END $$;
+        CREATE TRIGGER stop_before_insert BEFORE INSERT ON simplex_catalog_v1
+        FOR EACH ROW EXECUTE FUNCTION block_index();
+    """)
+    interrupted(basis.Host(*config), old, current)
+    sql("DROP TRIGGER stop_before_insert ON simplex_catalog_v1; DROP FUNCTION block_index();")
+    subprocess.run(["docker", "exec", container, "sh", "-ec", """
+        pg_dump -U postgres -Fc -f /tmp/knowledge.dump --exclude-table='simplex_catalog_v1*' postgres
+        createdb -U postgres recovered_reading
+        pg_restore --exit-on-error -U postgres -d recovered_reading /tmp/knowledge.dump
+    """], check=True)
+    operations.client(home, exe)("backend", "add", "recovered", "--postgres",
+                                 url.rsplit("/", 1)[0] + "/recovered_reading", "--ca-cert", ca)
+    copy = operations.client(home, exe, "recovered", os.environ["SIMPLEX_PG_PASSWORD"])
+    dest = copy("--project", config[2], "destination")["destination"]
+    assert dest != config[3]
+    restored(basis.Host(exe, "recovered", config[2], dest), old, current)
 

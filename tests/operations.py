@@ -1005,7 +1005,7 @@ def postgres_recovery(container, url, ca, password):
         related.exercise(home, original, client(second, exe, "team", password))
         investigation.verify(second, exe, original, client(second, exe, "team", password), "team", password)
         derivation.verify(second, exe, original, "team", password)
-        knowledge.verify(second, exe, original, "team", password)
+        knowledge.verify(second, exe, original, "team", password, postgres=(container, url, ca))
         workstream.exercise(home, original, client(second, exe, "team", password))
         discover.exercise(home, original, client(second, exe, "team", password))
         guided.exercise(home, original, client(second, exe, "team", password))

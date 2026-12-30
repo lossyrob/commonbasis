@@ -1,5 +1,7 @@
 # CommonBasis
 
+With a configured specialist, say what you need to decide and give one clue. To leave a margin note, send one sentence through the authorized submission tool. Keep the receipt or the uncertain request handle. You can continue working before review.
+
 Use `commonbasis` for new work. `simplex` is the compatibility command:
 `simplex note` and `commonbasis note` use the same project and request keys.
 Keep the existing `SIMPLEX_HOME`, profiles and original source locators.

@@ -453,17 +453,23 @@ async fn claim_inputs(
     claim: Option<&str>,
 ) -> Result<BTreeMap<String, Scopes>> {
     let mut inputs = BTreeMap::<String, Scopes>::new();
-    let rows = query(
+    // An optional OR prevents SQLite from seeking directly to a selected claim.
+    let filter = if claim.is_some() {
+        "AND claim_id=$3"
+    } else {
+        ""
+    };
+    let sql = format!(
         "SELECT claim_id, receipt_id, CAST(NULL AS TEXT) AS part FROM simplex_claim_input
-         WHERE project_id=$1 AND first_revision <= $2 AND (claim_id=$3 OR $3 IS NULL)
+         WHERE project_id=$1 AND first_revision <= $2 {filter}
          UNION ALL SELECT claim_id, receipt_id, part FROM simplex_claim_part
-         WHERE project_id=$1 AND revision <= $2 AND (claim_id=$3 OR $3 IS NULL)",
-    )
-    .bind(project)
-    .bind(revision)
-    .bind(claim)
-    .fetch_all(db)
-    .await?;
+         WHERE project_id=$1 AND revision <= $2 {filter}"
+    );
+    let mut read = query(&sql).bind(project).bind(revision);
+    if let Some(id) = claim {
+        read = read.bind(id);
+    }
+    let rows = read.fetch_all(db).await?;
     for row in rows {
         inputs
             .entry(row.try_get("claim_id")?)
