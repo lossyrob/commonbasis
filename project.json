@@ -1427,7 +1427,7 @@
     "focusedGuide": {
       "source": "docs/focus.md",
       "observed": "A specialist can open multiple originals from a focused answer, vary a named assumption and refresh with or without saved answers.",
-      "sha256": "bbef17e1b84fc0e1b0f87cd828f768b658349ce49d11f8fd4b13cf7b53dce121"
+      "sha256": "39b3d405bf722660f275e92f8764a22f2c450ccad26ea24ecd23aaf08e27a342"
     },
     "focusedReader": {
       "source": "focus.py",
