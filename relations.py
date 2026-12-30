@@ -50,7 +50,7 @@ def combine(op, children, budget):
 class Relations:
     """Evaluate only explicit targets and imports. Never join through a missing value."""
 
-    def __init__(self, evidence, model, libraries):
+    def __init__(self, evidence, model, libraries, *, exclude=()):
         fields(model, "format target checks", ["challenges", "report_scopes", "origins", "complete"])
         require(model["format"] == 1, "unknown model")
         self.left = 30000
@@ -76,6 +76,8 @@ class Relations:
         self.data = evidence
         require(len(self.rules) <= 256 and len(evidence["inventory"]) <= 256, "split the domain")
         self.domain = sorted(k for k, t in evidence["inventory"].items() if t == self.target)
+        require(set(exclude) <= set(self.domain), "unknown removed observation")
+        self.domain = [k for k in self.domain if k not in exclude]
         for key, attrs in index(evidence.get("attributes", {}), True).items():
             require(key in evidence["records"], "identity without record")
             names(attrs)

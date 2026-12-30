@@ -123,7 +123,7 @@ def link_origins(model, page, entries, evidence):
     return dict(model, challenges=challenges)
 
 
-def project(page, proposal, model, evidence, libraries, policy=None, previous=None):
+def project(page, proposal, model, evidence, libraries, policy=None, previous=None, *, exclude=()):
     entries = {row["event"]: row for row in page["entries"]}
     selected = entries[proposal]
     action = selected["entry"]["action"]
@@ -136,7 +136,7 @@ def project(page, proposal, model, evidence, libraries, policy=None, previous=No
     bindings = index(model["checks"])
     require(bindings.keys() <= statuses.keys(), "unknown bound check")
     effective = link_origins(model, page, entries, evidence)
-    engine = Relations(evidence, effective, libraries)
+    engine = Relations(evidence, effective, libraries, exclude=exclude)
     results, outcomes, uses, checks = [], [], [], {}
     previous = previous or {}
     for check in action["checks"]:
