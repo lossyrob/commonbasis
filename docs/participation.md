@@ -6,6 +6,8 @@ Ask **â€œCan I remove the local test? I'm looking at .github/workflows/cli.yml.â
 
 ## Configure once
 
+The same archive can host [specialist questions](inquiry.md) and [distributed maintenance](upkeep.md). Each needs its own explicit grant. You can still submit a sentence or investigate a saved question without either.
+
 This is an opt-in companion for Python 3.9+ and the matching native client. Use trusted sources and a fresh private directory for a trial. On Windows substitute the Python launcher and executable paths for your system. From the repository root with Bash:
 
 ```sh

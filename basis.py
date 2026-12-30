@@ -25,7 +25,8 @@ CAP = 8 * 1024 * 1024
 
 def pack(path):
     with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as archive:
-        for name in ("basis", "compare", "exchange", "geometry", "relations", "investigate", "maintain_subjects"):
+        for name in ("basis", "compare", "exchange", "geometry", "relations", "investigate", "maintain_subjects",
+                     "projection", "inquiry", "query_worker", "support", "upkeep"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")
 
@@ -71,7 +72,7 @@ class Host:
     """One configured endpoint. A delegate gets access to handle(), never this object."""
 
     def __init__(self, client, backend, project_id, destination, *, journal=None,
-                 reporter="anonymous", unattended=False):
+                 reporter="anonymous", unattended=False, view=None, use_id=None):
         require(Path(client).is_absolute() and str(uuid.UUID(project_id)) == project_id,
                 "supply a trusted client and project UUID")
         self.base = [str(client), "--backend", backend, "--project", project_id,
@@ -81,6 +82,8 @@ class Host:
         self.project = project_id
         self.destination = destination
         self.journal = journal
+        self.view = view
+        self.use_id = use_id
         self.reporter = reporter
         self.cost = dict(calls=0, bytes=0, hits=0, loaded=0, scanned=0, keys=0)
 
@@ -101,6 +104,11 @@ class Host:
 
     def head(self, at=None):
         return self.native("catalog", data=dict(at=at))
+
+    def fresh(self, request, at, *, before=None, save=False):
+        """Rerun a host-approved question, even if the last match set was empty."""
+        import inquiry
+        return inquiry.fresh(self, request, at, before=before, save=save)
 
     def read(self, at, keys=(), *, follow=False, replies=False, select=None, proposal=None, projection=None):
         require(keys or proposal or select, "empty lookup")
@@ -669,7 +677,14 @@ def handle(host, role, command):
     """Only the trusted host supplies role, identity, outbox and executable."""
     request = dict(command)
     op = request.pop("op")
-    if role == "submit" and op in ("leave", "recover"):
+    if role == "read" and op in ("query", "replay", "inspect-event"):
+        import inquiry
+        return inquiry.handle(host, op, request)
+    import upkeep
+    if op in upkeep.OPS:
+        return upkeep.handle(host, role, command)
+    if (role == "submit" and op in ("leave", "recover")) or (
+            role in ("contribute", "use") and op == "recover"):
         require("retry" not in request, "no delegated resubmission")
         return getattr(host, op)(**request)
     if role == "read":
@@ -697,16 +712,20 @@ def main():
         pack(sys.argv[2])
         return
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    p.add_argument("role", choices=["read", "submit", "maintain"])
+    p.add_argument("role", choices=["read", "submit", "maintain", "contribute", "use"])
     for option in ("client", "project", "backend", "expect-destination"):
         p.add_argument("--" + option, required=True)
     p.add_argument("--journal", type=Path)
+    p.add_argument("--view-config", type=Path)
+    p.add_argument("--use-id")
     p.add_argument("--reporter", default="anonymous")
     p.add_argument("--unattended-keychain", action="store_true")
     args = p.parse_args()
     try:
         host = Host(args.client, args.backend, args.project, args.expect_destination,
-                    reporter=args.reporter, journal=args.journal, unattended=args.unattended_keychain)
+                    reporter=args.reporter, journal=args.journal, unattended=args.unattended_keychain,
+                    view=strict(args.view_config.read_bytes()) if args.view_config else None,
+                    use_id=args.use_id)
         result = handle(host, args.role, strict(sys.stdin.buffer.read(CAP + 1)))
         sys.stdout.buffer.write(encode(result) + b"\n")
     except (ValueError, TypeError, OSError, KeyError, subprocess.SubprocessError, IndexError,

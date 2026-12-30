@@ -70,10 +70,12 @@ def exercise(home, exe, run, backend):
     program = home / "reader.pyz"
     basis.pack(program)
 
-    def call(role, op, error=False, **body):
+    def call(role, op, error=False, view=None, **body):
+        options = ["--view-config", view] if view else []
         result = subprocess.run(
             [sys.executable, "-I", str(program), role, "--backend", backend, "--project", config[2],
-             "--client", exe, "--expect-destination", config[3], "--journal", home, "--reporter", "caller"],
+             "--client", exe, "--expect-destination", config[3], "--journal", home, "--reporter", "caller",
+             *options],
             input=basis.encode(dict(op=op, **body)), cwd=home, capture_output=True, timeout=90)
         if error:
             assert result.returncode and not result.stdout, result.stdout[:100]
@@ -138,8 +140,12 @@ def exercise(home, exe, run, backend):
     call("read", "ask", name="launcher", remove="unknown", error=True)
     host.native("rebuild-catalog")
     assert call("read", "ask", name="launcher", remove="native") == reading
+    import upkeep_case
+    upkeep_case.verify(host, home, run, call)
     import exchange_case
     exchange_case.verify(host, home, run, call)
+    import inquiry_case
+    inquiry_case.verify(host, home, call)
     # No package claim appears on the proposal. Native reconciliation
     # still follows the dispatch dependency and its incoming challenges.
     assert reading["alerts"]["guide"] == {"unmapped": ["package"], "reconsider": []}
@@ -282,6 +288,10 @@ def restored(host, old, current):
     assert answer["alerts"] == current["alerts"]
     assert answer["checks"] == current["checks"] and not answer["cost"]["scanned"]
     assert host.ask("launcher", at=old["at"])["checks"] == old["checks"]
+    import upkeep_case
+    import inquiry_case
+    upkeep_case.restored(host)
+    inquiry_case.restored(host)
     print("Verified restored investigation on", host.base[2], flush=True)
 
 
