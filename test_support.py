@@ -265,6 +265,21 @@ class Support(unittest.TestCase):
                 scope["population"]["waiver"]["receipt"] = "note-1"
             self.assertEqual(self.read(scope)["uses"]["retire"]["goal"]["impact"], "lost_last")
 
+    def test_other_claim_cannot_resolve_a_mapped_corroboration(self):
+        parent = self.note("Display")
+        reply = self.note("Displayed, but isolation started late.", parent, relation="corroborates")
+        self.selection(parent, claim="original")
+        self.selection(reply, claim="other")
+        scope = recovery()
+        scope["origins"] = dict(control=dict(claim="original", review=1))
+        scope["objections"] = {"note-2": scope["conditions"]["isolation"]}
+        for other in (False, True):
+            if other:
+                scope["origins"]["log"] = dict(claim="other", review=2)
+            result = self.read(scope)
+            self.assertEqual(len(result["challenges"]), 1)
+            self.assertEqual(result["uses"]["retire"]["goal"]["impact"], "lost_last")
+
     def test_invalid_predecessor_even_when_listed_as_a_ref(self):
         ref = "00000000-0000-0000-0000-000000000012"
         self.note("older prose", receipt=ref)

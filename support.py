@@ -13,7 +13,7 @@ from investigate import digest, encode
 from relations import Relations, combine, identifiers, leaf, sequence
 from upkeep import execution_id
 
-EVALUATOR = "relations/support-2"
+EVALUATOR = "relations/support-3"
 
 
 def span(body, part):
@@ -36,7 +36,7 @@ class Candidates:
         self.pending = defaultdict(set)
         self.known = set()
         self.whole = set()
-        self.reviewed = set()
+        self.settled = defaultdict(set)
         self.receipts = {}
         self.origins = defaultdict(set)
         self.references = defaultdict(set)
@@ -77,8 +77,6 @@ class Candidates:
                 for target, part, disposition in self.rows(
                         "SELECT target,part,disposition FROM main.inputs WHERE event=? ORDER BY target", n):
                     watched[target].append(part)
-                    if part is None:
-                        self.reviewed.add(target)
                     self.selections.append(dict(event=n, claim=claim, revision=latest, target=target,
                                                 part=part, disposition=disposition))
             if latest != revision:
@@ -90,9 +88,9 @@ class Candidates:
                 self.origins[n].add(source)
             self.matches[n].add(name)
             self.known.add(n)
-        self.replies(name, watched)
+        self.replies(name, watched, source if "claim" in spec else None)
 
-    def replies(self, name, watched):
+    def replies(self, name, watched, reviewed_source=None):
         # Parents always precede children. A selected reply reached through a
         # parent admits all descendants, even outside its own selected part.
         queue = list(watched)
@@ -118,8 +116,11 @@ class Candidates:
                 self.matches[child].add("reply to " + name)
                 if child not in watched:
                     heappush(queue, child)
-                if relation != "corroborates" and None not in watched.get(child, ()):
-                    self.pending[child].add(name)
+                if relation != "corroborates":
+                    if None not in watched.get(child, ()):
+                        self.pending[child].add(name)
+                    elif reviewed_source is not None:
+                        self.settled[child].add(reviewed_source)
         return reached
 
     def collect(self, scope):
@@ -221,12 +222,12 @@ class Candidates:
                 m.startswith(("execution ", "condition ", "reference ")) for m in why))
             # A use or source can also be an explicitly mapped objection.
             # A whole input for this claim settles its native reply only.
-            settled = (n in self.reviewed and "reply" in ref and not self.pending[n]
-                       and any(m.startswith("reply to ") for m in why)
-                       and not any(m.startswith(("execution ", "condition ", "reference ")) for m in why))
-            if receipt in mapped and not settled:
+            if receipt in mapped:
                 targets = sequence(mapped[receipt])
                 require(targets, "empty objection mapping")
+                if self.settled[n] and not self.pending[n] and not any(
+                        m.startswith(("execution ", "condition ", "reference ")) for m in why):
+                    targets = [item for item in targets if item.get("source") not in self.settled[n]]
             elif kind == "objection":
                 # A condition label alone does not establish applicability.
                 keys = [key for key, in self.rows(
