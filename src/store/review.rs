@@ -666,6 +666,25 @@ impl Store {
         digest: &str,
         key: Uuid,
     ) -> Result<Publication> {
+        self.publish_at(project, change, digest, key, None).await
+    }
+
+    /// A caller may require a specific cut of both arrivals and reviews.
+    /// Check against the locked event reservation, never project.last_event
+    /// (which was read before this transaction acquired the write lock).
+    pub async fn publish_at(
+        &mut self,
+        project: &Project,
+        change: Change,
+        digest: &str,
+        key: Uuid,
+        expect_pin: Option<&str>,
+    ) -> Result<Publication> {
+        let matches_cutoff = |event: i64| {
+            expect_pin.is_none_or(|pin| {
+                event > 0 && pin == format!("at:{}:{}:{}", project.id, change.base, event - 1)
+            })
+        };
         let mut tx = self.db.begin_with(self.begin_statement(true)).await?;
         let event: i64 = query_scalar(
             "UPDATE simplex_project SET last_event=last_event+1
@@ -676,8 +695,10 @@ impl Store {
         .await?;
         if let Some(old) = published(&mut tx, &project.id, &self.actor, key).await? {
             tx.rollback().await?;
+            // Even after later arrivals, the committed event identifies its
+            // exact predecessor. A changed approval cannot recover this key.
             ensure!(
-                old.change == change && old.digest == digest,
+                old.change == change && old.digest == digest && matches_cutoff(old.event),
                 "request_conflict: different publication"
             );
             return Ok(old);
@@ -688,6 +709,8 @@ impl Store {
                 .is_none(),
             "request_conflict: key used for submission"
         );
+        // prepare also requires the actual reviewed head to equal change.base.
+        ensure!(matches_cutoff(event), "stale_pin: review the current view");
         let preview = prepare(&mut tx, project, change, event - 1, &[]).await?;
         ensure!(
             preview.digest == digest,
@@ -1088,5 +1111,63 @@ impl Store {
             considered_parts,
         };
         Ok((account, inputs))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{from_value, json};
+
+    #[tokio::test]
+    async fn guarded_publication_uses_locked_event_after_project_lookup() -> Result<()> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let initial = store.create("guard").await?;
+        let input = store
+            .submit(
+                &initial,
+                from_value(json!({"note":"check passed"}))?,
+                Uuid::new_v4(),
+                "run",
+                "test",
+            )
+            .await?;
+        let approved = store.project(&initial.id).await?;
+        let pin = format!("at:{}:0:{}", approved.id, approved.last_event);
+        let mut change: Change = from_value(json!({
+            "project": approved.id, "base": 0,
+            "claim": {"id": "check", "text": "passed", "scope": "run"},
+            "inputs": [{"receipt": input.receipt, "disposition": "incorporated", "reason": "verified"}],
+            "evidence": [{"source":"log","revision":"1","passage":"pass","sha256":"auto"}],
+            "reason": "checked log", "holds": pin, "unknown": "other runs", "next": "repeat"
+        }))?;
+        change.fill_evidence_digests();
+        let preview = store.preview(&approved, change).await?;
+
+        // Leave the Project instance held by the caller at the approved head.
+        // A non-reply arriving before the locked UPDATE changes only the event.
+        let arrival = store
+            .submit(
+                &approved,
+                from_value(json!({"note":"pass used an earlier build"}))?,
+                Uuid::new_v4(),
+                "run",
+                "test",
+            )
+            .await?;
+        let result = store
+            .publish_at(
+                &approved,
+                preview.candidate,
+                &preview.digest,
+                Uuid::new_v4(),
+                Some(&pin),
+            )
+            .await;
+        assert!(matches!(result, Err(error) if error.to_string().starts_with("stale_pin")));
+        let after = store.project(&approved.id).await?;
+        assert_eq!(after.last_event, arrival.event);
+        assert!(store.history(&after, after.last_event).await?.is_empty());
+        Ok(())
     }
 }

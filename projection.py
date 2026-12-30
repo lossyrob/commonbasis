@@ -1,5 +1,6 @@
 """Rebuildable, host-private project facts. No authority or policy lives here."""
 from contextlib import closing, contextmanager
+from contextvars import ContextVar
 import json
 import os
 from pathlib import Path
@@ -336,7 +337,7 @@ def pages(host, old, end_pin):
         args = ["--cursor", token]
 
 
-def advance(host, db, old, end_pin, chain, cost):
+def advance(host, db, old, end_pin, chain, cost, expected=None):
     """Commit only a full interval. A page may split one publication set."""
     for rows in pages(host, old, end_pin):
         cost["pages"] += 1
@@ -344,7 +345,26 @@ def advance(host, db, old, end_pin, chain, cost):
             ingest(db, row)
             cost["decoded"] += 1
             chain = digest([chain, row])
+            if expected and row["event"] == expected[0]:
+                require(chain == expected[1], "earlier history differs, check generation")
     return chain
+
+
+_meter = ContextVar("projection_meter", default=None)
+
+
+@contextmanager
+def measured(cost):
+    """Optional host accounting for the current task, including authorization and lookup."""
+    def step():
+        cost["validation_steps"] += 1
+        return 0
+
+    token = _meter.set(step)
+    try:
+        yield
+    finally:
+        _meter.reset(token)
 
 
 def store(path):
@@ -352,13 +372,16 @@ def store(path):
         os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     require(path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1,
             "expected a private file")
-    return sqlite3.connect(path, isolation_level=None, timeout=30)
+    db = sqlite3.connect(path, isolation_level=None, timeout=30)
+    if _meter.get():
+        db.set_progress_handler(_meter.get(), 1)
+    return db
 
 
 def config(host):
     v = host.view
     fields(v, "directory project destination actor generation audience grant",
-           ("queries", "author"))
+           ("queries", "author", "focus"))
     require((host.project, host.destination) == (v["project"], v["destination"]), "wrong grant")
     root = Path(text(v["directory"]))
     require(root.is_absolute() and root.is_dir() and not root.is_symlink(), "give a private directory")
@@ -377,7 +400,7 @@ def authorize(host):
 
 
 @contextmanager
-def locked(host):
+def locked(host, *, release=None):
     """Serialize the host and its read-only subprocess without sharing a connection."""
     root, binding = config(host)
     with closing(store(root / "lock.sqlite")) as lock:
@@ -386,7 +409,9 @@ def locked(host):
         yield root, binding, pin
         # Withhold results if the host's grant or route changed during a read.
         require(config(host) == (root, binding), "grant changed")
-        authorize(host)
+        head = authorize(host)
+        if release is not None:
+            release["head"] = head
 
 
 def state(db, binding):
@@ -397,7 +422,24 @@ def state(db, binding):
     return row[1:]
 
 
-def refresh(host, root, binding, head, at):
+def boundary(host, db, pin, cost):
+    """Compare the cached last event to the source. Earlier continuity still needs a generation."""
+    revision, n = position(pin, host.project)
+    if n == 0:
+        return
+    row = db.execute("SELECT raw FROM events WHERE event=?", (n,)).fetchone()
+    require(row, "missing boundary, check generation")
+    event = json.loads(row[0])
+    prior = revision - (event["kind"] == "publication")
+    start = f"at:{host.project}:{prior}:{n-1}"
+    before = host.cost["bytes"]
+    [actual], = pages(host, start, pin)
+    cost["continuity"] += 1
+    cost["continuity_bytes"] += host.cost["bytes"] - before
+    require(encode(actual) == encode(event), "changed boundary, check generation and rebuild")
+
+
+def refresh(host, root, binding, head, at, *, verify=None, expected=None):
     """One current file and at most one older prefix. No later rows in a replay worker."""
     decoder = digest([FORMAT, upkeep.DECODER, TABLE])
     at = at or head
@@ -438,7 +480,11 @@ def refresh(host, root, binding, head, at):
             old, chain = None, digest(host.project)
         else:
             _, old, chain = past
-        chain = advance(host, db, old, at, chain, cost)
+            if verify is not None:
+                boundary(host, db, old, verify)
+        if expected and old and position(old, host.project)[1] == expected[0]:
+            require(chain == expected[1], "earlier history differs, check generation")
+        chain = advance(host, db, old, at, chain, cost, expected)
         if at != old:
             db.execute("DELETE FROM _state")
             add(db, "_state", binding, decoder, at, chain)

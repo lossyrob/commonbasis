@@ -62,6 +62,17 @@ def verify(host, home, call, write):
         assert not quoted["gaps"] and quoted["matches"] == [dict(event=reply["event"], action=None)]
         old = call("read", "replay", view=view, reading=result["reading"])
         assert old["historical"] and old["chain"] == result["chain"] and old["matches"] == [row]
+        call("read", "focus", view=view, query=question(), error=True)
+        config["focus"] = {}
+        view.write_bytes(basis.encode(config))
+        choices = call("read", "orient", view=view, clue="guide")
+        assert choices["questions"][0]["name"] == "guide"
+        short = call("read", "focus", view=view, query=question())
+        assert short["rows"] == 1 and short["at"] == fresh["at"]
+        branch = call("read", "expand", view=view, before=short["ref"], query=question(), limit=1)
+        assert branch["rows"] == [row]
+        family = call("read", "trace", receipt=ordinary)
+        assert any(r["receipt"] == ordinary for r in family["records"])
         config["author"] = False
         view.write_bytes(basis.encode(config))
         call("read", "replay", error=True, view=view, reading=result["reading"])

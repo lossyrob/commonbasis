@@ -263,7 +263,7 @@ def matches(row, v, searched):
     return reasons
 
 
-def collect(host, at, seeds, gaps):
+def collect(host, at, seeds, gaps, audit=None):
     rows, pubs, searched = {}, {}, set()
     todo = set(seeds)
     for _ in range(8):
@@ -271,6 +271,8 @@ def collect(host, at, seeds, gaps):
             break
         require(len(todo) <= LIMIT, "too many keys")
         page = host.read(at, todo, follow=True)
+        if audit is not None:
+            audit["rounds"].append(sorted(todo))
         searched.update(todo)
         todo = set()
         for pub in page["history"]:
@@ -285,21 +287,40 @@ def collect(host, at, seeds, gaps):
                 v = decode(row)
             except ValueError:
                 gaps.append("unreadable receipt " + receipt)
+                if audit is not None:
+                    audit["errors"].append(dict(kind="unreadable", receipt=receipt))
                 v = None
             rows[receipt] = row, v, matches(row, v, searched)
             todo.update(("term:upkeep:ref:" + receipt, "reply:" + receipt))
+            if audit is not None:
+                # Preserve links to reports on an administrative record without
+                # making every delivery and response a new source of evidence.
+                f = row["finding"]
+                if v and v["kind"] in FINDINGS:
+                    todo.add("source:" + v["source"])
+                    if v.get("execution"):
+                        todo.add("word:" + execution_id(v["execution"]))
+                elif v is None and f.get("source") and f["source"] != SOURCE:
+                    todo.update(("source:" + f["source"], "term:upkeep:source:" + f["source"]))
+                elif v and v.get("use"):
+                    continue
             if v:
                 todo.update("term:" + term for term in terms(v))
                 todo.update("receipt:" + ref for ref in links(v))
         todo -= searched
     if todo:
         gaps.append("unexamined continuation")
+        if audit is not None:
+            audit["errors"].append(dict(kind="depth", remaining=len(todo)))
     return rows, sorted(pubs.values(), key=lambda p: p["event"])
 
 
 def discover(host, *, clue=None, receipt=None, subject=None, condition=None, execution=None,
-             source=None, use=None, at=None, before=None, seeds=None):
-    at = host.head(at)["pin"]
+             source=None, use=None, at=None, before=None, seeds=None, audit=None):
+    # The audit path checks this exact pin on the first catalog request.
+    # Empty or omitted cutoffs must still be resolved against the host.
+    if audit is None or not at:
+        at = host.head(at)["pin"]
     keys = seeds or lookup_keys(clue, receipt, subject, condition, execution, source, use)
     gaps, items, native, objections = [], [], [], []
     executions, successors = {}, {}
@@ -307,12 +328,16 @@ def discover(host, *, clue=None, receipt=None, subject=None, condition=None, exe
     try:
         if before:
             checked = interval(host, before, at)
-        rows, pubs = collect(host, at, keys, gaps)
+        rows, pubs = collect(host, at, keys, gaps, audit)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         rows, pubs = {}, []
         gaps.append("incomplete catalog or interval, verify the cutoff and bounds")
+        if audit is not None:
+            audit["errors"].append(dict(kind="coverage"))
     if receipt and receipt not in rows:
         gaps.append("receipt unavailable at this pin")
+        if audit is not None:
+            audit["errors"].append(dict(kind="missing", receipt=receipt))
     reviews = {}
     for p in pubs:
         change = p["change"]
@@ -324,8 +349,12 @@ def discover(host, *, clue=None, receipt=None, subject=None, condition=None, exe
         f = row["finding"]
         if value:
             for dep in sorted(links(value)):
+                if audit is not None and "use" in value and dep not in rows:
+                    continue  # administrative links are outside evidence traversal
                 if dep not in rows or rows[dep][0]["event"] >= row["event"]:
                     gaps.append("missing or late reference " + dep)
+                    if audit is not None:
+                        audit["errors"].append(dict(kind="reference", receipt=key, target=dep))
             if value["execution"]:
                 executions.setdefault(execution_id(value["execution"]), []).append(key)
             if value["previous"]:
@@ -333,11 +362,15 @@ def discover(host, *, clue=None, receipt=None, subject=None, condition=None, exe
                 successors.setdefault(prior, []).append(key)
                 if prior in rows and not predecessor(value, rows[prior][1]):
                     gaps.append("wrong predecessor " + prior)
+                    if audit is not None:
+                        audit["errors"].append(dict(kind="predecessor", receipt=key, target=prior))
             if value["kind"] == "objection":
                 objections.append(key)
         if f["relation"] and "challenges" in f["relation"]:
             native.append(key)
         evaluations = reviews.get(key, [])
+        if audit is not None:
+            audit["digests"][key] = digest(f)
         items.append(dict(receipt=key, event=row["event"], actor=row["actor"], request=row["request"],
                           reporter=row["run"], received_at=row["received_at"], matched=why,
                           value=value, finding=None if value else f, reviews=evaluations,
@@ -567,7 +600,7 @@ def handle(host, role, command):
     args = dict(command)
     op = args.pop("op")
     if op == "discover" and role in ("read", "maintain", "contribute"):
-        require("seeds" not in args, "unsupported discovery input")
+        require("seeds" not in args and "audit" not in args, "unsupported discovery input")
         return discover(host, **args)
     if (op, role) in (("draft", "read"), ("contribute", "contribute")):
         require(args.keys() == {"record"}, "give one record")

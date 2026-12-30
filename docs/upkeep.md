@@ -1,5 +1,7 @@
 # Return a finding to a decision
 
+Use [scoped review](stewardship.md) when two accounts disagree or a second specialist needs to qualify an earlier finding. To calculate the consequences of one ruling, see [Apply a reviewed premise](application.md).
+
 A restore log shows a policy. Can a team retire the service that originally supplied it? A startup fetch would explain the same display. Save the observation and the possible explanation separately. Another specialist can then investigate the service without knowing the restore job's name. If a decision is open, its owner can arrange a check before acting.
 
 A one-off duration question can end with the answer. A [sentence with an optional source](participation.md) still suffices to leave a pending note. Use structured records when a distinction could change the work or when the next investigation would otherwise have to reconstruct it.

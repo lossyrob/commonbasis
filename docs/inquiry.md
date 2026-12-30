@@ -1,5 +1,7 @@
 # Ask a question across records
 
+For a compact first answer, see [Investigate from one clue](focus.md). The same evidence and definitions support a [comparison with an explicitly selected review](application.md).
+
 Ask the specialist what you need to decide. “We changed the launcher. Does anything citing this job still need checking?” is enough to start. A specialist can follow records across the project without adding a new command for each question. A useful reply names the affected use, what else still works, where to verify it and the smallest next check.
 
 ## Give a trusted specialist read access

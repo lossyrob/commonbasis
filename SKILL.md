@@ -2,6 +2,8 @@
 
 With a configured specialist, say what you need to decide and give one clue. To leave a margin note, send one sentence through the authorized submission tool. Keep the receipt or the uncertain request handle. You can continue working before review.
 
+For a disputed decision, ask which original supports it, which citation still needs work and what would change the answer. A specialist with the optional focused reader can inspect multiple sources together. A contribution, a ruling on one use and actual reliance require separate evidence.
+
 Use `commonbasis` for new work. `simplex` is the compatibility command:
 `simplex note` and `commonbasis note` use the same project and request keys.
 Keep the existing `SIMPLEX_HOME`, profiles and original source locators.

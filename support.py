@@ -34,6 +34,9 @@ class Candidates:
         self.matches = defaultdict(set)
         self.selections = []
         self.gaps = set()
+        # Keep typed identities inside the host. Legacy replies and replay
+        # digests retain their original wording and shape.
+        self.reviewable = {}
         self.pending = defaultdict(set)
         self.known = set()
         self.whole = set()
@@ -43,6 +46,10 @@ class Candidates:
         self.references = defaultdict(set)
         self.attempts = defaultdict(set)
         self.outside = {}
+
+    def review_gap(self, kind, event, message):
+        self.gaps.add(message)
+        self.reviewable[kind, event] = message
 
     def rows(self, sql, *params):
         for row in self.db.execute(sql, params):
@@ -198,7 +205,7 @@ class Candidates:
                     seen.add(parent)
             children = list(self.rows("SELECT event FROM main.successors WHERE prior=? LIMIT 2", n))
             if len(children) == 2:
-                self.gaps.add(f"competing successors of event {n}")
+                self.review_gap("fork", n, f"competing successors of event {n}")
             for child, in self.rows("SELECT event FROM main.refs WHERE target=?", receipt):
                 self.matches[child].add("reference " + receipt)
                 self.references[child].update(self.origins[n])
@@ -289,7 +296,7 @@ class Candidates:
                 if receipt in addresses:
                     lead["accounted"] = text(addresses[receipt])
                 elif not all(m.startswith("reply to ") for m in why):
-                    self.gaps.add(f"unclassified report at event {n}")
+                    self.review_gap("account", n, f"unclassified report at event {n}")
         for missing in mapped.keys() - {r["receipt"] for r in leads}:
             self.gaps.add("objection outside recovered scope " + missing)
         return leads, issues
@@ -389,7 +396,7 @@ def derive(scope, issues, gaps):
     return uses, evaluated
 
 
-def check(db, scope, through):
+def check(db, scope, through, *, reviewable=None):
     """Read the host's complete physical prefix at through, never a later view."""
     fields(scope, "format target evidence libraries population checks executions",
            ["conditions", "origins", "parts", "challenges", "objections", "accounted", "outside"])
@@ -400,6 +407,8 @@ def check(db, scope, through):
             "support cutoff differs from physical prefix")
     reader.collect(scope)
     leads, issues = reader.classify(scope)
+    if reviewable is not None:
+        reviewable.update(reader.reviewable)
     gaps = sorted(reader.gaps)
     uses, evaluated = derive(scope, issues, gaps)
     evidence = scope["evidence"]

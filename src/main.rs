@@ -231,6 +231,12 @@ enum Command {
         digest: String,
         #[arg(long)]
         request: Option<Uuid>,
+        /// Require this exact pre-publication view, including unreviewed arrivals.
+        #[arg(long)]
+        expect_pin: Option<String>,
+        /// Require this store account for publication or recovery.
+        #[arg(long)]
+        expect_reviewer: Option<String>,
     },
     /// Read arrivals in event order, regardless of subsequent review.
     Inbox {
@@ -1018,11 +1024,23 @@ async fn execute(
             file,
             digest,
             request,
+            expect_pin,
+            expect_reviewer,
         } => {
+            if let Some(reviewer) = expect_reviewer {
+                ensure!(
+                    store.actor() == reviewer,
+                    "reviewer_changed: check the publishing account"
+                );
+            }
             let change = read_change(&file)?;
             let key = request.unwrap_or_else(Uuid::new_v4);
             eprintln!("project={} request={key}", project.id);
-            json!(store.publish(project, change, &digest, key).await?)
+            json!(
+                store
+                    .publish_at(project, change, &digest, key, expect_pin.as_deref())
+                    .await?
+            )
         }
         Command::View {
             id,
