@@ -4,6 +4,7 @@ No file lookup, transport, code loading or automatic local adoption.
 
 from datetime import date
 import re
+import subprocess
 
 from compare import fields, require, text
 from investigate import digest, encode
@@ -311,7 +312,12 @@ def handle(host, op, *, packet=None, stream=None, operator=None, at=None, approv
     existing = log.existing(packet)
     if existing:
         require(existing["direction"] == direction, "direction conflict")
-        return dict(delivery="duplicate", receipt=existing["receipt"], at=pin)
+        if direction != "out":
+            return dict(delivery="duplicate", receipt=existing["receipt"], at=pin)
+        require(log.latest == packet["edition"], "inspect historical messages at their own cutoff")
+        if op == "offer":
+            require(all(local[k] == existing["local"][k] for k in ("name", "selection", "checks")),
+                    "different selection, use a new edition")
     if packet["kind"] == "reply":
         original = log.offers[packet["edition"]]
         if direction == "in":
@@ -323,8 +329,12 @@ def handle(host, op, *, packet=None, stream=None, operator=None, at=None, approv
     if direction == "out":
         approval = digest([pin, value])
         if approve is None:
-            return dict(preview=packet, at=pin, local=local, digest=approval, calculation=calculation)
+            return dict(preview=packet, at=pin, local=local, digest=approval, calculation=calculation,
+                        recorded=existing["receipt"] if existing else None)
         require(at and approve == approval, "preview required for these exact inputs")
+        if existing:
+            require(host.head()["pin"] == pin, "new arrivals, preview again")
+            return dict(delivery="duplicate", receipt=existing["receipt"], at=pin, reviewed=False, packet=packet)
     # Store unreviewed evidence only. No publication, acknowledgment of remote
     # delivery, or installation of imported rules as local policy.
     result = host.record_exchange(log.label, value)
@@ -334,11 +344,14 @@ def handle(host, op, *, packet=None, stream=None, operator=None, at=None, approv
         after = History(host, stream, host.head()["pin"])
         record = after.existing(packet)
         require(record and record["direction"] == direction, "verify committed delivery")
-    except (ValueError, KeyError, TypeError, OSError):
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
         # The write committed. A conflicting concurrent arrival or a failed
         # readback must not be reported as no dispatch.
         return dict(result, reviewed=False, hold="Inspect committed exchange history before further use")
     result.update(at=after.at, reviewed=False, latest=after.latest, historical=packet["edition"] != after.latest)
     if direction == "out":
+        prefix, event = pin.rsplit(":", 1)
+        if result["event"] != int(event) + 1 or after.at != prefix + ":" + str(result["event"]):
+            return dict(result, hold="Concurrent arrival. Inspect the recorded message and preview again.")
         result["packet"] = packet
     return result

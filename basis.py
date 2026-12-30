@@ -189,6 +189,8 @@ class Host:
         require(len(keys) <= 256, "narrow the exchange labels")
         if value["direction"] == "in" and value["packet"]["kind"] == "reply":
             keys.append("returned:" + value["local"]["name"])
+        if value["direction"] == "out" and packet["kind"] == "offer":
+            keys.append("offered:" + value["local"]["name"])
         obj = dict(kind="exchange", keys=keys, value=value, previous=None)
         return self.dispatch(finding(MARK + encode(obj).decode(), "knowledge/exchange", digest(obj)))
 
@@ -248,7 +250,8 @@ class Host:
             obj = unpack(row)
             if obj["kind"] == "manifest":
                 name = obj["value"]["name"]
-                hits[name] = sorted(set(obj["keys"]) & {t[5:] for t in terms})
+                hits.setdefault(name, set()).update(set(obj["keys"]) & {t[5:] for t in terms})
+        hits = {name: sorted(words) for name, words in hits.items()}
         if len(encode(hits)) > 6000:
             return dict(at=at, incomplete=True, next="Narrow the clue to a distinctive word.")
         if len(hits) > 16:
@@ -266,7 +269,9 @@ class Host:
                     item["status"] = "unsupported selection"
                 else:
                     current = {w for label in manifest.get("sources", manifest["aliases"] + [name]) for w in tokens(label)}
-                    item.update(status="selected" if current & {t[5:] for t in terms} else "past or draft match",
+                    matched = sorted(current.intersection(words))
+                    item.update(status="selected" if matched else "past or draft match", matched=matched,
+                                other_matches=sorted(set(words) - current),
                                 read=dict(op="ask", name=name, at=at))
             questions.append(item)
         return dict(at=at, candidates=hits, questions=questions,
@@ -426,14 +431,16 @@ class Host:
     def leads(self, name, manifest, at, check):
         # Use the same native tokenization on both sides of prose lookup.
         keys = ["text:" + label for label in manifest["words"]] + ["source:" + s for s in manifest.get("sources", manifest["aliases"])]
-        keys.append("term:returned:" + name)
+        keys.extend(["term:returned:" + name, "term:offered:" + name])
         records = self.read(at, keys, follow=True)
         leads = []
         for row in records["reports"]:
             f = row["finding"]
             if f["note"].startswith(MARK):
                 obj = unpack(row)
-                if obj["kind"] == "exchange":
+                # Following a challenge also reaches its parent. Only a
+                # return indexed for this question becomes a reported lead.
+                if obj["kind"] == "exchange" and "returned:" + name in obj["keys"]:
                     value = obj["value"]
                     packet = value["packet"]
                     require(value["direction"] == "in" and value["local"]["name"] == name

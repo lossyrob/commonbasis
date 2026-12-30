@@ -1,5 +1,6 @@
 """Product path on both stores. This regression uses two projects, not an independent peer."""
 from copy import deepcopy
+import subprocess
 from unittest.mock import Mock, patch
 
 import basis
@@ -57,7 +58,15 @@ def verify(host, home, run, call):
     found = call("read", "find", clue="cli.yml")["questions"]
     item, = found
     assert item["name"] == "launcher" and item["status"] == "selected" and "cli" in item["matched"]
-    assert basis.handle(host, "read", item["read"])["question"] == "launcher"
+    initial = basis.handle(host, "read", item["read"])
+    assert initial["question"] == "launcher" and not initial["incomplete"]
+    selection = host.inputs("launcher")
+    change = dict(selection["parts"]["use:guide"], source="guide/replacement")
+    host.amend("launcher", {"use:guide": change}, selection["version"])
+    hit, = host.find("citing replacement")["questions"]
+    assert hit["matched"] == ["citing"] and hit["other_matches"] == ["replacement"]
+    earlier, = host.find("replacement")["questions"]
+    assert earlier["status"] == "past or draft match" and not earlier["matched"]
     opts = offer(host, "a")
     call("read", "offer", error=True, **opts)
     call("submit", "receive", error=True)
@@ -107,6 +116,21 @@ def verify(host, home, run, call):
     report = peer("reply", **reply, at=preview["at"], approve=preview["digest"])["packet"]
     prior = peer("exchanges", edition="a")
     assert prior["currency"] == "unverified" and prior["reports"][0]["packet"] == report
+    send = second.record_exchange
+
+    def interleave(*args):
+        second.leave("New evidence just before returning.")
+        return send(*args)
+
+    another = dict(reply, id="two")
+    preview = peer("reply", **another)
+    with patch.object(second, "record_exchange", interleave):
+        held = peer("reply", **another, at=preview["at"], approve=preview["digest"])
+    assert held["delivery"] == "received" and held["hold"] and "packet" not in held
+    preview = peer("reply", **another)
+    assert preview["recorded"] == held["receipt"]
+    replay = peer("reply", **another, at=preview["at"], approve=preview["digest"])
+    assert replay["delivery"] == "duplicate" and replay["packet"]["id"] == "two"
     assert request(host, "rely", **dict(reply, id="guide1"))["delivery"] == "received"
     # Omit the decisive installed evidence, preserving contrary and independent facts.
     partial = offer(host, "b", "a")
@@ -143,4 +167,46 @@ def verify(host, home, run, call):
     peer("receive", packet=changed)
     assert peer("exchanges", edition="c")["changes"]["states"]["windows"] == ["open", "supported"]
     assert request(host, "exchanges", edition="c")["calculation"] == exchange.inspect(first)
+    # A prose objection can reach the original offer through the question
+    # or through its own text, including after another edition was issued.
+    parent = request(host, "exchanges", edition="a")["offer"]["receipt"]
+    def submit(words):
+        return run("--project", host.project, "--expect-destination", host.destination,
+                   "note", words, "--challenges", parent)["receipt"]
+    objections = {submit("Does installed include TLS?"), submit("Check this again.")}
+    for _ in range(2):
+        reading = host.ask("launcher", check="windows")
+        detail = host.why("launcher", reading["at"], "windows")
+        leads = {lead["receipt"] for lead in detail["leads"]}
+        assert objections <= leads and returned["receipt"] in leads and parent not in leads
+        draft = request(host, "offer", **offer(host, "d", "c"))
+        assert objections <= set(draft["local"]["leads"])
+        host.native("rebuild-catalog")
+    write = host.record_exchange
+
+    def race(*args):
+        submit("Concurrent counterexample.")
+        return write(*args)
+
+    proposed = offer(host, "d", "c")
+    with patch.object(host, "record_exchange", race):
+        held = confirm(host, proposed)
+    assert held["delivery"] == "received" and held["hold"] and "packet" not in held
+    replay = confirm(host, proposed)
+    assert replay["delivery"] == "duplicate" and replay["receipt"] == held["receipt"]
+
+    def interrupt(*args):
+        result = write(*args)
+        host.head = Mock(side_effect=subprocess.TimeoutExpired("readback", 90))
+        return result
+
+    with patch.object(host, "record_exchange", interrupt), patch.object(host, "head", host.head):
+        held = confirm(host, offer(host, "e", "d"))
+    assert held["receipt"] and held["hold"] and "packet" not in held
+    assert request(host, "exchanges")["latest"] == "e"
     return old
+
+
+def confirm(host, options):
+    preview = request(host, "offer", **options)
+    return request(host, "offer", **options, at=preview["at"], approve=preview["digest"])

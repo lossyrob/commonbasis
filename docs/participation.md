@@ -67,7 +67,7 @@ Run the [independent request and reply example](../tools/derivation/replies/READ
 
 ## Bound the read and recover
 
-At [ea215e4](https://github.com/lossyrob/commonbasis/discussions/219#discussioncomment-20892060) the previous client [wrote a report found across index rebuild](https://github.com/lossyrob/commonbasis/discussions/219#discussioncomment-20891089). The [post-selection restore checks](https://github.com/lossyrob/commonbasis/blob/ea215e4/tests/knowledge.py#L254-L324) support a separate claim about recovering the saved investigation. For an older writer on a restored copy, verify the combined sequence on that copy before relying on it.
+For older writers, [check which recovery evidence applies](exchange.md#check-the-original-comparison-before-relying-on-a-restore) before deciding whether to repeat a test.
 
 On a disposable store or with explicit store approval, send `{"op":"index"}` to the maintainer. This installs two optional tables if absent and rebuilds the selected project's index transactionally. The reader ignores earlier trial indexes that lacked malformed entry coverage. Rebuild on upgrade under the same authority. The schema 4 client, note path and receipts are unchanged. Project text and derived terms remain sensitive. Protect the tables and backups like project data. A read never installs the index.
 

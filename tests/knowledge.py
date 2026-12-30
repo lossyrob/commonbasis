@@ -92,8 +92,6 @@ def exercise(home, exe, run, backend):
     assert denied["delivery"] == "unknown"
     call("read", "ask", name="launcher", project="other", error=True)
     assert host.head()["pin"] == pin
-    import exchange_case
-    exchange_case.verify(host, home, run, call)
     host.native("rebuild-catalog")
     note = "TLS ran a debug client. I suspect the guide counts it as installed."
     ack = call("submit", "leave", words=note)
@@ -140,6 +138,8 @@ def exercise(home, exe, run, backend):
     call("read", "ask", name="launcher", remove="unknown", error=True)
     host.native("rebuild-catalog")
     assert call("read", "ask", name="launcher", remove="native") == reading
+    import exchange_case
+    exchange_case.verify(host, home, run, call)
     # No package claim appears on the proposal. Native reconciliation
     # still follows the dispatch dependency and its incoming challenges.
     assert reading["alerts"]["guide"] == {"unmapped": ["package"], "reconsider": []}
@@ -269,7 +269,7 @@ def interrupted(host, before, active):
 def restored(host, old, current):
     from tools.exchange.example import request
     history = request(host, "exchanges", edition="a")
-    assert history["latest"] == "c" and history["reports"][-1]["packet"]["id"] == "one"
+    assert history["latest"] == "e" and history["reports"][-1]["packet"]["id"] == "one"
     # Rebind to an explicitly verified copy. Restore is never a retry route.
     raw = host.ask("launcher", check="guide")
     assert raw["cost"]["scanned"] and raw["checks"] == current["checks"]
