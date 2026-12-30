@@ -49,6 +49,8 @@ Example requests, each on its own invocation. Use the actual names and pin from 
 
 On submission the host saves the exact finding, original actor, destination, project and request in its private outbox before dispatch. If the process stops, inspect that outbox. A known failure before dispatch, unknown return and conflicting finding are different outcomes. Check the whole finding including any source revision. Never resend on a lookup hit. Only an authorized maintainer may use `recover` with `retry:true` after a verified miss on the original store under the same actor. A restored copy or different account cannot settle the original write. Keep the original audience and retain or clear outbox files according to its policy.
 
+When comparing readings, give both `ask` and `why` the same `before` pin. A citation move can warrant inspection even when its witness still suffices. Check `alerts` and `challenges` separately from policy priority. A challenge may name a receipt from an earlier version. Use `why` at the returned pin to inspect its target and the evidence for a flagged prerequisite. Verify which uses the objection affects. An independent route may still stand.
+
 ## Save and change the reasoning
 
 Run the [independent request and reply example](../tools/derivation/replies/README.md) for an executable authoring walkthrough in a new disposable project. [The launcher example](../tests/knowledge.py) uses the same operations on both databases. The [WS2 file format](derivation.md) remains available. A host can import the Python module from its trusted checkout or use JSON operations in the installed archive.

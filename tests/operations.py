@@ -903,6 +903,8 @@ def local_recovery(home, launcher):
     investigation.verify(home, launcher, run, run)
     derivation.verify(home, launcher, run)
     knowledge.verify(home, launcher, run)
+    example = Path(__file__).resolve().parents[1] / "tools/derivation/replies/replay.py"
+    subprocess.run([sys.executable, "-B", example, launcher], check=True, timeout=180)
     workstream.exercise(home, run)
     discover.exercise(home, run)
     guided.exercise(home, run)

@@ -1262,7 +1262,7 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection. Verify the direct target of an objection. With a configured tool, start with one clue and distinguish a removal action from a past witness.",
-      "sha256": "61e0cb0d66a6a24556545283c2847852402eca607801822d76d5dd08d701c2b5"
+      "sha256": "f1af03f49e96317c72d62a51cc9043caf6c0df6f478029550a8d2c13a45a80ac"
     },
     "impact": {
       "source": "docs/impact.md",
@@ -1337,27 +1337,27 @@
     "participationGuide": {
       "source": "docs/participation.md",
       "observed": "The caller can delegate a short question or leave exact words. Access, retry, review and index installation are distinct decisions.",
-      "sha256": "aac029bcf070cc5bf88158a7d32ef626c1f901a358ede2775f8072b8e961118c"
+      "sha256": "f5eeab88d11353989a344945e6459ab71c4fd40a25c2ffc3727c012d36a32b31"
     },
     "participationReader": {
       "source": "basis.py",
       "observed": "The host keeps a submission ticket, reads an exact selection and changes inputs independently. Projection uses existing rules and native reconciliation.",
-      "sha256": "25b8dd502e3885870f13f047d025916a062d52e59883ce70cd9a6141519b58cb"
+      "sha256": "5ff9a26e7a6d7eceb31ea0c91833565eea27befeb6568f9efcb58319eb370e0a"
     },
     "participationIndex": {
       "source": "src/store/catalog.rs",
       "observed": "The optional project index covers a prefix. Later arrivals are checked at a fixed cutoff, with explicit limits on a focused read.",
-      "sha256": "908b06247c66e20018f75641e2dea980ae1d56713dc46e8f665214e0f4343897"
+      "sha256": "b8ab1791f9dd9764cc91486073ab5d3c05ee357349812a604cc499f28431ffa1"
     },
     "participationExample": {
       "source": "tools/derivation/replies/replay.py",
       "observed": "The request and reply case uses project-defined relations and checks the effect of missing identity evidence.",
-      "sha256": "9b432d9da3542ac354ae2668138bf5a67c731421f818a0b0e330b66849c87fd3"
+      "sha256": "6002bcd0e7b10f09b6b2f542261fb13979a7946c1e611343b853b9058dcb95cc"
     },
     "knowledgeChecks": {
       "source": "tests/knowledge.py",
       "observed": "Disposable projects exercise receipt recovery, amendment, focused retrieval and replay after restoring a saved selection without its index.",
-      "sha256": "d9a9901ede16460622185ed4e65bfd2e532ea45179cf2af9000a17dcd74ee4ea"
+      "sha256": "aa89f888aa593e73157d5647cd6c606933fefac0e8d6d354d8d4693c221ed57b"
     }
   },
   "commitments": {

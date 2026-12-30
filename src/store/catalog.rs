@@ -357,13 +357,14 @@ impl Store {
             }
             keys.retain(|key| !seen.contains(key));
         }
-        let stats = json!({"indexed":ix.indexed,"scanned":ix.through-ix.indexed,"hits":ix.visits,"loaded":events.len(),"keys":seen.len()});
+        let mut loaded = events.len();
         let result = if let Some(claim) = req.select {
             let chosen = history
-                .iter()
+                .into_iter()
                 .filter(|r| r.change.claim.id == claim)
                 .max_by_key(|r| r.event);
             let mut receipt = None;
+            let mut challenges = Vec::new();
             if let Some(r) = chosen {
                 let first = r
                     .change
@@ -375,8 +376,31 @@ impl Store {
                     "no full selection"
                 );
                 receipt = Some(first.receipt);
+                // A change of selection cannot silence a late objection to
+                // an earlier input. Use native whole and excerpt dispositions.
+                let mut readings = BTreeMap::from([(claim, r.into_reading(rev))]);
+                let related = self
+                    .attach_challenges(p, rev, through, &mut readings)
+                    .await?;
+                loaded += related.len();
+                ensure!(
+                    loaded <= MAX,
+                    "incomplete: too many inputs and replies to this selection"
+                );
+                for pending in readings
+                    .into_values()
+                    .flat_map(|v| v.challenges.unwrap_or_default())
+                {
+                    let target = pending.finding.relation.as_ref().unwrap().target();
+                    let kind = related
+                        .get(&target)
+                        .and_then(|r| r.finding.note.strip_prefix(KNOWLEDGE))
+                        .and_then(|s| serde_json::from_str::<Value>(s).ok())
+                        .and_then(|obj| obj["kind"].as_str().map(str::to_owned));
+                    challenges.push(json!({"report":pending,"target":target,"input":kind}));
+                }
             }
-            json!({"selected":receipt})
+            json!({"selected":receipt, "challenges":challenges})
         } else if let Some(event) = req.proposal {
             ensure!(events.contains(&event), "proposal not found");
             self.scope = Some(
@@ -402,6 +426,7 @@ impl Store {
             history.sort_by_key(|r| r.event);
             json!({"reports":reports,"history":history})
         };
+        let stats = json!({"indexed":ix.indexed,"scanned":ix.through-ix.indexed,"hits":ix.visits,"loaded":loaded,"keys":seen.len()});
         Ok(json!({"pin":pin,"cost":stats,"result":result}))
     }
 

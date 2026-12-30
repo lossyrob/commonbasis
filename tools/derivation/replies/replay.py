@@ -73,19 +73,19 @@ def exercise(home, exe):
     assert staged["changes"]["now_owed"] == ["late"] and staged["changes"]["spared"] == ["revised"]
     assert host.ask(NAME)["checks"] == first["checks"]
     bad = select(draft, "Exercise an intentionally wrong transcription in a disposable project.")
-    assert host.ask(NAME)["checks"] == staged["checks"]
-    assert host.ask(NAME, check="guide")["checks"] == focus
+    assert host.ask(NAME, before=clean)["checks"] == staged["checks"]
+    assert host.ask(NAME, check="guide", before=clean)["checks"] == focus
 
     repair = host.amend(NAME, {"evidence": evidence}, draft["receipt"])
     fixed = select(repair, "Restore D's explicit reference to O per lines 140, 147, 164 and 166.")
     restored = host.ask(NAME, before=bad, explain=True)
     focus = verify("corrected", restored, "supported", "excluded", (2, 1, 0))
-    assert host.ask(NAME, check="guide")["checks"] == focus
+    assert host.ask(NAME, check="guide", before=bad)["checks"] == focus
     assert len(host.consumers(original["manifest"]["parts"]["rule:replies-to-v1"]["receipt"])) == 3
     assert restored["changes"]["now_owed"] == ["revised"] and restored["changes"]["spared"] == ["late"]
-    assert restored["checks"] == first["checks"]
-    assert host.ask(NAME, changes={"evidence": wrong})["checks"] == staged["checks"]
-    assert host.ask(NAME, at=bad)["checks"] == staged["checks"]
+    assert host.ask(NAME, at=fixed)["checks"] == first["checks"]
+    assert host.ask(NAME, before=clean, changes={"evidence": wrong})["checks"] == staged["checks"]
+    assert host.ask(NAME, at=bad, before=clean)["checks"] == staged["checks"]
     assert host.ask(NAME, at=clean)["checks"] == first["checks"]
 
     limited = deepcopy(evidence)

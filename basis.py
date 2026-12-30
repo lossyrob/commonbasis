@@ -189,11 +189,12 @@ class Host:
         return found, page
 
     def selected(self, name, at, draft=None):
+        selection = self.read(at, select=identifier(name))
         if draft is None:
-            claim = identifier(name)
-            draft = self.read(at, select=claim)["selected"]
+            draft = selection["selected"]
             require(draft, "no reviewed question here")
         page = self.read(at, ["receipt:" + draft], replies=True)
+        page["challenges"] = selection["challenges"]
         root, = [r for r in page["reports"] if r["receipt"] == draft]
         obj = unpack(root)
         m = obj["value"]
@@ -297,7 +298,7 @@ class Host:
             require(base is not None, "require base from preview")
             return self.native("publish", str(path), "--digest", approve)
 
-    def evaluate(self, name, at, *, draft=None, check=None, changes=None, remove=None):
+    def evaluate(self, name, at, *, draft=None, check=None, changes=None, remove=None, previous=None):
         manifest, row, trail = self.selected(name, at, draft)
         event = manifest["proposal"]
         page = self.read(at, proposal=event)
@@ -343,7 +344,8 @@ class Host:
             omission = producer["members"]
             require(omission and all(evidence["inventory"].get(x) == model["target"] for x in omission),
                     "missing producer membership")
-        checks, plan = project(page, event, model, evidence, libraries, policy=policy, exclude=omission)
+        checks, plan = project(page, event, model, evidence, libraries, policy=policy,
+                               previous=previous, exclude=omission)
         comparison = self.read(at, proposal=event, projection=plan)
         require(comparison["pin"] == page["pin"] == at, "inconsistent cutoff")
         for key, item in checks.items():
@@ -351,12 +353,20 @@ class Host:
             require((not owed) == (item["route"]["state"] == "supported"), "obligations disagree")
             item["owed"] = owed
         # A selected reference or component may itself have been challenged.
-        notes = [r for group in (trail, related) for r in group["reports"] if r["finding"]["relation"]]
+        # Keep a native challenge to an earlier version visible after a move.
+        # Its reach is a judgment. Never discard the independent proofs.
+        notes = {c["report"]["receipt"]: c["report"] for c in trail["challenges"]}
+        for group in (trail, related):
+            for report in group["reports"]:
+                if report["finding"]["relation"]:
+                    notes[report["receipt"]] = report
         leads = self.leads(name, manifest, at, check)
         return dict(name=name, at=at, selection=row["receipt"], engine=ENGINE, draft=draft is not None,
                     remove=remove, excluded=omission, proposed=changes or {}, check=check, checks=checks,
                     manifest=manifest, inputs=inputs, workstream=page, reconciliation=comparison,
-                    leads=leads, linked_replies=notes, actions=data["actions"])
+                    leads=leads, linked_replies=list(notes.values()), actions=data["actions"],
+                    challenges=[dict(receipt=c["report"]["receipt"], target=c["target"], input=c["input"])
+                                for c in trail["challenges"]])
 
     def leads(self, name, manifest, at, check):
         words = {w for label in manifest["words"] for w in tokens(label)}
@@ -403,17 +413,22 @@ class Host:
         return [dict(name=unpack(r)["value"]["name"], version=r["receipt"]) for r in hits
                 if unpack(r)["kind"] == "manifest"]
 
-    def why(self, name, at, check, remove=None):
+    def why(self, name, at, check, remove=None, before=None):
         """Expand one check at the same pin. Keep a large proof with the host."""
-        result = self.evaluate(name, self.head(at)["pin"], check=check, remove=remove)
+        require(at and check, "specify a reading cutoff and check")
+        result = self.ask(name, at=at, check=check, remove=remove, before=before, explain=True)["explanation"]
         item = result["checks"][check]
         sources = result["inputs"]["evidence"]["sources"]
+        alerts = native_alerts(result["reconciliation"])
+        affected = {key for alert in alerts.values() for names in alert.values() for key in names}
         detail = dict(at=at, name=name, check=check, selection=result["selection"],
                       inputs={k: sources[k] for k in item["inputs"] if k in sources},
                       rules=item["rules"], proofs=item["route"]["proofs"],
                       prerequisites=item["requires"], work=item["owed"],
                       producer=result["actions"].get(remove), leads=result["leads"],
-                      replies=result["linked_replies"], priority=item["priority"])
+                      replies=result["linked_replies"], challenges=result["challenges"], priority=item["priority"],
+                      before=before, changes=item["changes"], signals=item["signals"],
+                      alerts=alerts, records={k: result["reconciliation"]["records"][k] for k in affected})
         if len(encode(detail)) > 16000:
             return dict(at=at, name=name, incomplete=True, next="Have the maintainer inspect the full explanation.")
         return detail
@@ -421,11 +436,17 @@ class Host:
     def ask(self, name, at=None, *, before=None, explain=False, **params):
         start = self.cost.copy()
         at = self.head(at)["pin"]
-        result = self.evaluate(name, at, **params)
-        out = brief(result)
-        if before:
+        prior = None
+        if before is not None:
+            require(isinstance(before, str) and before, "expected an earlier cutoff")
             prior = self.evaluate(name, self.head(before)["pin"], check=params.get("check"))
+        result = self.evaluate(name, at, previous=prior["checks"] if prior else None, **params)
+        out = brief(result)
+        if prior:
             out["changes"] = differences(prior, result)
+            if len(encode(out)) > 7600:
+                out = dict(question=name, at=at, before=before, incomplete=True,
+                           next="Compare a single check or ask for a maintainer explanation.")
         out["cost"] = {k: self.cost[k] - start[k] for k in self.cost}
         if explain:
             out["explanation"] = result
@@ -526,6 +547,11 @@ def differences(old, new):
                 changed=changes, removed=sorted(old["checks"].keys() - new["checks"].keys()))
 
 
+def native_alerts(comparison):
+    return {k: dict(reconsider=c["reconsider"], unmapped=c["unmapped_dependencies"])
+            for k, c in comparison["consumers"].items() if c["reconsider"] or c["unmapped_dependencies"]}
+
+
 def brief(r):
     checks = {}
     for key, item in r["checks"].items():
@@ -536,9 +562,7 @@ def brief(r):
                            source=use.get("source"), witness=use.get("cite"),
                            attention=item["priority"]["attention"],
                            support=item["route"]["proofs"][:1])
-    comp = r["reconciliation"]
-    alerts = {k: dict(reconsider=c["reconsider"], unmapped=c["unmapped_dependencies"])
-              for k, c in comp["consumers"].items() if c["reconsider"] or c["unmapped_dependencies"]}
+    alerts = native_alerts(r["reconciliation"])
     leads = r["leads"]
     notices = [dict(receipt=x["receipt"], words=x["words"][:240], source=x["source"],
                     event=x["event"], evaluations=x["evaluations"][:2]) for x in leads[:4]]
@@ -551,7 +575,9 @@ def brief(r):
                   removal=r["remove"], producer=producer, excluded=r["excluded"], checks=checks, alerts=alerts,
                   actions=list(r["actions"]), remove_by="action name, never a past witness ID",
                   leads=notices, lead_count=len(leads), replies=replies[:4], incomplete=limited,
+                  challenges=r["challenges"][:4],
                   attention="Check linked replies first" if replies else
+                            "Check native dependencies and objections" if alerts else
                             "Check report scope and disposition" if leads else "No matching leads in this search",
                   scope="Conditional on selected inputs. Inspect leads and exceptions before reliance. "
                         "Search covers declared words and sources only. No owner decision inferred.")

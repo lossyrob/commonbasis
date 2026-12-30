@@ -137,11 +137,15 @@ def exercise(home, exe, run, backend):
     # No package claim appears on the proposal. Native reconciliation
     # still follows the dispatch dependency and its incoming challenges.
     assert reading["alerts"]["guide"] == {"unmapped": ["package"], "reconsider": []}
-    write("note", "Check the build order.", "--challenges", prerequisite)
+    objection = write("note", "Check the build order.", "--challenges", prerequisite)["receipt"]
     for _ in range(2):
         challenged = host.ask("launcher")
         assert challenged["alerts"]["guide"]["reconsider"] == ["package"], challenged["alerts"]
         assert "windows" not in challenged["alerts"]
+        grounds = call("read", "why", name="launcher", at=challenged["at"], check="guide")
+        claim = grounds["records"]["package"]
+        assert claim["challenges"][0]["receipt"] == objection
+        assert claim["change"]["evidence"][0]["source"] == "build"
         host.native("rebuild-catalog")
     # An older producer writes through the ordinary note operation only.
     late = write("note", "TLS invocation needs another look.")["receipt"]
@@ -180,12 +184,42 @@ def exercise(home, exe, run, backend):
     assert after["changes"]["now_owed"] == ["both", "guide"], after["changes"]
     assert host.ask("launcher")["checks"] == prior["checks"]
     review(host, draft["receipt"])
-    assert host.ask("launcher")["checks"] == after["checks"]
+    assert host.ask("launcher", before=before)["checks"] == after["checks"]
     assert host.ask("launcher", at=before)["checks"] == prior["checks"]
     reverse = host.amend("launcher", {"model": exact["parts"]["model"]}, draft["receipt"])
     review(host, reverse["receipt"])
     assert host.ask("launcher")["checks"] == prior["checks"]
     assert len(host.consumers(exact["manifest"]["parts"]["use:guide"]["receipt"])) == 3
+    # A move changes attention even when the work owed stays the same.
+    stable = host.head()["pin"]
+    use = inputs["use:guide"]
+    moved = dict(use, source="guide/replacement", revision="WS3-v3")
+    next_version = host.amend("launcher", {"use:guide": moved}, reverse["receipt"])
+    preview = host.ask("launcher", draft=next_version["receipt"], check="guide", before=stable)
+    review(host, next_version["receipt"])
+    changed = call("read", "ask", name="launcher", check="guide", before=stable)
+    assert changed["checks"] == preview["checks"]
+    guide = changed["checks"]["guide"]
+    assert "moved" in guide["signals"] and guide["attention"] == "inspect"
+    assert not changed["changes"]["now_owed"] and not changed["changes"]["spared"]
+    detail = call("read", "why", name="launcher", check="guide", at=changed["at"], before=stable)
+    assert detail["changes"]["previous_use"] == use and detail["priority"]["attention"] == "inspect"
+    # An objection can arrive at an older binding after the citation moves.
+    old_use = exact["manifest"]["parts"]["use:guide"]["receipt"]
+    late = write("note", "Still applies after the move.", "--challenges", old_use)["receipt"]
+    for _ in range(2):
+        disputed = call("read", "ask", name="launcher", check="guide")
+        assert disputed["incomplete"] and late in disputed["replies"]
+        assert disputed["challenges"] == [dict(target=old_use, receipt=late, input="use:guide")]
+        details = call("read", "why", name="launcher", at=disputed["at"], check="guide")
+        assert details["replies"][0]["receipt"] == late
+        assert not host.ask("launcher", check="windows")["checks"]["windows"]["owed"]
+        assert not host.ask("launcher", at=changed["at"])["challenges"]
+        host.native("rebuild-catalog")
+    returned = host.amend("launcher", {"use:guide": use}, next_version["receipt"])
+    review(host, returned["receipt"])
+    assert "moved" in host.ask("launcher", check="guide", before=changed["at"])["checks"]["guide"]["signals"]
+    assert not host.ask("launcher", check="guide", before=stable)["changes"]["changed"]
     host.native("rebuild-catalog")
     focused = call("read", "ask", name="launcher", check="guide")
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -215,7 +249,7 @@ def restored(host, old, current):
     # Rebind to an explicitly verified copy. Restore is never a retry route.
     raw = host.ask("launcher", check="guide")
     assert raw["cost"]["scanned"] and raw["checks"] == current["checks"]
-    assert raw["alerts"] == current["alerts"]
+    assert raw["alerts"] == current["alerts"] and raw["challenges"] == current["challenges"]
     assert raw["selection"] == current["selection"] and raw["leads"] == current["leads"]
     assert raw["at"] == current["at"]
     host.native("rebuild-catalog")
