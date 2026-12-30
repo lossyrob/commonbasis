@@ -138,6 +138,8 @@ def exercise(home, exe, run, backend):
     call("read", "ask", name="launcher", remove="unknown", error=True)
     host.native("rebuild-catalog")
     assert call("read", "ask", name="launcher", remove="native") == reading
+    import exchange_case
+    exchange_case.verify(host, home, run, call)
     # No package claim appears on the proposal. Native reconciliation
     # still follows the dispatch dependency and its incoming challenges.
     assert reading["alerts"]["guide"] == {"unmapped": ["package"], "reconsider": []}
@@ -166,7 +168,9 @@ def exercise(home, exe, run, backend):
         host.native("rebuild-catalog")
     # An older producer writes through the ordinary note operation only.
     late = write("note", "TLS invocation needs another look.")["receipt"]
-    assert late in {r["receipt"] for r in host.ask("launcher")["leads"]}
+    latest = host.ask("launcher")
+    assert latest["leads"][0]["receipt"] == late and latest["incomplete"]
+    assert len(host.why("launcher", latest["at"], "guide")["leads"]) == latest["lead_count"] > 4
     exact = host.inputs("launcher")
     parent = exact["version"]
     changes = {"model": dict(exact["parts"]["model"], **load(D / "objection.json"))}
@@ -263,6 +267,9 @@ def interrupted(host, before, active):
 
 
 def restored(host, old, current):
+    from tools.exchange.example import request
+    history = request(host, "exchanges", edition="a")
+    assert history["latest"] == "e" and history["reports"][-1]["packet"]["id"] == "one"
     # Rebind to an explicitly verified copy. Restore is never a retry route.
     raw = host.ask("launcher", check="guide")
     assert raw["cost"]["scanned"] and raw["checks"] == current["checks"]
@@ -270,6 +277,7 @@ def restored(host, old, current):
     assert raw["selection"] == current["selection"] and raw["leads"] == current["leads"]
     assert raw["at"] == current["at"]
     host.native("rebuild-catalog")
+    assert request(host, "exchanges", edition="a") == history
     answer = host.ask("launcher", check="guide")
     assert answer["alerts"] == current["alerts"]
     assert answer["checks"] == current["checks"] and not answer["cost"]["scanned"]

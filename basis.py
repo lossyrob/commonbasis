@@ -25,7 +25,7 @@ CAP = 8 * 1024 * 1024
 
 def pack(path):
     with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as archive:
-        for name in ("basis", "compare", "geometry", "relations", "investigate", "maintain_subjects"):
+        for name in ("basis", "compare", "exchange", "geometry", "relations", "investigate", "maintain_subjects"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")
 
@@ -135,8 +135,10 @@ class Host:
             return dict(delivery="unknown", request=ticket["request"])
 
     def leave(self, words, source=None, revision=None):
+        return self.dispatch(plain(words, source, revision))
+
+    def dispatch(self, note):
         # The journal is a private host outbox. It is never an input to an investigation.
-        note = plain(words, source, revision)
         try:
             ticket = self.ticket(note)
             require(self.journal is not None, "submission requires a host outbox")
@@ -177,6 +179,41 @@ class Host:
         require(result["delivery"] == "received", "knowledge write uncertain, reconcile request " + result["request"])
         return dict(receipt=result["receipt"], sha256=version)
 
+    def record_exchange(self, label, value):
+        keys = [label]
+        packet = value["packet"]
+        labels = [packet[k] for k in ("origin", "audience", "topic", "question", "use", "artifact") if k in packet]
+        if value["local"].get("name"):
+            labels.append(value["local"]["name"])
+        keys.extend(sorted({"exchange-word:" + w for s in labels for w in tokens(s)}))
+        require(len(keys) <= 256, "narrow the exchange labels")
+        if value["direction"] == "in" and value["packet"]["kind"] == "reply":
+            keys.append("returned:" + value["local"]["name"])
+        if value["direction"] == "out" and packet["kind"] == "offer":
+            keys.append("offered:" + value["local"]["name"])
+        obj = dict(kind="exchange", keys=keys, value=value, previous=None)
+        return self.dispatch(finding(MARK + encode(obj).decode(), "knowledge/exchange", digest(obj)))
+
+    def find_exchanges(self, clue, at):
+        terms = {"term:exchange-word:" + t for t in tokens(clue)}
+        require(terms, "give an exchange clue")
+        matches = {}
+        for row in self.read(at, terms)["reports"]:
+            obj = unpack(row)
+            require(obj["kind"] == "exchange", "unexpected exchange input")
+            packet = obj["value"]["packet"]
+            stream = {k: packet[k] for k in ("origin", "audience", "topic")}
+            matches[digest(stream)] = dict(op="exchanges", stream=stream, at=at)
+        require(len(encode(matches)) <= 8000, "narrow the exchange clue")
+        return dict(at=at, reads=list(matches.values()), scope="Candidate streams at this cutoff only")
+
+    def exchange_entries(self, at, label):
+        page = self.read(at, ["term:" + label])
+        for row in sorted(page["reports"], key=lambda r: r["event"]):
+            obj = unpack(row)
+            require(obj["kind"] == "exchange" and obj["keys"][0] == label, "unexpected exchange input")
+            yield row, obj["value"]
+
     def objects(self, at, refs, *, follow=False):
         page = self.read(at, ["receipt:" + r["receipt"] for r in refs.values()], replies=follow)
         rows = {r["receipt"]: r for r in page["reports"]}
@@ -193,7 +230,7 @@ class Host:
         selection = self.read(at, select=identifier(name))
         if draft is None:
             draft = selection["selected"]
-            require(draft, "no reviewed question here")
+            require(draft, "no reviewed question here, use find with a source clue and check its name and status")
         page = self.read(at, ["receipt:" + draft], replies=True)
         page["challenges"] = selection["challenges"]
         root, = [r for r in page["reports"] if r["receipt"] == draft]
@@ -213,10 +250,32 @@ class Host:
             obj = unpack(row)
             if obj["kind"] == "manifest":
                 name = obj["value"]["name"]
-                hits[name] = sorted(set(obj["keys"]) & {t[5:] for t in terms})
+                hits.setdefault(name, set()).update(set(obj["keys"]) & {t[5:] for t in terms})
+        hits = {name: sorted(words) for name, words in hits.items()}
         if len(encode(hits)) > 6000:
             return dict(at=at, incomplete=True, next="Narrow the clue to a distinctive word.")
-        return dict(at=at, candidates=hits, scope="Exact labels or words across drafts and past versions. Check selection.")
+        if len(hits) > 16:
+            return dict(at=at, candidates=hits, incomplete=True, next="Narrow the clue for selection status.")
+        questions = []
+        for name, words in sorted(hits.items()):
+            receipt = self.read(at, select=identifier(name))["selected"]
+            item = dict(name=name, matched=words, status="draft only")
+            if receipt:
+                try:
+                    manifest, _, _ = self.selected(name, at)
+                except NativeError:
+                    raise
+                except ValueError:
+                    item["status"] = "unsupported selection"
+                else:
+                    current = {w for label in manifest.get("sources", manifest["aliases"] + [name]) for w in tokens(label)}
+                    matched = sorted(current.intersection(words))
+                    item.update(status="selected" if matched else "past or draft match", matched=matched,
+                                other_matches=sorted(set(words) - current),
+                                read=dict(op="ask", name=name, at=at))
+            questions.append(item)
+        return dict(at=at, candidates=hits, questions=questions,
+                    scope="Use name, never a matched word. An empty search can miss other wording.")
 
 
     def save(self, name, proposal, receipt, parts, *, aliases, words, previous=None, imports=None):
@@ -372,12 +431,23 @@ class Host:
     def leads(self, name, manifest, at, check):
         # Use the same native tokenization on both sides of prose lookup.
         keys = ["text:" + label for label in manifest["words"]] + ["source:" + s for s in manifest.get("sources", manifest["aliases"])]
-        if not keys:
-            return []
+        keys.extend(["term:returned:" + name, "term:offered:" + name])
         records = self.read(at, keys, follow=True)
         leads = []
         for row in records["reports"]:
             f = row["finding"]
+            if f["note"].startswith(MARK):
+                obj = unpack(row)
+                # Following a challenge also reaches its parent. Only a
+                # return indexed for this question becomes a reported lead.
+                if obj["kind"] == "exchange" and "returned:" + name in obj["keys"]:
+                    value = obj["value"]
+                    packet = value["packet"]
+                    require(value["direction"] == "in" and value["local"]["name"] == name
+                            and packet["kind"] == "reply", "unexpected return")
+                    f = dict(f, note="Unreviewed return for " + packet["edition"] + " / " + packet["use"]
+                             + " from " + packet["by"] + ": " + packet["reason"] + " " + packet["remaining"],
+                             source=packet["artifact"], source_revision=packet["revision"])
             if f["note"].startswith(("commonbasis:workstream:", MARK)):
                 continue
             history = [h for h in records["history"]
@@ -565,7 +635,9 @@ def brief(r):
                            attention=item["priority"]["attention"],
                            support=item["route"]["proofs"][:1])
     alerts = native_alerts(r["reconciliation"])
-    leads = r["leads"]
+    # Keep the newest reports visible in a bounded brief, including late
+    # returns after earlier reports have already received a disposition.
+    leads = sorted(r["leads"], key=lambda row: row["event"], reverse=True)
     notices = [dict(receipt=x["receipt"], words=x["words"][:240], source=x["source"],
                     event=x["event"], evaluations=x["evaluations"][:2]) for x in leads[:4]]
     replies = [x["receipt"] for x in r["linked_replies"]]
@@ -607,6 +679,9 @@ def handle(host, role, command):
             require(request.keys() <= {"name", "at", "before", "check", "remove"}, "unsupported read")
             return host.ask(**request)
     if role == "maintain":
+        if op in ("offer", "inspect", "receive", "reply", "exchanges", "rely"):
+            import exchange
+            return exchange.handle(host, op, **request)
         if op == "index":
             return host.native("rebuild-catalog")
         if op == "export":
