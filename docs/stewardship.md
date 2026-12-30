@@ -20,7 +20,11 @@ Use the [packed host](participation.md#configure-once) and the same project, des
 
 No verification, approval or reliance travels with inherited fields. The standard version 1 records keep each receipt available for later review. Use `trace` with `at` to reopen the historical catalog or `before` to check an interval. The `causes` list distinguishes a particular evidence fork from a split assignment, structured objection, adverse native reply, missing reference and incomplete search. The original `discover` and `consider` still preserve the disagreement.
 
+An execution search includes its exact digest as a whitespace-delimited word in an ordinary note, or as its whole source or source revision. Treat a plain match as a lead for review. A prior client or its nonempty catalog index cannot establish coverage for this search. Use the current client and have an authorized maintainer run `rebuild-catalog` for that project if needed. A later rebuild by the older client requires this check again. Ordinary word searches remain available.
+
 ## Set the host policy
+
+The standing check compares the release head with the cutoff before returning an effective ruling. A changed head makes an explicit earlier reading historical and blocks an implicit current reading. Logging a delivery checks the grant and account again and binds that actor to the journal and native submission.
 
 The trusted host supplies `--stewardship-config FILE` for standing, review, priority and return. For a write or recovery, add `--journal PRIVATE_DIRECTORY --reporter LABEL`. A separate private outbox per grant prevents unrelated recovery. An example policy follows. The host replaces every placeholder from independently verified settings, registrations and mandates. A project record or a matching account name cannot supply that authority.
 

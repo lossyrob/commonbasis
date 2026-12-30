@@ -76,6 +76,18 @@ class Paired(TestCase):
         self.assertEqual(reopened["citations"]["first"]["impact"], "survives")
         self.assertEqual(reopened["route"]["impact"], "unknown")
 
+    def test_target_must_support_this_citation_in_the_approved_definition(self):
+        for binding, eligible in [(dict(observation="second"), False), (dict(source="monitor"), False),
+                                  (dict(unknown=True), False), (dict(observation="first"), True),
+                                  (dict(source="control"), True)]:
+            self.scope["conditions"]["isolation"] = [dict(atom="isolated", **binding)]
+            self.terms["definition"] = application.definition(self.scope, self.selector, self.mapping)
+            result = self.read()
+            self.assertEqual(result["applied"], eligible, binding)
+            if not eligible:
+                self.assertNotIn("under", result)
+                self.assertEqual(result["remaining"], result["gaps"])
+
     def test_other_dispute_and_wrong_scope(self):
         with patch.dict(self.terms, definition="changed"), self.assertRaises(ValueError):
             self.read()

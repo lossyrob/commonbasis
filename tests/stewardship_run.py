@@ -81,7 +81,33 @@ def return_path(host, case, pub, program):
     assert draft["checked"] is None and draft["disposition"]["effective"]
     report = dict(op="log-return", **opts, previous=draft["previous"], draft=draft["draft"],
                   message=MSG, report=REPORT)
-    receipt = measure(host, "use", report)
+    actor = host.stewardship["actor"]
+    original, head, dispatch = d.revisit, host.head, host.dispatch
+    switched = False
+
+    def revisit(*args, **kwargs):
+        nonlocal switched
+        result = original(*args, **kwargs)
+        switched = True
+        return result
+
+    def change_account(at=None):
+        current = head(at)
+        return dict(current, actor="replacement") if switched and at is None else current
+
+    with patch.object(d, "revisit", revisit), patch.object(host, "head", change_account), \
+            patch.object(host, "dispatch") as attempted:
+        refuses(basis.handle, host, "use", report)
+        assert switched and not attempted.called
+
+    def check_ticket(note, **kwargs):
+        # Once approved, dispatch must not choose another identity.
+        with patch.object(host, "head", side_effect=AssertionError("unbound ticket")):
+            return dispatch(note, **kwargs)
+
+    with patch.object(host, "dispatch", check_ticket):
+        receipt = measure(host, "use", report)
+    assert json.loads((host.journal / receipt["request"]).read_bytes())["actor"] == actor
     assert receipt["delivery"] == "received" and not receipt["missed"] and not receipt["recheck"]
     refuses(basis.handle, host, "use", report)
     # Controlled reports only. Neither the response nor the effect is observed owner behavior.
@@ -169,6 +195,39 @@ def catalog(host, program, old, legacy):
     old_edit(host, old, pub, selector)
     print("Guarded rollback, lost reply, distinct authority, historical withdrawal, old writer verified",
           host.base[2], flush=True)
+
+
+def mention(host, old):
+    case = seed(host)
+    publish(host, case)
+    pin = host.head()["pin"]
+    selector = case["selector"]
+    host.native("rebuild-catalog")
+    prior = copy(host)
+    prior.base = [str(old), *host.base[1:]]
+    identity = upkeep.execution_id(ORIGINAL["execution"])
+    row = prior.leave("Ordinary note, no subject link.", "other/source", identity)
+    assert row["delivery"] == "received"
+    now = host.head()["pin"]
+
+    def verify():
+        hits = d.trace(host, execution=ORIGINAL["execution"], at=now)
+        hit, = [r for r in hits["records"] if r["receipt"] == row["receipt"]]
+        assert hit["matched"] == ["mention:" + identity]
+        assert not d.standing(host, **selector)["effective"]
+        earlier = d.standing(host, at=pin, **selector)
+        assert earlier["effective"] and earlier["historical"]
+
+    verify()
+    prior.native("rebuild-catalog")
+    for reader in (prior, host):
+        assert {"kind": "coverage"} in d.trace(reader, execution=ORIGINAL["execution"])["causes"]
+        assert not d.standing(reader, **selector)["effective"]
+    host.native("rebuild-catalog")
+    verify()
+    assert host.head()["pin"] == now
+    assert prior.read(now, ["word:ordinary"])["reports"][0]["receipt"] == row["receipt"]
+    print("Revision-only lead in old writer tail and rebuilt catalog. Old index refused.", flush=True)
 
 
 def contrary(host):
@@ -290,7 +349,7 @@ def run(root, server, args):
         legacy = root / "legacy.pyz"
         subprocess.run([sys.executable, "-B", args.older_reader, "pack", legacy], check=True)
     measurements = {}
-    tasks = ["reuse", "catalog", "contrary", "move"]
+    tasks = ["reuse", "catalog", "mention", "contrary", "move"]
     if args.scale:
         tasks += [1000, 10000, 100000]
     for task in tasks:
@@ -308,6 +367,8 @@ def run(root, server, args):
                 reuse(host, program, old, legacy)
             elif task == "catalog":
                 catalog(host, program, old, legacy)
+            elif task == "mention":
+                mention(host, old)
             elif task == "contrary":
                 contrary(host)
             elif task == "move":

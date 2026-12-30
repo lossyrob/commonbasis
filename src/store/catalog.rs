@@ -8,7 +8,14 @@ use std::collections::{BTreeMap, BTreeSet};
 const MAX: usize = 512;
 const KNOWLEDGE: &str = "commonbasis:knowledge:v1\n";
 const WORK: &str = "commonbasis:workstream:v1\n";
+// A non-digest term cannot collide with a searchable key. Every rebuild,
+// including an older writer's, removes the project's previous marker.
+const MENTION_INDEX: &str = "mentions-v1";
 type Keys = BTreeSet<String>;
+
+fn execution_digest(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
 
 fn receipt_keys(r: &Receipt) -> Keys {
     let mut k = Keys::from([format!("receipt:{}", r.receipt)]);
@@ -58,6 +65,19 @@ fn receipt_keys(r: &Receipt) -> Keys {
     } else {
         for text in std::iter::once(f.note.as_str()).chain(f.source.as_deref()) {
             add_words(&mut k, text);
+        }
+        // Match projection.ingest's plain receipt mentions for execution
+        // digests. Python str.split() also separates ASCII U+001C..U+001F.
+        if !f.note.starts_with("commonbasis:") && f.source.as_deref() != Some("knowledge/upkeep") {
+            for token in f
+                .note
+                .split(|c: char| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
+                .chain(f.source.as_deref())
+                .chain(f.source_revision.as_deref())
+                .filter(|token| execution_digest(token))
+            {
+                k.insert(format!("mention:{token}"));
+            }
         }
     }
     k
@@ -172,6 +192,11 @@ impl Store {
             .bind(&p.id)
             .execute(&mut *tx)
             .await?;
+        query("INSERT INTO simplex_catalog_v2(project_id,term,event) VALUES ($1,$2,0)")
+            .bind(&p.id)
+            .bind(MENTION_INDEX)
+            .execute(&mut *tx)
+            .await?;
         let mut count = 0;
         let entries: Vec<_> = rows
             .iter()
@@ -239,6 +264,10 @@ pub struct Request {
     at: Option<String>,
     #[serde(default)]
     keys: Vec<String>,
+    // Older clients must reject an exact mention search rather than quietly
+    // returning zero matches. Leave the field out on legacy requests.
+    #[serde(default)]
+    expect_mentions: bool,
     proposal: Option<i64>,
     #[serde(default)]
     follow: bool,
@@ -271,6 +300,12 @@ impl Store {
             if let Some(text) = key.strip_prefix("text:") {
                 add_words(&mut keys, text);
             } else {
+                if let Some(identity) = key.strip_prefix("mention:") {
+                    ensure!(
+                        req.expect_mentions && execution_digest(identity),
+                        "mention requires expect_mentions and a lowercase execution digest"
+                    );
+                }
                 keys.insert(key);
             }
         }
@@ -307,6 +342,18 @@ impl Store {
                 }
             }
             if ix.indexed > 0 {
+                // Probe the version in the very same statement as every
+                // indexed read. Under READ COMMITTED an older rebuild could
+                // otherwise replace the index between the check and the hit.
+                let check = if req.expect_mentions {
+                    format!(
+                        "UNION ALL SELECT CAST(0 AS BIGINT) WHERE NOT EXISTS (
+                         SELECT 1 FROM simplex_catalog_v2
+                         WHERE project_id=$1 AND term='{MENTION_INDEX}' AND event=0)"
+                    )
+                } else {
+                    String::new()
+                };
                 let terms = batch.iter().map(|k| key_digest(k)).collect::<Vec<_>>();
                 for group in terms.chunks(200) {
                     let slots = (3..group.len() + 3)
@@ -314,13 +361,17 @@ impl Store {
                         .collect::<Vec<_>>()
                         .join(",");
                     let sql = format!(
-                        "SELECT event FROM simplex_catalog_v2 WHERE project_id=$1 AND term IN ({slots}) AND event<=$2 LIMIT 6145"
+                        "SELECT event FROM simplex_catalog_v2 WHERE project_id=$1 AND term IN ({slots}) AND event<=$2 {check} LIMIT 6145"
                     );
                     let mut read = query_scalar(&sql).bind(&p.id).bind(ix.indexed);
                     for term in group {
                         read = read.bind(term);
                     }
                     let ids: Vec<i64> = read.fetch_all(&mut self.db).await?;
+                    ensure!(
+                        !ids.contains(&0),
+                        "incomplete execution mentions: run rebuild-catalog with this client"
+                    );
                     ix.visits += ids.len();
                     ensure!(
                         ix.visits <= MAX * 12,
@@ -458,5 +509,98 @@ impl Store {
 
     pub async fn rebuild_catalog(mut self, p: &Project) -> Result<Value> {
         self.rebuild(p).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::from_value;
+    use uuid::Uuid;
+
+    async fn sample(id: &str, indexed: i64) -> Result<(Store, Project)> {
+        let mut store = Store::open("sqlite::memory:", true).await?;
+        let project = store.create("mentions").await?;
+        for finding in [
+            json!({"note":"see revision", "source":"log", "source_revision":id}),
+            json!({"note":"see source", "source":id}),
+            json!({"note":format!("see\u{1e}{id}\u{a0}here")}),
+            json!({"note":format!("punctuation ({id})"), "source":format!("source/{id}")}),
+            json!({"note":id.to_uppercase()}),
+            json!({"note":id, "source":"knowledge/upkeep"}),
+            json!({"note":format!("commonbasis:unknown {id}")}),
+        ] {
+            let receipt = store
+                .submit(
+                    &project,
+                    from_value(finding)?,
+                    Uuid::new_v4(),
+                    "run",
+                    "test",
+                )
+                .await?;
+            if receipt.event == indexed {
+                let head = store.project(&project.id).await?;
+                store.rebuild(&head).await?;
+            }
+        }
+        let p = store.project(&project.id).await?;
+        Ok((store, p))
+    }
+
+    #[tokio::test]
+    async fn exact_mentions_agree_across_index_tail_and_cutoff() -> Result<()> {
+        let id = "ab".repeat(32);
+        for (indexed, end) in [(0, 7), (1, 7), (7, 7), (7, 2), (7, 0)] {
+            let (store, p) = sample(&id, indexed).await?;
+            let request = from_value(json!({
+                "expect_mentions":true, "keys":[format!("mention:{id}")],
+                "at":format!("at:{}:0:{end}",p.id)
+            }))?;
+            let answer = store.catalog(&p, request, None).await?;
+            let events: Vec<_> = answer["result"]["reports"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| r["event"].as_i64().unwrap())
+                .collect();
+            assert_eq!(events, (1..=end.min(3)).collect::<Vec<_>>());
+            assert_eq!(answer["cost"]["scanned"], end - indexed.min(end));
+        }
+        let (store, p) = sample(&id, 0).await?;
+        let missing_flag = from_value(json!({"keys":[format!("mention:{id}")]}))?;
+        assert!(store.catalog(&p, missing_flag, None).await.is_err());
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn older_catalog_cannot_certify_an_empty_mention_search() -> Result<()> {
+        let id = "ab".repeat(32);
+        for (mentions, end) in [(true, 1), (true, 7), (false, 7)] {
+            let (mut store, p) = sample(&id, 1).await?;
+            // Simulate a legacy rebuild of this project only. A current
+            // marker in another project and matching tail events cannot help.
+            let other = store.create("other").await?;
+            store.rebuild(&other).await?;
+            let key = format!("mention:{id}");
+            query("DELETE FROM simplex_catalog_v2 WHERE project_id=$1 AND term IN ($2,$3)")
+                .bind(&p.id)
+                .bind(MENTION_INDEX)
+                .bind(key_digest(&key))
+                .execute(&mut store.db)
+                .await?;
+            if mentions {
+                let request = from_value(json!({
+                    "expect_mentions":true, "keys":[key], "at":format!("at:{}:0:{end}",p.id)
+                }))?;
+                let err = store.catalog(&p, request, None).await.unwrap_err();
+                assert!(err.to_string().contains("rebuild-catalog"));
+            } else {
+                let request = from_value(json!({"keys":["word:revision"]}))?;
+                let answer = store.catalog(&p, request, None).await?;
+                assert_eq!(answer["result"]["reports"][0]["event"], 1);
+            }
+        }
+        Ok(())
     }
 }

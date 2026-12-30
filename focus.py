@@ -91,6 +91,7 @@ class Scratch:
         expires = min([now + self.config["ttl"], *self.expires])
         require(now < expires, UNAVAILABLE)
         item = dict(command=digest(command), grant=self.grant, access=self.access, query=pair[0],
+                    response_format=2,
                     answer=pair[1], response=result)
         raw = encode(item)
         budget = self.config["budget"]
@@ -341,7 +342,8 @@ class Session:
             if prior:
                 # Comparison replies also carry earlier material. Any change
                 # to the host policy requires a newly authorized computation.
-                require(prior["access"] == self.scratch.access and digest(command) == prior["command"],
+                require(prior.get("response_format") == 2 and prior["access"] == self.scratch.access
+                        and digest(command) == prior["command"],
                         UNAVAILABLE)
                 allowed(self.host, prior["query"], self.config)
                 answer = prior["answer"]

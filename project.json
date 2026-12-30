@@ -1342,12 +1342,12 @@
     "participationReader": {
       "source": "basis.py",
       "observed": "The host keeps a submission ticket, reads an exact selection and changes inputs independently. Projection uses existing rules and native reconciliation. The reader distinguishes a saved name from matching words and surfaces recent returns on the original question. Host dispatch and packing include the private view and decision-limited maintenance. The packed host separates focused reads, conditional application and scoped review.",
-      "sha256": "a06be2d2c6c3fd3096540e3f5f4e600c68fbd8e34e486a922cdb1e86f97d54ba"
+      "sha256": "20055e4e230fd03c6a349fe2a1e47786b2d809bc3634b2e1e469dc311803f17e"
     },
     "participationIndex": {
       "source": "src/store/catalog.rs",
-      "observed": "The optional project index covers a prefix. Later arrivals are checked at a fixed cutoff, with explicit limits on a focused read.",
-      "sha256": "0706e43556fde7965c54995db7b0fe1816f805ffd8bcf2660e4d7b674e017a12"
+      "observed": "The optional index covers a prefix. The reader also checks later arrivals at a fixed cutoff. Exact execution mentions require a compatible prefix or a complete bounded read.",
+      "sha256": "dea229ce1b2251fdc8bbe11cb19cec9eef9027e1785270f491247f00f1af3812"
     },
     "participationExample": {
       "source": "tools/derivation/replies/replay.py",
@@ -1412,7 +1412,7 @@
     "upkeepHost": {
       "source": "upkeep.py",
       "observed": "Discovery and a fresh decision check preserve pending reports and unknowns. An opportunity alone cannot establish reliance. The scoped reader can request explicit discovery diagnostics.",
-      "sha256": "4122ab81658c8e5fad2e3626d8af362ca04f44db376817bc6d5ca3a308c2b310"
+      "sha256": "2be1fb081fec4b2da85ac2d2615019086f3c9b096e88725ba44be8694c2b3b5c"
     },
     "inquiryChecks": {
       "source": "docs/inquiry-checks.md",
@@ -1427,17 +1427,17 @@
     "focusedGuide": {
       "source": "docs/focus.md",
       "observed": "A specialist can open multiple originals from a focused answer, vary a named assumption and refresh with or without saved answers.",
-      "sha256": "a573898eeefd51459d6ca6237cefa35fb4e0177bcc71ce5c97c5c601f7e5e982"
+      "sha256": "bbef17e1b84fc0e1b0f87cd828f768b658349ce49d11f8fd4b13cf7b53dce121"
     },
     "focusedReader": {
       "source": "focus.py",
       "observed": "The host controls reuse, verifies the earlier reading and grant, and compares evidence and meaning at a cutoff.",
-      "sha256": "57bd19ec23877a78820143c94627491001912c11078953bd8e2f02697a64b947"
+      "sha256": "31f59bba331405315cb4290fc39b7061ef5ef4589f81158d9adefca58563c858"
     },
     "focusedBrief": {
       "source": "focus_brief.py",
       "observed": "Lost and unknown goals, citations, required routes and combined obligations are summarized separately. An oversized minimum gives an incomplete answer.",
-      "sha256": "6a1fab285a10607ed458fd1a3e2d1f16b884bf2160e6a6b028031b95177e2f5f"
+      "sha256": "8cc0ce3e26e913b271b001f5d2499d6086079c70f18bd6765fdbc27598f7865d"
     },
     "referenceReader": {
       "source": "reference.py",
@@ -1447,12 +1447,12 @@
     "stewardshipGuide": {
       "source": "docs/stewardship.md",
       "observed": "A second team can start with a qualification. Review authority, use, delivery and observed consequence are independent.",
-      "sha256": "d81001b5a6a8828c053b561dfa46e7969e38ef1dbe2c5fe6ab5007cbe4b66285"
+      "sha256": "a3f3204fc3aaa700b3d7d0f53043771c5c5615d56ef42c90c6dfbb7c4eaf0c40"
     },
     "stewardshipHost": {
       "source": "stewardship.py",
       "observed": "A scoped review binds a particular competing family and registration to an explicit mandate. A change can prevent use.",
-      "sha256": "6914fa05436f057075c4ca9cd90934ed21cbbd0c5723b1fa011e2e15b91f0742"
+      "sha256": "a38a3b68191e591b9ab5fbf83d9d75189a8b0065c639c48b05eaa2cf34434e2a"
     },
     "approvedPublication": {
       "source": "src/store/review.rs",
@@ -1467,7 +1467,7 @@
     "pairedReader": {
       "source": "application.py",
       "observed": "A paired check keeps the unmodified result and limits the effect to one named citation and dependent routes.",
-      "sha256": "b71b037617eeda9a0e548c5f9c69c5785b083c99599440e85fd2f55d1a68d94a"
+      "sha256": "1516de388bf8420289e689993521bf01103d75f4c1e9fa431061c80eca064e02"
     },
     "decisionChecks": {
       "source": "docs/decision-checks.md",

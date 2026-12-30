@@ -79,7 +79,12 @@ def exercise(host, old, legacy, program):
     # An old client must refuse a guarded publication. Send a valid exact
     # preview including a real digest to isolate support for the new flags.
     p = preview(host, case)
-    with patch.object(host, "base", earlier.base):
+    native = host.native
+
+    def old_publish(*args, **kwargs):
+        return (earlier.native if args[0] == "publish" else native)(*args, **kwargs)
+
+    with patch.object(host, "native", old_publish):
         result = approve(host, p)
     assert result["delivery"] == "unknown" and host.head()["pin"] == before
     pub = publish(host, case)

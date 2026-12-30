@@ -31,7 +31,8 @@ def trace(host, **args):
     if "seeds" not in args and args.get("execution"):
         keys = u.lookup_keys(*(args.get(k) for k in
                                ("clue", "receipt", "subject", "condition", "execution", "source", "use")))
-        args["seeds"] = keys | {"word:" + u.execution_id(args["execution"])}
+        identity = u.execution_id(args["execution"])
+        args["seeds"] = keys | {"word:" + identity, "mention:" + identity}
     page = u.discover(host, audit=audit, **args)
     errors = audit["errors"]
     by_id = {r["receipt"]: r for r in page["records"]}
@@ -163,7 +164,7 @@ def evidence_keys(reg, grant):
     keys.add("term:upkeep:use:" + reg["use"])
     for execution in grant.get("executions", []):
         identity = u.execution_id(execution)
-        keys.update({"term:upkeep:execution:" + identity, "word:" + identity})
+        keys.update({"term:upkeep:execution:" + identity, "word:" + identity, "mention:" + identity})
     keys.update(u.lookup_keys(reg["question"], None, None, None, None, None, None))
     return keys
 
@@ -407,10 +408,11 @@ def _standing(host, use, obligation, premise, anchor, at, review, snapshot=None)
         current, _, _ = closure(host, pin, reg, grant, spec, snapshot[2] if snapshot else None)
         require(current == terms["accounts"], "changed evidence, inspect current accounts")
         final = host.head()
+        result.update(head=final["pin"], historical=pin != final["pin"])
         require(final["actor"] == cfg["actor"] and digest(host.stewardship) == policy and
                 delegated(grant, spec)["reviewer"] == terms["reviewer"],
                 "authority changed")
-        require(at is not None or initial == final, "head advanced, recheck standing")
+        require(at is not None or not result["historical"], "head advanced, recheck standing")
         require(u.clock() <= terms["until"], "expired")
         result.update(terms=terms, effective=True)
     except ValueError as exc:
@@ -600,6 +602,7 @@ def delivery(host, *, use, current, previous, draft, message, report, selection=
     """Record an actual delivery. A draft, refusal or failed attempt cannot serve as a receipt."""
     fields(message, "survives uncertainty check")
     fields(report, "source revision passage date authority")
+    actor, policy = text(host.stewardship["actor"]), digest(host.stewardship)
     state = revisit(host, use=use, current=current, selection=selection, name=name)
     require(previous == state["previous"] and draft == state["draft"] and not state["repeat"] and
             not state["stale"] and not state["assessment"]["gaps"], "refresh the handoff")
@@ -610,8 +613,10 @@ def delivery(host, *, use, current, previous, draft, message, report, selection=
     value = dict(message, **report, kind="delivery", use=use, subjects=reg["subjects"],
                  conditions=reg["conditions"], previous=previous, draft=draft, assessment=state["assessment"])
     note = u.finding(value)
-    require(host.head()["pin"] == state["at"], "fresh evidence, recheck before recording")
-    result = host.dispatch(note)
+    head = host.head()
+    require(head["pin"] == state["at"] and head["actor"] == actor and digest(host.stewardship) == policy,
+            "fresh evidence or authority changed, recheck before recording")
+    result = host.dispatch(note, actor=actor)
     result.update(missed=report["date"] > reg["deadline"],
                   recheck=result["delivery"] != "received" or not u.next_pin(host, state["at"], result["event"]))
     return result

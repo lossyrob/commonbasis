@@ -116,6 +116,8 @@ class Host:
         require(keys or proposal or select, "empty lookup")
         request = dict(at=at, keys=sorted(set(keys)), follow=follow, replies=replies,
                        select=select, proposal=proposal)
+        if any(k.startswith("mention:") for k in request["keys"]):
+            request["expect_mentions"] = True
         if projection is None:
             page = self.native("catalog", data=request)
         else:
@@ -147,10 +149,10 @@ class Host:
     def leave(self, words, source=None, revision=None):
         return self.dispatch(plain(words, source, revision))
 
-    def dispatch(self, note):
+    def dispatch(self, note, *, actor=None):
         # The journal is a private host outbox. It is never an input to an investigation.
         try:
-            ticket = self.ticket(note)
+            ticket = self.ticket(note, actor)
             require(self.journal is not None, "submission requires a host outbox")
             path = self.journal / ticket["request"]
             with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:

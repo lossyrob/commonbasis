@@ -23,16 +23,37 @@ def grouped(proof):
     return groups
 
 
-def witnesses(tree):
-    # Keep alternative sufficient sets distinct, with the complete conjunction
-    # of premises available on expansion. Never infer a verdict from a witness.
-    return [sorted({premise.partition(" ")[0] for premise in proof}) for proof in tree["proofs"]]
+def witnesses(tree, details, key):
+    """One member list per alternative. Keep directed edges in that same order."""
+    groups, edges = [], []
+    for proof in tree["proofs"]:
+        members, joins = set(), []
+        # Relations.fact and Relations.evaluate encode validated, space-free
+        # observation IDs. Route proofs also use these keys without leaf nodes.
+        for premise in proof:
+            parts = premise.split(" ")
+            require(len(parts) == 2 or (len(parts) == 4 and parts[1] in ("same", "before", "distinct")),
+                    "unknown proof key")
+            members.add(parts[0])
+            if len(parts) == 4:
+                members.add(parts[2])
+                joins.append(parts)
+        groups.append(sorted(members))
+        edges.append(joins)
+    if any(edges):
+        details[key] = edges
+    return groups
 
 
 def terminal(item):
-    return dict(impact=item["impact"], possible=item["possible"],
-                stated=item["stated"]["state"], withheld=item["withheld"]["state"],
-                witnesses=witnesses(item["withheld"]), original=witnesses(item["stated"]))
+    joins = {}
+    result = dict(impact=item["impact"], possible=item["possible"],
+                  stated=item["stated"]["state"], withheld=item["withheld"]["state"],
+                  witnesses=witnesses(item["withheld"], joins, "withheld"),
+                  original=witnesses(item["stated"], joins, "stated"))
+    if joins:
+        result["joins"] = joins
+    return result
 
 
 def select(proof, names):
@@ -63,7 +84,9 @@ def effects(left, right, cost):
             for phase in ("stated", "withheld"):
                 a, b = old[phase], new[phase]
                 if a["proofs"] != b["proofs"]:
-                    diff[phase] = dict(before=witnesses(a), after=witnesses(b))
+                    diff[phase] = {}
+                    diff[phase]["before"] = witnesses(a, diff[phase], "before_joins")
+                    diff[phase]["after"] = witnesses(b, diff[phase], "after_joins")
                     if diff[phase]["before"] == diff[phase]["after"]:
                         diff[phase]["premises_changed"] = True
                 if a["state"] != b["state"]:
@@ -176,10 +199,13 @@ def card(request, answer, ref):
                   incomplete=False, versions=answer["versions"], obligations=groups,
                   bounds="Exact filter over the authorized project prefix. Empty rows never confer support.")
     if proof:
+        joins = {}
         result.update(inventory=proof["coverage"],
-                      witnesses={key: witnesses(use["goal"]["withheld"])
+                      witnesses={key: witnesses(use["goal"]["withheld"], joins, key)
                                  for key, use in proof["uses"].items()},
                       leads=[r["event"] for r in proof["leads"]])
+        if joins:
+            result["joins"] = joins
     else:
         result.update(columns=answer["columns"])
     # Reserve space for a later project cutoff and over-budget fallback.

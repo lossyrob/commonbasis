@@ -123,6 +123,27 @@ class Focus(TestCase):
         self.assertEqual(exploratory["brief"]["status"], "exploratory only")
         self.assertNotIn("survives", exploratory["brief"])
 
+    def test_join_witnesses_keep_both_bindings_and_direction(self):
+        evidence = self.scope["evidence"]
+        evidence["attributes"] = {k: {"time": v} for k, v in (("early", "1"), ("first", "2"),
+                                                                ("second", "3"))}
+        rule = self.scope["libraries"][0]["definitions"]["recovery"]
+        rule["test"] = ["some", "x", ["some", "y", ["before", "x", "y", "time"]]]
+        p = self.ask()
+        expected = [["early", "first"], ["early", "second"], ["first", "second"]]
+        self.assertEqual(p["witnesses"]["retire"], expected)
+        result = self.call("expand", before=p["ref"], uses=["retire", "waiver"])
+        goal = result["selected"]["retire"]["goal"]
+        self.assertEqual(goal["witnesses"], expected)
+        self.assertEqual([pair[0][:3] for pair in goal["joins"]["withheld"]],
+                         [[a, "before", b] for a, b in expected])
+        evidence["attributes"]["first"]["time"] = "4"
+        self.policy["history"] = [p["versions"]["query"]]
+        changed = self.call("refresh-focus", before=p["ref"])
+        diff, = [item for item in changed["changes"]["meaning"]["obligations"]
+                 if item["id"] == ["retire", "goal"]]
+        self.assertEqual(diff["withheld"]["after_joins"][-1][0][:3], ["second", "before", "first"])
+
     def test_witness_move_under_surviving_goal(self):
         self.host.view["queries"]["west"]["scope"] = dict(recovery("independent"), origins=self.origins)
         self.policy["variants"]["west"]["combined"] = self.scope

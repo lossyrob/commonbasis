@@ -65,6 +65,24 @@ def family(db, terms, scope, reviewable):
     return accepted, {reviewable[k] for k in ids if k in reviewable}
 
 
+def applicable(scope, premise, cite, target):
+    """An atom name alone cannot transfer another observation's qualification."""
+    claims = scope["evidence"]["records"][cite]["claims"]
+    relevant = False
+    for mapping in scope["conditions"][premise]:
+        fields(mapping, "atom", ["source", "observation", "unknown"])
+        atom = text(mapping["atom"])
+        if target is not None and atom != target:
+            continue
+        if set(mapping) == {"atom", "observation"}:
+            relevant |= (mapping["observation"] == cite and any(atom in xs for xs in claims.values()))
+        elif set(mapping) == {"atom", "source"}:
+            relevant |= atom in claims.get(mapping["source"], ())
+        else:
+            return False
+    return relevant
+
+
 def paired(db, scope, at, selector, treatments, standing):
     """Keep the baseline immutable. Only the selected citation has a new premise."""
     typed = {}
@@ -96,13 +114,13 @@ def paired(db, scope, at, selector, treatments, standing):
     # Each eligible branch can retain the existing declaration or withhold
     # a particular literal on the named observation. Never add a witness.
     target = treatments[accepted]
+    if not applicable(scope, selector["premise"], cite, target):
+        result.update(reasons=["Unverified premise target for this citation."],
+                      resolved=[], remaining=result["gaps"])
+        return result
     issues = list(original["challenges"])
     if target is not None:
         atom = text(target)
-        require(any(t.get("atom") == atom for t in scope["conditions"][selector["premise"]])
-                and any(atom in literals for literals in
-                        scope["evidence"]["records"][cite]["claims"].values()),
-                "premise has no assertion on this citation")
         issues.append(dict(atom=atom, observation=cite, reason="Reviewed assumption " + accepted))
     check = scope["checks"][use]["citations"][cite]
     model = dict(format=1, target=scope["target"], checks=scope["checks"], challenges=issues)

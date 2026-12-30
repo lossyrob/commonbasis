@@ -255,6 +255,10 @@ def matches(row, v, searched):
         keys.update("term:" + k for k in envelope(v)["keys"])
     else:
         keys.update("word:" + w for w in words(f["note"] + " " + (f["source"] or "")))
+        if (not f["note"].startswith("commonbasis:") and f.get("source") != SOURCE
+                and any(k.startswith("mention:") for k in searched)):
+            keys.update("mention:" + token for token in set(f["note"].split()) |
+                        {f.get("source"), f.get("source_revision")} if token and len(token) == 64)
     if f["relation"]:
         keys.add("reply:" + next(iter(f["relation"].values())))
     reasons = sorted(keys & searched)
@@ -299,7 +303,8 @@ def collect(host, at, seeds, gaps, audit=None):
                 if v and v["kind"] in FINDINGS:
                     todo.add("source:" + v["source"])
                     if v.get("execution"):
-                        todo.add("word:" + execution_id(v["execution"]))
+                        identity = execution_id(v["execution"])
+                        todo.update(("word:" + identity, "mention:" + identity))
                 elif v is None and f.get("source") and f["source"] != SOURCE:
                     todo.update(("source:" + f["source"], "term:upkeep:source:" + f["source"]))
                 elif v and v.get("use"):

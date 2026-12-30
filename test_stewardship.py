@@ -158,6 +158,28 @@ class Stewardship(unittest.TestCase):
         with patch.object(u, "interval", side_effect=ValueError("missing page")):
             self.assertFalse(checked())
 
+    def test_head_moves_during_explicit_and_implicit_standing_check(self):
+        self.prepare()
+        self.publish()
+        original = self.host.head
+        for explicit in (True, False):
+            start = original()
+            later = dict(start, pin="at:demo:1:12")
+            current = [start]
+
+            def advance(*args):
+                current[0] = later
+
+            def head(at=None):
+                return original(at) if at else current[0]
+
+            with patch.object(self.host, "head", head), patch.object(u, "interval", advance):
+                status = d.standing(self.host, **self.which, review=1,
+                                    at=start["pin"] if explicit else None)
+            self.assertTrue(status["historical"])
+            self.assertEqual(status["effective"], explicit)
+            self.assertEqual(status["head"], later["pin"])
+
     def test_incomplete_search_and_outbox_conflict(self):
         self.prepare()
         with patch.object(self.host, "read", side_effect=ValueError("too large")):
