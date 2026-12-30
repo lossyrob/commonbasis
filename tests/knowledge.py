@@ -41,7 +41,7 @@ def fixture(home, exe, run, backend):
                               why=".github/workflows/cli.yml runs tests/operations.py on both platforms.")}
     parts = basis.split(model, evidence, [load(D / "launcher.json")], load(D / "material.json"), actions)
     ref = host.save("launcher", int(args[5]), args[7], parts, aliases=[".github/workflows/cli.yml"],
-                    words=["TLS", "debug", "installed", "launcher"])
+                    words=["TLS", "debug", "installed", "launcher", "किताब"])
     review(host, ref["receipt"])
     return config, host, write, prerequisites[0]
 
@@ -86,6 +86,10 @@ def exercise(home, exe, run, backend):
         call("read", op, error=True)
     call("submit", "ask", error=True)
     call("submit", "leave", words="commonbasis:workstream:v1\n{}", error=True)
+    reserved = "commonbasis:relevance:v1:" + prerequisite + ":topic:release"
+    call("submit", "leave", words="A sentence.", source=reserved, error=True)
+    denied = host.send(host.ticket(basis.finding("A sentence.", reserved)))
+    assert denied["delivery"] == "unknown"
     call("read", "ask", name="launcher", project="other", error=True)
     assert host.head()["pin"] == pin
     host.native("rebuild-catalog")
@@ -146,6 +150,19 @@ def exercise(home, exe, run, backend):
         claim = grounds["records"]["package"]
         assert claim["challenges"][0]["receipt"] == objection
         assert claim["change"]["evidence"][0]["source"] == "build"
+        host.native("rebuild-catalog")
+    # Include malformed work entries even if there is no usable link.
+    # Keep the original cutoff clean and match Unicode prose on both paths.
+    valid = host.head()["pin"]
+    broken = write("note", "commonbasis:workstream:v1\nmalformed", "--source", "bad.md")["event"]
+    unicode_note = write("note", "एक किताब")["receipt"]
+    for _ in range(2):
+        incomplete = call("read", "ask", name="launcher", check="guide")
+        assert incomplete["incomplete"] and incomplete["invalid"] == [broken]
+        detail = call("read", "why", name="launcher", at=incomplete["at"], check="guide")
+        assert detail["invalid"] == [broken]
+        assert unicode_note in {r["receipt"] for r in detail["leads"]}
+        assert not host.ask("launcher", check="guide", at=valid)["invalid"]
         host.native("rebuild-catalog")
     # An older producer writes through the ordinary note operation only.
     late = write("note", "TLS invocation needs another look.")["receipt"]
@@ -264,14 +281,14 @@ def sqlite_restore(home, config, old, current):
     import operations
     with TemporaryDirectory() as tmp, closing(sqlite3.connect(home / "simplex.sqlite")) as db:
         db.executescript("""
-            CREATE TRIGGER block_index BEFORE INSERT ON simplex_catalog_v1
+            CREATE TRIGGER block_index BEFORE INSERT ON simplex_catalog_v2
             BEGIN SELECT RAISE(ABORT, 'stop index'); END;
         """)
         interrupted(basis.Host(*config), old, current)
         db.executescript("DROP TRIGGER block_index;")
         with closing(sqlite3.connect(Path(tmp) / "simplex.sqlite")) as copy:
             db.backup(copy)
-            copy.executescript("DROP TABLE simplex_catalog_v1; DROP TABLE simplex_catalog_v1_head;")
+            copy.executescript("DROP TABLE simplex_catalog_v2; DROP TABLE simplex_catalog_v2_head;")
         exe, backend, project, original = config
         dest = operations.client(Path(tmp), exe)("--project", project, "destination")["destination"]
         assert dest != original
@@ -289,13 +306,13 @@ def postgres_restore(home, exe, container, url, ca, config, old, current):
     sql("""
         CREATE FUNCTION block_index() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN RAISE EXCEPTION 'stop index'; END $$;
-        CREATE TRIGGER stop_before_insert BEFORE INSERT ON simplex_catalog_v1
+        CREATE TRIGGER stop_before_insert BEFORE INSERT ON simplex_catalog_v2
         FOR EACH ROW EXECUTE FUNCTION block_index();
     """)
     interrupted(basis.Host(*config), old, current)
-    sql("DROP TRIGGER stop_before_insert ON simplex_catalog_v1; DROP FUNCTION block_index();")
+    sql("DROP TRIGGER stop_before_insert ON simplex_catalog_v2; DROP FUNCTION block_index();")
     subprocess.run(["docker", "exec", container, "sh", "-ec", """
-        pg_dump -U postgres -Fc -f /tmp/knowledge.dump --exclude-table='simplex_catalog_v1*' postgres
+        pg_dump -U postgres -Fc -f /tmp/knowledge.dump --exclude-table='simplex_catalog_v2*' postgres
         createdb -U postgres recovered_reading
         pg_restore --exit-on-error -U postgres -d recovered_reading /tmp/knowledge.dump
     """], check=True)
@@ -305,4 +322,3 @@ def postgres_restore(home, exe, container, url, ca, config, old, current):
     dest = copy("--project", config[2], "destination")["destination"]
     assert dest != config[3]
     restored(basis.Host(exe, "recovered", config[2], dest), old, current)
-

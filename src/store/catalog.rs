@@ -56,17 +56,19 @@ fn receipt_keys(r: &Receipt) -> Keys {
             }
         }
     } else {
-        for txt in [&f.note, f.source.as_ref().unwrap_or(&f.note)] {
-            for word in txt
-                .split(|c: char| !c.is_alphanumeric())
-                .filter(|x| !x.is_empty())
-            {
-                k.insert(format!("word:{}", word.to_lowercase()));
-            }
+        for text in std::iter::once(f.note.as_str()).chain(f.source.as_deref()) {
+            add_words(&mut k, text);
         }
     }
     k
 }
+
+fn add_words(keys: &mut Keys, text: &str) {
+    for word in super::terms::words(text) {
+        keys.insert(format!("word:{}", word.to_lowercase()));
+    }
+}
+
 fn review_keys(p: &review::Publication) -> Keys {
     let mut k = Keys::from([format!("claim:{}", p.change.claim.id)]);
     for s in &p.change.evidence {
@@ -95,21 +97,11 @@ impl Store {
         p: &Project,
         after: i64,
         end: i64,
+        mut streams: Option<&mut workstream::StreamIndex>,
     ) -> Result<Vec<(i64, Keys)>> {
         let mut rows = Vec::new();
         for row in
-            query("SELECT * FROM simplex_receipt WHERE project_id=$1 AND event>$2 AND event<=$3")
-                .bind(&p.id)
-                .bind(after)
-                .bind(end)
-                .fetch_all(&mut self.db)
-                .await?
-        {
-            let r = Receipt::read(row)?;
-            rows.push((r.event, receipt_keys(&r)));
-        }
-        for row in
-            query("SELECT * FROM simplex_revision WHERE project_id=$1 AND event>$2 AND event<=$3")
+            query("SELECT * FROM simplex_revision WHERE project_id=$1 AND event>$2 AND event<=$3 ORDER BY event")
                 .bind(&p.id)
                 .bind(after)
                 .bind(end)
@@ -117,7 +109,32 @@ impl Store {
                 .await?
         {
             let v = review::Publication::read(row)?;
+            if let Some(index) = streams.as_deref_mut() {
+                index.published(&v);
+            }
             rows.push((v.event, review_keys(&v)));
+        }
+        for row in
+            query("SELECT * FROM simplex_receipt WHERE project_id=$1 AND event>$2 AND event<=$3 ORDER BY event")
+                .bind(&p.id)
+                .bind(after)
+                .bind(end)
+                .fetch_all(&mut self.db)
+                .await?
+        {
+            let r = Receipt::read(row)?;
+            let mut keys = receipt_keys(&r);
+            // On rebuild use the ordinary validator with all earlier
+            // entries. It checks each reference at the entry's own cutoff.
+            // For the bounded uncovered interval, include every candidate
+            // and let the scoped workstream read finish validation.
+            if r.finding.relation.is_none()
+                && r.finding.note.starts_with(WORK)
+                && streams.as_deref_mut().is_none_or(|index| index.record(&r).is_none())
+            {
+                keys.insert("work-candidate".into());
+            }
+            rows.push((r.event, keys));
         }
         ensure!(
             rows.len() as i64 == end - after,
@@ -130,27 +147,28 @@ impl Store {
         // Replace this project's cache atomically. A concurrent arrival
         // beyond the original cutoff is still read in the uncovered tail.
         let mut rows = Vec::new();
+        let mut streams = workstream::StreamIndex::default();
         let mut n = 0;
         while n < p.last_event {
             let end = (n + 500).min(p.last_event);
-            rows.extend(self.catalog_range(p, n, end).await?);
+            rows.extend(self.catalog_range(p, n, end, Some(&mut streams)).await?);
             n = end;
         }
         let mut tx = self.db.begin_with(self.begin_statement(true)).await?;
-        sqlx::raw_sql(include_str!("../../migrations/catalog-001.sql"))
+        sqlx::raw_sql(include_str!("../../migrations/catalog-002.sql"))
             .execute(&mut *tx)
             .await?;
         let updated = query(
-            "INSERT INTO simplex_catalog_v1_head(project_id,covered) VALUES($1,$2)
+            "INSERT INTO simplex_catalog_v2_head(project_id,covered) VALUES($1,$2)
             ON CONFLICT(project_id) DO UPDATE SET covered=excluded.covered
-            WHERE simplex_catalog_v1_head.covered<=excluded.covered",
+            WHERE simplex_catalog_v2_head.covered<=excluded.covered",
         )
         .bind(&p.id)
         .bind(n)
         .execute(&mut *tx)
         .await?;
         ensure!(updated.rows_affected() == 1, "newer catalog already built");
-        query("DELETE FROM simplex_catalog_v1 WHERE project_id=$1")
+        query("DELETE FROM simplex_catalog_v2 WHERE project_id=$1")
             .bind(&p.id)
             .execute(&mut *tx)
             .await?;
@@ -165,7 +183,7 @@ impl Store {
                 .collect::<Vec<_>>()
                 .join(",");
             let sql =
-                format!("INSERT INTO simplex_catalog_v1(project_id,term,event) VALUES {slots}");
+                format!("INSERT INTO simplex_catalog_v2(project_id,term,event) VALUES {slots}");
             let mut q = query(&sql).bind(&p.id);
             for (e, s) in batch {
                 q = q.bind(key_digest(s)).bind(**e);
@@ -178,9 +196,9 @@ impl Store {
 
     async fn lookup(&mut self, p: &Project, through: i64) -> Result<Lookup> {
         let schema = if self.postgres_endpoint.is_some() {
-            "SELECT count(*) FROM information_schema.tables WHERE table_schema=current_schema() AND table_name IN ('simplex_catalog_v1','simplex_catalog_v1_head')"
+            "SELECT count(*) FROM information_schema.tables WHERE table_schema=current_schema() AND table_name IN ('simplex_catalog_v2','simplex_catalog_v2_head')"
         } else {
-            "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('simplex_catalog_v1','simplex_catalog_v1_head')"
+            "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('simplex_catalog_v2','simplex_catalog_v2_head')"
         };
         let tables: i64 = query_scalar(schema).fetch_one(&mut self.db).await?;
         ensure!(tables == 0 || tables == 2, "incomplete catalog, rebuild");
@@ -188,7 +206,7 @@ impl Store {
             0
         } else {
             query_scalar::<_, i64>(
-                "SELECT covered FROM simplex_catalog_v1_head WHERE project_id=$1",
+                "SELECT covered FROM simplex_catalog_v2_head WHERE project_id=$1",
             )
             .bind(&p.id)
             .fetch_optional(&mut self.db)
@@ -201,7 +219,7 @@ impl Store {
             "incomplete: refresh catalog to cover unindexed events"
         );
         let mut tail = BTreeMap::<String, Vec<i64>>::new();
-        for (e, keys) in self.catalog_range(p, indexed, through).await? {
+        for (e, keys) in self.catalog_range(p, indexed, through, None).await? {
             for key in keys {
                 tail.entry(key).or_default().push(e);
             }
@@ -248,10 +266,18 @@ impl Store {
             projection.is_none() || req.proposal.is_some(),
             "proposal required"
         );
-        let mut keys: Keys = req.keys.into_iter().collect();
+        let mut keys = Keys::new();
+        for key in req.keys {
+            if let Some(text) = key.strip_prefix("text:") {
+                add_words(&mut keys, text);
+            } else {
+                keys.insert(key);
+            }
+        }
         ensure!(keys.len() <= MAX, "split the lookup");
         if let Some(e) = req.proposal {
             keys.insert(format!("work:{e}"));
+            keys.insert("work-candidate".into());
         }
         if let Some(claim) = &req.select {
             ensure!(
@@ -288,7 +314,7 @@ impl Store {
                         .collect::<Vec<_>>()
                         .join(",");
                     let sql = format!(
-                        "SELECT event FROM simplex_catalog_v1 WHERE project_id=$1 AND term IN ({slots}) AND event<=$2 LIMIT 6145"
+                        "SELECT event FROM simplex_catalog_v2 WHERE project_id=$1 AND term IN ({slots}) AND event<=$2 LIMIT 6145"
                     );
                     let mut read = query_scalar(&sql).bind(&p.id).bind(ix.indexed);
                     for term in group {

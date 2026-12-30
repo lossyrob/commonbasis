@@ -1337,17 +1337,17 @@
     "participationGuide": {
       "source": "docs/participation.md",
       "observed": "The caller can delegate a short question or leave exact words. Access, retry, review and index installation are distinct decisions.",
-      "sha256": "f5eeab88d11353989a344945e6459ab71c4fd40a25c2ffc3727c012d36a32b31"
+      "sha256": "e58034b260cdff0a30633e6c91381c93d5a89cf3fb6be93bd29f0fc81ebff425"
     },
     "participationReader": {
       "source": "basis.py",
       "observed": "The host keeps a submission ticket, reads an exact selection and changes inputs independently. Projection uses existing rules and native reconciliation.",
-      "sha256": "5ff9a26e7a6d7eceb31ea0c91833565eea27befeb6568f9efcb58319eb370e0a"
+      "sha256": "dc404dd3aa2f0ff96545e8eb5cd5f0b4ed48453d466f81cde9f4679970f7bf7d"
     },
     "participationIndex": {
       "source": "src/store/catalog.rs",
       "observed": "The optional project index covers a prefix. Later arrivals are checked at a fixed cutoff, with explicit limits on a focused read.",
-      "sha256": "b8ab1791f9dd9764cc91486073ab5d3c05ee357349812a604cc499f28431ffa1"
+      "sha256": "0706e43556fde7965c54995db7b0fe1816f805ffd8bcf2660e4d7b674e017a12"
     },
     "participationExample": {
       "source": "tools/derivation/replies/replay.py",
@@ -1357,7 +1357,7 @@
     "knowledgeChecks": {
       "source": "tests/knowledge.py",
       "observed": "Disposable projects exercise receipt recovery, amendment, focused retrieval and replay after restoring a saved selection without its index.",
-      "sha256": "aa89f888aa593e73157d5647cd6c606933fefac0e8d6d354d8d4693c221ed57b"
+      "sha256": "9ebb2ba56ec9f2b6b5367ca8003a9c286cc8eac501e6a8df77ca8df033758e06"
     }
   },
   "commitments": {

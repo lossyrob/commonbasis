@@ -1,9 +1,9 @@
 -- Optional projection only. Created by the explicit rebuild operation.
-CREATE TABLE IF NOT EXISTS simplex_catalog_v1_head (
+CREATE TABLE IF NOT EXISTS simplex_catalog_v2_head (
  project_id TEXT PRIMARY KEY REFERENCES simplex_project(id),
  covered BIGINT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS simplex_catalog_v1 (
+CREATE TABLE IF NOT EXISTS simplex_catalog_v2 (
  project_id TEXT NOT NULL REFERENCES simplex_project(id),
  term TEXT NOT NULL,
  event BIGINT NOT NULL,

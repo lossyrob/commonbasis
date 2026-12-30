@@ -680,6 +680,10 @@ async fn run(cli: Cli, observation: &mut Option<activity::Capture>) -> Result<Va
                 && finding.evidence.is_none()
                 && finding.basis.is_none()
                 && !finding.note.trim().is_empty()
+                && !finding
+                    .source
+                    .as_deref()
+                    .is_some_and(|s| s.starts_with("commonbasis:"))
                 && (finding.source_revision.is_none() || finding.source.is_some()),
             "expected plain finding"
         );

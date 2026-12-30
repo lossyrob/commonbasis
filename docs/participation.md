@@ -30,7 +30,7 @@ The host fixes the command, including the role. Only the JSON object on standard
 | Host grants | Operations |
 | --- | --- |
 | `read` | `find` by clue, `ask` by question name, `why` by name, pin and check. |
-| `submit` | `leave` with words and optional source and revision. `recover` checks a request in that outbox. Supply `--journal PRIVATE_DIRECTORY --reporter LABEL`. A label is reported attribution. |
+| `submit` | `leave` with words and optional source and revision. `recover` checks a request in that outbox. Supply `--journal PRIVATE_DIRECTORY --reporter LABEL`. A label is reported attribution. Words and source cannot start with the reserved `commonbasis:` prefix. |
 | `maintain` | Trusted author and reviewer operations including publication and explicit indexing. Use only with the required authority. A read-only investigator never needs this role. |
 
 Example requests, each on its own invocation. Use the actual names and pin from your result.
@@ -49,7 +49,7 @@ Example requests, each on its own invocation. Use the actual names and pin from 
 
 On submission the host saves the exact finding, original actor, destination, project and request in its private outbox before dispatch. If the process stops, inspect that outbox. A known failure before dispatch, unknown return and conflicting finding are different outcomes. Check the whole finding including any source revision. Never resend on a lookup hit. Only an authorized maintainer may use `recover` with `retry:true` after a verified miss on the original store under the same actor. A restored copy or different account cannot settle the original write. Keep the original audience and retain or clear outbox files according to its policy.
 
-When comparing readings, give both `ask` and `why` the same `before` pin. A citation move can warrant inspection even when its witness still suffices. Check `alerts` and `challenges` separately from policy priority. A challenge may name a receipt from an earlier version. Use `why` at the returned pin to inspect its target and the evidence for a flagged prerequisite. Verify which uses the objection affects. An independent route may still stand.
+When comparing readings, give both `ask` and `why` the same `before` pin. A citation move can warrant inspection even when its witness still suffices. Check `alerts` and `challenges` separately from policy priority. Malformed workstream entries make the answer incomplete. Inspect their event numbers with `why` and ask a maintainer to check the original reports at that cutoff. A challenge may name a receipt from an earlier version. Use `why` at the returned pin to inspect its target and the evidence for a flagged prerequisite. Verify which uses the objection affects. An independent route may still stand.
 
 ## Save and change the reasoning
 
@@ -63,7 +63,7 @@ Run the [independent request and reply example](../tools/derivation/replies/READ
 
 ## Bound the read and recover
 
-On a disposable store or with explicit store approval, send `{"op":"index"}` to the maintainer. This installs two optional tables if absent and rebuilds the selected project's index transactionally. The schema 4 client, note path and receipts are unchanged. Project text and derived terms remain sensitive. Protect the tables and backups like project data. A read never installs the index.
+On a disposable store or with explicit store approval, send `{"op":"index"}` to the maintainer. This installs two optional tables if absent and rebuilds the selected project's index transactionally. The reader ignores earlier trial indexes that lacked malformed entry coverage. Rebuild on upgrade under the same authority. The schema 4 client, note path and receipts are unchanged. Project text and derived terms remain sensitive. Protect the tables and backups like project data. A read never installs the index.
 
 Each request reads the indexed prefix and the uncovered interval through one pin, including older-client submissions. A cold read can inspect up to 512 uncovered events. Refresh the index if that limit is reached. Narrow the question on too many matching events or lookup terms. The evaluator keeps its own [domain and proof limits](derivation.md). An incomplete response, unrecognized action or missing input requires a narrower check or additional evidence. Never treat it as a negative finding.
 

@@ -50,7 +50,8 @@ def finding(text, source=None, revision=None):
 
 def plain(words, source=None, revision=None):
     note = finding(words, source, revision)
-    require(not words.startswith("commonbasis:"), "reserved project marker")
+    require(not words.startswith("commonbasis:") and not (source or "").startswith("commonbasis:"),
+            "reserved project marker")
     return note
 
 
@@ -369,8 +370,8 @@ class Host:
                                 for c in trail["challenges"]])
 
     def leads(self, name, manifest, at, check):
-        words = {w for label in manifest["words"] for w in tokens(label)}
-        keys = ["word:" + w for w in words] + ["source:" + s for s in manifest.get("sources", manifest["aliases"])]
+        # Use the same native tokenization on both sides of prose lookup.
+        keys = ["text:" + label for label in manifest["words"]] + ["source:" + s for s in manifest.get("sources", manifest["aliases"])]
         if not keys:
             return []
         records = self.read(at, keys, follow=True)
@@ -428,7 +429,8 @@ class Host:
                       producer=result["actions"].get(remove), leads=result["leads"],
                       replies=result["linked_replies"], challenges=result["challenges"], priority=item["priority"],
                       before=before, changes=item["changes"], signals=item["signals"],
-                      alerts=alerts, records={k: result["reconciliation"]["records"][k] for k in affected})
+                      invalid=result["workstream"]["invalid"], alerts=alerts,
+                      records={k: result["reconciliation"]["records"][k] for k in affected})
         if len(encode(detail)) > 16000:
             return dict(at=at, name=name, incomplete=True, next="Have the maintainer inspect the full explanation.")
         return detail
@@ -567,20 +569,24 @@ def brief(r):
     notices = [dict(receipt=x["receipt"], words=x["words"][:240], source=x["source"],
                     event=x["event"], evaluations=x["evaluations"][:2]) for x in leads[:4]]
     replies = [x["receipt"] for x in r["linked_replies"]]
-    limited = (len(leads) > len(notices) or any(len(x["words"]) > 240 or len(x["evaluations"]) > 2
-                                               for x in leads) or bool(replies))
+    invalid = r["workstream"]["invalid"]
+    truncated = any(len(x["words"]) > 240 or len(x["evaluations"]) > 2 for x in leads)
+    limited = bool(invalid or replies or truncated or len(leads) > len(notices))
     producer = r["actions"].get(r["remove"])
     answer = dict(question=r["name"], at=r["at"], selection=r["selection"], engine=r["engine"],
                   draft=r["draft"], proposed=bool(r["proposed"]), target=r["inputs"]["model"]["target"],
                   removal=r["remove"], producer=producer, excluded=r["excluded"], checks=checks, alerts=alerts,
                   actions=list(r["actions"]), remove_by="action name, never a past witness ID",
                   leads=notices, lead_count=len(leads), replies=replies[:4], incomplete=limited,
-                  challenges=r["challenges"][:4],
-                  attention="Check linked replies first" if replies else
+                  challenges=r["challenges"][:4], invalid=invalid[:4], invalid_count=len(invalid),
+                  attention="Inspect malformed workstream events at this pin" if invalid else
+                            "Check linked replies first" if replies else
                             "Check native dependencies and objections" if alerts else
                             "Check report scope and disposition" if leads else "No matching leads in this search",
                   scope="Conditional on selected inputs. Inspect leads and exceptions before reliance. "
                         "Search covers declared words and sources only. No owner decision inferred.")
+    if limited:
+        answer["next"] = "Inspect why for the relevant check, then verify outstanding reports with the maintainer."
     if len(encode(answer)) > 7000:
         return dict(question=r["name"], at=r["at"], incomplete=True,
                     next="Select one check or request the full explanation at this cutoff.")
@@ -635,4 +641,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
