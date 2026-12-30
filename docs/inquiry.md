@@ -67,6 +67,8 @@ For a [support calculation](support.md) add `"proof":"guide"` with a host-provid
 
 ## Recover a private view
 
+See the [fixed workload and mixed-client check](inquiry-checks.md) for the measured scope and how to repeat it.
+
 Require continuous authoritative history to reuse a generation. An equal pin cannot establish this. On suspected divergence, rollback, restore or grant change stop using the old directory and readings. Verify the new destination and account, issue a fresh generation and empty private directory, then rebuild from the authoritative feed. Compare the same question and selected passages to original history at one fixed pin per destination before and after native index rebuild. Keep the [existing original-history checks](exchange.md#check-the-original-comparison-before-relying-on-a-restore). The old exchange reader and native catalog remain separate from this view. Dispose of old directories, snapshots and private readings under the host retention policy.
 
 ## Disposable receiving exercise

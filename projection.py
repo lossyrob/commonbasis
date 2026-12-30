@@ -15,7 +15,7 @@ import upkeep
 
 # The adapter digest in investigate.py includes that file and maintain_subjects.py.
 # Leave those readers intact. Never copy computed "current" summaries into history.
-FORMAT = "facts/1"
+FORMAT = "facts/2"
 TABLE = {name: TABLES[name] for name in (
     "events", "replies", "suggestions", "reviews", "inputs", "citations", "links",
     "entries", "dependencies", "catalog")}
@@ -27,7 +27,7 @@ TABLE.update(
     refs="event INTEGER, target",
     mentions="event INTEGER, identity",
     bindings="event INTEGER, name, part, target",
-    editions="event INTEGER, stream, origin, audience, topic, edition, request, kind, previous, packet",
+    editions="event INTEGER, stream, origin, audience, topic, edition, request, kind, previous, packet, reply_id",
     names="event INTEGER, label",
     gaps="event INTEGER, reason",
 )
@@ -41,7 +41,7 @@ INDEX = {
     "dependencies": ["target_proposal,target_check", "proposal,check_id"],
     "obligations": ["event,check_id"], "knowledge": ["kind", "execution_id", "source,revision"],
     "bindings": ["name,part", "target", "event"], "names": ["label", "event"],
-    "editions": ["stream,edition", "stream,request", "event"],
+    "editions": ["stream,edition", "stream,request", "event", "stream,reply_id"],
     "gaps": ["event"], "refs": ["target", "event"], "conditions": ["condition", "event"],
     "mentions": ["identity", "event"], "subjects": ["subject", "event"],
 }
@@ -71,36 +71,72 @@ def target(db, receipt):
     return row[0]
 
 
-def work(db, n, note):
+def work(db, n, note, through):
     # These are attributed declarations, not a substitute for native validation
     # of workstream status, competing replacements or review authorizations.
     entry = json.loads(note[len(WORK):], object_pairs_hook=unique)
+    fields(entry, "by reason action")
     act = entry["action"]
     kind = act["kind"]
+    required, optional = {
+        "proposal": ("intent checks", ["revises"]), "select": ("proposal", []),
+        "adopt": ("proposal discretion escalate", ["replaces"]), "accept": ("adoption scope", []),
+        "request": ("proposal check ask", []), "answer": ("request reply", []),
+        "assess": ("proposal check state next", ["replaces"])}[kind]
+    fields(act, "kind " + required, optional)
+    for key in ("scope", "reply", "next", "ask", "discretion", "escalate"):
+        if key in act:
+            text(act[key])
+    if kind == "assess":
+        require(act["state"] in ("observed", "unknown", "deferred", "contradicted"), "invalid state")
+
+    def lookup_entry(event, expected):
+        require(type(event) is int and 0 < event <= through, "invalid event")
+        row = db.execute("SELECT stream,proposal,check_id FROM entries WHERE event=? AND action=?",
+                         (event, expected)).fetchone()
+        require(row, "missing predecessor")
+        return row
+
+    def check(proposal, key):
+        lookup_entry(proposal, "proposal")
+        require(db.execute("SELECT 1 FROM obligations WHERE event=? AND check_id=?",
+                           (proposal, text(key))).fetchone(), "unknown check")
+
     lookup = {"proposal": "revises", "select": "proposal", "adopt": "proposal", "accept": "adoption",
               "request": "proposal", "answer": "request", "assess": "proposal"}[kind]
     parent = act.get(lookup)
     stream = n
     if kind != "proposal" or parent is not None:
-        row = db.execute("SELECT stream FROM entries WHERE event=?", (parent,)).fetchone()
-        require(row, "missing predecessor")
-        stream = row[0]
+        stream = lookup_entry(parent, {"accept": "adopt", "answer": "request"}.get(kind, "proposal"))[0]
+    if "check" in act:
+        check(parent, act["check"])
+    if act.get("replaces") is not None:
+        earlier = lookup_entry(act["replaces"], kind)
+        require(earlier[0] == stream and (kind == "adopt" or earlier[1:] == (parent, act["check"])),
+                "unrelated replacement")
     add(db, "entries", n, stream, text(entry["by"]), text(entry["reason"]), kind,
         act.get("proposal"), act.get("check"), act.get("state"), act.get("replaces"), act)
     if kind == "proposal":
         text(act["intent"])
         seen = set()
-        require(isinstance(act["checks"], list) and act["checks"], "no checks")
+        require(isinstance(act["checks"], list) and 0 < len(act["checks"]) <= 256, "invalid checks")
         for c in act["checks"]:
+            fields(c, "id consumer outcome verify", ("claims", "requires", "uses"))
+            require(all(isinstance(c.get(k, []), list) for k in ("claims", "requires", "uses")), "invalid links")
             key = text(c["id"])
-            require(key not in seen, "duplicate check")
+            require(key not in seen and len(key.encode()) <= 128, "invalid check")
+            for claim in c.get("claims", []):
+                require(db.execute("SELECT 1 FROM reviews WHERE claim=? AND event<=? LIMIT 1",
+                                   (text(claim), through)).fetchone(), "missing claim")
             add(db, "obligations", n, key, text(c["consumer"]), text(c["outcome"]), text(c["verify"]))
             for pre in c.get("requires", []):
                 require(pre in seen, "missing check")
                 add(db, "dependencies", n, key, "requires", n, pre)
             for use in c.get("uses", []):
-                require(db.execute("SELECT 1 FROM obligations WHERE event=? AND check_id=?",
-                                   (use["proposal"], use["check"])).fetchone(), "missing borrowed check")
+                fields(use, "proposal check reason relies")
+                text(use["reason"])
+                require(type(use["relies"]) is bool, "invalid reliance")
+                check(use["proposal"], use["check"])
                 add(db, "dependencies", n, key, "relies" if use["relies"] else "reference",
                     use["proposal"], use["check"])
             seen.add(key)
@@ -111,6 +147,12 @@ def edition(db, n, value):
     exchange.inspect(p)
     stream = digest({k: p[k] for k in exchange.STREAM.split()})
     rev, request = p["edition"], p["request"]
+    same = db.execute("SELECT packet FROM editions WHERE stream=? AND kind=? AND "
+                      "((kind='offer' AND edition=?) OR (kind='reply' AND reply_id=?))",
+                      (stream, p["kind"], rev, p.get("id"))).fetchone()
+    if same:
+        require(json.loads(same[0]) == p, "conflicting identity")
+        return
     if p["kind"] == "offer":
         old = db.execute("SELECT edition FROM editions WHERE stream=? AND kind='offer' "
                          "ORDER BY event DESC LIMIT 1", (stream,)).fetchone()
@@ -121,7 +163,7 @@ def edition(db, n, value):
         require(db.execute("SELECT 1 FROM editions WHERE stream=? AND edition=? AND request=? AND kind='offer'",
                            (stream, rev, request)).fetchone(), "missing offer")
     add(db, "editions", n, stream, p["origin"], p["audience"], p["topic"], rev, request,
-        p["kind"], p.get("previous"), p)
+        p["kind"], p.get("previous"), p, p.get("id"))
 
 
 def knowledge(db, event):
@@ -130,6 +172,8 @@ def knowledge(db, event):
     obj = json.loads(f["note"][len(MARK):], object_pairs_hook=unique)
     require(digest(obj) == f["source_revision"], "knowledge digest mismatch")
     kind, value = text(obj["kind"]), obj["value"]
+    require(f.get("source") == (upkeep.SOURCE if kind == "upkeep" else "knowledge/" + kind)
+            and not f.get("relation"), "invalid knowledge source")
     require(isinstance(obj["keys"], list), "expected knowledge keys")
     for name in obj["keys"]:
         add(db, "names", n, text(name))
@@ -210,7 +254,7 @@ def ingest(db, event):
                         len(text(f["source"]).encode()) + len(text(f["source_revision"]).encode())
                         + len(text(f["basis"]).encode()) <= 8192 and
                         position(f["basis"], event["project"])[1] < n, "invalid workstream source")
-                work(db, n, note)
+                work(db, n, note, position(f["basis"], event["project"])[1])
         except (ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError,
                 OverflowError, sqlite3.ProgrammingError):
             db.execute("ROLLBACK TO decode")

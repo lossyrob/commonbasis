@@ -127,6 +127,34 @@ class Inquiry(TestCase):
         with self.assertRaises(ValueError):
             self.replay(old["reading"])
 
+    def test_new_reply_changes_joins_without_changing_original(self):
+        self.host.append()
+        base = " FROM events e LEFT JOIN replies r ON r.target=e.event WHERE e.event=1"
+        query = dict(sql="SELECT e.event,r.event AS reply" + base, key=["event"])
+        missing = dict(query, sql=query["sql"] + " AND r.event IS NULL")
+        found = dict(query, sql=query["sql"] + " AND r.event IS NOT NULL")
+        before = [self.query(save=True, **q)["reading"] for q in (query, missing, found)]
+        self.host.append(dict(note="Counterexample", relation=dict(challenges=self.host.events[0]["receipt"])))
+        for q, key, reading in zip((query, missing, found), ("changed", "lost", "added"), before):
+            result = self.query(before=reading, **q)
+            self.assertEqual(result["changes"]["evidence"][key], [(1,)])
+            self.assertEqual(result["changes"]["meaning"][key], [])
+
+    def test_wrong_type_and_future_parent_are_gaps(self):
+        def work(through, **action):
+            pin = f"at:{self.host.project}:0:{through}"
+            note = projection.WORK + inquiry.encode(dict(by="team", reason="required", action=action)).decode()
+            self.host.append(dict(note=note, basis=pin, source="work", source_revision="1"))
+
+        work(1, kind="proposal", intent="Verify", checks=[dict(id="a", outcome="proof",
+                                                                 consumer="team", verify="inspect")])
+        work(1, kind="select", proposal=2)
+        work(2, kind="accept", adoption=2, scope="review")
+        work(2, kind="request", proposal=2, check="a", ask="proof")
+        result = self.query(sql="SELECT event FROM entries ORDER BY event")
+        self.assertEqual(result["matches"], [dict(event=2), dict(event=5)])
+        self.assertEqual(len(result["gaps"]), 2)
+
     def test_grants_and_untrusted_recipe_references(self):
         old = self.query(name="test", save=True)["reading"]
         typed = self.query(sql=self.sql, key=["event"], save=True, proof="test")["reading"]

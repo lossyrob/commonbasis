@@ -1382,7 +1382,7 @@
     "inquiryGuide": {
       "source": "docs/inquiry.md",
       "observed": "An authorized specialist can compose a new question, inspect a selected event and revisit a retained reading. Private retention requires a full project grant.",
-      "sha256": "4273df5d0d37284a9060ddff232385370cfb80993d506772949422cc1c198d2e"
+      "sha256": "d1b7bf232da912f282b1f04126831c0418cdccece6440ab31f40027dd9098a9e"
     },
     "inquiryHost": {
       "source": "inquiry.py",
@@ -1392,7 +1392,7 @@
     "inquiryFacts": {
       "source": "projection.py",
       "observed": "The private view advances only over a checked interval. Changed decoders require a new import.",
-      "sha256": "71ac4436c7f424e481463da18c57ad70247ece3e7c300eb4add38930f90aa41e"
+      "sha256": "62aeb7c85141eb1e77ffbe0f1ed17ec0ef751c93ddb7461640553695c7edb1b7"
     },
     "inquiryWorker": {
       "source": "query_worker.py",
@@ -1413,6 +1413,16 @@
       "source": "upkeep.py",
       "observed": "Discovery and a fresh decision check preserve pending reports and unknowns. An opportunity alone cannot establish reliance.",
       "sha256": "068854f17b21a1d5045469df955612ccdf3838b60781b6e4e78aa895d8a37630"
+    },
+    "inquiryChecks": {
+      "source": "docs/inquiry-checks.md",
+      "observed": "Controlled counts distinguish new bodies, measurements of native probes and proof visits from cold import.",
+      "sha256": "1e8f5b2c59693f0eccc07887538b7626167bfff19ec97bb6817fa9bbc0752cb2"
+    },
+    "changesFeed": {
+      "source": "src/store/review/changes.rs",
+      "observed": "PostgreSQL seeks each event in a bounded page. Both stores check the same boundaries, ordering and revisions.",
+      "sha256": "1ddd9f3766c629e9ccfab582d4ac97d0aad9dd62f69fe485ac73ecfe194f2908"
     }
   },
   "commitments": {
@@ -1535,7 +1545,9 @@
         "inquiryWorker",
         "inquirySupport",
         "upkeepGuide",
-        "upkeepHost"
+        "upkeepHost",
+        "inquiryChecks",
+        "changesFeed"
       ],
       "work": [],
       "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. After the decision to repair, maintenance made both observations recoverable from the file. A maintainer spotted a stale request to repair the test after delivery. That advice arrived in discussion before plan publication. In the rehearsal a file lookup found an owner decision outside the plan. The saved decision ID recovered the original input after a later file miss. Revisiting the file across both views now recovers that ID and the separate judgments on a shared objection. The two-client replay recovers which lookup a reader cited for a correction. A repeated page alone leaves reliance unknown. The cutover replay exposes a reviewed rollback prerequisite omitted from the proposal. The intervening lookup needs its own evidence even when final checks pass. The borrowed method replay narrows reconsideration to declared reliance even before a reviewed change. A new proposal still needs an applicability judgment. The ranked return surfaces a selected input alongside a direct citation. In the guided return, a receipt on page one led to a reviewed record outside the direct results. The proposed reads cannot establish which evidence a participant used. An apparently settled check can still have a disputed earlier assessment. Verify the governing instruction before interpreting an answer as permission. In a CI investigation a reader recovered the integration assessment from the run URL after the job URL missed. The job log alone did not identify which checks could change. In a rehearsal the driver led to the release plan through the restore requirement. A separate timing archive supplied a reference only. A suggested route could be challenged and withdrawn. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check. A second proposal can remain open behind a completed file match. The disposable reader found it and traced a disputed use back to the assessment. A proposed use still needs source verification. The optional local reader computes support for a workstream use, including alternative witnesses, and feeds its requirements into an outcome comparison. Attention can change without changing either the commitments or the calculated work. The mapping and assumptions need independent review. A specialist can now retrieve a stored question from a clue. A maintainer can review one selection, test a correction and replay the earlier reading on either database. Candidate discovery still depends on the words and links available. An owner's later action needs separate evidence. An opt-in handoff shares selected grounds and alternative routes. A return identifies the edition and use. Verify the actual change in the current artifact separately. A known recipient leaves discovery of an unknown owner open. A private view can recover a new match without changing earlier records. Decision owners can ask for a recheck and distinguish delivery from a verified effect. Undeclared reliance, timeliness outside the checked interval and net savings need independent evidence.",
