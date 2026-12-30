@@ -107,15 +107,42 @@ impl Store {
         // Each table has a unique (project_id, event) index. Bound both
         // reads by the same event interval before decoding any bodies.
         let read_through = after + limit.min(through - after);
-        let (receipts, _) = self.inbox_page(project, after, read_through, limit).await?;
+        // A range covering a substantial minority of a project can make
+        // PostgreSQL scan the entire receipt table, even for one small
+        // page. Seek each of the <=500 consecutive event numbers instead.
+        // OFFSET 0 retains the correlated probe without hiding duplicates.
+        let postgres = self.postgres_endpoint.is_some();
+        let receipts = if postgres {
+            query(
+                "SELECT r.* FROM generate_series(1::bigint, $3::bigint - $2::bigint) s(i)
+                 CROSS JOIN LATERAL (SELECT * FROM simplex_receipt
+                 WHERE project_id=$1 AND event=$2+s.i OFFSET 0) r",
+            )
+            .bind(&project.id)
+            .bind(after)
+            .bind(read_through)
+            .fetch_all(&mut self.db)
+            .await?
+            .into_iter()
+            .map(Receipt::read)
+            .collect::<Result<Vec<_>>>()?
+        } else {
+            self.inbox_page(project, after, read_through, limit)
+                .await?
+                .0
+        };
         let mut events: Vec<_> = receipts
             .into_iter()
             .map(Box::new)
             .map(ProjectEvent::Receipt)
             .collect();
-        let rows = query(
-            "SELECT * FROM simplex_revision WHERE project_id=$1 AND event > $2 AND event <= $3",
-        )
+        let rows = query(if postgres {
+            "SELECT r.* FROM generate_series(1::bigint, $3::bigint - $2::bigint) s(i)
+             CROSS JOIN LATERAL (SELECT * FROM simplex_revision
+             WHERE project_id=$1 AND event=$2+s.i OFFSET 0) r"
+        } else {
+            "SELECT * FROM simplex_revision WHERE project_id=$1 AND event > $2 AND event <= $3"
+        })
         .bind(&project.id)
         .bind(after)
         .bind(read_through)
