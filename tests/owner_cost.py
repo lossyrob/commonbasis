@@ -59,6 +59,10 @@ def run(host, checked, redo):
             step = dict(REPORT, previous=receipt["receipt"], use="waiver", kind=kind, **extra)
             receipt = meter(host, "use", dict(op="record-use", current=current, record=step))
             assert receipt["delivery"] == "received"
+            # A simulated response or effect records a report. It does not close the catalog gap.
+            assert receipt["recheck"] and receipt["assessment"]["gaps"]
+            rows[-1]["recheck"] = receipt["recheck"]
+            rows[-1]["gap_count"] = len(receipt["assessment"]["gaps"])
         quiet = meter(host, "use", dict(op="return-use", **args))
         assert quiet["hold"] and quiet["repeat"] and not quiet["changed"]
         if checked:

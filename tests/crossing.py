@@ -112,7 +112,8 @@ def current(host, profile, spec):
     view["queries"][NAME]["scope"] = spec
     grant = host.stewardship["uses"][USE]
     grant["questions"] = {NAME: application.baseline_definition(spec, USE)}
-    set_view(profile, view)
+    if profile is not None:
+        set_view(profile, view)
 
 
 def contribute(program, profile, host, **request):
@@ -289,7 +290,46 @@ def another_project(root, program, exe, server):
         print("Second vocabulary and project", flush=True)
 
 
-def run(root, server, exe):
+def standalone(program, host, evidence_first):
+    """F only. Existing v1 writer, no participant, approval or prepared decision."""
+    def send(value):
+        result = upkeep.contribute(host, value)
+        assert result["delivery"] == "received"
+        return source(host, result["receipt"])
+
+    rows = {k: send(dict(report(k), kind="observation")) for k in "ABC"}
+    register(host, rows["B"]["receipt"])
+    spec = scope(rows, False)
+    host.view = project_view(host, host.journal / "private", spec)
+    original = card = fix = None
+    strict, due, saved = False, set(), []
+    for change in (None, evidence_first, not evidence_first):
+        if change is True:
+            fix = send(dict(report("B"), kind="observation", revision="r2",
+                            previous=rows["B"]["receipt"],
+                            passage="Manifest revision 2 shows that B copied recording A."))
+            due.add("capture")
+        elif change is False:
+            strict = True
+            due.add("execution")
+        current(host, None, scope(rows, strict, fix))
+        request = dict(op="query", name=NAME, save=True)
+        focus = dict(op="focus", query=dict(name=NAME), save=True, request_id=str(len(saved)))
+        if original:
+            request.update(before=original)
+            focus.update(op="refresh-focus", before=card)
+        answer = packed(program, host, request)
+        fresh = packed(program, host, focus)
+        verify(program, host, answer, fresh, due)
+        if not original:
+            original, card = answer["reading"], fresh["ref"]
+        saved.append(answer)
+    for earlier in saved:
+        replay = packed(program, host, dict(op="replay", reading=earlier["reading"]))
+        assert replay["support"] == earlier["support"] and replay["at"] == earlier["at"]
+
+
+def run(root, server, exe, separate):
     program = root / "reader.pyz"
     basis.pack(program)
     for order in (True, False):
@@ -304,8 +344,13 @@ def run(root, server, exe):
             dest = call("--project", project, "destination")["destination"]
             host = basis.Host(exe, "case" if server else "local", project, dest,
                               journal=home, reporter="test")
-            receipt = exercise(program, host, order)
+            if separate:
+                standalone(program, host, order)
+            else:
+                receipt = exercise(program, host, order)
             print("Passed", home.name, flush=True)
+    if separate:
+        return
     other_reader(root, program, exe, server, project, receipt, host.view["actor"])
     another_project(root, program, exe, server)
 
@@ -314,6 +359,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", type=Path)
     parser.add_argument("--postgres", action="store_true")
+    parser.add_argument("--standalone", action="store_true", help="Use only the existing contribution path")
     args = parser.parse_args()
     with (disposable_server() if args.postgres else nullcontext()) as db, TemporaryDirectory() as tmp:
-        run(Path(tmp), db, args.client.resolve(strict=True))
+        run(Path(tmp), db, args.client.resolve(strict=True), args.standalone)

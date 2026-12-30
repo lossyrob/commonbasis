@@ -98,7 +98,45 @@ def inspect(host, program, command, events):
     return answer
 
 
-def run(root, exe, old, server):
+def compare(host, program, events, keyed):
+    """A separate saved question. Empty matches cannot establish standing or support."""
+    query = dict(host.view["queries"]["west"])
+    if keyed:
+        query["key"] = ["event"]
+    config = dict(host.view["focus"], ttl=3600, budget=4_000_000, history=[])
+    with TemporaryDirectory(dir=host.journal) as directory, patch.dict(
+            host.view, directory=directory, queries={"west": query}, focus=config):
+        first = card = None
+        observations = []
+        for cut in (11, 12, 15, 16):
+            at = f"at:{host.project}:{events[10]['revision']}:{cut}"
+            args = dict(op="query", name="west", at=at, save=True)
+            if first and keyed:
+                args.update(before=first)
+            saved = packed(program, host, args)
+            assert not saved["matches"] and saved["at"] == at
+            replay = packed(program, host, dict(op="replay", reading=saved["reading"]))
+            assert replay["support"] == saved["support"] and replay["at"] == at
+            if not keyed:
+                continue
+            focused = dict(query=dict(name="west"), at=at)
+            if first:
+                focused.update(op="refresh-focus", before=card)
+                for axis in ("evidence", "meaning"):
+                    assert not any(saved["changes"][axis][k] for k in ("added", "lost", "changed"))
+            else:
+                focused.update(op="focus", save=True, request_id="first")
+            result = packed(program, host, focused)
+            if not first:
+                first, card = saved["reading"], result["ref"]
+            detail = packed(program, host, dict(op="expand", query=dict(name="west"),
+                                                before=result["ref"], uses=["waiver", "control"]))
+            assert detail["at"] == at and detail["gaps"] == saved["gaps"]
+            observations.append((detail["selected"], detail["gaps"]))
+        return observations
+
+
+def run(root, exe, old, server, baseline):
     program = root / "reader.pyz"
     basis.pack(program)
     home, restored = root / "source", root / "restored"
@@ -148,6 +186,11 @@ def run(root, exe, old, server):
         competing(prior)
         assert prior.leave("Earlier client sees a new timing issue.", "control/late", "v3")["event"] == 16
         events = prior.native("changes", "--at", prior.head()["pin"])["events"]
+        compare(other, program, events, False)
+        checked = compare(other, program, events, True)
+        if baseline:
+            compare(other, baseline, events, False)
+            assert compare(other, baseline, events, True) == checked
         baseline = None
         for rebuilt in (False, True):
             if rebuilt:
@@ -164,7 +207,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", type=Path)
     parser.add_argument("--old", type=Path, help="Optional earlier writer for events 12–16")
+    parser.add_argument("--baseline", type=Path, help="Trusted prior packed host for a matched comparison")
     parser.add_argument("--postgres", action="store_true")
     args = parser.parse_args()
     with (disposable_server() if args.postgres else nullcontext()) as server, TemporaryDirectory() as tmp:
-        run(Path(tmp), args.client.resolve(strict=True), (args.old or args.client).resolve(strict=True), server)
+        run(Path(tmp), args.client.resolve(strict=True), (args.old or args.client).resolve(strict=True),
+            server, args.baseline)
