@@ -1362,7 +1362,7 @@
     "exchangeGuide": {
       "source": "docs/exchange.md",
       "observed": "A maintainer controls disclosure and checks the current edition. A peer can verify signed alternatives and keep a different local decision.",
-      "sha256": "4fafa49f7d8021c63f49060e80b523ad8fb9a181f253a23fc53356d4308c7850"
+      "sha256": "e77054eb5a5ae8a7eb670c07a7be8deccab9d47be9ad4282a95c0204c08fe907"
     },
     "exchangeTool": {
       "source": "exchange.py",
