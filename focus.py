@@ -294,6 +294,8 @@ class Session:
         result = dict(at=at, selected=brief.select(proof, names), gaps=answer["gaps"],
                       inspected="Opened records and declarations. Verify original sources independently.",
                       rows=answer["matches"][offset:offset+limit], total=len(answer["matches"]))
+        if proof and "accounts" in proof:
+            result["accounts"] = proof["accounts"]
         if traces is not None:
             require(proof and isinstance(traces, list) and 0 < len(traces) <= 8, "narrow the traces")
             tree = dict(brief.branches(proof))
@@ -312,7 +314,7 @@ class Session:
                 result["unopened"] = [lead["event"] for lead in rivals[16:]]
             if vary is not None:
                 scope = alternatives(self.config, spec, vary)
-                other = support.check(db, scope, at)
+                other = support.check(db, scope, at, context=self.host.view)
                 cost = self.cost["passes"][-1]
                 for k in ("candidates", "decoded"):
                     cost[k] = cost.get(k, 0) + other[k]
@@ -349,7 +351,7 @@ class Session:
                 answer = prior["answer"]
                 _, chain, decoder = self.open(answer["at"])
                 require(chain == answer["chain"] and answer["versions"]["decoder"] == decoder
-                        and answer["versions"]["evaluator"] == support.EVALUATOR
+                        and answer["versions"]["evaluator"] == support.evaluator(prior["query"]["scope"])
                         and answer["versions"]["engine"] == inquiry.ENGINE, UNAVAILABLE)
                 return prior["response"]
             require(not retry, UNAVAILABLE)
@@ -370,10 +372,14 @@ class Session:
         ref = dict(at=pin, digest=self.identity(current[1]))
         if save:
             ref["key"] = key
+        if hasattr(self.host, "inspect_focus"):
+            self.host.inspect_focus(*current)
         result = brief.card(*current, ref)
         if before is not None:
-            fixed = current if digest(old[0]) == digest(spec) else self.evaluate(old[0], pin)
+            fixed, matrix = inquiry.crossed(old, current, self.evaluate)
             result["changes"] = brief.comparison(old, fixed, current, self.cost)
+            if matrix:
+                result["changes"]["matrix"] = matrix
         require(len(encode(result)) <= FULL, "narrow the comparison")
         require(digest(self.host.view) == self.scratch.access, UNAVAILABLE)
         if save and not self.scratch.put(key, command, current, result):

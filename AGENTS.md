@@ -1,5 +1,7 @@
 If you’re working on experiments or research, read [experiments/README.md](experiments/README.md).
 
+Before repeating an investigation, you can [ask a specialist](docs/asking.md) with a decision and one clue. If a finding could change someone else's check, offer a sentence and its source or a draft. Use only the granted project channel. A lookup requires no contribution.
+
 For research tooling, `python3 -B loop.py --source PATH --with-observations` is an optional way to check [recorded intent and related questions](docs/design/observability.md#starting-from-a-source) before choosing a design. Verify the sources and look beyond the recorded links.
 
 [Automatic CI](.github/ci.py) checks the project on every change. Native changes run on Linux. Sensitive paths, Windows hints and native changes on main or the merge queue also run on Windows. Add `ci:windows` if the selector might miss a Windows risk.

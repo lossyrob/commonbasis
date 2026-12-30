@@ -8,6 +8,8 @@ For a direct lookup, try [discovery](discovery.md). For a simple contribution, a
 
 With a [configured project reader](participation.md), expose only the permitted operations to the specialist. The host keeps store access and handles contribution recovery.
 
+With the participant tool, the specialist can send `{"op":"look","question":"Which test can we reuse?","clue":"stale approval"}` and choose among the offered follow-ups. Inspect a decisive original and look for contrary accounts. Ask which check can be skipped, what would require it again and what the evidence does not cover. The caller decides whether to act. When a prepared answer is available, check it immediately before use, even if no update was announced.
+
 If the host offers [focused investigation](focus.md), let the specialist choose the question, open the originals and return a short recommendation. Ask which observation still supports it and which obligation remains open. With a separate contribution grant, [save a useful distinction](stewardship.md) for another team. A second reader can [verify an original](application.md) even without the first reader’s private view.
 
 ## Give the work to a fresh agent

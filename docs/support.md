@@ -96,3 +96,66 @@ In the example configuration substitute `recovery("shared")` from `test_support`
 Presence and seed recovery still have evidence for their own uses. East remains open. The example holds the two citations fixed. Inspect the alternative's wiring evidence before calling it independent. The owner decides whether work can change.
 
 Run `python3 -B -m unittest test_support` for disposable, in-memory checks. The checker limits a scope to 1,000,000 encoded bytes, 256 uses and 10,000 projected rows read, counting repeats. The `candidates` count adds those `projection_rows` to `evaluated`, the attempted bindings of `some` and the fixed citation evaluations in both readings. The [evaluator limits](derivation.md) and the host's result limits also apply. An interrupted or oversized read gives no partial answer. Split a large question only where its alternatives and dependencies can still be accounted for together.
+
+## Which two accounts can support one citation?
+
+Suppose A and B recorded the same drill. The guide requires two separate captures. A third account C can keep the recovery goal supported if the citation to A and B needs repair. Counting drill IDs, job IDs or reports alone cannot answer either question.
+
+Run `python3 -B -m unittest test_evidence` for a disposable worked example. [The declaration](../test_evidence.py) binds three reports to **one** opportunity and supplies two rules. [The packed exercise](../tests/crossing.py) instead gives C its own drill as an alternative route. Both examples use controlled premises.
+
+To enable the account explanations on an existing host question, set the following field on its proof scope. The grant must cover disclosure of all reached passages to this audience.
+
+```json
+"accounts": {"format":1, "bindings":{}, "lineage":{}}
+```
+
+This selects `relations/accounts-1`. Keep the field absent for the original `relations/support-4` evaluator and saved results. Earlier hosts refuse this additional scope field. Existing journal entries, declarations and review terms need no conversion.
+
+### Bind the original and state the judgment
+
+The definition owner supplies a current authorized scope through the ordinary host configuration. Inspect each original independently. Map A to its exact receipt in `scope.origins.A`, include its source description and signed assertions in the ordinary evidence records, and add a list of dated attributions under `scope.accounts.bindings.A`. The following example uses the actual returned event in `row` and a named capture node.
+
+```python
+from investigate import digest
+accounts = scope["accounts"]
+accounts["bindings"]["A"] = [dict(
+    at=row["event"], finding=digest(row["finding"]), by="archive owner",
+    date="2026-12-30T12:00:00Z", status="inspected",
+    grounds="Compared the recording with the manifest and clock trace.",
+    scope="Startup in the West exercise", limits="No inference about other runs.",
+    origins={"capture": "cameraA"})]
+accounts["lineage"]["cameraA"] = dict(roots=["log-A"], parents=[], complete=True)
+```
+
+- `at` is the first effective project event, inclusive. `date` records the human judgment in UTC. The latest applicable entry wins. Multiple entries at that event leave the binding in conflict. A missing or mismatched receipt, digest or source stays unresolved.
+- Use `supplied`, `inspected` or `reviewed` to identify a premise offered as an assumption, inspected against originals or independently reviewed. Record the responsible person and limits. A `disputed` premise stays open. A `withdrawn` witness fails. None of these labels conveys reliance authority.
+- To revise B after a correction, append an attribution with the later effective event, B's original finding digest, `correction` set to the correction receipt, and `correction_finding` set to the digest of its finding. The reader verifies a later linked account at the cutoff. Address the new account explicitly in the ordinary scope. A binding alone cannot dismiss an objection, a competing correction or an unclassified arrival.
+- Each project-defined dimension names a lineage node. A node contributes its direct `roots` and all roots reached through `parents`. Declare `complete: false` wherever ancestry is incomplete. Preserve earlier nodes when adding a correction. Shared roots defeat separation even with partial ancestry. Only complete, nonempty disjoint sets pass. Missing ancestry leaves the question open. The reserved `execution` dimension uses each actual report's issuer, project, run and attempt. A retry that copied a log can still fail capture separation.
+
+### Choose the requirement in the library
+
+Use the following test in a rule whose slot `x` binds the cited opportunity.
+
+```json
+["witnesses", "x", "ready",
+ {"format":1, "named":["A","B"], "separate":["capture"]}]
+```
+
+For a goal allowing any two qualifying accounts, replace `"named":["A","B"]` with `"count":2` and bind `x` with `some`. Add `"execution"` to `separate` to require both dimensions without changing the reader. An objection withholding A can leave B and C available. Two keys pointing at the same receipt cannot fill two slots. Each test uses two to eight accounts and one to eight dimensions. At most 256 lineage nodes, 1,024 combinations per test and 30,000 units per derivation are permitted. The reader refuses cycles, malformed declarations and exhausted searches. `evaluated` also counts witness attempts.
+
+Check the actual obligations in `expand.selected` or the baseline's `original`. For each goal and citation, `trials.stated` and `trials.withheld` keep alternative sets, failed conditions, unresolved dimensions, withheld witnesses, and the roots and intersections for each dimension. Follow `accounts.bindings`, `accounts.lineage` and `accounts.reached` to the active grounds, intermediate paths, source revision, passage, execution, receipt and incoming links. `accounts.opportunities` distinguishes an explicit null execution from an omitted declaration. The matching inquiry information is under `support.accounts` and the rule trees in `support.uses`.
+
+`work` distinguishes a coverage check, further investigation, a repair and no further work **under the named premises**. For example, resolving unknown capture provenance to known copying can end that investigation while leaving the citation in need of repair. `impact` still compares stated to withheld support at that one reading. It can be unknown when the stated citation was already excluded. Always inspect gaps, authority, applicable scope and the current definition before relying.
+
+### Compare evidence and rule changes separately
+
+Save the original `query` or `focus` result. When changing the definition, retain permission for the exact earlier request only if authorized. Add `digest(inquiry.recipe(view, name="guide"))` computed **before** the change to the host's `focus.history`. A changed grant, generation or incomparable target blocks comparison. Use `query` with `before` set to the saved reading key, or `refresh-focus` with `before` set to the saved reference. Exact `replay` still checks the earlier request and answer at the original pin.
+
+| `changes.matrix` | Evidence and effective bindings | Library and use checks |
+| --- | --- | --- |
+| `original` | Earlier | Earlier |
+| `evidence` | Current | Earlier, hypothetical |
+| `rule` | Earlier | Current, retrospective |
+| `current` | Current | Current |
+
+Each cell returns selected uses, gaps and versions. Compare the pin, evidence, binding, rule, population, treatment, authority, coverage and reader separately. A host rule can change at an unchanged pin. A later unrelated event changes the pin alone. A passive delivery, response or effect remains visible in the reached accounts without becoming a new witness. Results are conditional calculations for the named audience. The decision owner checks the current assignment and any scoped approval separately.

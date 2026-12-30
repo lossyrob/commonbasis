@@ -2,6 +2,8 @@
 
 from compare import require
 from investigate import encode
+from geometry import walk
+import evidence
 
 
 def branches(proof):
@@ -31,6 +33,16 @@ def witnesses(tree, details, key):
         # Relations.fact and Relations.evaluate encode validated, space-free
         # observation IDs. Route proofs also use these keys without leaf nodes.
         for premise in proof:
+            if "premises" in tree:
+                operand = tree["premises"][premise]
+                if "observation" in operand:
+                    members.add(operand["observation"])
+                else:
+                    left, right = operand["observations"]
+                    members.update((left, right))
+                    joins.append(dict(left=left, right=right, operation=operand["join"],
+                                      field=operand["field"], values=operand["values"]))
+                continue
             parts = premise.split(" ")
             require(len(parts) == 2 or (len(parts) == 4 and parts[1] in ("same", "before", "distinct")),
                     "unknown proof key")
@@ -53,6 +65,15 @@ def terminal(item):
                   original=witnesses(item["stated"], joins, "stated"))
     if joins:
         result["joins"] = joins
+    if "premises" in item["stated"]:
+        trials = {phase: [dict(observation=part["observation"], literal=part["literal"],
+                              requirement=part["requirement"], state=part["state"],
+                              attempts=part["because"])
+                          for part in walk(item[phase]) if "requirement" in part]
+                  for phase in ("stated", "withheld")}
+        if any(trials.values()):
+            result["trials"] = trials
+        result["work"] = item["work"]
     return result
 
 
@@ -91,6 +112,8 @@ def effects(left, right, cost):
                         diff[phase]["premises_changed"] = True
                 if a["state"] != b["state"]:
                     diff[phase + "_states"] = [a["state"], b["state"]]
+            if old.get("work") != new.get("work"):
+                diff["work"] = [old.get("work"), new.get("work")]
             if diff.keys() == {"id", "before", "after"}:
                 diff["grounds_changed"] = True
         changes.append(diff)
@@ -109,12 +132,15 @@ def differences(before, after, cost):
         rows = dict(comparable_keys=False, result_changed=left["matches"] != right["matches"])
     a, b = left["support"] or {}, right["support"] or {}
     left_uses, right_uses = a.get("uses", {}), b.get("uses", {})
-    return dict(rows=rows, obligations=effects(a, b, cost),
+    result = dict(rows=rows, obligations=effects(a, b, cost),
                 declarations=[k for k in sorted(left_uses.keys() | right_uses.keys())
                               if left_uses.get(k, {}).get("use") != right_uses.get(k, {}).get("use")],
                 changes=[k for k in ("definition", "selections", "leads", "challenges",
                                      "coverage", "outside") if a.get(k) != b.get(k)],
                 gaps_changed=left["gaps"] != right["gaps"])
+    if "accounts" in a and "accounts" in b:
+        result["accounts"] = evidence.changes(a["accounts"], b["accounts"])
+    return result
 
 
 def comparison(old, fixed, current, cost):
@@ -122,6 +148,8 @@ def comparison(old, fixed, current, cost):
     result = dict(earlier=a["at"], evidence=differences(old, fixed, cost),
                   audience_changed=a["coverage"] != b["coverage"],
                   definitions_changed=a["versions"]["query"] != b["versions"]["query"])
+    if "accounts" in (a.get("support") or {}) and "accounts" in (b.get("support") or {}):
+        result["accounts"] = evidence.changes(a["support"]["accounts"], b["support"]["accounts"])
     if result["definitions_changed"]:
         result["meaning"] = differences(fixed, current, cost)
         earlier = old[0]["scope"] or {}
@@ -144,6 +172,18 @@ def sources(scope, proof):
             yield key, [description, origin["claim"], origin["review"]]
         else:
             yield key, [description, "supplied only"]
+
+
+def witness_checks(proof):
+    for name, item in branches(proof):
+        for row in walk(item["withheld"]):
+            if "requirement" not in row:
+                continue
+            yield dict(id=list(name), opportunity=row["observation"], assertion=row["literal"],
+                       work=item["work"], state=row["state"],
+                       alternatives=[{k: v for k, v in trial.items() if k in
+                                      ("accounts", "failed", "unresolved", "withheld", "gap", "state")}
+                                     for trial in row["because"]])
 
 
 def summary(request, answer, groups):
@@ -175,6 +215,11 @@ def summary(request, answer, groups):
                 if "!" + atom in claims:
                     contrary.append(dict(observation=key, atom=atom, supporting=sources_for,
                                          opposing=claims["!" + atom]))
+        if "accounts" in proof:
+            tests = list(witness_checks(proof))
+            if tests:
+                result["witness_checks"] = tests
+                result["attributions"] = {k: v["state"] for k, v in proof["accounts"]["bindings"].items()}
         excluded = proof.get("outside", {})
         other_targets = sorted(k for k, target in evidence["inventory"].items() if target != scope["target"])
         # An unresolved rule or unsupported baseline need not produce a candidate gap.

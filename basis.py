@@ -27,7 +27,8 @@ def pack(path):
     with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as archive:
         for name in ("basis", "compare", "exchange", "geometry", "relations", "investigate", "maintain_subjects",
                      "projection", "inquiry", "query_worker", "support", "upkeep",
-                     "focus", "focus_brief", "stewardship", "application", "reference"):
+                     "focus", "focus_brief", "stewardship", "application", "reference",
+                     "participate", "participate_guard", "evidence", "owner_evidence"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")
 
@@ -687,6 +688,9 @@ def handle(host, role, command):
     if role == "read" and op in ("orient", "focus", "expand", "refresh-focus"):
         import focus
         return focus.handle(host, op, request)
+    if op == "checked-baseline" and role in ("use", "read"):
+        import application
+        return application.baseline(host, **request)
     if op == "apply-review" and role in ("use", "read"):
         import application
         return application.apply(host, **request)
@@ -724,6 +728,11 @@ def handle(host, role, command):
 
 
 def main():
+    if sys.argv[1:2] == ["participate"]:
+        # The archive installs this module as __main__. Share its Host class.
+        sys.modules.setdefault("basis", sys.modules[__name__])
+        import participate
+        return participate.main(sys.argv[2:])
     if len(sys.argv) == 3 and sys.argv[1] == "pack":
         pack(sys.argv[2])
         return

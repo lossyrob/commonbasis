@@ -217,15 +217,26 @@ def contribute(host, record, draft=False):
     return host.dispatch(note)
 
 
-def interval(host, before, at):
+def interval(host, before, at, *, boundaries=None):
     """Use the same fixed-end and page continuity checks as the private view."""
     from projection import pages
+    # Record the full revision at each boundary only after exhausting the
+    # checked pages. A second reader can use an exact suffix of this interval.
     count = 0
+    if boundaries is not None:
+        from projection import position
+        revision, _ = position(before, host.project)
+        pins = {before}
     for rows in pages(host, before, at):
         for entry in rows:
             if entry["kind"] == "receipt":
                 decode(entry)
+            if boundaries is not None:
+                revision += entry["kind"] == "publication"
+                pins.add(f"at:{host.project}:{revision}:{entry['event']}")
         count += len(rows)
+    if boundaries is not None:
+        boundaries.update(pins)
     return count
 
 
@@ -332,7 +343,10 @@ def discover(host, *, clue=None, receipt=None, subject=None, condition=None, exe
     checked = None
     try:
         if before:
-            checked = interval(host, before, at)
+            if audit is not None and "boundaries" in audit:
+                checked = interval(host, before, at, boundaries=audit["boundaries"])
+            else:
+                checked = interval(host, before, at)
         rows, pubs = collect(host, at, keys, gaps, audit)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         rows, pubs = {}, []
@@ -498,6 +512,9 @@ def assess(host, reg, pin, previous, *, save=False):
         require(isinstance(support, dict), "invalid support")
         gaps = sorted(set(gaps + support.get("gaps", [])))
         support = {k: v for k, v in support.items() if k not in ("through", "decoded", "candidates", "leads")}
+        if "accounts" in support:
+            import inquiry
+            support = inquiry.stable(support)
     summary = dict(at=pin, decoder=DECODER, coverage=answer["coverage"], versions=answer["versions"],
                    evidence=digest(answer["matches"]), support=digest(support),
                    matches=len(answer["matches"]), reading=answer.get("reading"),
@@ -564,8 +581,16 @@ def record_use(host, *, record, current=None):
     require(host.use_id and text(record["use"]) == host.use_id, "wrong or missing decision grant")
     require(record["kind"] in EXTRA.keys() - FINDINGS and "assessment" not in record,
             "give a decision record without an assessment")
-    pin = host.head()["pin"]
-    steps = journey(host, host.use_id, pin)
+    initial = host.head()
+    pin = initial["pin"]
+    owner = record["kind"] in ("response", "effect") and getattr(host, "stewardship", None) is not None
+    if owner:
+        import stewardship
+        access = stewardship.access(host)
+        cfg = stewardship.authorize(host, initial["actor"])
+        steps, _, _, _ = stewardship.assignment(host, pin, host.use_id, cfg)
+    else:
+        steps = journey(host, host.use_id, pin)
     last = steps[-1][0] if steps else None
     require(last == record.get("previous"), "refresh the use trail")
     v = dict(dict(previous=None, refs=[], conditions=[], execution=None, version=1), **record)
@@ -582,7 +607,12 @@ def record_use(host, *, record, current=None):
             v["conditions"] = reg["conditions"]
     # Validate before resolving any host-held question.
     validate(v, staging=True)
-    references(host, pin, v)
+    # The validated journey at this full pin already opened this exact
+    # predecessor. Extra references still require their own exact lookup.
+    if owner and not v["refs"]:
+        require(predecessor(v, steps[-1][1]), "invalid predecessor")
+    else:
+        references(host, pin, v)
     old = baseline(steps)
     summary, _ = assess(host, reg, pin, old, save=True)
     v["assessment"] = summary
@@ -590,7 +620,13 @@ def record_use(host, *, record, current=None):
     if kind == "delivery":
         message = {field: v[field] for field in MESSAGE}
         changed_during_delivery = notice(host.use_id, current, message, summary) != v["draft"]
-    result = host.dispatch(finding(v))
+    note = finding(v)
+    if owner:
+        require(host.head() == initial and stewardship.access(host) == access,
+                "new arrivals or changed authority, refresh the use trail")
+        result = host.dispatch(note, actor=initial["actor"])
+    else:
+        result = host.dispatch(note)
     quiet = result["delivery"] == "received" and next_pin(host, pin, result["event"])
     changed = changes(old, summary)
     result.update(assessment=summary, changed=changed, last_complete=old and old["at"],

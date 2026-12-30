@@ -11,7 +11,7 @@ from compare import fields, require, text
 from focus_brief import select
 from investigate import digest, encode
 import projection
-from relations import Relations, combine
+import owner_evidence
 import stewardship
 import support
 import upkeep
@@ -19,7 +19,7 @@ import upkeep
 
 def definition(scope, selector, treatments):
     """Include the meaning of the selection in the review, even for a zero-hit query."""
-    return digest(dict(format=1, evaluator=support.EVALUATOR, scope=scope,
+    return digest(dict(format=1, evaluator=support.evaluator(scope), scope=scope,
                        selector=selector, treatments=treatments))
 
 
@@ -83,11 +83,10 @@ def applicable(scope, premise, cite, target):
     return relevant
 
 
-def paired(db, scope, at, selector, treatments, standing):
+def paired(db, scope, at, selector, treatments, standing, *, context=None, explain=False):
     """Keep the baseline immutable. Only the selected citation has a new premise."""
     typed = {}
-    original = support.check(db, scope, at, reviewable=typed)
-    use, cite = selector["use"], selector["obligation"]
+    original = support.check(db, scope, at, reviewable=typed, context=context, explain=explain)
     baseline = select(original, list(original["uses"]))
     result = dict(format=1, at=at, selector=selector, applied=False,
                   original=baseline, gaps=original["gaps"], coverage=original["coverage"],
@@ -95,8 +94,19 @@ def paired(db, scope, at, selector, treatments, standing):
                   review=standing["review"], reasons=standing["reasons"],
                   challenges=original["challenges"], excluded=original.get("outside", {}),
                   work=dict(candidates=original["candidates"], additional=0))
+    if "accounts" in original:
+        result.update(accounts=original["accounts"], catalog=standing["catalog"],
+                      selections=original["selections"])
+        current = standing["catalog"].get("current")
+        if current:
+            required = set()
+            if standing["effective"]:
+                anchor = selector["anchor"]
+                required.update([anchor, *standing["terms"]["branches"], *current["reached"][anchor]["refs"]])
+            result["overlap"] = owner_evidence.reconcile(current, original["accounts"], scope, required)
     if not standing["effective"]:
         return result
+    use, cite = selector["use"], selector["obligation"]
     terms = standing["terms"]
     require(standing["at"] == at and all(terms[k] == v for k, v in selector.items())
             and terms["action"] == "settle", "different ruling")
@@ -123,61 +133,70 @@ def paired(db, scope, at, selector, treatments, standing):
         atom = text(target)
         issues.append(dict(atom=atom, observation=cite, reason="Reviewed assumption " + accepted))
     check = scope["checks"][use]["citations"][cite]
-    model = dict(format=1, target=scope["target"], checks=scope["checks"], challenges=issues)
-    engine = Relations(scope["evidence"], model, scope["libraries"])
+    engine = support.engine(scope, issues, original)
     before = original["uses"][use]["citations"][cite]
     require(cite in engine.domain, "citation outside scope")
     after = engine.rule(text(check), cite)
-    result["work"]["additional"] = 1 + sum("binding" in node for node in support.walk(after))
+    result["work"]["additional"] = 1 + sum(("binding" in node) + ("accounts" in node) for node in support.walk(after))
     citation = support.compare(before["stated"], after, engine.closed, [])
-    adjusted = dict(original["uses"])
-    item = adjusted[use]
-    adjusted[use] = dict(item, citations={**item["citations"], cite: citation})
-    # Recombine only routes whose inputs changed. Keep the old uncertainty
-    # on every other operand. A single lost required citation defeats a
-    # previously supported conjunction even if other branches are open.
-    seen = set()
-
-    def propagate(name):
-        if name in seen:
-            return
-        node = adjusted[name]
-        for dep in node["requires"]:
-            propagate(dep)
-        seen.add(name)
-        if name != use and all(adjusted[k] is original["uses"][k] for k in node["requires"]):
-            return
-        parts = [node["goal"], *node["citations"].values(),
-                 *(adjusted[k]["route"] for k in node["requires"])]
-        route = node["route"]
-        tree = combine("all", [p["withheld"] for p in parts], engine.spend)
-        possible = all(p["possible"] for p in parts)
-        impact = "unknown"
-        if all(p["impact"] == "survives" for p in parts):
-            impact = "survives"
-        elif route["stated"]["state"] == "supported" and any(p["impact"] == "lost_last" for p in parts):
-            impact = "lost_last"
-        adjusted[name] = dict(node, route=dict(route, possible=possible, impact=impact, withheld=tree))
-
-    for name in adjusted:
-        propagate(name)
+    adjusted = support.recombine(original["uses"], use, cite, citation, engine)
     result.update(applied=True, under=select(dict(uses=adjusted), list(adjusted)),
                   premise=dict(withhold=target, observation=cite), reasons=[],
                   effect="Conditional comparison only. No new observation or reliance.")
     return result
 
 
-def apply(host, *, name, review, at=None):
+def baseline_definition(scope, use):
+    """A reading grant names the declaration and use. It authorizes no treatment."""
+    return digest(dict(format=1, evaluator=support.evaluator(scope), scope=scope, use=text(use)))
+
+
+def baseline(host, *, name, at=None):
+    return checked(host, name=name, review=None, at=at, evidence=True)
+
+
+def apply(host, *, name, review, at=None, evidence=False):
     """Both grants are host-provided. Never accept terms or a claimed result from a delegate."""
     require(type(review) is int and review > 0, "select a reviewed revision")
+    return checked(host, name=name, review=review, at=at, evidence=evidence)
+
+
+def unreviewed(host, pin, scope, question, snapshot):
+    use = host.use_id
+    policy = stewardship.authorize(host, host.view["actor"])
+    assigned = snapshot.check(host, use, pin) if snapshot else stewardship.assignment(host, pin, use, policy)
+    _, reg, _, grant = assigned
+    require(grant.get("questions", {}).get(question) == baseline_definition(scope, use),
+            "missing or changed checked question grant")
+    require(all(scope["population"][use][k] == reg[k] for k in ("source", "revision")),
+            "changed question artifact")
+    require(upkeep.clock() <= reg["deadline"], "expired assignment")
+    if snapshot:
+        snapshot.until = reg["deadline"]
+    seeds = stewardship.evidence_keys(reg, grant)
+    page = snapshot.page if snapshot else stewardship.trace(host, at=pin, seeds=seeds)
+    current = owner_evidence.catalog(policy, page, seeds)
+    return dict(at=pin, review=None, effective=False, reasons=[], until=reg["deadline"],
+                catalog=dict(format=1, current=current, current_authority=False, baseline=True))
+
+
+def checked(host, *, name, review, at, evidence, snapshot=None):
+    """Internal path for a fresh checked read or the caller's same-operation catalog."""
+    require(type(evidence) is bool, "expected evidence flag")
     view, policy = host.view, host.stewardship
-    access = digest([view, policy])
-    app = view["focus"]["applications"][text(name)]
-    fields(app, "question selector treatments")
-    scope = view["queries"][text(app["question"])]["scope"]
-    selector = app["selector"]
-    fields(selector, "use obligation premise anchor")
-    require(selector["use"] == host.use_id and
+    access = stewardship.access(host)
+    use = text(host.use_id)
+    if review is None:
+        question, selector, treatments = text(name), dict(use=use), {}
+    else:
+        app = view["focus"]["applications"][text(name)]
+        fields(app, "question selector treatments")
+        selector = app["selector"]
+        fields(selector, "use obligation premise anchor")
+        question, treatments = text(app["question"]), app["treatments"]
+    scope = view["queries"][question]["scope"]
+    explain = evidence or "accounts" in scope
+    require(selector["use"] == use and
             all(policy[k] == view[k] for k in ("audience", "actor", "generation", "project", "destination")),
             "different audience, actor, store, generation or use")
     release = {}
@@ -185,21 +204,29 @@ def apply(host, *, name, review, at=None):
     try:
         with projection.measured(costs), projection.locked(host, release=release) as context:
             pin = context[2] if at is None else text(at)
-            status = stewardship.standing(host, **selector, review=review, at=pin)
+            if snapshot:
+                snapshot.check(host, use, pin)
+                require(context[2] == pin, "new arrivals before application")
+            if review is None:
+                status = unreviewed(host, pin, scope, question, snapshot)
+            else:
+                status = stewardship._standing(host, **selector, review=review, at=pin,
+                                                evidence=explain, snapshot=snapshot)
             path, chain, decoder, refresh = projection.refresh(host, *context, pin, verify=costs)
             with closing(projection.store(path)) as db:
                 db.execute("PRAGMA query_only=ON")
                 db.execute("PRAGMA trusted_schema=OFF")
-                result = paired(db, scope, pin, selector, app["treatments"], status)
-            result.update(chain=chain, decoder=decoder, audience=view["audience"], question=app["question"])
-            # The catalog and proof both read the exact immutable pin. Recheck
-            # the account, policy and wall-clock validity on release without
-            # rebuilding the approved family a second time.
-        require(access == digest([host.view, host.stewardship]), "changed authorization")
+                result = paired(db, scope, pin, selector, treatments, status, context=view, explain=explain)
+            result.update(chain=chain, decoder=decoder, audience=view["audience"], question=question)
+        require(access == stewardship.access(host), "changed authorization")
         if status["effective"]:
             require(upkeep.clock() <= status["terms"]["until"], "expired while applying review")
-        require(at is not None or release["head"] == pin, "new arrivals, refresh before using")
+        elif review is None:
+            require(upkeep.clock() <= status["until"], "expired while checking assignment")
+        require((at is not None and not snapshot) or release["head"] == pin, "new arrivals, refresh before using")
         result.update(historical=release["head"] != pin, head=release["head"])
+        if explain and result["historical"]:
+            result["catalog"]["current_authority"] = False
         host.application_cost = dict(costs, refresh=refresh, **result.pop("work"))
         require(len(encode(result)) <= 8_000_000, "incomplete, narrow the declared population")
         return result

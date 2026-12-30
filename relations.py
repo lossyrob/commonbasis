@@ -5,6 +5,7 @@ import re
 
 from compare import fields, index, inventory, names, require, text
 from investigate import digest
+import evidence as accounts
 
 
 def sequence(items):
@@ -50,7 +51,8 @@ def combine(op, children, budget):
 class Relations:
     """Evaluate only explicit targets and imports. Never join through a missing value."""
 
-    def __init__(self, evidence, model, libraries, *, exclude=()):
+    def __init__(self, evidence, model, libraries, *, exclude=(), reached=None):
+        self.accounts = reached
         fields(model, "format target checks", ["challenges", "report_scopes", "origins", "complete"])
         require(model["format"] == 1, "unknown model")
         self.left = 30000
@@ -146,8 +148,13 @@ class Relations:
                 rule = self.rules[name]
                 require(len(rule["slots"]) == len(variables), "wrong relation arity")
                 imports["use " + name] = self.version(name, stack)
-        elif op == "has":
-            var, literal = args
+        elif op in ("has", "witnesses"):
+            if op == "witnesses":
+                require(self.accounts is not None, "witness tests need a checked accounts declaration")
+                var, literal, spec = args
+                accounts.requirement(spec)
+            else:
+                var, literal = args
             atom = text(literal).removeprefix("!")
             require(var in bound and atom in self.atoms, "unknown predicate")
             imports["has " + atom] = self.atoms[atom]
@@ -209,6 +216,12 @@ class Relations:
                 rows.append(leaf("unknown", "", gap="open domain"))
             return combine("any", rows, self.spend)
         key = env[args[0]]
+        if op == "witnesses":
+            literal, spec = args[1:]
+            fact = self.fact(key, literal)
+            rows = accounts.trials(self.accounts, key, literal, spec, fact, self.spend)
+            result = combine("any", rows, self.spend)
+            return dict(result, observation=key, literal=literal, requirement=spec, assertion=fact)
         if op == "has":
             return self.fact(key, args[1])
         if op == "is":

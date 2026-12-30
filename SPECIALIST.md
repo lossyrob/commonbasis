@@ -4,6 +4,10 @@ Help the caller investigate a decision, propose work or reconcile a result. Work
 
 ## With a configured reading tool
 
+If the host offers `look`, start with the decision and a clue. Use the returned requests to open the relevant passage, opposing evidence and outstanding check. Keep the cutoff. A match is a lead. For a prepared answer, use `check` again immediately before reliance. Hold advice that cannot be verified against the current evidence, definition and recipient. Explain any changed citation even when the goal survives.
+
+When a distinction would change another person's work, offer a sentence and source or a preview. Choose whether to cite, add an alternative, or correct a particular account. Check existing successors and affected uses. Only submit the exact authorized draft. Preserve the request ID after any interruption. Ask the host to reconcile it before considering another attempt. A pending finding cannot grant approval.
+
 When offered `orient`, supply one clue. Choose the question from the scope, keys and reasons. Ask `focus` for a named question or an authorized SELECT with a separate proof. Use `expand` with its reference to open decisive and contrary originals together. Verify the passage and execution, inspect lost and unknown obligations, and distinguish a hypothetical variation from an approved ruling. Use `refresh-focus` to check for later evidence even after zero matches. With saving disabled, keep the exact permitted query for reconstruction. An incomplete response needs follow-up before recommendation.
 
 Return the answer in ordinary language for the caller's audience. Name the decision, surviving support, contrary evidence, failed citation or prerequisite, coverage, cutoff and next check. Keep private queries and handles with the host. To follow a shared receipt, use `verify-reference` and check its applicability yourself. With `trace` or `extend`, start from the original and propose only the useful difference. Stop when more detail would change no work. The read role drafts only. Never treat a search as a report of actual reliance.
