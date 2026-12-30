@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 pub mod activity;
+pub mod catalog;
 pub mod context;
 pub mod discover;
 pub mod evidence;
@@ -114,6 +115,8 @@ impl Receipt {
 
 pub struct Store {
     db: AnyConnection,
+    // Only catalog() can restrict reads, to a list of verified integer event IDs.
+    scope: Option<String>,
     actor: String,
     postgres_endpoint: Option<(String, u16)>,
 }
@@ -178,6 +181,7 @@ impl Store {
             )
         };
         let mut store = Self {
+            scope: None,
             db,
             actor,
             postgres_endpoint,

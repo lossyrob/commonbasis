@@ -23,6 +23,7 @@ import discover
 import guided
 import impact
 import investigation
+import knowledge
 import participation
 import reconsider
 import reconcile
@@ -901,6 +902,9 @@ def local_recovery(home, launcher):
     related.exercise(home, run)
     investigation.verify(home, launcher, run, run)
     derivation.verify(home, launcher, run)
+    knowledge.verify(home, launcher, run)
+    example = Path(__file__).resolve().parents[1] / "tools/derivation/replies/replay.py"
+    subprocess.run([sys.executable, "-B", example, launcher], check=True, timeout=180)
     workstream.exercise(home, run)
     discover.exercise(home, run)
     guided.exercise(home, run)
@@ -1003,6 +1007,7 @@ def postgres_recovery(container, url, ca, password):
         related.exercise(home, original, client(second, exe, "team", password))
         investigation.verify(second, exe, original, client(second, exe, "team", password), "team", password)
         derivation.verify(second, exe, original, "team", password)
+        knowledge.verify(second, exe, original, "team", password, postgres=(container, url, ca))
         workstream.exercise(home, original, client(second, exe, "team", password))
         discover.exercise(home, original, client(second, exe, "team", password))
         guided.exercise(home, original, client(second, exe, "team", password))

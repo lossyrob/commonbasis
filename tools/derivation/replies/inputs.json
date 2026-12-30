@@ -1,0 +1,26 @@
+{
+  "scope": "Expected request and answer entries at tests/workstream.py:141 in a passing fixture with assertions enabled. Source reading only. Positions are call-site line numbers in execution order. Links are symbolic event IDs in this stream.",
+  "through": "2026-12-30T00:24:04Z",
+  "sources": {
+    "fixture": "ff6d49d496ce53304cf5ae6176b5ed929e359117 tests/workstream.py:66-80,106-115,139-166. Requests O and N both ask Confirm A on comparison. Answers A and D both say Done. D uses an earlier basis and explicitly references O."
+  },
+  "inventory": {"O":"returned", "A":"returned", "N":"returned", "D":"returned"},
+  "complete": {
+    "returned": {
+      "members":["O","A","N","D"],
+      "why":"At this lookup the fixture checks the whole request map for this stream at lines 150-164. No later entry or other stream is in scope."
+    }
+  },
+  "records": {
+    "O":{"claims":{"fixture":["request","first","!revised","!answer"]}},
+    "A":{"claims":{"fixture":["answer","!request","!first","!revised"]}},
+    "N":{"claims":{"fixture":["request","revised","!first","!answer"]}},
+    "D":{"claims":{"fixture":["answer","!request","!first","!revised"]}}
+  },
+  "attributes": {
+    "O":{"link":"O","position":"72","check":"comparison"},
+    "A":{"link":"O","position":"107"},
+    "N":{"link":"N","position":"139","check":"comparison"},
+    "D":{"link":"O","position":"140"}
+  }
+}

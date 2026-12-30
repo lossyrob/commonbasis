@@ -6,6 +6,8 @@
 
 For a direct lookup, try [discovery](discovery.md). For a simple contribution, a [sentence and its source](cli.md) can suffice. Use a specialist when you need someone to follow the evidence.
 
+With a [configured project reader](participation.md), expose only the permitted operations to the specialist. The host keeps store access and handles contribution recovery.
+
 ## Give the work to a fresh agent
 
 1. Print the [specialist instructions](../SPECIALIST.md) with `commonbasis skill specialist`. This works offline. On an earlier client, supply that file directly and check the available commands with `--help`.

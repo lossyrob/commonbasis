@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "atoms": {
+    "request": "A workstream request entry.",
+    "answer": "A workstream answer entry, irrespective of the adequacy of its text.",
+    "first": "A request made against the original comparison proposal.",
+    "revised": "A request made against its successor proposal."
+  },
+  "definitions": {
+    "replies-to-v1": {
+      "author": "WS3 outside relationship author",
+      "why": "Match the exact request event in this stream. Identical wording and check names recur across proposals.",
+      "slots": ["request", "reply"],
+      "test": ["all", ["distinct","request","reply"], ["has","request","request"], ["has","reply","answer"],
+               ["same","request","reply","link"], ["before","request","reply","position"]]
+    },
+    "late-old-v1": {
+      "author": "WS3 outside relationship author",
+      "why": "Exercise ambiguity only after a second request for the same check exists on the revised proposal.",
+      "slots": ["old", "new", "reply"],
+      "test": ["all", ["has","old","first"], ["has","new","revised"], ["has","new","request"],
+               ["same","old","new","check"], ["before","old","new","position"],
+               ["before","new","reply","position"], ["use","replies-to-v1","old","reply"]]
+    },
+    "late-v1": {
+      "author": "WS3 outside relationship author",
+      "why": "Require a witness to the full sequence, including the intervening request.",
+      "slots": [],
+      "test": ["some","x",["some","y",["some","z",["use","late-old-v1","x","y","z"]]]]
+    },
+    "early-v1": {
+      "author": "WS3 outside relationship author",
+      "why": "Preserve the first answer separately, before the overlapping request exists.",
+      "slots": [],
+      "test": ["some","x",["some","y",["all",["is","x","O"],["is","y","A"],["use","replies-to-v1","x","y"]]]]
+    },
+    "original-v1": {
+      "author": "WS3 outside relationship author",
+      "why": "Either original reply can establish a response. The guide also requires the separate late check.",
+      "slots": [],
+      "test": ["some","x",["some","y",["all",["is","x","O"],["use","replies-to-v1","x","y"]]]]
+    },
+    "revised-v1": {
+      "author": "WS3 outside relationship author",
+      "why": "Do we have a response specific to the newer request?",
+      "slots": [],
+      "test": ["some","x",["some","y",["all",["is","x","N"],["use","replies-to-v1","x","y"]]]]
+    }
+  }
+}

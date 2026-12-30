@@ -453,17 +453,23 @@ async fn claim_inputs(
     claim: Option<&str>,
 ) -> Result<BTreeMap<String, Scopes>> {
     let mut inputs = BTreeMap::<String, Scopes>::new();
-    let rows = query(
+    // An optional OR prevents SQLite from seeking directly to a selected claim.
+    let filter = if claim.is_some() {
+        "AND claim_id=$3"
+    } else {
+        ""
+    };
+    let sql = format!(
         "SELECT claim_id, receipt_id, CAST(NULL AS TEXT) AS part FROM simplex_claim_input
-         WHERE project_id=$1 AND first_revision <= $2 AND (claim_id=$3 OR $3 IS NULL)
+         WHERE project_id=$1 AND first_revision <= $2 {filter}
          UNION ALL SELECT claim_id, receipt_id, part FROM simplex_claim_part
-         WHERE project_id=$1 AND revision <= $2 AND (claim_id=$3 OR $3 IS NULL)",
-    )
-    .bind(project)
-    .bind(revision)
-    .bind(claim)
-    .fetch_all(db)
-    .await?;
+         WHERE project_id=$1 AND revision <= $2 {filter}"
+    );
+    let mut read = query(&sql).bind(project).bind(revision);
+    if let Some(id) = claim {
+        read = read.bind(id);
+    }
+    let rows = read.fetch_all(db).await?;
     for row in rows {
         inputs
             .entry(row.try_get("claim_id")?)
@@ -737,16 +743,22 @@ impl Store {
     }
 
     pub async fn history(&mut self, project: &Project, through: i64) -> Result<Vec<Publication>> {
-        query(
-            "SELECT * FROM simplex_revision WHERE project_id=$1 AND event <= $2 ORDER BY revision",
-        )
-        .bind(&project.id)
-        .bind(through)
-        .fetch_all(&mut self.db)
-        .await?
-        .into_iter()
-        .map(Publication::read)
-        .collect()
+        let scope = self
+            .scope
+            .as_ref()
+            .map(|ids| format!("AND event IN ({ids})"))
+            .unwrap_or_default();
+        let sql = format!(
+            "SELECT * FROM simplex_revision WHERE project_id=$1 AND event <= $2 {scope} ORDER BY revision"
+        );
+        query(&sql)
+            .bind(&project.id)
+            .bind(through)
+            .fetch_all(&mut self.db)
+            .await?
+            .into_iter()
+            .map(Publication::read)
+            .collect()
     }
 
     pub async fn history_page(
@@ -855,7 +867,15 @@ impl Store {
         } else {
             None
         };
-        let mut watched = claim_inputs(&mut self.db, &project.id, revision, only).await?;
+        let mut watched = if self.scope.is_some() {
+            let mut picked = BTreeMap::new();
+            for key in readings.keys() {
+                picked.extend(claim_inputs(&mut self.db, &project.id, revision, Some(key)).await?);
+            }
+            picked
+        } else {
+            claim_inputs(&mut self.db, &project.id, revision, only).await?
+        };
         watched.retain(|id, _| readings.contains_key(id));
         let (mut challenges, receipts) = self.challenges_for(project, through, watched).await?;
         for (id, claim) in readings {
@@ -1009,7 +1029,7 @@ impl Store {
         mut earlier: Option<&mut BTreeMap<String, Vec<EarlierInputs>>>,
     ) -> Result<(Account, HashMap<Uuid, Receipt>)> {
         let history = self.history(project, through).await?;
-        let revision = history.last().map_or(0, |r| r.revision);
+        let revision = head(&mut self.db, &project.id, through).await?;
         let mut claims = BTreeMap::new();
         let mut considered = BTreeMap::new();
         let mut considered_parts = BTreeMap::<String, BTreeMap<String, Evaluation>>::new();

@@ -378,19 +378,25 @@ impl Store {
         // notes actually start with the marker (including invalid entries).
         let marker = format!("%{}%", PREFIX.trim_end());
         loop {
-            let page = query(
+            let scope = self
+                .scope
+                .as_ref()
+                .map(|ids| format!("AND event IN ({ids})"))
+                .unwrap_or_default();
+            let sql = format!(
                 "SELECT * FROM simplex_receipt
                  WHERE project_id=$1 AND event>$2 AND event<=$3
                  AND (related_id IS NOT NULL OR finding LIKE $4 OR finding LIKE $5 ESCAPE '!')
-                 ORDER BY event LIMIT 500",
-            )
-            .bind(&project.id)
-            .bind(after)
-            .bind(through)
-            .bind(&marker)
-            .bind(r"%\u%")
-            .fetch_all(&mut self.db)
-            .await?;
+                 {scope} ORDER BY event LIMIT 500"
+            );
+            let page = query(&sql)
+                .bind(&project.id)
+                .bind(after)
+                .bind(through)
+                .bind(&marker)
+                .bind(r"%\u%")
+                .fetch_all(&mut self.db)
+                .await?;
             let done = page.len() < 500;
             for row in page {
                 let row = Receipt::read(row)?;
@@ -460,7 +466,7 @@ impl Store {
             present(s)?;
         }
         let history = self.history(project, through).await?;
-        let revision = history.last().map_or(0, |p| p.revision);
+        let revision = super::review::head(&mut self.db, &project.id, through).await?;
         let index = self
             .work_index(project, through, &history, Some(&selector))
             .await?;

@@ -4,6 +4,8 @@ A guide cites Linux step 8. Suppose someone questions that invocation's launcher
 
 [Follow the current citation](launcher.md#citing-an-installed-client) or start at the `guide` check in [the example proposal](../tools/derivation/proposal.json). Try to answer from the [primary sources](comparison.md#reconstruct-the-question) first. Look for uses outside the declared dependencies too.
 
+[Save and rerun an investigation](participation.md) to select the same inputs from the Basis. Try [two requests with identical words](../tools/derivation/replies/README.md) for a different application.
+
 ## Run one pinned reading
 
 Use a trusted checkout, Python 3.9+ and an absolute path to a verified [native client](cli.md). On Windows substitute `python` or `py -3` and use your shell's environment and argument syntax. Text and JSON use UTF-8, including redirected output. Only the optional fixture **creates a new local project and writes a proposal**. Run the following from the checkout with Bash. The first command needs a local build, for example from `cargo build --locked`.

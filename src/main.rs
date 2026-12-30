@@ -263,6 +263,22 @@ enum Command {
         #[arg(long, default_value_t = 50, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },
+    /// Submit a guarded finding from stdin under one verified store identity.
+    Leave {
+        #[arg(long)]
+        actor: String,
+        #[arg(long)]
+        request: Uuid,
+        #[arg(long)]
+        run: String,
+    },
+    /// Opt-in investigation read from a JSON request on stdin. No activity capture.
+    Catalog {
+        #[arg(long)]
+        projection: Option<PathBuf>,
+    },
+    /// Build the optional project catalog from existing receipts and reviews.
+    RebuildCatalog,
     /// Recover a receipt by ID or a previous submission's request key.
     Receipt(ReceiptArgs),
 }
@@ -633,6 +649,50 @@ async fn run(cli: Cli, observation: &mut Option<activity::Capture>) -> Result<Va
     }
     if matches!(command, Command::Project { .. }) {
         return Ok(json!(project));
+    }
+    if matches!(command, Command::Catalog { .. } | Command::RebuildCatalog) {
+        ensure!(
+            guarded && selector == project.id,
+            "catalog requires project UUID and --expect-destination"
+        );
+        if let Command::Catalog { projection } = command {
+            let request = serde_json::from_reader(std::io::stdin().lock())?;
+            return store
+                .catalog(&project, request, projection.as_deref())
+                .await;
+        }
+        return store.rebuild_catalog(&project).await;
+    }
+    if let Command::Leave {
+        actor,
+        request,
+        run,
+    } = command
+    {
+        ensure!(
+            guarded && selector == project.id && store.actor() == actor,
+            "check project, destination and submitting account"
+        );
+        let finding: Finding = serde_json::from_reader(std::io::stdin().lock())?;
+        ensure!(
+            finding.relation.is_none()
+                && finding.part.is_none()
+                && finding.evidence.is_none()
+                && finding.basis.is_none()
+                && !finding.note.trim().is_empty()
+                && !finding
+                    .source
+                    .as_deref()
+                    .is_some_and(|s| s.starts_with("commonbasis:"))
+                && (finding.source_revision.is_none() || finding.source.is_some()),
+            "expected plain finding"
+        );
+        eprintln!("project={} request={request}", project.id);
+        return Ok(json!(
+            store
+                .submit_with_content(&project, finding, request, &run, &build_id()?, None)
+                .await?
+        ));
     }
     let request = activity::request(&command);
     let result = execute(command, &mut store, &project, &selector, expected).await;

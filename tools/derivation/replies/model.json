@@ -1,0 +1,10 @@
+{
+  "format":1,
+  "target":"returned",
+  "checks":{
+    "early":{"goal":"early-v1","source":"tests/workstream.py","revision":"ff6d49d:107-115","next":"Check the original answer before the second request."},
+    "late":{"goal":"late-v1","source":"tests/workstream.py","revision":"ff6d49d:139-166","next":"Check the late answer's request and basis."},
+    "guide":{"goal":"original-v1","source":"docs/workstreams.md#reconstruct-a-delegation","revision":"ff6d49d:26-32","next":"Verify the old response and the late-answer example before citing this regression."},
+    "revised":{"goal":"revised-v1","source":"tests/workstream.py","revision":"ff6d49d:161-165","next":"Seek an answer specific to the revised request before crediting it."}
+  }
+}
