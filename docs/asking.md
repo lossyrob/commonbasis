@@ -20,6 +20,8 @@ For example, ask “Does this scanner edit require another measurement?” and g
 
 ## Check a real answer
 
+When a question crosses records, a trusted specialist can [write a focused query](inquiry.md) and [check which grounds survive](support.md). With a separate grant and instruction the specialist can [leave reusable evidence for another team](upkeep.md) and help a decision owner revisit it before acting.
+
 **Keep the independent-client test while measuring where time goes.** At [aa7fab9](https://github.com/lossyrob/commonbasis/commit/aa7fab98119d66e7e2c00ac5fb51873031707bea) the Linux job spent 16m02s of 23m49s in its TLS step. You can check two separate claims.
 
 - [The Rust handoff](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/tests/handoff.rs#L446-L478) is ignored in an ordinary Cargo test run. [The workflow](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/.github/workflows/cli.yml#L53-L65) invokes a separate [driver](https://github.com/lossyrob/commonbasis/blob/aa7fab98119d66e7e2c00ac5fb51873031707bea/tests/postgres.py#L65-L80) that runs it.

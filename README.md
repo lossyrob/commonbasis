@@ -14,8 +14,6 @@ Changing a test or a shared assumption? [Find decisions and checks it could affe
 
 To [leave a margin note and reuse a saved investigation](docs/participation.md), try the opt-in project reader. A specialist can take a question and one clue.
 
-When a question crosses records, a trusted specialist can [write a focused query](docs/inquiry.md) and [check which grounds survive](docs/support.md). With a separate grant the specialist can [leave reusable evidence for another team](docs/upkeep.md) and help a decision owner revisit it before acting.
-
 Working with a team that uses different tools? [Hand off selected evidence and trace a return](docs/exchange.md). Each team can check the premises and keep its own decision.
 
 Need help tracing a decision? [Ask a specialist](docs/asking.md). Give a fresh agent the output of `commonbasis skill specialist`, the project and one clue. Ask for sources you can check yourself.
