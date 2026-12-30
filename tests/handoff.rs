@@ -758,6 +758,23 @@ fn reviewed_history(writer: &Path, reader: &Path) {
     assert_eq!(view(&[]), initial);
     assert_eq!(preview(&change), proposed);
     let unrelated = ok(reader, &["--project", id, "note", "Unrelated report"]);
+    // The preview digest is unchanged. A full cutoff must still invalidate
+    // approval, with no committed publication or consumed event number.
+    assert_eq!(preview(&change), proposed);
+    for pin in [
+        initial["pin"].as_str().unwrap(),
+        &format!("rev:{id}:0"),
+        &format!("at:{id}:1:2"),
+        &format!("at:{}:0:2", Uuid::new_v4()),
+    ] {
+        rejected(
+            writer,
+            &[&publish[..], &["--expect-pin", pin]].concat(),
+            "stale_pin",
+        );
+    }
+    assert_eq!(view(&[])["through"], 2);
+    // Ordinary publishers can still proceed after the unrelated arrival.
     let [one, two] = race([writer, reader], &publish);
     assert_eq!(one, two);
     assert_eq!(one["revision"], 1);
@@ -959,18 +976,30 @@ fn reviewed_history(writer: &Path, reader: &Path) {
     // A whole disposition for another claim does not close run's challenge.
     change["base"] = 3.into();
     change["inputs"][0]["receipt"] = later["receipt"].clone();
+    let approved = carried["pin"].as_str().unwrap();
+    change["holds"] = format!("Results at {approved}").into();
     let disposition = preview(&change);
-    ok(
+    let request = Uuid::new_v4().to_string();
+    let command = [
+        "--project",
+        id,
+        "publish",
+        path,
+        "--digest",
+        disposition["digest"].as_str().unwrap(),
+        "--request",
+        &request,
+    ];
+    let approved_args = [&command[..], &["--expect-pin", approved]].concat();
+    rejected(
         writer,
-        &[
-            "--project",
-            id,
-            "publish",
-            path,
-            "--digest",
-            disposition["digest"].as_str().unwrap(),
-        ],
+        &[&approved_args[..], &["--expect-reviewer", "wrong account"]].concat(),
+        "reviewer_changed",
     );
+    let account = ["--expect-reviewer", first["actor"].as_str().unwrap()];
+    let guarded = [&approved_args[..], &account].concat();
+    let published = ok(writer, &guarded);
+    assert_eq!(published["change"], change);
     let open = ok(reader, &["--project", id, "reports", "--pending"]);
     assert_eq!(open["reports"].as_array().unwrap().len(), 1);
     let report = &open["reports"][0];
@@ -985,4 +1014,17 @@ fn reviewed_history(writer: &Path, reader: &Path) {
         view(&[])["claims"]["run"]["challenges"],
         serde_json::json!([later])
     );
+
+    // Recovery checks the original cutoff, even after the head advanced.
+    let next = ok(reader, &["--project", id, "note", "Later arrival"]);
+    let head = view(&[]);
+    assert_eq!(head["through"], next["event"]);
+    assert_eq!(ok(writer, &guarded), published);
+    let moved = ["--expect-pin", head["pin"].as_str().unwrap()];
+    rejected(
+        writer,
+        &[&command[..], &account, &moved].concat(),
+        "request_conflict",
+    );
+    assert_eq!(view(&[]), head);
 }

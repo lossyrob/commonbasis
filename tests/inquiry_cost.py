@@ -76,7 +76,7 @@ def probes(project, count, tail, container):
     for _ in range(2):
         yield from init()
         yield head(end)
-    for after in [count] + ([count+WIDTH] if tail else []):
+    for after in [count] + ([count+WIDTH] if tail > WIDTH else []):
         yield from init()
         yield head(end)
         yield head(after)

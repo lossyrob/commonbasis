@@ -8,6 +8,8 @@ For a direct lookup, try [discovery](discovery.md). For a simple contribution, a
 
 With a [configured project reader](participation.md), expose only the permitted operations to the specialist. The host keeps store access and handles contribution recovery.
 
+If the host offers [focused investigation](focus.md), let the specialist choose the question, open the originals and return a short recommendation. Ask which observation still supports it and which obligation remains open. With a separate contribution grant, [save a useful distinction](stewardship.md) for another team. A second reader can [verify an original](application.md) even without the first reader’s private view.
+
 ## Give the work to a fresh agent
 
 1. Print the [specialist instructions](../SPECIALIST.md) with `commonbasis skill specialist`. This works offline. On an earlier client, supply that file directly and check the available commands with `--help`.

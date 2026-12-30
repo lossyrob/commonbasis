@@ -26,7 +26,8 @@ CAP = 8 * 1024 * 1024
 def pack(path):
     with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as archive:
         for name in ("basis", "compare", "exchange", "geometry", "relations", "investigate", "maintain_subjects",
-                     "projection", "inquiry", "query_worker", "support", "upkeep"):
+                     "projection", "inquiry", "query_worker", "support", "upkeep",
+                     "focus", "focus_brief", "stewardship", "application", "reference"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")
 
@@ -72,7 +73,7 @@ class Host:
     """One configured endpoint. A delegate gets access to handle(), never this object."""
 
     def __init__(self, client, backend, project_id, destination, *, journal=None,
-                 reporter="anonymous", unattended=False, view=None, use_id=None):
+                 reporter="anonymous", unattended=False, view=None, use_id=None, stewardship=None):
         require(Path(client).is_absolute() and str(uuid.UUID(project_id)) == project_id,
                 "supply a trusted client and project UUID")
         self.base = [str(client), "--backend", backend, "--project", project_id,
@@ -84,6 +85,7 @@ class Host:
         self.journal = journal
         self.view = view
         self.use_id = use_id
+        self.stewardship = stewardship
         self.reporter = reporter
         self.cost = dict(calls=0, bytes=0, hits=0, loaded=0, scanned=0, keys=0)
 
@@ -114,6 +116,8 @@ class Host:
         require(keys or proposal or select, "empty lookup")
         request = dict(at=at, keys=sorted(set(keys)), follow=follow, replies=replies,
                        select=select, proposal=proposal)
+        if any(k.startswith("mention:") for k in request["keys"]):
+            request["expect_mentions"] = True
         if projection is None:
             page = self.native("catalog", data=request)
         else:
@@ -145,10 +149,10 @@ class Host:
     def leave(self, words, source=None, revision=None):
         return self.dispatch(plain(words, source, revision))
 
-    def dispatch(self, note):
+    def dispatch(self, note, *, actor=None):
         # The journal is a private host outbox. It is never an input to an investigation.
         try:
-            ticket = self.ticket(note)
+            ticket = self.ticket(note, actor)
             require(self.journal is not None, "submission requires a host outbox")
             path = self.journal / ticket["request"]
             with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
@@ -680,6 +684,18 @@ def handle(host, role, command):
     if role == "read" and op in ("query", "replay", "inspect-event"):
         import inquiry
         return inquiry.handle(host, op, request)
+    if role == "read" and op in ("orient", "focus", "expand", "refresh-focus"):
+        import focus
+        return focus.handle(host, op, request)
+    if op == "apply-review" and role in ("use", "read"):
+        import application
+        return application.apply(host, **request)
+    if op == "verify-reference" and role == "read":
+        import reference
+        return reference.verify(host, **request)
+    import stewardship
+    if op in stewardship.OPS:
+        return stewardship.handle(host, role, command)
     import upkeep
     if op in upkeep.OPS:
         return upkeep.handle(host, role, command)
@@ -717,6 +733,7 @@ def main():
         p.add_argument("--" + option, required=True)
     p.add_argument("--journal", type=Path)
     p.add_argument("--view-config", type=Path)
+    p.add_argument("--stewardship-config", type=Path)
     p.add_argument("--use-id")
     p.add_argument("--reporter", default="anonymous")
     p.add_argument("--unattended-keychain", action="store_true")
@@ -724,6 +741,7 @@ def main():
     try:
         host = Host(args.client, args.backend, args.project, args.expect_destination,
                     reporter=args.reporter, journal=args.journal, unattended=args.unattended_keychain,
+                    stewardship=strict(args.stewardship_config.read_bytes()) if args.stewardship_config else None,
                     view=strict(args.view_config.read_bytes()) if args.view_config else None,
                     use_id=args.use_id)
         result = handle(host, args.role, strict(sys.stdin.buffer.read(CAP + 1)))

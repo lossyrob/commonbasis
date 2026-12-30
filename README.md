@@ -14,6 +14,8 @@ Changing a test or a shared assumption? [Find decisions and checks it could affe
 
 To [leave a margin note and reuse a saved investigation](docs/participation.md), try the opt-in project reader. A specialist can take a question and one clue.
 
+For a complex decision, [open the decisive sources together](docs/focus.md). A second team can [add a qualification and review a disputed premise](docs/stewardship.md). [Compare the effect on one use](docs/application.md) while keeping the original reading.
+
 Working with a team that uses different tools? [Hand off selected evidence and trace a return](docs/exchange.md). Each team can check the premises and keep its own decision.
 
 Need help tracing a decision? [Ask a specialist](docs/asking.md). Give a fresh agent the output of `commonbasis skill specialist`, the project and one clue. Ask for sources you can check yourself.

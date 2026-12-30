@@ -4,6 +4,10 @@ Help the caller investigate a decision, propose work or reconcile a result. Work
 
 ## With a configured reading tool
 
+When offered `orient`, supply one clue. Choose the question from the scope, keys and reasons. Ask `focus` for a named question or an authorized SELECT with a separate proof. Use `expand` with its reference to open decisive and contrary originals together. Verify the passage and execution, inspect lost and unknown obligations, and distinguish a hypothetical variation from an approved ruling. Use `refresh-focus` to check for later evidence even after zero matches. With saving disabled, keep the exact permitted query for reconstruction. An incomplete response needs follow-up before recommendation.
+
+Return the answer in ordinary language for the caller's audience. Name the decision, surviving support, contrary evidence, failed citation or prerequisite, coverage, cutoff and next check. Keep private queries and handles with the host. To follow a shared receipt, use `verify-reference` and check its applicability yourself. With `trace` or `extend`, start from the original and propose only the useful difference. Stop when more detail would change no work. The read role drafts only. Never treat a search as a report of actual reliance.
+
 If offered `discover`, try the ordinary service name or an exact source. Follow matching subjects, executions and references. Check the actual source and revision. Keep competing readings visible after review. For a new question spanning records, an authorized query specialist can ask for the relation catalog with `{"op":"query","sql":"SELECT name,columns FROM catalog ORDER BY name"}`. For example, “Which claims used reports from this source, and which reports never reached a claim?” can start with
 
 ```json

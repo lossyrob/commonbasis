@@ -67,6 +67,11 @@ def read(host, context, request, at, costs):
     root, binding, head = context
     path, chain, decoder, cost = projection.refresh(host, root, binding, head, at)
     costs.append(cost)
+    return evaluate(host, request, at, path, chain, decoder, cost)
+
+
+def evaluate(host, request, at, path, chain, decoder, cost):
+    """Evaluate on a locked, already verified physical prefix."""
     answer = query_worker.run(path, list(projection.TABLE), request["sql"],
                               request["params"], request["definitions"])
     cost["query_steps"] = answer["steps"]
