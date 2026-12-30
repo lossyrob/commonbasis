@@ -45,7 +45,11 @@ Example requests, each on its own invocation. Use the actual names and pin from 
 {"op":"ask","name":"launcher","before":"EARLIER_PIN"}
 ```
 
-`find` searches labels and words in saved questions including earlier and unselected versions. A hit is a lead. `ask` uses the reviewed selection at its cutoff. Omit `at` for a fresh read. Repeat a fixed read with the same pin, name, check, action and evaluator. Use an action name from `actions` for `remove`, never a result ID. The calculation omits only the producer's declared members at the specified target. Verify that mapping against the revision under discussion. A changed producer or missing binding can make the historical analogy inapplicable.
+`find` searches labels and words including earlier and unselected versions. Use the saved `name` in `questions`. The `matched` words explain the hit. For example, `cli` can match a source for `launcher`. Follow its `read` for the reviewed selection at that cutoff. Check the status first. A draft alone gives no reviewed answer. A match confined to a past version or draft can lead to a different current use. Narrow broad results. An empty search can miss different wording.
+
+Omit `at` for a fresh read. Repeat a fixed read with the same pin, name, check, action and evaluator. Use an action name from `actions` for `remove`, never a result ID. The calculation omits only the producer's declared members at the specified target. Verify that mapping against the revision under discussion. A changed producer or missing binding can make the historical analogy inapplicable.
+
+For work with another maintainer, [exchange a selected question and trace a return](exchange.md). Incoming replies appear as unreviewed leads on the originating question. Inspect the current artifact even if the report names an earlier one.
 
 On submission the host saves the exact finding, original actor, destination, project and request in its private outbox before dispatch. If the process stops, inspect that outbox. A known failure before dispatch, unknown return and conflicting finding are different outcomes. Check the whole finding including any source revision. Never resend on a lookup hit. Only an authorized maintainer may use `recover` with `retry:true` after a verified miss on the original store under the same actor. A restored copy or different account cannot settle the original write. Keep the original audience and retain or clear outbox files according to its policy.
 
@@ -62,6 +66,8 @@ Run the [independent request and reply example](../tools/derivation/replies/READ
 5. `amend` takes the question name, `parent` manifest receipt and `changes` mapping part names to replacement values. Keep the returned draft separate. Use `ask` with `before` to compare, or give `changes` to try a premise without saving it. Inspect effects on the whole decision before selecting a revision. `export` returns model, evidence, libraries, policy and actions for file interchange. Preserve the project history for exact replay.
 
 ## Bound the read and recover
+
+At [ea215e4](https://github.com/lossyrob/commonbasis/discussions/219#discussioncomment-20892060) the previous client [wrote a report found across index rebuild](https://github.com/lossyrob/commonbasis/discussions/219#discussioncomment-20891089). The [post-selection restore checks](https://github.com/lossyrob/commonbasis/blob/ea215e4/tests/knowledge.py#L254-L324) support a separate claim about recovering the saved investigation. For an older writer on a restored copy, verify the combined sequence on that copy before relying on it.
 
 On a disposable store or with explicit store approval, send `{"op":"index"}` to the maintainer. This installs two optional tables if absent and rebuilds the selected project's index transactionally. The reader ignores earlier trial indexes that lacked malformed entry coverage. Rebuild on upgrade under the same authority. The schema 4 client, note path and receipts are unchanged. Project text and derived terms remain sensitive. Protect the tables and backups like project data. A read never installs the index.
 
