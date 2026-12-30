@@ -218,27 +218,15 @@ def contribute(host, record, draft=False):
 
 
 def interval(host, before, at):
-    """Single bounded native page. Never advance past a continuation."""
-    _, project, revision, offset = before.split(":")
-    end_rev, end = map(int, at.split(":")[2:])
-    reviewed, start = int(revision), int(offset)
-    page = host.native("changes", "--after", before, "--at", at, "--limit", "500")
-    require((page["pin"], page["project"], page["after_revision"], page["after"],
-             page["revision"], page["through"], page["read_through"], page["next_cursor"])
-            == (at, project, reviewed, start, end_rev, end, end, None) and project == host.project
-            and len(page["events"]) == end - start, "unexamined interval or continuation")
-    for event, entry in enumerate(page["events"], start + 1):
-        require(entry["event"] == event, "gap in interval")
-        if entry["kind"] == "publication":
-            reviewed += 1
-            require(entry["revision"] == reviewed and entry["change"]["project"] == project,
-                    "review gap in interval")
-        else:
-            require(entry["kind"] == "receipt" and entry["project"] == project
-                    and entry.get("received_under", reviewed) == reviewed, "receipt gap in interval")
-            decode(entry)
-    require(reviewed == end_rev, "missing publication")
-    return end - start
+    """Use the same fixed-end and page continuity checks as the private view."""
+    from projection import pages
+    count = 0
+    for rows in pages(host, before, at):
+        for entry in rows:
+            if entry["kind"] == "receipt":
+                decode(entry)
+        count += len(rows)
+    return count
 
 
 def lookup_keys(clue, receipt, subject, condition, execution, source, use):

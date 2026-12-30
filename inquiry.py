@@ -12,7 +12,7 @@ import query_worker
 import support
 
 
-ENGINE = "inquiry/1"
+ENGINE = "inquiry/2"
 
 
 def recipe(config, name=None, *, sql=None, params=None, definitions=None, key=None, proof=None):
@@ -80,14 +80,15 @@ def read(host, context, request, at, costs):
     with closing(projection.store(path)) as db:
         db.execute("PRAGMA query_only=ON")
         db.execute("PRAGMA trusted_schema=OFF")
-        gaps = [f"event {event}: {reason}" for event, reason in
-                db.execute("SELECT event,reason FROM gaps ORDER BY event LIMIT 33")]
-        if len(gaps) > 32:
-            gaps[-1] = "further gaps, inspect the gaps relation"
         proof = None
         if request["scope"] is not None:
             proof = support.check(db, request["scope"], at)
-            gaps.extend(proof["gaps"])
+            gaps = proof["gaps"]
+        else:
+            gaps = [f"event {event}: {reason}" for event, reason in
+                    db.execute("SELECT event,reason FROM gaps ORDER BY event LIMIT 33")]
+            if len(gaps) > 32:
+                gaps[-1] = "further gaps, inspect the gaps relation"
     cost["candidates"] = proof["candidates"] if proof else 0
     cost["decoded"] += proof["decoded"] if proof else 0
     versions = dict(decoder=decoder, query=digest(request), engine=ENGINE, sqlite=sqlite3.sqlite_version,

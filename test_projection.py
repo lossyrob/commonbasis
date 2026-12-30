@@ -72,6 +72,65 @@ class Inquiry(TestCase):
     def replay(self, key):
         return basis.handle(self.host, "read", dict(op="replay", reading=key))
 
+    def test_fork_only_affects_reached_family(self):
+        from test_upkeep import FACT
+        self.host.append(upkeep.finding(FACT))
+        earlier = self.host.events[-1]["receipt"]
+        for value in ("V3", "V4"):
+            self.host.append(upkeep.finding(dict(FACT, passage=value, previous=earlier)))
+        self.host.append()
+        read = self.query(name="test")
+        self.assertFalse(read["gaps"])
+        self.assertEqual(read["support"]["uses"]["retire"]["goal"]["impact"], "survives")
+        self.assertEqual(self.query(sql="SELECT * FROM successors ORDER BY event")["matches"],
+                         [dict(event=3, prior=2), dict(event=4, prior=2)])
+        scope = self.host.view["queries"]["test"]["scope"]
+        for row in self.host.events[1:4]:
+            scope["population"]["waiver"]["receipt"] = row["receipt"]
+            read = self.query(name="test")
+            self.assertIn("competing successors of event 2", read["gaps"])
+            self.assertEqual(read["support"]["uses"]["retire"]["goal"]["impact"], "unknown")
+            self.assertEqual({r["event"] for r in read["support"]["leads"]}, {2, 3, 4})
+
+    def test_exclude_only_the_examined_unreached_finding(self):
+        finding = dict(note=projection.MARK + "[]")
+        self.host.append(finding)
+        rid = self.host.events[-1]["receipt"]
+        scope = self.host.view["queries"]["test"]["scope"]
+        scope["accounted"] = {rid: "Ignored"}
+        self.assertTrue(self.query(name="test")["gaps"])
+        item = dict(finding=inquiry.digest(finding), reason="Test of the marker in an unrelated manual")
+        scope["outside"] = {rid: item}
+        read = self.query(name="test")
+        self.assertFalse(read["gaps"])
+        self.assertEqual(read["support"]["outside"][rid]["reason"], item["reason"])
+        self.assertTrue(self.query(sql=self.sql)["gaps"])
+        with mock.patch.dict(item, finding="wrong"), self.assertRaisesRegex(ValueError, "different finding"):
+            self.query(name="test")
+        scope["population"]["waiver"]["receipt"] = rid
+        self.assertTrue(self.query(name="test")["gaps"])
+
+    def test_catalog_interval_pages_or_fails_closed(self):
+        before = self.host.head()["pin"]
+        for _ in range(501):
+            self.host.append()
+        at = self.host.head()["pin"]
+        self.host.interrupt = True
+        with self.assertRaisesRegex(ValueError, "page lost"):
+            upkeep.interval(self.host, before, at)
+        self.host.interrupt = False
+        self.host.race = True
+        self.assertEqual(upkeep.interval(self.host, before, at), 501)
+        with mock.patch.dict(self.host.events[501], received_under=1), self.assertRaises(ValueError):
+            upkeep.interval(self.host, before, at)
+        native = self.host.native
+
+        def broken(*args):
+            return dict(native(*args), next_cursor="incorrect")
+
+        with mock.patch.object(self.host, "native", broken), self.assertRaisesRegex(ValueError, "cursor"):
+            upkeep.interval(self.host, before, at)
+
     def test_fixed_end_and_crossing_empty_interval(self):
         self.host.race = True
         old = self.query(name="test", save=True)

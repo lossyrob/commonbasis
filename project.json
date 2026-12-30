@@ -1382,17 +1382,17 @@
     "inquiryGuide": {
       "source": "docs/inquiry.md",
       "observed": "An authorized specialist can compose a new question, inspect a selected event and revisit a retained reading. Private retention requires a full project grant.",
-      "sha256": "b65d829eaf8e542ce359b078e936ff7d2cc840462a8ef88780ac2575336a2d03"
+      "sha256": "17a36e17c603d8592244703f3b7ce334d065567deff3c8e64fc53b6bc2cec2df"
     },
     "inquiryHost": {
       "source": "inquiry.py",
       "observed": "Replay keeps the earlier definitions and cutoff. A fresh comparison separates changes under prior definitions from an alternative reading.",
-      "sha256": "49c71fc56c7826ef502a680397214442e6733c991d0f0af61d9c7ce52ce3e363"
+      "sha256": "8c079e1c93c817d5d9f64051da85a6192ac1c7ddccf8c829736f971fa0755f65"
     },
     "inquiryFacts": {
       "source": "projection.py",
       "observed": "The private view advances only over a checked interval. Changed decoders require a new import.",
-      "sha256": "2a2f5ad00bfc6add7e7abbe7c9539d9743e45847e6090b1830eeaff3a4d75609"
+      "sha256": "47dc851271ac096897ace42acb2b9460540da1bbfc659ad8774d162c08958a05"
     },
     "inquiryWorker": {
       "source": "query_worker.py",
@@ -1402,22 +1402,22 @@
     "inquirySupport": {
       "source": "support.py",
       "observed": "The author’s row filter cannot remove objections or uses from the separate evidence check. Coverage depends on the supplied population and definitions.",
-      "sha256": "77df0844042bcfa42217360a6c5d71c6d85320a82d4266efbe52d3701d288653"
+      "sha256": "0799d5bf3986e6b7dd1815c82b51ce9572fa63c3d270ea1d0e2c2dfd5df5a417"
     },
     "upkeepGuide": {
       "source": "docs/upkeep.md",
       "observed": "The specialist can leave just the distinction needed by the next decision. Confirm the authority and effect with the owner.",
-      "sha256": "077457720eeec64a3b24779dd64111c00e4c73e436681f3da7cc2b5335a29e91"
+      "sha256": "441aa92c0ff9cf14625948bde73b8328b34d2e94a4a197b82b3880175dc29430"
     },
     "upkeepHost": {
       "source": "upkeep.py",
       "observed": "Discovery and a fresh decision check preserve pending reports and unknowns. An opportunity alone cannot establish reliance.",
-      "sha256": "068854f17b21a1d5045469df955612ccdf3838b60781b6e4e78aa895d8a37630"
+      "sha256": "5c7dac533911f0e24b5cae5e62c819dfb14289d1a6f8e99025324c6ce5018de2"
     },
     "inquiryChecks": {
       "source": "docs/inquiry-checks.md",
       "observed": "Controlled counts distinguish new bodies, measurements of native probes and proof visits from cold import.",
-      "sha256": "c27c192850dfd848ae293e8dd7f9f975c36d12e7f4af620240168309b97313a6"
+      "sha256": "3680e98566551ea48033f69446c434f62ae8c2f91337051c02fcaeccbd56409a"
     },
     "changesFeed": {
       "source": "src/store/review/changes.rs",

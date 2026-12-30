@@ -207,6 +207,9 @@ def exercise(home, exe, count, server):
         assert not data["rebuild"] and data["pages"] == 1 + bool(tail) and data["decoded"] == tail
         assert costs["calls"] == data["pages"]+2 and steps
         rows, plans = visits(store, container, project, count, tail)
+        # Separate, unmetered catalog-reader continuity check on the same feed.
+        if tail:
+            assert upkeep.interval(host, initial["at"], result["at"]) == tail
         result = dict(count=count, tail=tail, native=rows, plans=plans, validation_steps=steps,
                       answer_bytes=len(basis.encode(result)), bytes=costs["bytes"], ms=elapsed,
                       calls=costs["calls"], **data)

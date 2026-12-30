@@ -52,11 +52,14 @@ Try this on the investigation sample below. Change the locator in the parameters
 | `entries`, `obligations`, `dependencies` | Declared workstream actions, proposal checks and referenced checks. Check actual status, challenges, invalid entries and acceptance with the native workstream reader at the same pin. |
 | `knowledge`, `bindings`, `names`, `editions` | Immutable part values, manifest-to-part receipt bindings, search keys, exchange packets. Verify the selected version and dated decision with the original reader. A proposal can remain unselected. |
 | `subjects`, `conditions`, `refs` | Specialist records by subject, condition or referenced receipt. Join `knowledge.execution_id` for the issuing system, project, run and attempt. A shared label alone cannot identify reliance. |
+| `successors` | Each valid correction or recorded step by event and its earlier event (`prior`). Group by `prior` and check for more than one successor before choosing an account. Both records remain available. |
 | `gaps` | Unresolved decodes and unsupported declarations. Read the original records. An empty table cannot establish that all uses or objections were recorded. |
 
 Use `{"op":"inspect-event","event":7,"at":"FULL_PIN"}` for the native event stored at that cutoff. Confirm critical passages against the authoritative source. Supply the same `at` on follow-ups. The first read fixes an end before paging. Later arrivals require a fresh request. Check the reported scope, versions, gaps and full pin even after an empty result. The host suppresses native activity recording for these operations. Follow local retention policy for queries, private readings and abandoned builds.
 
 For a [support calculation](support.md) add `"proof":"guide"` with a host-provided definition. Or give `{"op":"query","name":"guide"}` for its preconfigured question. The proof uses the full declared population independently of your SELECT. Missing premises can leave a conclusion unknown. Query limits or a failed refresh mean no usable new reading.
+
+A plain SELECT reports unresolved decodes across the view. It makes no assertion about the completeness of your search or the choice between competing accounts. On a checked question, read `support.outside` when present. The reported gaps and any host exclusions apply to the proof's declared scope only, even if your SELECT ranges more widely.
 
 ## Repeat or revise
 

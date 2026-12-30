@@ -152,7 +152,30 @@ def verify(host, home, run, call):
     assert call("read", "discover", subject="old-registry") == evidence
     with TemporaryDirectory(dir=home) as directory, patch.object(upkeep, "clock", return_value=ACTION["date"]):
         integrated(owner, directory)
+        unrelated_fork(owner)
     print("Upkeep round trip", host.base[2], flush=True)
+
+
+def unrelated_fork(owner):
+    """Use the actual grants to correct an account unrelated to the saved question."""
+    from test_support import recovery
+    owner.use_id = "independent-check"
+    question = owner.view["queries"]["startup"]
+    question["scope"] = recovery()
+    fact = dict(OBSERVATION, source="other.log#L2", subjects=["other"], execution=dict(RUN, run="elsewhere"))
+    first = upkeep.contribute(owner, fact)["receipt"]
+    reg = dict(OPEN, reader="query", question="startup", conditions=["isolation"], use=owner.use_id)
+    record(owner, reg)
+    for passage in ("V3", "V4"):
+        upkeep.contribute(owner, dict(fact, passage=passage, previous=first))
+        result = upkeep.recheck(owner, use=reg["use"], current=upkeep.binding(reg))
+        assert not result["incomplete"], result
+        uses = result["answer"]["support"]["uses"]
+        assert uses["presence"]["goal"]["impact"] == "survives"
+        assert uses["retire"]["goal"]["impact"] == "lost_last"
+    question["scope"]["population"]["waiver"]["receipt"] = first
+    result = upkeep.recheck(owner, use=reg["use"], current=upkeep.binding(reg))
+    assert result["incomplete"] and any("competing" in gap for gap in result["answer"]["gaps"])
 
 
 def integrated(owner, directory):
@@ -216,6 +239,9 @@ def integrated(owner, directory):
 
 
 def restored(host):
+    competing = upkeep.discover(host, subject="other")
+    assert competing["gaps"] and len(competing["forks"]) == 1
+    assert len(next(iter(competing["forks"].values()))) == 2
     recovered = upkeep.discover(host, use="switch-west")
     assert not recovered["gaps"] and len(recovered["structured_objections"]) == 2
     values = [r["value"] for r in recovered["records"] if r["value"]]

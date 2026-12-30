@@ -6,6 +6,7 @@ are host inputs. A project record can raise a question, never supply executable 
 
 from collections import defaultdict
 from heapq import heapify, heappop, heappush
+import json
 
 from compare import fields, index, inventory, require, text
 from geometry import walk
@@ -13,7 +14,7 @@ from investigate import digest, encode
 from relations import Relations, combine, identifiers, leaf, sequence
 from upkeep import execution_id
 
-EVALUATOR = "relations/support-3"
+EVALUATOR = "relations/support-4"
 
 
 def span(body, part):
@@ -41,6 +42,7 @@ class Candidates:
         self.origins = defaultdict(set)
         self.references = defaultdict(set)
         self.attempts = defaultdict(set)
+        self.outside = {}
 
     def rows(self, sql, *params):
         for row in self.db.execute(sql, params):
@@ -123,10 +125,30 @@ class Candidates:
                         self.settled[child].add(reviewed_source)
         return reached
 
+    def coverage(self, scope):
+        # A malformed envelope may have hidden its identity. Only the host
+        # can exclude that exact finding from the current proof domain.
+        excluded = index(scope.get("outside", {}), True)
+        unresolved = 0
+        for n, reason in self.rows("SELECT event,reason FROM main.gaps ORDER BY event LIMIT ?",
+                                   33 + len(excluded)):
+            if unresolved >= 32:
+                self.gaps.add("further gaps, inspect the gaps relation")
+                break
+            if excluded and n not in self.matches:
+                (receipt, raw), = self.rows("SELECT receipt,raw FROM main.events WHERE event=?", n)
+                if receipt in excluded:
+                    item = excluded[receipt]
+                    fields(item, "finding reason")
+                    require(item["finding"] == digest(json.loads(raw)["finding"]), "different finding")
+                    self.outside[receipt] = dict(event=n, gap=reason, reason=text(item["reason"]))
+                    continue
+            unresolved += 1
+            self.gaps.add(f"event {n}: {reason}")
+        for missing in excluded.keys() - self.outside.keys():
+            self.gaps.add("unconfirmed or relevant exclusion " + missing)
+
     def collect(self, scope):
-        for i, (n, reason) in enumerate(self.rows(
-                "SELECT event,reason FROM main.gaps ORDER BY event LIMIT 33")):
-            self.gaps.add(f"event {n}: {reason}" if i < 32 else "further gaps, inspect the gaps relation")
         evidence = scope["evidence"]
         for source, spec in sorted(index(scope.get("origins", {}), True).items()):
             require(source in evidence["sources"], "unrecognized source origin")
@@ -169,6 +191,14 @@ class Candidates:
                                     source_revision=revision, kind=kind)
             if not receipt:
                 continue
+            for parent, in self.rows("SELECT prior FROM main.successors WHERE event=?", n):
+                self.matches[parent].add("earlier account of " + receipt)
+                if parent not in seen:
+                    queue.append(parent)
+                    seen.add(parent)
+            children = list(self.rows("SELECT event FROM main.successors WHERE prior=? LIMIT 2", n))
+            if len(children) == 2:
+                self.gaps.add(f"competing successors of event {n}")
             for child, in self.rows("SELECT event FROM main.refs WHERE target=?", receipt):
                 self.matches[child].add("reference " + receipt)
                 self.references[child].update(self.origins[n])
@@ -179,6 +209,7 @@ class Candidates:
                 for child in self.replies(receipt, {n: [None]}) - seen:
                     queue.append(child)
                     seen.add(child)
+        self.coverage(scope)
 
     def classify(self, scope):
         # Bind a condition to the actual assertions of that source within
@@ -361,7 +392,7 @@ def derive(scope, issues, gaps):
 def check(db, scope, through):
     """Read the host's complete physical prefix at through, never a later view."""
     fields(scope, "format target evidence libraries population checks executions",
-           ["conditions", "origins", "parts", "challenges", "objections", "accounted"])
+           ["conditions", "origins", "parts", "challenges", "objections", "accounted", "outside"])
     require(type(scope["format"]) is int and scope["format"] == 1, "unsupported proof declaration")
     require(len(encode(scope)) <= 1_000_000, "split the investigation")
     reader = Candidates(db)
@@ -378,7 +409,9 @@ def check(db, scope, through):
                     complete=evidence.get("complete", {}).get(target))
     answer = dict(format=1, evaluator=EVALUATOR, through=through, definition=digest(scope), coverage=coverage,
                   candidates=reader.visits + evaluated, projection_rows=reader.visits, evaluated=evaluated,
-                  decoded=0, gaps=gaps, leads=leads,
+                  decoded=len(reader.outside), gaps=gaps, leads=leads,
                   selections=reader.selections, challenges=issues, uses=uses)
+    if reader.outside:
+        answer["outside"] = reader.outside
     require(len(encode(answer)) <= 8_000_000, "incomplete support, split the investigation")
     return answer

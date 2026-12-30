@@ -15,7 +15,7 @@ import upkeep
 
 # The adapter digest in investigate.py includes that file and maintain_subjects.py.
 # Leave those readers intact. Never copy computed "current" summaries into history.
-FORMAT = "facts/3"
+FORMAT = "facts/4"
 TABLE = {name: TABLES[name] for name in (
     "events", "replies", "suggestions", "reviews", "inputs", "citations", "links",
     "entries", "dependencies", "catalog")}
@@ -25,6 +25,7 @@ TABLE.update(
     conditions="event INTEGER, condition",
     subjects="event INTEGER, subject",
     refs="event INTEGER, target",
+    successors="event INTEGER PRIMARY KEY, prior INTEGER",
     mentions="event INTEGER, identity",
     bindings="event INTEGER, name, part, target",
     editions="event INTEGER, stream, origin, audience, topic, edition, request, kind, previous, packet, reply_id",
@@ -44,6 +45,7 @@ INDEX = {
     "editions": ["stream,edition", "stream,request", "event", "stream,reply_id"],
     "gaps": ["event"], "refs": ["target", "event"], "conditions": ["condition", "event"],
     "mentions": ["identity", "event"], "subjects": ["subject", "event"],
+    "successors": ["prior"],
 }
 WORK = "commonbasis:workstream:v1\n"
 MARK = "commonbasis:knowledge:v1\n"
@@ -197,11 +199,9 @@ def knowledge(db, event):
                     "wrong predecessor")
             if previous not in value.get("refs", []):
                 add(db, "refs", n, previous)
-            prior = db.execute("SELECT k.payload FROM refs r JOIN knowledge k USING(event) "
-                               "JOIN events e USING(event) WHERE r.target=? AND e.source=? LIMIT 513",
-                               (previous, upkeep.SOURCE)).fetchall()
-            if len(prior) > 512 or any(json.loads(raw).get("previous") == previous for raw, in prior):
-                add(db, "gaps", n, "competing or unchecked successors")
+            # A fork is valid history. Keep both edges. Only a question
+            # reaching this family has to resolve competing accounts.
+            add(db, "successors", n, row[0])
     elif kind == "manifest":
         require(target(db, value["receipt"]) == value["proposal"] < n, "wrong proposal")
         for part, ref in value["parts"].items():
@@ -300,15 +300,14 @@ def position(pin, project):
     return int(version), int(end)
 
 
-def advance(host, db, old, end_pin, chain, cost):
-    """Commit only a full interval. A page may split one publication set."""
+def pages(host, old, end_pin):
+    """Consume to exhaustion before relying on any prefix, including empty pages."""
     rev, through = position(end_pin, host.project)
     reviewed, event = position(old, host.project) if old else (0, 0)
     require(event <= through and reviewed <= rev, "store moved backwards, verify generation")
     args = ["--at", end_pin] + (["--after", old] if old else [])
     while True:
         page = host.native("changes", "--limit", "500", *args)
-        cost["pages"] += 1
         rows = page["events"]
         require((page["pin"], page["project"], page["through"], page["revision"],
                  page["after"], page["after_revision"]) ==
@@ -326,16 +325,26 @@ def advance(host, db, old, end_pin, chain, cost):
                         and row["change"]["base"] == reviewed and row["revision"] == reviewed + 1,
                         "invalid publication")
                 reviewed += 1
-            ingest(db, row)
-            cost["decoded"] += 1
-            chain = digest([chain, row])
         require(page["read_through"] == event, "page boundary mismatch")
         token = page["next_cursor"]
         if event == through:
             require(token is None and reviewed == rev, "incomplete end")
-            return chain
+            yield rows
+            return
         require(token == f"changes:{reviewed}:{event}:{end_pin}", "cursor mismatch")
+        yield rows
         args = ["--cursor", token]
+
+
+def advance(host, db, old, end_pin, chain, cost):
+    """Commit only a full interval. A page may split one publication set."""
+    for rows in pages(host, old, end_pin):
+        cost["pages"] += 1
+        for row in rows:
+            ingest(db, row)
+            cost["decoded"] += 1
+            chain = digest([chain, row])
+    return chain
 
 
 def store(path):
