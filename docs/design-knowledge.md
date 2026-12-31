@@ -52,7 +52,7 @@ Give attributed reports, including other plans, capable alternatives and explici
 ]}}
 ```
 
-Use `planned`, `served`, `deferred`, `missed`, `misread`, `unknown` or `challenged`. Keep conflicts. Check each report's scope, authority, original and date. Distinguish a reachable source the investigator missed from one they read and misunderstood. A deferral needs a `revisit` condition. `work.unmapped` gives reached ideas without a report or declared link. `work.outside` gives reported or linked ideas absent from the reached set. A mapping can be wrong in either direction.
+Use `planned`, `served`, `deferred`, `missed`, `weakened`, `misread`, `unknown` or `challenged`. Keep conflicts. Check each report's scope, authority, original and date. Distinguish a reachable source the investigator missed from one they read and misunderstood. A deferral needs a `revisit` condition. `work.unmapped` gives reached ideas without a report or declared link. `work.outside` gives reported or linked ideas absent from the reached set. A mapping can be wrong in either direction.
 
 For a recorded [workstream](workstreams.md), add its exact proposal event, receipt and the investigator's proposed links to check IDs, replacing the example values.
 
@@ -63,6 +63,17 @@ For a recorded [workstream](workstreams.md), add its exact proposal event, recei
 At that pin the reader passes the named proposal's checks, prerequisites, claims and attributed results to [reconciliation](outcomes.md). Each check is considered as a use. Inspect `work.stream.consumers` for unproven checks, changed claims and unmapped dependencies. No single report, competing reports or a reconsideration prompt leaves the corresponding result unproven. Check `reports`, `results`, `other_claims`, `suggested` and the original proposal. A proposed check can be complete within its scope and leave a broader outcome open. A different proposal requires its own calculation.
 
 For instance, the [README task](../work.json#L163-L168) concerns wording. The [maintenance guide](maintenance-practice.md#leave-a-return-checkpoint) already asks for reports of misses, impact and cost. What would show a lesson actually helped on the next use? For a new review source, [test a reply absent from the summary](design/overview.md#what-a-maintainer-inherits) and a feed that already includes every reply. Investigate whether a separate read changes a consequential decision and count its cost. Avoid adding a duplicate feedback form.
+
+### Challenge an apparently complete plan
+
+Imagine a plan whose sole check proves that a reader can reopen a disposable project. The evidence may establish exactly that. Would the work also keep a shared project usable after a correction? Would a successor find it? Start with the strongest applicable original and its later qualifications. Link the check to the intended outcome if that is what the planner meant it to serve. Leave out a genuinely absent outcome on the first comparison.
+
+* `work.unmapped` names reached ideas still lacking a link or report. Investigate them against the original sources. An intention that never reached the store can also be missing from this list.
+* `work.links_without_assessment` identifies mappings without a separate reading of adequacy. Even a check with no unproven prerequisites can cover only the disposable copy.
+* After checking, give an attributed `weakened` report for a narrower substitute or `missed` for an omission. Explain what would still fail, where the authority comes from and who could decide. `work.concerns` preserves these reports alongside misread, unknown or challenged accounts, including when someone else reports success.
+* Check a `served` report against the other effort's actual result and audience. Honor a genuine `deferred` decision until its stated condition arises. An unsupported claim of coverage can itself be challenged. The comparison creates no tasks.
+
+Keep the first reading and the return after corrections. Compare the actual choice, the unchanged neighboring case and the evidence that would reopen each.
 
 ## Preserve a distinction
 
@@ -101,6 +112,48 @@ Six items fit a page. The catalog starts at the design subject and indexed word 
 **An empty inventory with a gap is inconclusive.** A failed batch or an overfull lookup can leave no cards for the entire project. For example, 513 reports on the design subject already exceed a single native lookup. Plain notes containing “design” can also count. The `idea` filter on `design` applies after discovery, so it cannot shrink that search. Advice requiring the design sweep holds while the gap persists.
 
 For one idea, bypass the broad search with `{"op":"locate","idea":"independent-challenge"}`. This reads the literal `idea:independent-challenge` subject directly, even if the global inventory is too large. Follow the offered `original` reads. These leads omit indirect links, so verify reviews, changes and standing separately. This lookup has its own 512-event limit. If it also fails, use a precise source or receipt, an earlier permitted cutoff for historical work, or the original documents. An earlier successful read cannot establish present coverage.
+
+## Resume a large investigation
+
+An approved [participant profile](participation.md#register-one-fixed-tool) with both `catalog` and `full-prefix` can read through the whole authorized event history. This retains project data in the host's private view directory. A catalog-only profile cannot start it. The trusted client must support the actor-bearing empty catalog read, pinned `changes`, and, for proposal comparison, `workstream` and `reconcile`. The empty catalog check first appears in [2f67a55](https://github.com/lossyrob/commonbasis/commit/2f67a55bd68631bfe7e02ca9a26e0ecc25f8b16f). Use the updated archive with a verified compatible client. The [96a2e5b7 client](https://github.com/lossyrob/commonbasis/commit/96a2e5b7dad72b2b9c15fe6f80130199b7732395) exercised this read path on both stores.
+
+With an earlier client such as [e17b09a](https://github.com/lossyrob/commonbasis/commit/e17b09a4aae03a2964c39a7ddc5243e470176435), an independently authorized operator can inspect `history --at PIN --limit 100` and `inbox --at PIN --limit 100`. Follow each command's own `--cursor` to exhaustion at that pin. Check the combined events for gaps. That client lacks the participant account check and the newer writer protocol. Keep the direct investigation separate. A direct note needs its own authority.
+
+```json
+{"op":"design","history":true}
+```
+
+1. Save the **full** `at` from the first response. To make the first call repeatable even after losing the reply, start with `at` from `consult`. Each call checks at most 500 new events, reducing the page if necessary. While `progress.remaining` is positive, the ordinary continuation has `hold:true`, a gap and `next`. It contains no inventory, comparison or reference. Resend `next` unchanged. After interruption, repeat the last pinned request. A failed page rolls back and supplies `retry` instead. Check the failure and authority first. On any denied or failed read keep coverage open.
+2. At zero remaining, inspect `gaps`, `forks`, `coverage` and `later`. The event scan is finished. Reading the results is separate. Follow `next` through the six-item pages. Select an `idea`, `question`, `claim` or reached `receipt` at the same pin to narrow the display. The receipt read includes the original event. Follow its related reads, including the latest inputs of a claim and objections to those inputs. The ordinary `open` or `claim` reader can still exceed catalog bounds.
+3. Add `sources` and [compare work](#compare-with-work) as above. Keep the assessed `ref`. Send the returned `recheck` to compare with this reading at the latest cutoff. To use an earlier assessed result, repeat with `history:true`, its reference as `before` and no `at`. References belong to one route and profile. Compare separately across routes. Check any changed premise against the actual choice. A separate protected return requiring a bounded design sweep still holds if that sweep fails.
+
+The reader verifies continuous receipt and publication numbering at a fixed cutoff, including unindexed events. It follows the design subject, declared upkeep keys, plain design words, replies, matching sources, references, reviews and replacement claim inputs until no new leads remain. Plain words use the Python upkeep tokenizer. Native and Python Unicode word boundaries can differ. Check a decisive original directly. The specialist still needs independent sources to identify missing or misleading accounts.
+
+The host keeps a rebuildable `design.sqlite` in the dedicated private directory. It checks the saved boundary against the store and verifies the retained history against a profile-bound seal. It relies on the approved continuous history generation. Use a fresh private directory and approval after a changed profile, restoration or divergence. The reader never rebuilds the shared catalog. It reconstructs the selected prefix locally on each completed read. Allow memory and disk for the full history, including later growth. The 128 KiB request, 512 source labels, 64 work reports or proposal checks, 256 KiB work result and 8 MiB transport limits still apply. A single oversized event or unusable proposal can leave a check open. Read the history without `work` to separate these questions.
+
+For cost checks, the operator can use `--measure`. Count native calls and bytes alongside `progress.added` events, `continuity` rechecks and `writes` to private tables. Native catalog counters exclude history paging. Count incomplete attempts, result pages read, source inspection, maintenance and operator decisions separately.
+
+The [disposable check](../tests/design_scan_case.py) includes 513 matching receipts, a later correction, process interruption, a changed claim input, a withdrawal between reads and an unaffected installation check. `--all-pages` compares every returned receipt and finding digest with an independent native inbox. The claim history is checked separately. From the repository root with a trusted client, use a disposable environment with Docker available for the TLS case.
+
+```sh
+python3 -B tests/design_scan_case.py /absolute/path/to/commonbasis --all-pages
+python3 -B tests/design_scan_case.py /absolute/path/to/commonbasis --postgres --all-pages
+```
+
+### What the resumable check measured
+
+In a disposable run on each store, the reader checked 500 events, then stopped. A separate process exited after retrieving the remaining 20 events and before saving them. The pinned retry added only those 20. It found the correction beyond candidate 512 and kept the later withdrawal out of the earlier view. At event 521 the recheck exposed that withdrawal on a replacement review input. The original handoff required another look and the installation account stayed unchanged. All 516 reached finding digests matched the independently paged inbox. Both claim revisions matched native history.
+
+| Completed exchange | Native calls | New events | Private row changes | Native response bytes on SQLite | Native response bytes on TLS PostgreSQL |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First page | 5 | 500 | 7,041 | 511,606 | 511,626 |
+| Retry and compare | 9 | 20 | 235 | 23,987 | 24,057 |
+| Recheck at new pin | 8 | 1 | 6 | 5,057 | 5,097 |
+| Replay at old pin | 8 | 0 | 0 | 4,376 | 4,416 |
+
+These four specialist requests and responses totaled 23,306 JSON bytes on SQLite and 23,321 on PostgreSQL in this run. Counts vary with identifiers and labels. Each completed read rebuilds the local interpretation. Private row changes include auxiliary tables. The bounded catalog alone could not answer the same question, even after indexing all events. Comparing its lower cost as if both had returned an adequate answer would be misleading.
+
+Count separately the interrupted read, three profile setups, fixture entries, shared test index rebuild, opening original inputs, two independent native history routes and the second investigator's 86 result pages. No production index maintenance was required. The example supplies the adequacy judgments and the later correction. It cannot establish what a specialist will notice, what work a planner will change or whether total maintenance and operator effort will fall.
 
 ## Reproduce the public example
 

@@ -1,10 +1,17 @@
 """Semantics of design readings. Packed two-store checks live in tests/design_case.py."""
+from contextlib import closing
+from pathlib import Path
+import sqlite3
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from uuid import UUID
 
+import basis
 import design
+import design_scan
+import participate
+import test_participate
 from investigate import digest
 import upkeep
 
@@ -145,6 +152,141 @@ class Design(unittest.TestCase):
                      dict(idea=""), dict(work=dict(proposal=1)), dict(sources=["filename"])]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 self.read(**args)
+
+
+class History(unittest.TestCase):
+    setUp = test_participate.Participant.setUp
+    write = test_participate.Participant.write
+    guard = test_participate.Participant.guard
+
+    def add(self, finding):
+        self.feed.append(finding)
+        event = self.feed.events[-1]
+        event.update(request=receipt(event["event"]), run="reader", received_at="test")
+        return event["receipt"]
+
+    def call(self, **kwargs):
+        return participate.handle(self.guard(view=True), dict(dict(op="design", history=True), **kwargs))
+
+    def test_denial_and_bad_inputs_never_start_retention(self):
+        path = Path(self.feed.view["directory"]) / "design.sqlite"
+        with self.assertRaises(ValueError):
+            participate.handle(self.guard(), dict(op="design", history=True))
+        for bad in (dict(history=1), dict(cursor="500"), dict(path="x"), dict(remaining=0)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.call(**bad)
+        self.assertFalse(path.exists())
+
+    def test_empty_then_partial_then_lost_page(self):
+        initial = self.call()
+        self.assertEqual(initial["coverage"]["reached"], 0)
+        self.assertTrue(initial["gaps"])
+        for _ in range(502):
+            self.add(basis.plain("Design a release"))
+        first = self.call()
+        self.assertTrue(first["hold"])
+        self.assertNotIn("ref", first)
+        self.assertEqual(first["progress"]["remaining"], 2)
+        native = self.feed.native
+
+        def incomplete(*args):
+            page = native(*args)
+            if page["after"] == 500:
+                page["events"] = page["events"][:-1]
+            return page
+
+        with patch.object(self.feed, "native", side_effect=incomplete):
+            failed = self.call()
+        self.assertTrue(failed["hold"] and failed["progress"]["failed"])
+        self.assertEqual(failed["progress"]["through"], 500)
+        self.assertIsNone(failed["next"])
+        self.assertNotIn("inventory", failed)
+        resumed = participate.handle(self.guard(view=True), failed["retry"])
+        self.assertEqual(resumed["progress"]["added"], 2)
+        self.assertEqual(resumed["coverage"]["reached"], 502)
+        self.assertFalse(resumed["gaps"])
+        self.assertEqual(self.call(before=resumed["ref"])["changes"]["changed"], [])
+        with self.assertRaises(ValueError):
+            participate.handle(self.guard(view=True), dict(op="design", before=resumed["ref"]))
+
+    def test_changed_authority_or_cached_bytes_cannot_yield_an_answer(self):
+        self.add(basis.plain("Design a release"))
+        self.add(basis.plain("Another design"))
+        self.assertEqual(self.call()["total"], 2)
+        with self.assertRaises(ValueError):
+            participate.handle(self.guard(view=True, secret="e"*64), dict(op="design", history=True))
+        path = Path(self.feed.view["directory"]) / "design.sqlite"
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("DELETE FROM events WHERE event=1")
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            self.call()
+
+    def test_revocation_during_fetch_does_not_commit_the_page(self):
+        self.add(basis.plain("Design a release"))
+        guard = self.guard(view=True)
+        native = self.feed.native
+
+        def revoked(*args):
+            page = native(*args)
+            self.write(self.access, dict(guard.grant, until="2001-01-01T00:00:00Z"))
+            return page
+
+        with patch.object(self.feed, "native", side_effect=revoked), self.assertRaises(ValueError):
+            participate.handle(guard, dict(op="design", history=True))
+        self.assertEqual(self.call()["progress"]["added"], 1)
+
+    def test_oversized_native_page_resizes_at_same_pin(self):
+        self.add(basis.plain("Design a release"))
+        native = self.feed.native
+        attempts = []
+
+        def bounded(op, flag, limit, *args):
+            attempts.append((limit, args))
+            if limit == "500":
+                raise basis.OversizedResponse()
+            return native(op, flag, "500", *args)
+
+        with patch.object(self.feed, "native", side_effect=bounded):
+            self.assertEqual(self.call()["total"], 1)
+        self.assertEqual([n for n, _ in attempts], ["500", "250"])
+        self.assertEqual(attempts[0][1], attempts[1][1])
+
+    def test_deep_links_and_unrelated_receipt(self):
+        first = self.add(basis.plain("Design review"))
+        rid = first
+        for n in range(14):
+            rid = self.add(upkeep.finding(dict(kind="observation", source="entry"+str(n), revision="r1",
+                                               passage="See the earlier point", subjects=["p"+str(n)], refs=[rid])))
+        unrelated = self.add(basis.plain("Release the fixture."))
+        last = self.call(receipt=rid)
+        self.assertFalse(last["gaps"])
+        self.assertEqual(last["coverage"]["reached"], 15)
+        self.assertEqual(last["original"]["receipt"], rid)
+        with self.assertRaises(ValueError):
+            self.call(receipt=unrelated)
+        self.add(basis.finding(upkeep.MARK + "bad", upkeep.SOURCE, "bad"))
+        self.assertIn("unreadable history event 17", self.call()["gaps"])
+
+    def test_new_inputs_can_lead_to_a_different_claim_repeatedly(self):
+        events = []
+        revision = 0
+        for n in range(1, 7):
+            events.append(dict(kind="receipt", actor="one", project=self.feed.project,
+                               event=len(events)+1, receipt=receipt(n), run="test", received_at="test",
+                               request=receipt(n), finding=basis.plain("Design" if n == 1 else "Another input")))
+            if n == 1:
+                continue
+            for k in (n-1, n):
+                revision += 1
+                change = dict(claim=dict(id="review-" + str(n)), holds="Check",
+                              inputs=[dict(receipt=receipt(k))])
+                events.append(dict(kind="publication", revision=revision, event=len(events)+1,
+                                   reviewer="one", change=change))
+        pin = f"at:{self.feed.project}:{revision}:{len(events)}"
+        prefix = design_scan.Prefix(self.feed, pin, events)
+        result = design.snapshot(prefix, pin)
+        self.assertEqual(set(result["cards"]), {receipt(i) for i in range(1, 7)})
+        self.assertFalse(result["gaps"])
 
 
 if __name__ == "__main__":

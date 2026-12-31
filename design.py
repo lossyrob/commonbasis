@@ -1,8 +1,9 @@
-"""Read design contributions and compare declared coverage. Catalog only."""
+"""Read design contributions and compare declared coverage. Catalog by default."""
 from collections import defaultdict
 import re
 
 import basis
+import design_scan
 from compare import fields, require, text
 from investigate import digest, encode
 from projection import position
@@ -58,8 +59,11 @@ def labels(value):
 def claim_trace(host, pin, seeds):
     # Replacing every input of a claim can disconnect a later challenge
     # from the original receipt. Include the new inputs and their replies.
-    for _ in range(3):
-        page = stewardship.trace(host, at=pin, seeds=seeds, _batch_keys=True)
+    prefix = isinstance(host, design_scan.Prefix)
+    # Every further pass must add a previously unreached input. Only the
+    # finite in-memory reader can exhaust these beyond the catalog budget.
+    for _ in range(len(host.events) + 1 if prefix else 3):
+        page = host.trace(seeds) if prefix else stewardship.trace(host, at=pin, seeds=seeds, _batch_keys=True)
         require(page["at"] == pin, "different cutoff")
         rows = {r["receipt"]: r for r in page["records"]}
         histories = defaultdict(list)
@@ -73,7 +77,9 @@ def claim_trace(host, pin, seeds):
         require(claims == histories.keys(), "incomplete claim history")
         if inputs <= rows.keys():
             break
-        seeds.update("receipt:" + k for k in inputs - rows.keys())
+        new = {"receipt:" + k for k in inputs - rows.keys()}
+        require(not prefix or new - seeds, "missing claim inputs")
+        seeds.update(new)
     else:
         page["gaps"].append("unexamined claim inputs")
     return page, rows, histories
@@ -199,10 +205,16 @@ def compare_work(host, pin, work, ideas):
         fields(r, "idea state by reason source revision", ["revisit"])
         for v in r.values():
             text(v)
-        require(r["state"] in ("planned", "served", "deferred", "missed", "misread", "unknown", "challenged"),
+        require(r["state"] in ("planned", "served", "deferred", "missed", "weakened", "misread", "unknown", "challenged"),
                 "unknown report")
         require(r["state"] != "deferred" or "revisit" in r, "explain when to reconsider")
         mapped.add(slug(r["idea"]))
+    # Mapping a check does not establish that it covers the intended outcome.
+    # Retain disagreements with the mapping, even for fully observed checks.
+    linked = set(work.get("links", {}))
+    result.update(links_without_assessment=sorted(linked - {r["idea"] for r in reports}),
+                  concerns=sorted({r["idea"] for r in reports if r["state"] in
+                                   ("missed", "weakened", "misread", "unknown", "challenged")}))
     result.update(reports=reports, unmapped=sorted(ideas - mapped), outside=sorted(mapped - ideas),
                   limits="Check reports and their applicability separately. Inspect unmapped ideas before planning.")
     require(len(encode(result)) <= 262144, "narrow work")
@@ -236,13 +248,15 @@ def rank(cards, question):
     return first + rest
 
 
-def changes(guard, now, ref, before):
+def changes(guard, host, now, ref, before):
     fields(before, "at inventory sources work reader seal")
     prior = dict(before)
     guard.authenticate("design", {k: v for k, v in prior.items() if k != "seal"}, prior["seal"])
-    require(prior["reader"] == VERSION and position(prior["at"], guard.host.project)[1]
+    require(prior["reader"] == ref["reader"] and position(prior["at"], guard.host.project)[1]
             <= position(ref["at"], guard.host.project)[1], "invalid reference")
-    old = snapshot(guard.host, prior["at"])
+    if isinstance(host, design_scan.Prefix):
+        host = design_scan.Prefix(guard.host, prior["at"], host.events)
+    old = snapshot(host, prior["at"])
     require(old["inventory"] == prior["inventory"], "old history changed or unavailable")
     a, b = old["cards"], now["cards"]
     return dict(added=sorted(b.keys() - a.keys()), absent=sorted(a.keys() - b.keys()),
@@ -252,7 +266,8 @@ def changes(guard, now, ref, before):
 
 
 def handle(guard, command):
-    fields(command, "op", ["at", "idea", "question", "sources", "work", "offset", "before", "claim"])
+    fields(command, "op", ["at", "idea", "question", "sources", "work", "offset", "before", "claim",
+                           "history", "receipt"])
     require(guard.can("catalog") and command["op"] == "design", "catalog grant required")
     require(len(encode(command)) <= 131072, "narrow request")
     at = text(command.get("at", guard.initial))
@@ -268,16 +283,41 @@ def handle(guard, command):
         text(name)
         if revision is not None:
             text(revision)
-    now = snapshot(guard.host, at)
+    history = command.get("history", False)
+    require(type(history) is bool and (history or "receipt" not in command), "choose a history read")
+    host, reader = guard.host, VERSION
+    more = dict(op="design", at=at)
+    if history:
+        progress, events = design_scan.advance(guard, at)
+        if events is None:
+            continuation = dict(command, at=at)
+            if progress.get("failed"):
+                return dict(at=at, hold=True, progress=progress, reads=[], next=None, retry=continuation,
+                            gaps=["Incomplete history. Check the failed page and grant before retrying."])
+            return dict(at=at, hold=True, progress=progress, reads=[continuation], next=continuation,
+                        gaps=["Incomplete history. Continue at the same cutoff before assessing coverage."])
+        host = design_scan.Prefix(host, at, events)
+        reader = design_scan.READER
+        more["history"] = True
+    now = snapshot(host, at)
     cards = list(now["cards"].values())
     ideas = {c["idea"] for c in cards if c["idea"]}
-    work = compare_work(guard.host, at, command["work"], ideas) if "work" in command else None
-    ref = dict(at=at, reader=VERSION, inventory=now["inventory"], sources=digest(sources), work=digest(work))
+    work = compare_work(host, at, command["work"], ideas) if "work" in command else None
+    ref = dict(at=at, reader=reader, inventory=now["inventory"], sources=digest(sources), work=digest(work))
     ref["seal"] = guard.seal("design", ref)
     result = dict(at=at, version=VERSION, inventory=now["inventory"], ref=ref, work=work, scope=SCOPE,
                   gaps=now["gaps"], forks=now["forks"], reads=[], next=None)
+    if history:
+        result["progress"] = progress
+        # Reopen the same question at the latest pin, comparing with this
+        # reading. Keep the last assessed reference separately between uses.
+        result["recheck"] = {k: v for k, v in command.items() if k not in ("at", "offset", "before")}
+        result["recheck"]["before"] = ref
+    elif now["gaps"] and guard.can("full-prefix"):
+        # References and offsets are reader-specific. Start a fresh history comparison.
+        result["reads"].append(dict(more, history=True))
     if "before" in command:
-        result["changes"] = changes(guard, now, ref, command["before"])
+        result["changes"] = changes(guard, host, now, ref, command["before"])
     recorded = {c["source"] for c in cards if c["source"]}
     for c in cards:
         c["original"] = source_check(sources, c["source"], c["revision"])
@@ -291,9 +331,22 @@ def handle(guard, command):
         result["gaps"].append("unavailable originals")
     if not cards:
         result["gaps"].append("no design leads reached")
-        if idea:
+        if idea and not history:
             result["reads"].append(dict(op="locate", idea=idea, at=at))
-    if "claim" in command:
+    if "receipt" in command:
+        require(not idea and not question and "claim" not in command, "choose one selection")
+        rid = u.receipt_id(command["receipt"])
+        require(rid in now["cards"], "unreached receipt")
+        selected = [now["cards"][rid]]
+        result["original"] = host.originals[rid]
+        row = selected[0]
+        related = set(row["refs"]) | {r["receipt"] for r in row["replies"]}
+        if row["previous"]:
+            related.add(row["previous"])
+        if row["relation"]:
+            related.update(row["relation"].values())
+        result["reads"].extend(dict(more, receipt=k) for k in sorted(related & now["cards"].keys()))
+    elif "claim" in command:
         require(not idea and not question, "choose one selection")
         key = text(command["claim"])
         require(key in now["histories"], "unreached claim")
@@ -308,12 +361,17 @@ def handle(guard, command):
     if "claim" not in command:
         claims, groups = set(), set()
         for c in result["items"]:
-            result["reads"].append(dict(op="open", receipt=c["receipt"], at=at))
+            if "receipt" not in command:
+                result["reads"].append(dict(more, receipt=c["receipt"]) if history else
+                                       dict(op="open", receipt=c["receipt"], at=at))
             claims.update(c["claims"])
             if c["idea"] and not idea:
                 groups.add(c["idea"])
-        result["reads"].extend(dict(op="design", at=at, idea=k) for k in sorted(groups))
-        result["reads"].extend(dict(op="design", at=at, claim=k) for k in sorted(claims))
+        result["reads"].extend(dict(more, idea=k) for k in sorted(groups))
+        result["reads"].extend(dict(more, claim=k) for k in sorted(claims))
+    elif history:
+        inputs = {i["receipt"] for p in result["items"] for i in p["change"]["inputs"]}
+        result["reads"].extend(dict(more, receipt=k) for k in sorted(inputs))
     if offset + PAGE < len(selected):
         result["next"] = dict(command, at=at, offset=offset + PAGE)
         result["reads"].append(result["next"])

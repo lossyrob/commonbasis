@@ -301,19 +301,19 @@ def position(pin, project):
     return int(version), int(end)
 
 
-def pages(host, old, end_pin):
+def pages(host, old, end_pin, *, limit=500):
     """Consume to exhaustion before relying on any prefix, including empty pages."""
     rev, through = position(end_pin, host.project)
     reviewed, event = position(old, host.project) if old else (0, 0)
     require(event <= through and reviewed <= rev, "store moved backwards, verify generation")
     args = ["--at", end_pin] + (["--after", old] if old else [])
     while True:
-        page = host.native("changes", "--limit", "500", *args)
+        page = host.native("changes", "--limit", str(limit), *args)
         rows = page["events"]
         require((page["pin"], page["project"], page["through"], page["revision"],
                  page["after"], page["after_revision"]) ==
                 (end_pin, host.project, through, rev, event, reviewed)
-                and len(rows) == min(500, through - event), "missing or changed page")
+                and len(rows) == min(limit, through - event), "missing or changed page")
         for row in rows:
             event += 1
             require(row["event"] == event, "history gap or overlap")
