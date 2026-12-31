@@ -68,7 +68,21 @@ def catalog(guard, op, args):
         return direct, len(terms & words), len(question & words), row["event"]
 
     records.sort(key=rank, reverse=True)
-    items, reads = [], []
+    items, reads, previews = [], [], []
+    notices = {}
+    for row in records:
+        v = row["value"]
+        if v:
+            refs = u.links(v)
+            reason = v["kind"]
+        else:
+            relation = row["finding"].get("relation") or {}
+            refs, reason = relation.values(), next(iter(relation), None)
+        for rid in refs:
+            notice = dict(receipt=row["receipt"], kind=reason)
+            if (row.get("finding") or {}).get("part"):
+                notice["partial"] = True
+            notices.setdefault(rid, []).append(notice)
     for r in records[offset:offset + PAGE]:
         v = source(r)
         item = dict(receipt=r["receipt"], kind=v["kind"], source=v["source"], revision=v["revision"],
@@ -78,6 +92,8 @@ def catalog(guard, op, args):
             if v.get(key):
                 item[key] = v[key]
         items.append(item)
+        detail = dict(v, part=(r.get("finding") or {}).get("part"))
+        previews.append(consultation.preview(detail, item["review"], notices.get(r["receipt"], ())))
         reads.append(open_read(at, r["receipt"]))
     gaps = list(page["gaps"])
     try:
@@ -93,8 +109,10 @@ def catalog(guard, op, args):
         reads.append(dict(args, op="look", offset=offset + PAGE, at=at))
     if guard.can("full-prefix"):
         reads.append(dict(op="orient", at=at, clue=clue))
-    return dict(at=at, matches=items, total=len(records), saved=questions, reads=reads,
+    result = dict(at=at, matches=items, total=len(records), saved=questions, reads=reads,
                 forks=page["forks"], causes=page["causes"], gaps=gaps, scope=LIMIT, next=NARROW)
+
+    return consultation.add_previews(result, previews)
 
 
 def forecast(page, refs, predecessor):
@@ -364,7 +382,10 @@ def handle(guard, command):
     require(isinstance(command, dict), "one object required")
     args = dict(command)
     op = text(args.pop("op"))
-    if op == "design":
+    if op in ("account", "revisit-account"):
+        import decision_account
+        result = decision_account.handle(guard, op, args)
+    elif op == "design":
         import design
         result = design.handle(guard, command)
     elif op in consultation.OPS:
@@ -390,7 +411,11 @@ def handle(guard, command):
     if protected and u.clock() >= guard.decision["until"]:
         return dict(hold=True, reasons=["expired"], at=head)
     if result.get("at", head) != head:
+        if op == "account" and "offer" in args and result.get("later") != head:
+            return decision_account.moved(guard, args, head)
         result["later"] = head
+        if op == "revisit-account":
+            return dict(hold=True, at=result["at"], later=head, gaps=["Recheck the current cutoff before use."])
     return result
 
 

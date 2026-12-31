@@ -216,7 +216,25 @@ class Prefix:
         return result
 
 
-class History:
+class _Work:
+    """Read a proposal only at the exact cutoff supplied by the checked project reader."""
+
+    def __init__(self, host, pin):
+        self.host, self.pin = host, pin
+
+    def read(self, at, *, proposal, projection=None):
+        require(at == self.pin, "different cutoff")
+        # The bounded catalog could fail on unrelated unindexed events.
+        # Use the ordinary whole-project validators at the same cutoff.
+        if projection is None:
+            return self.host.native("workstream", "--event", str(proposal), "--at", at)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "projection.json"
+            path.write_bytes(encode(projection))
+            return self.host.native("reconcile", str(path), "--at", at)
+
+
+class History(_Work):
     """A complete private prefix whose stored text matched the seal in this read."""
 
     def __init__(self, guard, root, binding, pin, sealed, texts, links, kept, cost):
@@ -238,17 +256,6 @@ class History:
         """Prefer the cutoff this request compares with when making room."""
         if isinstance(pin, str):
             self.named.add(pin)
-
-    def read(self, at, *, proposal, projection=None):
-        require(at == self.pin, "different cutoff")
-        # The bounded catalog could fail on unrelated unindexed events.
-        # Use the ordinary whole-project validators at the same cutoff.
-        if projection is None:
-            return self.host.native("workstream", "--event", str(proposal), "--at", at)
-        with TemporaryDirectory() as tmp:
-            path = Path(tmp) / "projection.json"
-            path.write_bytes(encode(projection))
-            return self.host.native("reconcile", str(path), "--at", at)
 
     def decoded(self, end):
         """Input for a clean reconstruction. Decode an event once, and only to rebuild."""
