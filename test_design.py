@@ -32,6 +32,25 @@ def row(n, idea="storage", *, version=1, previous=None, conditions=None):
                 digest=digest(finding), value=upkeep.decode(dict(finding=finding)), finding=None)
 
 
+def unwritable(directory, blocked=True):
+    """Stand in for a private file that declines every kept interpretation."""
+    with closing(sqlite3.connect(Path(directory) / "design.sqlite")) as db, db:
+        if blocked:
+            db.execute("CREATE TRIGGER unwritable BEFORE INSERT ON _readings "
+                       "BEGIN SELECT RAISE(ABORT, 'unwritable'); END")
+            db.execute("DELETE FROM _readings")
+        else:
+            db.execute("DROP TRIGGER unwritable")
+
+
+def capped(path, store=design_scan.p.store):
+    """Open a private file that may not grow past its present size. A real page limit, with no portable count."""
+    db = store(path)
+    if path.name == "design.sqlite":
+        db.execute("PRAGMA max_page_count=%d" % db.execute("PRAGMA page_count").fetchone()[0])
+    return db
+
+
 class Batches(unittest.TestCase):
     def test_split_preserves_cutoff_and_rejects_partial_results(self):
         keys = {str(i) for i in range(1025)}
@@ -388,6 +407,26 @@ class Kept(unittest.TestCase):
         self.assertIs(result, self.last)
         return [self.feed.history_cost[k] for k in self.WORK]
 
+    def beside(self, name):
+        """Answer each request from this view and from a second private one, which stays selected."""
+        home, other = self.feed.view["directory"], self.root / name
+        other.mkdir(mode=0o700)
+        work = []
+
+        def both(hinder=ExitStack, **kwargs):
+            replies = []
+            for directory, context in ((home, ExitStack), (str(other), hinder)):
+                self.feed.view["directory"] = directory
+                with context():
+                    replies.append(self.call(**kwargs))
+                cost = self.feed.history_cost
+                work.append(tuple(cost[k] for k in ("rebuilt", "reused", "retained_writes", "unsaved")))
+            # A save that fails must not change one byte of a response.
+            self.assertEqual(*map(encode, replies))
+            return replies[0]
+
+        return both, work, other
+
     def test_a_repeat_reuses_the_interpretation_and_still_checks_every_event(self):
         for n in range(8):
             self.point(n, "topic-" + str(n % 3))
@@ -631,6 +670,122 @@ class Kept(unittest.TestCase):
         self.assertEqual(work[1::2], [(1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0),
                                       (2, 0, 0), (2, 0, 0), (1, 0, 0), (1, 0, 0)])
 
+    def test_a_declined_save_costs_no_answer_and_leaves_nothing_to_reuse(self):
+        """While the private file declines every kept interpretation, each read answers as one that keeps does."""
+        both, work, declined = self.beside("declined")
+        rid = self.point(0)
+        self.point(1)
+        first = both()
+        unwritable(declined)
+        # A completed cutoff, an original receipt and a new head after one arrival.
+        both()
+        both(receipt=rid)
+        self.point(2)
+        grown = both(before=first["ref"])
+        # The arrival was committed. Nothing was saved, so each read reconstructed again
+        # and none reused an interpretation that was never kept.
+        self.assertEqual((grown["progress"]["added"], self.kept()), (1, []))
+        unwritable(declined, False)
+        # The next read saves again, and the one after reuses what it saved.
+        both()
+        last = both()
+        self.assertEqual(self.kept(), [last["at"]])
+        self.assertEqual(work[0::2], [(1, 0, 1, 0), (0, 1, 0, 0), (0, 1, 0, 0),
+                                      (1, 1, 1, 0), (0, 1, 0, 0), (0, 1, 0, 0)])
+        self.assertEqual(work[1::2], [(1, 0, 1, 0), (1, 0, 0, 1), (1, 0, 0, 1),
+                                      (2, 0, 0, 2), (1, 0, 1, 0), (0, 1, 0, 0)])
+
+    def test_a_full_private_file_costs_no_answer_and_recovers_once_it_has_room(self):
+        """The page of a new event is committed, its interpretation finds no room, and the read still answers."""
+        both, work, _ = self.beside("full")
+        retain = design_scan.History.retain
+
+        def full(*args):
+            # Only the save meets the limit: the file may not grow past the size the committed page left it.
+            with patch.object(design_scan.p, "store", capped):
+                return retain(*args)
+
+        def no_room():
+            return patch.object(design_scan.History, "retain", full)
+
+        rid = self.add(basis.plain("design quota trial"))
+        first = both(no_room, receipt=rid)
+        both(no_room, receipt=rid)
+        self.assertEqual((first["progress"]["added"], self.kept()), (1, []))
+        # With room again the next read saves, and the one after reuses what it saved.
+        both(receipt=rid)
+        last = both(receipt=rid)
+        self.assertEqual(self.kept(), [last["at"]])
+        self.assertEqual(work[0::2], [(1, 0, 1, 0), (0, 1, 0, 0), (0, 1, 0, 0), (0, 1, 0, 0)])
+        self.assertEqual(work[1::2], [(1, 0, 0, 1), (1, 0, 0, 1), (1, 0, 1, 0), (0, 1, 0, 0)])
+
+    def test_a_failed_save_excuses_no_other_failure(self):
+        """Only keeping is optional. While it fails, authority, view, history and page commits are still required."""
+        self.point(0)
+        self.point(1)
+        inventory = self.call()["inventory"]
+        unwritable(self.feed.view["directory"])
+        unsaved = self.call()
+        self.assertEqual((unsaved["inventory"], self.work(unsaved), self.feed.history_cost["unsaved"]),
+                         (inventory, [2, 2, 1, 0], 1))
+        guard = self.guard(view=True)
+        build = design.snapshot
+
+        def revoke(prefix, pin):
+            value = build(prefix, pin)
+            self.write(self.access, dict(guard.grant, until="2001-01-01T00:00:00Z"))
+            return value
+
+        def move(prefix, pin):
+            value = build(prefix, pin)
+            self.feed.view["generation"] = "2"
+            return value
+
+        # The save fails first each time. A revoked grant and a changed view still refuse the read.
+        with patch.object(design, "snapshot", revoke), self.assertRaisesRegex(ValueError, "external grant"):
+            participate.handle(guard, dict(op="design", history=True))
+        with patch.object(design, "snapshot", move), self.assertRaisesRegex(ValueError, "grant changed"):
+            self.call()
+        self.feed.view["generation"] = "1"
+        # Damaged history is refused before any save.
+        with self.store() as db, db:
+            raw, = db.execute("SELECT raw FROM events WHERE event=1").fetchone()
+            db.execute("UPDATE events SET raw=? WHERE event=1", (raw.replace("Design point", "design point"),))
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            self.call()
+        with self.store() as db, db:
+            db.execute("UPDATE events SET raw=? WHERE event=1", (raw,))
+        # A storage error in a required read is no failed save.
+        with self.store() as db, db:
+            db.execute("ALTER TABLE events RENAME TO elsewhere")
+        with self.assertRaises(sqlite3.OperationalError):
+            self.call()
+        with self.store() as db, db:
+            db.execute("ALTER TABLE elsewhere RENAME TO events")
+        # A full file excuses the save and nothing else. A page that finds no room holds
+        # as a failed page, and no failed save is counted for it.
+        self.add(basis.plain("design " + "." * 100000))
+        with patch.object(design_scan.p, "store", capped):
+            hold = self.call()
+        self.assertTrue(hold["hold"] and hold["progress"]["failed"])
+        self.assertEqual((hold["progress"]["through"], "inventory" in hold), (2, False))
+        self.assertEqual(self.feed.history_cost, dict.fromkeys(design_scan.COSTS, 0))
+        done = self.send(hold["retry"])
+        self.assertEqual((done["progress"]["added"], self.work(done), self.feed.history_cost["unsaved"]),
+                         (1, [3, 3, 1, 0], 1))
+        self.assertEqual(self.kept(), [])
+
+        def lose(prefix, pin):
+            value = build(prefix, pin)
+            with self.store() as db, db:
+                db.execute("DROP TABLE _state")
+                db.execute("CREATE TABLE _state(elsewhere)")
+            return value
+
+        # Only a step that writes is excused. A checkpoint the save cannot read stops the read.
+        with patch.object(design, "snapshot", lose), self.assertRaises(sqlite3.OperationalError):
+            self.call()
+
 
 class Limit(unittest.TestCase):
     """Reporting cost never decides whether an answer fits. Check the actual result limit from both sides."""
@@ -736,6 +891,24 @@ class Limit(unittest.TestCase):
         self.assertEqual(progress, json.loads(plain)["progress"])
         self.assertEqual((progress["added"], progress["continuity"]), (1, 0))
         self.assertEqual(first("over", 2 + room)[0], 1)
+
+    def test_a_read_that_cannot_save_its_interpretation_still_fills_a_result_exactly(self):
+        _, ask = self.reader()
+        self.assertEqual(ask(1)[0], 0)
+        status, kept = ask(1)
+        room = basis.CAP - len(kept)
+        self.assertTrue(status == 0 and 0 < room < self.WIDTH - 1024, (status, room))
+        unwritable(self.feed.view["directory"])
+        status, exact = ask(1 + room)
+        cost = self.feed.history_cost
+        self.assertEqual((status, len(exact)), (0, basis.CAP))
+        self.assertEqual([cost[k] for k in ("rebuilt", "reused", "retained_writes", "unsaved")], [1, 0, 0, 1])
+        self.assertEqual(ask(2 + room)[0], 1)
+        # The failed save is counted beside the response, which is the one a kept interpretation gives.
+        status, line = ask(1, "--measure")
+        measured = json.loads(line)
+        self.assertEqual((status, measured["work"]["history"]["unsaved"]), (0, 1))
+        self.assertTrue(encode(measured["result"]) == kept)
 
     def test_a_cost_report_is_left_out_where_it_would_cost_the_measured_line_its_transport(self):
         _, ask = self.reader()

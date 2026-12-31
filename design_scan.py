@@ -28,7 +28,22 @@ KEEP = 2
 # Local work of one history read. The host reports it beside the response, never in it.
 # A response keeps the form and size it has without a kept interpretation.
 COSTS = ("decoded", "hashed", "hashed_bytes", "checked_bytes", "rebuilt", "reused", "reused_bytes",
-         "retained_bytes", "retained_writes")
+         "retained_bytes", "retained_writes", "unsaved")
+# What the private file raises when it declines a write or cannot complete it, as when it is
+# locked or full. A malformed file and a misused connection raise other classes.
+DECLINED = (sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError)
+
+
+class Unsaved(Exception):
+    """A step that writes a kept interpretation failed. Nothing the read requires did."""
+
+
+def persist(step, *args):
+    """Take one step that writes a kept interpretation. Its failure fails the save and nothing else."""
+    try:
+        return step(*args)
+    except DECLINED as error:
+        raise Unsaved from error
 
 
 def page(host, old, at):
@@ -275,7 +290,15 @@ class History:
             return json.loads(body, object_pairs_hook=unique)
         value = build(Prefix(self.host, pin, self.decoded(end)), pin)
         self.cost["rebuilt"] += 1
-        self.retain(pin, end, value)
+        try:
+            self.retain(pin, end, value)
+        except Unsaved:
+            # Keeping is optional, and only keeping. The answer rests on history this read
+            # already checked, so it stands once the view and authority checks of a save
+            # pass. This interpretation is not kept. The next read at its cutoff rebuilds.
+            require(p.config(self.host) == (self.root, self.binding), "grant changed")
+            self.guard.authority()
+            self.cost["unsaved"] += 1
         return value
 
     def retain(self, pin, end, value):
@@ -286,25 +309,28 @@ class History:
         body = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         data = body.encode()
         seal = self.seal(pin, end, data)
-        with closing(p.store(self.root / "design.sqlite")) as db:
+        # Only the steps that write can fail the save alone. The checkpoint and the kept
+        # rows are still read as required, and a changed grant or view still refuses.
+        with closing(persist(p.store, self.root / "design.sqlite")) as db:
             db.execute("PRAGMA trusted_schema=OFF")
-            db.execute("BEGIN IMMEDIATE")
+            persist(db.execute, "BEGIN IMMEDIATE")
             # Another reader may have moved the checkpoint since this read checked
             # it. Save nothing then. The next read rebuilds and says so.
             current = p.state(db, self.binding)
             if current is None or tuple(current[1:]) != self.sealed:
                 return
-            db.execute("CREATE TABLE IF NOT EXISTS _readings"
-                       "(pin PRIMARY KEY, through INTEGER, runtime, seal, body)")
-            db.execute("INSERT OR REPLACE INTO _readings VALUES (?,?,?,?,?)", (pin, end, RUNTIME, seal, body))
+            persist(db.execute, "CREATE TABLE IF NOT EXISTS _readings"
+                                "(pin PRIMARY KEY, through INTEGER, runtime, seal, body)")
+            persist(db.execute, "INSERT OR REPLACE INTO _readings VALUES (?,?,?,?,?)",
+                    (pin, end, RUNTIME, seal, body))
             rows = [k for k, in db.execute("SELECT pin FROM _readings ORDER BY through, pin")]
             for k in [k for k in rows if k not in self.named][:max(0, len(rows) - KEEP)]:
-                db.execute("DELETE FROM _readings WHERE pin=?", (k,))
+                persist(db.execute, "DELETE FROM _readings WHERE pin=?", (k,))
                 self.kept.pop(k, None)
             # A revoked or redirected request leaves nothing behind.
             require(p.config(self.host) == (self.root, self.binding), "grant changed")
             self.guard.authority()
-            db.commit()
+            persist(db.commit)
             self.cost["retained_writes"] += db.total_changes
         self.cost["retained_bytes"] += len(data)
         self.kept[pin] = body

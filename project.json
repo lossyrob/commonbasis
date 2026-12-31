@@ -1522,7 +1522,7 @@
     "designGuide": {
       "source": "docs/design-knowledge.md",
       "observed": "Check authorized primary sources independently and distinguish unavailable material from a missed objective. A full-prefix reader can resume an unfinished history scan without clearing another reader’s hold.",
-      "sha256": "777329ac94735d17b59fb92dafa7793bd178cf08df4a98fa848d32d3f447749f"
+      "sha256": "c8442f29d3c86ab31895671c76b23e0db18bddd8fd334c2f22d794d6a4e5f639"
     },
     "consultation": {
       "source": "consultation.py",
@@ -1562,7 +1562,7 @@
     "designScan": {
       "source": "design_scan.py",
       "observed": "An authorized private checkpoint advances one page at a time, verifies the boundary and follows links across the checked prefix.",
-      "sha256": "35c23f1625b50ae9aaeceb65f5501a2a54f4b08b21f4e9c2d11719622095def7"
+      "sha256": "fc51a3224cba2ff2f4b6907621cd8594d76b77ed5cd367cb556c913b5e1100b1"
     },
     "designScanCase": {
       "source": "tests/design_scan_case.py",
