@@ -1477,7 +1477,7 @@
     "participantTool": {
       "source": "participate.py",
       "observed": "An authorized participant can ask from a decision alone, inspect design history, preview a finding, recover a pending request and check the actual advice before use. The operator can exercise one registered history read separately. The participant can check a decision account and revisit a permitted handoff.",
-      "sha256": "d55cc846afee58dbf9095369fed26258681ffdba8d335ac01b6c504e6036b9de"
+      "sha256": "43d7b787ad525d8e29a38552c32d1b8b1b614474a5aa0a2a18f4dd0edc95143e"
     },
     "participantOutbox": {
       "source": "participate_guard.py",
@@ -1527,7 +1527,7 @@
     "consultation": {
       "source": "consultation.py",
       "observed": "A choice can begin a bounded consultation. A recipient can check named inputs under a separate grant and still needs to inspect omissions. A full-prefix profile also offers the fixed-cutoff history route. Compact pointers separate clipping from recorded limits and direct the reader to original material at the same cutoff.",
-      "sha256": "3feaf665ce846b2b8913a18ee0b6ee59c87ba9e5b351f9265d2da6db29483e60"
+      "sha256": "9c3f458981f6ce58b801a48429fc9a5d7a8de8bde5576c5cd8cce972763b86b4"
     },
     "participantSetup": {
       "source": "participant_setup.py",
@@ -1582,22 +1582,22 @@
     "accountSources": {
       "source": "decision_sources.py",
       "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff.",
-      "sha256": "f5d8198ccfa8cf27f95fa7c6207b9fe1066fe6e946df3155dce26544e0712495"
+      "sha256": "c4d0de8182344bfbe0820e3d829a518a49752418d182ed559f6b0366bbf15390"
     },
     "accountReader": {
       "source": "decision_account.py",
       "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. A successor can compare changed work and external sources against an assessed draft under a separate grant.",
-      "sha256": "ffa37d9a399a3e5858b297ebf890f228c3de0da9718098d30107ea86c310b7f7"
+      "sha256": "0174d748d2a4efdcf6a9968300a1380cd161a6f4c612e95566f52153452b7029"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
       "observed": "On disposable projects an omitted qualification held the affected recommendation, a different action remained visible and a second grant detected changes to an external source, work assessment and renamed input.",
-      "sha256": "e56f9a41b953964907c67de3043e8aec77df40f6ba8e7e387e923c1b0a9928c9"
+      "sha256": "02aa7ea4e4efe0844ec7c19157b919a7bbd6ac3e3612a3240a82a9db2b868c33"
     },
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs.",
-      "sha256": "9d17cec52d117043a338120927c915992a81115cd7404e95c2694b4cd58f2686"
+      "sha256": "1c9bc64f57e2bcd4319271db2fc25075b73fd221adca507efef31c19741f7cdf"
     }
   },
   "commitments": {

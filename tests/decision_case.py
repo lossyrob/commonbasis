@@ -175,6 +175,12 @@ def exercise(root, exe, server):
     assert set(held["issues"]) == {"shared"} and "Missing from answer" in str(held["issues"])
     assert KEEP in held["owner"] and FALLBACK in held["owner"] and WORK not in held["owner"]
     handoff["answer"] += "\n" + LIMIT
+    for label, current in (("Unchecked", sources), ("Unavailable", dict(sources, **{"example/review": None})),
+                           ("Changed", dict(sources, **{"example/review": "r2"}))):
+        held = step(offer=dict(handoff, sources=current))
+        assert set(held["issues"]) == {"shared"} and label + " work source" in str(held["issues"])
+        assert KEEP in held["owner"] and WORK not in held["owner"]
+    sources["example/review"] = "r1"
     sent = step(offer=handoff)
     assert not sent["hold"], sent["issues"]
     assert sent["owner"].startswith(WORK) and sent["coverage"]["used"] is None
@@ -186,6 +192,12 @@ def exercise(root, exe, server):
     fresh = call(request, second)
     assert not fresh["hold"] and fresh["changes"]["install"]["answered"], fresh["changes"]
     assert fresh["reported"]["lesson"] == handoff["lesson"]
+    for label, current in (("Unchecked", {k: v for k, v in sources.items() if k != "example/review"}),
+                           ("Unavailable", dict(sources, **{"example/review": None})),
+                           ("Changed", dict(sources, **{"example/review": "r2"}))):
+        result = call(dict(request, sources=current), second)
+        assert result["at"] == fresh["at"] and result["reopen"] == ["shared"]
+        assert label + " work source" in str(result["changes"]["shared"])
     changed = call(dict(request, sources=dict(sources, purpose="v2")), second)
     assert changed["at"] == fresh["at"] and changed["reopen"] == ["shared"]
     assert call(dict(request, shown=sent["owner"] + " More."), second)["hold"]
@@ -209,6 +221,27 @@ def exercise(root, exe, server):
     for route in (dict(route="amendments"), dict(route="reverse", value=receipt(520))):
         got = call(dict(op="account", journal=broad["journal"], read=route), second)
         assert got["items"][0]["receipt"] == amended["receipt"]
+    # Native amendments can apply to disjoint passages on one receipt.
+    target = run("note", "Keep fast. Keep slow. Keep audit.", "--source", "disjoint", "--revision", "1")["receipt"]
+    parts = {}
+    for fragment in ("Keep fast.", "Keep slow."):
+        key = run("note", "Withdraw this.", "--withdraws", target, "--part", fragment,
+                  "--source", "changed", "--revision", "2")["receipt"]
+        parts[key] = fragment
+    page = call(dict(op="look", clue="disjoint", question="Check the scope."))
+    tagged = {m["receipt"]: m["preview"] for m in page["matches"]}
+    assert len(tagged[target]["replies"]) == 2 and all(r["partial"] for r in tagged[target]["replies"])
+    for rid, fragment in parts.items():
+        assert tagged[rid]["limits"]["part"] == [fragment]
+    trial = call(dict(op="account", question="Check the scope."))
+    opened = call(dict(op="account", journal=trial["journal"], read=dict(route="open", receipts=[target, *parts])))
+    first, *replies = opened["originals"]
+    remainder = first["finding"]["note"]
+    for original in replies:
+        fragment = parts[original["receipt"]]
+        assert original["conditions"] == [fragment] and original["finding"]["part"] == fragment
+        remainder = remainder.replace(fragment, "")
+    assert remainder.strip() == "Keep audit."
     print("Conditional draft, separate grant, changed source at same pin, amendment and protected neighbor",
           host.base[2], len(costs), "participant requests", sum(c["native"]["calls"] for c in costs), "native calls",
           sum(c["response_bytes"]+c["request_bytes"] for c in costs), "participant bytes",

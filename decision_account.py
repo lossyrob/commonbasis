@@ -142,9 +142,9 @@ def treatments(opened, assessed, ids, lines, current):
             gaps.append("Verify at source " + rid)
         locator = item["source"]
         if not locator or not item["revision"] or current.get(locator) != item["revision"]:
-            status = ("unchecked" if locator not in current else
-                      "unavailable" if not current[locator] else "changed or unidentified")
-            gaps.append(status + " source " + rid)
+            status = ("Unchecked" if locator not in current else
+                      "Unavailable" if not current[locator] else "Changed or unidentified")
+            gaps.append(status + " original " + rid)
         parts = a.get("parts", [])
         if len(parts) != len(item["conditions"]):
             gaps.append("Unaccounted conditions " + rid)
@@ -155,7 +155,7 @@ def treatments(opened, assessed, ids, lines, current):
     return gaps
 
 
-def action_check(name, action, opened, assessed, lines, current, reports):
+def action_check(name, action, opened, assessed, lines, current):
     fields(action, "do fallback reopen alternative because required challenge independent watch tracker",
            ["covers"])
     issues = []
@@ -194,8 +194,6 @@ def action_check(name, action, opened, assessed, lines, current, reports):
         issues.append("No declared route for later matches")
     covers = action.get("covers", [])
     u.strings(covers)
-    if not set(covers) <= reports:
-        issues.append("Check the actual work before concluding")
     return ids, issues
 
 
@@ -219,6 +217,21 @@ def work_inputs(trace, covers):
     return found
 
 
+def work_gaps(action, work, current):
+    """A work report has its own source. An unchanged proposal does not verify it."""
+    for idea in action.get("covers", []):
+        reports = work.get(idea, {}).get("reports")
+        if not reports:
+            yield "Check work before concluding " + idea
+            continue
+        for report in reports:
+            locator = text(report["source"])
+            if report["idea"] != idea or current.get(locator) != text(report["revision"]):
+                status = ("Unchecked" if locator not in current else
+                          "Unavailable" if current[locator] is None else "Changed")
+                yield f"{status} work source {locator} ({idea})"
+
+
 def owner_text(answer, warning, actions, holds, dependencies, assessed, note):
     draft = answer
     if holds:
@@ -236,7 +249,7 @@ def owner_text(answer, warning, actions, holds, dependencies, assessed, note):
     return draft + "\n" + note
 
 
-def offer(guard, host, journal, spec):
+def offer(guard, host, journal, spec, remaining=None):
     fields(spec, "by answer actions sources", ["save", "lesson", "warning"])
     answer = text(spec["answer"])
     lines = set(answer.splitlines())
@@ -253,21 +266,25 @@ def offer(guard, host, journal, spec):
     opened, assessed = seen(trace)
     summary = coverage(journal)
     common = list(summary["gaps"])
-    if summary["unassessed"]:
-        common.append("Unassessed sources may affect any action")
     if guard.profile.get("entry", {}).get("amendments") and "amendments" in summary["untried"]:
         common.append("Check configured amendments")
     if at != guard.initial:
         common.append("A later project cutoff is available")
     bids = [step["weigh"] for step in trace if "weigh" in step]
+    if remaining is None:
+        remaining = next((s.get("remaining", s.get("weigh", {}).get("remaining"))
+                          for s in reversed(trace) if "remaining" in s or "weigh" in s), None)
     if not bids:
         common.append("Compare the immediate option, alternatives and time for delivery")
     elif decision_cost.budget(bids[-1]) < 0:
         common.append("Insufficient time for mandatory work and delivery")
-    reports = {r["idea"] for step in trace for r in step.get("work", {}).get("reports", [])}
+    elif remaining is not None and remaining < bids[-1]["delivery"]:
+        common.append("Insufficient delivery time. Warn now.")
+    work = work_inputs(trace, {idea for a in actions.values() for idea in a.get("covers", [])})
     scoped, checks, dependencies, touched = {}, {}, {}, set()
     for name, action in actions.items():
-        ids, issues = action_check(name, action, opened, assessed, lines, current, reports)
+        ids, issues = action_check(name, action, opened, assessed, lines, current)
+        issues.extend(work_gaps(action, work, current))
         dependencies[name] = sorted(ids)
         touched.update(ids)
         watch = action["watch"]
@@ -284,6 +301,8 @@ def offer(guard, host, journal, spec):
                 issues.append("Unchecked route")
                 checks[name].append(None)
         scoped[name] = issues
+    if set(summary["unassessed"]) - touched:
+        common.append("Unassigned, unassessed sources may affect any action")
     unused = [k for k in assessed if k not in touched or set(assessed[k].get("on", [])) - actions.keys()]
     if unused:
         common.append("Findings missing from actions " + ", ".join(unused))
@@ -294,11 +313,10 @@ def offer(guard, host, journal, spec):
             f"{summary['assessed']} assessed, {len(summary['unopened_links'])} links unopened. "
             "Coverage limited to the declared routes.")
     owner = owner_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, note)
-    covers = {idea for a in actions.values() for idea in a.get("covers", [])}
     packet = dict(format=FORMAT, binding=binding(guard), at=at, history=journal["history"],
                   entry=digest(guard.profile.get("entry", {})), by=text(spec["by"]), answer=answer,
                   owner=owner, actions=actions, checks=checks, holds=holds, dependencies=dependencies,
-                  warning=spec.get("warning"), coverage=note, work=work_inputs(trace, covers),
+                  warning=spec.get("warning"), coverage=note, work=work,
                   lesson=spec.get("lesson"),
                   premises={rid: dict(v, assessment=assessed.get(rid))
                             for rid, v in opened.items() if rid in touched})
@@ -382,7 +400,8 @@ def revisit(guard, args):
     for name, action in actions.items():
         reasons = common + packet["holds"].get(name, [])
         ids, invalid = action_check(name, action, opened, readings, set(packet["answer"].splitlines()),
-                                    {r["source"]: r["revision"] for r in opened.values()}, set(packet["work"]))
+                                    external)
+        invalid.extend(work_gaps(action, packet["work"], external))
         reasons.extend(reason for reason in invalid if reason not in reasons)
         require(sorted(ids) == packet["dependencies"][name], "check missing dependencies")
         require(1 <= len(ids) <= 64 and len(action["watch"]) <= 8, "split the decision")
@@ -391,13 +410,6 @@ def revisit(guard, args):
                 reasons.append("Missing prior source " + rid)
                 continue
             premise = opened[rid]
-            src = premise["source"]
-            if src not in external:
-                reasons.append("Unchecked original " + rid)
-            elif external[src] is None:
-                reasons.append("Unavailable original " + rid)
-            elif not premise["revision"] or external[src] != premise["revision"]:
-                reasons.append("Changed original " + rid)
             if rid.startswith("outside:"):
                 continue
             reads.append(dict(op="original", receipt=rid, at=at))
@@ -453,7 +465,7 @@ def handle(guard, op, args):
     if op == "revisit-account":
         return revisit(guard, args)
     if "journal" in args:
-        fields(args, "journal", ["read", "weigh", "screen", "assess", "compare_work", "offer", "remaining"])
+        fields(args, "journal", ["read", "weigh", "screen", "assess", "compare_work", "offer", "remaining", "trail"])
         journal = deepcopy(args["journal"])
         seal = journal.pop("seal")
         guard.authenticate(FORMAT, journal, seal)
@@ -466,7 +478,9 @@ def handle(guard, op, args):
                        facts=args.get("facts", []), beliefs=args.get("beliefs", []),
                        history=args.get("history", False), trace=[])
     at, trace = journal["at"], journal["trace"]
-    if args.keys() & {"weigh", "screen", "assess"}:
+    if "remaining" in args:
+        decision_cost.amount(args["remaining"], whole=True)
+    if args.keys() & {"weigh", "screen", "assess", "trail"}:
         # These steps inspect only the sealed record. The ordinary participant
         # still rechecks the grant and head, including on a historical account.
         result = dict(at=at)
@@ -474,6 +488,9 @@ def handle(guard, op, args):
         host, result = progress(guard, args, op, at, journal["history"])
         if host is None:
             return result
+    if "trail" in args:
+        require(args["trail"] is True and "remaining" not in args, "read the private trail")
+        return dict(at=at, trail=journal, scope=SCOPE)
     if "weigh" in args:
         comparison = decision_cost.weigh(args["weigh"])
         result.update(comparison)
@@ -496,7 +513,7 @@ def handle(guard, op, args):
         record = dict(work=args["compare_work"], version=digest(result["work"]),
                       stream=result["work"].get("stream", {}).get("version"), gaps=result["gaps"])
     elif "offer" in args:
-        result.update(offer(guard, host, journal, args["offer"]))
+        result.update(offer(guard, host, journal, args["offer"], args.get("remaining")))
         record = dict(proposed=args["offer"]["answer"], owner=result["owner"], holds=result["issues"])
     else:
         spec = args.get("read", dict(route="purposes"))
@@ -504,7 +521,6 @@ def handle(guard, op, args):
         record["read"] = spec
         result.update(result_page)
     if "remaining" in args:
-        decision_cost.amount(args["remaining"], whole=True)
         record["remaining"] = args["remaining"]
     record["at_time"] = u.clock()
     trace.append(deepcopy(record))

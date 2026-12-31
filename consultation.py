@@ -100,7 +100,7 @@ def preview(value, standing="unchecked", replies=()):
     quote = v.get("proposition") or v["passage"]
     limits = {}
     omitted = {}
-    for key in ("scope", "conditions", "rivals", "check", "uncertainty", "next"):
+    for key in ("scope", "part", "conditions", "rivals", "check", "uncertainty", "next"):
         raw = v.get(key)
         if not raw:
             continue
@@ -174,7 +174,8 @@ def matches(host, command, at, offset):
                 gaps.append("Unverified catalog entry " + rid)
                 continue
             items.append(dict(receipt=rid, event=row["event"], **item))
-            previews.append(preview(u.decode(row) or dict(passage=row["finding"]["note"])))
+            previews.append(preview(u.decode(row) or dict(passage=row["finding"]["note"],
+                                                         part=row["finding"].get("part"))))
             reads.extend([dict(op="original", at=at, receipt=rid), dict(op="open", at=at, receipt=rid)])
         if offset + PAGE < total:
             reads.append(dict(command, at=at, offset=offset + PAGE))

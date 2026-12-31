@@ -79,7 +79,10 @@ def catalog(guard, op, args):
             relation = row["finding"].get("relation") or {}
             refs, reason = relation.values(), next(iter(relation), None)
         for rid in refs:
-            notices.setdefault(rid, []).append(dict(receipt=row["receipt"], kind=reason))
+            notice = dict(receipt=row["receipt"], kind=reason)
+            if (row.get("finding") or {}).get("part"):
+                notice["partial"] = True
+            notices.setdefault(rid, []).append(notice)
     for r in records[offset:offset + PAGE]:
         v = source(r)
         item = dict(receipt=r["receipt"], kind=v["kind"], source=v["source"], revision=v["revision"],
@@ -89,7 +92,8 @@ def catalog(guard, op, args):
             if v.get(key):
                 item[key] = v[key]
         items.append(item)
-        previews.append(consultation.preview(v, item["review"], notices.get(r["receipt"], ())))
+        detail = dict(v, part=(r.get("finding") or {}).get("part"))
+        previews.append(consultation.preview(detail, item["review"], notices.get(r["receipt"], ())))
         reads.append(open_read(at, r["receipt"]))
     gaps = list(page["gaps"])
     try:

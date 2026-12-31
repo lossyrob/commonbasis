@@ -71,7 +71,7 @@ class Reading(unittest.TestCase):
     guard = test_participate.Participant.guard
 
     def start(self):
-        self.base.pop("outbox")
+        self.base.pop("outbox", None)
         self.g = self.guard(permissions=["catalog"])
         self.journal = account.handle(self.g, "account", dict(question="Proceed?"))["journal"]
 
@@ -114,7 +114,11 @@ class Reading(unittest.TestCase):
         self.assertIn("Keep the full check.", denied["owner"])
         self.assessments["outside:scope"]["basis"] = ["outside:fix"]
         self.step(assess=self.assessments)
-        allowed = self.step(offer=offer)
+        late = self.step(offer=dict(offer, warning="Do not proceed."), remaining=0)
+        self.assertTrue(late["hold"])
+        self.assertTrue(late["owner"].startswith("Do not proceed."))
+        self.assertTrue(self.step(offer=offer)["hold"])
+        allowed = self.step(offer=offer, remaining=2)
         self.assertFalse(allowed["hold"])
         self.assertEqual(allowed["handoff"]["premises"]["outside:scope"]["assessment"]["because"],
                          "Apparently fixed.")
@@ -132,6 +136,24 @@ class Reading(unittest.TestCase):
             broken[k] += " Revised"
             with self.assertRaises(ValueError):
                 account.revisit(self.g, dict(args, handoff=broken))
+
+    def test_one_locator_multiple_revisions_do_not_cross_actions(self):
+        for key in ("a-earlier", "z-earlier"):
+            offer = self.verify()
+            self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+            self.step(read=dict(route="external", id=key, source="policy", revision="v0", passage="Older."))
+            rid = "outside:" + key
+            self.assessments[rid] = dict(by="reviewer", state="support", because="Read.", checked="original",
+                                          clause="policy")
+            self.step(assess=self.assessments)
+            offer["actions"]["prior"] = dict(offer["actions"]["shorten"], required=[rid])
+            result = self.step(offer=offer)
+            self.assertEqual(set(result["issues"]), {"prior"})
+            actual = {k: v["tracker"] for k, v in offer["actions"].items()}
+            recheck = account.revisit(self.g, dict(handoff=result["handoff"], shown=result["owner"],
+                                                  sources=offer["sources"], trackers=actual))
+            self.assertEqual(recheck["reopen"], ["prior"])
+            self.assertEqual(recheck["unchanged"], ["shorten"])
 
     def test_omitted_condition_and_misread_are_different(self):
         offer = self.verify()
@@ -181,6 +203,8 @@ class Reading(unittest.TestCase):
         self.assertEqual(len(ref), 64)
         step = dict(op="account", journal=ref, read=dict(route="source", value="docs"))
         self.assertFalse(call(step)["isError"])
+        detail = call(dict(op="account", journal=ref, trail=True))
+        self.assertIn("trace", json.loads(detail["content"][0]["text"])["trail"])
         self.assertTrue(call(step, {})["isError"])
         self.write(self.access, dict(guard.grant, until="2001-01-01T00:00:00Z"))
         self.assertTrue(call(step)["isError"])

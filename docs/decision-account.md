@@ -12,7 +12,7 @@ With a registered participant, send one JSON object per call.
 
 Follow `account` for this choice. It offers `history:true` only with the existing full-prefix grant. That option retains authorized history in the host's private view. Set it to false for catalog only. Add optional `facts` and `beliefs` as separate lists of sentences. A short question says nothing about what the caller already knows. While `progress.remaining` is positive, follow `next` verbatim. A failed read leaves a gap. Investigate the cause before retrying.
 
-Keep the latest `journal` from each completed call. In a registered read-only stdio session, give the returned short string to `commonbasis_read` in the JSON request. The host retains the last four private journals in that process only. Earlier steps remain inside the latest journal. For a single-request host, the journal is a sealed JSON object. The host returns it unchanged with the next request. No journal is needed for the successor. Use only the same approved profile for a continuing investigation.
+Keep the latest `journal` from each completed call. In a registered read-only stdio session, give the returned short string to `commonbasis_read` in the JSON request. The host retains the last four private journals in that process only. Earlier steps remain inside the latest journal. To inspect them in the authorized session, pass `{"op":"account","journal":"LATEST","trail":true}`. This returns the private trace without a reusable seal. For a single-request host, the journal is a sealed JSON object. The host returns it unchanged with the next request. No journal is needed for the successor. Use only the same approved profile for a continuing investigation.
 
 ```json
 {"op":"account","journal":"LATEST","read":{"route":"amendments"}}
@@ -40,7 +40,7 @@ Keep a reversible option open. Send a warning immediately through the permitted 
 {"op":"account","journal":"LATEST","weigh":{"remaining":7,"delivery":2,"required":3,"now":"Keep the existing option.","alternatives":{"inspect":{"time":2,"tradeoff":"An original may settle scope."},"repeat":{"time":4,"tradeoff":"Another rehearsal could finish late."}},"choose":"inspect","because":"The source is available now.","reverse":"The owner already checked it."}}
 ```
 
-Use `choose:"stop"` when further optional work would not improve the choice. A `warning` can state the time-sensitive consequence. A negative available budget holds the proposal. A specialist can use the same comparison to decide which gap in the plan to investigate.
+Use `choose:"stop"` when further optional work would not improve the choice. A `warning` can state the time-sensitive consequence. A negative available budget holds the proposal. Supply the current `remaining` when offering an answer to check the delivery reserve again. A specialist can use the same comparison to decide which gap in the plan to investigate.
 
 When credible, add a `model` inside `weigh`. Supply explicit `assumptions`, `checks` and joint `scenarios`. Use positive relative weights. Each scenario gives the result of every check and the total loss for every immediate action, accounting for dependence and shared losses once. Each check consumes whole time units and adds its own loss, including effort or delay. A check can list prerequisite check names in `needs`. Keep the action labels and observations consistent across scenarios. The solver enumerates affordable contingent sequences, splitting on observed results. It prefers stopping on a tie. It reports expected loss by first check, including any later checks, and the best immediate action.
 
@@ -78,7 +78,7 @@ Then supply the proposed `answer`. Use actual lines for the action, fallback and
 }}
 ```
 
-Use separate actions for changes and keeps. Optional `covers` lists idea names assessed in `compare_work`. A tracker state can also be `answered` with an `answer`, or `unavailable`. Inspect `issues` before using the returned `owner` text. A held action retains its fallback. Other supported actions retain their matched clauses. Missing assessments leave their scope uncertain. A correct quote can still have been misread. A necessary condition supplies no permission. An owner decides whether to rely and accepts risk. No reply is required.
+Use separate actions for changes and keeps. Optional `covers` lists idea names assessed in `compare_work`. Include each covered report’s own source revision in `sources`, even if the proposal has no changes. A tracker state can also be `answered` with an `answer`, or `unavailable`. Inspect `issues` before using the returned `owner` text. A held action retains its fallback. Other supported actions retain their matched clauses. Missing assessments leave their scope uncertain. A correct quote can still have been misread. A necessary condition supplies no permission. An owner decides whether to rely and accepts risk. No reply is required.
 
 ## Revisit from another profile
 

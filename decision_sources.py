@@ -55,7 +55,8 @@ def original(row):
     v = u.decode(row)
     if v:
         return v
-    return dict(kind="note", source=f["source"], revision=f["source_revision"], passage=f["note"])
+    return dict(kind="note", source=f["source"], revision=f["source_revision"], passage=f["note"],
+                part=f.get("part"))
 
 
 def origin(row):
@@ -217,15 +218,26 @@ def open_records(host, at, receipts):
                 links.update(i["receipt"] for i in pub["change"]["inputs"])
         links.discard(rid)
         conditions = list(value.get("conditions", []))
+        if row["finding"].get("part"):
+            conditions.append(row["finding"]["part"])
+        for history in reviews.values():
+            for pub in history:
+                change = pub["change"]
+                for item in change["inputs"]:
+                    if item["receipt"] == rid:
+                        if item.get("part"):
+                            conditions.append(item["part"])
+                        conditions.extend([change["claim"]["scope"], change["unknown"], change["next"]])
         for k in ("scope", "check", "uncertainty", "next"):
             if k in value:
                 conditions.append(value[k])
         conditions.extend(value.get("rivals", []))
         opened[rid] = dict(event=row["event"], source=value["source"], revision=value["revision"],
                            origin=digest(origin(row)), conditions=conditions, links=sorted(links),
-                           version=digest([row["finding"], row["event"], sorted(links), reviews]))
+                           version=digest([row["finding"], row["event"], row["actor"], row["run"],
+                                           sorted(links), reviews]))
         evidence.append(dict(receipt=rid, event=row["event"], actor=row["actor"], reporter=row["run"],
-                             value=value, relation=row["finding"].get("relation"),
+                             value=value, finding=row["finding"], relation=row["finding"].get("relation"),
                              reviews=reviews, links=sorted(links), conditions=conditions))
     return dict(originals=evidence, gaps=gaps), dict(openings=opened, gaps=gaps)
 
