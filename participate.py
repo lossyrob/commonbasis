@@ -411,10 +411,11 @@ def handle(guard, command):
     if protected and u.clock() >= guard.decision["until"]:
         return dict(hold=True, reasons=["expired"], at=head)
     if result.get("at", head) != head:
+        if op == "account" and "offer" in args and result.get("later") != head:
+            return decision_account.moved(guard, args, head)
         result["later"] = head
-        if op == "revisit-account" or (op == "account" and "offer" in args):
-            return dict(hold=True, at=result["at"], later=head, gaps=["Recheck the current cutoff before use."],
-                        warning=args.get("offer", {}).get("warning"))
+        if op == "revisit-account":
+            return dict(hold=True, at=result["at"], later=head, gaps=["Recheck the current cutoff before use."])
     return result
 
 

@@ -63,6 +63,11 @@ def call(path, identity, params, journals=None):
             # The ordinary participant rechecks the seal before every use.
             request["journal"] = journals[request["journal"]]
         reply = participate.handle(guard, request)
+        if journals is not None and request["op"] == "account":
+            for key in ("next", "retry"):
+                step = reply.get(key)
+                if step and "journal" in step and step["journal"]["seal"] in journals:
+                    step["journal"] = step["journal"]["seal"]
         if journals is not None and request["op"] == "account" and "journal" in reply:
             journal = reply["journal"]
             key = journal["seal"]

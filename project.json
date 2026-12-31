@@ -1262,7 +1262,7 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection. Verify the direct target of an objection. With a configured tool, start with an open choice, check purposes independently and distinguish a removal action from a past witness. Use the saved name, its selection status and exact read. Check the original request and current use separately. An investigator may ask a new relational question. A separate grant and instruction allow a scoped contribution. The specialist can open relevant sources in one request and return only the permitted decision context. The opt-in history investigation keeps a partial scan on hold and asks what would still fail if every check passed. For a consequential choice preserve conditions, competing checks and the offered answer through the optional account.",
-      "sha256": "bc0b4f18dde2daf1bcf3ac71843d287840b6e80a989dfe7e1d185b72ceb40166"
+      "sha256": "56f44ef411030e90c6430eae3f08b61c7b415eb36d16f42065ff8e3e1cc568a8"
     },
     "impact": {
       "source": "docs/impact.md",
@@ -1477,7 +1477,7 @@
     "participantTool": {
       "source": "participate.py",
       "observed": "An authorized participant can ask from a decision alone, inspect design history, preview a finding, recover a pending request and check the actual advice before use. The operator can exercise one registered history read separately. The participant can check a decision account and revisit a permitted handoff.",
-      "sha256": "43d7b787ad525d8e29a38552c32d1b8b1b614474a5aa0a2a18f4dd0edc95143e"
+      "sha256": "3e7590f3e309fdc1a312de7e1bbdec713e6e6784adb18d7ff91bbc054b224850"
     },
     "participantOutbox": {
       "source": "participate_guard.py",
@@ -1557,7 +1557,7 @@
     "participantStdio": {
       "source": "participant_stdio.py",
       "observed": "A session host can expose two read tools under a fixed read profile. Tool discovery, unprompted use and effect must be checked in the intended host. The host can keep the four latest signed journals in memory during that session.",
-      "sha256": "35b76953743f84cc37922de46902e77f92a853836b3523cfcd0f66477d6aadf8"
+      "sha256": "eddc75a07068f2f6c4ecf466faeb01f5e571013b69a1e9a7875100ca255ff0ae"
     },
     "designScan": {
       "source": "design_scan.py",
@@ -1582,22 +1582,22 @@
     "accountSources": {
       "source": "decision_sources.py",
       "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff.",
-      "sha256": "b4e37ef5e67c66952e219573ca53e1e29088c87081cb68444cc8faf0b2096c67"
+      "sha256": "6403bca77e1e6796cfcc44f35cf4c5b448a243c3081013ce8dc31a5825889ac4"
     },
     "accountReader": {
       "source": "decision_account.py",
       "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant.",
-      "sha256": "34dcc64c1799ec11cb1805fdc46a325006a2d7cb200959d246e5b67c9dc03458"
+      "sha256": "e150e74ad950695ee9a86b1a7d67ab4e4e983eac1a8825a9def9ceebeb055ffe"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
       "observed": "On disposable projects an omitted qualification held the affected recommendation, a different action remained visible and a second grant detected changes to an external source, work assessment and renamed input. An observed restore left timely delivery planned and recovery reported served.",
-      "sha256": "0a50f53d3ea1594c350d3d17dc5427fb958873f2fdaf03003d26d23cae7bf3fb"
+      "sha256": "04286d24e7bebb7260adf6a0f50d327e1b4962f6676a9a76317d5133120a2f77"
     },
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs.",
-      "sha256": "384f1c29664987d0e6b22c7cda83ae578e535c56f3621275010c8ee982300b35"
+      "sha256": "252b9a8ba83b74d4c225df6a6f6bdf66bab8ceeb7d53c6a3f1c82c71476ea78c"
     }
   },
   "commitments": {

@@ -55,7 +55,7 @@ def proposal(host, run):
                          dict(common, idea="recovery", state="served", reason="The restored copy reopened.")])
 
 
-def session(program, reader):
+def session(program, reader, run):
     """A separate read-only session. Count actual JSON request payloads, excluding the RPC envelope."""
     import subprocess
     from participate_case import environment
@@ -89,6 +89,37 @@ def session(program, reader):
         other = step(dict(op="account", journal=first, read=dict(route="amendments")))
         opened = step(dict(op="account", journal=other["journal"], read=result["items"][0]["read"]))
         assert opened["coverage"]["opened"] == 1 and opened["journal"] != other["journal"]
+        latest = opened["journal"]
+
+        def advance(**change):
+            nonlocal latest
+            result = step(dict(op="account", journal=latest, **change))
+            latest = result["journal"]
+            assert isinstance(latest, str) and len(latest) == 64
+            return result
+
+        first = opened["originals"][0]
+        other = advance(read=dict(route="open", receipts=[receipt(2)]))["originals"][0]
+        items = (first, other)
+        advance(weigh=dict(remaining=8, delivery=1, required=2, now="Keep the check.", choose="stop",
+                           alternatives={"repeat": dict(time=4, tradeoff="A repeated trial adds little.")},
+                           because="The question is scope.", reverse="An unseen revision."))
+        advance(assess={i["receipt"]: dict(by="planner", state="support", checked="original",
+                                          because="Read at source.", clause=i["value"]["passage"]) for i in items})
+        action = dict(do="Keep the check.", fallback="Wait.", reopen="Changed evidence.",
+                      alternative="A trial if the scope changes.", because="The trial has narrower scope.",
+                      required=[first["receipt"]], challenge=other["receipt"], independent="Separate sources.",
+                      watch=[dict(route="receipt", value=first["receipt"])],
+                      tracker=dict(source="plan", revision="r1", state="open"))
+        offer = dict(by="planner", actions=dict(review=action),
+                     sources={i["value"]["source"]: i["value"]["revision"] for i in items},
+                     answer="\n".join([action["do"], action["fallback"], *(i["value"]["passage"] for i in items)]))
+        run("note", "Independent housekeeping.", "--source", "separate", "--revision", "1")
+        held = advance(offer=offer)
+        assert held["hold"] and "Wait." in held["owner"] and action["do"] not in held["owner"]
+        resumed = advance(**held["resume"])
+        assert resumed["before"] != resumed["at"] and not resumed["reopen"]
+        assert not advance(offer=offer)["hold"]
         child.stdin.close()
         assert child.wait(timeout=30) == 0
     print("Stdio request / response bytes", totals, flush=True)
@@ -120,7 +151,7 @@ def exercise(root, exe, server):
         return profile
 
     first, second = reader("planner", True), reader("reviewer")
-    session(program, reader("mcp"))
+    session(program, reader("mcp"), run)
     costs = []
 
     def call(command, profile=first):
@@ -217,6 +248,21 @@ def exercise(root, exe, server):
     sent = step(offer=handoff)
     assert not sent["hold"], sent["issues"]
     assert sent["owner"].startswith(WORK) and sent["coverage"]["used"] is None
+    before = journal
+    run("note", "Separate maintenance.", "--source", "elsewhere", "--revision", "1")
+    waiting = step(offer=dict(handoff, warning="Check first."))
+    assert waiting["hold"] and waiting["owner"].startswith("Check first.")
+    assert FALLBACK in waiting["owner"] and "Unverified" in waiting["owner"] and WORK not in waiting["owner"]
+    assert "draft" not in waiting and "handoff" not in waiting
+    assert set(waiting["issues"]) == set(actions) and waiting["at"] == pin != waiting["later"]
+    assert journal["trace"][:-1] == before["trace"]
+    renewed = step(**waiting["resume"])
+    assert renewed["before"] == pin and renewed["at"] == waiting["later"]
+    assert not renewed["reopen"] and not renewed["changed_work"]
+    assert {"route": "all"} in renewed["changed_routes"]
+    assert journal["trace"][:len(before["trace"])] == before["trace"]
+    sent = step(offer=handoff)
+    assert not sent["hold"]
     preview = call(sent["draft"])
     saved = call(preview["submit"])
     assert saved["delivery"] == "received"
@@ -225,6 +271,8 @@ def exercise(root, exe, server):
     fresh = call(request, second)
     assert not fresh["hold"] and fresh["changes"]["install"]["answered"], fresh["changes"]
     assert fresh["reported"]["lesson"] == handoff["lesson"]
+    note = fresh["contribution"]
+    assert note["receipt"] == saved["receipt"] and note["source"] == "plan/grounds" and note["actor"]
     for label, current in (("Unchecked", {k: v for k, v in sources.items() if k != "example/review"}),
                            ("Unavailable", dict(sources, **{"example/review": None})),
                            ("Changed", dict(sources, **{"example/review": "r2"}))):
@@ -243,9 +291,29 @@ def exercise(root, exe, server):
     run("workstream", "--record", path, "--request", str(uuid4()))
     revised = call(request, second)
     assert revised["reopen"] == ["shared"] and "Recheck work" in str(revised["changes"]["shared"])
+    # Reopening a past investigation must evaluate its own cutoff, even after a
+    # new assessment and a later history read on the successor’s private view.
+    for at in (revised["at"], pin):
+        again = call(dict(op="account", question="Check the work.", at=at, history=True), second)
+        repeated = call(dict(op="account", journal=again["journal"], compare_work=work), second)
+        native = call(dict(op="design", at=at, history=True, work=work), second)
+        assert repeated["at"] == native["at"] == at
+        assert repeated["work"] == native["work"]
+        assert (repeated["work"] == compare) == (at == pin)
+    work_change = step(refresh=True)
+    assert "shared-upkeep" in work_change["changed_work"]
+    held = step(offer=handoff)
+    assert set(held["issues"]) == {"shared"} and KEEP in held["owner"] and WORK not in held["owner"]
     amended = host.dispatch(upkeep.finding(dict(kind="observation", subjects=["renamed"], source="new/name",
                                                revision="v2", previous=receipt(520), passage="Check scope.")))
     assert amended["delivery"] == "received"
+    assert step(offer=handoff)["hold"]
+    review = step(refresh=True)
+    assert review["reopen"] == [receipt(520)] == review["coverage"]["unassessed"]
+    assert {"route": "amendments"} in review["changed_routes"]
+    assert amended["receipt"] in review["coverage"]["unopened_links"]
+    held = step(offer=handoff)
+    assert set(held["issues"]) == {"shared"} and KEEP in held["owner"]
     moved = call(request, second)
     assert moved["reopen"] == ["shared"] and moved["unchanged"] == ["install"]
     assert moved["changes"]["shared"]["matches"][0]["added"] == [amended["receipt"]]

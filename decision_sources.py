@@ -178,7 +178,7 @@ def inspect(guard, host, at, spec, trace):
     if route in ("purposes", "amendments"):
         result["pointers"] = entry.get("standing" if route == "purposes" else "amendments", [])
     record = dict(read=spec, total=len(rows), returned=[r["event"] for r in shown],
-                  inventory=digest(ids), gaps=gaps, probe=probe)
+                  inventory=digest(sorted(ids)), gaps=gaps, probe=probe)
     return result, record
 
 

@@ -148,6 +148,48 @@ class Reading(unittest.TestCase):
             with self.assertRaises(ValueError):
                 account.revisit(self.g, dict(args, handoff=broken))
 
+    def test_arrival_during_offer_returns_only_warning_and_fallback_until_refresh(self):
+        import participate
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        saved = deepcopy(self.journal)
+        prior = self.g.initial
+        head = "at:" + self.g.host.project + ":0:1"
+        self.assertNotEqual(prior, head)
+        self.assertFalse(self.step(offer=offer)["hold"])
+        with patch.object(self.g, "verify", return_value=head):
+            shifted = participate.handle(self.g, dict(op="account", journal=saved, offer=offer))
+        self.assertTrue(shifted["hold"])
+        self.assertEqual(shifted["later"], head)
+        self.assertNotIn("handoff", shifted)
+        self.assertNotIn("draft", shifted)
+        self.assertIn("Unverified", shifted["owner"])
+        self.assertIn("Keep the full check.", shifted["owner"])
+        self.assertNotIn("Shorten.", shifted["owner"])
+        self.assertEqual(shifted["journal"]["trace"][:-1], saved["trace"])
+        self.g.initial = head
+        self.journal = shifted["journal"]
+        result = self.step(**shifted["resume"])
+        self.assertEqual((result["before"], result["at"]), (prior, head))
+        self.assertFalse(result["reopen"])
+        self.assertFalse(self.step(offer=offer)["hold"])
+
+    def test_successor_rechecks_unexamined_matches_on_an_untrusted_account(self):
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        with patch("decision_sources.watch", return_value=["unopened"]):
+            held = self.step(offer=offer)
+            packet = held["handoff"]
+            packet["holds"] = {}
+            packet["owner"] = packet["answer"] + "\n" + packet["coverage"]
+            tracker = dict(shorten=offer["actions"]["shorten"]["tracker"])
+            checked = account.revisit(self.g, dict(handoff=packet, shown=packet["owner"], sources=self.opened,
+                                                   trackers=tracker))
+        self.assertEqual(checked["reopen"], ["shorten"])
+        self.assertIn("Unexamined matches", str(checked["changes"]))
+
     def test_a_plan_is_not_evidence_of_service_and_does_not_veto_work(self):
         report = dict(by="reader", source="guide", revision="r1")
         names = [("timeliness", "planned"), ("recovery", "served"), ("display", "deferred"),
@@ -278,6 +320,8 @@ class Reading(unittest.TestCase):
         import json
         ref = json.loads(reply["content"][0]["text"])["journal"]
         self.assertEqual(len(ref), 64)
+        with self.assertRaisesRegex(ValueError, "original stdio"):
+            account.handle(guard, "account", dict(journal=ref, refresh=True))
         step = dict(op="account", journal=ref, read=dict(route="source", value="docs"))
         self.assertFalse(call(step)["isError"])
         detail = call(dict(op="account", journal=ref, trail=True))

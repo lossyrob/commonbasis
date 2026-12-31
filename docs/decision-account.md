@@ -80,6 +80,18 @@ Then supply the proposed `answer`. Use actual lines for the action, fallback and
 
 Use separate actions for changes and keeps. Optional `covers` lists idea names assessed in `compare_work`. Include each covered report’s own source revision in `sources`, even if the proposal has no changes. A tracker state can also be `answered` with an `answer`, or `unavailable`. Inspect `issues` before using the returned `owner` text. A held action retains its fallback. Other supported actions retain their matched clauses. Missing assessments leave their scope uncertain. A correct quote can still have been misread. A necessary condition supplies no permission. An owner decides whether to rely and accepts risk. No reply is required.
 
+## If another note arrives
+
+Reads stay at the original cutoff until you ask to move. A later project event, including saving a note yourself, can make an offer stale. A stale offer returns an unverified warning, fallbacks, the journal and a `resume` step. No favorable draft survives that check. Pass the step with the returned journal.
+
+```json
+{"op":"account","journal":"LATEST","refresh":true}
+```
+
+The reader checks deliberate openings, attached history, proposal versions and membership of previously read routes at the new cutoff. The earlier readings and cutoff stay in the private trail. `changed_routes` compares membership with the last explicit reading. Inspect these routes again and consider new evidence before proposing advice. A sample stays historical. Repeat a known-source probe separately when it matters. For each receipt in `reopen`, open and assess the current original and any new links. Repeat `compare_work` for objectives in `changed_work`. Unchanged readings can be reused.
+
+Recheck external sources, time and the owner's tracker independently. Send an updated `offer`. It checks the action's own watched routes at the refreshed cutoff. If another event has since arrived, preserve the fallback and refresh again. An incomplete read cannot authorize reliance.
+
 ## Revisit from another profile
 
 Share only permitted material. Add optional `save` with a `source` and `revision` inside `offer` to prepare a draft for the existing contribution route. Inspect the full payload, including tracker text and proposed assessments. Check previous entries. Pass the returned `draft` to an authorized writer only when allowed. It is a pending ordinary note. Review and contribution recovery retain their existing grants. For a large or sensitive account use a sentence and an authorized reference to the decision artifact instead.
@@ -90,7 +102,7 @@ Use a separately authorized reader for the same project, audience, destination a
 {"op":"revisit-account","receipt":"NOTE-RECEIPT","shown":"EXACT OWNER TEXT","history":true,"sources":{"A":"v1","B":"v2"},"trackers":{"review":{"source":"TASK","revision":"v3","state":"open"}}}
 ```
 
-Alternatively use `handoff` with the approved object instead of `receipt`. This comparison reopens the named inputs, replays matching routes and compares external labels and the owner's tracker. Inspect any new matches, missing references, changed conditions and tracker answers before contacting anyone. A still-applicable answer can spare another request. Check new purposes and alternative coverage even when nothing changed. The handoff is a report. Verify against the originals and any separate [protected return](returning.md) immediately before use. The product cannot observe delivery or actual effect from a draft.
+Alternatively use `handoff` with the approved object instead of `receipt`. A contributed handoff identifies its receipt, locator, revision and contributor in `contribution`. A portable object has no such attribution. This comparison reopens the named inputs, replays matching routes and compares external labels and the owner's tracker. Inspect any new matches, missing references, changed conditions and tracker answers before contacting anyone. A still-applicable answer can spare another request. Check new purposes and alternative coverage even when nothing changed. The handoff is a report. Verify against the originals and any separate [protected return](returning.md) immediately before use. The product cannot observe delivery or actual effect from a draft.
 
 ## Check this reader on disposable projects
 
@@ -102,4 +114,4 @@ python3 -B tests/decision_case.py /absolute/path/to/commonbasis
 python3 -B tests/decision_case.py /absolute/path/to/commonbasis --postgres
 ```
 
-The [scripted investigation](../tests/decision_case.py) uses more than 512 receipts, independent views and a contribution through the ordinary writer. It reports request and response bytes for an actual registered stdio exchange and separately counts the single-call host journey, including continuations, a lost condition, repair and return. Count provision of the profiles, sample data, source inspection, external decisions and upkeep separately. The example supplies the investigator's choices. A matched clause can misstate the source. Test discovery and meaning with an independent reader before drawing conclusions about ordinary work or savings.
+The [scripted investigation](../tests/decision_case.py) uses more than 512 receipts, independent views and a contribution through the ordinary writer. It also checks a project change during the investigation and a second offer after refreshing. It reports request and response bytes for an actual registered stdio exchange and separately counts the single-call host journey, including continuations, a lost condition, repair and return. Count provision of the profiles, sample data, source inspection, external decisions and upkeep separately. The example supplies the investigator's choices. A matched clause can misstate the source. Test discovery and meaning with an independent reader before drawing conclusions about ordinary work or savings.

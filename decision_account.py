@@ -16,7 +16,7 @@ FORMAT = "decision-account/1"
 HEADER = "Pending specialist account v1\n"
 SCOPE = ("Declared coverage only. Verify meaning, independence, omissions and current authority. "
          "No clearance, contact, delivery or use is implied. Keep the trail private.")
-GUIDE = ("Pass the latest journal back with one read, weigh, assess, screen, compare_work or offer. "
+GUIDE = ("Pass the latest journal back with one read, weigh, assess, screen, compare_work, offer or refresh. "
          "Read routes include purposes, amendments, source, outer, clue, subject, reverse, open, all and sample. "
          "Check a direct source and another origin for each action, including spared work. "
          "Keep time for delivery. Send a warning first if an option could expire.")
@@ -62,6 +62,7 @@ def assess(items, trace):
     opened, _ = sources.seen(trace)
     require(isinstance(items, dict) and items and items.keys() <= opened.keys(), "open the sources first")
     for rid, a in items.items():
+        require(not opened[rid].get("reopen"), "open changed originals before reassessing")
         fields(a, "by state because", ["clause", "checked", "parts", "next", "on", "basis"])
         u.strings(a.get("on", []))
         u.strings(a.get("basis", []))
@@ -214,7 +215,9 @@ def adequacy(work):
 def work_inputs(trace, covers):
     """Bind a declared work judgment to the actual proposal and checks it used."""
     found = {}
+    covers = set(covers)
     for step in reversed(trace):
+        covers.difference_update(step.get("changed_work", []))
         if "work" not in step:
             continue
         work = step["work"]
@@ -282,8 +285,6 @@ def offer(guard, host, journal, spec, remaining=None):
     common = list(summary["gaps"])
     if guard.profile.get("entry", {}).get("amendments") and "amendments" in summary["untried"]:
         common.append("Check configured amendments")
-    if at != guard.initial:
-        common.append("A later project cutoff is available")
     bids = [step["weigh"] for step in trace if "weigh" in step]
     if remaining is None:
         remaining = next((s.get("remaining", s.get("weigh", {}).get("remaining"))
@@ -350,13 +351,16 @@ def offer(guard, host, journal, spec, remaining=None):
 
 def load_packet(host, at, args):
     if "receipt" not in args:
-        return args["handoff"], []
+        return args["handoff"], [], None
     rid = u.receipt_id(args["receipt"])
     evidence, record = sources.open_records(host, at, [rid])
-    words = evidence["originals"][0]["value"]["passage"]
+    row, = evidence["originals"]
+    words = row["value"]["passage"]
     require(words.startswith(HEADER), "unknown contribution")
     links = record["openings"][rid]["links"]
-    return basis.strict(words[len(HEADER):].encode()), links + record["gaps"]
+    note = dict(receipt=rid, event=row["event"], actor=row["actor"], reporter=row["reporter"],
+                source=row["value"]["source"], revision=row["value"]["revision"])
+    return basis.strict(words[len(HEADER):].encode()), links + record["gaps"], note
 
 
 def declared(packet, actions):
@@ -383,7 +387,7 @@ def revisit(guard, args):
     host, result = progress(guard, args, "revisit-account", at, args.get("history", False))
     if host is None:
         return result
-    packet, later = load_packet(host, at, args)
+    packet, later, contribution = load_packet(host, at, args)
     fields(packet, "format binding at history entry by answer owner actions checks holds dependencies lesson premises warning coverage work")
     require(packet["format"] == FORMAT and packet["binding"] == binding(guard), "different project or audience")
     prior = text(packet["at"])
@@ -453,6 +457,10 @@ def revisit(guard, args):
                 current = sources.watch(host, at, entry, selector) if prior != at else before
                 if digest(before) != packet["checks"][name][i]:
                     reasons.append("Prior route differs")
+                unseen = set(before) - ids
+                warning = "Unexamined matches " + str(len(unseen))
+                if unseen and warning not in reasons:
+                    reasons.append(warning)
                 if before != current:
                     reasons.append("Matching records changed")
                     matching.append(dict(route=selector, added=sorted(set(current)-set(before)),
@@ -469,17 +477,96 @@ def revisit(guard, args):
         changes[name] = dict(reasons=reasons, matches=matching, tracker=actual,
                              answered=bool(actual and actual["state"] == "answered"))
     reopened = sorted(name for name, row in changes.items() if row["reasons"])
-    return dict(result, before=prior, reported=packet, changes=changes, reopen=reopened,
+    return dict(result, before=prior, contribution=contribution, reported=packet, changes=changes, reopen=reopened,
                 unchanged=sorted(actions.keys()-set(reopened)), replies=later, reads=reads,
                 hold=bool(reopened), scope="Compare the reported grounds and tracker directly. "
                 "The sender's packet and assessment are untrusted. No request sent. " + SCOPE)
+
+
+def moved(guard, args, head):
+    """Preserve a timely fallback, including when the head changes during the offer."""
+    journal = deepcopy(args["journal"])
+    journal.pop("seal")
+    spec = args["offer"]
+    actions = index(spec["actions"])
+    require(len(actions) <= 16, "split the owner handoff")
+    for action in actions.values():
+        text(action["fallback"])
+    message = "Unverified. The project changed. Refresh the account before relying on this proposal."
+    holds = {k: [message] for k in actions}
+    warning = text(spec["warning"]) if "warning" in spec else None
+    owner = owner_text("", warning, actions, holds, {}, {}, message)
+    record = dict(proposed=text(spec["answer"]), owner=owner, holds=holds, later=head, at=journal["at"],
+                  at_time=u.clock())
+    if "remaining" in args:
+        record["remaining"] = args["remaining"]
+    journal["trace"].append(record)
+    journal["seal"] = guard.seal(FORMAT, journal)
+    if len(encode(journal)) > 1024*1024:
+        journal = args["journal"]
+    return dict(at=journal["at"], later=head, hold=True, gaps=[message], warning=warning, issues=holds,
+                owner=owner, journal=journal, coverage=coverage(journal), scope=SCOPE, resume=dict(refresh=True))
+
+
+def refresh(guard, host, at, journal):
+    """Recheck openings and work. Keep the previous pin and readings in the private trail."""
+    prior, trace = journal["at"], journal["trace"]
+    require(position(prior, guard.host.project)[1] <= position(at, guard.host.project)[1],
+            "history regressed")
+    opened, _ = sources.seen(trace)
+    ids = sorted(rid for rid in opened if not rid.startswith("outside:"))
+    changes, gaps = {}, []
+    for start in range(0, len(ids), 16):
+        _, batch = sources.open_records(host, at, ids[start:start+16])
+        gaps.extend(batch["gaps"])
+        for rid, item in batch["openings"].items():
+            if item != opened[rid]:
+                changes[rid] = dict(item, reopen=True)
+    ideas = {r["idea"] for s in trace for r in s.get("work", {}).get("reports", [])}
+    changed_work, versions = [], {}
+    for idea, work in sorted(work_inputs(trace, ideas).items()):
+        if "proposal" in work:
+            proposal = work["proposal"]
+            if proposal not in versions:
+                versions[proposal] = design.proposal(host, at, work)["version"]
+            if versions[proposal] != work["version"]:
+                changed_work.append(idea)
+
+    # A page is not the membership of a route. Compare the full set of
+    # matches; do not substitute a different random sample for a prior one.
+    routes = {}
+    for step in trace:
+        spec = step.get("read")
+        if "inventory" in step and spec["route"] != "sample":
+            selector = {k: spec[k] for k in ("route", "value") if k in spec}
+            routes[digest(selector)] = (selector, step["inventory"])
+    changed_routes = []
+    for selector, inventory in routes.values():
+        try:
+            if selector["route"] == "all":
+                current = sorted(host.originals)
+            else:
+                current = sources.watch(host, at, guard.profile.get("entry", {}), selector)
+            if digest(current) != inventory:
+                changed_routes.append(selector)
+        except stewardship.INCOMPLETE:
+            gaps.append("Recheck the " + selector["route"] + " route")
+            changed_routes.append(selector)
+    journal["at"] = at
+    record = dict(before=prior, openings=changes, changed_work=changed_work, changed_routes=changed_routes,
+                  gaps=gaps)
+    return dict(before=prior, changed_work=changed_work, changed_routes=changed_routes, gaps=gaps,
+                reopen=sorted(changes), recheck="Inspect changed routes, reopen changed originals and repeat "
+                "affected work comparisons. Verify external versions and time before offering again."), record
 
 
 def handle(guard, op, args):
     if op == "revisit-account":
         return revisit(guard, args)
     if "journal" in args:
-        fields(args, "journal", ["read", "weigh", "screen", "assess", "compare_work", "offer", "remaining", "trail"])
+        fields(args, "journal", ["read", "weigh", "screen", "assess", "compare_work", "offer", "remaining", "trail",
+                                 "refresh"])
+        require(isinstance(args["journal"], dict), "short references require the original stdio session")
         journal = deepcopy(args["journal"])
         seal = journal.pop("seal")
         guard.authenticate(FORMAT, journal, seal)
@@ -492,8 +579,13 @@ def handle(guard, op, args):
                        facts=args.get("facts", []), beliefs=args.get("beliefs", []),
                        history=args.get("history", False), trace=[])
     at, trace = journal["at"], journal["trace"]
+    if "refresh" in args:
+        require(args["refresh"] is True, "refresh at the current project cutoff")
+        at = guard.initial
     if "remaining" in args:
         decision_cost.amount(args["remaining"], whole=True)
+    if "offer" in args and at != guard.initial:
+        return moved(guard, args, guard.initial)
     if args.keys() & {"weigh", "screen", "assess", "trail"}:
         # These steps inspect only the sealed record. The ordinary participant
         # still rechecks the grant and head, including on a historical account.
@@ -505,7 +597,10 @@ def handle(guard, op, args):
     if "trail" in args:
         require(args["trail"] is True and "remaining" not in args, "read the private trail")
         return dict(at=at, trail=journal, scope=SCOPE)
-    if "weigh" in args:
+    if "refresh" in args:
+        renewal, record = refresh(guard, host, at, journal)
+        result.update(renewal)
+    elif "weigh" in args:
         comparison = decision_cost.weigh(args["weigh"])
         result.update(comparison)
         record = dict(weigh=args["weigh"], result=comparison)
@@ -538,6 +633,7 @@ def handle(guard, op, args):
     if "remaining" in args:
         record["remaining"] = args["remaining"]
     record["at_time"] = u.clock()
+    record["at"] = at
     trace.append(deepcopy(record))
     journal["seal"] = guard.seal(FORMAT, journal)
     require(len(encode(journal)) <= 1024*1024, "split this private investigation")
