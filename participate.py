@@ -37,7 +37,7 @@ def catalog(guard, op, args):
         fields(args, "receipt at")
         pin = text(args["at"])
         target = u.receipt_id(args["receipt"])
-        page = stewardship.trace(host, at=pin, receipt=target)
+        page = stewardship.trace(host, at=pin, receipt=target, _batch_keys=True)
         item, = [row for row in page["records"] if row["receipt"] == target]
         value = source(item)
         related = {r["receipt"]: r["event"] for r in page["records"] if r["receipt"] != target}
@@ -54,7 +54,7 @@ def catalog(guard, op, args):
     at = text(args.get("at", guard.initial))
     if at != guard.initial:
         require(host.head(at)["pin"] == at, "check cutoff")
-    page = stewardship.trace(host, at=at, clue=clue, source=clue, subject=clue)
+    page = stewardship.trace(host, at=at, clue=clue, source=clue, subject=clue, _batch_keys=True)
     records = page["records"]
     # Rank for navigation only. Keep the complete fork and gap warnings on every page.
     terms = u.words(clue)
@@ -169,7 +169,7 @@ def draft(guard, args):
     if value["execution"]:
         identity = u.execution_id(value["execution"])
         seeds.update({"word:" + identity, "mention:" + identity})
-    page = stewardship.trace(host, at=pin, seeds=seeds)
+    page = stewardship.trace(host, at=pin, seeds=seeds, _batch_keys=True)
     require(not any(c["kind"] == "coverage" for c in page["causes"]), "incomplete forecast")
     repeats = [row["receipt"] for row in page["records"] if row["value"] == value]
     inherited = {k: value[k] for k in preview["inherited"] if old.get(k) == value[k]}

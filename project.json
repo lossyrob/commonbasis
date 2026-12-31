@@ -1477,7 +1477,7 @@
     "participantTool": {
       "source": "participate.py",
       "observed": "An authorized participant can ask from a decision alone, inspect design history, preview a finding, recover a pending request and check the actual advice before use.",
-      "sha256": "1df4f25c21a147f929ab0d9a5f6aa1db5dbcc0ec2cf3fb9c3ee90399d4511d34"
+      "sha256": "5a953ef66d70dc397fea09ca8e27f6ccb82cba6afb583bc285fd5358a8945bf0"
     },
     "participantOutbox": {
       "source": "participate_guard.py",
@@ -1522,7 +1522,7 @@
     "designGuide": {
       "source": "docs/design-knowledge.md",
       "observed": "Check authorized primary sources independently and distinguish unavailable material from a missed objective.",
-      "sha256": "89770ae7916f265c755f6ef6942bbbbeb754abdb2fdcdf713592aadee681a65e"
+      "sha256": "48f9f7f6d3c260a72870a9f0bf590e2dc67cedf8c41cf4b261e02f80d6dc6cc3"
     },
     "consultation": {
       "source": "consultation.py",

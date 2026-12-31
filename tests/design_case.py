@@ -211,6 +211,15 @@ def restore(root, exe, server, host, program, original):
         direct = invoke(program, profile, dict(op="locate", idea="supplement", at=grown["at"]))
         assert direct["total"] == len(added) and direct["matches"][0]["receipt"] == added[-1]
         assert not direct["gaps"] and direct["reads"][-1]["offset"] == 6
+        opened = invoke(program, profile, grown["reads"][0])
+        assert opened["account"]["receipt"] == added[-6]
+        located = invoke(program, profile, dict(op="look", question="What changed?", clue="supplement#47"))
+        assert located["matches"][0]["receipt"] == added[-1]
+        writer = configure(restored / "curator", program, other, generation="restored")
+        draft = invoke(program, writer, dict(op="preview", mode="correct", receipt=added[-1], at=grown["at"],
+                                             changes=dict(passage="Check section 47 again.")))
+        assert draft["record"]["previous"] == added[-1] and draft["submit"]
+        assert other.head()["pin"] == grown["at"]
         select(host.project)
         run("note", "Check section 47.", "--challenges", added[-1])
         changed = invoke(program, profile, dict(request, before=grown["ref"]))
