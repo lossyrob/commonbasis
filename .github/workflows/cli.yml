@@ -66,10 +66,14 @@ jobs:
       - name: Test independent clients over TLS
         if: runner.os == 'Linux'
         run: python3 -B tests/postgres.py --postgres-only
+      - name: Resume a packed design reading over TLS
+        if: runner.os == 'Linux'
+        run: python3 -B tests/design_scan_case.py target/release/commonbasis --postgres
       - name: Exercise the packed specialist on disposable SQLite projects
         if: runner.os == 'Linux'
         run: |
           python3 -B tests/design_case.py target/release/commonbasis
+          python3 -B tests/design_scan_case.py target/release/commonbasis
           python3 -B tests/consultation_case.py target/release/commonbasis
           python3 -B tests/resume_case.py target/release/commonbasis
           python3 -B tests/design_return.py target/release/commonbasis

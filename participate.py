@@ -398,18 +398,19 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--profile", required=True)
     options = parser.add_mutually_exclusive_group()
-    for flag in ("validate", "register", "pending", "measure", "exercise", "register-stdio"):
+    for flag in ("validate", "register", "pending", "measure", "exercise", "exercise-history", "register-stdio"):
         options.add_argument("--" + flag, action="store_true")
     options.add_argument("--close-unattempted", metavar="REQUEST")
     options.add_argument("--stdio", metavar="PROFILE_DIGEST")
     args = parser.parse_args(argv)
+    exercising = args.exercise or args.exercise_history
     code, op, guard = 0, None, None
     started = monotonic()
     try:
         if args.stdio is not None:
             import participant_stdio
             return participant_stdio.serve(args.profile, args.stdio)
-        if not (args.validate or args.register or args.register_stdio or args.exercise or
+        if not (args.validate or args.register or args.register_stdio or exercising or
                 args.pending or args.close_unattempted):
             request = sys.stdin.buffer.read(basis.CAP + 1)
             command = basis.strict(request)
@@ -425,16 +426,16 @@ def main(argv):
         elif args.pending:
             result = guard.pending()
             guard.verify()
-        elif args.validate or args.register or args.exercise:
+        elif args.validate or args.register or exercising:
             result = dict(valid=True, at=guard.verify(), permissions=sorted(guard.permissions))
-            if args.register or args.exercise:
+            if args.register or exercising:
                 result.update(argv=[sys.executable, "-I", sys.argv[0], "participate", "--profile", args.profile],
                               env=dict(COMMONBASIS_ACTIVITY="off", COMMONBASIS_HOST_LOGGING="off",
                                        SIMPLEX_HOME=guard.profile["home"]),
                               input="one JSON object on stdin", output="one JSON object on stdout")
-            if args.exercise:
+            if exercising:
                 from participant_setup import exercise
-                result = exercise(guard, result)
+                result = exercise(guard, result, history=args.exercise_history)
         else:
             result = handle(guard, command)
         raw = encode(result)

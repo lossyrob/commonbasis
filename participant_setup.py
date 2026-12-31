@@ -125,7 +125,7 @@ def authorize(path, token):
     return dict(authorized=token, next="Validate, register and exercise in the isolated host.")
 
 
-def exercise(guard, registration):
+def exercise(guard, registration, *, history=False):
     """Send a harmless choice through the actual registered argv and environment."""
     def send(command):
         run = subprocess.run(registration["argv"], env=dict(os.environ, **registration["env"]),
@@ -138,6 +138,15 @@ def exercise(guard, registration):
     answer = send(dict(op="consult", question="What should we check before a design change?"))
     require(answer["entry_version"] == digest(guard.profile.get("entry", {})) and answer["reads"],
             "incomplete exercise")
+    if history:
+        require(guard.can("full-prefix"), "verify private history retention")
+        step, = [r for r in answer["reads"] if r.get("history")]
+        page = send(step)
+        progress = page["progress"]
+        require(progress["remaining"] == 0 or page["hold"] and page["next"] == step, "check continuation")
+        return dict(exercised=True, at=guard.verify(guard.initial), progress=progress, gaps=page["gaps"],
+                    next=page["next"] if progress["remaining"] else None,
+                    scope="One registered history read only. Inspect coverage and isolation separately.")
     # Head metadata alone cannot show the registered tool can read catalog records.
     literal = next((r for r in answer["reads"] if r["op"] == "locate"),
                    dict(op="locate", source="commonbasis/participant-exercise", at=guard.initial))

@@ -35,6 +35,8 @@ def grounds(guard, command, at, offset):
     entry = guard.profile.get("entry", {})
     choices, reads = [], []
     reads.append(dict(op="design", at=at))
+    if guard.can("full-prefix"):
+        reads.append(dict(op="design", history=True, at=at))
     for group in ("standing", "amendments"):
         for row in entry.get(group, []):
             choices.append(dict(group=group, **row, read=dict(op="locate", source=row["source"], at=at)))

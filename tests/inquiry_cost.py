@@ -38,15 +38,16 @@ def postgres(container, sql, data=None):
                                    input=data, text=True)
 
 
-def fill(path, container, project, old, count):
-    # Matching population is fixed at each tail length. The only bulk writes
-    # are unrelated fixture notes. The objection uses normal host dispatch.
+def fill(path, container, project, old, count, *, finding=None):
+    # Bulk-load disposable fixtures only. The inquiry workload uses unrelated
+    # notes by default. The design scan supplies matching receipts instead.
+    # Later corrections and objections use ordinary product paths.
     columns = "(project_id,id,event,actor,request_id,run_id,client_build,finding,received_under,received_at)"
 
     def rows():
         for i in range(old+1, old+count+1):
             yield (project, str(UUID(int=i)), i, "fixture", str(UUID(int=i)), "bulk", "seed",
-                   json.dumps({"note": "background", "source": f"file/{i:08d}"}), 0, "2026-01-01 00:00:00")
+                   json.dumps(finding(i) if finding else {"note": "background", "source": f"file/{i:08d}"}), 0, "2026-01-01 00:00:00")
 
     advance = f"UPDATE simplex_project SET last_event={old+count} WHERE id='{project}'"
     if container:

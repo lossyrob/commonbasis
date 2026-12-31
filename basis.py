@@ -29,7 +29,7 @@ def pack(path):
                      "projection", "inquiry", "query_worker", "support", "upkeep",
                      "focus", "focus_brief", "stewardship", "application", "reference",
                      "participate", "participate_guard", "participant_setup", "participant_stdio", "consultation",
-                     "design", "resume", "evidence", "owner_evidence"):
+                     "design", "design_scan", "resume", "evidence", "owner_evidence"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")
 
@@ -73,6 +73,10 @@ class NativeError(ValueError):
     pass
 
 
+class OversizedResponse(ValueError):
+    pass
+
+
 class Host:
     """One configured endpoint. A delegate gets access to handle(), never this object."""
 
@@ -104,6 +108,8 @@ class Host:
             rb"project=[a-f0-9-]+ request=[a-f0-9-]+\s*", call.stderr)
         if call.returncode or (call.stderr and not expected):
             raise NativeError(call.stderr.decode("utf-8", "replace")[:500] or "client failed")
+        if len(call.stdout) > CAP:
+            raise OversizedResponse("split the native read")
         out = strict(call.stdout)
         require(out.pop("format") == 1, "wrong client format")
         return out

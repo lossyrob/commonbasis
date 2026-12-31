@@ -297,13 +297,15 @@ def catalog_round(host, at, todo, searched, audit):
     return {label: [rows[e] for e in sorted(rows)] for label, rows in found.items()}
 
 
-def collect(host, at, seeds, gaps, audit=None):
+def collect(host, at, seeds, gaps, audit=None, *, prefix=False):
     rows, pubs, searched = {}, {}, set()
     todo = set(seeds)
-    for _ in range(8):
-        if not todo:
-            break
-        page = catalog_round(host, at, todo, searched, audit)
+    # A checked finite prefix resolves keys in memory. Each round consumes
+    # unseen keys and only newly reached receipts can propose more of them.
+    rounds = 0
+    while todo and (prefix or rounds < 8):
+        rounds += 1
+        page = host.read(at, todo, follow=True) if prefix else catalog_round(host, at, todo, searched, audit)
         if audit is not None:
             audit["rounds"].append(sorted(todo))
         searched.update(todo)
@@ -315,7 +317,7 @@ def collect(host, at, seeds, gaps, audit=None):
             if receipt in rows:
                 continue
             require(row["project"] == host.project, "wrong project")
-            require(len(rows) < LIMIT, "too many candidates")
+            require(prefix or len(rows) < LIMIT, "too many candidates")
             try:
                 v = decode(row)
             except ValueError:
@@ -356,8 +358,7 @@ def discover(host, *, clue=None, receipt=None, subject=None, condition=None, exe
     if audit is None or not at:
         at = host.head(at)["pin"]
     keys = seeds or lookup_keys(clue, receipt, subject, condition, execution, source, use)
-    gaps, items, native, objections = [], [], [], []
-    executions, successors = {}, {}
+    gaps = []
     checked = None
     try:
         if before:
@@ -375,6 +376,15 @@ def discover(host, *, clue=None, receipt=None, subject=None, condition=None, exe
         gaps.append("receipt unavailable at this pin")
         if audit is not None:
             audit["errors"].append(dict(kind="missing", receipt=receipt))
+    result = describe(at, before, checked, rows, pubs, gaps, audit)
+    require(len(encode(result["records"])) <= 8 * 1024 * 1024, "incomplete discovery, narrow the clue")
+    return result
+
+
+def describe(at, before, checked, rows, pubs, gaps, audit):
+    """Apply identical review, reference and fork rules to the reached evidence."""
+    items, native, objections = [], [], []
+    executions, successors = {}, {}
     reviews = {}
     for p in pubs:
         change = p["change"]
@@ -415,7 +425,6 @@ def discover(host, *, clue=None, receipt=None, subject=None, condition=None, exe
     forks = {ref: children for ref, children in successors.items() if len(children) > 1}
     if forks:
         gaps.append("competing successors")
-    require(len(encode(items)) <= 8 * 1024 * 1024, "incomplete discovery, narrow the clue")
     return dict(at=at, before=before, interval=checked, records=items, native_challenges=native,
                 structured_objections=objections, executions=executions, forks=forks, gaps=sorted(set(gaps)),
                 scope="Catalog leads and review history only. Check original sources, scope and current decisions.")
