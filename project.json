@@ -1337,7 +1337,7 @@
     "participationGuide": {
       "source": "docs/participation.md",
       "observed": "A choice alone can start an investigation. Two hosts can check named inputs with different permissions. A changed external source still needs independent verification. History retention needs an approved private view. Its separate exercise can check the route when a bounded catalog lookup fails.",
-      "sha256": "211ad9a5117771979364b0510a52143a6a048aaaede2df12103e6c4387a832f0"
+      "sha256": "93d9caa491776725fcabf23262264fb4548209cd264f9d39e175c64e834db6ed"
     },
     "participationReader": {
       "source": "basis.py",
@@ -1477,7 +1477,7 @@
     "participantTool": {
       "source": "participate.py",
       "observed": "An authorized participant can ask from a decision alone, inspect design history, preview a finding, recover a pending request and check the actual advice before use. The operator can exercise one registered history read separately.",
-      "sha256": "6e829b41da12ff66f03bc1da5a7eaf2aa7c3f683c43ae5d28ce2c60e48a6ed13"
+      "sha256": "6cac5b93e6424980f7dfde04d2d5e491ad3cce97279f14ce909de897b580f1ea"
     },
     "participantOutbox": {
       "source": "participate_guard.py",
@@ -1512,7 +1512,7 @@
     "designKnowledge": {
       "source": "design.py",
       "observed": "Review reached interpretations, standing and competing accounts. A supplied mapping can compare proposed checks with intentions. Look outside it for omissions. Compare weakened outcomes, other work and justified deferral. A completed history reading offers originals, changed inputs and a fresh comparison. The work comparison verifies both native pins and excludes changes solely to read coordinates.",
-      "sha256": "6fe6bf6a54e1a8bef21aa2f8f95ecab64ba6c8d7540b74d7620190d7174bcdbd"
+      "sha256": "127d8a45360ae02f0c682f8bd02aab9786019c372069962bb697bb3a2af3b38b"
     },
     "designHistory": {
       "source": "tests/design_history.py",
@@ -1522,7 +1522,7 @@
     "designGuide": {
       "source": "docs/design-knowledge.md",
       "observed": "Check authorized primary sources independently and distinguish unavailable material from a missed objective. A full-prefix reader can resume an unfinished history scan without clearing another reader’s hold.",
-      "sha256": "6d908c8cb70549039997420e1536dcb5663877f488fdf2d8544363278b9c9c2b"
+      "sha256": "c8442f29d3c86ab31895671c76b23e0db18bddd8fd334c2f22d794d6a4e5f639"
     },
     "consultation": {
       "source": "consultation.py",
@@ -1562,17 +1562,17 @@
     "designScan": {
       "source": "design_scan.py",
       "observed": "An authorized private checkpoint advances one page at a time, verifies the boundary and follows links across the checked prefix.",
-      "sha256": "3e1a1427d940d6a20fb75b3ae727e9f31d1082515cdb96cf99315377dcbd4c1b"
+      "sha256": "fc51a3224cba2ff2f4b6907621cd8594d76b77ed5cd367cb556c913b5e1100b1"
     },
     "designScanCase": {
       "source": "tests/design_scan_case.py",
       "observed": "Interrupt a read after 500 events and compare the completed answer to a separate inbox and claim history, including a later withdrawal and unaffected neighbor. On both routes, compare an unrelated arrival and a replacement assessment.",
-      "sha256": "569512e2fc9179e80b027ba0ceccfa5100c4541b927d7af937b211b919fb728e"
+      "sha256": "096fc670144058eeccdbe02357862079974b868d33e11128686b79d92403ca21"
     },
     "designScanCosts": {
       "source": "docs/design-knowledge.md#what-the-resumable-check-measured",
       "observed": "Four completed calls to the specialist required 30 native calls per store. The separate interrupted read, reconstruction and operator work need their own accounting.",
-      "sha256": "183a986f754b93fca9a05f4b8af308c0a4ad836fe5c787b6f7c5b553decad6ed"
+      "sha256": "7705fef45a267b9593c430b12c4539b92a9a228d1b54e5379e2197fe8b5c11c1"
     }
   },
   "commitments": {
