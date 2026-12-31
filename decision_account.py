@@ -1,0 +1,443 @@
+"""A participant's private decision trail, optional owner draft and independent return check."""
+from copy import deepcopy
+
+import basis
+from compare import fields, index, require, text
+import decision_cost
+import decision_sources as sources
+import design
+from investigate import digest, encode
+from projection import position
+import stewardship
+import upkeep as u
+
+
+FORMAT = "decision-account/1"
+HEADER = "Pending specialist account v1\n"
+SCOPE = ("Declared coverage only. Verify meaning, independence, omissions and current authority. "
+         "No clearance, contact, delivery or use is implied. Keep the trail private.")
+GUIDE = ("Pass the latest journal back with one read, weigh, assess, screen, compare_work or offer. "
+         "Read routes include purposes, amendments, source, outer, clue, subject, reverse, open, all and sample. "
+         "Check a direct source and another origin for each action, including spared work. "
+         "Keep time for delivery. Send a warning first if an option could expire.")
+
+
+def binding(guard):
+    p = guard.profile
+    return digest([p[k] for k in ("audience", "generation", "destination", "project")])
+
+
+def progress(guard, args, op, at, history):
+    host, report = sources.prefix(guard, at, history)
+    if host is not None:
+        return host, dict(at=at, progress=report)
+    repeat = dict(op=op, **args)
+    if op == "account" and "journal" not in args:
+        repeat["at"] = at
+    failed = report.get("failed")
+    return None, dict(at=at, progress=report, hold=True, gaps=["Incomplete history."],
+                      next=None if failed else repeat, retry=repeat if failed else None)
+
+
+def seen(trace):
+    opened, assessed = {}, {}
+    for step in trace:
+        for rid, item in step.get("openings", {}).items():
+            opened[rid] = item
+            assessed.pop(rid, None)
+        assessed.update(step.get("assess", {}))
+    return opened, assessed
+
+
+def coverage(journal):
+    trace = journal["trace"]
+    opened, assessed = seen(trace)
+    returned = {n for step in trace for n in step.get("returned", [])}
+    screened = {n for step in trace for n in step.get("screened", [])}
+    excluded = [rid for rid, a in assessed.items() if a["state"] == "exclude"]
+    linked = {link for item in opened.values() for link in item["links"]}
+    gaps = sorted({g for step in trace for g in step.get("gaps", [])})
+    missing = sorted(opened.keys() - assessed.keys())
+    return dict(returned=len(returned), screened=len(screened), opened=len(opened),
+                openings=sum(len(t.get("openings", {})) for t in trace), assessed=len(assessed),
+                unassessed=missing, excluded=excluded, unopened_links=sorted(linked-opened.keys()),
+                gaps=gaps, delivered=None, used=None)
+
+
+def assess(items, trace):
+    opened, _ = seen(trace)
+    require(isinstance(items, dict) and items and items.keys() <= opened.keys(), "open the sources first")
+    for rid, a in items.items():
+        fields(a, "by state because", ["clause", "checked", "parts", "next", "on", "basis"])
+        u.strings(a.get("on", []))
+        u.strings(a.get("basis", []))
+        text(a["by"])
+        text(a["because"])
+        require(a["state"] in ("support", "contrary", "conditional", "open", "exclude"), "state the treatment")
+        if a["state"] != "exclude":
+            text(a["clause"])
+        if a["state"] == "open":
+            text(a["next"])
+        if "checked" in a:
+            require(a["checked"] in ("original", "direct"), "state how this was checked")
+        parts = a.get("parts", [])
+        require(isinstance(parts, list) and len(parts) <= len(opened[rid]["conditions"]), "unknown condition")
+        for part in parts:
+            require(isinstance(part, dict) and (set(part) == {"clause"} or set(part) == {"exclude"}),
+                    "give the actual clause or grounds for exclusion")
+            text(next(iter(part.values())))
+
+
+def read(guard, host, journal, spec):
+    trace, at = journal["trace"], journal["at"]
+    if spec["route"] == "open":
+        fields(spec, "route receipts")
+        return sources.open_records(host, at, spec["receipts"])
+    if spec["route"] == "external":
+        fields(spec, "route id source revision passage", ["conditions"])
+        item = dict(spec)
+        key = "outside:" + text(item.pop("id"))
+        item.pop("route")
+        for k in ("source", "revision", "passage"):
+            text(item[k])
+        conditions = item.setdefault("conditions", [])
+        u.strings(conditions)
+        item.update(links=[], origin=digest([item["source"]]), version=digest(item))
+        return dict(reported=key), dict(openings={key: item})
+    return sources.inspect(guard, host, at, spec, trace)
+
+
+def tracker(item):
+    fields(item, "source revision state", ["answer"])
+    require(item["state"] in ("open", "answered", "unavailable"), "check tracker")
+    if item["state"] == "answered":
+        text(item["answer"])
+    for value in item.values():
+        text(value)
+
+
+def treatments(opened, assessed, ids, lines, current):
+    gaps = []
+    for rid in ids:
+        if rid not in opened:
+            gaps.append("Not opened " + rid)
+            continue
+        item, a = opened[rid], assessed.get(rid)
+        if not a:
+            gaps.append("Not assessed " + rid)
+            continue
+        if a["state"] == "open":
+            gaps.append("Unresolved " + rid + " — " + a["next"])
+        if a["state"] == "exclude" or any("exclude" in part for part in a.get("parts", [])):
+            basis_ids = a.get("basis", [])
+            if not basis_ids or rid in basis_ids or any(
+                    k not in ids or assessed.get(k, {}).get("state") != "support" or
+                    assessed[k].get("checked") not in ("original", "direct") for k in basis_ids):
+                gaps.append("Verify exclusion grounds " + rid)
+        elif a.get("checked") not in ("original", "direct"):
+            gaps.append("Verify at source " + rid)
+        locator = item["source"]
+        if not locator or not item["revision"] or current.get(locator) != item["revision"]:
+            status = ("unchecked" if locator not in current else
+                      "unavailable" if not current[locator] else "changed or unidentified")
+            gaps.append(status + " source " + rid)
+        parts = a.get("parts", [])
+        if len(parts) != len(item["conditions"]):
+            gaps.append("Unaccounted conditions " + rid)
+        for clause in [a] + parts:
+            if "clause" in clause and clause["clause"] not in lines:
+                gaps.append("Missing from answer " + rid + " — " + clause["clause"])
+        gaps.extend("Unchecked attachment " + k for k in sorted(set(item["links"]) - ids))
+    return gaps
+
+
+def action_check(name, action, opened, assessed, lines, current, reports):
+    fields(action, "do fallback reopen alternative because required challenge independent watch tracker",
+           ["covers"])
+    issues = []
+    for k in ("do", "fallback", "reopen", "alternative", "because", "independent"):
+        text(action[k])
+    for k in ("do", "fallback"):
+        if action[k] not in lines:
+            issues.append("Missing " + k + " in answer")
+    tracker(action["tracker"])
+    if action["tracker"]["state"] == "unavailable":
+        issues.append("Check the owner's tracker before acting")
+    required = action["required"]
+    u.strings(required)
+    challenge = text(action["challenge"])
+    ids = set(required) | {challenge} | {k for k, a in assessed.items() if name in a.get("on", [])}
+    todo = list(ids)
+    while todo:
+        for ref in assessed.get(todo.pop(), {}).get("basis", []):
+            if ref not in ids:
+                ids.add(ref)
+                todo.append(ref)
+    require(len(ids) <= 64, "split the decision")
+    if any(assessed.get(k, {}).get("state") == "exclude" for k in required):
+        issues.append("An excluded source cannot discharge a required check")
+    if not required or challenge in required:
+        issues.append("Check a different line of evidence")
+    elif challenge in opened and any(opened[challenge]["origin"] == opened[k]["origin"]
+                                     for k in required if k in opened):
+        issues.append("Challenge shares a reported origin")
+    if not any(assessed.get(k, {}).get("state") == "support" for k in required):
+        issues.append("Missing direct support")
+    if assessed.get(challenge, {}).get("state") == "exclude":
+        issues.append("Excluded challenge. Check a relevant alternative.")
+    issues.extend(treatments(opened, assessed, ids, lines, current))
+    if not action["watch"]:
+        issues.append("No declared route for later matches")
+    covers = action.get("covers", [])
+    u.strings(covers)
+    if not set(covers) <= reports:
+        issues.append("Check the actual work before concluding")
+    return ids, issues
+
+
+def offer(guard, host, journal, spec):
+    fields(spec, "by answer actions sources", ["save", "lesson", "warning"])
+    answer = text(spec["answer"])
+    lines = set(answer.splitlines())
+    actions = index(spec["actions"])
+    require(len(actions) <= 16 and len(answer.encode()) <= 8192, "split the owner handoff")
+    current = spec["sources"]
+    require(isinstance(current, dict) and all(text(k) and (v is None or text(v)) for k, v in current.items()),
+            "give current original revisions")
+    if "lesson" in spec:
+        fields(spec["lesson"], "question because exception")
+        for v in spec["lesson"].values():
+            text(v)
+    trace, at = journal["trace"], journal["at"]
+    opened, assessed = seen(trace)
+    summary = coverage(journal)
+    common = list(summary["gaps"])
+    if summary["unassessed"]:
+        common.append("Unassessed sources may affect any action")
+    if at != guard.initial:
+        common.append("A later project cutoff is available")
+    bids = [step["weigh"] for step in trace if "weigh" in step]
+    if not bids:
+        common.append("Compare the immediate option, alternatives and time for delivery")
+    elif decision_cost.budget(bids[-1]) < 0:
+        common.append("Insufficient time for mandatory work and delivery")
+    reports = {r["idea"] for step in trace for r in step.get("work", {}).get("reports", [])}
+    scoped, checks, dependencies, touched = {}, {}, {}, set()
+    for name, action in actions.items():
+        ids, issues = action_check(name, action, opened, assessed, lines, current, reports)
+        dependencies[name] = sorted(ids)
+        touched.update(ids)
+        watch = action["watch"]
+        require(isinstance(watch, list) and len(watch) <= 8, "split the watch list")
+        checks[name] = []
+        for selector in watch:
+            try:
+                hits = sources.watch(host, at, guard.profile.get("entry", {}), selector)
+                checks[name].append(digest(hits))
+                unseen = set(hits) - ids
+                if unseen:
+                    issues.append("Unexamined matches " + str(len(unseen)))
+            except stewardship.INCOMPLETE:
+                issues.append("Unchecked route")
+                checks[name].append(None)
+        scoped[name] = issues
+    unused = [k for k in assessed if k not in touched]
+    if unused:
+        common.append("Findings missing from actions " + ", ".join(unused))
+    if "warning" in spec:
+        text(spec["warning"])
+    holds = {k: common + reasons for k, reasons in scoped.items() if common or reasons}
+    note = (f"{summary['returned']} distinct leads returned, {summary['opened']} sources opened, "
+            f"{summary['assessed']} assessed, {len(summary['unopened_links'])} links unopened. "
+            "Coverage limited to the declared routes.")
+    # Never label a held answer as a recommendation. Preserve its exact text for repair.
+    draft = answer
+    if holds:
+        # Keep the fallback for each hold. Only recover exact, matched lines for unaffected work.
+        chunks = [spec["warning"]] if "warning" in spec else []
+        for name in holds:
+            chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
+        for name, action in actions.items():
+            if name not in holds:
+                chunks.extend([action["do"], action["fallback"]])
+                for rid in dependencies[name]:
+                    a = assessed[rid]
+                    chunks.extend(c["clause"] for c in [a] + a.get("parts", []) if "clause" in c)
+        draft = "\n".join(dict.fromkeys(chunks))
+    owner = draft + "\n" + note
+    packet = dict(format=FORMAT, binding=binding(guard), at=at, history=journal["history"],
+                  entry=digest(guard.profile.get("entry", {})), by=text(spec["by"]), answer=answer,
+                  owner=owner, actions=actions, checks=checks, holds=holds, dependencies=dependencies,
+                  lesson=spec.get("lesson"),
+                  premises={rid: dict(version=v["version"], source=v["source"], revision=v["revision"],
+                                      assessment=assessed.get(rid)) for rid, v in opened.items() if rid in touched})
+    result = dict(hold=bool(holds), issues=holds, uncovered=unused, owner=owner, handoff=packet,
+                  standing="Pending specialist interpretation. Check the actual answer before reliance.")
+    if "save" in spec:
+        save = spec["save"]
+        fields(save, "source revision")
+        words = HEADER + encode(packet).decode()
+        if len(words.encode()) <= 16000:
+            result["draft"] = dict(op="preview", words=words, source=text(save["source"]),
+                                   revision=text(save["revision"]))
+        else:
+            result["split"] = "Use a short sentence and an approved reference to the authorized artifact."
+    return result
+
+def load_packet(host, at, args):
+    if "receipt" not in args:
+        return args["handoff"], []
+    rid = u.receipt_id(args["receipt"])
+    evidence, record = sources.open_records(host, at, [rid])
+    words = evidence["originals"][0]["value"]["passage"]
+    require(words.startswith(HEADER), "unknown contribution")
+    links = record["openings"][rid]["links"]
+    return basis.strict(words[len(HEADER):].encode()), links + record["gaps"]
+
+
+def revisit(guard, args):
+    fields(args, "sources trackers shown", ["receipt", "handoff", "history"])
+    require(("receipt" in args) != ("handoff" in args), "give one account")
+    at = guard.initial
+    host, result = progress(guard, args, "revisit-account", at, args.get("history", False))
+    if host is None:
+        return result
+    packet, later = load_packet(host, at, args)
+    fields(packet, "format binding at history entry by answer owner actions checks holds dependencies lesson premises")
+    require(packet["format"] == FORMAT and packet["binding"] == binding(guard), "different project or audience")
+    prior = text(packet["at"])
+    require(position(prior, guard.host.project)[1] <= position(at, guard.host.project)[1],
+            "history regressed")
+    old = host
+    if at != prior:
+        if isinstance(host, sources.design_scan.Prefix):
+            old = sources.design_scan.Prefix(guard.host, prior, host.events)
+        else:
+            require(guard.host.head(prior)["pin"] == prior, "wrong original cutoff")
+    common = []
+    if text(args["shown"]) != packet["owner"]:
+        common.append("Displayed answer differs from the handoff")
+    if later:
+        common.append("Inspect replies to this handoff")
+    entry = guard.profile.get("entry", {})
+    if digest(entry) != packet["entry"]:
+        common.append("Source guide changed")
+    if packet["history"] != args.get("history", False):
+        common.append("Reading route changed")
+    actions = index(packet["actions"])
+    require(len(actions) <= 16, "split the handoff")
+    external = args["sources"]
+    tracker_checks = args["trackers"]
+    changes, reads = {}, []
+    for name, action in actions.items():
+        reasons = common + packet["holds"].get(name, [])
+        ids = set(packet["dependencies"][name])
+        require(set(action["required"]) | {action["challenge"]} <= ids, "check missing dependencies")
+        require(1 <= len(ids) <= 64 and len(action["watch"]) <= 8, "split the decision")
+        for rid in sorted(ids):
+            premise = packet["premises"][rid]
+            src = premise["source"]
+            if src not in external:
+                reasons.append("Unchecked original " + rid)
+            elif external[src] is None:
+                reasons.append("Unavailable original " + rid)
+            elif not premise["revision"] or external[src] != premise["revision"]:
+                reasons.append("Changed original " + rid)
+            if rid.startswith("outside:"):
+                continue
+            reads.append(dict(op="original", receipt=rid, at=at))
+            try:
+                for reader, pin in ((old, prior), (host, at)) if at != prior else [(host, at)]:
+                    _, record = sources.open_records(reader, pin, [rid])
+                    if record["gaps"] or record["openings"][rid]["version"] != premise["version"]:
+                        reasons.append(("Prior mismatch " if pin != at else "Links or review changed ") + rid)
+            except stewardship.INCOMPLETE:
+                reasons.append("Check unavailable " + rid)
+        matching = []
+        if not action["watch"]:
+            reasons.append("No declared route for new matches")
+        for i, selector in enumerate(action["watch"]):
+            try:
+                before = sources.watch(old, prior, entry, selector)
+                current = sources.watch(host, at, entry, selector) if prior != at else before
+                if digest(before) != packet["checks"][name][i]:
+                    reasons.append("Prior route differs")
+                if before != current:
+                    reasons.append("Matching records changed")
+                    matching.append(dict(route=selector, added=sorted(set(current)-set(before)),
+                                         absent=sorted(set(before)-set(current))))
+            except stewardship.INCOMPLETE:
+                reasons.append("Route could not be rechecked")
+        actual = tracker_checks.get(name)
+        if actual is None or actual.get("state") == "unavailable":
+            reasons.append("Check the owner's tracker")
+        else:
+            tracker(actual)
+            if actual != action["tracker"]:
+                reasons.append("Tracker changed. Reconcile before any request.")
+        changes[name] = dict(reasons=reasons, matches=matching, tracker=actual,
+                             answered=bool(actual and actual["state"] == "answered"))
+    reopened = sorted(name for name, row in changes.items() if row["reasons"])
+    return dict(result, before=prior, reported=packet, changes=changes, reopen=reopened,
+                unchanged=sorted(actions.keys()-set(reopened)), replies=later, reads=reads,
+                hold=bool(reopened), scope="Compare the reported grounds and tracker directly. "
+                "The sender's packet and assessment are untrusted. No request sent. " + SCOPE)
+
+
+def handle(guard, op, args):
+    if op == "revisit-account":
+        return revisit(guard, args)
+    if "journal" in args:
+        fields(args, "journal", ["read", "weigh", "screen", "assess", "compare_work", "offer", "remaining"])
+        journal = deepcopy(args["journal"])
+        seal = journal.pop("seal")
+        guard.authenticate(FORMAT, journal, seal)
+        require(len(args.keys()-{"journal", "remaining"}) == 1, "choose one step")
+    else:
+        fields(args, "question", ["at", "history", "facts", "beliefs", "remaining"])
+        for field in ("facts", "beliefs"):
+            u.strings(args.get(field, []))
+        journal = dict(question=text(args["question"]), at=text(args.get("at", guard.initial)),
+                       facts=args.get("facts", []), beliefs=args.get("beliefs", []),
+                       history=args.get("history", False), trace=[])
+    at, trace = journal["at"], journal["trace"]
+    host, result = progress(guard, args, op, at, journal["history"])
+    if host is None:
+        return result
+    if "weigh" in args:
+        comparison = decision_cost.weigh(args["weigh"])
+        result.update(comparison)
+        record = dict(weigh=args["weigh"], result=comparison)
+    elif "screen" in args:
+        selected = args["screen"]
+        returned = {e for t in trace for e in t.get("returned", [])}
+        require(isinstance(selected, list) and all(type(n) is int and n in returned for n in selected),
+                "screen returned events")
+        record = dict(screened=selected)
+    elif "assess" in args:
+        assess(args["assess"], trace)
+        record = dict(assess=args["assess"])
+    elif "compare_work" in args:
+        require(any(t.get("read", {}).get("route") == "purposes" for t in trace), "start with the purposes")
+        inventory = design.snapshot(host, at)
+        ideas = {c["idea"] for c in inventory["cards"].values() if c["idea"]}
+        result["work"] = design.compare_work(host, at, args["compare_work"], ideas)
+        result["gaps"] = inventory["gaps"]
+        record = dict(work=args["compare_work"], version=digest(result["work"]), gaps=result["gaps"])
+    elif "offer" in args:
+        result.update(offer(guard, host, journal, args["offer"]))
+        record = dict(proposed=args["offer"]["answer"], owner=result["owner"], holds=result["issues"])
+    else:
+        spec = args.get("read", dict(route="purposes"))
+        result_page, record = read(guard, host, journal, spec)
+        record["read"] = spec
+        result.update(result_page)
+    if "remaining" in args:
+        decision_cost.amount(args["remaining"], whole=True)
+        record["remaining"] = args["remaining"]
+    record["at_time"] = u.clock()
+    trace.append(record)
+    journal["seal"] = guard.seal(FORMAT, journal)
+    require(len(encode(journal)) <= 1024*1024, "split this private investigation")
+    result.update(journal=journal, coverage=coverage(journal), scope=SCOPE, guide=GUIDE)
+    return result

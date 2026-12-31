@@ -70,7 +70,10 @@ def grounds(guard, command, at, offset):
             checked["read"] = dict(op="prepare-return", query=dict(name=d["question"], use=d["use"]))
         else:
             checked["read"] = dict(op="prepare", query=dict(name=d["question"]))
-    return dict(at=at, entry_version=digest(entry), sources=shown, total=len(choices), reads=reads,
+    optional = {}
+    if command["op"] == "consult":
+        optional["account"] = dict(op="account", question=question, at=at, history=guard.can("full-prefix"))
+    return dict(at=at, **optional, entry_version=digest(entry), sources=shown, total=len(choices), reads=reads,
                 gaps=gaps, checked=checked, decline=dict(op="decline"),
                 order=["Check declared purpose and amendments before narrowing to task words.",
                        "Open decisive originals and objections. Ask which intention this choice might overlook.",
@@ -89,6 +92,42 @@ def publications(host, claim, at, offset):
     return dict(at=at, history=shown, total=len(rows), reads=reads,
                 scope="Publication history for this claim only. Check challenges on its inputs. " + VERIFY,
                 limits=LIMIT)
+
+
+def preview(value, standing="unchecked", replies=()):
+    """Keep the limits distinct from truncation of the quoted field itself."""
+    v = value
+    quote = v.get("proposition") or v["passage"]
+    limits = {}
+    omitted = {}
+    for key in ("scope", "conditions", "rivals", "check", "uncertainty", "next"):
+        raw = v.get(key)
+        if not raw:
+            continue
+        values = raw if isinstance(raw, list) else [raw]
+        limits[key] = [x[:240] for x in values[:4]]
+        if len(values) > 4 or any(len(x) > 240 for x in values):
+            omitted[key] = "Open the original for all " + str(len(values)) + " entries in full."
+    if v.get("proposition"):
+        omitted["passage"] = "The displayed proposition is a reading. Check the passage."
+    if len(replies) > 4:
+        omitted["replies"] = "Follow the linked history."
+    return dict(field="proposition" if v.get("proposition") else "passage",
+                clipped=len(quote) > 240, limits=limits, omitted=omitted, standing=standing,
+                replies=list(replies[:4]), incomplete=bool(omitted) or len(quote) > 240)
+
+
+def add_previews(result, previews):
+    # Keep near-limit reads usable. All earlier follow-ups remain available.
+    import basis
+    if len(encode(result)) + len(encode(previews)) + 1024 < basis.CAP:
+        result["scope"] = "Previews are navigation only. Inspect the pinned originals. " + result["scope"]
+        for item, detail in zip(result["matches"], previews):
+            item["preview"] = detail
+    elif previews:
+        note = "Previews incomplete. Use the pinned reads for qualifications and standing."
+        result["scope"] = note if len(result["scope"]) >= len(note) else "Open pinned reads."
+    return result
 
 
 def describe(row):
@@ -117,7 +156,7 @@ def matches(host, command, at, offset):
         require(len(words.encode()) <= 4096 and u.words(words), "give a distinctive word")
         keys = u.lookup_keys(words, None, None, None, None, None, None)
     start = dict(host.cost)
-    items, reads, gaps, saved = [], [], [], []
+    items, reads, gaps, saved, previews = [], [], [], [], []
     try:
         rows = host.read(at, keys)["reports"]
         total = len(rows)
@@ -135,6 +174,7 @@ def matches(host, command, at, offset):
                 gaps.append("Unverified catalog entry " + rid)
                 continue
             items.append(dict(receipt=rid, event=row["event"], **item))
+            previews.append(preview(u.decode(row) or dict(passage=row["finding"]["note"])))
             reads.extend([dict(op="original", at=at, receipt=rid), dict(op="open", at=at, receipt=rid)])
         if offset + PAGE < total:
             reads.append(dict(command, at=at, offset=offset + PAGE))
@@ -152,10 +192,12 @@ def matches(host, command, at, offset):
         except stewardship.INCOMPLETE:
             gaps.append("Saved question lookup incomplete.")
     route = "literal subject" if by_idea else "literal source" if exact else "any catalog word"
-    return dict(at=at, route=route, total=total, matches=items,
+    result = dict(at=at, route=route, total=total, matches=items,
                 saved=saved, reads=reads, gaps=gaps, limits=LIMIT, index=activity,
                 accounting="Direct search only. Hits count index entries, not returned records.",
                 scope="Open linked history separately. Use saved_name to ask, matched for search terms. " + VERIFY)
+
+    return add_previews(result, previews)
 
 
 def originals(host, at, receipts):

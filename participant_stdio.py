@@ -11,7 +11,7 @@ import stewardship
 
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
-READS = {"consult", "grounds", "design", "claim", "look", "search", "locate", "open", "original",
+READS = {"account", "revisit-account", "consult", "grounds", "design", "claim", "look", "search", "locate", "open", "original",
          "reference", "recheck", "ask", "why", "orient", "focus", "expand", "refresh-focus",
          "resume", "expand-return", "prepare", "check", "prepare-return", "check-return"}
 FAILED = stewardship.INCOMPLETE + (sqlite3.Error,)
@@ -42,7 +42,7 @@ def registration(guard):
                          SIMPLEX_HOME=guard.profile["home"]))
 
 
-def call(path, identity, params):
+def call(path, identity, params, journals=None):
     import participate
     try:
         fields(params, "name arguments", ["_meta"])
@@ -58,7 +58,19 @@ def call(path, identity, params):
         guard = Guard(path)
         require(guard.identity == identity, "changed profile")
         registration(guard)
-        result = encode(participate.handle(guard, request))
+        if journals is not None and request["op"] == "account" and isinstance(request.get("journal"), str):
+            # Only the same verified stdio process can resolve this reference.
+            # The ordinary participant rechecks the seal before every use.
+            request["journal"] = journals[request["journal"]]
+        reply = participate.handle(guard, request)
+        if journals is not None and request["op"] == "account" and "journal" in reply:
+            journal = reply["journal"]
+            key = journal["seal"]
+            journals[key] = journal
+            while len(journals) > 4:
+                del journals[next(iter(journals))]
+            reply["journal"] = key
+        result = encode(reply)
         require(len(result) <= basis.CAP, "split the request")
         return dict(content=[dict(type="text", text=result.decode())], isError=False)
     except FAILED:
@@ -69,6 +81,7 @@ def call(path, identity, params):
 def serve(path, identity):
     # No registration, environment, shell or path arguments cross the tool boundary.
     # Process requests serially. EOF ends this host session.
+    journals = {}
     phase = "new"
     while True:
         line = sys.stdin.buffer.readline(basis.CAP + 1)
@@ -102,7 +115,7 @@ def serve(path, identity):
                 require(params.get("cursor") is None, "unknown cursor")
                 result = dict(tools=TOOLS)
             elif method == "tools/call":
-                result = call(path, identity, params)
+                result = call(path, identity, params, journals)
             else:
                 raise LookupError(method)
             reply = dict(jsonrpc="2.0", id=key, result=result)

@@ -1,0 +1,176 @@
+"""One private investigation and a successor with a different grant, on disposable stores."""
+import argparse
+from contextlib import nullcontext
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from design_scan_case import proposal, receipt
+from participate_case import (basis, client, configure, disposable_server, encode, fill, invoke,
+                              update, upkeep)
+
+
+OPEN = "Keep the shared project current."
+LIMIT = "A disposable copy alone does not exercise this responsibility."
+WORK = "Check a live correction with its maintainer."
+KEEP = "Keep the existing installation check."
+FALLBACK = "Preserve the prior client if verification fails."
+
+
+def finding(n):
+    if n in (1, 520):
+        return upkeep.finding(dict(kind="observation", subjects=["design/1", "idea:shared-upkeep"],
+                                   source="purpose", revision="v1", passage=OPEN,
+                                   conditions=[LIMIT] if n == 520 else []))
+    if n in (2, 3, 4):
+        return basis.plain(["A disposable reader passed.", "Install the verified archive.",
+                            "The job invokes that archive."][n-2], ["trial", "install", "job"][n-2], "v1")
+    return basis.plain("A separate copy opened.", "trial-copies", "v1")
+
+
+def exercise(root, exe, server):
+    home = root / "home"
+    _, run, select = client(home, exe, server, "postgres")
+    run("migrate")
+    project = run("project", "create", "decision-account")["id"]
+    destination = run("--project", project, "destination")["destination"]
+    select(project)
+    host = basis.Host(exe, "case" if server else "local", project, destination, journal=home, reporter="exercise")
+    program = root / "reader.pyz"
+    basis.pack(program)
+    fill(home / "simplex.sqlite", server and server[0], project, 0, 520, finding=finding)
+    work = proposal(host, run)
+    host.native("rebuild-catalog")
+    gate = {"standing": [dict(source="purpose", revision="v1")],
+            "amendments": [dict(source="new/name", revision="v2")]}
+
+    def reader(name, writes=False):
+        directory = root / (name + "-view")
+        directory.mkdir(mode=0o700)
+        host.view = dict(directory=str(directory), actor=host.head()["actor"], project=project,
+                         destination=destination, generation="original", audience="team", grant=name, focus={})
+        profile = configure(root / name, program, host, grant=name, writes=writes)
+        update(profile, "profile", dict(basis.strict(profile.read_bytes()), entry=gate))
+        return profile
+
+    first, second = reader("planner", True), reader("reviewer")
+    costs = []
+
+    def call(command, profile=first):
+        while True:
+            reply = invoke(program, profile, command, flag="--measure")
+            costs.append(reply["work"])
+            data = reply["result"]
+            if data.get("progress") and data["progress"]["remaining"]:
+                assert data["hold"] and "journal" not in data
+                command = data["next"]
+            else:
+                return data
+
+    result = call(dict(op="consult", question="What deserves attention?"))
+    pin = result["at"]
+    for command in (dict(op="locate", source="purpose"),
+                    dict(op="look", clue="purpose", question="How should we plan?")):
+        cards = call(command)["matches"]
+        found = {m["receipt"]: m for m in cards}
+        assert found[receipt(1)]["excerpt"] == found[receipt(520)]["excerpt"]
+        detail = found[receipt(520)]["preview"]
+        assert not detail["clipped"] and detail["limits"]["conditions"] == [LIMIT]
+        assert not found[receipt(1)]["preview"]["limits"]
+
+    intent = call(result["account"])
+    assert intent["at"] == pin and intent["items"][1]["event"] == 520
+    journal = intent["journal"]
+
+    def step(**args):
+        nonlocal journal
+        result = call(dict(op="account", journal=journal, **args))
+        journal = result["journal"]
+        return result
+
+    check = dict(value="purpose", known=[receipt(520)])
+    assert step(read=dict(route="outer", **check))["probe"]["status"] == "miss"
+    assert step(read=dict(route="source", **check))["probe"]["status"] == "found"
+    offers = step(read=dict(route="all", offset=510))
+    assert offers["items"][9]["position"] == 520
+    step(screen=[520])
+    sampled = step(read=dict(route="sample", value="untouched"))
+    assert sampled["total"] == sampled["origins"]
+    step(weigh=dict(remaining=9, delivery=2, required=4, now="Retain the old checks.",
+                    alternatives={"repeat": dict(time=3, tradeoff="Repeats the same setup."),
+                                  "inspect": dict(time=2, tradeoff="A different participant could reveal a miss.")},
+                    choose="inspect", because="Only this read tests the scope.", reverse="A matching prior test."))
+    ids = [receipt(i) for i in (1, 520, 2, 3, 4)]
+    opened = step(read=dict(route="open", receipts=ids))
+    assert opened["coverage"]["unassessed"] == sorted(ids)
+    compare = step(compare_work=work)["work"]
+    assert compare["concerns"] == ["shared-upkeep"] and not compare["stream"]["consumers"]["copy"]["unproven"]
+    assessed = {k: dict(state="support", because="Inspected in the example.", by="planner",
+                        checked="original", clause=clause) for k, clause in zip(ids, [
+                            OPEN, OPEN, "The disposable check passed.", "Installation is required.", "The job runs it."])}
+    assessed[receipt(520)]["parts"] = [dict(clause=LIMIT)]
+    assessed[receipt(2)]["state"] = "contrary"
+    step(assess=assessed)
+    trackers = {"shared": dict(source="plan", revision="r1", state="open"),
+                "install": dict(source="ci", revision="r3", state="answered", answer=KEEP)}
+    sources = {v["value"]["source"]: "v1" for v in opened["originals"]}
+
+    def action(key, todo, required, challenge, source):
+        return dict(do=todo, fallback=FALLBACK, reopen="When the supporting run changes.",
+                    alternative="Repeat the old check if its setup changes.",
+                    because="This scope has separate evidence.", tracker=trackers[key],
+                    required=[receipt(i) for i in required], challenge=receipt(challenge),
+                    independent="A different run tests this claim.", watch=[dict(route="source", value=source)])
+
+    actions = dict(shared=dict(action("shared", WORK, [1, 520], 2, "purpose"), covers=["shared-upkeep"]),
+                   install=action("install", KEEP, [3], 4, "install"))
+    handoff = dict(by="planner", actions=actions, sources=sources, save=dict(source="plan/grounds", revision="v1"),
+                   answer="\n".join([WORK, FALLBACK, KEEP, *dict.fromkeys(a["clause"] for a in assessed.values())]),
+                   lesson=dict(question="Does exact lookup include the source inside the note?",
+                               because="An enclosing locator missed.", exception="A checked nested route."))
+    held = step(offer=handoff)
+    assert set(held["issues"]) == {"shared"} and "Missing from answer" in str(held["issues"])
+    assert KEEP in held["owner"] and FALLBACK in held["owner"] and WORK not in held["owner"]
+    handoff["answer"] += "\n" + LIMIT
+    sent = step(offer=handoff)
+    assert not sent["hold"], sent["issues"]
+    assert sent["owner"].startswith(WORK) and sent["coverage"]["used"] is None
+    preview = call(sent["draft"])
+    saved = call(preview["submit"])
+    assert saved["delivery"] == "received"
+    request = dict(op="revisit-account", history=True, receipt=saved["receipt"], sources=sources,
+                   trackers=trackers, shown=sent["owner"])
+    fresh = call(request, second)
+    assert not fresh["hold"] and fresh["changes"]["install"]["answered"], fresh["changes"]
+    assert fresh["reported"]["lesson"] == handoff["lesson"]
+    changed = call(dict(request, sources=dict(sources, purpose="v2")), second)
+    assert changed["at"] == fresh["at"] and changed["reopen"] == ["shared"]
+    assert call(dict(request, shown=sent["owner"] + " More."), second)["hold"]
+    amended = host.dispatch(upkeep.finding(dict(kind="observation", subjects=["renamed"], source="new/name",
+                                               revision="v2", previous=receipt(520), passage="Check scope.")))
+    assert amended["delivery"] == "received"
+    moved = call(request, second)
+    assert moved["reopen"] == ["shared"] and moved["unchanged"] == ["install"]
+    broad = call(dict(op="account", question="What has changed?", history=True), second)
+    for route in (dict(route="amendments"), dict(route="reverse", value=receipt(520))):
+        got = call(dict(op="account", journal=broad["journal"], read=route), second)
+        assert got["items"][0]["receipt"] == amended["receipt"]
+    print("Conditional draft, separate grant, changed source at same pin, amendment and protected neighbor",
+          host.base[2], len(costs), "participant requests", sum(c["native"]["calls"] for c in costs), "native calls",
+          sum(c["response_bytes"]+c["request_bytes"] for c in costs), "participant bytes",
+          sum(c["elapsed_ms"] for c in costs), "participant ms", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("client", type=Path)
+    parser.add_argument("--postgres", action="store_true")
+    args = parser.parse_args()
+    with TemporaryDirectory() as tmp, (disposable_server() if args.postgres else nullcontext()) as server:
+        root = Path(tmp)
+        env = dict(SIMPLEX_HOME=str(root / "home"), COMMONBASIS_ACTIVITY="off", COMMONBASIS_HOST_LOGGING="off")
+        if server:
+            env.update(SIMPLEX_PG_PASSWORD=server[1]["SIMPLEX_PG_PASSWORD"])
+        with patch.dict(os.environ, env):
+            exercise(root, args.client.resolve(strict=True), server)

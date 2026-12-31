@@ -8,6 +8,8 @@
 
 Start with the project sources in `sources` and the ordered `reads`. Inspect purpose and later amendments before following words from the assignment. If offered, open `design` for recorded intentions. Follow `grounds` continuations through all relevant pages. Check the actual originals and later owner answers, including material outside the cited section. A configured location is a pointer. This tool never opens a path or URL supplied as a locator. If the project has no route, use the permitted ordinary sources and name what is missing.
 
+For a consequential choice the specialist can [keep a decision account](decision-account.md). A short preview separates clipping of the quote from other qualifications outside the excerpt. Its standing may be unchecked. Use the pinned original and linked reads before relying.
+
 For a direct lookup, use the exact locator when you have one or try different words.
 
 ```json

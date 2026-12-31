@@ -1,0 +1,93 @@
+# Investigate a consequential decision
+
+Ask the [specialist](asking.md) while the choice is open. For a routine lookup or a sentence and a source, continue to use [participation](participation.md). An account is optional. The participant never opens external locations or contacts anyone. Work in an authorized channel. Keep the investigation, including any proposed answers, there.
+
+## Start with the choice
+
+With a registered participant, send one JSON object per call.
+
+```json
+{"op":"consult","question":"What deserves attention?"}
+```
+
+Follow `account` for this choice. It offers `history:true` only with the existing full-prefix grant. That option retains authorized history in the host's private view. Set it to false for catalog only. Add optional `facts` and `beliefs` as separate lists of sentences. A short question says nothing about what the caller already knows. While `progress.remaining` is positive, follow `next` verbatim. A failed read leaves a gap. Investigate the cause before retrying.
+
+Keep the latest `journal` from each completed call. In a registered read-only stdio session, give the returned short string to `commonbasis_read` in the JSON request. The host retains the last four private journals in that process only. Earlier steps remain inside the latest journal. For a single-request host, the journal is a sealed JSON object. The host returns it unchanged with the next request. No journal is needed for the successor. Use only the same approved profile for a continuing investigation.
+
+```json
+{"op":"account","journal":"LATEST","read":{"route":"amendments"}}
+```
+
+Replace LATEST with the returned string or object. Supply one step per call. Optionally include whole units of `remaining` time at the top level. The investigator chooses the units. A timed step in this account is a report. Nothing is scheduled.
+
+## Choose what to inspect
+
+Start with the offered `purposes` list. It places one lead per idea or source first, thinner groups before larger ones. Check the source pointers too. Consider older purposes and missing voices before reading the queue. Ask what could remain unmet even if every check passed. Look outside the most promising account again when the framing changes and before closing.
+
+* For another page, use the returned `next` object as the next `read`. Keep the same journal chain. Pages accept `offset` from zero and `limit` from 1 to 64. Positions start at one.
+* Use `{"route":"source","value":"LOCATOR"}` for exact ordinary and structured sources. `outer` tests only the enclosing source. Other routes with a `value` are `subject`, `clue` (words), `reverse` (receipt), and `receipt`. Include `known` with a list of expected receipt IDs to test the native catalog at the same pin. A miss, failure and untested route are different. Compare with the authorized history when available. One match cannot establish sensitivity.
+* `{"route":"all"}` reads the authorized history in event order, without ranking by the question. No list can establish coverage of unrecorded sources. A displayed preview is a pointer. Check the pinned original, scope, conditions and any related replies independently.
+* For records you actually screened, pass `"screen":[1,2]` instead of `read`, using their event numbers. A history investigation offers `{"route":"sample","value":"untouched"}`, also `screened` or `excluded`, to draw up to six different reported origins for a separate reader. Origins group by execution or locator. Similarity is not proof of independence. Keep known test failures separate.
+* For a deliberate opening pass the item's `read` or `{"route":"open","receipts":["RECEIPT"]}`, up to sixteen at a time. This returns complete originals and immediate attachments including declared links, replies and inputs from review history. Inspect those too. Keep expansions separate from previews. For an independently opened original or check use `{"route":"external","id":"file","source":"LOCATOR","revision":"VERSION","passage":"WHAT WAS CHECKED"}`. The key is now `outside:file`. External checks and their scope are the specialist's reports.
+
+Use `compare_work` with the existing [work comparison](design-knowledge.md#compare-with-work) input after exploring purposes. Assess comparisons against the original sources. Consider competing readings, work done elsewhere and deliberate deferrals. The inventory cannot tell which of them applies.
+
+## Budget the next check
+
+Keep a reversible option open. Send a warning immediately through the permitted route when necessary. No completed account is required. Price waiting, the better immediate action, delay, both kinds of error and competing combinations. Reserve delivery and mandatory checks before optional effort. Reconsider after material results.
+
+```json
+{"op":"account","journal":"LATEST","weigh":{"remaining":7,"delivery":2,"required":3,"now":"Keep the existing option.","alternatives":{"inspect":{"time":2,"tradeoff":"An original may settle scope."},"repeat":{"time":4,"tradeoff":"Another rehearsal could finish late."}},"choose":"inspect","because":"The source is available now.","reverse":"The owner already checked it."}}
+```
+
+Use `choose:"stop"` when further optional work would not improve the choice. A `warning` can state the time-sensitive consequence. A negative available budget holds the proposal. A specialist can use the same comparison to decide which gap in the plan to investigate.
+
+When credible, add a `model` inside `weigh`. Supply explicit `assumptions`, `checks` and joint `scenarios`. Use positive relative weights. Each scenario gives the result of every check and the total loss for every immediate action, accounting for dependence and shared losses once. Each check consumes whole time units and adds its own loss, including effort or delay. A check can list prerequisite check names in `needs`. Keep the action labels and observations consistent across scenarios. The solver enumerates affordable contingent sequences, splitting on observed results. It prefers stopping on a tie. It reports expected loss by first check, including any later checks, and the best immediate action.
+
+```json
+{"assumptions":"A one-unit definitive inspection. Relative loss units include effort.","checks":{"inspect":{"time":1,"cost":1}},"scenarios":[{"weight":1,"observations":{"inspect":"needed"},"loss":{"keep":0,"omit":20}},{"weight":2,"observations":{"inspect":"unneeded"},"loss":{"keep":6,"omit":0}}]}
+```
+
+Use at most six checks, sixteen actions and 64 scenarios. Arithmetic uses rational values before display rounding. This small model has fixed durations and additive check costs. Test sensitivity to alternative inputs. For uncertain deadlines or action availability, explain what could reverse the judgment.
+
+## Check what reaches the owner
+
+Each opening starts unassessed. Use the receipt or external key. Include `by`, `because` and a `state` of `support`, `conditional`, `contrary`, `open` or `exclude`. Give the exact proposed standalone `clause` for each material reading, and a `next` check for an open item. Say `checked:"original"` or `checked:"direct"` only after checking the applicable source or execution. For each returned condition, in order, include one `parts` entry with either its proposed `clause` or `exclude` and the grounds. Give excluded findings an `on` list of affected action names. Exclusions need `basis`, a list of opened, separately verified supporting keys. A justified exclusion cannot discharge a required check.
+
+```json
+{"op":"account","journal":"LATEST","assess":{"INPUT":{"by":"specialist","state":"support","because":"Inspected the dated evidence.","checked":"original","clause":"The source supports this scope."},"OTHER":{"by":"specialist","state":"contrary","because":"Inspected the alternative.","checked":"direct","clause":"An independent check remains necessary."}}}
+```
+
+Then supply the proposed `answer`. Use actual lines for the action, fallback and material clauses so the reader can compare them exactly. Lead with the consequence. A separate `warning` can preserve a time-sensitive option. Include the current external `sources` map. Use null for unavailable and omit an unchecked locator. Replace the example inputs and records throughout.
+
+```json
+{"op":"account","journal":"LATEST","offer":{
+ "by":"specialist",
+ "answer":"Keep the limited check.\nWait if that check fails.\nThe source supports this scope.\nAn independent check remains necessary.",
+ "sources":{"A":"v1","B":"v2"},
+ "actions":{"review":{
+   "do":"Keep the limited check.","fallback":"Wait if that check fails.",
+   "because":"The narrower check still covers this use.",
+   "alternative":"A broader rehearsal protects new uses and would win if scope expands.",
+   "reopen":"Before adding a use.",
+   "required":["INPUT"],"challenge":"OTHER","independent":"Separate observation on another route.",
+   "watch":[{"route":"source","value":"A"}],
+   "tracker":{"source":"TASK","revision":"v3","state":"open"}
+ }},
+ "lesson":{"question":"What does the route cover?","because":"Similar labels differ.","exception":"A checked equivalent route."}
+}}
+```
+
+Use separate actions for changes and keeps. Optional `covers` lists idea names assessed in `compare_work`. A tracker state can also be `answered` with an `answer`, or `unavailable`. Inspect `issues` before using the returned `owner` text. A held action retains its fallback. Other supported actions retain their matched clauses. Missing assessments leave their scope uncertain. A correct quote can still have been misread. A necessary condition supplies no permission. An owner decides whether to rely and accepts risk. No reply is required.
+
+## Revisit from another profile
+
+Share only permitted material. Add optional `save` with a `source` and `revision` inside `offer` to prepare a draft for the existing contribution route. Inspect the full payload, including tracker text and proposed assessments. Check previous entries. Pass the returned `draft` to an authorized writer only when allowed. It is a pending ordinary note. Review and contribution recovery retain their existing grants. For a large or sensitive account use a sentence and an authorized reference to the decision artifact instead.
+
+Use a separately authorized reader for the same project, audience, destination and history generation. Find a contributed note by the supplied locator. Give the actual displayed text as `shown`, fresh external versions and the current tracker reading for each action. Use the original history option.
+
+```json
+{"op":"revisit-account","receipt":"NOTE-RECEIPT","shown":"EXACT OWNER TEXT","history":true,"sources":{"A":"v1","B":"v2"},"trackers":{"review":{"source":"TASK","revision":"v3","state":"open"}}}
+```
+
+Alternatively use `handoff` with the approved object instead of `receipt`. This comparison reopens the named inputs, replays matching routes and compares external labels and the owner's tracker. Inspect any new matches, missing references, changed conditions and tracker answers before contacting anyone. A still-applicable answer can spare another request. Check new purposes and alternative coverage even when nothing changed. The handoff is a report. Verify against the originals and any separate [protected return](returning.md) immediately before use. The product cannot observe delivery or actual effect from a draft.
