@@ -443,7 +443,7 @@ def revisit(guard, args):
             if "proposal" in work:
                 try:
                     for reader, pin in ((old, prior), (host, at)) if at != prior else [(host, at)]:
-                        if design.proposal(reader, pin, work)["version"] != work["version"]:
+                        if design.proposal(sources.work_reader(reader), pin, work)["version"] != work["version"]:
                             reasons.append("Recheck work " + idea)
                             break
                 except stewardship.INCOMPLETE:
@@ -528,7 +528,7 @@ def refresh(guard, host, at, journal):
         if "proposal" in work:
             proposal = work["proposal"]
             if proposal not in versions:
-                versions[proposal] = design.proposal(host, at, work)["version"]
+                versions[proposal] = design.proposal(sources.work_reader(host), at, work)["version"]
             if versions[proposal] != work["version"]:
                 changed_work.append(idea)
 
@@ -617,7 +617,7 @@ def handle(guard, op, args):
         require(any(t.get("read", {}).get("route") == "purposes" for t in trace), "start with the purposes")
         inventory = design.snapshot(host, at)
         ideas = {c["idea"] for c in inventory["cards"].values() if c["idea"]}
-        result["work"] = design.compare_work(host, at, args["compare_work"], ideas)
+        result["work"] = design.compare_work(sources.work_reader(host), at, args["compare_work"], ideas)
         result["adequacy"] = adequacy(result["work"])
         result["gaps"] = inventory["gaps"]
         record = dict(work=args["compare_work"], version=digest(result["work"]),

@@ -469,7 +469,13 @@ def main(argv):
             work = dict(native=guard.host.cost, focus=getattr(guard.host, "focus_cost", None),
                         private_reads=guard.reads, request_bytes=len(request), response_bytes=len(raw),
                         elapsed_ms=round(1000 * (monotonic() - started)))
-            raw = encode(dict(result=result, work=work))
+            # A history read reports its local work here, beside the result. The report must
+            # never cost an answer its transport. Omit it, rather than report zero, unless
+            # the whole measured line still fits with it.
+            local = getattr(guard.host, "history_cost", None)
+            raw = encode(dict(result=result, work=work if local is None else dict(work, history=local)))
+            if local is not None and len(raw) >= basis.CAP:
+                raw = encode(dict(result=result, work=work))
     except BuildMismatch:
         code = 1
         outcome = dict(delivery="unknown") if guard and guard.possible else dict(attempt="not_dispatched")

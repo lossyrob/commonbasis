@@ -6,6 +6,7 @@ from compare import fields, require, text
 import consultation
 import design_scan
 from investigate import digest
+from projection import position
 import stewardship
 import upkeep as u
 
@@ -17,10 +18,17 @@ def prefix(guard, at, history):
     if not history:
         return guard.host, None
     require(guard.can("full-prefix"), "full-prefix retention required")
-    progress, events = design_scan.advance(guard, at)
-    if events is None:
+    progress, history = design_scan.advance(guard, at)
+    if history is None:
         return None, progress
-    return design_scan.Prefix(guard.host, at, events), progress
+    end = position(at, guard.host.project)[1]
+    return design_scan.Prefix(guard.host, at, history.decoded(end)), progress
+
+
+def work_reader(host):
+    if isinstance(host, design_scan.Prefix):
+        return design_scan._Work(host.host, host.pin)
+    return host
 
 
 def keys(selector, entry):

@@ -267,9 +267,10 @@ def changes(guard, host, now, ref, before):
     guard.authenticate("design", {k: v for k, v in prior.items() if k != "seal"}, prior["seal"])
     require(prior["reader"] == ref["reader"] and position(prior["at"], guard.host.project)[1]
             <= position(ref["at"], guard.host.project)[1], "invalid reference")
-    if isinstance(host, design_scan.Prefix):
-        host = design_scan.Prefix(guard.host, prior["at"], host.events)
-    old = snapshot(host, prior["at"])
+    if isinstance(host, design_scan.History):
+        old = host.reading(prior["at"], snapshot)
+    else:
+        old = snapshot(host, prior["at"])
     require(old["inventory"] == prior["inventory"], "old history changed or unavailable")
     a, b = old["cards"], now["cards"]
     return dict(added=sorted(b.keys() - a.keys()), absent=sorted(a.keys() - b.keys()),
@@ -318,18 +319,23 @@ def handle(guard, command):
     host, reader = guard.host, VERSION
     more = dict(op="design", at=at)
     if history:
-        progress, events = design_scan.advance(guard, at)
-        if events is None:
+        progress, host = design_scan.advance(guard, at)
+        if host is None:
             continuation = dict(command, at=at)
             if progress.get("failed"):
                 return dict(at=at, hold=True, progress=progress, reads=[], next=None, retry=continuation,
                             gaps=["Incomplete history. Check the failed page and grant before retrying."])
             return dict(at=at, hold=True, progress=progress, reads=[continuation], next=continuation,
                         gaps=["Incomplete history. Continue at the same cutoff before assessing coverage."])
-        host = design_scan.Prefix(host, at, events)
         reader = design_scan.READER
         more["history"] = True
-    now = snapshot(host, at)
+        # Sources, question, selection, page, work and the earlier reference
+        # apply on every read. Only the interpretation at a cutoff is kept.
+        prior = command.get("before")
+        host.keep(prior.get("at") if isinstance(prior, dict) else None)
+        now = host.reading(at, snapshot)
+    else:
+        now = snapshot(host, at)
     cards = list(now["cards"].values())
     ideas = {c["idea"] for c in cards if c["idea"]}
     work = compare_work(host, at, command["work"], ideas) if "work" in command else None
@@ -368,7 +374,7 @@ def handle(guard, command):
         rid = u.receipt_id(command["receipt"])
         require(rid in now["cards"], "unreached receipt")
         selected = [now["cards"][rid]]
-        result["original"] = host.originals[rid]
+        result["original"] = host.original(selected[0])
         row = selected[0]
         related = set(row["refs"]) | {r["receipt"] for r in row["replies"]}
         if row["previous"]:

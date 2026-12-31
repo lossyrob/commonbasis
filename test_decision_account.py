@@ -305,6 +305,21 @@ class Reading(unittest.TestCase):
             self.assertEqual(limits["assessment_gaps"], ["Unverified."])
             self.assertEqual(item["conditions"], [v for field in limits.values() for v in field])
 
+    def test_work_reader_enforces_the_exact_checked_cutoff(self):
+        import decision_sources
+        from design_scan import Prefix
+        host = self.guard().host
+        at = "at:" + host.project + ":0:1"
+        prior = "at:" + host.project + ":0:0"
+        work = decision_sources.work_reader(Prefix(host, prior, []))
+        with patch.object(host, "native") as native:
+            for projection in (None, {"example": True}):
+                with self.assertRaises(ValueError):
+                    work.read(at, proposal=3, projection=projection)
+            native.assert_not_called()
+            work.read(prior, proposal=3)
+            native.assert_called_with("workstream", "--event", "3", "--at", prior)
+
     def test_session_handles_do_not_cross_sessions_or_expired_grants(self):
         self.base.pop("outbox")
         guard = self.guard(permissions=["catalog"])
