@@ -190,6 +190,58 @@ class Reading(unittest.TestCase):
         self.assertEqual(checked["reopen"], ["shorten"])
         self.assertIn("Unexamined matches", str(checked["changes"]))
 
+    def test_unconfigured_amendments_visible_even_when_skipped_and_on_revisit(self):
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        skipped = self.step(offer=offer)
+        read = self.step(read=dict(route="amendments"))
+        self.assertEqual(read["coverage"]["amendments"], "unconfigured")
+        self.assertFalse(read["gaps"])
+        self.assertFalse(self.step(refresh=True)["changed_routes"])
+        asked = self.step(offer=offer)
+        for choice in (asked, skipped):
+            self.assertFalse(choice["hold"])
+            self.assertIn(read["notice"], choice["owner"])
+        tracker = dict(shorten=offer["actions"]["shorten"]["tracker"])
+        checked = account.revisit(self.g, dict(handoff=asked["handoff"], shown=asked["owner"], sources=self.opened,
+                                              trackers=tracker))
+        self.assertFalse(checked["hold"])
+        self.assertEqual(checked["amendment_notice"], read["notice"])
+        stripped = deepcopy(asked["handoff"])
+        for field in ("coverage", "owner"):
+            stripped[field] = stripped[field].replace(read["notice"], "").rstrip()
+        checked = account.revisit(self.g, dict(handoff=stripped, shown=stripped["owner"], sources=self.opened,
+                                              trackers=tracker))
+        self.assertEqual(checked["reopen"], ["shorten"])
+        self.assertIn("omitted amendment limitation", str(checked["changes"]))
+        offer["actions"]["shorten"]["watch"].append(dict(route="amendments"))
+        self.assertIn("Unchecked route amendments", str(self.step(offer=offer)["issues"]))
+
+    def test_only_the_same_successful_check_retires_a_gap_and_preserves_its_history(self):
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        selector = dict(route="source", value="policy")
+        with patch.object(self.g.host, "read", side_effect=ValueError("temporarily unavailable")):
+            missed = self.step(read=selector)
+        self.assertTrue(missed["gaps"])
+        self.assertFalse(self.step(read=dict(route="source", value="other"))["gaps"])
+        held = self.step(offer=offer)
+        self.assertTrue(held["hold"])
+        self.assertEqual(held["coverage"]["unresolved_routes"], [selector])
+        self.assertFalse(self.step(read=selector)["coverage"]["gaps"])
+        self.assertFalse(self.step(offer=offer)["hold"])
+        self.assertIn(missed["journal"]["trace"][-1], self.journal["trace"])
+        with patch.object(self.g.host, "read", side_effect=ValueError("timed out")):
+            failure = self.step(refresh=True)
+        self.assertTrue(failure["gaps"])
+        self.assertTrue(self.step(offer=offer)["hold"])
+        self.assertFalse(self.step(refresh=True)["coverage"]["gaps"])
+        self.assertFalse(self.step(offer=offer)["hold"])
+        with patch("decision_sources.watch", return_value=["new"]):
+            self.assertIn("Unexamined matches", str(self.step(offer=offer)["issues"]))
+
     def test_a_plan_is_not_evidence_of_service_and_does_not_veto_work(self):
         report = dict(by="reader", source="guide", revision="r1")
         names = [("timeliness", "planned"), ("recovery", "served"), ("display", "deferred"),

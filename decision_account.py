@@ -39,6 +39,23 @@ def progress(guard, args, op, at, history):
                       next=None if failed else repeat, retry=repeat if failed else None)
 
 
+def outstanding(trace):
+    """Only a complete check of the same input replaces a gap. Preserve the earlier attempt."""
+    latest = {}
+    for step in trace:
+        reasons = step.get("gaps", [])
+        if "rechecks" in step:
+            latest.update(step["rechecks"])
+        elif "inventory" in step:
+            latest[digest(sources.selector(step["read"]))] = reasons
+        elif "work" in step:
+            latest[digest(dict(work=step["work"]))] = reasons
+        else:
+            for rid in step.get("openings", {}):
+                latest[rid] = reasons
+    return latest
+
+
 def coverage(journal):
     trace = journal["trace"]
     opened, assessed = sources.seen(trace)
@@ -46,7 +63,13 @@ def coverage(journal):
     screened = {n for step in trace for n in step.get("screened", [])}
     excluded = [rid for rid, a in assessed.items() if a["state"] == "exclude"]
     linked = {link for item in opened.values() for link in item["links"]}
-    gaps = sorted({g for step in trace for g in step.get("gaps", [])})
+    latest = outstanding(trace)
+    gaps = sorted({g for reasons in latest.values() for g in reasons})
+    amendments = latest.get(digest(dict(route="amendments")))
+    routes = [sources.selector(s["read"]) for s in trace if "inventory" in s]
+    unresolved = {digest(r): r for r in routes if latest.get(digest(r))}
+    status = ("unconfigured" if not journal["configured_amendments"] else
+              "untested" if amendments is None else "incomplete" if amendments else "checked")
     missing = sorted(opened.keys() - assessed.keys())
     untried = sorted({"purposes", "amendments", "reverse", "all"} -
                      {step["read"]["route"] for step in trace if "read" in step})
@@ -55,7 +78,7 @@ def coverage(journal):
                 untried=untried,
                 openings=sum(len(t.get("openings", {})) for t in trace), assessed=len(assessed),
                 unassessed=missing, excluded=excluded, unopened_links=sorted(linked-opened.keys()),
-                gaps=gaps, delivered=None, used=None)
+                gaps=gaps, unresolved_routes=list(unresolved.values()), amendments=status, delivered=None, used=None)
 
 
 def assess(items, trace):
@@ -283,7 +306,7 @@ def offer(guard, host, journal, spec, remaining=None):
     opened, assessed = sources.seen(trace)
     summary = coverage(journal)
     common = list(summary["gaps"])
-    if guard.profile.get("entry", {}).get("amendments") and "amendments" in summary["untried"]:
+    if summary["amendments"] == "untested":
         common.append("Check configured amendments")
     bids = [step["weigh"] for step in trace if "weigh" in step]
     if remaining is None:
@@ -313,7 +336,7 @@ def offer(guard, host, journal, spec, remaining=None):
                 if unseen:
                     issues.append("Unexamined matches " + str(len(unseen)))
             except stewardship.INCOMPLETE:
-                issues.append("Unchecked route")
+                issues.append("Unchecked route " + selector["route"])
                 checks[name].append(None)
         scoped[name] = issues
     if set(summary["unassessed"]) - touched:
@@ -327,6 +350,8 @@ def offer(guard, host, journal, spec, remaining=None):
     note = (f"{summary['returned']} distinct leads returned, {summary['opened']} sources opened, "
             f"{summary['assessed']} assessed, {len(summary['unopened_links'])} links unopened. "
             "Coverage limited to the declared routes.")
+    if summary["amendments"] == "unconfigured":
+        note += " " + sources.NO_AMENDMENTS
     owner = owner_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, note)
     packet = dict(format=FORMAT, binding=binding(guard), at=at, history=journal["history"],
                   entry=digest(guard.profile.get("entry", {})), by=text(spec["by"]), answer=answer,
@@ -405,6 +430,9 @@ def revisit(guard, args):
     if later:
         common.append("Inspect replies to this handoff")
     entry = guard.profile.get("entry", {})
+    notice = "" if entry.get("amendments") else sources.NO_AMENDMENTS
+    if notice and notice not in packet["coverage"]:
+        common.append("Review omitted amendment limitation")
     if digest(entry) != packet["entry"]:
         common.append("Source guide changed")
     if packet["history"] != args.get("history", False):
@@ -479,7 +507,7 @@ def revisit(guard, args):
     reopened = sorted(name for name, row in changes.items() if row["reasons"])
     return dict(result, before=prior, contribution=contribution, reported=packet, changes=changes, reopen=reopened,
                 unchanged=sorted(actions.keys()-set(reopened)), replies=later, reads=reads,
-                hold=bool(reopened), scope="Compare the reported grounds and tracker directly. "
+                hold=bool(reopened), amendment_notice=notice, scope="Compare the reported grounds and tracker directly. "
                 "The sender's packet and assessment are untrusted. No request sent. " + SCOPE)
 
 
@@ -493,6 +521,8 @@ def moved(guard, args, head):
     for action in actions.values():
         text(action["fallback"])
     message = "Unverified. The project changed. Refresh the account before relying on this proposal."
+    if not journal["configured_amendments"]:
+        message += " " + sources.NO_AMENDMENTS
     holds = {k: [message] for k in actions}
     warning = text(spec["warning"]) if "warning" in spec else None
     owner = owner_text("", warning, actions, holds, {}, {}, message)
@@ -515,11 +545,11 @@ def refresh(guard, host, at, journal):
             "history regressed")
     opened, _ = sources.seen(trace)
     ids = sorted(rid for rid in opened if not rid.startswith("outside:"))
-    changes, gaps = {}, []
+    changes, rechecks = {}, {}
     for start in range(0, len(ids), 16):
         _, batch = sources.open_records(host, at, ids[start:start+16])
-        gaps.extend(batch["gaps"])
         for rid, item in batch["openings"].items():
+            rechecks[rid] = batch["gaps"]
             if item != opened[rid]:
                 changes[rid] = dict(item, reopen=True)
     ideas = {r["idea"] for s in trace for r in s.get("work", {}).get("reports", [])}
@@ -538,23 +568,19 @@ def refresh(guard, host, at, journal):
     for step in trace:
         spec = step.get("read")
         if "inventory" in step and spec["route"] != "sample":
-            selector = {k: spec[k] for k in ("route", "value") if k in spec}
+            selector = sources.selector(spec)
             routes[digest(selector)] = (selector, step["inventory"])
     changed_routes = []
-    for selector, inventory in routes.values():
-        try:
-            if selector["route"] == "all":
-                current = sorted(host.originals)
-            else:
-                current = sources.watch(host, at, guard.profile.get("entry", {}), selector)
-            if digest(current) != inventory:
-                changed_routes.append(selector)
-        except stewardship.INCOMPLETE:
-            gaps.append("Recheck the " + selector["route"] + " route")
+    for key, (selector, inventory) in routes.items():
+        # Recheck decodability too. Membership alone cannot retire an unreadable-record gap.
+        _, check = sources.inspect(guard, host, at, selector, trace)
+        rechecks[key] = check["gaps"]
+        if check["gaps"] or check["inventory"] != inventory:
             changed_routes.append(selector)
+    gaps = sorted({g for reasons in rechecks.values() for g in reasons})
     journal["at"] = at
     record = dict(before=prior, openings=changes, changed_work=changed_work, changed_routes=changed_routes,
-                  gaps=gaps)
+                  gaps=gaps, rechecks=rechecks)
     return dict(before=prior, changed_work=changed_work, changed_routes=changed_routes, gaps=gaps,
                 reopen=sorted(changes), recheck="Inspect changed routes, reopen changed originals and repeat "
                 "affected work comparisons. Verify external versions and time before offering again."), record
@@ -577,6 +603,7 @@ def handle(guard, op, args):
             u.strings(args.get(field, []))
         journal = dict(question=text(args["question"]), at=text(args.get("at", guard.initial)),
                        facts=args.get("facts", []), beliefs=args.get("beliefs", []),
+                       configured_amendments=bool(guard.profile.get("entry", {}).get("amendments")),
                        history=args.get("history", False), trace=[])
     at, trace = journal["at"], journal["trace"]
     if "refresh" in args:

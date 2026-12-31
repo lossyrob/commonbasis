@@ -121,9 +121,17 @@ def sample(rows, trace, stratum):
     return [random.choice(items) for items in random.sample(list(groups.values()), min(6, len(groups)))]
 
 
+NO_AMENDMENTS = "No amendment route configured. Check permitted alternatives independently."
+
+
+def selector(spec):
+    if spec["route"] in ("purposes", "amendments", "all"):
+        return dict(route=spec["route"])
+    return dict(route=spec["route"], value=spec["value"])
+
+
 def inspect(guard, host, at, spec, trace):
     fields(spec, "route", ["value", "offset", "limit", "known"])
-    selector = {k: v for k, v in spec.items() if k in ("route", "value")}
     route = spec["route"]
     known = spec.get("known", [])
     u.strings(known)
@@ -140,9 +148,9 @@ def inspect(guard, host, at, spec, trace):
             require(not start and size >= 6, "sample once")
             rows = sample(rows, trace, spec["value"])
     else:
-        seeds = keys(selector, entry)
+        seeds = keys(selector(spec), entry)
         if not seeds:
-            gaps.append("No configured route. Check permitted amendments independently.")
+            require(route == "amendments", "no route")
         try:
             rows = read(host, at, seeds)
         except stewardship.INCOMPLETE:
@@ -150,7 +158,7 @@ def inspect(guard, host, at, spec, trace):
             gaps.append("Route incomplete. Try permitted originals or a narrower read.")
         if route == "purposes":
             rows = roots(rows)
-        if known:
+        if known and seeds:
             try:
                 direct = read(guard.host, at, seeds)
                 missing = sorted(set(known) - {r["receipt"] for r in direct})
@@ -185,6 +193,8 @@ def inspect(guard, host, at, spec, trace):
                   known_missing=sorted(set(known)-set(ids)))
     if route in ("purposes", "amendments"):
         result["pointers"] = entry.get("standing" if route == "purposes" else "amendments", [])
+    if route == "amendments" and not result["pointers"]:
+        result["notice"] = NO_AMENDMENTS
     record = dict(read=spec, total=len(rows), returned=[r["event"] for r in shown],
                   inventory=digest(sorted(ids)), gaps=gaps, probe=probe)
     return result, record

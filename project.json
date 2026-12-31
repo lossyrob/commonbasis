@@ -1262,7 +1262,7 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection. Verify the direct target of an objection. With a configured tool, start with an open choice, check purposes independently and distinguish a removal action from a past witness. Use the saved name, its selection status and exact read. Check the original request and current use separately. An investigator may ask a new relational question. A separate grant and instruction allow a scoped contribution. The specialist can open relevant sources in one request and return only the permitted decision context. The opt-in history investigation keeps a partial scan on hold and asks what would still fail if every check passed. For a consequential choice preserve conditions, competing checks and the offered answer through the optional account.",
-      "sha256": "56f44ef411030e90c6430eae3f08b61c7b415eb36d16f42065ff8e3e1cc568a8"
+      "sha256": "ff6b70f098d51b18cdc5d5d2475dd44413546630a10732d58b9396185da146de"
     },
     "impact": {
       "source": "docs/impact.md",
@@ -1577,7 +1577,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs.",
-      "sha256": "19bf7bd68f1ce8bf3fd9c1ae5ca55717b166f09aadb15915738deba6740559b3"
+      "sha256": "0543ed9a810e2387a6c0770124239c30ff6723ebdfa9dede5b65e2f063526180"
     },
     "accountCost": {
       "source": "decision_cost.py",
@@ -1587,17 +1587,17 @@
     "accountSources": {
       "source": "decision_sources.py",
       "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff.",
-      "sha256": "bbdcb9f6533ad8578ff0a9e4f13c0bb83a8041f2998d08646e5e224aedf28154"
+      "sha256": "fd67de3ce89ce8bd07e8f3efa8b7782239b158865889b30519a72c159fd93109"
     },
     "accountReader": {
       "source": "decision_account.py",
       "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant.",
-      "sha256": "44602201523820c2bd5690bf263e2d5d32f5c263901cda1c7c4f5dc574fe49e9"
+      "sha256": "cf9016caaad2206c8b021a77a4e519399127382f62f9ea1341849fe0fd832662"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
       "observed": "On disposable projects an omitted qualification held the affected recommendation, a different action remained visible and a second grant detected changes to an external source, work assessment and renamed input. An observed restore left timely delivery planned and recovery reported served.",
-      "sha256": "04286d24e7bebb7260adf6a0f50d327e1b4962f6676a9a76317d5133120a2f77"
+      "sha256": "707ce3a09717bd81484be9e953db8a961237b584cb720a6c567c49c9a6d064b7"
     }
   },
   "commitments": {

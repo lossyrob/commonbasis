@@ -87,6 +87,7 @@ def session(program, reader, run):
         first = result["journal"]
         assert isinstance(first, str) and len(first) == 64
         other = step(dict(op="account", journal=first, read=dict(route="amendments")))
+        assert other["coverage"]["amendments"] == "unconfigured" and "notice" in other and not other["gaps"]
         opened = step(dict(op="account", journal=other["journal"], read=result["items"][0]["read"]))
         assert opened["coverage"]["opened"] == 1 and opened["journal"] != other["journal"]
         latest = opened["journal"]
@@ -119,7 +120,8 @@ def session(program, reader, run):
         assert held["hold"] and "Wait." in held["owner"] and action["do"] not in held["owner"]
         resumed = advance(**held["resume"])
         assert resumed["before"] != resumed["at"] and not resumed["reopen"]
-        assert not advance(offer=offer)["hold"]
+        sent = advance(offer=offer)
+        assert not sent["hold"] and "No amendment route configured" in sent["owner"]
         child.stdin.close()
         assert child.wait(timeout=30) == 0
     print("Stdio request / response bytes", totals, flush=True)
@@ -137,21 +139,42 @@ def exercise(root, exe, server):
     basis.pack(program)
     fill(home / "simplex.sqlite", server and server[0], project, 0, 520, finding=finding)
     work = proposal(host, run)
-    host.native("rebuild-catalog")
     gate = {"standing": [dict(source="purpose", revision="v1")],
             "amendments": [dict(source="new/name", revision="v2")]}
 
-    def reader(name, writes=False):
+    def reader(name, writes=False, entry=gate):
         directory = root / (name + "-view")
         directory.mkdir(mode=0o700)
         host.view = dict(directory=str(directory), actor=host.head()["actor"], project=project,
                          destination=destination, generation="original", audience="team", grant=name, focus={})
         profile = configure(root / name, program, host, grant=name, writes=writes)
-        update(profile, "profile", dict(basis.strict(profile.read_bytes()), entry=gate))
+        update(profile, "profile", dict(basis.strict(profile.read_bytes()), entry=entry))
         return profile
 
     first, second = reader("planner", True), reader("reviewer")
-    session(program, reader("mcp"), run)
+    # Same cutoff throughout. Rebuilding the catalog restores availability.
+    # A different successful lookup cannot retire the missing route.
+    retry = reader("retry", entry=dict(gate, amendments=[dict(source="install", revision="v1")]))
+    initial = invoke(program, retry, dict(op="account", question="Inspect corrections."))
+    assert initial["gaps"]
+    journal = initial["journal"]
+
+    def check(route, **args):
+        nonlocal journal
+        data = invoke(program, retry, dict(op="account", journal=journal, read=dict(route=route, **args)))
+        assert data["at"] == initial["at"]
+        journal = data["journal"]
+        return data
+
+    assert check("amendments")["gaps"]
+    host.native("rebuild-catalog")
+    assert check("purposes")["total"] == 4
+    assert check("source", value="job")["coverage"]["unresolved_routes"] == [dict(route="amendments")]
+    restored = check("amendments")
+    assert restored["total"] == 1 and not restored["coverage"]["gaps"]
+    assert journal["trace"][0]["gaps"] and journal["trace"][1]["gaps"]
+    print("Separate catalog retry control", host.base[2], "five reads at one cutoff", flush=True)
+    session(program, reader("mcp", entry=dict(standing=gate["standing"])), run)
     costs = []
 
     def call(command, profile=first):
