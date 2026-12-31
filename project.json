@@ -1577,7 +1577,7 @@
     "accountCost": {
       "source": "decision_cost.py",
       "observed": "A finite calculation under supplied joint scenarios can compare contingent combinations of up to six checks after reserving required work and delivery. The estimates remain assumptions.",
-      "sha256": "c82bf590e13d3899c50a7b7b4e68573448a9354811e3e4f14ad6098c2416dbab"
+      "sha256": "4a1d12cf34c1779d42dfd62c438008b55d778070fe4c11168b094e6af19b4f27"
     },
     "accountSources": {
       "source": "decision_sources.py",

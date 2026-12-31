@@ -66,11 +66,12 @@ def compare(model, available):
             first[key] = float(price)
             if price < best:
                 best, plan = price, dict(check=key, then=branches)
-        return best, plan, first, dict(act=action, loss=float(now))
+        return best, plan, first, dict(act=action, loss=now)
 
     best, plan, first, now = solve(tuple(range(len(cases))), frozenset())
-    return dict(available=available, immediate=now, first=first, plan=plan, loss=float(best),
-                improvement=now["loss"]-float(best), infeasible=sorted(checks.keys() - first.keys()),
+    return dict(available=available, immediate=dict(now, loss=float(now["loss"])), first=first,
+                plan=plan, loss=float(best), improvement=float(now["loss"] - best),
+                infeasible=sorted(checks.keys() - first.keys()),
                 scope="Conditional on the supplied scenarios. Include both errors, delay and overlap. "
                       "Costs add, elapsed time consumes a fixed budget. Ties favor stopping.")
 

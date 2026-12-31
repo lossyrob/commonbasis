@@ -44,6 +44,17 @@ class Choice(unittest.TestCase):
             self.assertEqual(result["plan"]["check"], first)
             self.assertEqual(result["improvement"], improvement)
 
+    def test_small_margin_survives_rounding_of_large_absolute_losses(self):
+        high = 10**12
+        cases = [dict(weight=1, observations=dict(check="a"), loss=dict(a=high-1, b=high)),
+                 dict(weight=1, observations=dict(check="b"), loss=dict(a=high, b=high-1))]
+        path = model(cases, check=1)
+        path["checks"]["check"]["cost"] = 0.499999
+        result = decision_cost.compare(path, 1)
+        self.assertEqual(result["plan"]["check"], "check")
+        self.assertEqual(result["improvement"], 0.000001)
+        encode(result)
+
     def test_enabling_read_and_delivery_reserve(self):
         cases = [dict(weight=1, observations=dict(find="ok", inspect="yes"), loss=dict(skip=80, keep=0)),
                  dict(weight=3, observations=dict(find="ok", inspect="no"), loss=dict(skip=0, keep=8))]
