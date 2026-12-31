@@ -91,3 +91,15 @@ Use a separately authorized reader for the same project, audience, destination a
 ```
 
 Alternatively use `handoff` with the approved object instead of `receipt`. This comparison reopens the named inputs, replays matching routes and compares external labels and the owner's tracker. Inspect any new matches, missing references, changed conditions and tracker answers before contacting anyone. A still-applicable answer can spare another request. Check new purposes and alternative coverage even when nothing changed. The handoff is a report. Verify against the originals and any separate [protected return](returning.md) immediately before use. The product cannot observe delivery or actual effect from a draft.
+
+## Check this reader on disposable projects
+
+Use Python 3.9 or later in a trusted checkout. The second case needs Docker for the disposable TLS server.
+
+```sh
+python3 -B -m unittest test_decision_account
+python3 -B tests/decision_case.py /absolute/path/to/commonbasis
+python3 -B tests/decision_case.py /absolute/path/to/commonbasis --postgres
+```
+
+The [scripted investigation](../tests/decision_case.py) uses more than 512 receipts, independent views and a contribution through the ordinary writer. It reports request and response bytes for an actual registered stdio exchange and separately counts the single-call host journey, including continuations, a lost condition, repair and return. Count provision of the profiles, sample data, source inspection, external decisions and upkeep separately. The example supplies the investigator's choices. A matched clause can misstate the source. Test discovery and meaning with an independent reader before drawing conclusions about ordinary work or savings.

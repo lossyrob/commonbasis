@@ -29,6 +29,45 @@ def finding(n):
     return basis.plain("A separate copy opened.", "trial-copies", "v1")
 
 
+def session(program, reader):
+    """A separate read-only session. Count actual JSON request payloads, excluding the RPC envelope."""
+    import subprocess
+    from participate_case import environment
+    descriptor = invoke(program, reader, flag="--register-stdio")["mcpServers"]["commonbasis"]
+    command = [descriptor["command"], *descriptor["args"]]
+    totals = []
+    with subprocess.Popen(command, env=environment(), stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+        def send(request):
+            child.stdin.write(encode(dict(jsonrpc="2.0", **request)) + b"\n")
+            child.stdin.flush()
+            if "id" in request:
+                return basis.strict(child.stdout.readline())["result"]
+
+        def step(data):
+            size = len(encode(data))
+            request = dict(id=len(totals)+2, method="tools/call", params=dict(
+                name="commonbasis_read", arguments=dict(request=encode(data).decode())))
+            result = send(request)
+            assert not result["isError"]
+            answer = basis.strict(result["content"][0]["text"].encode())
+            totals.append((size, len(encode(answer))))
+            return answer
+
+        send(dict(id=1, method="initialize", params=dict(protocolVersion="2025-11-25")))
+        send(dict(method="notifications/initialized"))
+        result = step(dict(op="account", question="What deserves attention?", history=True))
+        while (result.get("progress") or {}).get("remaining"):
+            result = step(result["next"])
+        first = result["journal"]
+        assert isinstance(first, str) and len(first) == 64
+        other = step(dict(op="account", journal=first, read=dict(route="amendments")))
+        opened = step(dict(op="account", journal=other["journal"], read=result["items"][0]["read"]))
+        assert opened["coverage"]["opened"] == 1 and opened["journal"] != other["journal"]
+        child.stdin.close()
+        assert child.wait(timeout=30) == 0
+    print("Stdio request / response bytes", totals, flush=True)
+
+
 def exercise(root, exe, server):
     home = root / "home"
     _, run, select = client(home, exe, server, "postgres")
@@ -55,6 +94,7 @@ def exercise(root, exe, server):
         return profile
 
     first, second = reader("planner", True), reader("reviewer")
+    session(program, reader("mcp"))
     costs = []
 
     def call(command, profile=first):
@@ -89,6 +129,7 @@ def exercise(root, exe, server):
         journal = result["journal"]
         return result
 
+    assert step(read=dict(route="amendments"))["total"] == 0
     check = dict(value="purpose", known=[receipt(520)])
     assert step(read=dict(route="outer", **check))["probe"]["status"] == "miss"
     assert step(read=dict(route="source", **check))["probe"]["status"] == "found"
@@ -125,6 +166,7 @@ def exercise(root, exe, server):
 
     actions = dict(shared=dict(action("shared", WORK, [1, 520], 2, "purpose"), covers=["shared-upkeep"]),
                    install=action("install", KEEP, [3], 4, "install"))
+    actions["shared"]["watch"].append(dict(route="amendments"))
     handoff = dict(by="planner", actions=actions, sources=sources, save=dict(source="plan/grounds", revision="v1"),
                    answer="\n".join([WORK, FALLBACK, KEEP, *dict.fromkeys(a["clause"] for a in assessed.values())]),
                    lesson=dict(question="Does exact lookup include the source inside the note?",
@@ -147,11 +189,22 @@ def exercise(root, exe, server):
     changed = call(dict(request, sources=dict(sources, purpose="v2")), second)
     assert changed["at"] == fresh["at"] and changed["reopen"] == ["shared"]
     assert call(dict(request, shown=sent["owner"] + " More."), second)["hold"]
+    previous, = compare["stream"]["reports"]["copy"]["reports"]
+    action = dict(kind="assess", proposal=work["proposal"], check="copy", replaces=previous,
+                  state="contradicted", next="Repeat the example.")
+    entry = dict(by="example reviewer", reason="New check failed.", action=action)
+    path = home / "assessment.json"
+    path.write_bytes(encode(dict(basis=host.head()["pin"], source="example/check", revision="r2", entry=entry)))
+    from uuid import uuid4
+    run("workstream", "--record", path, "--request", str(uuid4()))
+    revised = call(request, second)
+    assert revised["reopen"] == ["shared"] and "Recheck work" in str(revised["changes"]["shared"])
     amended = host.dispatch(upkeep.finding(dict(kind="observation", subjects=["renamed"], source="new/name",
                                                revision="v2", previous=receipt(520), passage="Check scope.")))
     assert amended["delivery"] == "received"
     moved = call(request, second)
     assert moved["reopen"] == ["shared"] and moved["unchanged"] == ["install"]
+    assert moved["changes"]["shared"]["matches"][0]["added"] == [amended["receipt"]]
     broad = call(dict(op="account", question="What has changed?", history=True), second)
     for route in (dict(route="amendments"), dict(route="reverse", value=receipt(520))):
         got = call(dict(op="account", journal=broad["journal"], read=route), second)

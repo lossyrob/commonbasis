@@ -1,0 +1,186 @@
+"""Adversarial conditions for the opt-in decision account. Stores use tests/decision_case.py."""
+from copy import deepcopy
+from itertools import product
+import unittest
+from unittest.mock import patch
+
+import consultation
+import decision_account as account
+import decision_cost
+from investigate import encode
+import participant_stdio
+import test_participate
+
+
+def model(scenarios, **times):
+    return dict(assumptions="Comparable loss units. Costs include elapsed effort.",
+                checks={k: dict(time=v, cost=v) for k, v in times.items()}, scenarios=scenarios)
+
+
+class Choice(unittest.TestCase):
+    def test_conditional_pairs_and_false_alarms(self):
+        for chance, miss, extra, saving in ((0.5, 20, 20, 3.5), (0.3, 100, 50, 7.7)):
+            cases = []
+            for a, b in product((False, True), repeat=2):
+                weight = (chance if a else 1-chance)*(chance if b else 1-chance)
+                cases.append(dict(weight=weight, observations=dict(a=str(a), b=str(b)),
+                                  loss=dict(omit=miss if a and b else 0, keep=0 if a and b else extra)))
+            pair = model(cases, a=1, b=1)
+            self.assertIn("act", decision_cost.compare(pair, 1)["plan"])
+            result = decision_cost.compare(pair, 2)
+            self.assertAlmostEqual(result["improvement"], saving)
+            self.assertIn("act", result["plan"]["then"]["False"])
+
+    def test_one_long_check_or_a_pair_with_overlapping_losses(self):
+        for duplicate, first, improvement in [(False, "b", 12), (True, "a", 9)]:
+            cases = []
+            for a, b, c in product("01", repeat=3):
+                answers = dict(a=a, b=b, c=b if duplicate else c)
+                costs = {}
+                for x, y, z in product("01", repeat=3):
+                    costs[x+y+z] = 22*(x != a) + 14*(y != b) + (0 if duplicate else 14*(z != c))
+                cases.append(dict(weight=1, observations=answers, loss=costs))
+            result = decision_cost.compare(model(cases, a=2, b=1, c=1), 2)
+            self.assertEqual(result["plan"]["check"], first)
+            self.assertEqual(result["improvement"], improvement)
+
+    def test_enabling_read_and_delivery_reserve(self):
+        cases = [dict(weight=1, observations=dict(find="ok", inspect="yes"), loss=dict(skip=80, keep=0)),
+                 dict(weight=3, observations=dict(find="ok", inspect="no"), loss=dict(skip=0, keep=8))]
+        path = model(cases, find=1, inspect=1)
+        path["checks"]["inspect"]["needs"] = ["find"]
+        self.assertEqual(decision_cost.compare(path, 1)["plan"], dict(act="keep"))
+        self.assertEqual(decision_cost.compare(path, 2)["improvement"], 4)
+        choice = dict(remaining=3, required=2, delivery=2, now="Preserve.", choose="stop",
+                      because="Insufficient time.", reverse="Extension.",
+                      alternatives={"look": dict(time=1, tradeoff="Might arrive late.")},
+                      warning="Wait for confirmation.", model=path)
+        self.assertTrue(decision_cost.weigh(choice)["hold"])
+        with self.assertRaises(ValueError):
+            decision_cost.weigh(dict(choice, choose="look"))
+        for change in ({"weight": -1}, {"weight": True}, {"weight": float("nan")}, {"loss": {"skip": 0}}):
+            broken = deepcopy(path)
+            broken["scenarios"][0].update(change)
+            with self.assertRaises(ValueError):
+                decision_cost.compare(broken, 2)
+
+
+class Reading(unittest.TestCase):
+    setUp = test_participate.Participant.setUp
+    write = test_participate.Participant.write
+    guard = test_participate.Participant.guard
+
+    def start(self):
+        self.base.pop("outbox")
+        self.g = self.guard(permissions=["catalog"])
+        self.journal = account.handle(self.g, "account", dict(question="Proceed?"))["journal"]
+
+    def step(self, **args):
+        reply = account.handle(self.g, "account", dict(args, journal=self.journal))
+        self.journal = reply["journal"]
+        return reply
+
+    def verify(self):
+        self.start()
+        self.step(weigh=dict(remaining=6, required=2, delivery=1, now="Hold until verified.",
+                             alternatives={"look": dict(time=1, tradeoff="A narrower check can miss scope.")},
+                             choose="look", because="Verify the affected records.", reverse="Original unavailable."))
+        self.opened = {}
+        for name in ("policy", "scope", "alternate", "fix"):
+            conditions = ["Only when verified."] if name == "scope" else []
+            self.step(read=dict(route="external", id=name, source=name, revision="v1", passage="Test",
+                                conditions=conditions))
+            self.opened[name] = "v1"
+        self.assessments = {"outside:" + k: dict(by="investigator", state="support",
+                            because="Inspected at source.", checked="original", clause=k)
+                            for k in ("policy", "alternate", "fix")}
+        self.assessments["outside:scope"] = dict(by="investigator", state="exclude", because="Apparently fixed.",
+                                                 parts=[dict(exclude="See fix.")], on=["shorten"])
+        self.step(assess=self.assessments)
+        tracker = dict(source="draft", revision="1", state="open")
+        action = dict(do="Shorten.", fallback="Keep the full check.", reopen="A new target.",
+                      because="Verified in scope.", alternative="Retain when scope is unresolved.",
+                      required=["outside:policy"], challenge="outside:alternate",
+                      independent="Separate records.", watch=[dict(route="source", value="policy")],
+                      tracker=tracker)
+        return dict(by="investigator", actions=dict(shorten=action), sources=self.opened,
+                    answer="Shorten.\nKeep the full check.\npolicy\nalternate\nfix")
+
+    def test_an_exclusion_needs_an_independent_basis_and_remains_revisable(self):
+        offer = self.verify()
+        denied = self.step(offer=offer)
+        self.assertIn("Verify exclusion grounds", str(denied["issues"]))
+        self.assertNotIn("Shorten.", denied["owner"])
+        self.assertIn("Keep the full check.", denied["owner"])
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        allowed = self.step(offer=offer)
+        self.assertFalse(allowed["hold"])
+        self.assertEqual(allowed["handoff"]["premises"]["outside:scope"]["assessment"]["because"],
+                         "Apparently fixed.")
+        args = dict(handoff=allowed["handoff"], shown=allowed["owner"], sources=self.opened,
+                    trackers=dict(shorten=offer["actions"]["shorten"]["tracker"]))
+        self.assertFalse(account.revisit(self.g, args)["hold"])
+        changed = account.revisit(self.g, dict(args, sources=dict(self.opened, fix="v2")))
+        self.assertEqual(changed["reopen"], ["shorten"])
+        for value, reason in ((None, "Unavailable"), ("v2", "Changed")):
+            result = account.revisit(self.g, dict(args, sources=dict(self.opened, fix=value)))
+            self.assertIn(reason, str(result["changes"]["shorten"]))
+        self.assertIn("Unchecked", str(account.revisit(self.g, dict(args, sources={}))["changes"]))
+        for k in ("answer", "owner", "binding"):
+            broken = dict(args["handoff"])
+            broken[k] += " Revised"
+            with self.assertRaises(ValueError):
+                account.revisit(self.g, dict(args, handoff=broken))
+
+    def test_omitted_condition_and_misread_are_different(self):
+        offer = self.verify()
+        a = self.assessments["outside:scope"]
+        self.assessments["outside:fix"]["on"] = ["shorten"]
+        a.update(state="conditional", checked="original", clause="scope", parts=[dict(clause="Only here.")])
+        self.step(assess=self.assessments)
+        self.assertIn("Missing from answer", str(self.step(offer=offer)["issues"]))
+        offer["answer"] += "\nscope\nOnly here."
+        # A human must still catch the wrong paraphrase.
+        self.assertFalse(self.step(offer=offer)["hold"])
+        self.step(read=dict(route="external", id="fresh", source="memo", revision="1", passage="Question."))
+        self.assertIn("outside:fresh", self.step(offer=offer)["coverage"]["unassessed"])
+        self.journal["trace"].pop()
+        with self.assertRaises(ValueError):
+            self.step(offer=offer)
+
+    def test_navigation_preserves_omission_and_old_transport_boundary(self):
+        plain = consultation.preview(dict(passage="A"*240 + " unless checked"))
+        self.assertTrue(plain["clipped"])
+        scoped = consultation.preview(dict(passage="Purpose", conditions=list("abcde"), scope="Trial"))
+        self.assertFalse(scoped["clipped"])
+        self.assertIn("conditions", scoped["omitted"])
+        self.assertEqual(scoped["limits"]["scope"], ["Trial"])
+        old = dict(at=self.feed.head()["pin"], matches=[{"excerpt": "A"*100}], reads=[dict(op="original")],
+                   scope=consultation.VERIFY)
+        with patch("basis.CAP", len(encode(old))):
+            result = consultation.add_previews(deepcopy(old), [scoped])
+            self.assertLessEqual(len(encode(result)), len(encode(old)))
+            self.assertEqual(result["reads"], old["reads"])
+            self.assertIn("incomplete", result["scope"])
+
+    def test_session_handles_do_not_cross_sessions_or_expired_grants(self):
+        self.base.pop("outbox")
+        guard = self.guard(permissions=["catalog"])
+        journals = {}
+
+        def call(command, session=journals):
+            args = dict(name="commonbasis_read", arguments=dict(request=encode(command).decode()))
+            with patch.object(guard.host, "read", return_value=dict(reports=[])), \
+                    patch.object(participant_stdio, "Guard", return_value=guard):
+                return participant_stdio.call(str(self.path), guard.identity, args, session)
+
+        reply = call(dict(op="account", question="What deserves attention?"))
+        import json
+        ref = json.loads(reply["content"][0]["text"])["journal"]
+        self.assertEqual(len(ref), 64)
+        step = dict(op="account", journal=ref, read=dict(route="source", value="docs"))
+        self.assertFalse(call(step)["isError"])
+        self.assertTrue(call(step, {})["isError"])
+        self.write(self.access, dict(guard.grant, until="2001-01-01T00:00:00Z"))
+        self.assertTrue(call(step)["isError"])
