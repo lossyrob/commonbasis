@@ -107,16 +107,62 @@ def reconstruct(host, at):
     return {r["receipt"]: r for r in receipts}, history
 
 
+def work_rechecks(home, exe, server, program, run):
+    """Isolate proposal changes from both the inventory and ordinary traffic."""
+    project = run("project", "create", "work-recheck")["id"]
+    destination = run("--project", project, "destination")["destination"]
+
+    def scoped(*args):
+        return run("--project", project, "--expect-destination", destination, *args)
+
+    host = basis.Host(exe, "case" if server else "local", project, destination, journal=home)
+    fill(home / "simplex.sqlite", server and server[0], project, 0, 3, finding=finding)
+    work = proposal(host, scoped)
+    directory = home / "check-view"
+    directory.mkdir(mode=0o700)
+    host.view = dict(directory=str(directory), project=project, actor=host.head()["actor"], grant="case",
+                     audience="team", destination=destination, generation="original", focus={})
+    reader = configure(home / "check-reader", program, host, writes=False)
+    requests = [dict(op="design", work=work), dict(op="design", history=True, work=work)]
+
+    def repeat(old):
+        return [invoke(program, reader, prior.get("recheck", dict(request, before=prior["ref"])))
+                for prior, request in zip(old, requests)]
+
+    first = [invoke(program, reader, request) for request in requests]
+    assert all(not r["gaps"] for r in first)
+    scoped("note", "Unrelated audit.")
+    quiet = repeat(first)
+    for prior, result in zip(first, quiet):
+        assert result["at"] != prior["at"] and result["work"] == prior["work"]
+        assert result["changes"]["changed"] == []
+    previous, = quiet[0]["work"]["stream"]["reports"]["copy"]["reports"]
+    action = dict(kind="assess", proposal=work["proposal"], check="copy", replaces=previous,
+                  state="contradicted", next="Check the restored copy.")
+    entry = dict(by="example reviewer", reason="The copy lost the update.", action=action)
+    path = home / "assessment.json"
+    path.write_bytes(encode(dict(basis=host.head()["pin"], source="example/check", revision="r2", entry=entry)))
+    scoped("workstream", "--record", path, "--request", str(uuid4()))
+    for prior, result in zip(quiet, repeat(quiet)):
+        assert result["changes"]["changed"] == ["work"] and not result["gaps"]
+        stream = result["work"]["stream"]
+        assert stream["version"] != prior["work"]["stream"]["version"]
+        assert stream["reports"]["copy"]["reported"] == "contradicted"
+        assert stream["consumers"]["copy"]["unproven"] == ["copy"]
+    print("Both routes distinguished an unrelated arrival from a replaced assessment", flush=True)
+
+
 def exercise(root, exe, server, all_pages):
     home = root / "home"
     _, run, select = client(home, exe, server, "postgres")
     run("migrate")
+    program = root / "reader.pyz"
+    basis.pack(program)
+    work_rechecks(home, exe, server, program, run)
     project = run("project", "create", "design-history")["id"]
     destination = run("--project", project, "destination")["destination"]
     select(project)
     host = basis.Host(exe, "case" if server else "local", project, destination, journal=home, reporter="example")
-    program = root / "reader.pyz"
-    basis.pack(program)
     limited = configure(root / "limited", program, host, writes=False)
     fill(home / "simplex.sqlite", server and server[0], project, 0, 513, finding=finding)
     assert host.head()["pin"] == f"at:{project}:0:513"
@@ -167,6 +213,7 @@ def exercise(root, exe, server, all_pages):
     assert completed["recheck"] == dict(request, before=completed["ref"])
     current = call(completed["recheck"])
     assert current["at"] == head and current["progress"]["added"] == 1
+    assert current["changes"]["changed"] == ["inventory"]
     assert current["changes"]["added"] == [withdrawal]
     assert set(current["changes"]["revised"]) == {replacement, receipt(2)}
     assert receipt(5) not in current["changes"]["revised"]

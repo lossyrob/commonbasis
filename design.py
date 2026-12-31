@@ -13,6 +13,7 @@ import upkeep as u
 
 VERSION = "design/1"
 PAGE = 6
+REQUEST_LIMIT = 128 * 1024
 ROLES = {"purpose", "interpretation", "qualification", "relationship", "question",
          "evidence", "proposal", "decision", "objection"}
 COMMITMENTS = {"stated", "endorsed", "preference", "open", "proposal", "deferred",
@@ -149,6 +150,18 @@ def snapshot(host, pin):
                 inventory=digest([VERSION, versions, sorted(set(problems)), page["forks"]]))
 
 
+def substance(result):
+    """Omit read coordinates, never the proposal basis or evidence revisions."""
+    body = {k: v for k, v in result.items() if k not in ("pin", "guide")}
+    # A different claim's publication can advance the current review head.
+    # carried_forward compares that head with the unchanged last_reviewed.
+    for group in ("records", "original"):
+        if group in body:
+            body[group] = {key: {k: v for k, v in reading.items() if k != "carried_forward"}
+                           for key, reading in body[group].items()}
+    return body
+
+
 def proposal(host, pin, work):
     """Compare only a recorded workstream. No client path or caller-written plan."""
     event = work["proposal"]
@@ -186,7 +199,7 @@ def proposal(host, pin, work):
                 revision=selected["revision"], basis=selected["basis"], intent=action["intent"],
                 checks=action["checks"], reports=status, results=reports, links=work["links"],
                 consumers=compared["consumers"], suggested=compared["suggested_checks"],
-                other_claims=compared["other_source_claims"], version=digest([page, compared]),
+                other_claims=compared["other_source_claims"], version=digest([substance(page), substance(compared)]),
                 scope=compared["scope"])
 
 
@@ -265,11 +278,23 @@ def changes(guard, host, now, ref, before):
                                                  if prior[k] != ref[k]])
 
 
+def request_size(command, project):
+    """Reserve a recheck that can itself be paged, even at a later cutoff."""
+    # Native revision and event counters are signed 64-bit integers. One
+    # result per event is an upper bound on the design and claim offsets.
+    end = 2**63 - 1
+    pin = f"at:{project}:{end}:{end}"
+    hash_text = "0" * 64
+    prior = dict(at=pin, reader=design_scan.READER if command.get("history") else VERSION,
+                 inventory=hash_text, sources=hash_text, work=hash_text, seal=hash_text)
+    return len(encode(dict(command, at=pin, before=prior, offset=end)))
+
+
 def handle(guard, command):
     fields(command, "op", ["at", "idea", "question", "sources", "work", "offset", "before", "claim",
                            "history", "receipt"])
     require(guard.can("catalog") and command["op"] == "design", "catalog grant required")
-    require(len(encode(command)) <= 131072, "narrow request")
+    require(len(encode(command)) <= REQUEST_LIMIT, "narrow request")
     at = text(command.get("at", guard.initial))
     if at != guard.initial:
         require(guard.host.head(at)["pin"] == at, "unavailable view")
@@ -285,6 +310,11 @@ def handle(guard, command):
             text(revision)
     history = command.get("history", False)
     require(type(history) is bool and (history or "receipt" not in command), "choose a history read")
+    require(not history or guard.can("full-prefix"), "full-prefix retention required")
+    if request_size(command, guard.host.project) > REQUEST_LIMIT:
+        return dict(at=at, hold=True, reads=[], next=None,
+                    gaps=["Split sources or work, or shorten the question. Reserve space within 128 KiB "
+                          "for the cutoff, page offset and prior reference."])
     host, reader = guard.host, VERSION
     more = dict(op="design", at=at)
     if history:

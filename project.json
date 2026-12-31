@@ -1511,8 +1511,8 @@
     },
     "designKnowledge": {
       "source": "design.py",
-      "observed": "Review reached interpretations, standing and competing accounts. A supplied mapping can compare proposed checks with intentions. Look outside it for omissions. Compare weakened outcomes, other work and justified deferral. A completed history reading offers originals, changed inputs and a fresh comparison.",
-      "sha256": "0e857d0614c6d95d0a2b5ffe9282e020b74a76c18dbe705475baf9e9facc83dc"
+      "observed": "Review reached interpretations, standing and competing accounts. A supplied mapping can compare proposed checks with intentions. Look outside it for omissions. Compare weakened outcomes, other work and justified deferral. A completed history reading offers originals, changed inputs and a fresh comparison. The work comparison verifies both native pins and excludes changes solely to read coordinates.",
+      "sha256": "6fe6bf6a54e1a8bef21aa2f8f95ecab64ba6c8d7540b74d7620190d7174bcdbd"
     },
     "designHistory": {
       "source": "tests/design_history.py",
@@ -1522,7 +1522,7 @@
     "designGuide": {
       "source": "docs/design-knowledge.md",
       "observed": "Check authorized primary sources independently and distinguish unavailable material from a missed objective. A full-prefix reader can resume an unfinished history scan without clearing another reader’s hold.",
-      "sha256": "963299f54cc2ad7ea9dce6f9eecc41e21d95d13494e188c10e2a66c5d3cd849f"
+      "sha256": "6d908c8cb70549039997420e1536dcb5663877f488fdf2d8544363278b9c9c2b"
     },
     "consultation": {
       "source": "consultation.py",
@@ -1566,13 +1566,13 @@
     },
     "designScanCase": {
       "source": "tests/design_scan_case.py",
-      "observed": "Interrupt a read after 500 events and compare the completed answer to a separate inbox and claim history, including a later withdrawal and unaffected neighbor.",
-      "sha256": "3371d910aa3d8c3a9c0fa4ca3b00bbb61860de9c1dd294ce1c0a17d0d934e5fd"
+      "observed": "Interrupt a read after 500 events and compare the completed answer to a separate inbox and claim history, including a later withdrawal and unaffected neighbor. On both routes, compare an unrelated arrival and a replacement assessment.",
+      "sha256": "569512e2fc9179e80b027ba0ceccfa5100c4541b927d7af937b211b919fb728e"
     },
     "designScanCosts": {
       "source": "docs/design-knowledge.md#what-the-resumable-check-measured",
       "observed": "Four completed calls to the specialist required 30 native calls per store. The separate interrupted read, reconstruction and operator work need their own accounting.",
-      "sha256": "fe5df13a3a4247e3c2ac14b3307c0b0373ef0fd026bd7df4ebcb5760a145629d"
+      "sha256": "183a986f754b93fca9a05f4b8af308c0a4ad836fe5c787b6f7c5b553decad6ed"
     }
   },
   "commitments": {

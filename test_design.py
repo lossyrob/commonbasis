@@ -12,7 +12,7 @@ import design
 import design_scan
 import participate
 import test_participate
-from investigate import digest
+from investigate import digest, encode
 import upkeep
 
 
@@ -138,6 +138,42 @@ class Design(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.read(before=initial["ref"])
 
+    def test_claim_review_and_basis_remain_substantive(self):
+        reading = dict(last_reviewed=7, change={"basis": "original"}, carried_forward=False)
+        page = dict(pin="at:one", guide={"args": ["at:one"]}, records={"a": reading})
+        later = dict(page, pin="at:two", guide={"args": ["at:two"]},
+                     records={"a": dict(reading, carried_forward=True)})
+        self.assertEqual(design.substance(page), design.substance(later))
+        for change in (dict(last_reviewed=8), dict(change={"basis": "changed"}), dict(challenges=[1])):
+            actual = dict(later, records={"a": dict(reading, **change)})
+            self.assertNotEqual(design.substance(page), design.substance(actual))
+        self.assertIn("pin", page)
+        self.assertIn("carried_forward", reading)
+
+    def test_work_still_rejects_mismatched_native_pins(self):
+        work = dict(proposal=1, receipt=receipt(1), links={})
+        item = dict(event=1, receipt=receipt(1), basis=self.pin, source="choice",
+                    entry=dict(action=dict(kind="proposal", checks=[], intent="Example")))
+        page = dict(pin=self.pin, matched=[1], invalid=[], entries=[item], checks={"1": {}})
+        self.guard.host.read = lambda *a, **k: dict(page, pin="wrong")
+        with self.assertRaisesRegex(ValueError, "workstream coverage"):
+            self.read(work=work)
+        self.guard.host.read = lambda *a, **k: dict(pin="wrong") if "projection" in k else page
+        with self.assertRaisesRegex(ValueError, "wrong projection"):
+            self.read(work=work)
+
+    def test_catalog_page_reserves_a_prior_reference(self):
+        command = dict(op="design", sources={"s": ""})
+        room = design.REQUEST_LIMIT - design.request_size(command, self.project)
+        command["sources"]["s"] = "x" * room
+        first = design.handle(self.guard, command)
+        self.assertEqual(design.handle(self.guard, first["next"])["items"][-1]["event"], 8)
+        repeat = design.handle(self.guard, dict(command, before=first["ref"]))
+        self.assertFalse(design.handle(self.guard, repeat["next"])["changes"]["changed"])
+        command["sources"]["s"] += "x"
+        refused = design.handle(self.guard, command)
+        self.assertTrue(refused["hold"] and not refused["next"] and not refused["reads"])
+
     def test_supplied_work_explains_a_gap_without_dispatch(self):
         entry = dict(idea="storage-1", state="served", by="reviewer", source="outside",
                      revision="r2", reason="Other team reported the recovery check.")
@@ -176,6 +212,25 @@ class History(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.call(**bad)
         self.assertFalse(path.exists())
+
+    def test_history_command_reserves_recheck_and_both_kinds_of_next(self):
+        for _ in range(501):
+            self.add(basis.plain("Design a release"))
+        command = dict(op="design", history=True, sources={"s": ""})
+        room = design.REQUEST_LIMIT - design.request_size(command, self.feed.project)
+        for n in (room+1, 131061-len(encode(command)), design.REQUEST_LIMIT-len(encode(command))):
+            rejected = self.call(sources={"s": "a"*n})
+            self.assertTrue(rejected["hold"] and "Split" in rejected["gaps"][0])
+            self.assertFalse(rejected["reads"] or rejected["next"] or "recheck" in rejected)
+        self.assertFalse((Path(self.feed.view["directory"]) / "design.sqlite").exists())
+        first = self.call(sources={"s": "é"*(room//2) + "x"*(room%2)})
+        self.assertEqual(first["progress"]["remaining"], 1)
+        step = first["next"]
+        for key in ("next", "recheck", "next", "recheck"):
+            self.assertLessEqual(len(encode(step)), design.REQUEST_LIMIT)
+            result = participate.handle(self.guard(view=True), step)
+            self.assertEqual(result["total"], 501)
+            step = result[key]
 
     def test_empty_then_partial_then_lost_page(self):
         initial = self.call()
