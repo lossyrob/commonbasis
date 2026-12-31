@@ -278,14 +278,32 @@ def matches(row, v, searched):
     return reasons
 
 
+def catalog_round(host, at, todo, searched, audit):
+    """A design inventory may fan out to many more keys than receipts."""
+    split = audit is not None and audit.get("batch_keys")
+    if split:
+        require(len(todo) + len(searched) <= 16 * LIMIT, "too many design keys")
+    if len(todo) <= LIMIT:
+        return host.read(at, todo, follow=True)
+    require(split, "too many keys")
+    keys = sorted(todo)
+    found = {"history": {}, "reports": {}}
+    for offset in range(0, len(keys), LIMIT):
+        page = host.read(at, keys[offset:offset + LIMIT], follow=True)
+        for label, rows in found.items():
+            for row in page[label]:
+                prior = rows.setdefault(row["event"], row)
+                require(prior == row and len(rows) <= LIMIT, "inconsistent or incomplete catalog round")
+    return {label: [rows[e] for e in sorted(rows)] for label, rows in found.items()}
+
+
 def collect(host, at, seeds, gaps, audit=None):
     rows, pubs, searched = {}, {}, set()
     todo = set(seeds)
     for _ in range(8):
         if not todo:
             break
-        require(len(todo) <= LIMIT, "too many keys")
-        page = host.read(at, todo, follow=True)
+        page = catalog_round(host, at, todo, searched, audit)
         if audit is not None:
             audit["rounds"].append(sorted(todo))
         searched.update(todo)

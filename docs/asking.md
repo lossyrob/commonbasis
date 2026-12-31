@@ -1,6 +1,6 @@
 # Ask a CommonBasis specialist
 
-**Say what you’re deciding and give one clue.** A symptom, version, issue or remembered decision is enough. Name the project if it could be ambiguous. If you have a previous view, include it.
+**Say what you’re deciding.** A symptom, version, issue or remembered decision can help if you have one. Name the project if it could be ambiguous. If you have a previous view, include it.
 
 > Can we shorten [this Linux job](https://github.com/lossyrob/commonbasis/actions/runs/52251271623/job/161583125418) without dropping a guarantee? I can check public sources only.
 
@@ -8,7 +8,9 @@ For a direct lookup, try [discovery](discovery.md). For a simple contribution, a
 
 With a [configured project reader](participation.md), expose only the permitted operations to the specialist. The host keeps store access and handles contribution recovery.
 
-With the participant tool, the specialist can send `{"op":"look","question":"Which test can we reuse?","clue":"stale approval"}` and choose among the offered follow-ups. Inspect a decisive original and look for contrary accounts. Ask which check can be skipped, what would require it again and what the evidence does not cover. The caller decides whether to act. When a prepared answer is available, check it immediately before use, even if no update was announced.
+Before committing to consequential work, a caller can ask “Can we shorten our recovery checks?” With the [participant tool](participation.md) the specialist can start from `{"op":"consult","question":"Can we shorten our recovery checks?"}`. Check [what the project meant to preserve](design-knowledge.md), compare that with the current evidence and identify the smallest change worth making. An earlier decision may already cover it. Where permitted leave a reason and source the next person can check. On [return](returning.md), recheck changed inputs before relying. Without a configured service, use authorized sources directly and state which checks remain open.
+
+For a known clue, the specialist can send `{"op":"look","question":"Which test can we reuse?","clue":"stale approval"}` and choose among the offered follow-ups. Inspect a decisive original and look for contrary accounts. Ask which check can be skipped, what would require it again and what the evidence does not cover. The caller decides whether to act. When a prepared answer is available, check it immediately before use, even if no update was announced.
 
 If the host offers [focused investigation](focus.md), let the specialist choose the question, open the originals and return a short recommendation. Ask which observation still supports it and which obligation remains open. With a separate contribution grant, [save a useful distinction](stewardship.md) for another team. A second reader can [verify an original](application.md) even without the first reader’s private view.
 

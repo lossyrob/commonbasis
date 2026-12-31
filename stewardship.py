@@ -26,9 +26,9 @@ INCOMPLETE = (AttributeError, ValueError, KeyError, TypeError, IndexError, OSErr
               RecursionError, subprocess.SubprocessError)
 
 
-def trace(host, *, _boundaries=None, **args):
+def trace(host, *, _boundaries=None, _batch_keys=False, **args):
     """Keep legacy gaps intact. An owner split and an evidence fork have different identities."""
-    audit = dict(rounds=[], errors=[], digests={})
+    audit = dict(rounds=[], errors=[], digests={}, batch_keys=_batch_keys)
     if _boundaries is not None:
         audit["boundaries"] = _boundaries
     if "seeds" not in args and args.get("execution"):

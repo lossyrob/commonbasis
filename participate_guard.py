@@ -51,10 +51,13 @@ class Guard:
         self.profile = p = self.read(self.path)
         fields(p, "format program client build home backend project destination actor reporter audience grant "
                "permissions generation activity logging secret external",
-               ["outbox", "view", "decision", "unattended"])
+               ["outbox", "view", "decision", "unattended", "entry"])
         require(type(p["format"]) is int and p["format"] == 1 and
                 type(p.get("unattended", False)) is bool, "bad profile")
-        for k in p.keys() - {"format", "permissions", "unattended"}:
+        if "entry" in p:
+            from consultation import validate_entry
+            validate_entry(p["entry"])
+        for k in p.keys() - {"format", "permissions", "unattended", "entry"}:
             text(p[k])
         require(re.fullmatch("[a-f0-9]{64}", p["secret"]), "use a fresh private key")
         upkeep.strings(p["permissions"])
@@ -88,9 +91,16 @@ class Guard:
         if "decision" in p:
             self.decision = d = self.read(p["decision"])
             fields(d, "use question owner recipient route source revision authority until",
-                   ["registration", "recorder"])
-            for v in d.values():
-                text(v)
+                   ["registration", "recorder", "returning", "results_through"])
+            for k, v in d.items():
+                if k == "results_through":
+                    upkeep.receipt_id(d["question"])
+                    require(type(v) is int and 0 <= v < 2**63, "invalid result count")
+                elif k == "returning":
+                    import resume
+                    resume.validate(v)
+                else:
+                    text(v)
             upkeep.instant(d["until"])
             if "registration" in d:
                 upkeep.receipt_id(d["registration"])
@@ -174,6 +184,16 @@ class Guard:
                               "('reserved','possible','conflict') ORDER BY rowid", (self.channel,))
             return dict(pending=[dict(request=k, delivery="unknown" if v == "possible" else v)
                                  for k, v in rows])
+
+    def pending_for(self, finding):
+        """Inspect only this channel's exact payload. Dispatch checks again under the same lock."""
+        if self.outbox and (self.outbox / "participation.sqlite").exists():
+            with self.journal() as db:
+                row = db.execute("SELECT id,state FROM notes WHERE profile=? AND content=? AND state IN "
+                                 "('reserved','possible','conflict')", (self.channel, digest(finding))).fetchone()
+                if row:
+                    request, state = row
+                    return dict(request=request, delivery="unknown" if state == "possible" else state)
 
     def close_unattempted(self, request):
         """A new confirmation can supersede only a demonstrably pre-dispatch stop."""

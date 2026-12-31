@@ -28,7 +28,8 @@ def pack(path):
         for name in ("basis", "compare", "exchange", "geometry", "relations", "investigate", "maintain_subjects",
                      "projection", "inquiry", "query_worker", "support", "upkeep",
                      "focus", "focus_brief", "stewardship", "application", "reference",
-                     "participate", "participate_guard", "evidence", "owner_evidence"):
+                     "participate", "participate_guard", "participant_setup", "participant_stdio", "consultation",
+                     "design", "resume", "evidence", "owner_evidence"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")
 
@@ -687,6 +688,9 @@ def handle(host, role, command):
     if role == "read" and op in ("query", "replay", "inspect-event"):
         import inquiry
         return inquiry.handle(host, op, request)
+    if role == "read" and op in ("resume", "expand-return"):
+        import resume
+        return resume.read(host, op, request)
     if role == "read" and op in ("orient", "focus", "expand", "refresh-focus"):
         import focus
         return focus.handle(host, op, request)
@@ -730,9 +734,12 @@ def handle(host, role, command):
 
 
 def main():
-    if sys.argv[1:2] == ["participate"]:
+    if sys.argv[1:2] in (["participate"], ["participant-setup"]):
         # The archive installs this module as __main__. Share its Host class.
         sys.modules.setdefault("basis", sys.modules[__name__])
+        if sys.argv[1] == "participant-setup":
+            import participant_setup
+            return participant_setup.main(sys.argv[2:])
         import participate
         return participate.main(sys.argv[2:])
     if len(sys.argv) == 3 and sys.argv[1] == "pack":

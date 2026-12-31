@@ -143,7 +143,9 @@ def interrupts(program, profile, host, older):
         outcome = call(check)
         assert outcome["delivery"] == ["not_dispatched", "unknown", "received"][i], outcome
         if stage == "possible":
-            other = call(call(note)["submit"])
+            retry = call(note)
+            assert "submit" not in retry and retry["pending"] == outcome
+            other = call(retry["recover"])
             assert other == outcome and host.head()["pin"] == initial
         elif stage == "lost":
             assert outcome["request"] == request
