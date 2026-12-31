@@ -48,7 +48,9 @@ When credible, add a `model` inside `weigh`. Supply explicit `assumptions`, `che
 {"assumptions":"A one-unit definitive inspection. Relative loss units include effort.","checks":{"inspect":{"time":1,"cost":1}},"scenarios":[{"weight":1,"observations":{"inspect":"needed"},"loss":{"keep":0,"omit":20}},{"weight":2,"observations":{"inspect":"unneeded"},"loss":{"keep":6,"omit":0}}]}
 ```
 
-Use at most six checks, sixteen actions and 64 scenarios. Arithmetic uses rational values before display rounding. This small model has fixed durations and additive check costs. Test sensitivity to alternative inputs. For uncertain deadlines or action availability, explain what could reverse the judgment.
+Use at most six checks, sixteen actions and 64 scenarios. Arithmetic uses rational values before display rounding. Each check has a fixed duration and a fixed additive cost. The model assumes **all the same actions remain available after every check**. If a late result could remove a precaution, secure the option first or compare the actual loss of expiry separately. Test sensitivity to alternative inputs.
+
+Suppose a precaution now costs 6, checking costs 2 and the check finishes on time half the time. An on-time result eliminates the remaining loss. Keeping the precaution available on a late result gives expected loss `2 + 0.5 × 6 = 5`. If a late result forces omission with expected loss 20, checking costs `2 + 0.5 × 20 = 12` in expectation. Take the precaution now in the latter case. Adding an average penalty may correct the initial comparison while still recommending an unavailable action on the late branch. Check that each suggested action is feasible when it would be taken.
 
 ## Check what reaches the owner
 

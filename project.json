@@ -1597,7 +1597,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs.",
-      "sha256": "252b9a8ba83b74d4c225df6a6f6bdf66bab8ceeb7d53c6a3f1c82c71476ea78c"
+      "sha256": "19bf7bd68f1ce8bf3fd9c1ae5ca55717b166f09aadb15915738deba6740559b3"
     }
   },
   "commitments": {
