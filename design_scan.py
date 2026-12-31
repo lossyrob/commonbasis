@@ -25,8 +25,10 @@ READER = "design-history/1"
 READING = "design-reading/1"
 RUNTIME = digest([sys.implementation.name, sys.version, unicodedata.unidata_version])
 KEEP = 2
+# Local work of one history read. The host reports it beside the response, never in it.
+# A response keeps the form and size it has without a kept interpretation.
 COSTS = ("decoded", "hashed", "hashed_bytes", "checked_bytes", "rebuilt", "reused", "reused_bytes",
-         "retained_bytes")
+         "retained_bytes", "retained_writes")
 
 
 def page(host, old, at):
@@ -46,6 +48,7 @@ def advance(guard, at):
     """Commit one checked page. Only a complete prefix can reach the investigator."""
     host = guard.host
     require(guard.can("full-prefix"), "full-prefix retention required")
+    local = host.history_cost = dict.fromkeys(COSTS, 0)
     _, end = p.position(at, host.project)
     with p.locked(host) as (root, binding, head), closing(p.store(root / "design.sqlite")) as db:
         _, current = p.position(head, host.project)
@@ -53,7 +56,7 @@ def advance(guard, at):
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("BEGIN IMMEDIATE")
         prior = p.state(db, binding)
-        cost = dict(dict.fromkeys(COSTS, 0), continuity=0, continuity_bytes=0)
+        cost = dict(continuity=0, continuity_bytes=0)
         if prior:
             seal, old, chain = prior
             guard.authenticate(READER, [p.FORMAT, binding, old, chain], seal)
@@ -83,7 +86,7 @@ def advance(guard, at):
             # No persistent state is needed for the empty interval.
             db.rollback()
             progress = dict(through=0, remaining=0, added=0, writes=0, **cost)
-            return progress, History(guard, root, binding, at, None, [], [chain], [], progress)
+            return progress, History(guard, root, binding, at, None, [], [chain], [], local)
         guard.authority()
         db.commit()
         progress = dict(through=min(end, through), remaining=max(0, end-through),
@@ -100,15 +103,15 @@ def advance(guard, at):
             require(isinstance(raw, str), "damaged private prefix")
             body = raw.encode()
             links.append(sha256(b'["' + links[-1].encode() + b'",' + body + b"]").hexdigest())
-            progress["hashed_bytes"] += len(body)
+            local["hashed_bytes"] += len(body)
             if len(texts) < end:
                 texts.append(raw)
         require(links[-1] == chain and len(texts) == end, "damaged private prefix")
-        progress["hashed"] = len(links) - 1
+        local["hashed"] = len(links) - 1
         kept = []
         if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='_readings'").fetchone():
             kept = db.execute("SELECT pin, through, runtime, seal, body FROM _readings").fetchall()
-        return progress, History(guard, root, binding, at, (checkpoint, chain), texts, links, kept, progress)
+        return progress, History(guard, root, binding, at, (checkpoint, chain), texts, links, kept, local)
 
 
 def receipt_keys(row):
@@ -302,6 +305,6 @@ class History:
             require(p.config(self.host) == (self.root, self.binding), "grant changed")
             self.guard.authority()
             db.commit()
-            self.cost["writes"] += db.total_changes
+            self.cost["retained_writes"] += db.total_changes
         self.cost["retained_bytes"] += len(data)
         self.kept[pin] = body

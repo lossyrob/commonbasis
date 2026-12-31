@@ -1,8 +1,10 @@
 """Semantics of design readings. Packed two-store checks live in tests/design_case.py."""
-from contextlib import closing
+from contextlib import ExitStack, closing
+import io
 import json
 from pathlib import Path
 import sqlite3
+import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -346,13 +348,20 @@ class History(unittest.TestCase):
 
 
 class Kept(unittest.TestCase):
-    """A completed read may reuse an interpretation. It may not skip a check or carry a request over."""
+    """A completed read may reuse an interpretation. It may not skip a check, keep a request or change a response."""
     setUp = test_participate.Participant.setUp
     write = test_participate.Participant.write
     guard = test_participate.Participant.guard
     add = History.add
-    call = History.call
     WORK = ("decoded", "hashed", "rebuilt", "reused")
+    PROGRESS = {"through", "remaining", "added", "writes", "continuity", "continuity_bytes"}
+
+    def send(self, command):
+        self.last = participate.handle(self.guard(view=True), command)
+        return self.last
+
+    def call(self, **kwargs):
+        return self.send(dict(dict(op="design", history=True), **kwargs))
 
     def point(self, n, idea="topic"):
         return self.add(upkeep.finding(dict(kind="observation", subjects=["design/1", "idea:" + idea],
@@ -375,27 +384,33 @@ class Kept(unittest.TestCase):
             return [pin for pin, in db.execute("SELECT pin FROM _readings ORDER BY through")]
 
     def work(self, result):
-        return [result["progress"][k] for k in self.WORK]
+        """Local work of the latest request. The host reports it beside the response, never in it."""
+        self.assertIs(result, self.last)
+        return [self.feed.history_cost[k] for k in self.WORK]
 
     def test_a_repeat_reuses_the_interpretation_and_still_checks_every_event(self):
         for n in range(8):
             self.point(n, "topic-" + str(n % 3))
         first = self.call()
-        cost = first.pop("progress")
-        self.assertEqual([cost[k] for k in self.WORK], [8, 8, 1, 0])
+        cost = dict(self.feed.history_cost)
+        self.assertEqual(self.work(first), [8, 8, 1, 0])
         self.assertTrue(cost["retained_bytes"] and cost["hashed_bytes"])
-        self.assertEqual((cost["reused_bytes"], cost["checked_bytes"]), (0, 0))
+        self.assertEqual([cost[k] for k in ("reused_bytes", "checked_bytes", "retained_writes")], [0, 0, 1])
         again = self.call()
-        warm = again.pop("progress")
-        self.assertEqual(again, first)
-        self.assertEqual([warm[k] for k in self.WORK + ("retained_bytes", "writes")], [0, 8, 0, 1, 0, 0])
+        warm = self.feed.history_cost
+        self.assertEqual([warm[k] for k in self.WORK + ("retained_bytes", "retained_writes")], [0, 8, 0, 1, 0, 0])
         self.assertEqual([warm[k] for k in ("reused_bytes", "checked_bytes", "hashed_bytes")],
                          [cost["retained_bytes"], cost["retained_bytes"], cost["hashed_bytes"]])
+        # A response reports its page as before and none of this local work.
+        self.assertEqual(set(first.pop("progress")), self.PROGRESS)
+        self.assertEqual(again.pop("progress"), dict(through=8, remaining=0, added=0, writes=0, continuity=1,
+                                                     continuity_bytes=0))
+        self.assertEqual(again, first)
         clean = design.snapshot(design_scan.Prefix(self.feed, first["at"], self.feed.events), first["at"])
         self.assertEqual(clean["inventory"], first["inventory"])
         # An idea read without a question follows event order. The next page continues the first.
         self.assertEqual([c["event"] for c in self.call(idea="topic-1")["items"]], [2, 5, 8])
-        rest = participate.handle(self.guard(view=True), first["next"])
+        rest = self.send(first["next"])
         self.assertEqual(self.work(rest), [0, 8, 0, 1])
         self.assertEqual([c["event"] for c in first["items"] + rest["items"]], list(range(1, 9)))
 
@@ -422,7 +437,7 @@ class Kept(unittest.TestCase):
         new = self.call(before=old["ref"])
         self.assertEqual(self.work(new), [8, 8, 1, 1])
         self.assertEqual(len(new["changes"]["added"]), 1)
-        page = participate.handle(self.guard(view=True), new["next"])
+        page = self.send(new["next"])
         self.assertEqual(self.work(page), [0, 8, 0, 2])
         self.assertEqual(page["changes"], new["changes"])
         past = self.earlier(old["at"])
@@ -539,7 +554,8 @@ class Kept(unittest.TestCase):
             self.add(basis.plain("Design a release"))
         hold = self.call()
         self.assertTrue(hold["hold"])
-        self.assertEqual({k: hold["progress"][k] for k in design_scan.COSTS}, dict.fromkeys(design_scan.COSTS, 0))
+        self.assertEqual(set(hold["progress"]), self.PROGRESS)
+        self.assertEqual(self.feed.history_cost, dict.fromkeys(design_scan.COSTS, 0))
         self.assertEqual(self.kept(), [])
 
     def test_authority_revoked_before_saving_keeps_nothing(self):
@@ -572,6 +588,191 @@ class Kept(unittest.TestCase):
         opened = self.call(receipt=rid)
         self.assertEqual(self.work(opened), [1, 2, 0, 1])
         self.assertEqual(opened["original"], self.feed.events[0])
+
+    def test_keeping_an_interpretation_never_changes_a_response(self):
+        """Every byte of every response matches a reader that keeps nothing and rebuilds each time."""
+        kept, bare = self.feed.view["directory"], self.root / "bare"
+        bare.mkdir(mode=0o700)
+        head, work = self.feed.head, []
+
+        def both(**kwargs):
+            replies = []
+            for directory, keeping in ((kept, True), (str(bare), False)):
+                self.feed.view["directory"] = directory
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(
+                        self.feed, "head", lambda at=None: dict(head(), pin=at or head()["pin"])))
+                    if not keeping:
+                        stack.enter_context(patch.object(design_scan.History, "retain", lambda *args: None))
+                    replies.append(self.call(**kwargs))
+                cost = self.feed.history_cost
+                work.append((cost["rebuilt"], cost["reused"], cost["retained_writes"]))
+            self.assertEqual(*map(encode, replies))
+            self.assertEqual(set(replies[0]["progress"]), self.PROGRESS)
+            return replies[0]
+
+        for n in range(7):
+            self.point(n, "topic-" + str(n % 2))
+        first = both()
+        both()
+        both(offset=6)
+        rid = first["items"][0]["receipt"]
+        both(receipt=rid)
+        self.point(7)
+        self.point(8)
+        both(before=first["ref"])
+        both(before=first["ref"], offset=6)
+        both(at=first["at"])
+        both(at=first["at"], receipt=rid)
+        # The keeping reader wrote private rows and reused what it kept. No response shows either,
+        # so no count in a response can grow a digit because an interpretation was kept.
+        self.assertEqual(work[0::2], [(1, 0, 1), (0, 1, 0), (0, 1, 0), (0, 1, 0),
+                                      (1, 1, 1), (0, 2, 0), (0, 1, 0), (0, 1, 0)])
+        self.assertEqual(work[1::2], [(1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0),
+                                      (2, 0, 0), (2, 0, 0), (1, 0, 0), (1, 0, 0)])
+
+
+class Limit(unittest.TestCase):
+    """Reporting cost never decides whether an answer fits. Check the actual result limit from both sides."""
+    setUp = test_participate.Participant.setUp
+    write = test_participate.Participant.write
+    guard = test_participate.Participant.guard
+    add = History.add
+    WIDTH = 16384
+
+    def entry(self, command, *flags):
+        """Send one request through the registered entry. Return its exit status and the exact line written."""
+        request = encode(command)
+        # Keep every request the same length so that `request_bytes` keeps its width.
+        request += b" " * (self.WIDTH - len(request))
+        self.assertEqual(len(request), self.WIDTH)
+        # Each request has its own process. Start this one without an earlier request's work.
+        vars(self.feed).pop("history_cost", None)
+        written = io.BytesIO()
+        with ExitStack() as stack:
+            for context in (patch.object(participate, "Guard", lambda path: self.guard(view=True)),
+                            patch.object(participate, "monotonic", return_value=0),
+                            patch.object(sys, "stdin", SimpleNamespace(buffer=io.BytesIO(request))),
+                            patch.object(sys, "stdout", SimpleNamespace(buffer=written))):
+                stack.enter_context(context)
+            status = 0
+            try:
+                participate.main(["--profile", str(self.path), *flags])
+            except SystemExit as stop:
+                status = stop.code
+        line = written.getvalue()
+        self.assertEqual(line[-1:], b"\n")
+        return status, line[:-1]
+
+    def reader(self):
+        """One plain finding so large that reading its original nearly fills a result."""
+        rid = self.add(basis.plain("design " + "." * 4190000))
+
+        def request(pad):
+            # A response repeats the sources once. One more byte of padding is one more byte of result.
+            return dict(op="design", history=True, receipt=rid, sources={"pad": "x" * pad})
+
+        return request, lambda pad, *flags: self.entry(request(pad), *flags)
+
+    def view(self, name):
+        """Give the next read a new private directory, so that it starts from nothing."""
+        directory = self.root / name
+        directory.mkdir(mode=0o700)
+        self.feed.view["directory"] = str(directory)
+
+    def test_an_answer_that_exactly_fills_a_result_is_returned_and_one_byte_more_is_refused(self):
+        request, ask = self.reader()
+        # The first read fetches the event and keeps its interpretation. The rest reuse it.
+        self.assertEqual(ask(1)[0], 0)
+        status, line = ask(1)
+        probe = json.loads(line)
+        # Size the answer in the form it had before interpretations were kept.
+        plain = dict(probe, progress={k: probe["progress"][k] for k in Kept.PROGRESS})
+        room = basis.CAP - len(encode(plain))
+        self.assertTrue(status == 0 and 0 < room < self.WIDTH - 1024, (status, room))
+        status, exact = ask(1 + room)
+        self.assertEqual((status, len(exact)), (0, basis.CAP))
+        answer = json.loads(exact)
+        # Compare large values directly. A failed comparison should not try to print them.
+        self.assertTrue(answer["original"] == self.feed.events[0])
+        # Nothing was dropped to make room. The page progress, a reference that
+        # authenticates and the one follow-up are all there.
+        self.assertEqual(answer["progress"], dict(through=1, remaining=0, added=0, writes=0, continuity=1,
+                                                  continuity_bytes=0))
+        ref = answer["ref"]
+        self.guard(view=True).authenticate("design", {k: v for k, v in ref.items() if k != "seal"}, ref["seal"])
+        self.assertEqual(answer["recheck"], dict(request(1 + room), before=ref))
+        self.assertEqual((answer["reads"], answer["next"]), ([], None))
+        status, refusal = ask(2 + room)
+        self.assertEqual((status, set(json.loads(refusal))), (1, {"hold", "reasons"}))
+        # Measuring changes neither outcome nor the result. Its local work is left out here, not zeroed.
+        status, line = ask(1 + room, "--measure")
+        measured = json.loads(line)
+        self.assertTrue(status == 0 and encode(measured["result"]) == exact)
+        self.assertEqual(measured["work"]["response_bytes"], basis.CAP)
+        self.assertNotIn("history", measured["work"])
+        self.assertEqual(ask(2 + room, "--measure"), (1, refusal))
+
+    def test_a_read_that_keeps_its_interpretation_fills_a_result_exactly_like_one_that_keeps_nothing(self):
+        _, ask = self.reader()
+
+        def first(name, pad):
+            """The first read from a new private directory fetches the event and rebuilds."""
+            self.view(name)
+            status, line = ask(pad)
+            return status, line, self.feed.history_cost
+
+        with patch.object(design_scan.History, "retain", lambda *args: None):
+            status, plain, cost = first("keeps-nothing", 1)
+        self.assertEqual((status, cost["rebuilt"], cost["retained_writes"]), (0, 1, 0))
+        room = basis.CAP - len(plain)
+        self.assertTrue(0 < room < self.WIDTH - 1024, room)
+        status, exact, cost = first("exact", 1 + room)
+        self.assertEqual((status, len(exact)), (0, basis.CAP))
+        # This read wrote a private row to keep its interpretation. Its response counts only its page,
+        # so that row cannot add a digit to `writes` and cost the answer its place.
+        self.assertEqual((cost["rebuilt"], cost["retained_writes"]), (1, 1))
+        progress = json.loads(exact)["progress"]
+        self.assertEqual(progress, json.loads(plain)["progress"])
+        self.assertEqual((progress["added"], progress["continuity"]), (1, 0))
+        self.assertEqual(first("over", 2 + room)[0], 1)
+
+    def test_a_cost_report_is_left_out_where_it_would_cost_the_measured_line_its_transport(self):
+        _, ask = self.reader()
+        self.assertEqual(ask(1)[0], 0)
+        status, line = ask(1, "--measure")
+        probe = json.loads(line)
+        work = dict(probe["work"])
+        local = work.pop("history")
+        self.assertEqual((status, [local[k] for k in Kept.WORK]), (0, [1, 1, 0, 1]))
+        bare = len(encode(dict(result=probe["result"], work=work)))
+        self.assertLess(bare, len(line))
+        # One more byte of padding is one more byte of output while every count keeps its width.
+        last = basis.CAP - len(line)
+        status, line = ask(last, "--measure")
+        self.assertEqual((status, len(line) + 1), (0, basis.CAP))
+        self.assertEqual(json.loads(line)["work"]["history"], local)
+        status, line = ask(last + 1, "--measure")
+        self.assertEqual((status, len(line)), (0, bare + last))
+        reply = json.loads(line)
+        self.assertNotIn("history", reply["work"])
+        self.assertTrue(encode(reply["result"]) == ask(last + 1)[1])
+
+    def test_a_missing_cost_report_is_never_a_zero(self):
+        status, line = self.entry(dict(op="consult", question="What should we check?"), "--measure")
+        # No history was read. Nothing was measured, so nothing is reported.
+        self.assertEqual((status, "history" in json.loads(line)["work"]), (0, False))
+        for _ in range(501):
+            self.add(basis.plain("Design a release"))
+        status, line = self.entry(dict(op="design", history=True), "--measure")
+        hold = json.loads(line)
+        # An unfinished prefix was measured and did no local work. These zeros are counts.
+        self.assertEqual((status, hold["result"]["hold"]), (0, True))
+        self.assertEqual(hold["work"]["history"], dict.fromkeys(design_scan.COSTS, 0))
+        status, line = self.entry(hold["result"]["next"], "--measure")
+        done = json.loads(line)
+        self.assertEqual((status, [done["work"]["history"][k] for k in Kept.WORK]), (0, [501, 501, 1, 0]))
+        self.assertEqual(set(done["result"]["progress"]), Kept.PROGRESS)
 
 
 if __name__ == "__main__":

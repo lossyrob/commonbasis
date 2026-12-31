@@ -186,20 +186,24 @@ def exercise(root, exe, server, all_pages):
     reader = profile("first")
     measured = []
     end = int(pin.split(":")[-1])
+    plain = {"through", "remaining", "added", "writes", "continuity", "continuity_bytes"}
 
-    def local(result):
-        # Retained events decoded and hashed, then interpretations rebuilt and reused.
-        return [result["progress"][k] for k in ("decoded", "hashed", "rebuilt", "reused")]
+    def local(back=1):
+        # Local work of a measured call, reported beside its response: retained events
+        # decoded and hashed, then interpretations rebuilt and reused.
+        return [measured[-back]["history"][k] for k in ("decoded", "hashed", "rebuilt", "reused")]
 
-    def call(query):
-        response = invoke(program, reader, query, flag="--measure")
+    def call(query, who=None):
+        response = invoke(program, who or reader, query, flag="--measure")
         measured.append(response["work"])
         return response["result"]
 
     first = call(request)
     assert first["at"] == pin and first["hold"] and first["gaps"] and first["progress"]["through"] == 500
     assert not (set(first) & {"work", "inventory", "coverage", "ref", "items"})
-    assert first["next"] == dict(request, at=pin) and local(first) == [0, 0, 0, 0]
+    assert first["next"] == dict(request, at=pin) and local() == [0, 0, 0, 0]
+    # A response reports its page as before and carries none of that local work.
+    assert set(first["progress"]) == plain
     stopped = subprocess.run([sys.executable, "-I", "-c", INTERRUPT, *launch(program, reader)[2:]],
                              capture_output=True, env=environment(), input=encode(first["next"]), timeout=120)
     assert stopped.returncode == 71 and not stopped.stdout and not stopped.stderr, stopped
@@ -207,7 +211,8 @@ def exercise(root, exe, server, all_pages):
     head = host.head()["pin"]
     completed = call(first["next"])
     assert completed["at"] == pin and completed["later"] == head and not completed["gaps"]
-    assert completed["progress"]["added"] == end-500 and local(completed) == [end, end, 1, 0]
+    assert completed["progress"]["added"] == end-500 and local() == [end, end, 1, 0]
+    assert set(completed["progress"]) == plain
     assert completed["coverage"]["reached"] == 515 and completed["total"] == 2
     assert completed["items"][0]["standing"] == "successor reported"
     assert completed["items"][1]["receipt"] == correction and completed["items"][1]["passage"] == CORRECTION
@@ -220,13 +225,13 @@ def exercise(root, exe, server, all_pages):
     current = call(completed["recheck"])
     assert current["at"] == head and current["progress"]["added"] == 1
     # One reconstruction at the new cutoff. The earlier one is reused for the comparison.
-    assert local(current) == [end+1, end+1, 1, 1]
+    assert local() == [end+1, end+1, 1, 1]
     assert current["changes"]["changed"] == ["inventory"]
     assert current["changes"]["added"] == [withdrawal]
     assert set(current["changes"]["revised"]) == {replacement, receipt(2)}
     assert receipt(5) not in current["changes"]["revised"]
     replay = call(first["next"])
-    assert local(replay) == [0, end+1, 0, 1]
+    assert local() == [0, end+1, 0, 1]
     assert ({k: v for k, v in replay.items() if k != "progress"} ==
             {k: v for k, v in completed.items() if k != "progress"})
     print("Four completed responses excluding setup and interrupted call", measured, flush=True)
@@ -237,12 +242,14 @@ def exercise(root, exe, server, all_pages):
     assert len(originals) == 519 and len(history) == 2
     # Reach the change through offered reads alone, from an ordinary question.
     consult = call(dict(op="consult", question="Can a new participant rely on this plan?"))
+    # No history was read, so no local work is reported. That is not a zero.
+    assert "history" not in measured[-1]
     broad = call(next(r for r in consult["reads"] if r.get("history")))
     linked = call(next(r for r in broad["reads"] if r.get("receipt") == receipt(2)))
     review = call(next(r for r in linked["reads"] if r.get("claim") == "handoff"))
     assert review["items"] == history
     # Every read still hashes all retained events. Only an opened receipt decodes one.
-    assert [local(r) for r in (broad, linked, review)] == [[0, end+1, 0, 1], [1, end+1, 0, 1], [0, end+1, 0, 1]]
+    assert [local(3), local(2), local()] == [[0, end+1, 0, 1], [1, end+1, 0, 1], [0, end+1, 0, 1]]
     opened = call(next(r for r in review["reads"] if r["receipt"] == replacement))
     assert opened["items"][0]["standing"] == "check withdrawal"
     assert opened["original"] == dict(originals[replacement], kind="receipt")
@@ -255,10 +262,12 @@ def exercise(root, exe, server, all_pages):
     assert invoke(program, limited, dict(op="design"))["gaps"]
     other = profile("cold")
     next_read = invoke(program, other, dict(op="design", history=True))
-    fresh = invoke(program, other, next_read["next"])
+    # Unmeasured, the same route answers in the same form.
+    assert next_read["hold"] and set(next_read["progress"]) == plain
+    fresh = call(next_read["next"], other)
     assert fresh["inventory"] == current["inventory"] and not fresh["gaps"]
     assert fresh["total"] == current["coverage"]["reached"] == 516
-    assert local(fresh) == [end+1, end+1, 1, 0]
+    assert local() == [end+1, end+1, 1, 0]
     if all_pages:
         # Expected population fixed independently of design traversal. Exactly
         # the initial 513, the structured correction and both linked notes.
@@ -268,15 +277,15 @@ def exercise(root, exe, server, all_pages):
         while True:
             assert fresh["at"] == head and fresh["inventory"] == current["inventory"]
             pages += 1
-            decoded += fresh["progress"]["decoded"]
+            decoded += measured[-1]["history"]["decoded"]
             for card in fresh["items"]:
                 rid = card["receipt"]
                 assert rid not in received
                 received[rid] = card["finding"]
             if not fresh["next"]:
                 break
-            fresh = invoke(program, other, fresh["next"])
-            assert local(fresh) == [0, end+1, 0, 1]
+            fresh = call(fresh["next"], other)
+            assert local() == [0, end+1, 0, 1]
         assert received == {rid: digest(originals[rid]["finding"]) for rid in wanted}
         assert decoded == end+1
         print("All", len(received), "card digests agree with independent native inbox.", pages,
