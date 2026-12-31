@@ -94,17 +94,31 @@ def publications(host, claim, at, offset):
                 limits=LIMIT)
 
 
+def qualifications(value):
+    """Named limits on use, including those recorded outside the passage or conditions."""
+    for key in ("scope", "check", "uncertainty", "next", "rivals", "premises", "return_at", "deadline",
+                "end", "position", "rule", "grounds", "alternatives", "survives", "answer", "outcome",
+                "reason", "status", "remaining", "reopen", "acceptance"):
+        raw = value.get(key)
+        if raw:
+            yield key, raw if isinstance(raw, list) else [raw]
+    gaps = value.get("assessment", {}).get("gaps")
+    if gaps:
+        yield "assessment_gaps", gaps
+
+
 def preview(value, standing="unchecked", replies=()):
     """Keep the limits distinct from truncation of the quoted field itself."""
     v = value
     quote = v.get("proposition") or v["passage"]
     limits = {}
     omitted = {}
-    for key in ("scope", "part", "conditions", "rivals", "check", "uncertainty", "next"):
-        raw = v.get(key)
-        if not raw:
-            continue
-        values = raw if isinstance(raw, list) else [raw]
+    sections = dict(qualifications(v))
+    if v.get("part"):
+        sections["part"] = [v["part"]]
+    if v.get("conditions"):
+        sections["conditions"] = v["conditions"]
+    for key, values in sections.items():
         limits[key] = [x[:240] for x in values[:4]]
         if len(values) > 4 or any(len(x) > 240 for x in values):
             omitted[key] = "Open the original for all " + str(len(values)) + " entries in full."

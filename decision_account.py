@@ -39,19 +39,9 @@ def progress(guard, args, op, at, history):
                       next=None if failed else repeat, retry=repeat if failed else None)
 
 
-def seen(trace):
-    opened, assessed = {}, {}
-    for step in trace:
-        for rid, item in step.get("openings", {}).items():
-            opened[rid] = item
-            assessed.pop(rid, None)
-        assessed.update(step.get("assess", {}))
-    return opened, assessed
-
-
 def coverage(journal):
     trace = journal["trace"]
-    opened, assessed = seen(trace)
+    opened, assessed = sources.seen(trace)
     returned = {n for step in trace for n in step.get("returned", [])}
     screened = {n for step in trace for n in step.get("screened", [])}
     excluded = [rid for rid, a in assessed.items() if a["state"] == "exclude"]
@@ -69,7 +59,7 @@ def coverage(journal):
 
 
 def assess(items, trace):
-    opened, _ = seen(trace)
+    opened, _ = sources.seen(trace)
     require(isinstance(items, dict) and items and items.keys() <= opened.keys(), "open the sources first")
     for rid, a in items.items():
         fields(a, "by state because", ["clause", "checked", "parts", "next", "on", "basis"])
@@ -287,7 +277,7 @@ def offer(guard, host, journal, spec, remaining=None):
         for v in spec["lesson"].values():
             text(v)
     trace, at = journal["trace"], journal["at"]
-    opened, assessed = seen(trace)
+    opened, assessed = sources.seen(trace)
     summary = coverage(journal)
     common = list(summary["gaps"])
     if guard.profile.get("entry", {}).get("amendments") and "amendments" in summary["untried"]:

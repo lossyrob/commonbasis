@@ -84,15 +84,25 @@ def roots(rows):
     return first + rest
 
 
+def seen(trace):
+    opened, assessed = {}, {}
+    for step in trace:
+        for rid, item in step.get("openings", {}).items():
+            opened[rid] = item
+            assessed.pop(rid, None)
+        assessed.update(step.get("assess", {}))
+    return opened, assessed
+
+
 def sample(rows, trace, stratum):
     """Draw by distinct reported origin. A reported origin need not be independent."""
-    seen = {e for t in trace for e in t.get("returned", [])}
+    returned = {e for t in trace for e in t.get("returned", [])}
     screened = {e for t in trace for e in t.get("screened", [])}
-    exclusions = {k for t in trace for k, a in t.get("assess", {}).items() if a["state"] == "exclude"}
-    opened = {k for t in trace for k in t.get("openings", {})}
+    opened, assessed = seen(trace)
+    exclusions = {k for k, a in assessed.items() if a["state"] == "exclude"}
     groups = defaultdict(list)
     require(stratum in ("untouched", "screened", "excluded"), "choose a sample")
-    touched = {digest(origin(r)) for r in rows if r["event"] in seen or r["receipt"] in opened}
+    touched = {digest(origin(r)) for r in rows if r["event"] in returned or r["receipt"] in opened}
     for r in rows:
         key = digest(origin(r))
         if ((stratum == "untouched" and key not in touched) or
@@ -228,10 +238,8 @@ def open_records(host, at, receipts):
                         if item.get("part"):
                             conditions.append(item["part"])
                         conditions.extend([change["claim"]["scope"], change["unknown"], change["next"]])
-        for k in ("scope", "check", "uncertainty", "next"):
-            if k in value:
-                conditions.append(value[k])
-        conditions.extend(value.get("rivals", []))
+        for _, limits in consultation.qualifications(value):
+            conditions.extend(limits)
         opened[rid] = dict(event=row["event"], source=value["source"], revision=value["revision"],
                            origin=digest(origin(row)), conditions=conditions, links=sorted(links),
                            version=digest([row["finding"], row["event"], row["actor"], row["run"],

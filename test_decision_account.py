@@ -214,6 +214,55 @@ class Reading(unittest.TestCase):
             self.assertEqual(result["reads"], old["reads"])
             self.assertIn("incomplete", result["scope"])
 
+    def test_sample_matches_current_exclusions_after_revision_or_reopening(self):
+        import decision_sources
+        from test_upkeep import FACT, Store
+        import upkeep
+        store = Store()
+        rid = store.dispatch(upkeep.finding(FACT))["receipt"]
+        trace = [dict(returned=[1]), dict(screened=[1])]
+        sample = decision_sources.sample
+        self.assertEqual(sample(store.rows, trace, "untouched"), [])
+        self.assertEqual(sample(store.rows, trace, "screened"), store.rows)
+        trace.extend([dict(openings={rid: {}}), dict(assess={rid: dict(state="exclude")})])
+        self.assertEqual(sample(store.rows, trace, "excluded"), store.rows)
+        self.assertEqual(sample(store.rows, trace, "screened"), [])
+        for correction in (dict(openings={rid: {}}), dict(assess={rid: dict(state="support")})):
+            self.assertEqual(sample(store.rows, trace + [correction], "excluded"), [])
+
+    def test_use_record_limits_survive_the_preview_and_deliberate_opening(self):
+        import decision_sources
+        from test_upkeep import OPEN, Store
+        import upkeep
+        store = Store()
+        assessment = dict(at=store.head()["pin"], decoder="v1", coverage="test", versions=dict(route="1"),
+                          matches=0, evidence="limited", support="unchecked", gaps=["Unverified."], reading=None)
+        first = store.dispatch(upkeep.finding(dict(OPEN, assessment=assessment)))["receipt"]
+        targets = {first: OPEN}
+        for kind, extra in (("decision", dict(position="provisional", rule="Only on a copy.", grounds="Read only.",
+                                              alternatives=["Wait."], uncertainty="Other uses.", next="Inspect.")),
+                            ("delivery", dict(survives="Read only.", uncertainty="Missing run.", check="Recheck.",
+                                              draft="0"*64)),
+                            ("response", dict(answer="open", reason="Pending check.")),
+                            ("effect", dict(outcome="unknown", reason="No report yet.")),
+                            ("close", dict(status="transferred", remaining="Retest.", reopen="Change.",
+                                           acceptance="Acknowledged."))):
+            row = {k: OPEN[k] for k in ("subjects", "source", "revision", "passage", "date", "use", "authority")}
+            rid = store.dispatch(upkeep.finding(dict(row, previous=first, kind=kind,
+                                                      assessment=assessment, **extra)))["receipt"]
+            targets[rid] = extra
+        result, _ = decision_sources.open_records(store, store.head()["pin"], list(targets))
+        for item in result["originals"]:
+            preview = consultation.preview(item["value"])
+            self.assertFalse(preview["clipped"])
+            limits = preview["limits"]
+            keys = (("premises", "deadline", "return_at", "end") if item["receipt"] == first
+                    else tuple(targets[item["receipt"]]))
+            for k in set(keys) - {"draft"}:
+                self.assertIn(k, limits)
+            self.assertEqual(limits["assessment_gaps"], ["Unverified."])
+            self.assertEqual(item["conditions"], [v for field in limits.values() for v in field])
+
     def test_session_handles_do_not_cross_sessions_or_expired_grants(self):
         self.base.pop("outbox")
         guard = self.guard(permissions=["catalog"])

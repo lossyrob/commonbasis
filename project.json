@@ -1527,7 +1527,7 @@
     "consultation": {
       "source": "consultation.py",
       "observed": "A choice can begin a bounded consultation. A recipient can check named inputs under a separate grant and still needs to inspect omissions. A full-prefix profile also offers the fixed-cutoff history route. Compact pointers separate clipping from recorded limits and direct the reader to original material at the same cutoff.",
-      "sha256": "9c3f458981f6ce58b801a48429fc9a5d7a8de8bde5576c5cd8cce972763b86b4"
+      "sha256": "c332b2e61d1112399b7d8c34433006f79fb98c76910274950977a562b5a36fca"
     },
     "participantSetup": {
       "source": "participant_setup.py",
@@ -1582,12 +1582,12 @@
     "accountSources": {
       "source": "decision_sources.py",
       "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff.",
-      "sha256": "c4d0de8182344bfbe0820e3d829a518a49752418d182ed559f6b0366bbf15390"
+      "sha256": "b4e37ef5e67c66952e219573ca53e1e29088c87081cb68444cc8faf0b2096c67"
     },
     "accountReader": {
       "source": "decision_account.py",
       "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant.",
-      "sha256": "ca2befe1576d04f8c856b3c2bcdbed7a603fbb42b3fd365736c6643303b8b997"
+      "sha256": "34dcc64c1799ec11cb1805fdc46a325006a2d7cb200959d246e5b67c9dc03458"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1597,7 +1597,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs.",
-      "sha256": "47183e0f8fd2fe24c31e39b79bedb8f238621ac1ffd93ecb635f380af6571161"
+      "sha256": "384f1c29664987d0e6b22c7cda83ae578e535c56f3621275010c8ee982300b35"
     }
   },
   "commitments": {
