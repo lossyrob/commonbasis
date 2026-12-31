@@ -1,5 +1,6 @@
 """Semantics of design readings. Packed two-store checks live in tests/design_case.py."""
 from contextlib import closing
+import json
 from pathlib import Path
 import sqlite3
 from types import SimpleNamespace
@@ -342,6 +343,235 @@ class History(unittest.TestCase):
         result = design.snapshot(prefix, pin)
         self.assertEqual(set(result["cards"]), {receipt(i) for i in range(1, 7)})
         self.assertFalse(result["gaps"])
+
+
+class Kept(unittest.TestCase):
+    """A completed read may reuse an interpretation. It may not skip a check or carry a request over."""
+    setUp = test_participate.Participant.setUp
+    write = test_participate.Participant.write
+    guard = test_participate.Participant.guard
+    add = History.add
+    call = History.call
+    WORK = ("decoded", "hashed", "rebuilt", "reused")
+
+    def point(self, n, idea="topic"):
+        return self.add(upkeep.finding(dict(kind="observation", subjects=["design/1", "idea:" + idea],
+                                            source="note/" + str(n), revision="r1",
+                                            passage="Design point " + str(n))))
+
+    def earlier(self, pin, **kwargs):
+        """The fixture reports only its head. Let it confirm one earlier cutoff."""
+        head = self.feed.head
+        with patch.object(self.feed, "head", lambda at=None: dict(head(), pin=at or head()["pin"])):
+            return self.call(at=pin, **kwargs)
+
+    def store(self):
+        return closing(sqlite3.connect(Path(self.feed.view["directory"]) / "design.sqlite"))
+
+    def kept(self):
+        with self.store() as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name='_readings'").fetchall():
+                return []
+            return [pin for pin, in db.execute("SELECT pin FROM _readings ORDER BY through")]
+
+    def work(self, result):
+        return [result["progress"][k] for k in self.WORK]
+
+    def test_a_repeat_reuses_the_interpretation_and_still_checks_every_event(self):
+        for n in range(8):
+            self.point(n, "topic-" + str(n % 3))
+        first = self.call()
+        cost = first.pop("progress")
+        self.assertEqual([cost[k] for k in self.WORK], [8, 8, 1, 0])
+        self.assertTrue(cost["retained_bytes"] and cost["hashed_bytes"])
+        self.assertEqual((cost["reused_bytes"], cost["checked_bytes"]), (0, 0))
+        again = self.call()
+        warm = again.pop("progress")
+        self.assertEqual(again, first)
+        self.assertEqual([warm[k] for k in self.WORK + ("retained_bytes", "writes")], [0, 8, 0, 1, 0, 0])
+        self.assertEqual([warm[k] for k in ("reused_bytes", "checked_bytes", "hashed_bytes")],
+                         [cost["retained_bytes"], cost["retained_bytes"], cost["hashed_bytes"]])
+        clean = design.snapshot(design_scan.Prefix(self.feed, first["at"], self.feed.events), first["at"])
+        self.assertEqual(clean["inventory"], first["inventory"])
+        # An idea read without a question follows event order. The next page continues the first.
+        self.assertEqual([c["event"] for c in self.call(idea="topic-1")["items"]], [2, 5, 8])
+        rest = participate.handle(self.guard(view=True), first["next"])
+        self.assertEqual(self.work(rest), [0, 8, 0, 1])
+        self.assertEqual([c["event"] for c in first["items"] + rest["items"]], list(range(1, 9)))
+
+    def test_request_inputs_never_enter_the_kept_interpretation(self):
+        self.point(1)
+        first = self.call(sources={"note/1": None})
+        self.assertEqual((first["gaps"], first["items"][0]["original"]), (["unavailable originals"], "unavailable"))
+        plain = self.call()
+        self.assertEqual(self.work(plain), [0, 1, 0, 1])
+        self.assertEqual((plain["gaps"], plain["items"][0]["original"]), ([], "unchecked"))
+        changed = self.call(sources={"note/1": "r2"}, before=plain["ref"])
+        self.assertEqual(self.work(changed), [0, 1, 0, 2])
+        self.assertEqual(changed["items"][0]["original"], "changed")
+        self.assertEqual(changed["coverage"]["changed"], [changed["items"][0]["receipt"]])
+        self.assertEqual((changed["changes"]["changed"], changed["inventory"]), (["sources"], plain["inventory"]))
+        self.assertEqual(self.call(sources={"note/1": "r1"})["items"][0]["original"], "same label")
+        self.assertEqual(self.call()["gaps"], [])
+
+    def test_growth_rebuilds_once_and_the_earlier_cutoff_stays_readable(self):
+        for n in range(7):
+            self.point(n)
+        old = self.call()
+        self.point(7)
+        new = self.call(before=old["ref"])
+        self.assertEqual(self.work(new), [8, 8, 1, 1])
+        self.assertEqual(len(new["changes"]["added"]), 1)
+        page = participate.handle(self.guard(view=True), new["next"])
+        self.assertEqual(self.work(page), [0, 8, 0, 2])
+        self.assertEqual(page["changes"], new["changes"])
+        past = self.earlier(old["at"])
+        self.assertEqual(self.work(past), [0, 8, 0, 1])
+        self.assertEqual((past["later"], past["inventory"], past["items"]),
+                         (new["at"], old["inventory"], old["items"]))
+
+    def test_damage_anywhere_in_retained_history_refuses_before_any_reuse(self):
+        for n in range(9):
+            self.point(n)
+        early = self.call()
+        for n in range(9, 12):
+            self.point(n)
+        self.assertEqual(self.call()["total"], 12)
+
+        def refused(event, read):
+            with self.store() as db, db:
+                raw, = db.execute("SELECT raw FROM events WHERE event=?", (event,)).fetchone()
+                self.assertIn("Design point", raw)
+                db.execute("UPDATE events SET raw=? WHERE event=?",
+                           (raw.replace("Design point", "design point"), event))
+            with self.assertRaisesRegex(ValueError, "damaged"):
+                read()
+            with self.store() as db, db:
+                db.execute("UPDATE events SET raw=? WHERE event=?", (raw, event))
+
+        # Event 11 follows the earlier cutoff and is the boundary of neither read.
+        # Event 2 precedes both cutoffs and is on neither requested page.
+        refused(11, lambda: self.earlier(early["at"]))
+        refused(11, lambda: self.call(offset=6))
+        refused(2, lambda: self.earlier(early["at"], offset=6))
+        refused(2, lambda: self.call(offset=6))
+        self.assertEqual(self.earlier(early["at"])["inventory"], early["inventory"])
+
+    def test_recoded_event_text_is_refused_even_if_it_decodes_the_same(self):
+        self.point(0)
+        self.assertEqual(self.call()["total"], 1)
+        with self.store() as db, db:
+            raw, = db.execute("SELECT raw FROM events").fetchone()
+            spaced = json.dumps(json.loads(raw), indent=1)
+            self.assertEqual(json.loads(spaced), json.loads(raw))
+            db.execute("UPDATE events SET raw=?", (spaced,))
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            self.call()
+
+    def test_a_kept_interpretation_must_authenticate_while_absence_only_rebuilds(self):
+        for n in range(3):
+            self.point(n)
+        inventory = self.call()["inventory"]
+        with self.store() as db:
+            (pin, through, runtime, seal, body), = db.execute("SELECT pin, through, runtime, seal, body FROM _readings")
+        self.assertEqual((through, runtime), (3, design_scan.RUNTIME))
+
+        def put(**columns):
+            with self.store() as db, db:
+                for name, value in columns.items():
+                    db.execute("UPDATE _readings SET " + name + "=?", (value,))
+
+        for change in (dict(body=body.replace("Design point 1", "Design point 9")), dict(body=body + " "),
+                       dict(seal="0" * 64), dict(seal=None), dict(pin=None), dict(pin=pin + "0"),
+                       dict(through=1), dict(through=99)):
+            with self.subTest(change=sorted(change)):
+                put(**change)
+                with self.assertRaisesRegex(ValueError, "damaged"):
+                    self.call()
+                put(pin=pin, through=through, seal=seal, body=body)
+        self.assertEqual(self.work(self.call()), [0, 3, 0, 1])
+        # A legitimate absence or another runtime rebuilds and says so.
+        with self.store() as db, db:
+            db.execute("DELETE FROM _readings")
+        rebuilt = self.call()
+        self.assertEqual((rebuilt["inventory"], self.work(rebuilt)), (inventory, [3, 3, 1, 0]))
+        with patch.object(design_scan, "RUNTIME", "another runtime"):
+            other = self.call()
+        self.assertEqual((other["inventory"], self.work(other)), (inventory, [3, 3, 1, 0]))
+        with self.store() as db:
+            self.assertEqual(db.execute("SELECT pin, runtime FROM _readings").fetchall(), [(pin, "another runtime")])
+        self.assertEqual(self.work(self.call()), [3, 3, 1, 0])
+        self.assertEqual(self.work(self.call()), [0, 3, 0, 1])
+
+    def test_every_kept_interpretation_is_checked_even_when_this_read_does_not_need_it(self):
+        self.point(0)
+        early = self.call()
+        self.point(1)
+        late = self.call()
+        self.assertEqual(self.kept(), [early["at"], late["at"]])
+        with self.store() as db, db:
+            body, = db.execute("SELECT body FROM _readings WHERE pin=?", (early["at"],)).fetchone()
+            db.execute("UPDATE _readings SET body=? WHERE pin=?", (body + " ", early["at"]))
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            self.call()
+        with self.store() as db, db:
+            db.execute("UPDATE _readings SET body=? WHERE pin=?", (body, early["at"]))
+        self.assertEqual(self.work(self.call()), [0, 2, 0, 1])
+
+    def test_two_cutoffs_stay_and_a_named_earlier_reference_survives(self):
+        self.point(0)
+        a = self.call()
+        self.point(1)
+        b = self.call(before=a["ref"])
+        self.assertEqual(self.kept(), [a["at"], b["at"]])
+        self.point(2)
+        c = self.call(before=a["ref"])
+        self.assertEqual((self.work(c), self.kept()), ([3, 3, 1, 1], [a["at"], c["at"]]))
+        self.point(3)
+        d = self.call()
+        self.assertEqual(self.kept(), [c["at"], d["at"]])
+        again = self.earlier(a["at"])
+        self.assertEqual((again["inventory"], self.work(again)), (a["inventory"], [1, 4, 1, 0]))
+        self.assertEqual(self.kept(), [a["at"], d["at"]])
+
+    def test_an_incomplete_read_keeps_nothing_and_reports_no_local_work(self):
+        for _ in range(501):
+            self.add(basis.plain("Design a release"))
+        hold = self.call()
+        self.assertTrue(hold["hold"])
+        self.assertEqual({k: hold["progress"][k] for k in design_scan.COSTS}, dict.fromkeys(design_scan.COSTS, 0))
+        self.assertEqual(self.kept(), [])
+
+    def test_authority_revoked_before_saving_keeps_nothing(self):
+        self.point(0)
+        guard = self.guard(view=True)
+        build = design.snapshot
+
+        def revoke(prefix, pin):
+            value = build(prefix, pin)
+            self.write(self.access, dict(guard.grant, until="2001-01-01T00:00:00Z"))
+            return value
+
+        with patch.object(design, "snapshot", revoke), self.assertRaises(ValueError):
+            participate.handle(guard, dict(op="design", history=True))
+        self.assertEqual(self.kept(), [])
+        self.assertEqual(self.work(self.call()), [1, 1, 1, 0])
+
+    def test_a_request_that_fails_after_the_rebuild_still_leaves_a_reusable_interpretation(self):
+        # The kept value never depends on the request, so a later request error does not undo it.
+        self.point(0)
+        with self.assertRaisesRegex(ValueError, "page outside"):
+            self.call(offset=6)
+        self.assertEqual(len(self.kept()), 1)
+        self.assertEqual(self.work(self.call()), [0, 1, 0, 1])
+
+    def test_a_warm_receipt_read_decodes_that_one_original(self):
+        rid = self.point(0)
+        self.point(1)
+        self.call()
+        opened = self.call(receipt=rid)
+        self.assertEqual(self.work(opened), [1, 2, 0, 1])
+        self.assertEqual(opened["original"], self.feed.events[0])
 
 
 if __name__ == "__main__":

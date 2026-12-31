@@ -1512,7 +1512,7 @@
     "designKnowledge": {
       "source": "design.py",
       "observed": "Review reached interpretations, standing and competing accounts. A supplied mapping can compare proposed checks with intentions. Look outside it for omissions. Compare weakened outcomes, other work and justified deferral. A completed history reading offers originals, changed inputs and a fresh comparison. The work comparison verifies both native pins and excludes changes solely to read coordinates.",
-      "sha256": "6fe6bf6a54e1a8bef21aa2f8f95ecab64ba6c8d7540b74d7620190d7174bcdbd"
+      "sha256": "127d8a45360ae02f0c682f8bd02aab9786019c372069962bb697bb3a2af3b38b"
     },
     "designHistory": {
       "source": "tests/design_history.py",
@@ -1522,7 +1522,7 @@
     "designGuide": {
       "source": "docs/design-knowledge.md",
       "observed": "Check authorized primary sources independently and distinguish unavailable material from a missed objective. A full-prefix reader can resume an unfinished history scan without clearing another reader’s hold.",
-      "sha256": "6d908c8cb70549039997420e1536dcb5663877f488fdf2d8544363278b9c9c2b"
+      "sha256": "eb15499b28c940ce67fc67ade1ce77f3e231224d9e1eeedbf49e0ea557ca1cff"
     },
     "consultation": {
       "source": "consultation.py",
@@ -1562,17 +1562,17 @@
     "designScan": {
       "source": "design_scan.py",
       "observed": "An authorized private checkpoint advances one page at a time, verifies the boundary and follows links across the checked prefix.",
-      "sha256": "3e1a1427d940d6a20fb75b3ae727e9f31d1082515cdb96cf99315377dcbd4c1b"
+      "sha256": "8fdac2554fe80f3413fafda3c7e206bd9be67f7422c86160a664446ee99024f4"
     },
     "designScanCase": {
       "source": "tests/design_scan_case.py",
       "observed": "Interrupt a read after 500 events and compare the completed answer to a separate inbox and claim history, including a later withdrawal and unaffected neighbor. On both routes, compare an unrelated arrival and a replacement assessment.",
-      "sha256": "569512e2fc9179e80b027ba0ceccfa5100c4541b927d7af937b211b919fb728e"
+      "sha256": "9ec5abbda5dcc28206574deb06518d1e21ab43e3bd12b7069a152445e56c3866"
     },
     "designScanCosts": {
       "source": "docs/design-knowledge.md#what-the-resumable-check-measured",
       "observed": "Four completed calls to the specialist required 30 native calls per store. The separate interrupted read, reconstruction and operator work need their own accounting.",
-      "sha256": "183a986f754b93fca9a05f4b8af308c0a4ad836fe5c787b6f7c5b553decad6ed"
+      "sha256": "9e90738b0d007a569981e6918b461c1d702079fbbef3a454a16957c988a0ed7c"
     }
   },
   "commitments": {
