@@ -1412,7 +1412,7 @@
     "upkeepHost": {
       "source": "upkeep.py",
       "observed": "Discovery and a fresh decision check preserve pending reports and unknowns. An opportunity alone cannot establish reliance. The scoped reader can request explicit discovery diagnostics.",
-      "sha256": "1716ab28c4a06f605128badc26c3dd98c2c92f89d9e892a19bfaff23f70fbcc2"
+      "sha256": "bff2f7be39f48f8934d1afdbde7db674485d9b783bd07f09d59a20eb387cd474"
     },
     "inquiryChecks": {
       "source": "docs/inquiry-checks.md",
@@ -1452,7 +1452,7 @@
     "stewardshipHost": {
       "source": "stewardship.py",
       "observed": "A scoped review binds a particular competing family and registration to an explicit mandate. A change can prevent use.",
-      "sha256": "4c8b6ed2218a6effaf9b6a7708a57f3cd13ada60205a182476d75f819eb61eff"
+      "sha256": "a6ef6b8b15bc4ddba1f41a85da1f18d1dcc882b4fe0bd40fcf577a8980511cca"
     },
     "approvedPublication": {
       "source": "src/store/review.rs",
@@ -1512,7 +1512,7 @@
     "designKnowledge": {
       "source": "design.py",
       "observed": "Review reached interpretations, standing and competing accounts. A supplied mapping can compare proposed checks with intentions. Look outside it for omissions.",
-      "sha256": "f30a44118bcb6fa8837206cfc48a93840545cbe51b932e7f265179b755595b77"
+      "sha256": "7d1b703718253bb2a167bd7dd09c5d8cbbec3bf6d9acf3e8b60e4f03a03ebd14"
     },
     "designHistory": {
       "source": "tests/design_history.py",
@@ -1522,12 +1522,12 @@
     "designGuide": {
       "source": "docs/design-knowledge.md",
       "observed": "Check authorized primary sources independently and distinguish unavailable material from a missed objective.",
-      "sha256": "88c38a6ae95126630bfead52328cdd9eb5ab69a8e02996c7bb7278abbb2b8881"
+      "sha256": "89770ae7916f265c755f6ef6942bbbbeb754abdb2fdcdf713592aadee681a65e"
     },
     "consultation": {
       "source": "consultation.py",
       "observed": "A choice can begin a bounded consultation. A recipient can check named inputs under a separate grant and still needs to inspect omissions.",
-      "sha256": "ae405da1204334dc40c131b1678285928cf94505d3f45fb3412df4e2133f1cdb"
+      "sha256": "887b9587eafc6c292bd1fdaf5c91f6d0a27efc5301f8d078e1a44e931d287a24"
     },
     "participantSetup": {
       "source": "participant_setup.py",
@@ -1537,7 +1537,7 @@
     "returnGuide": {
       "source": "docs/returning.md",
       "observed": "Reuse a reference within the same declared scope. Include current external source versions before reliance.",
-      "sha256": "0b938a59bb5a27e554daaf0a5a8a4b23e452fd81375578133fd8a3ad2446d212"
+      "sha256": "3ba0f41a8d1a822c4a511bf0fdf046c5d14b0ffc2d2eb5abd482361d3b938001"
     },
     "combinedReader": {
       "source": "tests/design_return.py",

@@ -167,7 +167,7 @@ def restore(root, exe, server, host, program, original):
     before = host.native("changes", "--limit", "500", "--at", original["at"])
     assert len(before["events"]) == int(original["at"].split(":")[-1])
     restored = root / "restored"
-    _, run, _ = client(restored, exe, server, "restored")
+    _, run, select = client(restored, exe, server, "restored")
     if server:
         container = server[0]
         postgres(container, "ALTER DATABASE original ALLOW_CONNECTIONS false")
@@ -194,6 +194,31 @@ def restore(root, exe, server, host, program, original):
             for key, row in rows.items():
                 event = before["events"][row["event"]-1]
                 assert event["receipt"] == key and basis.digest(event["finding"]) == row["finding"]
+        # Grow a realistic labelled history beyond the first 512 follow-up keys.
+        # Check the last page and the same cutoff after a later challenge.
+        added = []
+        for n in range(48):
+            value = dict(kind="observation", source="supplement#" + str(n), revision="v1",
+                         subjects=["design/1", "idea:supplement"], passage="Inspect section " + str(n),
+                         conditions=["role:purpose", "commitment:stated", "by:curator",
+                                     "refers:section " + str(n), "coverage:used", "because:check " + str(n)])
+            added.append(upkeep.contribute(other, value)["receipt"])
+        request = dict(op="design", idea="supplement", offset=42)
+        grown = invoke(program, profile, request)
+        assert grown["total"] == len(added) and grown["coverage"]["reached"] == len(rows) + len(added)
+        assert grown["gaps"] == original["gaps"]
+        assert [c["receipt"] for c in grown["items"]] == added[-6:]
+        direct = invoke(program, profile, dict(op="locate", idea="supplement", at=grown["at"]))
+        assert direct["total"] == len(added) and direct["matches"][0]["receipt"] == added[-1]
+        assert not direct["gaps"] and direct["reads"][-1]["offset"] == 6
+        select(host.project)
+        run("note", "Check section 47.", "--challenges", added[-1])
+        changed = invoke(program, profile, dict(request, before=grown["ref"]))
+        assert changed["items"][-1]["standing"] == "check reply"
+        assert added[-1] in changed["changes"]["revised"]
+        assert invoke(program, profile, dict(request, at=grown["at"]))["inventory"] == grown["inventory"]
+        print("Labelled history, last page, late challenge and earlier cutoff", grown["coverage"]["reached"],
+              flush=True)
 
 
 def main():

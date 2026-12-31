@@ -59,7 +59,7 @@ def claim_trace(host, pin, seeds):
     # Replacing every input of a claim can disconnect a later challenge
     # from the original receipt. Include the new inputs and their replies.
     for _ in range(3):
-        page = stewardship.trace(host, at=pin, seeds=seeds)
+        page = stewardship.trace(host, at=pin, seeds=seeds, _batch_keys=True)
         require(page["at"] == pin, "different cutoff")
         rows = {r["receipt"]: r for r in page["records"]}
         histories = defaultdict(list)
@@ -291,6 +291,8 @@ def handle(guard, command):
         result["gaps"].append("unavailable originals")
     if not cards:
         result["gaps"].append("no design leads reached")
+        if idea:
+            result["reads"].append(dict(op="locate", idea=idea, at=at))
     if "claim" in command:
         require(not idea and not question, "choose one selection")
         key = text(command["claim"])

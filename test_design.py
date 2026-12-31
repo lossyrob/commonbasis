@@ -22,6 +22,37 @@ def row(n, idea="storage", *, version=1, previous=None, conditions=None):
                 digest=digest(finding), value=upkeep.decode(dict(finding=finding)), finding=None)
 
 
+class Batches(unittest.TestCase):
+    def test_split_preserves_cutoff_and_rejects_partial_results(self):
+        keys = {str(i) for i in range(1025)}
+        seen = []
+
+        def read(pin, group, follow):
+            self.assertEqual(pin, "cutoff")
+            self.assertTrue(follow)
+            seen.extend(group)
+            self.assertLessEqual(len(group), 512)
+            return dict(reports=[dict(event=3), dict(event=len(seen) + 3)], history=[dict(event=1)])
+
+        host = SimpleNamespace(read=read)
+        with self.assertRaises(ValueError):
+            upkeep.catalog_round(host, "cutoff", keys, set(), {})
+        self.assertFalse(seen)
+        audit = dict(batch_keys=True)
+        result = upkeep.catalog_round(host, "cutoff", keys, set(), audit)
+        self.assertEqual(sorted(keys), seen)
+        self.assertEqual(len(result["reports"]), 4)
+        self.assertEqual(len(result["history"]), 1)
+        with self.assertRaises(ValueError):
+            upkeep.catalog_round(host, "cutoff", keys, set(range(8192)), audit)
+        with patch.object(host, "read", side_effect=[result, ValueError("lost page")]):
+            with self.assertRaisesRegex(ValueError, "lost page"):
+                upkeep.catalog_round(host, "cutoff", keys, set(), audit)
+        with patch.object(host, "read", side_effect=[result, dict(history=[dict(event=1, changed=True)])]):
+            with self.assertRaises(ValueError):
+                upkeep.catalog_round(host, "cutoff", keys, set(), audit)
+
+
 class Design(unittest.TestCase):
     def setUp(self):
         self.project = str(UUID(int=526))

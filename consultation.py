@@ -102,7 +102,12 @@ def describe(row):
 def matches(host, command, at, offset):
     """Read only direct matches first. A broad word or linked subject cannot crowd out an exact locator."""
     exact = command["op"] == "locate"
-    if exact:
+    by_idea = exact and "idea" in command
+    if by_idea:
+        from design import slug
+        subject = "idea:" + slug(command["idea"])
+        keys = {"term:upkeep:subject:" + subject}
+    elif exact:
         source = text(command["source"])
         keys = u.lookup_keys(None, None, None, None, None, source, None)
     else:
@@ -118,8 +123,12 @@ def matches(host, command, at, offset):
             rid = u.receipt_id(row["receipt"])
             try:
                 item = describe(row)
-                require(row["project"] == host.project and (not exact or item["source"] == source),
-                        "inconsistent match")
+                require(row["project"] == host.project, "inconsistent match")
+                if by_idea:
+                    value = u.decode(row)
+                    require(value and subject in value["subjects"], "wrong subject")
+                elif exact:
+                    require(item["source"] == source, "wrong source")
             except stewardship.INCOMPLETE:
                 gaps.append("Unverified catalog entry " + rid)
                 continue
@@ -140,7 +149,8 @@ def matches(host, command, at, offset):
                 gaps.append("Narrow the word search for saved question names.")
         except stewardship.INCOMPLETE:
             gaps.append("Saved question lookup incomplete.")
-    return dict(at=at, route="literal source" if exact else "any catalog word", total=total, matches=items,
+    route = "literal subject" if by_idea else "literal source" if exact else "any catalog word"
+    return dict(at=at, route=route, total=total, matches=items,
                 saved=saved, reads=reads, gaps=gaps, limits=LIMIT, index=activity,
                 accounting="Direct search only. Hits count index entries, not returned records.",
                 scope="Open linked history separately. Use saved_name to ask, matched for search terms. " + VERIFY)
@@ -225,6 +235,8 @@ def handle(guard, command):
         row, = originals(guard.host, at, [command["receipt"]])
         return dict(at=at, original=row, reads=[dict(command, op="open")], scope="One receipt only. " + VERIFY)
     required = {"consult": "question", "grounds": "", "claim": "claim", "search": "words", "locate": "source"}
+    if op == "locate" and "idea" in command:
+        required["locate"] = "idea"
     fields(command, "op " + required[op], [] if op == "consult" else ["at", "offset"])
     at = text(command.get("at", guard.initial))
     if at != guard.initial:
