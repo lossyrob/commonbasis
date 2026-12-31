@@ -63,6 +63,27 @@ class Returns(unittest.TestCase):
         self.host.view["focus"].pop("history")
         self.assertTrue(self.read(before=old["ref"])["answer"]["baseline_gap"])
 
+    def test_short_request_requires_exact_reconstruction(self):
+        old = self.read(query=self.query)
+        short = old["probe"]
+        self.assertTrue(self.read(probe=short)["unchanged"])
+        self.assertTrue(self.read(probe=dict(short, version="0" * 64))["incomplete"])
+        with self.assertRaises(ValueError):
+            self.call(op="prepare-return", probe=short)
+        self.assertNotIn("probe", self.prepare())
+        self.host.append()
+        self.assertTrue(self.read(probe=short)["unchanged"])
+        self.host.append(upkeep.finding(OBJECTION))
+        self.assertEqual(self.read(probe=short)["answer"], self.read(before=old["ref"])["answer"])
+        self.host.view["focus"]["descriptions"] = {"west": "Other purpose."}
+        self.assertIn("retry", self.read(probe=short))
+        self.assertIn("description", self.read(before=old["ref"])["answer"]["changed"])
+        self.host.view["focus"]["descriptions"].clear()
+        self.archive()
+        self.host.view["queries"]["west"]["scope"]["checks"]["waiver"]["goal"] = "presence"
+        self.assertIn("retry", self.read(probe=short))
+        self.assertIn("rule", self.read(before=old["ref"])["answer"]["changed"])
+
     def test_description_rule_and_display(self):
         first = self.prepare()
         token = self.token(first)

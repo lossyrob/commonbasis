@@ -153,6 +153,8 @@ def exercise(host, program, query):
         print("Plan prefixes, assessment, withdrawal and transition checks", host.base[2], flush=True)
         return
     assert checked["answer"]["rows"] == 0
+    short = dict(op="resume", probe=initial["probe"])
+    assert call(short) == dict(at=host.head()["pin"], unchanged=True)
     # A different interpretation of the second drill changes the reason for keeping the goal.
     view = host.view
     view["focus"]["history"] = [digest(inquiry.recipe(view, "west"))]
@@ -160,6 +162,7 @@ def exercise(host, program, query):
     view["queries"]["west"]["scope"] = view["focus"]["variants"]["west"]["independent"]
     set_view(profile, view)
     assert call(now)["hold"]
+    assert call(short)["incomplete"]
     assert "evidence" in packed(program, host, repeat)["answer"]["changed"]
     changed = call(prepare_read)
     assert "evidence" in changed["answer"]["changed"] and changed["at"] == checked["at"]

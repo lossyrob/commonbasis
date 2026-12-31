@@ -1537,7 +1537,7 @@
     "returnGuide": {
       "source": "docs/returning.md",
       "observed": "Reuse a reference within the same declared scope. Include current external source versions before reliance.",
-      "sha256": "a805145d29ddc29312471ed47fa6122b2c96aaf2ade28c1dc100601aeb4d4d1a"
+      "sha256": "0b938a59bb5a27e554daaf0a5a8a4b23e452fd81375578133fd8a3ad2446d212"
     },
     "combinedReader": {
       "source": "tests/design_return.py",
@@ -1547,12 +1547,12 @@
     "returnMeasurements": {
       "source": "docs/design-return-checks.md",
       "observed": "Two fixed repeat journeys transferred fewer bytes in total to the reader. More native calls and the work of maintaining the declaration matter for overall cost.",
-      "sha256": "15b5eaf2023eb966d64d7ad2362e6696becb68a73e9b35f2b7e3d3eb62794e01"
+      "sha256": "76a2aec2d37941ee17c5fd1f2c1c3021c81431a8704233296667b1f12cbb2ab3"
     },
     "resumeReader": {
       "source": "resume.py",
       "observed": "The opt-in reader compares retained plans and named uses. A protected return checks the displayed grounds at the decision and preserves the earlier reported choice across unassessed refreshes.",
-      "sha256": "cdd41ea9460439b7d7bd0ac9647b181bf20edf7ad6fc254fb955293bf98582ee"
+      "sha256": "45f7fc97ee7ea6eee06b50e1b79e1de05fe433efcc9fdb0eb6c3e5c5472eda3d"
     },
     "participantStdio": {
       "source": "participant_stdio.py",

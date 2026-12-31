@@ -6,6 +6,7 @@ Counters cross a reader boundary once. Native traffic is reported separately.
 import argparse
 from contextlib import nullcontext
 from copy import deepcopy
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -99,6 +100,19 @@ def returned(result, plan):
     return result["at"]
 
 
+def interval(host, baseline, unrelated):
+    delta, stats = direct(host, "changes", "--after", baseline)
+    assert delta["next_cursor"] is None and delta["read_through"] == delta["through"]
+    assert delta["after"] == int(baseline.split(":")[-1])
+    events = delta["events"]
+    assert len(events) == int(unrelated)
+    if events:
+        item, = events
+        assert item["kind"] == "receipt"
+        assert item["finding"] == dict(note=NOTE, source="other/file", source_revision="r5", relation=None)
+    return delta["pin"], stats
+
+
 def journey(host, old, new, plan):
     title = "audit" if plan else "waiver"
     question, summary = PLAN if plan else WEST
@@ -116,6 +130,8 @@ def journey(host, old, new, plan):
         path.mkdir(mode=0o700)
         views[key] = dict(deepcopy(host.view), directory=str(path))
     totals = dict(existing=0, candidate=0)
+    if not plan:
+        totals["direct"] = 0
     baseline = reference = None
 
     def log(route, stats, charged=True):
@@ -135,30 +151,35 @@ def journey(host, old, new, plan):
             # The prior assessment includes the exact receipt, prefix and pin.
             # A complete, intelligible one-event delta can keep it standing.
             if baseline:
-                delta, shortcut = direct(host, "changes", "--after", baseline)
-                assert delta["next_cursor"] is None and delta["read_through"] == delta["through"]
-                assert delta["after"] == int(baseline.split(":")[-1])
-                events = delta["events"]
-                assert len(events) == int(stage == "unrelated")
-                if events:
-                    item, = events
-                    assert item["kind"] == "receipt"
-                    assert item["finding"] == dict(note=NOTE, source="other/file", source_revision="r5", relation=None)
+                through, shortcut = interval(host, baseline, stage == "unrelated")
                 log("existing", shortcut)
             old_result, stats = direct(host, "reconcile", "--receipt", query["receipt"], "--results-through", "4")
             pin = plan_answer(old_result)
             if baseline:
-                assert pin == delta["pin"] and old_result["prefix_sha256"] == prefix
+                assert pin == through and old_result["prefix_sha256"] == prefix
                 log("reconcile-control", stats, False)
             else:
                 prefix = old_result["prefix_sha256"]
                 log("existing", stats)
         else:
-            # The current authorized proof can change even at the same store pin.
-            # One fresh focus suffices here. No reason to fetch a four-cell refresh.
+            # An investigator with the entire authoritative view locally can
+            # check it independently. Charge the file read as internal work.
+            config = host.journal / "authoritative-view"
+            if not baseline:
+                config.write_bytes(encode(host.view))
+                version = sha256(config.read_bytes()).digest()
+            else:
+                started = monotonic()
+                raw = config.read_bytes()
+                assert sha256(raw).digest() == version and raw == encode(host.view)
+                through, shortcut = interval(host, baseline, stage == "unrelated")
+                shortcut.update(definition_bytes=len(raw), ms=round(1000*(monotonic()-started)))
+                log("direct", shortcut)
+            # Keep the named-only reader as a distinct access boundary.
             old_result, stats = packed(old, host, dict(op="focus", query=dict(name="west")))
             pin = west_answer(old_result)
             if baseline:
+                assert through == pin
                 for key in ("versions", "witnesses", "obligations", "leads", "inventory"):
                     assert old_result[key] == previous[key]
             else:
@@ -168,7 +189,7 @@ def journey(host, old, new, plan):
         host.view = views["candidate"]
         request = dict(op="resume", query=query)
         if reference:
-            request = dict(op="resume", before=reference)
+            request = dict(op="resume", before=reference) if plan else dict(op="resume", probe=short)
         result, stats = packed(new, host, request)
         if reference:
             if result.get("unchanged"):
@@ -178,9 +199,25 @@ def journey(host, old, new, plan):
         else:
             assert returned(result, plan) == pin
             reference, baseline = result["ref"], pin
+            if not plan:
+                short = result["probe"]
+                stats["probe_bytes"] = len(encode(result)) - len(encode({k: v for k, v in result.items()
+                                                                         if k != "probe"}))
         log("candidate", stats)
-    print(json.dumps(dict(journey=title, **totals, target=4*totals["candidate"] <= 3*totals["existing"])),
-          flush=True)
+    print(json.dumps(dict(journey=title, **totals,
+                          target=4*totals["candidate"] <= 3*min(totals.get("direct", totals["existing"]),
+                                                               totals["existing"]))), flush=True)
+    if not plan:
+        # A new description outside the store makes the short request insufficient.
+        stage = "changed-description"
+        host.view["focus"]["descriptions"]["west"] = "Revisit the second witness."
+        retry, first = packed(new, host, dict(op="resume", probe=short))
+        assert retry["incomplete"] and "retry" in retry
+        second, full = packed(new, host, dict(op="resume", before=reference))
+        assert second["answer"]["changed"] == ["description"]
+        print(json.dumps(dict(journey=title, stage=stage, first=first, full=full,
+                              reader=sum(x["sent"] + x["received"] for x in (first, full)) +
+                              len(encode(question)) + len(encode(summary)))), flush=True)
 
 
 if __name__ == "__main__":

@@ -361,6 +361,11 @@ def compare(old, now, before, assessed):
         now["answer"] = dict(incomplete=True, repeat="Essential details exceed budget. Expand the exact reading.")
 
 
+def probe(ref):
+    """A small request for an attempted reconstruction under today's definition."""
+    return dict(at=ref["at"], query=ref["query"], version=digest(ref))
+
+
 def run(session, op, args, guard, assessed):
     pin = session.context[2]
     if op == "expand-return" and args.get("cell") == "sources":
@@ -368,7 +373,13 @@ def run(session, op, args, guard, assessed):
         at = text(args.get("at", pin))
         with closing(projection.store(session.open(at)[0])) as db:
             return source_page(db, at, args.get("offset", 0), args.get("limit", 16)), None
+    short = op == "resume" and args.keys() == {"probe"}
     compact = op == "resume" and args.keys() == {"before"}
+    if short:
+        require(guard is None, "use a full assessment for decisions")
+        candidate = args["probe"]
+        fields(candidate, "query at version")
+        args = dict(query=candidate["query"])
     if compact:
         args = dict(args, query=args["before"]["query"])
     query = args["query"]
@@ -378,7 +389,18 @@ def run(session, op, args, guard, assessed):
         fields(args, "query cell", ["before"])
     else:
         fields(args, "query", ["before"])
-    old = earlier(session, before, query, pin, guard) if before is not None else None
+    if short:
+        at = text(candidate["at"])
+        project = session.host.project
+        require("name" in query and projection.position(at, project)[1] <= projection.position(pin, project)[1],
+                "expected an earlier named reading")
+        old = engineering(session, query, at, history(session.host, name, None))
+        before = reference(session.host, old)
+        if old["blocked"] or probe(before) != candidate:
+            return dict(at=pin, incomplete=True, retry="Compare with the full earlier reference."), None
+        compact = True
+    else:
+        old = earlier(session, before, query, pin, guard) if before is not None else None
     if "receipt" in query:
         now = plan(session, query, pin)
     else:
@@ -404,7 +426,10 @@ def run(session, op, args, guard, assessed):
         ref["inputs"] = {k: now["versions"][k] for k in ("objective", "artifact", "policy", "sources", "design", "standing")
                          if k in now["versions"]}
         ref["seal"] = guard.seal("return-inputs", ref)
-    return dict(at=pin, ref=ref, answer=now["answer"]), now
+    result = dict(at=pin, ref=ref, answer=now["answer"])
+    if "spec" in now and guard is None and not now["blocked"]:
+        result["probe"] = probe(ref)
+    return result, now
 
 
 def calculate(host, op, args, guard=None, assessed=None):
