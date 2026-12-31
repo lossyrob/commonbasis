@@ -17,6 +17,8 @@ python3 -B tests/design_return.py "$CLIENT"
 python3 -B tests/return_cost.py "$CLIENT" --baseline "$BASE"
 ```
 
+The two history exercises verify whole-file digests. If a live source has changed, they use the original Git blob at the pinned commit. Keep that history available locally. To test a different source revision, add a separate example with reviewed passages and expectations.
+
 Repeat each command with `--postgres` for disposable TLS PostgreSQL via Docker. The ordinary Linux packed checks use SQLite and the current build only. A Linux check using the release executable does not exercise installation. Use a separate copy for any receiving exercise.
 
 - [History](../tests/design_case.py) starts empty, records the public example, checks the original inventory and inspects a later revision, an objection and competing accounts. The history check counts calls and bytes for the reported sweeps. The source list itself is a supplied selection.
@@ -38,9 +40,9 @@ In one controlled run the canonical request and response counts, including the s
 | --- | ---: | ---: | ---: |
 | Audit, SQLite | 438 + 907 | 468 + 468 | 2 → 14 |
 | Audit, PostgreSQL | 438 + 912 | 468 + 468 | 2 → 14 |
-| West, SQLite | 2,584 + 2,584 | 496 + 496 | 8 → 10 |
-| West, PostgreSQL | 2,584 + 2,584 | 496 + 496 | 8 → 10 |
+| West, SQLite | 2,584 + 2,584 | 594 + 594 | 8 → 10 |
+| West, PostgreSQL | 2,584 + 2,584 | 594 + 594 | 8 → 10 |
 
-The quiet audit return alone costs more. The pair saves about 30% on the plan and 81% on West. The host reconstructs the readings behind the shorter reply. On SQLite, native reply bytes for the pair grew from 901 to 25,599 for the plan and from 2,707 to 3,668 for West. The driver also reports cold work, view size, storage, elapsed time and requests separately. Native bytes already included at a direct reader boundary count only once. The setup counter covers calls through the host. Initial fixture creation, the retained note command, grant preparation, interpreter startup outside the timed calls, curation and human reading are outside that counter.
+The quiet audit return alone costs more. The pair saves about 30% on the plan and 77% on West. The West reference includes the description the reader originally saw. The host reconstructs the readings behind the shorter reply. On SQLite, native reply bytes for the pair grew from 901 to 25,599 for the plan and from 2,707 to 3,668 for West. The driver also reports cold work, view size, storage, elapsed time and requests separately. Native bytes already included at a direct reader boundary count only once. The setup counter covers calls through the host. Initial fixture creation, the retained note command, grant preparation, interpreter startup outside the timed calls, curation and human reading are outside that counter.
 
 These results establish transfer for these inputs. No inference about faster execution, overall payback, ordinary adoption or verification actually skipped follows. Prefer the native delta for a straightforward, small plan change when its entire effect is apparent. Use the specialist when sources or definitions need investigation. For changed grounds, unavailable history or a missing qualification, inspect the comparison and decisive originals. An actual saving requires observing work omitted at equal decision quality, checking what the maintainer or specialist had to do instead, and seeing the work reopened when warranted.

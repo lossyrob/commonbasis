@@ -80,6 +80,20 @@ class Returns(unittest.TestCase):
         self.host.view["focus"]["descriptions"] = {"west": "Different purpose."}
         self.assertTrue(self.call(**self.token(current))["hold"])
 
+    def test_owner_return_after_description_change(self):
+        descriptions = self.host.view["focus"]["descriptions"] = {"west": "Earlier purpose."}
+        first = self.prepare()
+        choice = dict(date=upkeep.clock(), position="provisional", grounds="Check again",
+                      source="issue/12", revision="2", passage="Verify original")
+        self.call(**dict(self.token(first), op="record-return", choice=choice))
+        descriptions["west"] = "Amended purpose."
+        self.assertTrue(self.call(**self.token(first))["hold"])
+        fresh = self.prepare()
+        self.assertEqual(fresh["answer"]["changed"], ["description"])
+        self.assertFalse(self.call(**self.token(fresh))["hold"])
+        tampered = dict(first["ref"], description="Altered")
+        self.assertIn("baseline_gap", self.read(before=tampered)["answer"])
+
     def test_full_prefix_authority_and_recording(self):
         with self.assertRaises(ValueError):
             participate.handle(self.p.guard(), dict(op="resume", query=self.query))

@@ -55,10 +55,9 @@ def labels(value):
     return data
 
 
-def snapshot(host, pin):
+def claim_trace(host, pin, seeds):
     # Replacing every input of a claim can disconnect a later challenge
     # from the original receipt. Include the new inputs and their replies.
-    seeds = {"term:upkeep:subject:" + VERSION, "term:upkeep:word:design", "word:design"}
     for _ in range(3):
         page = stewardship.trace(host, at=pin, seeds=seeds)
         require(page["at"] == pin, "different cutoff")
@@ -77,6 +76,12 @@ def snapshot(host, pin):
         seeds.update("receipt:" + k for k in inputs - rows.keys())
     else:
         page["gaps"].append("unexamined claim inputs")
+    return page, rows, histories
+
+
+def snapshot(host, pin):
+    seeds = {"term:upkeep:subject:" + VERSION, "term:upkeep:word:design", "word:design"}
+    page, rows, histories = claim_trace(host, pin, seeds)
     problems = list(page["gaps"])
     tags, related = {}, defaultdict(list)
     for key, row in rows.items():

@@ -183,7 +183,7 @@ def engineering(session, query, pin, spec):
     description = session.config.get("descriptions", {}).get(name)
     if description:
         summary["description"] = text(description)
-    versions = dict(rule=digest([scope["checks"], scope["libraries"]]),
+    versions = dict(description=digest(description), rule=digest([scope["checks"], scope["libraries"]]),
                     population=digest(scope["population"]), evidence=digest(scope["evidence"]),
                     search=digest([spec["sql"], spec["params"], spec["key"], spec["definitions"],
                                    raw["columns"], raw["matches"]]),
@@ -202,6 +202,7 @@ def external(guard, pin, current):
     declared = guard.decision.get("returning")
     if not declared:
         return
+    receipts = {s["receipt"] for s in declared["sources"] if "receipt" in s}
     for source in declared["sources"]:
         if "receipt" in source:
             key = source["receipt"]
@@ -212,6 +213,26 @@ def external(guard, pin, current):
             locator = ((original["source"], original["revision"]) if original else
                        (row["finding"].get("source"), row["finding"].get("source_revision")))
             require(locator == (source["source"], source["revision"]), "wrong original revision")
+    if receipts:
+        # An unchanged original does not establish its current standing. Include
+        # later publications under the same claim even if every input changed.
+        from consultation import linked
+        versions, trail = linked(guard.host, pin, receipts)
+        current["versions"]["standing"] = digest(versions)
+        disputed = []
+        for row in trail["records"]:
+            v = row["value"]
+            if v:
+                affected = (v["previous"] in receipts or
+                            (v["kind"] == "objection" and receipts.intersection(v["refs"])))
+            else:
+                relation = row["finding"].get("relation") or {}
+                affected = "corroborates" not in relation and receipts.intersection(relation.values())
+            if affected:
+                disputed.append(row["receipt"])
+        if disputed or trail["gaps"]:
+            current["blocked"] = True
+            current["answer"]["source_review"] = dict(replies=disputed, gaps=trail["gaps"])
     current["answer"]["objective"] = declared["objective"]
     current["answer"]["applies"] = declared["scope"]
     current["answer"]["why"] = declared["why"]
@@ -238,11 +259,13 @@ def reference(host, item):
         "return/1", host.view["audience"], item["query"], item["full"], item["chain"], item["answer"]]))
     if "spec" in item:
         ref["definition"] = digest(item["spec"])
+        if "description" in item["answer"]:
+            ref["description"] = item["answer"]["description"]
     return ref
 
 
 def earlier(session, before, query, pin, guard):
-    fields(before, "at query digest", ["definition", "inputs", "seal", "incomplete"])
+    fields(before, "at query digest", ["definition", "description", "inputs", "seal", "incomplete"])
     require(("inputs" in before) == ("seal" in before), "unbound external context")
     if guard and "inputs" in before:
         signed = dict(before)
@@ -254,17 +277,23 @@ def earlier(session, before, query, pin, guard):
     require(projection.position(at, session.host.project)[1] <= projection.position(pin, session.host.project)[1],
             "return precedes its baseline")
     if "receipt" in query:
-        require("definition" not in before and prior["through"] <= query["through"], "changed plan or earlier result")
+        require("definition" not in before and "description" not in before and prior["through"] <= query["through"], "changed plan or earlier result")
         old = plan(session, prior, at)
     else:
         spec = history(session.host, name, fingerprint(before["definition"]))
         if spec is None:
             return None
         old = engineering(session, prior, at, spec)
+        # Display context lives outside the query definition. Reconstruct the
+        # authenticated old answer before comparing it with today's description.
+        old["answer"].pop("description", None)
+        if "description" in before:
+            old["answer"]["description"] = text(before["description"])
+        old["versions"]["description"] = digest(before.get("description"))
     if reference(session.host, old)["digest"] != fingerprint(before["digest"]):
         return None
     if "inputs" in before and guard:
-        fields(before["inputs"], "objective artifact policy sources", ["design"])
+        fields(before["inputs"], "objective artifact policy sources", ["design", "standing"])
         old["versions"].update({k: fingerprint(v) for k, v in before["inputs"].items()})
     return old
 
@@ -372,7 +401,7 @@ def run(session, op, args, guard, assessed):
     if now["blocked"]:
         ref["incomplete"] = True
     if "objective" in now["versions"]:
-        ref["inputs"] = {k: now["versions"][k] for k in ("objective", "artifact", "policy", "sources", "design")
+        ref["inputs"] = {k: now["versions"][k] for k in ("objective", "artifact", "policy", "sources", "design", "standing")
                          if k in now["versions"]}
         ref["seal"] = guard.seal("return-inputs", ref)
     return dict(at=pin, ref=ref, answer=now["answer"]), now

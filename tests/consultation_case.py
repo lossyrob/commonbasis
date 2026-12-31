@@ -58,6 +58,36 @@ def settings(host, grant):
                 until=END, entry=ENTRY)
 
 
+def stdio(program, profile, expected):
+    descriptor = invoke(program, profile, flag="--register-stdio")["mcpServers"]["commonbasis"]
+    command = [descriptor["command"], *descriptor["args"]]
+    assert command[:-2] == launch(program, profile) and command[-2] == "--stdio"
+
+    def talk(argv, requests):
+        lines = [dict(jsonrpc="2.0", id=1, method="initialize", params=dict(protocolVersion="2025-11-25")),
+                 dict(jsonrpc="2.0", method="notifications/initialized"),
+                 dict(jsonrpc="2.0", id=2, method="tools/list", params={})]
+        for name, arguments in requests:
+            lines.append(dict(jsonrpc="2.0", id=len(lines), method="tools/call",
+                              params=dict(name="commonbasis_" + name, arguments=arguments)))
+        result = subprocess.run(argv, input=b"".join(encode(r) + b"\n" for r in lines), capture_output=True,
+                                env=dict(os.environ, **descriptor["env"]), timeout=180, check=True)
+        assert not result.stderr and str(profile).encode() not in result.stdout
+        replies = [basis.strict(line) for line in result.stdout.splitlines()]
+        assert [r["id"] for r in replies] == list(range(1, len(lines)))
+        assert [t["name"] for t in replies[1]["result"]["tools"]] == ["commonbasis_consult", "commonbasis_read"]
+        return [r["result"] for r in replies[2:]]
+
+    consult = ("consult", dict(question="May we drop the contingency?"))
+    read = ("read", dict(request=encode(expected["reads"][0]).decode()))
+    answer, follow, *errors = talk(command, [consult, read, ("read", dict(request='{"op":"submit"}')),
+        ("consult", dict(question="Other project?", profile="other")), ("unknown", {})])
+    assert basis.strict(answer["content"][0]["text"].encode()) == expected
+    assert basis.strict(follow["content"][0]["text"].encode())["at"] == expected["at"]
+    assert all(row["isError"] for row in errors)
+    assert talk(command[:-1] + ["0" * 64], [consult])[0]["isError"]
+
+
 def consulted(root, host, program, run):
     profile = root / "writer" / "profile.json"
     choice = dict(op="consult", question="How should we plan the order worker?")
@@ -92,6 +122,9 @@ def consulted(root, host, program, run):
     peer(dict(op="prepare", query=dict(name="anything")), error=True)
     later = peer(dict(op="consult", question="May we drop the contingency?"))
     assert later["at"] != first["at"]
+    invoke(program, profile, flag="--register-stdio", error=True)
+    stdio(program, root / "peer" / "profile.json", later)
+    assert host.head()["pin"] == later["at"]
     purpose, amendment, claim, term = [peer(r["read"]) for r in later["sources"]]
     assert purpose["matches"][0]["receipt"] == receipt and term["matches"][0]["receipt"] == receipt
     assert amendment["matches"][0]["receipt"] == answer["receipt"]

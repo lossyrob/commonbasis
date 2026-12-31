@@ -15,6 +15,7 @@ from inquiry_cost import postgres
 from investigate import digest
 from participate_case import configure, invoke, set_view, update
 import inquiry
+import design_history
 from stewardship_case import END
 
 
@@ -26,8 +27,7 @@ QUERY = dict(name=NAME, use=USE)
 
 
 def contribution(host, program, writer):
-    document = Path(__file__).resolve().parents[1] / "docs/intent/design-review.md"
-    original = document.read_text(encoding="utf-8")
+    original = design_history.original(design_history.REVIEW)
     assert PASSAGE in original.split("## Independent challenge\n", 1)[1].split("\n## ", 1)[0]
     version = sha256(original.encode()).hexdigest()
     assert version == "a14275268b6969270561e340cf99baf1ebafa726ece9144b625aa8c92400b144"

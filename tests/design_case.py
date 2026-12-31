@@ -113,6 +113,7 @@ def exercise(program, profile, host, run, refs, latest, older_pack, older_client
 
     # A replacement claim with only a fresh, untagged input. Follow a
     # challenge there even though the original receipt receives no reply.
+    ref = invoke(program, profile, dict(op="reference", at=viewed["at"], receipts=[subject]))["reference"]
     replacement = run("note", "Only the inclusive feed.", "--source", "fixture/changed")["receipt"]
     change = dict(history[-1]["change"], base=history[-1]["revision"],
                   inputs=[dict(receipt=replacement, disposition="incorporated", reason="New scope.")])
@@ -122,6 +123,9 @@ def exercise(program, profile, host, run, refs, latest, older_pack, older_client
     objection = run("note", "Check a truncated feed.", "--challenges", replacement)["receipt"]
     updated, revised = pages(program, profile, before=viewed["ref"])
     assert objection in revised and replacement in revised
+    linked = invoke(program, profile, dict(op="recheck", reference=ref))
+    assert {objection, replacement} <= set(linked["linked_changes"])
+    assert any(r["op"] == "claim" and r["claim"] in card["claims"] for r in linked["reads"])
     assert subject in updated["changes"]["revised"]
 
     # Reopen the very same contribution with the earlier packed reader, then

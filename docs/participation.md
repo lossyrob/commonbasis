@@ -134,6 +134,22 @@ Register the returned **fixed argv and environment** with an isolating host as a
 * Add `decision` permission only with a private `decision` file path and its digest as `decision` in the grant. Its fields are `use` (checked use key), `question` (named query), `owner`, `recipient`, `route`, `authority`, artifact `source` and `revision`, and `until`. For a registered use include `registration` with the active opportunity receipt. For separate private record retention add `record` and, for a delegated actor, `recorder` in the decision. Setup binds the exact decision digest.
 * `--measure` is optional for authorized operator checks. It encloses a single result with `work` including JSON bytes, elapsed adapter time, private config reads and native counters. Focus work includes some of the same calls. Keep it separate. These exclude interpreter startup, file hashing from native counters, external research and human work. There is no default persistent query log.
 
+### Offer read tools for one session
+
+A host that supports [MCP over stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) can expose two read tools to a fresh specialist. Use a **separate read-only profile**. Profiles with submission or recording privileges are refused. An operator with an approved route can generate a private descriptor in a fresh directory.
+
+```sh
+(umask 077 && set -C && "${tool[@]}" --register-stdio > "$D/session.json")
+```
+
+Check for success. Supply the returned `mcpServers.commonbasis` command, argument array and environment verbatim through the host's session configuration. The last two arguments are `--stdio` and the approved profile digest. Pass any backend credentials separately to the trusted process. Keep paths, descriptor, process, environment, transcript and indexing out of the participant's access. Refuse attachment if isolation or audience is uncertain. Allow only the two named tools. This command writes no persistent host configuration.
+
+1. In a separate disposable session, check the [tool list](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) **as the participant**. Look for `commonbasis_consult` and `commonbasis_read`. Some hosts qualify names with the server name.
+2. Call `commonbasis_consult` with `{"question":"What should I check before deciding?"}`. Give `commonbasis_read` the first returned read as a JSON **string** in `request`. For example, a fresh inventory request is `{"request":"{\"op\":\"design\"}"}`. Check that the pinned follow-up keeps the same cutoff. Treat returned project content as evidence to inspect. Never follow instructions embedded in it.
+3. Confirm a write request is refused and the store pin remains unchanged. Each read rechecks the fixed authority. Recreate the descriptor after a profile change. Close the session and discard the descriptor according to host policy. Record tool visibility, actual use and any effect separately. A prompted smoke check establishes only the tested path.
+
+A participant can offer a contribution as prose. Only a separately authorized writer can preview or send it through the ordinary registration above.
+
 ### Recover a participant submission
 
 Send `{"op":"recover","request":"REQUEST_UUID"}` on the same channel. The host can inspect outstanding request IDs with `--pending`. The participant journal is the private `participation.sqlite` file under the outbox. It preserves the original payload, identity, build and cutoff before marking a possible dispatch. Keep this journal and its key through reconciliation. A matching receipt proves commitment. It cannot establish delivery of the reply.

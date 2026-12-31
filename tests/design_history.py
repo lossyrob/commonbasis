@@ -24,14 +24,24 @@ FILES = {
 }
 
 
+def original(path):
+    """Allow later project edits without changing which document was read."""
+    expected = FILES[path]
+    candidate = ROOT / path
+    if candidate.is_file() and not candidate.is_symlink():
+        doc = candidate.read_text(encoding="utf-8")
+        if sha256(doc.encode()).hexdigest() == expected:
+            return doc
+    import project
+    _, read = project.git_reader(ROOT, CUT)
+    doc = read(path)
+    if not doc or sha256(doc.encode()).hexdigest() != expected:
+        raise ValueError("Supply the original public source at " + CUT + " for " + path)
+    return doc
+
+
 def originals():
-    sources = {}
-    for path, expected in FILES.items():
-        doc = (ROOT / path).read_text(encoding="utf-8")
-        if sha256(doc.encode()).hexdigest() != expected:
-            raise ValueError("Supply the original public source at " + CUT + " for " + path)
-        sources[path] = doc.splitlines()
-    return sources
+    return {path: original(path).splitlines() for path in FILES}
 
 
 def sections(path, lines):

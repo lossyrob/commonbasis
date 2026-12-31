@@ -398,20 +398,28 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--profile", required=True)
     options = parser.add_mutually_exclusive_group()
-    for flag in ("validate", "register", "pending", "measure", "exercise"):
+    for flag in ("validate", "register", "pending", "measure", "exercise", "register-stdio"):
         options.add_argument("--" + flag, action="store_true")
     options.add_argument("--close-unattempted", metavar="REQUEST")
+    options.add_argument("--stdio", metavar="PROFILE_DIGEST")
     args = parser.parse_args(argv)
     code, op, guard = 0, None, None
     started = monotonic()
     try:
-        if not (args.validate or args.register or args.exercise or args.pending or args.close_unattempted):
+        if args.stdio is not None:
+            import participant_stdio
+            return participant_stdio.serve(args.profile, args.stdio)
+        if not (args.validate or args.register or args.register_stdio or args.exercise or
+                args.pending or args.close_unattempted):
             request = sys.stdin.buffer.read(basis.CAP + 1)
             command = basis.strict(request)
             require(isinstance(command, dict), "one object required")
             op = command.get("op")
         guard = Guard(args.profile)
-        if args.close_unattempted:
+        if args.register_stdio:
+            import participant_stdio
+            result = dict(mcpServers=dict(commonbasis=participant_stdio.registration(guard)))
+        elif args.close_unattempted:
             result = guard.close_unattempted(args.close_unattempted)
             guard.verify()
         elif args.pending:

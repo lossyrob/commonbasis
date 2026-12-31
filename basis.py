@@ -28,7 +28,7 @@ def pack(path):
         for name in ("basis", "compare", "exchange", "geometry", "relations", "investigate", "maintain_subjects",
                      "projection", "inquiry", "query_worker", "support", "upkeep",
                      "focus", "focus_brief", "stewardship", "application", "reference",
-                     "participate", "participate_guard", "participant_setup", "consultation",
+                     "participate", "participate_guard", "participant_setup", "participant_stdio", "consultation",
                      "design", "resume", "evidence", "owner_evidence"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")

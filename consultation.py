@@ -168,7 +168,10 @@ def issue(guard, at, receipts):
 
 
 def linked(host, at, receipts):
-    page = stewardship.trace(host, at=at, seeds={"receipt:" + r for r in receipts})
+    from design import claim_trace
+    page, rows, histories = claim_trace(host, at, {"receipt:" + r for r in receipts})
+    require(set(receipts) <= rows.keys(), "missing named receipt")
+    page["claims"] = sorted(histories)
     require(not any(error["kind"] == "coverage" for error in page["causes"]), "check catalog bounds")
     return {r["receipt"]: digest([r["digest"], r["reviews"]]) for r in page["records"]}, page
 
@@ -196,6 +199,7 @@ def recheck(guard, ref):
             changes.append("linked records or review")
         gaps = sorted(set(before["gaps"] + after["gaps"]))
         causes = after["causes"]
+        reads.extend(dict(op="claim", at=at, claim=k) for k in after["claims"])
     except stewardship.INCOMPLETE:
         changed, causes = None, []
         gaps = ["Linked history incomplete. " + LIMIT]

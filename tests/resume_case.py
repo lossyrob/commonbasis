@@ -178,7 +178,30 @@ def exercise(host, program, query):
         pair = call(dict(again, op="expand-return", cell=cell))
         assert pair["originals"]["wiring"]["status"] == "opened"
         assert bool(pair["reading"]["matches"]) == cell.startswith("new/")
-    print("Checked goal, citation, new match, rule, recipient, display and dated owner return", host.base[2], flush=True)
+    for action in ("challenges", "withdraws", "corrects", "unreadable"):
+        rid = host.leave("Accept one witness.", "mandate/owner", "rev-1")["receipt"]
+        row, = host.read(host.head()["pin"], ["receipt:" + rid])["reports"]
+        source = dict(source="mandate/owner", revision="rev-1", digest=digest("Accept one witness."),
+                      receipt=rid, finding=digest(row["finding"]))
+        inputs = dict(format=1, objective="Check restoration", scope="West", why="Check the drill",
+                      rule="one witness", artifact="v1", sources=[source])
+        update(profile, "decision", dict(decision, returning=inputs))
+        read = call(prepare_read)
+        assert not read["hold"], read
+        check = dict(op="check-return", prepared=read["prepared"], answer=read["answer"])
+        assert host.leave("Other work.", "unrelated")["delivery"] == "received"
+        assert not call(check)["hold"]
+        # Even a nominal corroboration cannot clear an unreadable linked envelope.
+        relation = "corroborates" if action == "unreadable" else action
+        words = upkeep.MARK + "{" if action == "unreadable" else "Check the source."
+        subprocess.run([*host.base, "note", words, "--" + relation, rid],
+                       capture_output=True, check=True, timeout=90, env=dict(os.environ, COMMONBASIS_ACTIVITY="off"))
+        assert call(check)["hold"] and call(dict(check, op="record-return", choice=choice))["hold"]
+        replacement = call(prepare_read)
+        field = "gaps" if action == "unreadable" else "replies"
+        assert replacement["hold"] and replacement["answer"]["source_review"][field], action
+    print("Checked goal, citation, new match, rule, recipient, display, withdrawal and dated owner return",
+          host.base[2], flush=True)
 
 
 def main():
