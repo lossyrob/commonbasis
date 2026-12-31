@@ -1,0 +1,114 @@
+# What would we miss if the whole plan passed?
+
+Before choosing the next work, ask a specialist to recover the project's purposes and name one choice they could change. Give the specialist an authorized project and the proposed decision. A task ID is optional. With the [participant tool](participation.md#configure-once) and a project-wide catalog grant, start with one read.
+
+```json
+{"op":"design"}
+```
+
+Inspect the purposes before supplying the queue. Follow `next` until null at one `at` pin. The first pages favor different ideas. Read the unsorted history of one idea with the corresponding `reads` entry. Use `open` for exact contributions, sources, scope, review inputs and linked replies. A `claim` read shows each revision of a reached claim, including revisions that replaced every earlier input. Inspect `standing`, `replies`, `forks`, `gaps` and any `later` pin before relying on the result.
+
+## Start independently
+
+For an independent challenge, give a fresh reader the ordinary project entry, authorized cut and decision **before** sharing a curated list, prior verdict or this worked example. Have them record eligible sources, versions, competing readings, a plausible failure and what would leave the plan alone. Preserve that first account. Look beyond the links, especially at later qualifications and work outside the queue. If the project store is empty or unavailable, this route still works. Record which history or pending reports could not be inspected.
+
+For a public checkout, one way to freeze an inventory is to keep the commit ID and list the paths before selecting sections. For this historical exercise use the pinned tree and its ordinary README and review links. These commands require the local Git object.
+
+```sh
+cut=00338a3762b65bc9b0dccfd55341da6e4b54e2e4
+git ls-tree -r --name-only "$cut"
+git show "$cut:README.md"
+git show "$cut:REVIEW.md"
+git grep -n '^## ' "$cut" -- docs/intent
+```
+
+To compare with the catalog, pass a map of exact permitted locators to independently checked revision **labels**, using null for unavailable sources. Include newly available sources even when you expect no link. A fragment and its containing document are different locators.
+
+```json
+{"op":"design","sources":{"docs/intent/conversation.md#u12":"00338a3762b65bc9b0dccfd55341da6e4b54e2e4","review/changed":null,"review/new":"r1"}}
+```
+
+`coverage` covers the entire reached set before filtering. Check `unseen` against the eligible list, `unavailable` against actual access and `changed` against the earlier receipt versions. Each item's `original` compares labels only. An omitted locator remains unchecked. Compare the actual source, including surrounding text, a superseding decision and whether the reader can recover it. The tool never opens a supplied locator. Silence about an original cannot establish that it still holds.
+
+## Try a decision in different words
+
+```json
+{"op":"design","question":"Could we overwrite the bytes under the current key?"}
+{"op":"design","idea":"resolution"}
+```
+
+The question ranks by word overlap and keeps unmatched ideas available. A specialist connects the [broad outcome](intent/design-review.md#progressive-resolution) to the [storage choice](design/conditions.md#when-a-relationship-needs-its-own-history). If someone must reconstruct yesterday's review after an edit, replacing the only copy destroys that option. Ask whether the old passage can still be opened. Rebuilding a disposable index over retained versions can leave that guarantee intact. A separate history browser can wait until a real retrieval problem warrants it.
+
+Send the strongest question with the decision it could change, the reason to ask now, an example that defeats the proposal, a nearby exception and the smallest discriminating check. Let the owner judge applicability, priorities and risk. A missing link by itself warrants investigation only if that could matter to the choice.
+
+## Compare with work
+
+Give attributed reports, including other plans, capable alternatives and explicit deferrals. This example uses invented reports.
+
+```json
+{"op":"design","work":{"reports":[
+  {"idea":"participation","state":"served","by":"example reader","source":"guide","revision":"r1","reason":"The guide already asks for feedback."},
+  {"idea":"resolution","state":"deferred","by":"example planner","source":"plan","revision":"r3","reason":"Current storage is reversible.","revisit":"Before allowing replacement of the only copy."}
+]}}
+```
+
+Use `planned`, `served`, `deferred`, `missed`, `misread`, `unknown` or `challenged`. Keep conflicts. Check each report's scope, authority, original and date. Distinguish a reachable source the investigator missed from one they read and misunderstood. A deferral needs a `revisit` condition. `work.unmapped` gives reached ideas without a report or declared link. `work.outside` gives reported or linked ideas absent from the reached set. A mapping can be wrong in either direction.
+
+For a recorded [workstream](workstreams.md), add its exact proposal event, receipt and the investigator's proposed links to check IDs, replacing the example values.
+
+```json
+{"op":"design","work":{"proposal":17,"receipt":"00000000-0000-0000-0000-000000000001","links":{"learning":["effect"]}}}
+```
+
+At that pin the reader passes the named proposal's checks, prerequisites, claims and attributed results to [reconciliation](outcomes.md). Each check is considered as a use. Inspect `work.stream.consumers` for unproven checks, changed claims and unmapped dependencies. No single report, competing reports or a reconsideration prompt leaves the corresponding result unproven. Check `reports`, `results`, `other_claims`, `suggested` and the original proposal. A proposed check can be complete within its scope and leave a broader outcome open. A different proposal requires its own calculation.
+
+For instance, the [README task](../work.json#L163-L168) concerns wording. The [maintenance guide](maintenance-practice.md#leave-a-return-checkpoint) already asks for reports of misses, impact and cost. What would show a lesson actually helped on the next use? For a new review source, [test a reply absent from the summary](design/overview.md#what-a-maintainer-inherits) and a feed that already includes every reply. Investigate whether a separate read changes a consequential decision and count its cost. Avoid adding a duplicate feedback form.
+
+## Preserve a distinction
+
+A sentence with its permitted source and attribution can remain pending without a task. A note containing the word “design” can be reached as a lead. For a stable subject, preview a [structured observation](participation.md#offer-a-distinction) with two subject strings. This example records a public question from the founding review.
+
+```json
+{"op":"preview","original":{"subjects":["design/1","idea:independent-challenge"],"source":"docs/intent/design-review.md#independent-challenge","revision":"00338a3762b65bc9b0dccfd55341da6e4b54e2e4","passage":"If we're using a cache, they're all telling themselves the same story, which can be a problem of its own.","conditions":["by:Rob","role:purpose","refers:Reusing a prior interpretation"]},"changes":{}}
+```
+
+When authorized, inspect the preview and send the returned `submit` object unchanged. Keep the request ID for `recover` after any uncertain outcome. Reconcile the same request before attempting anything else. With the receipt and a fresh pin, offer a separate interpretation of what this might mean for the current decision.
+
+```json
+{"op":"preview","mode":"alternative","at":"PIN","receipt":"UUID","changes":{"proposition":"Give reviewers original inputs separately from a cached verdict.","scope":"Investigations seeking a missing premise","rivals":["A routine replay may benefit from the prior answer."],"check":"Can the second reader derive the eligible inputs independently?","conditions":["by:example investigator","role:interpretation","commitment:proposal","because:Two reviews can share a blind spot.","counterexample:Both readers use a list missing the same reply.","exception:A byte comparison against a known digest."]}}
+```
+
+Use `correct` on the exact receipt for a successor. Narrow the scope explicitly. Keep independently revisable parts or relationships as separate findings, using `cite` to link them. A rival interpretation can use `alternative` on the same original. A second proposed successor produces a fork. Check objections, partial withdrawals, corrections and subsequent replies even when a newer record exists. A [separate review](upkeep.md#find-and-review-the-distinction) can publish an assessment within its grant. Reviewing the words cannot grant human assent, establish authority or settle another use.
+
+The convention uses ordinary upkeep v1 fields. Add one `design/1` subject and one `idea:` slug of up to 64 lowercase letters, digits or hyphens, starting with a letter. Other subjects can suggest alternate vocabulary. In `conditions`, each optional label below may occur once.
+
+| Label | Meaning |
+|---|---|
+| `role` | purpose, interpretation, qualification, relationship, question, evidence, proposal, decision or objection |
+| `by`, `refers`, `authority` | Attributed origin, what a passage responded to and evidence of the relevant mandate. The recording account and reporter remain separate. |
+| `commitment` | stated, endorsed, preference, open, proposal, deferred, disputed, withdrawn, outside or unexamined. Requires `by`. Deferral needs `because` and `revisit`. |
+| `coverage` | Curator's treatment of a source as used, disputed, deferred, outside or unexamined. Give the reason in `because`. |
+| `because`, `decision`, `question`, `counterexample`, `exception`, `revisit` | Curator's rationale, choice, possible failure, unaffected case and conditions for another look. |
+
+Treat all labels as contributor reports. Preserve the original wording apart from the curator's explanation. A detailed proposal can be tentative and a broad direction firm. With private sources, use only an authorized reference and permitted extract. If even disclosing a reference is outside the grant, leave it at the source.
+
+## Recheck and hand off
+
+Repeat the read, supplying the previous complete `ref` as `before`, current sources and work, and omitting `at` to use the current cutoff. Keep your last **assessed** result separately. The reader reconstructs the old inventory, checks its sealed reference and reports added, absent and revised receipts plus changes to declared sources and work. A page of results cannot show which distinctions someone relied on. Check changed grounds against the actual decision, including unaffected work. On a new grant, build, restored history or changed generation, start fresh. Do not transfer seals between readers. Compare independently recovered versions and sources.
+
+Six items fit a page. The catalog starts at the design subject and indexed word “design” and follows the [bounded links](upkeep.md#find-and-review-the-distinction). It follows up to three passes over additional reviewed inputs. The limits include 512 receipts, 512 eligible locators, 64 work reports or proposal checks, 128 KiB per request and 256 KiB for a work comparison. Broad searches can stop earlier on catalog or byte limits. A failed read, incomplete continuation, unsupported record or unavailable source leaves a gap. Use an authorized narrower `look` or return to originals. Discovery beyond this boundary remains open.
+
+## Reproduce the public example
+
+From the repository root with a trusted native client and Python 3.9 or later, create a **new disposable** SQLite directory. Only a catalog reader is registered for the sample. Use the temporary directory and credentials solely for this exercise.
+
+```sh
+D=$(mktemp -d)/example
+python3 -B tests/design_case.py /absolute/path/to/commonbasis --sample "$D"
+export SIMPLEX_HOME="$D/project" COMMONBASIS_ACTIVITY=off COMMONBASIS_HOST_LOGGING=off
+echo '{"op":"design"}' | python3 -I "$D/reader.pyz" participate --profile "$D/reader/profile.json"
+```
+
+The [curator](../tests/design_history.py) checks the normalized source files at [the public cut](https://github.com/lossyrob/commonbasis/tree/00338a3762b65bc9b0dccfd55341da6e4b54e2e4), including text around each passage. It contributes 12 founding excerpts, 26 design review sections, eight further qualifications and six linked interpretations. Event order records curation, not the dates of Rob's remarks. The example makes no claim to cover all discussions. Read the actual surrounding text for multiple ideas in one section.
+
+The [controlled check](../tests/design_case.py) adds a synthetic proposal, reviews, a fork and a withdrawal. Run it once on SQLite and again with `--postgres` for disposable TLS PostgreSQL. Supply `--older-pack` for the previous trusted archive and `--older-client` for an earlier native writer. Without them it exercises the older operations on the current build. The check compares authoritative events after isolated restore with the original offline and after rebuilding the catalog. It reports setup and tool traffic. Count curation, interpretation, extra source reading and any missed coverage separately when judging whether the method helped.

@@ -6,6 +6,7 @@ from time import monotonic
 import uuid
 
 import basis
+import consultation
 from compare import fields, require, text
 from investigate import digest, encode
 import projection
@@ -116,8 +117,13 @@ def forecast(page, refs, predecessor):
 def draft(guard, args):
     host, pin = guard.host, guard.initial
     if "words" in args:
-        fields(args, "words", ["source", "revision"])
-        note = basis.plain(**args)
+        fields(args, "words", ["source", "revision", "kind"])
+        sentence = dict(args)
+        if "kind" in sentence:
+            kind = sentence.pop("kind")
+            require(kind in ("observation", "proposal", "interpretation"), "choose a sentence kind")
+            sentence["words"] = "[" + kind + "] " + text(sentence["words"])
+        note = basis.plain(**sentence)
         # Source-less notes are discoverable by distinctive words.
         key = "source:" + args["source"] if args.get("source") else "text:" + note["note"]
         rows = host.read(pin, [key])["reports"]
@@ -196,8 +202,15 @@ def contribution(guard, op, args):
         require(not result["repeats"], "existing receipt")
         guard.authenticate("submit", body, args["confirm"])
         return guard.dispatch(note, result["at"], request, permission)
-    if not result["repeats"]:
-        result["submit"] = dict(op="submit", draft=data, request=request, confirm=guard.seal("submit", body))
+    # Add preview guidance after sealing so older confirmations retain their exact binding.
+    seal = guard.seal("submit", body)
+    result["kind"] = result.get("record", {}).get("kind", data.get("kind", "sentence"))
+    result["review"] = "Inspect shared review via open. Private delivery status is separate."
+    pending = guard.pending_for(note)
+    if pending:
+        result.update(pending=pending, recover=dict(op="recover", request=pending["request"]))
+    elif not result["repeats"]:
+        result["submit"] = dict(op="submit", draft=data, request=request, confirm=seal)
     result["decline"] = dict(op="decline")
     result["reuse"] = [open_read(result["at"], receipt) for receipt in result["repeats"]]
     return result
@@ -351,18 +364,28 @@ def handle(guard, command):
     require(isinstance(command, dict), "one object required")
     args = dict(command)
     op = text(args.pop("op"))
-    if op in ("open", "look"):
+    if op == "design":
+        import design
+        result = design.handle(guard, command)
+    elif op in consultation.OPS:
+        result = consultation.handle(guard, command)
+    elif op in ("open", "look"):
         result = catalog(guard, op, args)
     elif op in ("ask", "why"):
         result = basis.handle(guard.host, "read", command)
     elif op in ("orient", "focus", "refresh-focus", "expand"):
         result, _ = focused(guard, op, args)
+    elif op in ("resume", "expand-return", "prepare-return", "check-return", "record-return"):
+        import resume
+        result = resume.handle(guard, op, args)
     elif op in ("prepare", "check", "record"):
+        require(not {"returning", "results_through"}.intersection(guard.decision or {}),
+                "use the current return mandate")
         result = decision(guard, op, args)
     else:
         require(op in ("preview", "submit", "recover", "decline"), "unsupported operation")
         result = contribution(guard, op, args)
-    protected = op in ("prepare", "check", "record")
+    protected = op in ("prepare", "check", "record", "prepare-return", "check-return", "record-return")
     head = guard.verify(guard.initial if protected or op == "preview" else None)
     if protected and u.clock() >= guard.decision["until"]:
         return dict(hold=True, reasons=["expired"], at=head)
@@ -375,14 +398,14 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--profile", required=True)
     options = parser.add_mutually_exclusive_group()
-    for flag in ("validate", "register", "pending", "measure"):
+    for flag in ("validate", "register", "pending", "measure", "exercise"):
         options.add_argument("--" + flag, action="store_true")
     options.add_argument("--close-unattempted", metavar="REQUEST")
     args = parser.parse_args(argv)
     code, op, guard = 0, None, None
     started = monotonic()
     try:
-        if not (args.validate or args.register or args.pending or args.close_unattempted):
+        if not (args.validate or args.register or args.exercise or args.pending or args.close_unattempted):
             request = sys.stdin.buffer.read(basis.CAP + 1)
             command = basis.strict(request)
             require(isinstance(command, dict), "one object required")
@@ -394,13 +417,16 @@ def main(argv):
         elif args.pending:
             result = guard.pending()
             guard.verify()
-        elif args.validate or args.register:
+        elif args.validate or args.register or args.exercise:
             result = dict(valid=True, at=guard.verify(), permissions=sorted(guard.permissions))
-            if args.register:
+            if args.register or args.exercise:
                 result.update(argv=[sys.executable, "-I", sys.argv[0], "participate", "--profile", args.profile],
                               env=dict(COMMONBASIS_ACTIVITY="off", COMMONBASIS_HOST_LOGGING="off",
                                        SIMPLEX_HOME=guard.profile["home"]),
                               input="one JSON object on stdin", output="one JSON object on stdout")
+            if args.exercise:
+                from participant_setup import exercise
+                result = exercise(guard, result)
         else:
             result = handle(guard, command)
         raw = encode(result)
@@ -417,7 +443,7 @@ def main(argv):
     except stewardship.INCOMPLETE + (sqlite3.Error,):
         code = 1
         result = dict(hold=True, reasons=["Unavailable or changed. Verify grant, inputs and cutoff."])
-        if op in ("submit", "recover", "record"):
+        if op in ("submit", "recover", "record", "record-return"):
             result.update(delivery="unknown", next="Reconcile the original request with the host.")
         raw = encode(result)
     sys.stdout.buffer.write(raw + b"\n")

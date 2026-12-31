@@ -1,6 +1,6 @@
 If you’re working on experiments or research, read [experiments/README.md](experiments/README.md).
 
-Before repeating an investigation, you can [ask a specialist](docs/asking.md) with a decision and one clue. If a finding could change someone else's check, offer a sentence and its source or a draft. Use only the granted project channel. A lookup requires no contribution.
+Before committing to a plan, design, implementation or review that could change a project guarantee, [ask a specialist](docs/asking.md) about the choice while it is still open. A decision alone is enough. On a routine lookup, go straight to the source. When the service is unavailable or you decline, keep working from authorized evidence and flag any consequential uncertainty. If a finding could change someone else's check, offer a sentence and its source or a draft. Use only the granted project channel. A lookup requires no contribution.
 
 For research tooling, `python3 -B loop.py --source PATH --with-observations` is an optional way to check [recorded intent and related questions](docs/design/observability.md#starting-from-a-source) before choosing a design. Verify the sources and look beyond the recorded links.
 

@@ -127,8 +127,12 @@ class Participant(unittest.TestCase):
         with patch.object(g.host, "native", side_effect=basis.NativeError("")) as missing:
             lost = participate.handle(g, submit)
             self.assertEqual(lost["delivery"], "unknown")
-            self.assertEqual(participate.handle(g, participate.handle(g, preview)["submit"]), lost)
-            self.assertEqual([c.args[0] for c in missing.call_args_list], ["leave", "receipt"])
+            retry = participate.handle(g, preview)
+            self.assertNotIn("submit", retry)
+            self.assertEqual(retry["pending"], lost)
+            self.assertEqual(participate.handle(g, retry["recover"]), lost)
+            self.assertEqual(participate.handle(g, submit), lost)
+            self.assertEqual([c.args[0] for c in missing.call_args_list], ["leave", "receipt", "receipt"])
             with self.assertRaises(ValueError):
                 g.close_unattempted(submit["request"])
         self.assertEqual(g.pending()["pending"], [lost])

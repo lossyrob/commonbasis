@@ -1,0 +1,234 @@
+"""Decision-first consultation and portable catalog evidence. Locators are always data."""
+
+from compare import fields, require, text
+from investigate import digest, encode
+from projection import position
+import stewardship
+import upkeep as u
+
+
+OPS = {"consult", "grounds", "claim", "locate", "search", "original", "reference", "recheck"}
+PAGE = 6
+VERSION = "catalog-inputs/1"
+LIMIT = "Up to 512 candidate events per catalog read and 512 uncovered events. Narrow or rebuild on a gap."
+VERIFY = ("Verify original sources, later amendments and contrary evidence independently. "
+          "A match cannot establish current scope or actual reliance.")
+
+
+def validate_entry(entry):
+    fields(entry, "", ["standing", "amendments", "claims", "terms"])
+    for key in ("standing", "amendments"):
+        rows = entry.get(key, [])
+        require(isinstance(rows, list), "expected source list")
+        for row in rows:
+            fields(row, "source revision")
+            text(row["source"])
+            text(row["revision"])
+    for key in ("claims", "terms"):
+        u.strings(entry.get(key, []))
+    require(all(u.words(term) and len(term.encode()) <= 4096 for term in entry.get("terms", []))
+            and len(encode(entry)) <= 65536, "split the entry guide")
+
+
+def grounds(guard, command, at, offset):
+    """Show the declared project route independently of any task words."""
+    entry = guard.profile.get("entry", {})
+    choices, reads = [], []
+    reads.append(dict(op="design", at=at))
+    for group in ("standing", "amendments"):
+        for row in entry.get(group, []):
+            choices.append(dict(group=group, **row, read=dict(op="locate", source=row["source"], at=at)))
+    for claim in entry.get("claims", []):
+        choices.append(dict(group="claims", claim=claim, read=dict(op="claim", claim=claim, at=at)))
+    for term in entry.get("terms", []):
+        choices.append(dict(group="terms", words=term, read=dict(op="search", words=term, at=at)))
+    shown = choices[offset:offset + PAGE]
+    reads.extend(r["read"] for r in shown)
+    more = offset + PAGE < len(choices)
+    if more:
+        reads.append(dict(op="grounds", at=at, offset=offset + PAGE))
+    gaps = [f"No configured {key} sources." for key in ("standing", "amendments") if not entry.get(key)]
+    if more:
+        gaps.append("More project sources remain. Continue with grounds.")
+    if command["op"] == "consult":
+        question = text(command["question"])
+        require(len(question.encode()) <= 4096, "give a shorter decision")
+        if u.words(question):
+            reads.append(dict(op="search", words=question, at=at))
+        else:
+            gaps.append("Choose a task word or exact locator separately.")
+    checked = dict(available=guard.can("decision"),
+                   scope="A checked question needs full-prefix and decision grants. Reporting needs record.")
+    if checked["available"]:
+        d = guard.decision
+        if "results_through" in d:
+            checked["read"] = dict(op="prepare-return", query=dict(receipt=d["question"], consumer=d["use"],
+                                                                   through=d["results_through"]))
+        elif "returning" in d:
+            checked["read"] = dict(op="prepare-return", query=dict(name=d["question"], use=d["use"]))
+        else:
+            checked["read"] = dict(op="prepare", query=dict(name=d["question"]))
+    return dict(at=at, entry_version=digest(entry), sources=shown, total=len(choices), reads=reads,
+                gaps=gaps, checked=checked, decline=dict(op="decline"),
+                order=["Check declared purpose and amendments before narrowing to task words.",
+                       "Open decisive originals and objections. Ask which intention this choice might overlook.",
+                       "Return a recommendation, grounds for and against, scope, gaps and a reopening condition."],
+                scope="Approved pointers only. The host does not open paths. " + VERIFY)
+
+
+def publications(host, claim, at, offset):
+    key = text(claim)
+    rows = host.read(at, ["claim:" + key])["history"]
+    rows = [r for r in reversed(rows) if r["change"]["claim"]["id"] == key]
+    shown = rows[offset:offset + PAGE]
+    reads = [dict(op="open", at=at, receipt=i["receipt"]) for row in shown for i in row["change"]["inputs"]]
+    if offset + PAGE < len(rows):
+        reads.append(dict(op="claim", claim=key, at=at, offset=offset + PAGE))
+    return dict(at=at, history=shown, total=len(rows), reads=reads,
+                scope="Publication history for this claim only. Check challenges on its inputs. " + VERIFY,
+                limits=LIMIT)
+
+
+def describe(row):
+    value = u.decode(row)
+    f = row["finding"]
+    if value is None:
+        return dict(kind="note" if not f["note"].startswith("commonbasis:") else "other format",
+                    source=f["source"], revision=f["source_revision"], excerpt=f["note"][:240])
+    return dict(kind=value["kind"], source=value["source"], revision=value["revision"],
+                excerpt=value.get("proposition", value["passage"])[:240])
+
+
+def matches(host, command, at, offset):
+    """Read only direct matches first. A broad word or linked subject cannot crowd out an exact locator."""
+    exact = command["op"] == "locate"
+    if exact:
+        source = text(command["source"])
+        keys = u.lookup_keys(None, None, None, None, None, source, None)
+    else:
+        words = text(command["words"])
+        require(len(words.encode()) <= 4096 and u.words(words), "give a distinctive word")
+        keys = u.lookup_keys(words, None, None, None, None, None, None)
+    start = dict(host.cost)
+    items, reads, gaps, saved = [], [], [], []
+    try:
+        rows = host.read(at, keys)["reports"]
+        total = len(rows)
+        for row in reversed(rows[max(0, total-offset-PAGE):max(0, total-offset)]):
+            rid = u.receipt_id(row["receipt"])
+            try:
+                item = describe(row)
+                require(row["project"] == host.project and (not exact or item["source"] == source),
+                        "inconsistent match")
+            except stewardship.INCOMPLETE:
+                gaps.append("Unverified catalog entry " + rid)
+                continue
+            items.append(dict(receipt=rid, event=row["event"], **item))
+            reads.extend([dict(op="original", at=at, receipt=rid), dict(op="open", at=at, receipt=rid)])
+        if offset + PAGE < total:
+            reads.append(dict(command, at=at, offset=offset + PAGE))
+    except stewardship.INCOMPLETE:
+        total = None
+        gaps.append("Catalog search incomplete. Try a literal locator, a narrower term or a refreshed index.")
+    activity = {k: host.cost[k] - start[k] for k in ("hits", "loaded", "scanned")}
+    if not exact:
+        try:
+            found = host.find(words, at)
+            saved = [dict(q, saved_name=q["name"]) for q in found.get("questions", [])]
+            reads.extend(q["read"] for q in saved if "read" in q)
+            if found.get("incomplete"):
+                gaps.append("Narrow the word search for saved question names.")
+        except stewardship.INCOMPLETE:
+            gaps.append("Saved question lookup incomplete.")
+    return dict(at=at, route="literal source" if exact else "any catalog word", total=total, matches=items,
+                saved=saved, reads=reads, gaps=gaps, limits=LIMIT, index=activity,
+                accounting="Direct search only. Hits count index entries, not returned records.",
+                scope="Open linked history separately. Use saved_name to ask, matched for search terms. " + VERIFY)
+
+
+def originals(host, at, receipts):
+    u.strings(receipts)
+    require(1 <= len(receipts) <= 16, "name one to sixteen inputs")
+    keys = ["receipt:" + u.receipt_id(r) for r in receipts]
+    rows = host.read(at, keys)["reports"]
+    found = {r["receipt"]: r for r in rows}
+    require(found.keys() == set(receipts) and len(rows) == len(receipts) and
+            all(row["project"] == host.project for row in rows), "check named inputs")
+    return [found[r] for r in receipts]
+
+
+def issue(guard, at, receipts):
+    rows = originals(guard.host, at, receipts)
+    # The receipt names a version of the reported account. Its source can still move independently.
+    inputs = [dict(receipt=r["receipt"], event=r["event"], version=digest(r)) for r in rows]
+    p = guard.profile
+    return dict(format=VERSION, at=at, inputs=inputs, entry=digest(p.get("entry", {})),
+                audience=digest(p["audience"]), generation=digest(p["generation"]),
+                reader=digest([p["program"], p["build"]]))
+
+
+def linked(host, at, receipts):
+    page = stewardship.trace(host, at=at, seeds={"receipt:" + r for r in receipts})
+    require(not any(error["kind"] == "coverage" for error in page["causes"]), "check catalog bounds")
+    return {r["receipt"]: digest([r["digest"], r["reviews"]]) for r in page["records"]}, page
+
+
+def recheck(guard, ref):
+    fields(ref, "format at inputs entry audience generation reader")
+    require(ref["format"] == VERSION and len(encode(ref)) <= 8192, "unsupported reference")
+    pin = text(ref["at"])
+    position(pin, guard.host.project)
+    at = guard.initial
+    receipts = [item["receipt"] for item in ref["inputs"]]
+    prior = issue(guard, pin, receipts)
+    current = issue(guard, at, receipts) if pin != at else prior
+    for key in ("inputs", "audience", "generation"):
+        require(encode(ref[key]) == encode(prior[key]) == encode(current[key]), "wrong inputs or audience")
+    changes = [key for key in ("entry", "reader") if ref[key] != current[key]]
+    reads = [dict(op="grounds", at=at)]
+    for rid in receipts:
+        reads.extend([dict(op="original", at=at, receipt=rid), dict(op="open", at=at, receipt=rid)])
+    try:
+        old, before = linked(guard.host, pin, receipts)
+        new, after = linked(guard.host, at, receipts) if at != pin else (old, before)
+        changed = sorted(rid for rid in old.keys() | new.keys() if old.get(rid) != new.get(rid))
+        if changed:
+            changes.append("linked records or review")
+        gaps = sorted(set(before["gaps"] + after["gaps"]))
+        causes = after["causes"]
+    except stewardship.INCOMPLETE:
+        changed, causes = None, []
+        gaps = ["Linked history incomplete. " + LIMIT]
+    return dict(at=at, before=pin, originals_verified=receipts, changes=changes, linked_changes=changed,
+                gaps=gaps, causes=causes, reads=reads,
+                scope="Only named catalog inputs verified. The supplied list and earlier metadata are untrusted. "
+                      "Check omissions and changed sources outside the store even at the same pin. " + VERIFY)
+
+
+def handle(guard, command):
+    op = command["op"]
+    if op == "recheck":
+        fields(command, "op reference")
+        return recheck(guard, command["reference"])
+    if op == "reference":
+        fields(command, "op at receipts")
+        ref = issue(guard, text(command["at"]), command["receipts"])
+        return dict(at=ref["at"], reference=ref,
+                    scope="Share only with approval for this audience. No authority, search text or reliance travels.")
+    if op == "original":
+        fields(command, "op at receipt")
+        at = text(command["at"])
+        row, = originals(guard.host, at, [command["receipt"]])
+        return dict(at=at, original=row, reads=[dict(command, op="open")], scope="One receipt only. " + VERIFY)
+    required = {"consult": "question", "grounds": "", "claim": "claim", "search": "words", "locate": "source"}
+    fields(command, "op " + required[op], [] if op == "consult" else ["at", "offset"])
+    at = text(command.get("at", guard.initial))
+    if at != guard.initial:
+        require(guard.host.head(at)["pin"] == at, "check cutoff")
+    offset = command.get("offset", 0)
+    require(type(offset) is int and offset >= 0, "invalid page")
+    if op in ("consult", "grounds"):
+        return grounds(guard, command, at, offset)
+    if op == "claim":
+        return publications(guard.host, command["claim"], at, offset)
+    return matches(guard.host, command, at, offset)

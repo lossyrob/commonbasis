@@ -12,13 +12,13 @@ With the [Rust CLI](docs/cli.md), agents can leave findings and a maintainer can
 
 Changing a test or a shared assumption? [Find decisions and checks it could affect](docs/impact.md) from a file, report or reviewed claim.
 
-To [leave a margin note and reuse a saved investigation](docs/participation.md), try the opt-in project reader. A specialist can take a question and one clue.
+To [leave a margin note and reuse a saved investigation](docs/participation.md), try the opt-in project reader. A specialist can start with just a choice, such as “Can we shorten our recovery checks?”
 
 For a complex decision, [open the decisive sources together](docs/focus.md). A second team can [add a qualification and review a disputed premise](docs/stewardship.md). [Compare the effect on one use](docs/application.md) while keeping the original reading.
 
 Working with a team that uses different tools? [Hand off selected evidence and trace a return](docs/exchange.md). Each team can check the premises and keep its own decision.
 
-Need help tracing a decision? [Ask a specialist](docs/asking.md). Give a fresh agent the output of `commonbasis skill specialist`, the project and one clue. Ask for sources you can check yourself.
+Need help tracing a decision? [Ask a specialist](docs/asking.md). Give a fresh agent the output of `commonbasis skill specialist`, the project and your open question. Ask for sources you can check yourself. The specialist can [recover the thinking behind a design](docs/design-knowledge.md) and [recheck what changed](docs/returning.md) before you act.
 
 Working on a file? [Read the notes people connected to it](docs/cli.md#find-contributions-while-you-work) with `commonbasis context --source PATH`. Add [`--explain`](docs/cli.md#recover-a-decision-made-on-a-reply) to see which claims a reviewer evaluated against a report or a reply. If a finding also matters elsewhere, explain why with `commonbasis relate`. Another reader can question that connection separately.
 
