@@ -137,6 +137,23 @@ class Reading(unittest.TestCase):
             with self.assertRaises(ValueError):
                 account.revisit(self.g, dict(args, handoff=broken))
 
+    def test_a_plan_is_not_evidence_of_service_and_does_not_veto_work(self):
+        report = dict(by="reader", source="guide", revision="r1")
+        names = [("timeliness", "planned"), ("recovery", "served"), ("display", "deferred"),
+                 ("timeliness", "planned"), ("cost", "planned"), ("cost", "served")]
+        work = dict(reports=[dict(report, idea=idea, state=state) for idea, state in names],
+                    stream=dict(links={"timeliness": ["restore"]}))
+        original = deepcopy(work)
+        prompts = account.adequacy(work)
+        self.assertEqual(work, original)
+        item, = prompts["planned_only"]
+        self.assertEqual(item["checks"], ["restore"])
+        self.assertEqual(item["reports"], [dict(report, position=n) for n in (1, 4)])
+        self.assertEqual(prompts["reported_served"], ["recovery"])
+        self.assertEqual(prompts["reported_deferred"], ["display"])
+        self.assertEqual(prompts["mixed_reports"], ["cost"])
+        self.assertNotIn("hold", prompts)
+
     def test_one_locator_multiple_revisions_do_not_cross_actions(self):
         for key in ("a-earlier", "z-earlier"):
             offer = self.verify()

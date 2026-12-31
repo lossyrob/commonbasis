@@ -1262,7 +1262,7 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection. Verify the direct target of an objection. With a configured tool, start with an open choice, check purposes independently and distinguish a removal action from a past witness. Use the saved name, its selection status and exact read. Check the original request and current use separately. An investigator may ask a new relational question. A separate grant and instruction allow a scoped contribution. The specialist can open relevant sources in one request and return only the permitted decision context. The opt-in history investigation keeps a partial scan on hold and asks what would still fail if every check passed. For a consequential choice preserve conditions, competing checks and the offered answer through the optional account.",
-      "sha256": "0bea80863a8f1bb93a127b4c6304007de5bf330a3e7ee6740f40e00ae4ba4062"
+      "sha256": "bc0b4f18dde2daf1bcf3ac71843d287840b6e80a989dfe7e1d185b72ceb40166"
     },
     "impact": {
       "source": "docs/impact.md",
@@ -1586,18 +1586,18 @@
     },
     "accountReader": {
       "source": "decision_account.py",
-      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. A successor can compare changed work and external sources against an assessed draft under a separate grant.",
-      "sha256": "0174d748d2a4efdcf6a9968300a1380cd161a6f4c612e95566f52153452b7029"
+      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant.",
+      "sha256": "ca2befe1576d04f8c856b3c2bcdbed7a603fbb42b3fd365736c6643303b8b997"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
-      "observed": "On disposable projects an omitted qualification held the affected recommendation, a different action remained visible and a second grant detected changes to an external source, work assessment and renamed input.",
-      "sha256": "02aa7ea4e4efe0844ec7c19157b919a7bbd6ac3e3612a3240a82a9db2b868c33"
+      "observed": "On disposable projects an omitted qualification held the affected recommendation, a different action remained visible and a second grant detected changes to an external source, work assessment and renamed input. An observed restore left timely delivery planned and recovery reported served.",
+      "sha256": "0a50f53d3ea1594c350d3d17dc5427fb958873f2fdaf03003d26d23cae7bf3fb"
     },
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs.",
-      "sha256": "1c9bc64f57e2bcd4319271db2fc25075b73fd221adca507efef31c19741f7cdf"
+      "sha256": "47183e0f8fd2fe24c31e39b79bedb8f238621ac1ffd93ecb635f380af6571161"
     }
   },
   "commitments": {

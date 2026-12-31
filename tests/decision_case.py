@@ -5,8 +5,9 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from uuid import uuid4
 
-from design_scan_case import proposal, receipt
+from design_scan_case import receipt
 from participate_case import (basis, client, configure, disposable_server, encode, fill, invoke,
                               update, upkeep)
 
@@ -23,10 +24,35 @@ def finding(n):
         return upkeep.finding(dict(kind="observation", subjects=["design/1", "idea:shared-upkeep"],
                                    source="purpose", revision="v1", passage=OPEN,
                                    conditions=[LIMIT] if n == 520 else []))
+    if n in (5, 6):
+        idea, goal = (("timeliness", "Reach the owner before the choice closes.") if n == 5 else
+                      ("recovery", "Restore a readable copy."))
+        return upkeep.finding(dict(kind="observation", subjects=["design/1", "idea:" + idea],
+                                   source="objective/" + idea, revision="v1", passage=goal))
     if n in (2, 3, 4):
         return basis.plain(["A disposable reader passed.", "Install the verified archive.",
                             "The job invokes that archive."][n-2], ["trial", "install", "job"][n-2], "v1")
     return basis.plain("A separate copy opened.", "trial-copies", "v1")
+
+
+def proposal(host, run):
+    """A successful restore can coexist with an untested delivery plan."""
+    path = host.journal / "proposal.json"
+
+    def record(**action):
+        entry = dict(by="example planner", reason="Check recovery", action=action)
+        path.write_bytes(encode(dict(basis=host.head()["pin"], source="example/plan", revision="r1", entry=entry)))
+        return run("workstream", "--record", path, "--request", str(uuid4()))
+
+    item = record(kind="proposal", intent="Maintain a recoverable project.", checks=[
+        dict(id="copy", consumer="planner", outcome="Restored records are readable.", verify="Read the restored copy.")])
+    record(kind="assess", proposal=item["event"], check="copy", state="observed", next="Retain the test.")
+    common = dict(by="example reviewer", revision="r1", source="example/review")
+    return dict(proposal=item["event"], receipt=item["receipt"],
+                links={"shared-upkeep": ["copy"], "timeliness": ["copy"], "recovery": ["copy"]},
+                reports=[dict(common, idea="shared-upkeep", state="weakened", reason=LIMIT),
+                         dict(common, idea="timeliness", state="planned", reason="Send a note on the next use."),
+                         dict(common, idea="recovery", state="served", reason="The restored copy reopened.")])
 
 
 def session(program, reader):
@@ -120,7 +146,7 @@ def exercise(root, exe, server):
         assert not found[receipt(1)]["preview"]["limits"]
 
     intent = call(result["account"])
-    assert intent["at"] == pin and intent["items"][1]["event"] == 520
+    assert intent["at"] == pin and [r["event"] for r in intent["items"]] == [5, 6, 1, 520]
     journal = intent["journal"]
 
     def step(**args):
@@ -145,7 +171,14 @@ def exercise(root, exe, server):
     ids = [receipt(i) for i in (1, 520, 2, 3, 4)]
     opened = step(read=dict(route="open", receipts=ids))
     assert opened["coverage"]["unassessed"] == sorted(ids)
-    compare = step(compare_work=work)["work"]
+    assessed_work = step(compare_work=work)
+    compare = assessed_work["work"]
+    assert compare == call(dict(op="design", history=True, at=pin, work=work))["work"]
+    assert not compare["unmapped"] and not compare["links_without_assessment"]
+    assert assessed_work["adequacy"]["reported_served"] == ["recovery"]
+    planned, = assessed_work["adequacy"]["planned_only"]
+    assert planned["idea"] == "timeliness" and planned["checks"] == ["copy"]
+    assert planned["reports"][0]["by"] == "example reviewer" and "hold" not in assessed_work
     assert compare["concerns"] == ["shared-upkeep"] and not compare["stream"]["consumers"]["copy"]["unproven"]
     assessed = {k: dict(state="support", because="Inspected in the example.", by="planner",
                         checked="original", clause=clause) for k, clause in zip(ids, [
@@ -207,7 +240,6 @@ def exercise(root, exe, server):
     entry = dict(by="example reviewer", reason="New check failed.", action=action)
     path = home / "assessment.json"
     path.write_bytes(encode(dict(basis=host.head()["pin"], source="example/check", revision="r2", entry=entry)))
-    from uuid import uuid4
     run("workstream", "--record", path, "--request", str(uuid4()))
     revised = call(request, second)
     assert revised["reopen"] == ["shared"] and "Recheck work" in str(revised["changes"]["shared"])

@@ -197,6 +197,30 @@ def action_check(name, action, opened, assessed, lines, current):
     return ids, issues
 
 
+def adequacy(work):
+    """Show what is only planned even when all linked checks passed. Leave work untouched."""
+    by_idea = {}
+    for n, report in enumerate(work["reports"]):
+        by_idea.setdefault(report["idea"], []).append(n)
+    planned, mixed, served, deferred = [], [], [], []
+    for idea, positions in sorted(by_idea.items()):
+        states = {work["reports"][i]["state"] for i in positions}
+        if states == {"planned"}:
+            planned.append(dict(idea=idea, reports=[dict(position=i+1, by=work["reports"][i]["by"],
+                                                        source=work["reports"][i]["source"],
+                                                        revision=work["reports"][i]["revision"]) for i in positions],
+                                checks=work.get("stream", {}).get("links", {}).get(idea, [])))
+        elif len(states) > 1:
+            mixed.append(idea)
+        elif states == {"served"}:
+            served.append(idea)
+        elif states == {"deferred"}:
+            deferred.append(idea)
+    return dict(planned_only=planned, reported_served=served, reported_deferred=deferred,
+                mixed_reports=mixed, check="What evidence establishes the intended outcome beyond each plan? "
+                "Compare the original reports, checks and any other coverage. A plan alone implies no failure or veto.")
+
+
 def work_inputs(trace, covers):
     """Bind a declared work judgment to the actual proposal and checks it used."""
     found = {}
@@ -509,6 +533,7 @@ def handle(guard, op, args):
         inventory = design.snapshot(host, at)
         ideas = {c["idea"] for c in inventory["cards"].values() if c["idea"]}
         result["work"] = design.compare_work(host, at, args["compare_work"], ideas)
+        result["adequacy"] = adequacy(result["work"])
         result["gaps"] = inventory["gaps"]
         record = dict(work=args["compare_work"], version=digest(result["work"]),
                       stream=result["work"].get("stream", {}).get("version"), gaps=result["gaps"])
