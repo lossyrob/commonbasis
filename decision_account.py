@@ -7,13 +7,14 @@ import decision_cost
 import decision_sources as sources
 import design
 from investigate import digest, encode
+import planning
 from projection import position
 import stewardship
 import upkeep as u
 
 
 FORMAT = "decision-account/1"
-HEADER = "Pending specialist account v1\n"
+HEADER = planning.HEADER
 SCOPE = ("Declared coverage only. Verify meaning, independence, omissions and current authority. "
          "No clearance, contact, delivery or use is implied. Keep the trail private.")
 GUIDE = ("Pass the latest journal back with one read, weigh, assess, screen, compare_work, offer or refresh. "
@@ -39,6 +40,12 @@ def progress(guard, args, op, at, history):
                       next=None if failed else repeat, retry=repeat if failed else None)
 
 
+def route_key(spec):
+    if spec["route"] == "planning":
+        return dict(route="planning")
+    return sources.selector(spec)
+
+
 def outstanding(trace):
     """Only a complete check of the same input replaces a gap. Preserve the earlier attempt."""
     latest = {}
@@ -47,7 +54,7 @@ def outstanding(trace):
         if "rechecks" in step:
             latest.update(step["rechecks"])
         elif "inventory" in step:
-            latest[digest(sources.selector(step["read"]))] = reasons
+            latest[digest(route_key(step["read"]))] = reasons
         elif "work" in step:
             latest[digest(dict(work=step["work"]))] = reasons
         else:
@@ -66,7 +73,7 @@ def coverage(journal):
     latest = outstanding(trace)
     gaps = sorted({g for reasons in latest.values() for g in reasons})
     amendments = latest.get(digest(dict(route="amendments")))
-    routes = [sources.selector(s["read"]) for s in trace if "inventory" in s]
+    routes = [route_key(s["read"]) for s in trace if "inventory" in s]
     unresolved = {digest(r): r for r in routes if latest.get(digest(r))}
     status = ("unconfigured" if not journal["configured_amendments"] else
               "untested" if amendments is None else "incomplete" if amendments else "checked")
@@ -108,6 +115,8 @@ def assess(items, trace):
 
 def read(guard, host, journal, spec):
     trace, at = journal["trace"], journal["at"]
+    if spec["route"] == "planning":
+        return planning.inspect(guard, host, at, spec, journal)
     if spec["route"] == "open":
         fields(spec, "route receipts")
         return sources.open_records(host, at, spec["receipts"])
@@ -568,12 +577,15 @@ def refresh(guard, host, at, journal):
     for step in trace:
         spec = step.get("read")
         if "inventory" in step and spec["route"] != "sample":
-            selector = sources.selector(spec)
+            selector = route_key(spec)
             routes[digest(selector)] = (selector, step["inventory"])
     changed_routes = []
     for key, (selector, inventory) in routes.items():
         # Recheck decodability too. Membership alone cannot retire an unreadable-record gap.
-        _, check = sources.inspect(guard, host, at, selector, trace)
+        if selector["route"] == "planning":
+            _, check = planning.inspect(guard, host, at, selector, journal)
+        else:
+            _, check = sources.inspect(guard, host, at, selector, trace)
         rechecks[key] = check["gaps"]
         if check["gaps"] or check["inventory"] != inventory:
             changed_routes.append(selector)
@@ -598,13 +610,12 @@ def handle(guard, op, args):
         guard.authenticate(FORMAT, journal, seal)
         require(len(args.keys()-{"journal", "remaining"}) == 1, "choose one step")
     else:
-        fields(args, "question", ["at", "history", "facts", "beliefs", "remaining"])
-        for field in ("facts", "beliefs"):
-            u.strings(args.get(field, []))
+        fields(args, "question", ["at", "history", "remaining", *planning.CONTEXT])
         journal = dict(question=text(args["question"]), at=text(args.get("at", guard.initial)),
                        facts=args.get("facts", []), beliefs=args.get("beliefs", []),
                        configured_amendments=bool(guard.profile.get("entry", {}).get("amendments")),
                        history=args.get("history", False), trace=[])
+        journal.update(planning.context(args))
     at, trace = journal["at"], journal["trace"]
     if "refresh" in args:
         require(args["refresh"] is True, "refresh at the current project cutoff")

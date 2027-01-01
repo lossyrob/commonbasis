@@ -29,7 +29,7 @@ def pack(path):
                      "projection", "inquiry", "query_worker", "support", "upkeep",
                      "focus", "focus_brief", "stewardship", "application", "reference",
                      "participate", "participate_guard", "participant_setup", "participant_stdio", "consultation",
-                     "decision_account", "decision_sources", "decision_cost",
+                     "decision_account", "decision_sources", "decision_cost", "planning",
                      "design", "design_scan", "resume", "evidence", "owner_evidence"):
             archive.write(Path(__file__).with_name(name + ".py"),
                           ("__main__" if name == "basis" else name) + ".py")
@@ -741,9 +741,13 @@ def handle(host, role, command):
 
 
 def main():
-    if sys.argv[1:2] in (["participate"], ["participant-setup"]):
+    if sys.argv[1:2] in (["participate"], ["participant-setup"], ["planning"]):
         # The archive installs this module as __main__. Share its Host class.
         sys.modules.setdefault("basis", sys.modules[__name__])
+        if sys.argv[1] == "planning":
+            require(len(sys.argv) == 2, "pass one question on stdin")
+            import planning
+            return planning.main()
         if sys.argv[1] == "participant-setup":
             import participant_setup
             return participant_setup.main(sys.argv[2:])

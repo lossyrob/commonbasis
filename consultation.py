@@ -72,7 +72,10 @@ def grounds(guard, command, at, offset):
             checked["read"] = dict(op="prepare", query=dict(name=d["question"]))
     optional = {}
     if command["op"] == "consult":
-        optional["account"] = dict(op="account", question=question, at=at, history=guard.can("full-prefix"))
+        import planning
+        optional["account"] = dict(op="account", question=question, at=at, history=guard.can("full-prefix"),
+                                   **planning.context(command))
+        optional["after_purposes"] = dict(route="planning")
     return dict(at=at, **optional, entry_version=digest(entry), sources=shown, total=len(choices), reads=reads,
                 gaps=gaps, checked=checked, decline=dict(op="decline"),
                 order=["Check declared purpose and amendments before narrowing to task words.",
@@ -296,7 +299,8 @@ def handle(guard, command):
     required = {"consult": "question", "grounds": "", "claim": "claim", "search": "words", "locate": "source"}
     if op == "locate" and "idea" in command:
         required["locate"] = "idea"
-    fields(command, "op " + required[op], [] if op == "consult" else ["at", "offset"])
+    import planning
+    fields(command, "op " + required[op], planning.CONTEXT if op == "consult" else ["at", "offset"])
     at = text(command.get("at", guard.initial))
     if at != guard.initial:
         require(guard.host.head(at)["pin"] == at, "check cutoff")
