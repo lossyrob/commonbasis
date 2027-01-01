@@ -356,6 +356,95 @@ class Reading(unittest.TestCase):
         self.assertNotIn("distinct leads returned", later["owner"])
         self.assertIn("distinct leads returned", later["reported"]["owner"])
 
+    def test_only_the_held_action_uses_the_shared_fallback_even_on_an_old_handoff(self):
+        offer = self.verify()
+        self.assessments["outside:scope"] = dict(by="inspector", state="conditional", checked="original",
+            because="The guard still matters.", clause="Check coverage.", parts=[dict(clause="Only here.")],
+            on=["shorten", "other"], basis=["outside:fix"])
+        self.step(assess=self.assessments)
+        action = offer["actions"]["shorten"]
+        offer["actions"]["other"] = dict(action, do="Keep setup.")
+        offer["answer"] += "\nKeep setup.\nCheck coverage.\nOnly here."
+        warning = offer["warning"] = "Preserve the current slot."
+        ready = self.step(offer=offer)
+        self.assertFalse(ready["hold"], ready["issues"])
+        self.assertTrue(ready["owner"].startswith(warning))
+        self.assertNotIn(action["fallback"], ready["owner"].splitlines())
+        for name in offer["actions"]:
+            self.assertIn("Only if " + name + " is on hold — Keep the full check.", ready["owner"])
+        self.assertEqual(ready["handoff"]["answer"], offer["answer"])
+
+        # The previous reader returned the bare answer and counts when there was no opening.
+        old = deepcopy(ready["handoff"])
+        old["owner"] = offer["answer"] + "\n" + old["coverage"]
+        tracker = action["tracker"]
+        args = dict(handoff=old, shown=old["owner"], sources=offer["sources"],
+                    trackers=dict(shorten=tracker, other=tracker))
+        current = account.revisit(self.g, args)
+        self.assertFalse(current["hold"])
+        self.assertNotIn(action["fallback"], current["owner"].splitlines())
+        self.assertEqual(current["reported"], old)
+        mismatch = account.revisit(self.g, dict(args, shown=ready["owner"]))
+        self.assertEqual(mismatch["reopen"], ["other", "shorten"])
+        self.assertIn("Displayed answer differs", str(mismatch["changes"]))
+        self.assertNotIn("Keep setup.", mismatch["owner"])
+        for shown in (old["owner"] + " ", old["owner"].replace("Shorten.", "Skip.")):
+            with self.assertRaises(ValueError):
+                account.revisit(self.g, dict(args, handoff=dict(old, owner=shown), shown=shown))
+
+        args["trackers"]["shorten"] = dict(tracker, revision="later")
+        later = account.revisit(self.g, args)
+        self.assertEqual(later["reopen"], ["shorten"])
+        self.assertEqual(later["reported"], old)
+        self.assertIn("Tracker changed", str(later["changes"]["shorten"]))
+        self.assertTrue(later["owner"].startswith(warning))
+        self.assertNotIn("Shorten.", later["owner"])
+        for line in ("Hold (shorten). Keep the full check.", "Keep setup.", "Check coverage.", "Only here.",
+                     "Only if other is on hold — Keep the full check."):
+            self.assertIn(line, later["owner"].splitlines())
+
+    def test_fallback_and_material_clause_can_have_the_same_words(self):
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        action = offer["actions"]["shorten"]
+        action["fallback"] = "alternate"
+        offer["actions"]["other"] = dict(action, do="alternate")
+        offer["answer"] += "\nThe word alternate occurs inside this sentence."
+        current = self.step(offer=offer)
+        self.assertFalse(current["hold"])
+        lines = current["owner"].splitlines()
+        for name in offer["actions"]:
+            self.assertIn("Evidence (" + name + "). alternate", lines)
+            self.assertIn("Only if " + name + " is on hold — alternate", lines)
+        self.assertIn("Current (other). alternate", lines)
+        self.assertIn("The word alternate occurs inside this sentence.", lines)
+        offer["actions"]["shorten"]["tracker"] = dict(action["tracker"], state="unavailable")
+        held = self.step(offer=offer)
+        self.assertEqual(set(held["issues"]), {"shorten"})
+        lines = held["owner"].splitlines()
+        self.assertIn("Hold (shorten). alternate", lines)
+        self.assertIn("Evidence (other). alternate", lines)
+        self.assertIn("Current (other). alternate", lines)
+        self.assertIn("Only if other is on hold — alternate", lines)
+        self.assertNotIn("alternate", lines)
+
+    def test_conditional_owner_counts_towards_the_saved_draft_limit(self):
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        offer["save"] = dict(source="example", revision="first")
+        first = self.step(offer=offer)
+        # This field is stored once, outside the current owner text.
+        offer["by"] += "x" * (16000 - len(first["draft"]["words"].encode()))
+        full = self.step(offer=offer)
+        self.assertEqual(len(full["draft"]["words"].encode()), 16000)
+        offer["by"] += "x"
+        large = self.step(offer=offer)
+        self.assertIn("split", large)
+        self.assertNotIn("draft", large)
+        self.assertEqual(large["owner"], full["owner"])
+
     def test_only_the_same_successful_check_retires_a_gap_and_preserves_its_history(self):
         offer = self.verify()
         self.assessments["outside:scope"]["basis"] = ["outside:fix"]
