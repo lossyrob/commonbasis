@@ -1577,7 +1577,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs. The planning example distinguishes a supported exclusion, a mistaken premise, a dropped condition and a judgment still unknown. The owner sees a separate condition for each supported fallback. A successor checks the exact historical display before reading current advice. The guide separates a timely request from permission to commit, and gives a fresh path for changed tasks.",
-      "sha256": "c1876b3012ae1ca1cc7a3883a3fe464bce529c4b5d58da91fd945b64719937c5"
+      "sha256": "e6eaf9888c091121a120aa58c71dd86542695944cc0a9a8dd428d482282b1fe5"
     },
     "accountCost": {
       "source": "decision_cost.py",
@@ -1596,8 +1596,8 @@
     },
     "accountCases": {
       "source": "tests/decision_case.py",
-      "observed": "On disposable projects an omitted qualification held the affected recommendation, a different action remained visible and a second grant detected changes to an external source, work assessment and renamed input. An observed restore left timely delivery planned and recovery reported served. The exercise compares the first work answer at a fixed cutoff with two exact repeats and one clean reconstruction. One action entered a hold while another kept the same fallback conditional.",
-      "sha256": "97411ee644ccebe340675c0d891eab7268dbc9d7906a74933c874c799733c690"
+      "observed": "On disposable projects an omitted qualification held the affected recommendation, a different action remained visible and a second grant detected changes to an external source, work assessment and renamed input. An observed restore left timely delivery planned and recovery reported served. The exercise compares the first work answer at a fixed cutoff with two exact repeats and one clean reconstruction. A current scope check on the renamed input left one action on hold while another kept the same fallback conditional.",
+      "sha256": "ecf5b132e0365e2252a2662bbf1df0ff34ec2704f43b4fc0ef6775730df8430c"
     },
     "planningReader": {
       "source": "planning.py",
@@ -1617,12 +1617,12 @@
     "accountReuse": {
       "source": "docs/account-reuse.md",
       "observed": "An investigation can reuse an interpretation for a repeated work comparison. Each read still checks the history. Deep declarations can require fresh interpretation at the selected cutoff.",
-      "sha256": "869f801242b93eb7e26a2bb2f9767266e5e197fe14914b69a24614bc56657630"
+      "sha256": "bd57a36aa2760329c96ae24e8220e502616fa08b34074a4e4dd1dbffa1bd2a31"
     },
     "accountReuseCosts": {
       "source": "docs/account-reuse-checks.md",
-      "observed": "The controlled 52-request account exercise decoded 5,333 retained events instead of 19,407 and made the same 299 native calls. Authentication, optional writes and storage increased. In a smaller case where every arrival matched, the reader still needed every original.",
-      "sha256": "a9bb43fa39263fe04cced1fc8446fca1908b68b1700fec7e7d6e269089c9b272"
+      "observed": "The earlier controlled 52-request account exercise decoded 5,333 retained events instead of 19,407 and made the same 299 native calls. Authentication, optional writes and storage increased. In a smaller case where every arrival matched, the reader still needed every original.",
+      "sha256": "7ac9121ceac35567b906f5c98d53c0ad3d5af08d637b2726348a4a2d562c0b05"
     },
     "discoveryGuide": {
       "source": "docs/discovery-guide.md",
