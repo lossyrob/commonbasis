@@ -18,6 +18,8 @@ For a consequential choice, follow the optional `account` from `consult`. Start 
 
 Keep the same guide version and cutoff. Check adjacent spans when paging through the guide. Follow the offered next read through purposes and amendments. Try a lead’s `related` read for unopened reports from the same execution or locator. Use the latest journal even after opening an item between pages. Check which reports share a run, which describe another run at that location and which give independent evidence. A preview or sample can miss a later correction.
 
+After refresh inspect `coverage.inspect_routes` for changed searches, even when `coverage.gaps` is empty. Restart failed or partial purposes, amendments and origin walks and finish each page. If an unreadable lead supplied by hand blocks retry and refresh, preserve the gap and hold affected advice. Use a fresh account only for demonstrably independent work.
+
 From a known URL, try an account read such as `{"route":"source","value":"https://example.org/pickup"}` or follow a lead’s `related` read. Both can reach structured reports by their reported source. The `outer` route looks only at the stored locator. Open the original conditions too. An earlier `revisit:` trigger may be absent from the lesson.
 
 For an observation worth keeping, open and assess its original. With permission, propose a short question using the [reason read](docs/discovery-guide.md#leave-one-reason). Check its scope, exception and reopening condition. Review the full preview and prior findings separately. A later specialist can find the maintained question through planning and check the original again, even without the private trail.

@@ -1262,7 +1262,7 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection. Verify the direct target of an objection. With a configured tool, start with an open choice, check purposes independently and distinguish a removal action from a past witness. Use the saved name, its selection status and exact read. Check the original request and current use separately. An investigator may ask a new relational question. A separate grant and instruction allow a scoped contribution. The specialist can open relevant sources in one request and return only the permitted decision context. The opt-in history investigation keeps a partial scan on hold and asks what would still fail if every check passed. For a consequential choice preserve conditions, competing checks and the offered answer through the optional account. For planning, inspect ordinary notes and competing accounts and distinguish an optional redirection from a decision that cannot wait. Check which action is actually held before passing on a fallback. Follow an unopened report from the same origin and check a maintained question against the original. Verify time, authority, amendments and changed uses independently of a tracker response.",
-      "sha256": "e4e9e02a7b9c561ff2fbd2cdf4781223ce7e4651c112a6064cec69364e2712c1"
+      "sha256": "66aafc9f79abb8fa9bab913027a795cdc7ab85c5508e3fb9e80665fbd4739140"
     },
     "impact": {
       "source": "docs/impact.md",
@@ -1577,7 +1577,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs. The planning example distinguishes a supported exclusion, a mistaken premise, a dropped condition and a judgment still unknown. The owner sees a separate condition for each supported fallback. A successor checks the exact historical display before reading current advice. The guide separates a timely request from permission to commit, and gives a fresh path for changed tasks.",
-      "sha256": "f6aac69318f7a50c0d5927be12eb554758555ca2d4105108466dcb6b8c3c0749"
+      "sha256": "662bfac5dd9a2ef27e8edb957c29d81cc0789b41233df199f92a953a8b0d5a99"
     },
     "accountCost": {
       "source": "decision_cost.py",
