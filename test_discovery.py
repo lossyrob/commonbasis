@@ -174,6 +174,49 @@ class Follow(unittest.TestCase):
         self.assertTrue(gap["gaps"])
         self.assertEqual(self.page(gap["retry"])["total"], 4)
 
+    def test_early_lookup_failure_then_absent_or_later_valid_lead(self):
+        query = dict(route="origin", value=rid(7))
+        with patch.object(self.host, "read", side_effect=OSError("interrupted")):
+            self.assertEqual(self.page(query)["retry"], query)
+        trial = dict(at=self.at, trace=list(self.trace))
+        with patch.object(self.host, "read", side_effect=OSError("still interrupted")):
+            incomplete, _ = account.refresh(self.guard, self.host, self.at, trial)
+        self.assertTrue(incomplete["gaps"])
+        self.assertNotIn("retired_origins", incomplete)
+
+        refresh, recorded = account.refresh(self.guard, self.host, self.at, trial)
+        self.assertFalse(refresh["gaps"])
+        self.assertEqual(refresh["retired_origins"], recorded["retired_origins"])
+        retired = self.page(query)
+        self.assertEqual(retired["retired_origin"], refresh["retired_origins"][0])
+        self.assertIsNone(retired["total"])
+        self.assertFalse(retired["gaps"])
+        with self.assertRaises(sources.InvalidLead):
+            sources.watch(self.host, self.at, {}, query)
+
+        later = "at:" + rid(1000) + ":0:7"
+        rows = self.rows + [note(7, basis.plain("Date.", "gate", "7"))]
+        current = design_scan.Prefix(Mock(project=rid(1000)), later, rows)
+        for trace in (trial["trace"], [*trial["trace"], recorded], self.trace):
+            changed, check = account.refresh(self.guard, current, later, dict(at=self.at, trace=trace))
+            self.assertEqual(changed["changed_routes"], [query])
+            self.assertTrue(changed["gaps"])
+            self.assertEqual(check["confirmed_origins"], [rid(7)])
+            self.assertFalse(sources.unresolved_lead([*trace, check], rid(7)))
+            page, _ = sources.inspect(self.guard, current, later, query, trace)
+            self.assertEqual([r["event"] for r in page["items"]], [1, 3, 5])
+            self.assertFalse(page["gaps"])
+
+    def test_confirmed_origin_cannot_be_retired_by_a_failed_retry(self):
+        first = self.page(self.start)
+        self.assertTrue(first["gaps"])
+        with patch.object(self.host, "read", side_effect=OSError("interrupted")):
+            self.assertEqual(self.page(first["next"])["retry"], self.start)
+        with patch.object(self.host, "read", return_value=dict(reports=[])):
+            with self.assertRaises(sources.InvalidLead):
+                self.page(self.start)
+        self.assertTrue(self.trace[-1]["gaps"])
+
     def test_unreadable_candidates_keep_the_walk_and_the_gap(self):
         damaged = note(3, basis.finding(upkeep.MARK + "{", "gate", "v3"))
         rows = [note(n, basis.plain("Date.", "gate", str(n))) if n != 3 else damaged

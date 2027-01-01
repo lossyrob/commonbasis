@@ -701,19 +701,26 @@ def refresh(guard, host, at, journal):
             selector = route_key(spec)
             routes[digest(selector)] = (selector, step)
     changed_routes = []
+    retired, confirmed = [], []
     for key, (selector, previous) in routes.items():
         # Recheck decodability too. Membership alone cannot retire an unreadable-record gap.
         if selector["route"] == "planning":
             _, check = planning.inspect(guard, host, at, selector, journal)
         else:
             _, check = sources.inspect(guard, host, at, selector, trace)
+        if "retired_origin" in check:
+            retired.append(check["retired_origin"])
+            rechecks[key] = []
+            continue
+        if selector["route"] == "origin" and not check.get("lead_unavailable"):
+            confirmed.append(selector["value"])
         changed = check["inventory"] != previous["inventory"]
         reasons = check["gaps"]
         if selector["route"] in ("purposes", "amendments", "origin"):
             # Refresh compares membership, but does not show a page. It
             # cannot finish a failed or partial walk, even if its internal
             # default page happens to fit the outstanding hits.
-            if previous["gaps"]:
+            if previous["gaps"] or "retired_origin" in previous:
                 reasons = [*reasons, "Restart the incomplete " + selector["route"] +
                            " read and follow every next page."]
             elif not changed and "paging_gap" in check:
@@ -727,9 +734,14 @@ def refresh(guard, host, at, journal):
     journal["at"] = at
     record = dict(before=prior, openings=changes, changed_work=changed_work, changed_routes=changed_routes,
                   gaps=gaps, rechecks=rechecks)
-    return dict(before=prior, changed_work=changed_work, changed_routes=changed_routes, gaps=gaps,
-                reopen=sorted(changes), recheck="Inspect changed routes, reopen changed originals and repeat "
-                "affected work comparisons. Verify external versions and time before offering again."), record
+    if confirmed:
+        record["confirmed_origins"] = confirmed
+    renewal = dict(before=prior, changed_work=changed_work, changed_routes=changed_routes, gaps=gaps,
+                   reopen=sorted(changes), recheck="Inspect changed routes, reopen changed originals and repeat "
+                   "affected work comparisons. Verify external versions and time before offering again.")
+    if retired:
+        renewal["retired_origins"] = record["retired_origins"] = retired
+    return renewal, record
 
 
 def handle(guard, op, args):

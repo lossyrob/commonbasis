@@ -1586,13 +1586,13 @@
     },
     "accountSources": {
       "source": "decision_sources.py",
-      "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff. An authorized account can request the original reports beyond the design inventory. A wide guide lookup checks bounded key batches together. An origin walk distinguishes reports of one execution from separate runs at a locator. A specialist can draft an interpretation of one assessed report. Unusable leads are refused before logging a retry. An unreadable candidate leaves a gap while other pages remain available.",
-      "sha256": "47d7c6bb47f878c8a30d5bcac5c72d4ce51843c4bf3bd36f7bb471a1a5bd49d7"
+      "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff. An authorized account can request the original reports beyond the design inventory. A wide guide lookup checks bounded key batches together. An origin walk distinguishes reports of one execution from separate runs at a locator. A specialist can draft an interpretation of one assessed report. Unusable leads are refused before logging a retry. An unreadable candidate leaves a gap while other pages remain available. A failed lookup of an unverified lead can be retired at a cutoff once the lead proves unusable.",
+      "sha256": "8dbcf4d244323131a4f7406abae418139f7150091d3e1daf628a33f3203397ba"
     },
     "accountReader": {
       "source": "decision_account.py",
-      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability.",
-      "sha256": "a16521ec5eb533946cc2f1539b8cfd04abbe597d7fe8fed7d374fc4a0a55fb61"
+      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs.",
+      "sha256": "46f0197d4486364019cae620d459c3e23a29b8fe1132cb47adc5abba9a67c6f9"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1627,17 +1627,17 @@
     "discoveryGuide": {
       "source": "docs/discovery-guide.md",
       "observed": "A specialist can follow a lead beyond its preview and offer a checked question for another reader to challenge. The grant, cutoff and private journal still limit the investigation.",
-      "sha256": "dd6d320d50057430bb6c3567e5c27edf73ccd42d303b29ab2e3d30521e191908"
+      "sha256": "ab3581bc9cd8dd3c3ae26bc7690a4ebad94bcb4687eae1d009d7f2993d9fa261"
     },
     "discoveryCases": {
       "source": "tests/discovery_case.py",
-      "observed": "The scripted exercise checks a mixed 520-pointer guide, a late correction, distinct executions, current and saved advice, and recovery of an accessibility question from an independently granted profile. A second interpretation cites a saved account with or without an earlier question. The same journal still supports an offer after three invalid leads are refused.",
-      "sha256": "afbaf753489f410ac44da8a82b043f49666cbd5bcb3ebcb3d6b57b64827c6e84"
+      "observed": "The scripted exercise checks a mixed 520-pointer guide, a late correction, distinct executions, current and saved advice, and recovery of an accessibility question from an independently granted profile. A second interpretation cites a saved account with or without an earlier question. The same journal still supports an offer after three invalid leads are refused. After rebuilding, a retry or refresh can close an unusable selector while a real gap stays open.",
+      "sha256": "8cb462223931e83a1f82c3d8843a16af940e0cdaa53f9493a6763845c65e17b2"
     },
     "guideWalkChecks": {
       "source": "test_discovery.py",
-      "observed": "The local checks cover the encoded guide boundary, interruption, conflicting batches, page membership after opening and a reason selected without private beliefs. They also check invalid leads, unreadable candidates and refresh of partial and completed walks.",
-      "sha256": "18eed79e9eb8066076ba5e90c490033f8cc2b37d23db468d01fc9b758b117183"
+      "observed": "The local checks cover the encoded guide boundary, interruption, conflicting batches, page membership after opening and a reason selected without private beliefs. They also check invalid leads, unreadable candidates and refresh of partial and completed walks. A later valid origin must still be checked.",
+      "sha256": "f4c53e8779c217373d1cc225932be8bff1ca19fadaea576e9636371f9b547ce4"
     }
   },
   "commitments": {

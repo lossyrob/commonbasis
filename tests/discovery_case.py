@@ -117,7 +117,30 @@ def exercise(root, exe, server):
 
     fill(home / "simplex.sqlite", server and server[0], project, 1, 519, finding=finding)
     pin = host.head()["pin"]
+    # The unindexed tail is over the catalog limit. A first lookup cannot
+    # yet establish whether a receipt identifies a usable origin.
+    pending = profile("pending", entry)
+    unresolved = invoke(program, pending, dict(op="account", question=QUESTION))
+
+    def again(previous, **step):
+        return invoke(program, pending, dict(op="account", journal=previous["journal"], **step))
+
+    unusable = again(unresolved, read=dict(route="origin", value=receipt(8)))
+    usable = again(unusable, read=dict(route="origin", value=receipt(5)))
+    assert unusable["retry"] and usable["retry"] and usable["gaps"]
     host.native("rebuild-catalog")
+    resumed = again(usable, read=dict(route="purposes"))
+    recovered = again(resumed, refresh=True)
+    assert recovered["retired_origins"][0]["value"] == receipt(8)
+    assert recovered["coverage"]["unresolved_routes"] == [usable["retry"]]
+    explicit = again(resumed, read=unusable["retry"])
+    assert explicit["retired_origin"]["at"] == pin and explicit["total"] is None
+    assert explicit["coverage"]["unresolved_routes"] == [usable["retry"]]
+    for previous in (recovered, explicit):
+        settled_read = again(previous, read=usable["retry"])
+        assert [r["event"] for r in settled_read["items"]] == [6, 7, 520]
+        assert not settled_read["coverage"]["gaps"]
+        assert not again(settled_read, refresh=True)["coverage"]["gaps"]
     rows = [r for page in projection.pages(host, None, pin, limit=100) for r in page]
     assert len(rows) == 520 and all(r["finding"] == finding(r["event"]) for r in rows)
 

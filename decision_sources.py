@@ -156,15 +156,40 @@ class InvalidLead(ValueError):
     """Refuse an unusable selector without logging an impossible retry."""
 
 
+class NoOrigin(InvalidLead):
+    """A completed lookup found no lead or no origin key."""
+
+
+class LeadUnavailable(ValueError):
+    """The initial receipt lookup failed before a lead could be confirmed."""
+
+
+def unresolved_lead(trace, rid):
+    # Never discard an incomplete search for a previously confirmed lead.
+    pending = False
+    for step in trace:
+        if rid in step.get("confirmed_origins", []):
+            return False
+        request = step.get("read", {})
+        if request.get("route") == "origin" and request.get("value") == rid:
+            if not (step.get("lead_unavailable") or step.get("retired_origin")):
+                return False
+            pending = True
+    return pending
+
+
 def related(host, at, receipt, *, listing=False):
     """Candidates by reported execution OR exact source. Verify the inner declaration."""
     try:
         rid = u.receipt_id(receipt)
     except stewardship.INCOMPLETE as exc:
         raise InvalidLead("give the receipt of a lead") from exc
-    leads = read(host, at, {"receipt:" + rid})
+    try:
+        leads = read(host, at, {"receipt:" + rid})
+    except stewardship.INCOMPLETE as exc:
+        raise LeadUnavailable("incomplete receipt lookup") from exc
     if not leads:
-        raise InvalidLead("lead unavailable at this cutoff")
+        raise NoOrigin("No lead available at this cutoff.")
     lead, = leads
     require(lead["receipt"] == rid, "wrong lead")
     try:
@@ -173,7 +198,7 @@ def related(host, at, receipt, *, listing=False):
         raise InvalidLead("choose a readable lead") from exc
     execution, source = initial.get("execution"), initial["source"]
     if not execution and not source:
-        raise InvalidLead("lead needs a source or execution")
+        raise NoOrigin("The lead has no source or execution.")
     keys = u.lookup_keys(None, None, None, None, execution, source, None)
     items, relationships = [], {}
     for row in read(host, at, keys):
@@ -269,6 +294,7 @@ def inspect(guard, host, at, spec, trace):
     require(type(start) is int and start >= 0 and type(size) is int and 1 <= size <= 64, "invalid page")
     gaps, probe = [], dict(status="untested")
     entry = guard.profile.get("entry", {})
+    lead_unavailable = False
     walked = route in ("purposes", "amendments", "origin")
     first = len(trace)
     if "walk" in spec or (walked and start):
@@ -289,9 +315,18 @@ def inspect(guard, host, at, spec, trace):
         screened = {n for t in trace[:first] for n in t.get("screened", [])}
         try:
             matches, relationships = related(host, at, spec["value"], listing=True)
+        except NoOrigin as exc:
+            if not unresolved_lead(trace, spec["value"]):
+                raise
+            retired = dict(at=at, value=spec["value"], because=str(exc))
+            # No inventory was established. The selector is unusable at this
+            # cutoff only. Retain it so a refresh can notice a later arrival.
+            return (dict(items=[], total=None, next=None, gaps=[], retired_origin=retired),
+                    dict(read=spec, inventory=None, gaps=[], retired_origin=retired))
         except InvalidLead:
             raise
-        except stewardship.INCOMPLETE:
+        except stewardship.INCOMPLETE as exc:
+            lead_unavailable = isinstance(exc, LeadUnavailable)
             matches = []
             gaps.append("Origin lookup incomplete. Check the source, a narrower route or permitted originals.")
         rows = [r for r in matches if r["receipt"] != spec["value"] and r["receipt"] not in opened]
@@ -360,6 +395,8 @@ def inspect(guard, host, at, spec, trace):
         if not pointers and route == "amendments":
             result["notice"] = NO_AMENDMENTS
     if route == "origin":
+        if lead_unavailable:
+            record["lead_unavailable"] = True
         result.update(already_open=sum(r["receipt"] in opened for r in matches),
                       boundary="Unopened siblings at the start of this walk, excluding the lead. "
                                "A shared locator can include different runs. Verify independence at source.")
