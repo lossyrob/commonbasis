@@ -289,8 +289,67 @@ class Follow(unittest.TestCase):
                 self.assertEqual(result["changed_routes"], [])
             moved = refresh(rows + [note(17, basis.plain("Date.", "gate", "17"))], trace)
             self.assertEqual(moved["changed_routes"], [selector])
+            self.assertFalse(moved["gaps"])
             damaged = [*rows[:-1], note(16, basis.finding(upkeep.MARK + "{", "gate", "16"))]
             self.assertEqual(refresh(damaged, trace)["gaps"], ["Unreadable events [16]"])
+
+    def test_changed_optional_origin_tracks_the_full_set_without_vetoing_neighbors(self):
+        guard = SimpleNamespace(host=self.host, profile=dict(audience="team", generation="1",
+                                destination="store", project=self.host.project))
+        source = dict(route="origin", value=rid(1))
+        support = dict(route="source", value="house")
+        tracker = dict(source="plan", revision="1", state="open")
+        check = dict(do="Inspect.", fallback="Wait.", reopen="A change.", because="Relevant.",
+                     alternative="Wait.", required=[rid(1)], challenge=rid(17),
+                     independent="Separate sources.", watch=[support], tracker=tracker)
+        action = dict(check, do="Keep.", fallback="Recheck.")
+        request = dict(by="reader", actions=dict(check=check, other=action),
+                       sources={"gate": "1", "house": "1"}, answer="Inspect.\nWait.\nKeep.\nRecheck.\nDate.")
+        rows = [note(i, basis.plain("Date.", "gate" if i != 17 else "house", "1")) for i in range(1, 19)]
+
+        def pinned(n):
+            at = "at:" + rid(1000) + ":0:" + str(n)
+            return design_scan.Prefix(self.host, at, rows[:n]), at
+
+        old, before = pinned(16)
+        ready, middle = pinned(17)
+        current, at = pinned(18)
+        for opened in (0, 3, 4, 7, 15):
+            # There are 16 siblings at the final pin. With three or
+            # four already open the internal preview straddles twelve.
+            _, complete = sources.inspect(guard, old, before, dict(source, limit=16), [])
+            trace = [dict(complete, at=before), dict(weigh=dict(remaining=5, required=1, delivery=1))]
+            journal = dict(at=before, history=False, configured_amendments=False, trace=trace)
+            same, record = account.refresh(guard, ready, middle, journal)
+            self.assertFalse(same["changed_routes"])
+            trace.append(record)
+            ids = [rid(1), rid(17)] + [rid(i) for i in range(17-opened, 17)]
+            for offset in range(0, len(ids), 16):
+                _, originals = sources.open_records(ready, middle, ids[offset:offset+16])
+                trace.append(originals)
+            trace.append(dict(assess={i: dict(by="reader", checked="original", state="support",
+                                              because="Verified.", clause="Date.", on=["check"]) for i in ids}))
+            changed, record = account.refresh(guard, current, at, journal)
+            self.assertEqual(changed["changed_routes"], [source])
+            self.assertFalse(changed["gaps"])
+            trace.append(record)
+            self.assertEqual(account.coverage(journal)["inspect_routes"], [source])
+            self.assertFalse(account.offer(guard, current, journal, request)["hold"])
+            watched = dict(request, actions=dict(check=dict(check, watch=[source]), other=action))
+            issues = account.offer(guard, current, journal, watched)["issues"]
+            self.assertEqual(issues, {"check": ["Unexamined matches " + str(16-opened)]})
+            self.assertEqual(account.coverage(journal)["inspect_routes"], [source])
+            spec = dict(source, limit=1)
+            while spec:
+                page, record = sources.inspect(guard, current, at, spec, trace)
+                trace.append(dict(record, at=at))
+                spec = page["next"]
+                if spec:
+                    self.assertTrue(account.coverage(journal)["gaps"])
+                    self.assertEqual(account.coverage(journal)["inspect_routes"], [source])
+            self.assertEqual(page["items"][0]["event"], 18)
+            self.assertNotIn("inspect_routes", account.coverage(journal))
+            self.assertEqual(account.offer(guard, current, journal, watched)["issues"], issues)
 
     def test_no_mix_after_refresh_no_guess_on_failure(self):
         first = self.page(self.start)

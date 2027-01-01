@@ -1591,8 +1591,8 @@
     },
     "accountReader": {
       "source": "decision_account.py",
-      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs.",
-      "sha256": "46f0197d4486364019cae620d459c3e23a29b8fe1132cb47adc5abba9a67c6f9"
+      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs. Changed searches stay visible for inspection. The internal preview size cannot decide which actions require rechecking.",
+      "sha256": "2313a849f011deb9ac37ecbaa8ab13e0aa0dfa41c986bafad307bf70c76d8fec"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1627,7 +1627,7 @@
     "discoveryGuide": {
       "source": "docs/discovery-guide.md",
       "observed": "A specialist can follow a lead beyond its preview and offer a checked question for another reader to challenge. The grant, cutoff and private journal still limit the investigation.",
-      "sha256": "ab3581bc9cd8dd3c3ae26bc7690a4ebad94bcb4687eae1d009d7f2993d9fa261"
+      "sha256": "67a2b1ba759c9c5f11fa369a9bf6a574bc9a3306a34b0d62371192e0b90024aa"
     },
     "discoveryCases": {
       "source": "tests/discovery_case.py",
@@ -1636,8 +1636,8 @@
     },
     "guideWalkChecks": {
       "source": "test_discovery.py",
-      "observed": "The local checks cover the encoded guide boundary, interruption, conflicting batches, page membership after opening and a reason selected without private beliefs. They also check invalid leads, unreadable candidates and refresh of partial and completed walks. A later valid origin must still be checked.",
-      "sha256": "f4c53e8779c217373d1cc225932be8bff1ca19fadaea576e9636371f9b547ce4"
+      "observed": "The local checks cover the encoded guide boundary, interruption, conflicting batches, page membership after opening and a reason selected without private beliefs. They also check invalid leads, unreadable candidates and refresh of partial and completed walks. A later valid origin must still be checked. They compare optional and required searches across the internal page boundary.",
+      "sha256": "4b15cd97c300d5bde129b8ad7c8dfab01c10a62144c5d99fbda0ccfb32fa3c86"
     }
   },
   "commitments": {

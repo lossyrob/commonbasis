@@ -82,7 +82,17 @@ def coverage(journal):
     missing = sorted(opened.keys() - assessed.keys())
     untried = sorted({"purposes", "amendments", "reverse", "all"} -
                      {step["read"]["route"] for step in trace if "read" in step})
+    # A refresh compares the inventory but shows no cards. Keep the
+    # changed routes visible to the reader until their explicit walks finish.
+    inspect = {}
+    for step in trace:
+        if "changed_routes" in step:
+            inspect = {digest(r): r for r in step["changed_routes"]
+                       if r["route"] in ("purposes", "amendments", "origin")}
+        elif inspect and "inventory" in step and not step.get("gaps"):
+            inspect.pop(digest(route_key(step["read"])), None)
     return dict(returned=len(returned), screened=len(screened), opened=len(opened),
+                **(dict(inspect_routes=list(inspect.values())) if inspect else {}),
                 unscreened=len(returned - screened - {r.get("event") for r in opened.values()}),
                 untried=untried,
                 openings=sum(len(t.get("openings", {})) for t in trace), assessed=len(assessed),
@@ -720,13 +730,13 @@ def refresh(guard, host, at, journal):
             # Refresh compares membership, but does not show a page. It
             # cannot finish a failed or partial walk, even if its internal
             # default page happens to fit the outstanding hits.
+            if "paging_gap" in check:
+                # Internal page size has no bearing on reliance. Keep
+                # actual errors and recheck every action's full watch.
+                reasons = [reason for reason in reasons if reason != check["paging_gap"]]
             if previous["gaps"] or "retired_origin" in previous:
                 reasons = [*reasons, "Restart the incomplete " + selector["route"] +
                            " read and follow every next page."]
-            elif not changed and "paging_gap" in check:
-                # Only the internal preview is short. Keep any actual
-                # failure such as a newly unreadable record.
-                reasons = [reason for reason in reasons if reason != check["paging_gap"]]
         rechecks[key] = reasons
         if reasons or changed:
             changed_routes.append(selector)
