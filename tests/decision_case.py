@@ -1,5 +1,6 @@
 """One private investigation and a successor with a different grant, on disposable stores."""
 import argparse
+from collections import Counter
 from contextlib import nullcontext
 import os
 from pathlib import Path
@@ -8,7 +9,8 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from design_scan_case import receipt
-from participate_case import (basis, client, configure, disposable_server, encode, fill, invoke,
+import participate_case
+from participate_case import (basis, client, configure, disposable_server, encode, fill, invoke, launch,
                               update, upkeep)
 
 
@@ -17,6 +19,33 @@ LIMIT = "A disposable copy alone does not exercise this responsibility."
 WORK = "Check a live correction with its maintainer."
 KEEP = "Keep the existing installation check."
 FALLBACK = "Preserve the prior client if verification fails."
+
+# Run the actual archive with clean reconstruction forced for this one process. The adapter
+# exposes no such flag. Only the reader's own switch is set, as the archive imports it.
+CLEAN = """
+import builtins, runpy, sys
+find = builtins.__import__
+def clean(name, *args, **kwargs):
+    module = find(name, *args, **kwargs)
+    if name == 'design_scan':
+        module.CLEAN = True
+    return module
+builtins.__import__ = clean
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+
+
+def clean(program, profile, flag=None):
+    command = launch(program, profile, flag)
+    return command[:2] + ["-c", CLEAN] + command[2:]
+
+
+def settled(result):
+    """An account answer without the time of its latest step, which its journal seal also covers."""
+    journal = result["journal"]
+    step = dict(journal["trace"][-1], at_time=None)
+    return dict(result, journal=dict(journal, seal=None, trace=journal["trace"][:-1] + [step]))
 
 
 def finding(n):
@@ -127,7 +156,7 @@ def session(program, reader, run):
     print("Stdio request / response bytes", totals, flush=True)
 
 
-def exercise(root, exe, server):
+def exercise(root, exe, server, forced=False):
     home = root / "home"
     _, run, select = client(home, exe, server, "postgres")
     run("migrate")
@@ -225,7 +254,9 @@ def exercise(root, exe, server):
     ids = [receipt(i) for i in (1, 520, 2, 3, 4)]
     opened = step(read=dict(route="open", receipts=ids))
     assert opened["coverage"]["unassessed"] == sorted(ids)
+    repeat = dict(op="account", journal=journal, compare_work=work)
     assessed_work = step(compare_work=work)
+    first_work = costs[-1]
     compare = assessed_work["work"]
     assert compare == call(dict(op="design", history=True, at=pin, work=work))["work"]
     assert not compare["unmapped"] and not compare["links_without_assessment"]
@@ -234,6 +265,23 @@ def exercise(root, exe, server):
     assert planned["idea"] == "timeliness" and planned["checks"] == ["copy"]
     assert planned["reports"][0]["by"] == "example reviewer" and "hold" not in assessed_work
     assert compare["concerns"] == ["shared-upkeep"] and not compare["stream"]["consumers"]["copy"]["unproven"]
+    if not forced:
+        # Outside the measured workflow. Repeat the first comparison from the journal it started
+        # with, twice in new processes and once with clean reconstruction forced.
+        replies = [invoke(program, first, repeat, flag="--measure") for _ in range(2)]
+        with patch.object(participate_case, "launch", clean):
+            replies.append(invoke(program, first, repeat, flag="--measure"))
+        end = int(pin.split(":")[-1])
+        for reply in replies:
+            assert settled(reply["result"]) == settled(assessed_work)
+            assert reply["work"]["native"]["calls"] == first_work["native"]["calls"]
+            assert reply["work"]["response_bytes"] == first_work["response_bytes"]
+        local = [first_work["history"], *(reply["work"]["history"] for reply in replies)]
+        assert [[h[k] for k in ("decoded", "indexed", "rebuilt", "reused", "lookup_bytes")] for h in local] == [
+            [end, end, 1, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 1, 0], [end, end, 0, 0, 0]]
+        assert not local[3]["checked_bytes"] and not local[3]["retained_writes"]
+        print("Separate work comparison control", host.base[2],
+              "first, two repeats from the same journal and one forced clean repeat", local, flush=True)
     assessed = {k: dict(state="support", because="Inspected in the example.", by="planner",
                         checked="original", clause=clause) for k, clause in zip(ids, [
                             OPEN, OPEN, "The disposable check passed.", "Installation is required.", "The job runs it."])}
@@ -369,17 +417,25 @@ def exercise(root, exe, server):
           host.base[2], len(costs), "participant requests", sum(c["native"]["calls"] for c in costs), "native calls",
           sum(c["response_bytes"]+c["request_bytes"] for c in costs), "participant bytes",
           sum(c["elapsed_ms"] for c in costs), "participant ms", flush=True)
+    local = Counter()
+    for c in costs:
+        local.update(c.get("history", {}))
+    print("Local history work of those requests", host.base[2], sum("history" in c for c in costs),
+          "answers with history work", dict(local), flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", type=Path)
     parser.add_argument("--postgres", action="store_true")
+    parser.add_argument("--clean", action="store_true",
+                        help="Force clean reconstruction in every single-request call, for a paired check.")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp, (disposable_server() if args.postgres else nullcontext()) as server:
         root = Path(tmp)
         env = dict(SIMPLEX_HOME=str(root / "home"), COMMONBASIS_ACTIVITY="off", COMMONBASIS_HOST_LOGGING="off")
         if server:
             env.update(SIMPLEX_PG_PASSWORD=server[1]["SIMPLEX_PG_PASSWORD"])
-        with patch.dict(os.environ, env):
-            exercise(root, args.client.resolve(strict=True), server)
+        with patch.dict(os.environ, env), \
+                (patch.object(participate_case, "launch", clean) if args.clean else nullcontext()):
+            exercise(root, args.client.resolve(strict=True), server, args.clean)
