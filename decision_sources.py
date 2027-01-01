@@ -20,9 +20,10 @@ def prefix(guard, at, history):
     progress, history = design_scan.advance(guard, at)
     if history is None:
         return None, progress
-    # Every retained event was just checked against the seal. The prefix over that
-    # history decodes an event only when a read reaches it.
-    return history.prefix(), progress
+    # Every retained event was just checked against the seal. The prefix over that history
+    # decodes an event only when a read reaches it. Build it in this frame, as before reuse:
+    # what a read makes of a deeply nested declaration depends on how much stack it has left.
+    return design_scan.Prefix(guard.host, at, history.lend()), progress
 
 
 def work_reader(host):

@@ -8,7 +8,7 @@ No grant, route, search key or result changes. This page is about local work on 
 
 The host keeps two kinds of derived text beside the retained events in `design.sqlite`.
 
-* **One lookup.** For the whole sealed history it records the event numbers at which each search key occurs, which events are publications and which events could not be read. The keys are the ones an investigation already used: receipt, source, reply, declared term, plain word, exact 64-character mention, claim and review. The lookup is sealed to the profile, to exactly the events it covers and to the Python runtime. It depends on no cutoff, request, journal, source label or answer. A read at an earlier cutoff uses the part up to that cutoff.
+* **One lookup.** For the whole sealed history it records the event numbers at which each search key occurs, which events are publications and which events could not be read. The keys are the ones an investigation already used: receipt, source, reply, declared term, plain word, exact 64-character mention, claim and review. The lookup is sealed to the profile, to exactly the events it covers and to the Python runtime. It depends on no cutoff, request, journal, source label or answer. A read at an earlier cutoff uses the part up to that cutoff. It is kept as valid UTF-8 text, with one exception. An unsupported declaration can still declare a key, and that key can hold half of a surrogate pair, which is not valid text. The same JSON is then kept as bytes, with that code point encoded as any other is, so every key comes back exactly as it was read.
 * **The interpretation at a cutoff.** A work comparison needs the design inventory at its cutoff. It shares the interpretation the design reader keeps, under the same seal and the same limit of two.
 
 The host keeps one lookup at most. It replaces the lookup when a read reaches events the lookup does not cover. The lookup grows with the number of events and of distinct keys. Allow disk for it as well as for the history and the two interpretations.
@@ -26,7 +26,21 @@ Reuse removes decoding and indexing. It removes no check.
 
 Nothing kept holds a judgment. Each request recomputes the native work reads, source comparisons, adequacy prompts, watches, route inventories, coverage and holds.
 
-A lookup that is absent, or was kept under another runtime, is rebuilt from the checked events. Only a failed seal refuses.
+A lookup that is absent, or was kept under another runtime, is rebuilt from the checked events. Two conditions refuse instead. The first is a failed seal. The second is a lookup table in the wrong shape: more than one row, or a row outside its slot, whichever runtime kept it. The shape is checked on every completed history read, before a lookup is used, and again before one is saved.
+
+## What the lookup leaves to each request
+
+Whether the interpreter can parse a deeply nested declaration depends on how much call stack its reader has left. Two requests can make different things of the same event, and so can the two readers. Keeping what one of them made would carry it into the others.
+
+So the lookup lists, and leaves out, any declaration whose JSON opens more than 32 containers inside one another. This bounds what is reused. A project may still record such a declaration, and nothing about it is dropped: the original, its keys and any unreadable-event gap all remain. An upkeep declaration nests three or four levels.
+
+* **Each request reads a left-out event itself.** It reads it in the frame, and in the form, in which a reader without a lookup reads every event, so it has the stack that reader had. The account builds its prefix in the same frame as before this change for the same reason. Each such event costs one `decoded` and one `indexed` in every history request of an account whose cutoff includes it. Every other event is still reused, including those after it.
+* **A work comparison at such a cutoff keeps no interpretation and uses none.** It computes the design inventory from the lookup on each request, in the frame where it was computed before this change. That decodes the records the inventory reaches: the design findings, the records they refer to or that reply to them, and the inputs of claims that review them. It counts nothing under `rebuilt` or `reused`.
+* **Earlier cutoffs still reuse.** A journal that stops before the event reuses the lookup, and the interpretation at its cutoff while that is kept.
+* **An account does not displace what it cannot vouch for.** It keeps its interpretation only if that evicts nothing, or evicts one at a cutoff that the lookup covers and shows to hold no left-out event. Otherwise it keeps nothing, and a replay at that cutoff reconstructs each time.
+* **Nothing decided by an exhausted stack is entered.** If the stack runs out while a request adds events to the lookup, the lookup stops before that event. That one request then reconstructs from the events, as a clean read does. An account keeps no interpretation built while the stack ran out.
+
+The design reader keeps and reuses its own interpretation as before. One thing changes for it. A comparison with an earlier cutoff used to reconstruct that cutoff one frame deeper than a direct read of it. When the interpretation was no longer kept, a declaration at the very edge of the stack could then read differently, and the comparison held with `old history changed or unavailable`. The first read of a design request now reconstructs such a cutoff in its own frame, where a direct read reconstructs it. The comparison still checks the sealed reference and the reconstructed inventory, and still holds when they differ. It finds the same interpretation whether or not the cutoff was still kept, so a comparison that held only because the cutoff had been displaced now answers.
 
 ## What a request decodes
 
@@ -43,14 +57,16 @@ A lookup that is absent, or was kept under another runtime, is rebuilt from the 
 | `refresh` | The originals opened so far with their attachments, and the matches of the recorded routes. A recorded `all` route decodes all. |
 | Successor check | A contributed account named by receipt, the named inputs with their attachments and the watch matches |
 | `weigh`, `screen`, `assess`, `trail` | None. These read no history. |
+| Any history request whose cutoff includes a [left-out declaration](#what-the-lookup-leaves-to-each-request) | That declaration as well, each time |
+| Work comparison at such a cutoff | The left-out declarations and the records the design inventory reaches, each time |
 
 The successor check reads its earlier cutoff through the same lookup. It decodes each event once for both cutoffs and builds no second index.
 
 ## When the lookup cannot be saved
 
-Keeping is optional. If the private file declines the write of the lookup or cannot complete it, as when the file is locked or its disk is full, the request still answers from the history it just checked, once the view and authority checks of a save pass. `unsaved` counts the failure. The next history request rebuilds the lookup and tries again. The same holds for an interpretation.
+Keeping is optional. If the private file declines the write of the lookup or cannot complete it, as when the file is locked or its disk is full, the request still answers from the history it just checked, once the view and authority checks of a save pass. `unsaved` counts the failure. The next history request rebuilds the lookup and tries again. The same holds for an interpretation. A file that accepts the insert and writes no row has declined it too, and counts the same way.
 
-Only that write is excused. A changed grant or view, damaged history, a kept lookup or interpretation that fails its seal, a private file that cannot be read and a page that cannot be committed still stop the request.
+Only that write is excused. A changed grant or view, damaged history, a kept lookup or interpretation that fails its seal, a lookup table in the wrong shape, a private file that cannot be read and a page that cannot be committed still stop the request.
 
 ## Force a clean reconstruction
 
@@ -59,6 +75,8 @@ For a paired check, set `design_scan.CLEAN` to true in the reader's process. Eve
 No request, profile, flag or environment variable sets the switch. The [unit checks](../test_account_reuse.py) patch it. The [packed check](../tests/decision_case.py) starts the same archive through a launcher that sets it for one process. From the repository root, run `python3 -B -m unittest test_account_reuse`. With a trusted client, run `python3 -B tests/decision_case.py /absolute/path/to/commonbasis`, then the same command with `--clean`.
 
 Add `--postgres` for the TLS case. `--clean` forces every single-request call of the exercise. The separate stdio session starts the archive directly and is not forced. Both runs should report the same number of participant requests and native calls. A difference is a defect.
+
+The launcher puts extra frames under the reader. For a declaration nested near the interpreter's limit, that changes what parses. Do not use the launcher as the reference for such a history. Use the second archive below, started the ordinary way.
 
 A paired check can use a second archive instead. Pack it from a copy of the sources in which the line `CLEAN = False` in `design_scan.py` reads `CLEAN = True`. That archive differs from the candidate by this one line. It needs its own profile and private directory, since a profile approves one archive.
 
@@ -72,7 +90,7 @@ Deleting the kept rows, or using a fresh private directory, also makes the reade
 | --- | --- | --- |
 | Decoding a retained event | `decoded`, once for each event in a request | The boundary event, under `continuity` |
 | Parsing kept text | `reused_bytes` for an interpretation, `lookup_bytes` for the lookup | |
-| Computing the search keys of an event | `indexed`, once for each event in each index or lookup update | |
+| Computing the search keys of an event | `indexed`, once for each event in each index or lookup update, and once for each left-out event in each request | |
 | Hashing retained events against the seal | `hashed`, `hashed_bytes` | |
 | Authenticating kept text | `checked_bytes` | |
 | Reconstructing or reusing an interpretation | `rebuilt`, `reused` | |
@@ -81,6 +99,8 @@ Deleting the kept rows, or using a fresh private directory, also makes the reade
 Not measured: the time of any single stage, serializing the lookup before it is written, traversal and ranking, SQLite reads and interpreter startup. `elapsed_ms` covers the whole request.
 
 A clean reconstruction of a successor check decodes each event once and counts two indexes under `indexed`, one for each cutoff.
+
+A request whose cutoff includes left-out events counts each of them once under `decoded` and once under `indexed`, whatever else it reads. A work comparison at such a cutoff adds to `decoded` each record its inventory reaches that the request had not yet decoded. It adds nothing to `indexed` and leaves `rebuilt` and `reused` at zero. A successor check counts the left-out events under `indexed` once more for its earlier cutoff. A request whose stack ran out while extending the lookup counts as a clean reconstruction does, plus the events it had added to the lookup. A prefix built on a host that measures no read, as in a unit check, counts nothing.
 
 Compare three stages of a work comparison separately.
 
@@ -97,4 +117,7 @@ The packed check repeats the first comparison from the journal it started with, 
 * `all`, `sample`, the first work comparison at a cutoff and a refresh of a recorded `all` route still decode every event.
 * Kept text repeats one reading. A fresh private directory only repeats the reconstruction. To test the reading itself, [start independently](design-knowledge.md#start-independently).
 * Plain words use the Python upkeep tokenizer. Under another runtime the lookup is rebuilt.
+* A declaration nested more than 32 levels is read again by every history request whose cutoff includes it, and a work comparison at such a cutoff computes its inventory each time. See [what the lookup leaves to each request](#what-the-lookup-leaves-to-each-request).
+* What a read makes of such a declaration still depends on the stack it runs on. A reader started another way, or under another interpreter, can make something else of it.
+* An interpretation that an earlier version of the reader kept stays until it is displaced. One that it rebuilt for a comparison, over a declaration at the edge of the stack, can differ from a direct read of that cutoff. Use a fresh private directory to discard it.
 * These are counts of work. They are neither timings nor evidence that a workflow is cheaper overall.

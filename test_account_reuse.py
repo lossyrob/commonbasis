@@ -1,9 +1,12 @@
 """A decision account that reuses checked history. Packed stores use tests/decision_case.py."""
 from contextlib import closing
+import json
 from pathlib import Path
 import sqlite3
+import sys
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import basis
 import decision_sources
@@ -130,6 +133,22 @@ class Reuse(unittest.TestCase):
             tables = [name for name, in db.execute("SELECT name FROM sqlite_master WHERE name LIKE '!_%' ESCAPE '!' "
                                                    "AND type='table' ORDER BY name")]
             return {name: db.execute("SELECT * FROM " + name).fetchall() for name in tables if name != "_state"}
+
+    def rows(self, query, directory=None):
+        with closing(sqlite3.connect(Path(directory or self.home) / "design.sqlite")) as db:
+            return db.execute(query).fetchall()
+
+    def view(self, name):
+        """A further private directory under the same grant. It becomes the one in use."""
+        other = self.root / name
+        other.mkdir(mode=0o700)
+        self.feed.view["directory"] = str(other)
+        return str(other)
+
+    def nest(self, levels):
+        """A marked note that declares one key and opens that many containers inside one another."""
+        note = '{"keys":["upkeep:source:needle"],"other":' + "[" * (levels - 1) + "1" + "]" * (levels - 1) + "}"
+        return self.add(basis.finding(upkeep.MARK + note, "other", "v1"))
 
     def paired(self):
         """Answer each request from this view, then from a second one that is forced to reconstruct cleanly."""
@@ -483,9 +502,11 @@ class Reuse(unittest.TestCase):
 
     def test_one_lookup_and_two_interpretations_are_kept_however_many_cutoffs_are_read(self):
         self.history()
+        journals = []
         for n in range(4):
             self.note("Arrival " + str(n), "arrivals")
             self.start()
+            journals.append(self.journal)
             # Only the arrival is decoded and indexed for the lookup. The purposes read decodes its two records.
             self.assertEqual((self.cost(), self.cost("retained_writes")), ([3, 1, 0, 0] if n else [7, 7, 0, 0], [1]))
             self.step(compare_work=self.COMPARE)
@@ -493,6 +514,370 @@ class Reuse(unittest.TestCase):
         with self.store() as db:
             self.assertEqual(db.execute("SELECT slot, through FROM _lookup").fetchall(), [(1, 10)])
             self.assertEqual(db.execute("SELECT through FROM _readings ORDER BY through").fetchall(), [(9,), (10,)])
+        # A replay at an earlier cutoff still makes room among cutoffs that the lookup covers and vouches for.
+        self.journal = journals[0]
+        self.step(compare_work=self.COMPARE)
+        self.assertEqual((self.cost(), self.rows("SELECT through FROM _readings ORDER BY through")),
+                         ([7, 7, 1, 0], [(7,), (10,)]))
+
+    def test_a_lookup_out_of_its_slot_refuses_the_first_read_and_nothing_is_added(self):
+        self.history()
+        first = self.start()
+        reads = (self.ASK, dict(op="design", history=True))
+
+        def move(slot):
+            with self.store() as db, db:
+                db.execute("UPDATE _lookup SET slot=?", (slot,))
+
+        for slot in (2, 0, -1):
+            move(slot)
+            kept = self.kept()
+            for runtime in (design_scan.RUNTIME, "another runtime"):
+                for read in reads:
+                    # Whichever runtime kept the row, and whether or not the read would use a lookup.
+                    with self.subTest(slot=slot, op=read["op"], same=runtime == design_scan.RUNTIME), \
+                            patch.object(design_scan, "RUNTIME", runtime), \
+                            self.assertRaisesRegex(ValueError, "damaged"):
+                        self.send(read)
+            self.assertEqual(self.kept(), kept)
+        # An arrival is committed with its page. The read still refuses, and no second row is added.
+        self.note("Unrelated", "other")
+        for read in reads:
+            with self.assertRaisesRegex(ValueError, "damaged"):
+                self.send(read)
+        self.assertEqual(self.kept(), kept)
+        # Back in its slot the same row authenticates and takes the arrival.
+        move(1)
+        grown = self.start()
+        self.assertEqual((grown["progress"]["added"], grown["total"], self.cost(), self.cost("retained_writes")),
+                         (0, first["total"], [3, 1, 0, 0], [1]))
+        self.assertEqual(self.rows("SELECT slot, through FROM _lookup"), [(1, 7)])
+
+    def test_a_lookup_table_without_its_key_refuses_the_save_that_would_add_a_second_row(self):
+        self.history()
+        first = self.start()
+        with self.store() as db, db:
+            row, = db.execute("SELECT * FROM _lookup")
+            db.execute("DROP TABLE _lookup")
+            db.execute("CREATE TABLE _lookup(slot, through, runtime, seal, body)")
+            db.execute("INSERT INTO _lookup VALUES (?,?,?,?,?)", row)
+        # The one row is in its slot and authenticates, so a read that adds nothing answers.
+        self.assertEqual((answer(self.start()), self.cost()), (answer(first), [2, 0, 0, 0]))
+        self.note("Unrelated", "other")
+        for _ in range(2):
+            # The save would leave two rows. That is damage and no declined write, so it stops the read.
+            with self.assertRaisesRegex(ValueError, "damaged"):
+                self.start()
+            self.assertEqual(self.kept(), dict(_lookup=[row]))
+
+    def test_an_insert_that_the_file_takes_without_writing_a_row_counts_as_unsaved(self):
+        self.history()
+        self.start()
+        first = self.step(compare_work=self.COMPARE)
+        kept = self.kept()
+        self.assertEqual(sorted(kept), ["_lookup", "_readings"])
+        with self.store() as db, db:
+            for table in kept:
+                db.execute("CREATE TRIGGER quiet" + table + " BEFORE INSERT ON " + table +
+                           " BEGIN SELECT RAISE(IGNORE); END")
+        self.note("Unrelated", "other")
+        with patch.object(design_scan, "CLEAN", True):
+            clean = answer(self.start())
+        saved = ("unsaved", "retained_writes", "retained_bytes")
+        for _ in range(2):
+            self.assertEqual((answer(self.start()), self.cost(), self.cost(*saved)), (clean, [3, 1, 0, 0], [1, 0, 0]))
+        # Neither the lookup nor the interpretation at the new cutoff was written, and each says so.
+        again = self.step(compare_work=self.COMPARE)
+        self.assertEqual((again["work"], self.cost(), self.cost(*saved)), (first["work"], [7, 8, 1, 0], [2, 0, 0]))
+        self.assertEqual(self.kept(), kept)
+        with self.store() as db, db:
+            for table in kept:
+                db.execute("DROP TRIGGER quiet" + table)
+        self.assertEqual((answer(self.start()), self.cost(), self.cost(*saved)[:2]), (clean, [3, 1, 0, 0], [0, 1]))
+        self.assertEqual((answer(self.start()), self.cost(), self.cost(*saved)), (clean, [2, 0, 0, 0], [0, 0, 0]))
+
+    def test_a_prefix_needs_no_measurement_and_a_measured_read_still_counts_its_index(self):
+        self.history()
+        self.start()
+        pin, events = self.feed.pin(), self.feed.events
+        measured = design_scan.Prefix(self.feed, pin, events)
+        # Six events entered in the lookup by that read, and six in the complete index built here.
+        self.assertEqual(self.cost("indexed"), [12])
+        for host in (Mock(project=self.feed.project), SimpleNamespace(project=self.feed.project)):
+            with self.subTest(host=type(host).__name__):
+                bare = design_scan.Prefix(host, pin, events)
+                self.assertEqual((bare.index, bare.gaps, bare.read(pin, {"word:copy"})),
+                                 (measured.index, measured.gaps, measured.read(pin, {"word:copy"})))
+        self.assertEqual(self.cost("indexed"), [12])
+        # What a prefix requires of its cutoff does not depend on the host either.
+        with self.assertRaisesRegex(ValueError, "wrong historical cutoff"):
+            design_scan.Prefix(Mock(project=self.feed.project), f"at:{self.feed.project}:0:6", events)
+
+    def test_a_declared_key_that_is_no_valid_text_is_kept_as_bytes_and_read_back_exactly(self):
+        """An unsupported declaration can still declare a key, and that key can hold half of a surrogate pair."""
+        self.history()
+        self.start()
+        self.assertEqual(self.rows("SELECT typeof(body) FROM _lookup"), [("text",)])
+        odd = "term:\ud800"
+        self.add(basis.finding(upkeep.MARK + r'{"keys":["\ud800"]}', upkeep.SOURCE, "bad"))
+        with patch.object(design_scan, "CLEAN", True):
+            clean = answer(self.start())
+        # The first read to index the record keeps the lookup, and the next two use it.
+        for cost in ([3, 1, 0, 0], [2, 0, 0, 0], [2, 0, 0, 0]):
+            self.assertEqual((answer(self.start()), self.cost(), self.cost("unsaved")), (clean, cost, [0]))
+        (kind, through, body), = self.rows("SELECT typeof(body), through, body FROM _lookup")
+        self.assertEqual((kind, through, self.cost("checked_bytes", "lookup_bytes")), ("blob", 7, [len(body)] * 2))
+        # A later record, and one the lookup leaves out, so that the kept bytes begin with the line that lists it.
+        self.note("A later change.", "later")
+        self.nest(design_scan.DEPTH + 1)
+        at = self.feed.pin()
+        vars(self.feed).pop("history_cost", None)
+        whole, then, before = (design_scan.Prefix(self.feed, pin, self.feed.events)
+                               for pin in (at, self.feed.pin(7), self.feed.pin(6)))
+        guard = self.guard(view=True)
+        host, _ = decision_sources.prefix(guard, at, True)
+        for mine, full in ((host, whole), (design_scan.Prefix(guard.host, then.pin, host.events), then),
+                           (design_scan.Prefix(guard.host, before.pin, host.events), before)):
+            with self.subTest(pin=full.pin):
+                self.assertEqual({key: set(found) for key, found in mine.index.items()}, dict(full.index))
+                self.assertEqual((mine.gaps, mine.read(mine.pin, {odd}), list(mine.originals.items())),
+                                 (full.gaps, full.read(full.pin, {odd}), list(full.originals.items())))
+        self.assertEqual(host.gaps, ["unreadable history event 6", "unreadable history event 7"])
+        self.assertEqual(host.read(at, {odd})["reports"],
+                         [{k: v for k, v in self.feed.events[6].items() if k != "kind"}])
+        self.assertEqual(before.read(before.pin, {odd}), dict(reports=[], history=[]))
+        (kind, through, body), = self.rows("SELECT typeof(body), through, body FROM _lookup")
+        self.assertEqual((kind, through, body[:4]), ("blob", 9, b"[9]\n"))
+        self.assertIn(odd.encode(errors="surrogatepass"), body)
+
+    def test_a_declaration_nested_past_the_limit_is_read_by_each_request_and_the_rest_is_reused(self):
+        """The limit bounds what is reused. Both notes are valid to record, and both are found."""
+        self.history()
+        both, work = self.paired()
+        ask = {k: v for k, v in self.ASK.items() if k != "op"}
+        route = dict(route="source", value="needle")
+        both(**ask)
+        early = self.journal
+        compared = both(journal=early, compare_work=self.COMPARE)
+        # Nested as far as the limit allows. The lookup takes it in like any other record.
+        within = self.nest(design_scan.DEPTH)
+        both(**ask)
+        self.assertEqual([c["receipt"] for c in both(journal=self.journal, read=route)["items"]], [within])
+        self.assertEqual(self.rows("SELECT through, substr(body, 1, 1) FROM _lookup"), [(7, "{")])
+        # One level further. The lookup lists it and leaves it out, and each request reads it.
+        beyond = self.nest(design_scan.DEPTH + 1)
+        both(**ask)
+        found = both(journal=self.journal, read=route)
+        self.assertEqual(([c["receipt"] for c in found["items"]], found["total"]), ([within, beyond], 2))
+        head = self.journal
+        again = both(journal=head, compare_work=self.COMPARE)
+        self.assertEqual((again["work"], again["gaps"]), (compared["work"], ["unreadable history event 6"]))
+        self.assertEqual(both(journal=head, compare_work=self.COMPARE)["work"], again["work"])
+        self.assertEqual(self.rows("SELECT through, substr(body, 1, 4) FROM _lookup"), [(8, "[8]\n")])
+        # No interpretation is kept at a cutoff that holds the record. The earlier one stays.
+        self.assertEqual(self.rows("SELECT through FROM _readings"), [(6,)])
+        # After growth the new record is added to the lookup, which reaches past the one it left out.
+        self.note("A later change.", "later")
+        both(**ask)
+        both(journal=self.journal, read=route)
+        latest = self.journal
+        self.assertEqual(self.rows("SELECT through, substr(body, 1, 4) FROM _lookup"), [(9, "[8]\n")])
+        # A replay before the record reuses the lookup and the interpretation kept at its cutoff.
+        past = both(journal=early, read=route)
+        self.assertEqual((past["total"], past["later"]), (0, self.feed.pin()))
+        self.assertEqual(both(journal=early, compare_work=self.COMPARE)["work"], compared["work"])
+        # The design reader keeps and reuses its own interpretation of the whole history, as before.
+        both("design", history=True)
+        both("design", history=True)
+        # An investigation at that cutoff neither uses it nor displaces it.
+        both(journal=latest, compare_work=self.COMPARE)
+        self.assertEqual(self.rows("SELECT through FROM _readings ORDER BY through"), [(6,), (9,)])
+        # Events decoded, events indexed, interpretations rebuilt and reused, for each request in turn.
+        self.assertEqual(work[0::2], [[6, 6, 0, 0], [6, 6, 1, 0], [3, 1, 0, 0], [1, 0, 0, 0], [3, 1, 0, 0],
+                                      [2, 1, 0, 0], [3, 1, 0, 0], [3, 1, 0, 0], [4, 2, 0, 0], [2, 1, 0, 0],
+                                      [0, 0, 0, 0], [0, 0, 0, 1], [9, 9, 1, 0], [0, 0, 0, 1], [3, 1, 0, 0]])
+        self.assertEqual(work[1::2], [[6, 6, 0, 0], [6, 6, 0, 0], [7, 7, 0, 0], [7, 7, 0, 0], [8, 8, 0, 0],
+                                      [8, 8, 0, 0], [8, 8, 0, 0], [8, 8, 0, 0], [9, 9, 0, 0], [9, 9, 0, 0],
+                                      [6, 6, 0, 0], [6, 6, 0, 0], [9, 9, 1, 0], [9, 9, 1, 0], [9, 9, 0, 0]])
+
+    def test_notes_nested_as_deep_as_the_interpreter_allows_read_alike_with_and_without_reuse(self):
+        """Whether such a note parses depends on the stack its reader has left. Span the depths at
+        which that changes under this harness, whatever they are, and read in both orders."""
+        self.point("storage", "Keep an original copy.")
+        self.start()
+        top = sys.getrecursionlimit()
+        for levels in range(max(design_scan.DEPTH + 2, top - 128), top):
+            self.nest(levels)
+        total = len(self.feed.events)
+
+        def journey(directory, clean=False, design_first=False):
+            self.feed.view["directory"] = directory
+            replies = []
+            with patch.object(design_scan, "CLEAN", clean):
+                if design_first:
+                    replies.append(self.send(dict(op="design", history=True)))
+                replies.append(self.start())
+                replies.append(self.step(read=dict(route="source", value="needle", limit=64)))
+                replies.append(self.step(compare_work=self.COMPARE))
+                replies.append(self.send(dict(op="design", history=True)))
+            return [answer(reply) for reply in replies]
+
+        forced, cold, reverse = (self.view(name) for name in ("forced", "cold", "reverse"))
+        expected = journey(forced, clean=True)
+        # A fresh view, that view again, and the view that kept a lookup before the notes arrived.
+        for directory in (cold, cold, self.home):
+            with self.subTest(view=Path(directory).name):
+                self.assertEqual(journey(directory), expected)
+        first, *rest = journey(reverse, design_first=True)
+        self.assertEqual((first, rest), (expected[-1], expected))
+        for directory in (cold, self.home, reverse):
+            with self.subTest(kept=Path(directory).name):
+                # The lookup reaches every event and lists every note. Only the design reader kept an interpretation.
+                (through, body), = self.rows("SELECT through, body FROM _lookup", directory)
+                self.assertEqual((through, json.loads(body.partition("\n")[0])), (total, list(range(2, total + 1))))
+                self.assertEqual(self.rows("SELECT through FROM _readings", directory), [(total,)])
+        # Each request reads every one of those notes again, and the counts say so.
+        self.feed.view["directory"] = self.home
+        self.start()
+        self.assertEqual(self.cost(), [total, total - 1, 0, 0])
+
+    def test_what_an_exhausted_stack_decided_is_not_entered_in_the_lookup_or_kept_by_an_investigation(self):
+        self.history()
+        with patch.object(design_scan, "CLEAN", True):
+            clean = answer(self.start())
+        keys = design_scan.receipt_keys
+
+        def short(row):
+            # Stands in for a read whose stack runs out on one event.
+            if row["event"] == 3:
+                raise RecursionError("stack")
+            return keys(row)
+
+        with patch.object(design_scan, "receipt_keys", short):
+            # The lookup stops before the event. This read reconstructs from the events, and counts both.
+            self.assertEqual((answer(self.start()), self.cost()), (clean, [6, 8, 0, 0]))
+            self.assertEqual(self.rows("SELECT through FROM _lookup"), [(2,)])
+            starved = self.step(compare_work=self.COMPARE)
+            self.assertEqual((starved["gaps"], self.cost()),
+                             (["unreadable history event 3", "unreadable history event 6"], [6, 6, 0, 0]))
+        # With room again the lookup takes the event in, and the event is read.
+        self.assertEqual((answer(self.start()), self.cost()), (clean, [6, 4, 0, 0]))
+        self.assertEqual(self.rows("SELECT through, substr(body, 1, 1) FROM _lookup"), [(6, "{")])
+        with patch.object(design_scan, "receipt_keys", short):
+            # The lookup is complete now. The interpretation this read builds is still not kept.
+            again = self.step(compare_work=self.COMPARE)
+            self.assertEqual((again["gaps"], self.cost()), (starved["gaps"], [6, 6, 1, 0]))
+        self.assertNotIn("_readings", self.kept())
+        compared = self.step(compare_work=self.COMPARE)
+        self.assertEqual((compared["gaps"], self.cost()), (["unreadable history event 6"], [6, 6, 1, 0]))
+        self.step(compare_work=self.COMPARE)
+        self.assertEqual(self.cost(), [0, 0, 0, 1])
+
+    def test_an_investigation_displaces_no_interpretation_at_a_cutoff_its_lookup_cannot_vouch_for(self):
+        self.history()
+        self.start()
+        early = self.journal
+        other = self.view("other")
+        self.nest(design_scan.DEPTH + 1)
+        seen = self.send(dict(op="design", history=True))
+        self.note("A later change.", "later")
+        self.send(dict(op="design", history=True))
+        kept = self.rows("SELECT through FROM _readings ORDER BY through", other)
+        self.assertEqual(kept, [(7,), (8,)])
+        # A replay at the earlier cutoff finds no lookup on this view, so it cannot tell what those cutoffs hold.
+        self.journal = early
+        for cost, writes in (([6, 12, 1, 0], [1]), ([6, 6, 1, 0], [0])):
+            replay = self.step(compare_work=self.COMPARE)
+            self.assertEqual((replay["gaps"], self.cost(), self.cost("retained_writes"), self.cost("unsaved")),
+                             (["unreadable history event 6"], cost, writes, [0]))
+        self.assertEqual(self.rows("SELECT through FROM _readings ORDER BY through", other), kept)
+        # Once its lookup reaches them it knows both hold the record, and still displaces neither.
+        self.start()
+        self.assertEqual(self.cost(), [4, 2, 0, 0])
+        self.journal = replay["journal"]
+        self.step(compare_work=self.COMPARE)
+        self.assertEqual((self.cost(), self.rows("SELECT through FROM _readings ORDER BY through", other)),
+                         ([6, 6, 1, 0], kept))
+        # The design reader still compares with the cutoff it named, from what it kept there.
+        self.send(dict(op="design", history=True, before=seen["ref"]))
+        self.assertEqual(self.cost(), [0, 0, 0, 2])
+
+    def test_an_earlier_cutoff_is_compared_as_a_direct_read_makes_it_whether_or_not_it_is_still_kept(self):
+        """What a rebuild makes of a note at the edge of the stack depends on the frame it runs in. A
+        stand-in fails one event wherever it is read deeper than a direct read of a cutoff reads it."""
+        self.point("storage", "Keep an original copy.")
+        self.nest(design_scan.DEPTH + 1)
+        keys, seen, allowed = design_scan.receipt_keys, [], [float("inf")]
+
+        def edge(row):
+            if row["event"] == 2:
+                frame, depth = sys._getframe(), 0
+                while frame:
+                    frame, depth = frame.f_back, depth + 1
+                seen.append(depth)
+                if depth > allowed[0]:
+                    raise RecursionError("stack")
+            return keys(row)
+
+        stand = patch.object(design_scan, "receipt_keys", edge)
+        stand.start()
+        self.addCleanup(stand.stop)
+        design = dict(op="design", history=True)
+        idle = self.view("idle")
+        held = self.send(design)
+        self.feed.view["directory"] = self.home
+        first = self.send(design)
+        allowed[0] = seen[-1]
+        self.assertEqual((first["gaps"], first["inventory"]), ([], held["inventory"]))
+        # Compared with its own cutoff while nothing is kept, the read rebuilds it once more in the same frame.
+        with patch.object(design_scan, "CLEAN", True):
+            same = self.send(first["recheck"])
+        self.assertEqual((same["changes"]["earlier_gaps"], seen[-2:], self.cost("rebuilt", "reused")),
+                         ([], [allowed[0]] * 2, [2, 0]))
+        # This view reads each new cutoff, which displaces the first. The other view is left alone.
+        for n in (3, 4):
+            self.note("Unrelated " + str(n), "other")
+            self.send(design)
+        self.assertEqual(self.rows("SELECT through FROM _readings ORDER BY through"), [(3,), (4,)])
+        self.assertEqual(self.rows("SELECT through FROM _readings", idle), [(2,)])
+        # An investigation in between keeps and displaces nothing where the note is in range.
+        self.start()
+        self.step(compare_work=self.COMPARE)
+        self.assertEqual(self.rows("SELECT through FROM _readings ORDER BY through"), [(3,), (4,)])
+        # The comparison rebuilds the first cutoff where a direct read does, and finds the original inventory.
+        again = self.send(first["recheck"])
+        self.assertEqual((again["changes"]["earlier_gaps"], again["gaps"], seen[-1], self.cost("rebuilt", "reused")),
+                         ([], [], allowed[0], [1, 1]))
+        self.assertEqual((self.send(first["recheck"])["changes"], self.cost("rebuilt", "reused")),
+                         (again["changes"], [0, 2]))
+        replay = self.send(dict(design, at=first["at"]))
+        self.assertEqual((replay["inventory"], replay["gaps"]), (first["inventory"], []))
+        # Where the cutoff was kept all along, the comparison gives the same answer.
+        self.feed.view["directory"] = idle
+        for cost in ([1, 1], [0, 2]):
+            self.assertEqual((self.send(held["recheck"])["changes"], self.cost("rebuilt", "reused")),
+                             (again["changes"], cost))
+        # Displaced once more, a direct replay first makes the same of it, and the comparison still agrees.
+        self.feed.view["directory"] = self.home
+        self.note("Unrelated 5", "other")
+        self.send(design)
+        self.assertEqual(self.rows("SELECT through FROM _readings ORDER BY through"), [(4,), (5,)])
+        replay = self.send(dict(design, at=first["at"]))
+        self.assertEqual((replay["inventory"], self.cost("rebuilt", "reused")), (first["inventory"], [1, 0]))
+        self.assertEqual(self.send(first["recheck"])["changes"], again["changes"])
+        # A reference that a direct read cannot reproduce still holds, and the hold changes no later replay.
+        self.view("strict")
+        allowed[0] -= 1
+        narrow = self.send(dict(design, at=first["at"]))
+        allowed[0] += 1
+        self.assertEqual(narrow["gaps"], ["unreadable history event 2"])
+        self.send(dict(design, at=self.feed.pin(4)))
+        self.send(design)
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "old history changed"):
+                self.send(narrow["recheck"])
+            replay = self.send(dict(design, at=first["at"]))
+            self.assertEqual((replay["inventory"], replay["gaps"]), (first["inventory"], []))
 
 
 if __name__ == "__main__":
