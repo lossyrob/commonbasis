@@ -1592,7 +1592,7 @@
     "accountReader": {
       "source": "decision_account.py",
       "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation.",
-      "sha256": "939dbaf9dd08e16c594775072710377254499264f49559e404b248f6e5d36b7c"
+      "sha256": "bcb2bfd755deee1cd512b8e9c7e3603f4e27fd89bfc856a6d64aefb7b7620556"
     },
     "accountCases": {
       "source": "tests/decision_case.py",

@@ -329,6 +329,33 @@ class Reading(unittest.TestCase):
         offer["actions"]["shorten"]["watch"].append(dict(route="amendments"))
         self.assertIn("Unchecked route amendments", str(self.step(offer=offer)["issues"]))
 
+    def test_reopened_owner_preserves_the_locally_verified_amendment_gap(self):
+        import decision_sources
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        action = offer["actions"]["shorten"]
+        offer["actions"]["other"] = dict(action, do="Keep setup.", fallback="Wait on setup.")
+        offer["answer"] += "\nKeep setup.\nWait on setup."
+        action["opening"] = dict(direction="optional", purpose="Save time.", proceed="Use the new reader.",
+                                 without="Continue.", keep="The old run works.", limit="alternate",
+                                 evidence="outside:alternate")
+        ready = self.step(offer=offer)
+        self.assertFalse(ready["hold"])
+        notice = decision_sources.NO_AMENDMENTS
+        self.assertIn(notice, ready["owner"])
+        tracker = action["tracker"]
+        later = account.revisit(self.g, dict(handoff=ready["handoff"], shown=ready["owner"],
+                                sources=offer["sources"], trackers=dict(shorten=dict(tracker, revision="v2"),
+                                                                       other=tracker)))
+        self.assertEqual(later["reopen"], ["shorten"])
+        self.assertEqual(later["amendment_notice"], notice)
+        self.assertIn(notice, later["owner"])
+        self.assertIn("Keep setup.", later["owner"])
+        self.assertNotIn("Shorten.", later["owner"])
+        self.assertNotIn("distinct leads returned", later["owner"])
+        self.assertIn("distinct leads returned", later["reported"]["owner"])
+
     def test_only_the_same_successful_check_retires_a_gap_and_preserves_its_history(self):
         offer = self.verify()
         self.assessments["outside:scope"]["basis"] = ["outside:fix"]

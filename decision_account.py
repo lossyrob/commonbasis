@@ -578,8 +578,12 @@ def revisit(guard, args):
         # Do not present its once-valid opening as the current advice.
         holds = {name: changes[name]["reasons"] for name in reopened}
         first = opening(actions, holds, opened, packet["warning"])
-        result.update(opening=first, owner=owner_text(packet["answer"], packet["warning"], actions, holds,
-                       packet["dependencies"], readings, "Recheck the changed inputs before relying.", first))
+        note = "Recheck the changed inputs before relying. Coverage limited to the declared routes."
+        if notice:
+            note += " " + notice
+        owner = owner_text(packet["answer"], packet["warning"], actions, holds, packet["dependencies"],
+                           readings, note, first)
+        result.update(opening=first, owner=owner)
     return dict(result, before=prior, contribution=contribution, reported=packet, changes=changes, reopen=reopened,
                 unchanged=sorted(actions.keys()-set(reopened)), replies=later, reads=reads,
                 hold=bool(reopened), amendment_notice=notice, scope="Compare the reported grounds and tracker directly. "
