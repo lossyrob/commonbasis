@@ -26,6 +26,8 @@ Replace LATEST with the returned string or object. Supply one step per call. Opt
 
 ## Choose what to inspect
 
+Read the [complete guide](discovery-guide.md#work-from-the-full-guide). Use each offered `next` for purposes, amendments and origin walks. Over 128 guide keys, look for `key_count`, `key_digest` and `guide_read` in planning search details.
+
 Start with the offered `purposes` list. It places one lead per idea or source first, thinner groups before larger ones. Check the source pointers too. Consider older purposes and missing voices before reading the queue. Ask what could remain unmet even if every check passed. Look outside the most promising account again when the framing changes and before closing.
 
 For planning, pass the consultation's `after_purposes` object as the next `read`.
@@ -39,6 +41,8 @@ This search uses the approved entry, the design vocabulary and ordinary purpose 
 Follow `next` through each batch's pages and on to later terms. Each batch borrows from up to twelve purposes and searches at most 24 words per phrase. Automatic expansion uses words of 3 to 48 UTF-8 bytes, excluding numbers and common words. Use `clue` or a specific source for other wording. The `expanded_from` events identify the group and `why` shows the route and matched keys. A batch favors reported lessons, then overlaps between searches. Counts, position and reported origin frequency are local to each batch. A record can recur. Compare the distinct events in the journal. Refresh rechecks the batches visited. If the expansion changes, start at the first planning page again. When a former batch no longer exists, complete a fresh walk through every offered `next` at one cutoff. The final page lists `retired_batches`. A partial walk or a failure at any step cannot retire the missing batch. For a different ordering use `all` with history permission.
 
 A `reported_lesson` can give the earlier specialist’s question, reason and exception. It comes from an ordinary contributed account or labels in a structured finding. Check `lesson_clipped`. Deliberately open the whole report and verify its attribution. Where present, `reported_inputs.read` offers up to sixteen of its claimed inputs. Inspect the rest and check external references independently. These leads can include withdrawn material and unreviewed interpretations. A contribution, a review of some part of it and an owner’s decision have different standing.
+
+Suppose the booking desk cited `https://example.org/pickup`. Pass `{"route":"source","value":"https://example.org/pickup"}` as the account `read` or use the matching lead’s `related` request. A structured report can give that URL as its source even when stored under another locator. An `outer` lookup for the URL alone would miss it. Open the report and inspect its `conditions`. An older `revisit: if pickup also dispatches the installer` can change the recommendation even if the planning lesson omits it.
 
 * For another page, use the returned `next` object as the next `read`. Keep the same journal chain. Pages accept `offset` from zero and `limit` from 1 to 64 (16 for planning). Positions start at one.
 * Use `{"route":"source","value":"LOCATOR"}` for exact ordinary and structured sources. `outer` tests only the enclosing source. Other routes with a `value` are `subject`, `clue` (words), `reverse` (receipt), and `receipt`. Include `known` with a list of expected receipt IDs to test the native catalog at the same pin. A miss, failure and untested route are different. Compare with the authorized history when available. One match cannot establish sensitivity.
@@ -126,6 +130,74 @@ Use an opened input of this action for `evidence`. Copy its assessed clause or a
 
 Use `optional` when no reply is needed. With `fact`, give the specific lookup in `check`. A missing fact can often be recovered without a ruling. In the [fictional order exercise](iterations/46-successor.md#six-variations-on-the-guide) the task changed from ordering to checking addresses. The same exception could wait. In another pair the exact spelling arrived, removing the need to ask. Start a fresh account on a changed task or changed facts. Verify the scope, authority and current tracker before carrying any earlier advice forward. These judgments come from the specialist and require verification. No message is sent.
 
+### Keep an expiring choice separate
+
+Suppose installation is on hold, but the dispatcher can still preserve tomorrow’s pickup. Confirming the slot would send an installer. Asking the booking desk for an extension would not. **Check that distinction with the supplier before recommending either.** If time is short, warn through the authorized route immediately. A complete account can wait.
+
+Use a scoped offer when an instruction depends on another action or the time available to decide matters. Inside `offer` supply the task, the time you checked and the verified role for each request.
+
+```json
+{"choice": {
+  "task": "Keep tomorrow's pickup option.",
+  "now": "2027-01-08T13:00:00Z",
+  "authority": {"slot": "Dispatcher"}
+}}
+```
+
+Keep each independently changing instruction in its own action. For `slot` use `do` of “Seek a non-dispatching extension.” Give the tracker the same `use` as the request. Add these fields to the ordinary action above.
+
+```json
+{
+  "tracker": {"source":"booking/9","revision":"r1","state":"open","use":"morning pickup"},
+  "request": {
+    "mode":"decide", "role":"Dispatcher", "use":"morning pickup",
+    "evidence":["TERMS"], "deadline":"2027-01-08T15:00:00Z",
+    "verify":20, "delivery":10, "reserve":60,
+    "loss":"losing the early slot."
+  }
+}
+```
+
+Replace TERMS with the opened support for the booking, authority, timing, cost of waiting and any side effects. Include every necessary receipt in `required`, name the applicable ones in `request.evidence`, challenge with another origin, and watch the sources. Verify the specialist’s claims against each original. Membership and revision checks cannot establish meaning, actual authority or the supplier’s behavior.
+
+| Mode | When to use it |
+| --- | --- |
+| `decide` | A decision is needed by a verified cutoff. |
+| `redirect` | The default still works. The owner can choose an alternative before the cutoff. |
+| `protect` | Keep a confirmed option available while checking whether a ruling is needed. |
+| `verify` | Check with the stated role now. A supplied deadline is tentative. Omit it if no date is defensible. |
+| `secured` | The opportunity is covered. Supply just mode, role, use and evidence. Check any remaining choice separately. |
+
+Give absolute UTC timestamps with seconds. The earliest work runs sequentially here. The supplier must receive the instruction by 15:00 UTC. Allow 20 minutes for verification, 10 for delivery and 60 for the owner to decide and return instructions. Start by **13:30 UTC**. With an explicit zero reserve, the latest start becomes 14:30. Without a known reserve omit it. No safe start follows. At the cutoff, verify current options before acting. The time and assumptions are supplied by the investigator. There is no clock watcher, contact or automatic permission.
+
+Charge only the work still owed. If a separate check has verified that the current archive failed, make a fresh offer with `"verify":0`. Delivery and the owner’s response still take 70 minutes. At 13:40 the unverified case is already at risk. The verified failure still allows a decision if delivery starts by 13:50. A matching pass removes both the lookup and the funding request. Put the decisive finding in the opening beside any caveat about earlier checks.
+
+Put `"needs":["install","slot"]` on the action that would dispatch the installer. A hold propagates through related actions. A request, a status and an answer all leave dependent commitments waiting for separate permission. A refusal can be an answer. Verify authorization in a fresh offer before allowing dispatch. Keep independent preparation and a non-dispatching check with the booking desk in their own actions with their own grounds. If contact or timing is in dispute, include only what the independent check supports.
+
+In this form the opening and full answer use the same actions. Put every instruction, including a warning that should survive a hold, in a checked action. A separate unscoped `warning` is refused. The renderer leaves out auxiliary opening prose and unassigned text. It groups shared evidence by action. The opening includes challenges, conditions, contrary and conditional clauses and any assessed opening limit. Put a decisive qualification there even if the body also explains it. The full answer adds supporting detail and conditional fallbacks. Check every surviving line against each action it implies. Declare shared dependencies or split mixed wording. A hidden implication can defeat the check.
+
+### Revisit the opportunity
+
+On `revisit-account`, include the current `choice` beside `shown`, `sources` and `trackers`. Recheck the task, clock, authority and tracker yourself. The earlier deadline stays fixed. A verified new revision answering the same open tracker and use moves that request to `retired`. A mismatched answer cannot settle it. For a changed task or a missing choice, withhold earlier permission. Follow `comparison.fresh` when offered, check the current purposes, reassess the facts and prepare a new offer. Even if the old tracker is quiet, an offline download may need a local index that was irrelevant to the hosted map.
+
+To carry a deliberate omission, first open and assess its source. Put up to sixteen [reason selectors](discovery-guide.md#leave-one-reason) in `offer.omissions`. Only explicitly selected, authorized reasons belong there. The successor sees the attributed reports and source checks under `comparison.historical`. They remain leads. An omission cannot discharge an action prerequisite. Check the exception and the original, follow the related run for corrections and compare each reason with the new use. Also look for purposes absent from the earlier account.
+
+An older reader can refuse a scoped draft. Start a fresh account with its approved reader and verify the actual decision from originals. Never remove fields to force acceptance. A current reader can still check the earlier labelled or unlabelled display. When an older opening lost timing under a hold, verify the remaining window independently.
+
+### A correction without a reply
+
+The reader checks configured amendments even without an explicit action watch. A refresh compares membership. Check `coverage.inspect_routes` for changed searches. A change to an optional search calls for inspection. Its preview size never decides which actions to hold. Restart any interrupted amendments read and follow each new `next` through its last page. A `checked` route can still have unopened or unassessed hits.
+
+An unassigned hit withholds advice pending a scope check. On return, `pending_scope` lists actions awaiting classification separately from work already reopened. Inspect `amendments` for the first sixteen hits and the total. Use the amendments route to finish checking a larger set. A failed route remains a gap.
+
+After opening the original, give its current revision in `sources`. In `offer` or `revisit-account` you may supply a current scope judgment under `amendments`. For example, replace the receipt and cutoff in this object.
+
+```json
+{"RECEIPT":{"by":"reader","at":"CURRENT_PIN","on":["east"],"because":"The date dispute applies only to the East copy."}}
+```
+
+Give every affected action. Use `on:[]` only for a checked, unrelated note. Verify the rationale, changed conditions, attachments and evidence of independence. A prior scope at another cutoff cannot clear the check. A successor can supply a current classification for a handoff that left scope unknown. Other holds remain in force. An explicitly watched route still applies to its named action. A reply disputing the entire saved handoff still requires a broader review. To settle a disputed action, open and assess the correction with its other grounds and offer the revised advice. For more than sixteen scope judgments, split the investigation or assess the action inputs directly.
+
 ### Challenge an unchanged headline
 
 When the owner sees the same recommendation again, check the underlying account before accepting or repeating work.
@@ -143,7 +215,7 @@ Reads stay at the original cutoff until you ask to move. A later project event, 
 {"op":"account","journal":"LATEST","refresh":true}
 ```
 
-The reader checks deliberate openings, attached history, proposal versions and membership of previously read routes at the new cutoff. The earlier readings and cutoff stay in the private trail. `changed_routes` compares membership with the last explicit reading. Inspect these routes again and consider new evidence before proposing advice. A sample stays historical. Repeat a known-source probe separately when it matters. For each receipt in `reopen`, open and assess the current original and any new links. Repeat `compare_work` for objectives in `changed_work`. Unchanged readings can be reused.
+The reader checks deliberate openings, attached history, proposal versions and membership of previously read routes at the new cutoff. The earlier readings and cutoff stay in the private trail. `changed_routes` compares membership with the last explicit reading and lists routes with outstanding gaps. A completed purposes, amendments or origin walk stays complete if membership and readability hold. An incomplete walk still requires a fresh read from the first page, even if an automatic refresh could fit every remaining result. Inspect changed routes and consider new evidence before proposing advice. A sample stays historical. Repeat a known-source probe separately when it matters. For each receipt in `reopen`, open and assess the current original and any new links. Repeat `compare_work` for objectives in `changed_work`. Unchanged readings can be reused.
 
 Recheck external sources, time and the owner's tracker independently. Send an updated `offer`. It checks the action's own watched routes at the refreshed cutoff. If another event has since arrived, preserve the fallback and refresh again. An incomplete read cannot authorize reliance.
 
@@ -156,6 +228,8 @@ Use a separately authorized reader for the same project, audience, destination a
 ```json
 {"op":"revisit-account","receipt":"NOTE-RECEIPT","shown":"EXACT OWNER TEXT","history":true,"sources":{"A":"v1","B":"v2"},"trackers":{"review":{"source":"TASK","revision":"v3","state":"open"}}}
 ```
+
+Use the receipt of the original ordinary account note. A structured interpretation can quote that entire note. Its receipt belongs to the interpretation. A return using that receipt stops without current advice. Open the original via the references, check its author and version, then use its receipt or start a fresh investigation.
 
 Compare the exact earlier display even when an old reader showed an unlabelled fallback. The reader checks that display against the corresponding proposal, then rechecks the sources and tracker. Giving it a relabelled version of the earlier text as `shown` holds the advice. A completed comparison returns a current `owner` even without an opening. Keep `reported.owner` and `reported.answer` as historical records. Do not pass them on as current advice. If a check stops before returning current text, keep the warning and fallback and get a fresh offer.
 
@@ -171,6 +245,9 @@ python3 -B tests/decision_case.py /absolute/path/to/commonbasis
 python3 -B tests/decision_case.py /absolute/path/to/commonbasis --postgres
 python3 -B tests/planning_case.py /absolute/path/to/commonbasis
 python3 -B tests/planning_case.py /absolute/path/to/commonbasis --postgres
+python3 -B tests/planning_case.py /absolute/path/to/commonbasis --standalone
+python3 -B tests/choice_case.py /absolute/path/to/commonbasis
+python3 -B tests/choice_case.py /absolute/path/to/commonbasis --postgres
 ```
 
 The [scripted investigation](../tests/decision_case.py) uses more than 512 receipts, independent views and a contribution through the ordinary writer. A separate five-read control checks a catalog retry after a rebuild at the same cutoff. The case also checks a project change during the investigation and a second offer after refreshing. It reports request and response bytes for an actual registered stdio exchange and separately counts the single-call host journey, including continuations, a lost condition, repair and return. Count provision of the profiles, sample data, source inspection, external decisions and upkeep separately. The example supplies the investigator's choices. A matched clause can misstate the source. Test discovery and meaning with an independent reader before drawing conclusions about ordinary work or savings.
@@ -179,3 +256,5 @@ The [scripted investigation](../tests/decision_case.py) uses more than 512 recei
 The [manifest case](../tests/planning_case.py) checks an ordinary note past event 512, a missed purpose despite passing restores, a separate copy for one shift, and a later challenge reopening only that use. It includes a narrow native discovery and a separately authorized example writer. The printed totals cover measured participant investigations. They exclude setup, direct discovery, the contribution, catalog rebuild, owner effort and decisions. The optional `--reference PATH` runs another trusted archive on the same sources under separate approved test profiles and compares final replies at every step, excluding journal timestamps and seals. Keep measurements from different workloads separate.
 
 The [history reuse measurements](account-reuse-checks.md) used the earlier owner display. The conditional lines and current reply on return add text. Saving an account also changes the size of the stored contribution and of later reads. Compare reconstruction with reuse on the **same** display version. Use the [second archive](account-reuse.md#force-a-clean-reconstruction) with only `CLEAN=True` as the planning reference. Earlier totals describe their original workload.
+
+The [owner exercise](../tests/choice_case.py) checks scoped decisions, a changed task and a changed fact, then reverses the order of the offline task and the archive correction. Use `--reference PATH` for a forced clean reconstruction pack and `--legacy PATH` for the [f7108d60](https://github.com/lossyrob/commonbasis/commit/f7108d60dacb6c2187a0f547203f6a299d0a2eed) pack. The legacy comparison uses a shorter path and checks compatibility separately. To show just one current text, add `--episode 4 --view opening` or `--episode 4 --view owner`. Choose episodes 1–12. Keep the other views and earlier answers away from a first reader. The counts omit setup, example writes and human work. For the [manifest exercise](../tests/planning_case.py), `--standalone` uses unlinked notes. Add `--postgres` to repeat it on TLS.
