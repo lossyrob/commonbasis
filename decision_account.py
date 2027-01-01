@@ -42,7 +42,7 @@ def progress(guard, args, op, at, history):
 
 def route_key(spec):
     if spec["route"] == "planning":
-        return dict(route="planning")
+        return dict(route="planning", batch=spec["batch"]) if spec.get("batch") else dict(route="planning")
     return sources.selector(spec)
 
 
@@ -180,7 +180,7 @@ def treatments(opened, assessed, ids, lines, current):
 
 def action_check(name, action, opened, assessed, lines, current):
     fields(action, "do fallback reopen alternative because required challenge independent watch tracker",
-           ["covers"])
+           ["covers", "opening"])
     issues = []
     for k in ("do", "fallback", "reopen", "alternative", "because", "independent"):
         text(action[k])
@@ -212,6 +212,18 @@ def action_check(name, action, opened, assessed, lines, current):
         issues.append("Missing direct support")
     if assessed.get(challenge, {}).get("state") == "exclude":
         issues.append("Excluded challenge. Check a relevant alternative.")
+    if "opening" in action:
+        first = action["opening"]
+        fields(first, "direction purpose proceed without keep limit evidence", ["check"])
+        require(first["direction"] in DIRECTION and len(encode(first)) <= 1024 and
+                all(text(v).splitlines() == [v] for v in first.values()), "give a short opening")
+        rid = first["evidence"]
+        if rid not in ids or assessed.get(rid, {}).get("state") not in ("support", "conditional", "contrary"):
+            issues.append("Check the opening against a relevant source")
+        else:
+            report = assessed[rid]
+            if not any(first["limit"] == c.get("clause") for c in [report, *report.get("parts", [])]):
+                issues.append("Opening loses the assessed limitation")
     issues.extend(treatments(opened, assessed, ids, lines, current))
     if not action["watch"]:
         issues.append("No declared route for later matches")
@@ -281,13 +293,45 @@ def work_gaps(action, work, current):
                 yield f"{status} work source {locator} ({idea})"
 
 
-def owner_text(answer, warning, actions, holds, dependencies, assessed, note):
+DIRECTION = {"now": "Direction needed now.", "before": "You can redirect this before the choice.",
+             "optional": "No reply needed."}
+
+
+def opening(actions, holds, opened, warning):
+    """An optional first paragraph. Never carry favorable wording across a hold."""
+    if not any("opening" in action for action in actions.values()):
+        return ""
+    chunks = [warning] if warning else []
+    for name in sorted(holds):
+        chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
+    for name in sorted(actions.keys() - holds.keys()):
+        action = actions[name]
+        if "opening" not in action:
+            continue
+        first = action["opening"]
+        source = opened[first["evidence"]]
+        # Keep private locators off the opening. Report only the pinned event or
+        # the specialist's own external label. Check sharing separately.
+        cite = f'event {source["event"]}' if "event" in source else first["evidence"]
+        lines = [action["do"], DIRECTION[first["direction"]], first["purpose"], first["limit"],
+                 f'[{cite}]', first["proceed"], first["without"], first["keep"]]
+        if "check" in first:
+            lines.append(first["check"])
+        lines.append(action["reopen"])
+        chunks.append(" ".join(lines))
+    return "\n".join(chunks)
+
+
+def owner_text(answer, warning, actions, holds, dependencies, assessed, note, first=""):
     draft = answer
     if holds:
         # Keep the fallback for each hold. Only recover matched lines for unaffected work.
-        chunks = [warning] if warning else []
-        for name in sorted(holds):
-            chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
+        chunks = []
+        if not first:
+            if warning:
+                chunks.append(warning)
+            for name in sorted(holds):
+                chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
         for name in sorted(actions.keys() - holds.keys()):
             action = actions[name]
             chunks.extend([action["do"], action["fallback"]])
@@ -295,7 +339,7 @@ def owner_text(answer, warning, actions, holds, dependencies, assessed, note):
                 a = assessed[rid]
                 chunks.extend(c["clause"] for c in [a] + a.get("parts", []) if "clause" in c)
         draft = "\n".join(dict.fromkeys(chunks))
-    return draft + "\n" + note
+    return "\n".join(line for line in (first, draft, note) if line)
 
 
 def offer(guard, host, journal, spec, remaining=None):
@@ -361,7 +405,8 @@ def offer(guard, host, journal, spec, remaining=None):
             "Coverage limited to the declared routes.")
     if summary["amendments"] == "unconfigured":
         note += " " + sources.NO_AMENDMENTS
-    owner = owner_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, note)
+    first = opening(actions, holds, opened, spec.get("warning"))
+    owner = owner_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, note, first)
     packet = dict(format=FORMAT, binding=binding(guard), at=at, history=journal["history"],
                   entry=digest(guard.profile.get("entry", {})), by=text(spec["by"]), answer=answer,
                   owner=owner, actions=actions, checks=checks, holds=holds, dependencies=dependencies,
@@ -371,6 +416,8 @@ def offer(guard, host, journal, spec, remaining=None):
                             for rid, v in opened.items() if rid in touched})
     result = dict(hold=bool(holds), issues=holds, uncovered=unused, owner=owner, handoff=packet,
                   standing="Pending specialist interpretation. Check the actual answer before reliance.")
+    if first:
+        result["opening"] = first
     if "save" in spec:
         save = spec["save"]
         fields(save, "source revision")
@@ -408,8 +455,9 @@ def declared(packet, actions):
             readings[rid] = a
     if readings:
         assess(readings, [dict(openings=opened)])
+    first = opening(actions, packet["holds"], opened, packet["warning"])
     require(packet["owner"] == owner_text(packet["answer"], packet["warning"], actions, packet["holds"],
-                                           packet["dependencies"], readings, packet["coverage"]),
+                                           packet["dependencies"], readings, packet["coverage"], first),
             "recheck actual proposed text")
     return opened, readings
 

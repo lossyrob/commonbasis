@@ -41,14 +41,16 @@ def clues(data):
     return terms([data["question"], data.get("affected", ""), data.get("scope", ""), *data.get("facts", [])])
 
 
-def select(words):
+def batches(words):
     """Fit even the direct client's short search. Report the selection, never claim completeness."""
     result = []
     for word in sorted(words, key=lambda w: (-len(w), w)):
         if len(result) == 24 or len(" ".join(result + [word]).encode()) > 480:
-            break
+            yield " ".join(result)
+            result = []
         result.append(word)
-    return " ".join(result)
+    if result:
+        yield " ".join(result)
 
 
 def offline(data):
@@ -57,7 +59,9 @@ def offline(data):
     require(len(text(data["question"]).encode()) <= 4096, "shorten the question")
     context(data)
     words = clues(data)
-    result = dict(discover=dict(purposes=PURPOSE, prior_questions=QUESTIONS, choice=select(words)),
+    choices = list(batches(words))
+    result = dict(discover=dict(purposes=PURPOSE, prior_questions=QUESTIONS, choice=choices[0] if choices else ""),
+                  more_choices=choices[1:],
                   scope="Suggested words only. Use permitted searches at one verified pin. Check the project "
                         "entry, later qualifications and contrary originals before comparing the queue. "
                         "A miss leaves other wording and unlinked sources open.")
@@ -78,7 +82,7 @@ def offline(data):
         leads.append(dict(event=n, matched=matched, disputed=item["thread_disputed"], withdrawn=item["withdrawn"],
                           later_reply=item.get("latest_reply"), exact=item["exact"],
                           from_events=[route["from_event"] for route in item["via"]],
-                          other_words=select(terms([item["excerpt"]]) - words - set(matched))
+                          other_words=next(batches(terms([item["excerpt"]]) - words - set(matched)), "")
                           if not item["excerpt"].startswith("commonbasis:") else ""))
     return dict(result, at=at, leads=leads, next_after=page["next_after"], unmatched=page["unmatched"],
                 check="Unverified previews. Open a relevant event at this pin with the authorized reader. "
@@ -120,7 +124,9 @@ def prior(value):
 
 def inspect(guard, host, pin, spec, journal):
     """Search direct reports, then borrow words from recorded purposes at this same cutoff."""
-    fields(spec, "route", ["offset", "limit"])
+    fields(spec, "route", ["offset", "limit", "batch"])
+    batch = spec.get("batch", 0)
+    require(type(batch) is int and batch >= 0, "invalid search batch")
     start, size = spec.get("offset", 0), spec.get("limit", 8)
     require(type(start) is int and start >= 0 and type(size) is int and 1 <= size <= 16, "invalid page")
     rows, searched, gaps = {}, {}, []
@@ -135,6 +141,8 @@ def inspect(guard, host, pin, spec, journal):
         except stewardship.INCOMPLETE:
             query["matches"] = None
             gaps.append("Incomplete " + name + " search. Try a narrower clue or permitted originals.")
+            if phrase:
+                query["narrow"] = [dict(route="clue", value=word) for word in phrase.split()]
             return
         query["matches"] = len(hits)
         for row in hits:
@@ -153,16 +161,32 @@ def inspect(guard, host, pin, spec, journal):
     search("standing", keys=sources.keys(dict(route="purposes"), entry))
     search("amendments", keys=sources.keys(dict(route="amendments"), entry))
     search("purposes", PURPOSE)
-    anchors = sources.roots([item["row"] for item in rows.values()])
-    # Keep the expansion bounded. Any original remains usable as a clue beyond this order.
-    borrowed = set()
-    for anchor in anchors[:12]:
-        v = rows[anchor["receipt"]]["value"]
-        borrowed.update(terms([v["passage"], *v.get("conditions", [])]))
+    # Rotate through *all* purposes and eligible terms, keeping each lookup small.
+    # An earlier account's JSON keys are not the project's design vocabulary.
+    anchors = sources.roots([i["row"] for i in rows.values() if not i["value"]["passage"].startswith(HEADER)])
     choice = clues(journal)
-    search("choice", select(choice))
-    search("from_purposes", select(borrowed - choice))
-    search("questions", QUESTIONS)
+    choices = list(batches(choice))
+    expansions, used = [], set(choice)
+    for i in range(0, len(anchors), 12):
+        group = anchors[i:i+12]
+        borrowed = set()
+        for anchor in group:
+            v = rows[anchor["receipt"]]["value"]
+            borrowed.update(terms([v["passage"], *v.get("conditions", [])]))
+        expansions.extend((phrase, i) for phrase in batches(borrowed - used))
+        used.update(borrowed)
+    count = max(1, len(choices), len(expansions))
+    if batch:
+        rows.clear()
+    if batch >= count:
+        gaps.append("Search batches changed. Restart from the first planning page.")
+    if batch < len(choices):
+        search("choice", choices[batch])
+    expanded, offset = (expansions[batch] if batch < len(expansions) else ("", len(anchors)))
+    if expanded:
+        search("from_purposes", expanded)
+    if not batch:
+        search("questions", QUESTIONS)
     counts = Counter()
     for item in rows.values():
         row, v = item["row"], item["value"]
@@ -194,10 +218,15 @@ def inspect(guard, host, pin, spec, journal):
             card["lesson_clipped"] = any(len(line) > 320 for line in lesson.values())
         items.append(card)
     more = dict(spec, offset=start+size) if start+size < len(rows) else None
+    if not more and batch + 1 < count:
+        more = dict(route="planning", limit=size, batch=batch+1)
     result = dict(items=items, total=len(rows), next=more, searched=searched, gaps=gaps,
-                  expanded_from=[r["event"] for r in anchors[:12]], further_anchors=max(0, len(anchors)-12),
+                  batch=batch, batches=count, expanded_from=[r["event"] for r in anchors[offset:offset+12]],
+                  further_anchors=max(0, len(anchors)-offset-12),
                   limits="Word leads and attributed reports only. Inspect the original, replies and review history. "
                          "Check the current use, independent alternatives and exceptions. Try another clue or all "
                          "authorized history. A missing lead cannot establish safety.")
-    record = dict(total=len(rows), returned=[i["event"] for i in items], inventory=digest(sorted(rows)), gaps=gaps)
+    # A changed expansion can expose a new page even if this batch has identical hits.
+    inventory = digest([sorted(rows), choices, expansions])
+    record = dict(total=len(rows), returned=[i["event"] for i in items], inventory=inventory, gaps=gaps)
     return result, record

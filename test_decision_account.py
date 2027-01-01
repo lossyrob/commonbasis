@@ -117,6 +117,46 @@ class Reading(unittest.TestCase):
         return dict(by="investigator", actions=dict(shorten=action), sources=self.opened,
                     answer="Shorten.\nKeep the full check.\npolicy\nalternate\nfix")
 
+    def test_same_action_different_consequence_of_waiting_and_recheck(self):
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        action = offer["actions"]["shorten"]
+        first = action["opening"] = dict(direction="now", purpose="Avoid a missed handoff.",
+                                         limit="alternate", evidence="outside:alternate",
+                                         proceed="Installation can continue.",
+                                         without="Without approval the early slot expires.",
+                                         keep="The longer run covers older clients.",
+                                         check="Compare the two clients.")
+        urgent = self.step(offer=offer)
+        self.assertFalse(urgent["hold"])
+        first.update(direction="before", without="Without direction we use the reversible trial.")
+        choice = self.step(offer=offer)
+        self.assertFalse(choice["hold"])
+        self.assertEqual(urgent["handoff"]["answer"], choice["handoff"]["answer"])
+        for reply, timing in ((urgent, "Direction needed now."), (choice, "You can redirect")):
+            opening = reply["opening"]
+            self.assertTrue(reply["owner"].startswith(opening))
+            self.assertTrue(opening.startswith(action["do"]))
+            for line in (timing, first["purpose"], first["limit"], first["proceed"], first["keep"], first["check"],
+                         first["evidence"], action["reopen"]):
+                self.assertIn(line, opening)
+        self.assertIn("expires", urgent["opening"])
+        self.assertNotIn("expires", choice["opening"])
+        self.assertIn("reversible trial", choice["opening"])
+        args = dict(handoff=choice["handoff"], sources=offer["sources"], shown=choice["owner"],
+                    trackers=dict(shorten=action["tracker"]))
+        self.assertFalse(account.revisit(self.g, args)["hold"])
+        self.assertTrue(account.revisit(self.g, dict(args, shown=urgent["owner"]))["hold"])
+        first.update(direction="optional", limit="Broader than the checked limit.")
+        held = self.step(offer=offer)
+        self.assertIn("Opening loses", str(held["issues"]))
+        self.assertNotIn("Shorten.", held["owner"])
+        self.assertNotIn(first["without"], held["opening"])
+        self.assertIn(action["fallback"], held["opening"])
+        first.update(limit="alternate", evidence="outside:scope")
+        self.assertIn("relevant source", str(self.step(offer=offer)["issues"]))
+
     def test_an_exclusion_needs_an_independent_basis_and_remains_revisable(self):
         offer = self.verify()
         denied = self.step(offer=offer)
