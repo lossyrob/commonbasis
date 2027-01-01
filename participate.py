@@ -384,7 +384,15 @@ def handle(guard, command):
     op = text(args.pop("op"))
     if op in ("account", "revisit-account"):
         import decision_account
+        # Subsequent journal reads already authenticate the entire profile.
+        if op == "account" and "entry_version" in args:
+            require("journal" not in args and args.pop("entry_version") == digest(guard.profile.get("entry", {})),
+                    "changed entry, consult again")
         result = decision_account.handle(guard, op, args)
+        if "entry_version" in command:
+            for name in ("retry", "next"):
+                if (result.get(name) or {}).get("op") == "account":
+                    result[name]["entry_version"] = command["entry_version"]
     elif op == "design":
         import design
         result = design.handle(guard, command)

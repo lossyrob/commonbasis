@@ -1,0 +1,203 @@
+"""Complete guides and unopened reports. tests/discovery_case.py exercises the archive."""
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+from uuid import UUID
+
+import basis
+import consultation
+import decision_account as account
+import decision_sources as sources
+import design_scan
+from investigate import digest, encode
+import participate
+import planning
+import upkeep
+
+
+def rid(n):
+    return str(UUID(int=n))
+
+
+def guide(n, group="standing"):
+    return {group: [dict(source=f"source-{i:033d}", revision="r"*64) for i in range(n)]}
+
+
+def note(n, finding):
+    return dict(event=n, receipt=rid(n), kind="receipt", actor="reader", run="test", project=rid(1000),
+                finding=finding)
+
+
+class Guide(unittest.TestCase):
+    def test_canonical_byte_limit_and_both_consumers(self):
+        for count, size in ((496, 65486), (497, 65618), (520, 68654)):
+            entry = guide(count)
+            self.assertEqual(len(encode(entry)), size)
+            consultation.validate_entry(entry)
+        entry["standing"][-1]["source"] += 'café\t"\\'
+        entry["standing"][-1]["revision"] += "x" * (consultation.ENTRY_BYTES-len(encode(entry)))
+        consultation.validate_entry(entry)
+        self.assertEqual(len(encode(entry)), consultation.ENTRY_BYTES)
+        entry["standing"][-1]["revision"] += "x"
+        with self.assertRaises(ValueError):
+            consultation.validate_entry(entry)
+        with self.assertRaises(ValueError):
+            consultation.validate_entry(dict(terms=["é"*2049]))
+
+    def test_guide_continuation_and_first_read_bound_to_revision(self):
+        guard = SimpleNamespace(profile=dict(entry=guide(20)), can=lambda _: False, initial="p")
+        first = consultation.handle(guard, dict(op="consult", question="Which work?"))
+        more = next(r for r in first["reads"] if r["op"] == "grounds")
+        page = consultation.handle(guard, more)
+        self.assertEqual(first["through"], page["offset"])
+        guard.host = Mock()
+        guard.host.head.return_value = dict(pin="q")
+        for changed in (dict(more, offset=12), dict(more, at="q"), dict(more, cursor="missing")):
+            with self.assertRaises(ValueError):
+                consultation.handle(guard, changed)
+        guard.profile["entry"]["standing"][-1]["revision"] = "v2"
+        with self.assertRaises(ValueError):
+            consultation.handle(guard, more)
+        with self.assertRaisesRegex(ValueError, "changed entry"):
+            participate.handle(guard, first["account"])
+
+    def test_native_boundary_overlap_and_conflicting_batches(self):
+        h = Mock(project=rid(1000))
+        start, end = [note(n, basis.plain("Gap", "same", str(n))) for n in (1, 2)]
+        for route, n, count in (("purposes", 254, 511), ("purposes", 255, 513),
+                                ("amendments", 256, 512), ("amendments", 257, 514)):
+            batch = guide(n, "standing" if route == "purposes" else "amendments")
+            keys = sources.keys(dict(route=route), batch)
+            self.assertEqual(len(keys), count)
+            h.read.reset_mock()
+            h.read.side_effect = [dict(reports=[end]), dict(reports=[start, end])]
+            expected = [end] if count <= 512 else [start, end]
+            self.assertEqual(sources.read(h, "p", keys), expected)
+            calls = [c.args[1] for c in h.read.call_args_list]
+            self.assertEqual(set().union(*calls), keys)
+            self.assertTrue(all(0 < len(c) <= 512 for c in calls))
+        for changed in (dict(end, event=3), dict(end, receipt=rid(8)), dict(end, actor="changed"),
+                        dict(start, project="other")):
+            h.read.side_effect = [dict(reports=[end]), dict(reports=[changed])]
+            with self.assertRaises(ValueError):
+                sources.read(h, "p", keys)
+
+    def test_gap_then_complete_retry_across_last_batch_and_result_pages(self):
+        h = Mock(project=rid(1000))
+        entry = guide(520, "amendments")
+        guard = SimpleNamespace(profile=dict(entry=entry), host=h)
+        query = dict(route="amendments", limit=1)
+        early, late = (note(i, basis.plain("Date", entry["amendments"][i-1]["source"], str(i))) for i in (1, 520))
+        journal = dict(configured_amendments=True, trace=[])
+        trace = journal["trace"]
+
+        def page(spec):
+            reply, step = sources.inspect(guard, h, "p", spec, trace)
+            trace.append(dict(step, at="p"))
+            return reply
+
+        for head in ([], [early]):
+            h.read.side_effect = [dict(reports=head), dict(reports=head), ValueError("interrupted")]
+            stopped = page(query)
+            self.assertEqual(stopped["items"], [])
+            self.assertEqual(account.coverage(journal)["amendments"], "incomplete")
+        h.read.side_effect = [dict(reports=[early]), dict(reports=[early]), dict(reports=[late])] * 3
+        first = page(query)
+        self.assertEqual(account.coverage(journal)["amendments"], "incomplete")
+        with self.assertRaises(ValueError):
+            page(dict(first["next"], offset=2))
+        final = page(first["next"])
+        self.assertEqual([r["event"] for p in (first, final) for r in p["items"]], [1, 520])
+        self.assertEqual(account.coverage(journal)["amendments"], "checked")
+        self.assertEqual(account.coverage(journal)["opened"], 0)
+        with self.assertRaises(ValueError):
+            page(first["next"])
+        self.assertEqual(sources.watch(h, "p", entry, dict(route="amendments")), [rid(1), rid(520)])
+
+
+class Follow(unittest.TestCase):
+    def setUp(self):
+        run = dict(project="p", issuer="i", run="42", attempt="1")
+
+        def evidence(n, source, execution=run):
+            return note(n, upkeep.finding(dict(kind="observation", subjects=["pickup"], source=source,
+                                               revision="v"+str(n), execution=execution, passage="Read the log.",
+                                               conditions=["Morning hours."])))
+
+        self.rows = [evidence(1, "gate"), evidence(2, "job"), evidence(3, "gate", dict(run, attempt="2")),
+                     evidence(4, "check"), evidence(5, "gate"), note(6, basis.plain("Other", "extra", "v1"))]
+        self.at = "at:" + rid(1000) + ":0:6"
+        self.host = design_scan.Prefix(Mock(project=rid(1000)), self.at, self.rows)
+        self.guard = SimpleNamespace(profile={}, host=self.host)
+        self.trace = [dict(returned=[1, 3]), dict(screened=[3])]
+        self.start = dict(route="origin", value=rid(1), limit=1)
+
+    def page(self, spec):
+        reply, step = sources.inspect(self.guard, self.host, self.at, spec, self.trace)
+        self.trace.append(dict(step, at=self.at))
+        return reply
+
+    def open(self, n):
+        _, step = sources.open_records(self.host, self.at, [rid(n)])
+        self.trace.append(step)
+
+    def test_frozen_membership_during_opening_and_separate_execution(self):
+        self.open(4)
+        first = self.page(self.start)
+        self.assertEqual(first["already_open"], 1)
+        self.assertEqual(first["total"], 3)
+        self.open(2)
+        self.open(3)
+        second = self.page(first["next"])
+        final = self.page(second["next"])
+        self.assertFalse(final["gaps"])
+        self.assertEqual([(i["event"], i["same_execution"], i["same_locator"], i["screened_before"])
+                          for p in [first, second, final] for i in p["items"]],
+                         [(2, True, False, False), (3, False, True, True), (5, True, True, False)])
+        self.assertEqual([r["event"] for r in self.page(self.start)["items"]], [5])
+        self.assertEqual(sources.watch(self.host, self.at, {}, sources.selector(self.start)),
+                         [rid(n) for n in range(1, 6)])
+        self.assertTrue(all(i["event"] == 6 for i in sources.sample(self.rows, self.trace, "untouched")))
+
+    def test_no_mix_after_refresh_no_guess_on_failure(self):
+        first = self.page(self.start)
+        self.trace.append(dict(rechecks={}))
+        with self.assertRaises(ValueError):
+            self.page(first["next"])
+        with patch.object(self.host, "read", side_effect=ValueError("not available")):
+            stopped = self.page(self.start)
+        self.assertTrue(stopped["gaps"])
+        self.assertEqual(stopped["items"], [])
+        self.assertIsNone(stopped["next"])
+
+    def test_no_comparison_no_report_and_conflicting_reports(self):
+        value = dict(subjects=["idea:delivery", "idea:rollout", "idea:accessibility", "idea:storage"])
+        self.assertNotIn("states", sources.comparison([], self.at, value))
+        states = {"delivery": ["planned", "served"], "rollout": ["deferred"], "accessibility": [],
+                  "storage": ["planned"]}
+        reports = [dict(idea=k, state=s) for k in states for s in states[k]]
+        trace = [dict(work=dict(reports=reports), at=self.at, gaps=[])]
+        self.assertEqual(sources.comparison(trace, self.at, value)["states"], states)
+        self.assertNotIn("states", sources.comparison(trace, "later", value))
+
+    def test_one_selected_reason_no_private_query_or_assumed_standing(self):
+        spec = dict(route="reason", value=rid(1), question="Need a local copy?", use="Hosted only.",
+                    exception="Offline use.", reopen="When adding a download.")
+        self.open(1)
+        with self.assertRaises(ValueError):
+            self.page(spec)
+        self.trace.append(dict(assess={rid(1): dict(by="Reader", state="exclude", because="Served remotely.",
+                                                  basis=["outside:private"], on=["secret"])}, beliefs=["private"]))
+        proposal = self.page(spec)
+        self.assertNotIn("private", str(proposal))
+        self.assertNotIn("secret", str(proposal))
+        self.assertEqual(proposal["reason"]["revision"], "v1")
+        draft = proposal["draft"]
+        self.assertEqual(draft["receipt"], rid(1))
+        lesson, refs = planning.prior(dict(draft["changes"], passage="Value", refs=[rid(1)], previous=None))
+        self.assertEqual(refs, [rid(1)])
+        self.assertEqual(lesson["reopen"], spec["reopen"])
+        self.assertIn("Original condition: Morning hours.", draft["changes"]["conditions"])
+        self.open(1)
+        with self.assertRaises(ValueError):
+            self.page(spec)

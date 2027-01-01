@@ -117,9 +117,11 @@ def prior(value):
     labels = {}
     for line in value.get("conditions", []):
         key, sep, phrase = line.partition(":")
-        if sep and key in ("question", "because", "exception"):
-            require(key not in labels, "ambiguous label")
-            labels[key] = text(phrase)
+        selected = key.startswith("planning/") and key[9:] in ("use", "reopen", "by", "state", "at")
+        if sep and (key in ("question", "because", "exception") or selected):
+            name = key[9:] if selected else key
+            require(name not in labels, "ambiguous label")
+            labels[name] = text(phrase)
     if "question" in labels:
         return labels, sorted(u.links(value))
 
@@ -159,7 +161,14 @@ def inspect(guard, host, pin, spec, journal):
     def search(name, phrase="", keys=None):
         seeds = keys if keys is not None else (u.lookup_keys(phrase, None, None, None, None, None, None)
                                                if phrase else set())
-        query = searched[name] = dict(keys=sorted(seeds))
+        if len(seeds) > 128:
+            # The same complete guide is searched on every planning page.
+            # Refer back to its pointers instead of retransmitting all keys.
+            query = dict(key_count=len(seeds), key_digest=digest(sorted(seeds)),
+                         entry_version=digest(entry), guide_read=consultation.guide_page(digest(entry), pin))
+        else:
+            query = dict(keys=sorted(seeds))
+        searched[name] = query
         try:
             hits = sources.read(host, pin, seeds)
         except stewardship.INCOMPLETE:
@@ -237,6 +246,8 @@ def inspect(guard, host, pin, spec, journal):
                     excerpt=(v.get("proposition") or v["passage"])[:240], preview=consultation.preview(v),
                     same_origin=counts[digest(sources.origin(row))],
                     read=dict(route="open", receipts=[rid]), replies=dict(route="reverse", value=rid))
+        if v["source"] or v.get("execution"):
+            card["related"] = dict(route="origin", value=rid)
         if lesson:
             lesson, ids = lesson
             if ids:
