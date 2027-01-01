@@ -37,8 +37,10 @@ KEEP = 2
 CLEAN = False
 # A declaration nested deeper than this is left out of the lookup. Whether the interpreter
 # can parse one depends on how much stack its reader has left, so each read makes its own
-# reading of it, where a reader without a lookup makes it. This bounds what is reused and
-# not what a project may record. A change here changes what a kept lookup means.
+# reading of it, where a reader without a lookup makes it. For the same reason no
+# interpretation is kept, or used once kept, at a cutoff whose events hold one. This bounds
+# what is reused and not what a project may record. A change here changes what a kept
+# lookup means.
 DEPTH = 32
 NESTING = re.compile(r'"(?:[^"\\]|\\.)*"?|[\[\]{}]', re.DOTALL)
 # Local work of one history read. The host reports it beside the response, never in it.
@@ -63,8 +65,8 @@ def persist(step, *args):
 
 
 def put(db, statement, values):
-    """Write one row that the reader keeps. A file that lets the statement pass and writes no
-    row has declined it as surely as one that raises."""
+    """Write or remove one row of what the reader keeps. A file that lets the statement pass
+    and changes no row has declined it as surely as one that raises."""
     if persist(db.execute, statement, values).rowcount != 1:
         raise Unsaved
 
@@ -430,11 +432,13 @@ class History(_Work):
         self.guard, self.host, self.root, self.binding = guard, guard.host, root, binding
         self.pin, self.sealed, self.texts, self.links = pin, sealed, texts, links
         self.cost, self.loaded, self.named, self.kept = cost, {}, {pin}, {}
-        # The kept lookup: what was kept once authenticated, its parsed form once a read needs
-        # it, the number of events it covers and those among them that it leaves out.
+        # The kept lookup: its text after the first line, once authenticated, its parsed form once
+        # a read needs it, the number of events it covers and those among them that it leaves out.
         self.held, self.places, self.reach, self.aside = None, None, 0, []
-        # Whether an investigation was given these events. The design reader never is.
-        self.lent = False
+        # Whether an investigation was given these events. The design reader never is. It has no
+        # lookup to ask which events are left out, so it finds them in the checked text when it
+        # first needs to know.
+        self.lent, self.deep = False, None
         # The cutoffs this request compares with. Whether the design reader's first read of the
         # request has run, and what it reconstructed of those cutoffs for the comparison to come.
         self.compared, self.began, self.ready = set(), False, {}
@@ -462,7 +466,13 @@ class History(_Work):
                 require(hmac.compare_digest(self.seal(None, through, data, LOOKUP), seal),
                         "damaged private prefix")
                 cost["checked_bytes"] += len(data)
-                self.held, self.reach, self.aside = (body, len(data)), through, json.loads(parts(body)[0])
+                # The first line, where there is one, is parsed here and counted here. It holds
+                # digits and punctuation only, so it is as many bytes as characters. The rest is
+                # counted when a read first parses it. No byte of the row is counted twice.
+                head, rest = parts(body)
+                first = len(body) - len(rest)
+                cost["lookup_bytes"] += first
+                self.held, self.reach, self.aside = (rest, len(data) - first), through, json.loads(head)
 
     def keep(self, pin):
         """Prefer the cutoff this request compares with when making room."""
@@ -512,6 +522,22 @@ class History(_Work):
         """Events up to a cutoff that the lookup leaves each read to read for itself."""
         return self.aside[:bisect_right(self.aside, end)]
 
+    def unsteady(self, end):
+        """The same events, found without a lookup in the text this read checked. Only a
+        declaration whose event holds more than DEPTH opening brackets can be one, so only
+        such an event is decoded to find out."""
+        if self.deep is None:
+            mark = encode(p.MARK).decode()[1:-1]
+            self.deep = [n for n, text in enumerate(self.texts, 1)
+                         if text.count("[") + text.count("{") > DEPTH and mark in text
+                         and not steady(self.row(n))]
+        return self.deep[:bisect_right(self.deep, end)]
+
+    def firm(self, end):
+        """Whether every read makes the same of the events up to a cutoff, however much stack
+        it has left. Only then is an interpretation at that cutoff kept, or used once kept."""
+        return not (self.left(end) if self.lent else self.unsteady(end))
+
     def spare(self, through):
         """Whether keeping an interpretation may displace the one kept at a cutoff. For the
         design reader, any. For an investigation, only one whose cutoff the lookup covers and
@@ -537,7 +563,6 @@ class History(_Work):
         if self.places is None:
             if self.held:
                 body, size = self.held
-                body = parts(body)[1]
                 if isinstance(body, bytes):
                     body = body.decode(errors="surrogatepass")
                 self.places = json.loads(body, object_pairs_hook=unique)
@@ -580,40 +605,45 @@ class History(_Work):
         stands in only under its own seal over that same prefix, cutoff and runtime.
 
         What a reconstruction makes of a deeply nested declaration depends on the stack it
-        runs on. The first read of a design request runs where a direct read of any cutoff
-        runs. So it also reconstructs here, in this frame, each cutoff that the request
-        compares with and the file does not keep. The comparison that follows then finds what
-        a direct read of that cutoff makes, whether or not the cutoff was still kept."""
+        runs on, and so on how the reader was started. At a cutoff whose events hold one,
+        nothing is kept and nothing kept is used. Each read there makes its own reading, as a
+        clean reconstruction does. The first read of a design request runs where a direct read
+        of any cutoff runs. So it also reconstructs here, in this frame, each cutoff that the
+        request compares with and cannot take from what is kept. The comparison that follows
+        then finds what a direct read of that cutoff makes when started the same way."""
         _, end = p.position(pin, self.host.project)
         require(end <= len(self.texts), "different cutoff")
         self.named.add(pin)
-        body = self.kept.get(pin)
+        firm = self.firm(end)
+        body = self.kept.get(pin) if firm else None
         if body is not None:
             self.cost["reused"] += 1
             self.cost["reused_bytes"] += len(body.encode())
             value = json.loads(body, object_pairs_hook=unique)
-        elif pin in self.ready:
-            value = self.ready.pop(pin)
-            if isinstance(value, Exception):
-                raise value
-            if not CLEAN:
-                self.optional(self.retain, pin, end, value)
         else:
-            prefix = Prefix(self.host, pin, self.decoded(end))
-            value = build(prefix, pin)
-            self.cost["rebuilt"] += 1
-            # The design reader keeps what it built, as before. An investigation keeps nothing
-            # that an exhausted stack helped to decide.
-            if not CLEAN and not (self.lent and prefix.starved):
+            if pin in self.ready:
+                made = self.ready.pop(pin)
+                if isinstance(made, Exception):
+                    raise made
+                value, whole = made
+            else:
+                prefix = Prefix(self.host, pin, self.decoded(end))
+                value, whole = build(prefix, pin), not prefix.starved
+                self.cost["rebuilt"] += 1
+            # Keep only what every read makes alike. Neither reader keeps what an exhausted
+            # stack helped to decide.
+            if firm and whole and not CLEAN:
                 self.optional(self.retain, pin, end, value)
         if not self.lent and not self.began:
             self.began = True
-            for other in sorted(self.compared - set(self.kept)):
+            for other in sorted(self.compared):
                 try:
                     _, last = p.position(other, self.host.project)
                     require(last <= len(self.texts), "different cutoff")
-                    self.ready[other] = build(Prefix(self.host, other, self.decoded(last)), other)
-                    self.cost["rebuilt"] += 1
+                    if other not in self.kept or not self.firm(last):
+                        prefix = Prefix(self.host, other, self.decoded(last))
+                        self.ready[other] = build(prefix, other), not prefix.starved
+                        self.cost["rebuilt"] += 1
                 except Exception as error:
                     # Raised where the comparison asks for this cutoff, if it gets that far.
                     self.ready[other] = error
@@ -659,6 +689,7 @@ class History(_Work):
         body = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         data = body.encode()
         seal = self.seal(pin, end, data)
+        gone = []
 
         def write(db):
             persist(db.execute, "CREATE TABLE IF NOT EXISTS _readings"
@@ -667,16 +698,22 @@ class History(_Work):
             rows = db.execute("SELECT pin, through FROM _readings ORDER BY through, pin").fetchall()
             room = [k for k, through in rows if k not in self.named and self.spare(through)]
             excess = max(0, len(rows) - KEEP)
-            if self.lent and len(room) < excess:
-                # No room without displacing what an investigation may not. It keeps nothing.
+            if len(room) < excess:
+                # No room without displacing what this read may not. It keeps nothing.
                 return False
-            for k in room[:excess]:
-                persist(db.execute, "DELETE FROM _readings WHERE pin=?", (k,))
-                self.kept.pop(k, None)
+            gone.extend(room[:excess])
+            for k in gone:
+                put(db, "DELETE FROM _readings WHERE pin=?", (k,))
+            # Nothing is committed unless what was displaced is gone. A file that lets a removal
+            # pass and keeps the row has declined this save, and everything kept before it stays.
+            if db.execute("SELECT count(*) FROM _readings").fetchone()[0] != len(rows) - excess:
+                raise Unsaved
 
         if self.save(write):
             self.cost["retained_bytes"] += len(data)
             self.kept[pin] = body
+            for k in gone:
+                self.kept.pop(k, None)
 
     def hold(self, end, lookup):
         """Keep one lookup for the whole prefix, sealed to exactly the events it covers."""

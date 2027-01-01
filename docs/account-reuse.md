@@ -38,9 +38,19 @@ So the lookup lists, and leaves out, any declaration whose JSON opens more than 
 * **A work comparison at such a cutoff keeps no interpretation and uses none.** It computes the design inventory from the lookup on each request, in the frame where it was computed before this change. That decodes the records the inventory reaches: the design findings, the records they refer to or that reply to them, and the inputs of claims that review them. It counts nothing under `rebuilt` or `reused`.
 * **Earlier cutoffs still reuse.** A journal that stops before the event reuses the lookup, and the interpretation at its cutoff while that is kept.
 * **An account does not displace what it cannot vouch for.** It keeps its interpretation only if that evicts nothing, or evicts one at a cutoff that the lookup covers and shows to hold no left-out event. Otherwise it keeps nothing, and a replay at that cutoff reconstructs each time.
-* **Nothing decided by an exhausted stack is entered.** If the stack runs out while a request adds events to the lookup, the lookup stops before that event. That one request then reconstructs from the events, as a clean read does. An account keeps no interpretation built while the stack ran out.
+* **Nothing decided by an exhausted stack is entered.** If the stack runs out while a request adds events to the lookup, the lookup stops before that event. That one request then reconstructs from the events, as a clean read does. Neither reader keeps an interpretation if the stack ran out while it indexed the events for it.
 
-The design reader keeps and reuses its own interpretation as before. One thing changes for it. A comparison with an earlier cutoff used to reconstruct that cutoff one frame deeper than a direct read of it. When the interpretation was no longer kept, a declaration at the very edge of the stack could then read differently, and the comparison held with `old history changed or unavailable`. The first read of a design request now reconstructs such a cutoff in its own frame, where a direct read reconstructs it. The comparison still checks the sealed reference and the reconstructed inventory, and still holds when they differ. It finds the same interpretation whether or not the cutoff was still kept, so a comparison that held only because the cutoff had been displaced now answers.
+### The design reader at such a cutoff
+
+The design reader follows the same rule. Where the events up to a cutoff hold a left-out declaration, it keeps no interpretation and uses none that is kept there. Each design history read at that cutoff reconstructs from the checked events, as a [forced clean read](#force-a-clean-reconstruction) does, and counts one `rebuilt`. The rule looks at the declaration and not at how it happened to read. A reading that succeeded only because one read had more stack is not kept either.
+
+This costs reuse. One such record makes every later design history read decode and index the whole history up to its cutoff. A read at a cutoff before the record keeps and reuses as before, and so does every read of a history without one.
+
+The design reader has no lookup to ask which events are left out. It counts the opening brackets in the text it has just checked against the seal. It decodes an event only if that text holds the declaration marker and more than 32 of them. An ordinary history has no such event, so a warm design read still decodes nothing.
+
+* **Each way of starting the reader makes its own reading.** The one-request entry and the registered stdio server reach the reader at different depths of the call stack, so they can make different things of a declaration at the very edge of it. Neither now sees what the other made. A reference records the inventory of the entry that saved it. Rechecked through the other entry, where the two inventories differ, it holds. Each entry reports the read as unavailable or changed, and the reader's own reason is `old history changed or unavailable`. The hold keeps nothing and changes no later read through either entry. Recheck through the entry that saved the reference, or start a fresh comparison.
+* **A comparison reconstructs the earlier cutoff where a direct read does.** It used to reconstruct that cutoff one frame deeper, so a declaration at the edge of the stack could read differently and the comparison held. The first read of a design request now reconstructs, in its own frame, each cutoff that the request compares with and cannot take from what is kept. The comparison still checks the sealed reference and the reconstructed inventory, and still holds when they differ.
+* **An interpretation already kept at such a cutoff is never used.** Only a reader without this rule can have kept one. It is still authenticated on every completed history read, and a failed seal still refuses the read. It stays until another interpretation displaces it. A changed archive needs its own approval and a fresh private directory in any case, so it starts with none.
 
 ## What a request decodes
 
@@ -59,12 +69,16 @@ The design reader keeps and reuses its own interpretation as before. One thing c
 | `weigh`, `screen`, `assess`, `trail` | None. These read no history. |
 | Any history request whose cutoff includes a [left-out declaration](#what-the-lookup-leaves-to-each-request) | That declaration as well, each time |
 | Work comparison at such a cutoff | The left-out declarations and the records the design inventory reaches, each time |
+| Design history read at such a cutoff | All up to that cutoff, each time. A comparison decodes no more for its earlier cutoff. |
+| Any other design history read | None while its interpretation is kept, except a marked declaration with more than 32 opening brackets, decoded to see how deeply it nests |
 
 The successor check reads its earlier cutoff through the same lookup. It decodes each event once for both cutoffs and builds no second index.
 
 ## When the lookup cannot be saved
 
 Keeping is optional. If the private file declines the write of the lookup or cannot complete it, as when the file is locked or its disk is full, the request still answers from the history it just checked, once the view and authority checks of a save pass. `unsaved` counts the failure. The next history request rebuilds the lookup and tries again. The same holds for an interpretation. A file that accepts the insert and writes no row has declined it too, and counts the same way.
+
+Keeping a third interpretation displaces one of the two kept before. A file that lets that removal pass and keeps the row has declined the save as well. Nothing of the save is committed then. Both earlier interpretations stay, the new one is not kept, and `unsaved` counts it with no write and no byte. The request still answers once the view and authority checks pass.
 
 Only that write is excused. A changed grant or view, damaged history, a kept lookup or interpretation that fails its seal, a lookup table in the wrong shape, a private file that cannot be read and a page that cannot be committed still stop the request.
 
@@ -89,16 +103,20 @@ Deleting the kept rows, or using a fresh private directory, also makes the reade
 | Work | Counted under | Counted elsewhere |
 | --- | --- | --- |
 | Decoding a retained event | `decoded`, once for each event in a request | The boundary event, under `continuity` |
-| Parsing kept text | `reused_bytes` for an interpretation, `lookup_bytes` for the lookup | |
+| Parsing kept text | `reused_bytes` for an interpretation, `lookup_bytes` for the lookup. See below for its first line. | |
 | Computing the search keys of an event | `indexed`, once for each event in each index or lookup update, and once for each left-out event in each request | |
 | Hashing retained events against the seal | `hashed`, `hashed_bytes` | |
 | Authenticating kept text | `checked_bytes` | |
 | Reconstructing or reusing an interpretation | `rebuilt`, `reused` | |
 | Keeping | `retained_bytes`, `retained_writes`, `unsaved` | Rows written with a fetched page, under `progress.writes` |
 
-Not measured: the time of any single stage, serializing the lookup before it is written, traversal and ranking, SQLite reads and interpreter startup. `elapsed_ms` covers the whole request.
+Not measured: the time of any single stage, serializing the lookup before it is written, traversal and ranking, SQLite reads and interpreter startup. A design history read also counts the opening brackets in each event it checked, to find a left-out declaration without a lookup. That pass is not counted. An event it must decode to decide is counted under `decoded`. `elapsed_ms` covers the whole request.
+
+`lookup_bytes` counts the stored bytes of the kept lookup that a request parsed. A lookup that leaves events out begins with a line that lists them. Every completed history read parses that line as it loads the row, a design read included, and counts it then with its line break. The rest counts when a request first needs where keys occur. A request that parses both counts the stored row once. A lookup that leaves nothing out has no such line, and counts nothing until a request parses it.
 
 A clean reconstruction of a successor check decodes each event once and counts two indexes under `indexed`, one for each cutoff.
+
+A design history read whose cutoff includes a left-out event counts as a clean reconstruction does: every event up to the cutoff once under `decoded` and once under `indexed`, one `rebuilt`, and nothing kept. A comparison adds the events up to its earlier cutoff under `indexed`, and a second `rebuilt`.
 
 A request whose cutoff includes left-out events counts each of them once under `decoded` and once under `indexed`, whatever else it reads. A work comparison at such a cutoff adds to `decoded` each record its inventory reaches that the request had not yet decoded. It adds nothing to `indexed` and leaves `rebuilt` and `reused` at zero. A successor check counts the left-out events under `indexed` once more for its earlier cutoff. A request whose stack ran out while extending the lookup counts as a clean reconstruction does, plus the events it had added to the lookup. A prefix built on a host that measures no read, as in a unit check, counts nothing.
 
@@ -117,7 +135,8 @@ The packed check repeats the first comparison from the journal it started with, 
 * `all`, `sample`, the first work comparison at a cutoff and a refresh of a recorded `all` route still decode every event.
 * Kept text repeats one reading. A fresh private directory only repeats the reconstruction. To test the reading itself, [start independently](design-knowledge.md#start-independently).
 * Plain words use the Python upkeep tokenizer. Under another runtime the lookup is rebuilt.
-* A declaration nested more than 32 levels is read again by every history request whose cutoff includes it, and a work comparison at such a cutoff computes its inventory each time. See [what the lookup leaves to each request](#what-the-lookup-leaves-to-each-request).
-* What a read makes of such a declaration still depends on the stack it runs on. A reader started another way, or under another interpreter, can make something else of it.
-* An interpretation that an earlier version of the reader kept stays until it is displaced. One that it rebuilt for a comparison, over a declaration at the edge of the stack, can differ from a direct read of that cutoff. Use a fresh private directory to discard it.
+* A declaration nested more than 32 levels is read again by every history request whose cutoff includes it. A work comparison at such a cutoff computes its inventory each time, and a design history read there reconstructs each time. See [what the lookup leaves to each request](#what-the-lookup-leaves-to-each-request).
+* What a read makes of such a declaration still depends on the stack it runs on. A reader started another way, or under another interpreter, can make something else of it. Nothing kept carries one such reading into another read.
+* The limit assumes that a read has the stack to read a declaration nested 32 levels, about a hundred frames. Nothing checks this. A read started with less can make its own reading of an ordinary declaration, and can still be given an interpretation that a read with more stack kept.
+* An interpretation that an earlier version of the reader kept at such a cutoff is no longer used. It stays, and is authenticated on every read, until it is displaced.
 * These are counts of work. They are neither timings nor evidence that a workflow is cheaper overall.
