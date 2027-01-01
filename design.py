@@ -87,6 +87,11 @@ def claim_trace(host, pin, seeds):
 
 
 def snapshot(host, pin):
+    if isinstance(host, design_scan.Prefix) and host.history is not None:
+        # An investigation over a checked history shares the interpretation kept at its cutoff.
+        # That history reconstructs it from every event up to the cutoff when none is kept.
+        require(pin == host.pin, "different cutoff")
+        return host.history.reading(pin, snapshot)
     seeds = {"term:upkeep:subject:" + VERSION, "term:upkeep:word:design", "word:design"}
     page, rows, histories = claim_trace(host, pin, seeds)
     problems = list(page["gaps"])
