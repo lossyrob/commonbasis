@@ -1,7 +1,7 @@
 """Focused denial, paging and successor tests. Run tests/consultation_case.py for actual stores."""
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import uuid
 
 import consultation
@@ -139,3 +139,98 @@ class Consult(unittest.TestCase):
             self.call(op="recheck", reference=ref)
         with self.assertRaises(ValueError):
             self.call(op="reference", at=self.pin, receipts=[str(uuid.uuid4())])
+
+
+class Planning(unittest.TestCase):
+    def setUp(self):
+        import basis
+        import design_scan
+        import upkeep
+
+        self.pin = "at:" + str(uuid.uuid4()) + ":0:17"
+        self.rows = []
+        project = self.pin.split(":")[1]
+
+        def add(n, note):
+            self.rows.append(dict(receipt=str(uuid.uuid4()), project=project, event=n, actor="maintainer",
+                                  finding=note, kind="receipt"))
+
+        for n in range(1, 14):
+            word = {1: "ferryman", 13: "turnstile"}.get(n, "other")
+            add(n, upkeep.finding(dict(kind="observation", subjects=["design/1", "idea:line" + str(n)],
+                                       source="line/" + str(n), revision="v1",
+                                       passage="Preserve " + word + " operations.")))
+        add(14, basis.plain("The ferryman retries.", "route/1", "v1"))
+        add(15, basis.plain("The turnstile stays shut.", "route/2", "v1"))
+        add(16, basis.plain("A separate engine.", "route/3", "v1"))
+        add(17, basis.plain("The word is zebra000.", "route/4", "v1"))
+        self.host = design_scan.Prefix(Mock(project=project), self.pin, self.rows)
+        self.guard = SimpleNamespace(profile={}, host=self.host)
+        self.decision = dict(question="What could go wrong?", beliefs=["engine"])
+
+    def read(self, **extra):
+        import planning
+        return planning.inspect(self.guard, self.host, self.pin, dict(extra, route="planning"), self.decision)
+
+    def test_next_reaches_later_purposes_and_word_batches_without_belief(self):
+        self.decision["facts"] = [" ".join("zebra%03d" % i for i in range(40))]
+        result, _ = self.read(limit=4)
+        by_batch = {}
+        while True:
+            for item in result["items"]:
+                by_batch[item["event"]] = result["batch"]
+            if not result["next"]:
+                break
+            result, _ = self.read(**result["next"])
+        self.assertEqual((by_batch[14], by_batch[15]), (0, 1))
+        self.assertNotIn(16, by_batch)
+        self.assertIn(17, by_batch)
+        from planning import offline
+        self.assertTrue(offline(self.decision)["more_choices"])
+
+    def test_failed_borrowed_query_supplies_literal_narrow_reads_and_remains_a_gap(self):
+        read = self.host.read
+
+        def bounded(at, keys):
+            if "word:preserve" in keys:
+                raise ValueError("too many hits")
+            return read(at, keys)
+
+        with patch.object(self.host, "read", side_effect=bounded):
+            page, record = self.read()
+        self.assertEqual(page["gaps"], record["gaps"])
+        self.assertTrue(page["gaps"])
+        lookup = page["searched"]["from_purposes"]
+        self.assertIsNone(lookup["matches"])
+        self.assertIn(dict(route="clue", value="ferryman"), lookup["narrow"])
+
+    def test_refresh_rechecks_the_later_batch_even_after_an_empty_match(self):
+        import basis
+        import decision_account
+        import design_scan
+        self.rows[14]["finding"] = basis.plain("No match.", "separate", "v1")
+        self.host = design_scan.Prefix(self.host.host, self.pin, self.rows)
+        first = dict(route="planning")
+        _, a = self.read()
+        later = dict(first, batch=1)
+        _, b = self.read(batch=1)
+        journal = dict(self.decision, at=self.pin, trace=[dict(a, read=first), dict(b, read=later)])
+        new = dict(self.rows[14], event=18, receipt=str(uuid.uuid4()),
+                   finding=basis.plain("Turnstile shut.", "late", "v1"))
+        head = self.pin[:-2] + "18"
+        host = design_scan.Prefix(self.host.host, head, self.rows + [new])
+        changed, _ = decision_account.refresh(self.guard, host, head, journal)
+        self.assertEqual(changed["changed_routes"], [later])
+
+    def test_offline_rejects_unpinned_or_mixed_pages_and_never_copies_commands(self):
+        import planning
+        page = dict(pin=self.pin, next_after=None, unmatched=[], guide=dict(reads=[dict(args=["unsafe"])]),
+                    items=[dict(event=1, matched_terms=["test"], exact=[], thread_disputed=True, withdrawn=False,
+                                via=[], excerpt="Check the test.", latest_reply=7)])
+        result = planning.offline(dict(self.decision, page=page, at=self.pin))
+        self.assertNotIn("unsafe", str(result))
+        self.assertEqual(result["leads"][0]["later_reply"], 7)
+        for change in (dict(page=page), dict(page=page, at=self.pin[:-1] + "8"), dict(project="another"),
+                       dict(client="/path"), dict(facts="wrong"), dict(scope=["unbounded"])):
+            with self.assertRaises(ValueError):
+                planning.offline(dict(self.decision, **change))

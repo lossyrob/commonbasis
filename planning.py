@@ -20,14 +20,14 @@ STOP = set("are but can the this that were have should could would what which wh
 HEADER = "Pending specialist account v1\n"
 
 
-def context(data):
+def context(data, limit=8192):
     extra = {k: data[k] for k in CONTEXT if k in data}
     for k, v in extra.items():
         if k in ("facts", "beliefs"):
             u.strings(v)
         else:
             text(v)
-    require(len(encode(extra)) <= 8192, "shorten the decision context")
+    require(len(encode(extra)) <= limit, "shorten the decision context")
     return extra
 
 
@@ -111,7 +111,9 @@ def prior(value):
         fields(lesson, "question because exception")
         for line in lesson.values():
             text(line)
-        return lesson
+        # These are suggested reads only. No input is opened on the author's say-so.
+        ids = sorted(u.receipt_id(key) for key in packet["premises"] if not key.startswith("outside:"))
+        return lesson, ids
     labels = {}
     for line in value.get("conditions", []):
         key, sep, phrase = line.partition(":")
@@ -119,7 +121,7 @@ def prior(value):
             require(key not in labels, "ambiguous label")
             labels[key] = text(phrase)
     if "question" in labels:
-        return labels
+        return labels, sorted(u.links(value))
 
 
 def inspect(guard, host, pin, spec, journal):
@@ -129,7 +131,8 @@ def inspect(guard, host, pin, spec, journal):
     require(type(batch) is int and batch >= 0, "invalid search batch")
     start, size = spec.get("offset", 0), spec.get("limit", 8)
     require(type(start) is int and start >= 0 and type(size) is int and 1 <= size <= 16, "invalid page")
-    rows, searched, gaps = {}, {}, []
+    rows, searched = {}, {}
+    gaps = list(getattr(host, "gaps", ()))
     entry = guard.profile.get("entry", {})
 
     def search(name, phrase="", keys=None):
@@ -214,6 +217,9 @@ def inspect(guard, host, pin, spec, journal):
                     same_origin=counts[digest(sources.origin(row))],
                     read=dict(route="open", receipts=[rid]), replies=dict(route="reverse", value=rid))
         if lesson:
+            lesson, ids = lesson
+            if ids:
+                card["reported_inputs"] = dict(total=len(ids), read=dict(route="open", receipts=ids[:16]))
             card["reported_lesson"] = {k: line[:320] for k, line in lesson.items()}
             card["lesson_clipped"] = any(len(line) > 320 for line in lesson.values())
         items.append(card)

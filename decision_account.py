@@ -217,6 +217,8 @@ def action_check(name, action, opened, assessed, lines, current):
         fields(first, "direction purpose proceed without keep limit evidence", ["check"])
         require(first["direction"] in DIRECTION and len(encode(first)) <= 1024 and
                 all(text(v).splitlines() == [v] for v in first.values()), "give a short opening")
+        if first["direction"] == "fact":
+            text(first["check"])
         rid = first["evidence"]
         if rid not in ids or assessed.get(rid, {}).get("state") not in ("support", "conditional", "contrary"):
             issues.append("Check the opening against a relevant source")
@@ -294,7 +296,7 @@ def work_gaps(action, work, current):
 
 
 DIRECTION = {"now": "Direction needed now.", "before": "You can redirect this before the choice.",
-             "optional": "No reply needed."}
+             "optional": "No reply needed.", "fact": "A fact is missing. No ruling needed."}
 
 
 def opening(actions, holds, opened, warning):
@@ -663,7 +665,7 @@ def handle(guard, op, args):
                        facts=args.get("facts", []), beliefs=args.get("beliefs", []),
                        configured_amendments=bool(guard.profile.get("entry", {}).get("amendments")),
                        history=args.get("history", False), trace=[])
-        journal.update(planning.context(args))
+        journal.update(planning.context(args, limit=1024*1024))
     at, trace = journal["at"], journal["trace"]
     if "refresh" in args:
         require(args["refresh"] is True, "refresh at the current project cutoff")

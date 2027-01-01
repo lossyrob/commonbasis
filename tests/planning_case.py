@@ -106,7 +106,7 @@ def exercise(root, exe, server, reference):
     narrow(primary, host, pin)
     programs = [primary]
     if reference:
-        programs.append(reference)
+        programs.append(reference.absolute())
     profiles, costs, journals = {}, {p: [] for p in programs}, {}
 
     def reader(program, role):
@@ -263,6 +263,10 @@ def exercise(root, exe, server, reference):
     assert lesson["event"] == saved["event"]
     prior, = step("successor", read=lesson["read"])["originals"]
     assert prior["finding"]["note"] == ready["draft"]["words"]
+    reported = step("successor", read=lesson["reported_inputs"]["read"])
+    grounded = {i["event"]: i["finding"] for i in reported["originals"]}
+    assert all(grounded[n] == report(n) for n in originals)
+    assert ok["event"] in grounded
     req = dict(op="revisit-account", receipt=prior["receipt"], history=True, sources=sources,
                trackers=trackers, shown=ready["owner"])
 
