@@ -102,7 +102,9 @@ def main():
 def prior(value):
     """Extract a *reported* question, never a decision or an authority assertion."""
     raw = value["passage"]
-    if raw.startswith(HEADER):
+    # A structured interpretation may quote a whole earlier account.
+    # Its direct citations and labels belong to the interpretation itself.
+    if value.get("kind") == "note" and raw.startswith(HEADER):
         packet = basis.strict(raw[len(HEADER):].encode())
         require(packet["format"] == "decision-account/1", "unsupported account")
         lesson = packet["lesson"]

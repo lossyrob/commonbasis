@@ -265,6 +265,8 @@ def exercise(root, exe, server):
         action.update(challenge=receipt(520), watch=[dict(route="amendments")])
         offered.update(sources={"release-check": "2", source(519): "r"*64},
                        answer="\n".join([CURRENT, FALLBACK, *(readings[k]["clause"] for k in named)]))
+        if history:
+            offered["lesson"] = dict(question="Which archive was used?", because=LATE, exception="New run.")
         ready = step(offer=offered)
         assert not ready["hold"] and CURRENT in ready["owner"] and LATE in ready["owner"], ready["issues"]
         revisit = dict(op="revisit-account", history=history, sources=offered["sources"],
@@ -339,6 +341,32 @@ def exercise(root, exe, server):
     old = ask(successor, journal=report["journal"], read=lead["reported_inputs"]["read"])
     assert old["originals"][0]["finding"] == finding(4)
     print("Draft, recovery and question-only return", posted["event"], flush=True)
+
+    # A saved account may itself be the source of a subsequent question.
+    # Recover both accounts independently, one with and one without a lesson.
+    for index, (_, request) in enumerate(saved):
+        before = request["receipt"]
+        session = ask(unchanged, question=QUESTION)
+        original = ask(unchanged, journal=session["journal"], read=dict(route="open", receipts=[before]))
+        read = ask(unchanged, journal=original["journal"], assess={before: assessment})
+        selected = ask(unchanged, journal=read["journal"],
+                       read=dict(route="reason", value=before, question="Can the map be navigated by keyboard?",
+                                 use="Map launch.", exception="Verified access.", reopen="When scope changes."))
+        preview = invoke(program, writer, selected["draft"])
+        newer = invoke(program, writer, preview["submit"])["receipt"]
+        start = ask(successor, question=QUESTION)
+        page = ask(successor, journal=start["journal"], read=dict(route="planning", limit=16))
+        assert not page["gaps"]
+        cards = {r["receipt"]: r for r in page["items"]}
+        assert cards[newer]["reported_lesson"]["question"] == selected["reason"]["question"]
+        assert cards[newer]["reported_inputs"]["read"]["receipts"] == [before]
+        prior = ask(successor, journal=page["journal"], read=cards[newer]["reported_inputs"]["read"])
+        assert prior["originals"][0]["finding"] == original["originals"][0]["finding"]
+        if index:
+            assert cards[before]["reported_lesson"] == retained["handoff"]["lesson"]
+            assert cards[before]["reported_inputs"]["read"]["receipts"] == [receipt(519), receipt(520)]
+        else:
+            assert "reported_lesson" not in cards[before]
 
     # A single dense key remains limited. No fallback to ungranted retention.
     for suffix in ("one", "two"):

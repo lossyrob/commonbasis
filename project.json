@@ -1601,8 +1601,8 @@
     },
     "planningReader": {
       "source": "planning.py",
-      "observed": "A specialist can follow purpose words into ordinary notes and attributed prior questions. Search batches expose their routes and leads. The offline helper reads no project and cannot verify supplied pages. A maintained question can retain its use, attributed judgment and reopening condition. Wide guide searches report a key count, digest and pointer route.",
-      "sha256": "7daffd9feada3d160adedc36a0e41aceae1b916b64ae88c6412887951c605cd7"
+      "observed": "A specialist can follow purpose words into ordinary notes and attributed prior questions. Search batches expose their routes and leads. The offline helper reads no project and cannot verify supplied pages. A maintained question can retain its use, attributed judgment and reopening condition. Wide guide searches report a key count, digest and pointer route. A structured question keeps its own references even when the inherited passage contains an earlier decision account.",
+      "sha256": "82b924fd5775e21ab4a8a4c387dced3eab32211f6665bd8cf0e0c85ccf3aa250"
     },
     "planningCases": {
       "source": "tests/planning_case.py",
@@ -1631,13 +1631,13 @@
     },
     "discoveryCases": {
       "source": "tests/discovery_case.py",
-      "observed": "The scripted exercise checks a mixed 520-pointer guide, a late correction, distinct executions, current and saved advice, and recovery of an accessibility question from an independently granted profile.",
-      "sha256": "3a81c37695f259545d0352b09cbe406260206e767035bec0aa47ef5847d6f271"
+      "observed": "The scripted exercise checks a mixed 520-pointer guide, a late correction, distinct executions, current and saved advice, and recovery of an accessibility question from an independently granted profile. A second interpretation cites a saved account with or without an earlier question.",
+      "sha256": "43c067ad0ac9b2217ab2b64956a7ec2c885ccaab3d9f2520af5b63cba3bf62c3"
     },
     "guideWalkChecks": {
       "source": "test_discovery.py",
       "observed": "The local checks cover the encoded guide boundary, interruption, conflicting batches, page membership after opening and a reason selected without private beliefs.",
-      "sha256": "4b163aad87aa1fedf32693f85cd3a224736fbdbecd1c83e325fbdde8323cb889"
+      "sha256": "69fa68512fab3dddb188c31b173b7cee729f9b9a922eb32d5cafa9042f70048e"
     }
   },
   "commitments": {

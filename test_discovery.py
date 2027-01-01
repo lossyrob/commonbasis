@@ -180,6 +180,18 @@ class Follow(unittest.TestCase):
         self.assertEqual(sources.comparison(trace, self.at, value)["states"], states)
         self.assertNotIn("states", sources.comparison(trace, "later", value))
 
+    def test_a_new_interpretation_of_a_saved_account_reports_its_own_question_and_inputs(self):
+        prior = dict(question="What did the test cover?", because="Older report.", exception="A new test.")
+        for lesson in (prior, None):
+            packet = dict(format="decision-account/1", lesson=lesson, premises={rid(1): {}, rid(2): {}})
+            raw = planning.HEADER + encode(packet).decode()
+            newer = dict(passage=raw, kind="interpretation", refs=[rid(5)], previous=None,
+                         conditions=["question:Which edition was checked?", "exception:An independent original."])
+            self.assertEqual(planning.prior(newer), (dict(question="Which edition was checked?",
+                                                       exception="An independent original."), [rid(5)]))
+            self.assertEqual(planning.prior(dict(passage=raw, kind="note")),
+                             (prior, [rid(1), rid(2)]) if lesson else None)
+
     def test_one_selected_reason_no_private_query_or_assumed_standing(self):
         spec = dict(route="reason", value=rid(1), question="Need a local copy?", use="Hosted only.",
                     exception="Offline use.", reopen="When adding a download.")
