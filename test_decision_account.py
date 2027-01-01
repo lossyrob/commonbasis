@@ -499,13 +499,13 @@ class Reading(unittest.TestCase):
         self.assertFalse(same["changed_routes"])
         self.assertEqual(same["coverage"]["opened"], 0)
 
-    def test_amendment_scope_on_offer_and_return_is_independent_of_refresh_page_size(self):
+    def amendment_account(self, revisions):
         import upkeep
         from test_upkeep import Store
         store = Store()
         store.project = self.feed.project
         self.feed.events = store.rows
-        self.base["entry"] = dict(amendments=[dict(source="notices", revision="v1")])
+        self.base["entry"] = dict(amendments=[dict(source="notices", revision=r) for r in revisions])
         offer = self.reservation()
         self.g.host.read = store.read
         self.g.host.head = lambda at=None: dict(pin=at) if at else self.feed.head()
@@ -513,21 +513,33 @@ class Reading(unittest.TestCase):
         self.assertFalse(self.step(read=selector)["items"])
         ready = self.step(offer=offer)
         self.assertFalse(ready["hold"])
+
+        def add(revision, **extra):
+            record = dict(kind="observation", subjects=["desk"], source="notices", revision=revision,
+                          passage="Office supplies.")
+            return store.dispatch(upkeep.finding(dict(record, **extra)))["receipt"]
+
+        return offer, ready, add
+
+    def renew(self):
+        self.g.initial = self.feed.head()["pin"]
+        return self.step(refresh=True)
+
+    def test_amendment_scope_on_offer_and_return_is_independent_of_refresh_page_size(self):
+        offer, ready, add = self.amendment_account(["v1"])
+        selector = dict(route="amendments")
         watched = deepcopy(offer)
         watched["actions"]["pickup"]["watch"] = [dict(route="source", value="notices")]
         watching = self.step(offer=watched)
         self.assertFalse(watching["hold"])
         for count in (1, 12, 13):
-            while len(store.rows) < count:
-                record = dict(kind="observation", subjects=["desk"], source="notices", revision="v1",
-                              passage="Verify booking." if len(store.rows) == 1 else "Office supplies.")
-                store.dispatch(upkeep.finding(record))
-            self.g.initial = self.feed.head()["pin"]
-            current = self.step(refresh=True)
+            while len(self.feed.events) < count:
+                add("v1", passage="Verify booking." if len(self.feed.events) == 1 else "Office supplies.")
+            current = self.renew()
             self.assertEqual(current["coverage"]["inspect_routes"], [selector])
             self.assertEqual(self.step(offer=offer)["pending_scope"], sorted(offer["actions"]))
             scopes = {row["receipt"]: dict(by="reader", at=current["at"], because="Checked the original.",
-                       on=["slot"] if row["event"] == 2 else []) for row in store.rows}
+                       on=["slot"] if row["event"] == 2 else []) for row in self.feed.events}
             affected = set() if count == 1 else {"slot"}
             args = dict(sources=dict(offer["sources"], notices="v1"), amendments=scopes)
             revised = self.step(offer=dict(offer, **args))
@@ -552,6 +564,106 @@ class Reading(unittest.TestCase):
             for reply in (both, scoped):
                 for field in ("opening", "owner"):
                     self.assertEqual("dispatcher must decide" in reply[field], not affected)
+
+    def test_historical_scope_binds_both_revisions_and_the_current_cutoff(self):
+        spec, ready, add = self.amendment_account(["r1", "r2"])
+        first = add("r1", passage="Check date.")
+        second = add("r2", passage="Check shift.")
+        at = self.renew()["at"]
+        versions = dict(spec["sources"], notices="r2")
+        originals = self.step(read=dict(route="open", receipts=[first, second]))["originals"]
+        self.assertEqual([o["value"]["revision"] for o in originals], ["r1", "r2"])
+        note = dict(by="reader", at=at, on=[], because="Another booking.")
+        old = dict(note, recorded="r1", current="r2")
+        both = {first: old, second: note}
+
+        def compare(scopes, sources=versions):
+            args = dict(sources=sources, amendments=scopes)
+            return self.step(offer=dict(spec, **args)), self.revisit_choice(spec, ready, **args)
+
+        for rid in (None, first, second):
+            reviews = dict(both)
+            if rid:
+                reviews[rid] = dict(reviews[rid], on=["slot"], because="Check booking.")
+            sent, later = compare(reviews)
+            self.assertEqual(sorted(sent["issues"]), ["slot"] if rid else [])
+            self.assertEqual(later["reopen"], sorted(sent["issues"]))
+            self.assertIn("Install now.", sent["opening"])
+            self.assertEqual(later["opening"], sent["opening"])
+        for scopes, current in [(both, spec["sources"]), (both, dict(versions, notices="r3")),
+                                ({first: note, second: note}, versions),
+                                ({first: dict(old, recorded="r2"), second: note}, versions)]:
+            for reply in compare(scopes, current):
+                self.assertIn(first, reply["amendment_check"]["open"]["receipts"])
+                self.assertTrue(reply["hold"])
+        for field in ("recorded", "current"):
+            short = old.copy()
+            del short[field]
+            with self.assertRaises(ValueError):
+                compare({first: short, second: note})
+        # Reconsidering r1 cannot make it a current positive premise.
+        premise = deepcopy(spec)
+        premise["actions"]["slot"]["required"].append(first)
+        premise["answer"] += "\nCheck date."
+        self.step(assess={first: dict(by="reader", state="support", checked="original",
+                                      clause="Check date.", because="Old date.")})
+        decision = self.step(offer=dict(premise, sources=versions, amendments={second: note}))
+        self.assertIn("Changed or unidentified original " + first, decision["issues"]["slot"])
+        self.assertIn("Install now.", decision["opening"])
+        add("r2")
+        self.renew()
+        for reply in compare(both):
+            self.assertEqual(reply["amendment_check"]["verified"], 0)
+
+    def test_scope_does_not_hide_unassigned_openings_with_other_obligations(self):
+        spec, ready, add = self.amendment_account(["r1"])
+        first = add("r1")
+        self.renew()
+        self.step(read=dict(route="open", receipts=[first]))
+        second = add("r1", refs=[first])
+        third = add("r1", conditions=["Check dates."])
+        refresh = self.renew()
+        self.assertEqual(refresh["reopen"], [first])
+        checked = dict(by="reader", at=refresh["at"], on=[], because="Other work.")
+        self.step(read=dict(route="open", receipts=[second, third]))
+        sent = self.step(offer=dict(spec, sources=dict(spec["sources"], notices="r1"),
+                                    amendments={rid: checked for rid in [first, second, third]}))
+        self.assertEqual(set(sent["coverage"]["unassessed"]), {first, second, third})
+        for issues in sent["issues"].values():
+            self.assertIn("Unassigned, unassessed sources may affect any action", issues)
+        self.assertTrue(sent["hold"])
+
+    def test_scope_batches_check_late_records_and_surface_failed_openings(self):
+        spec, ready, add = self.amendment_account(["r1"])
+        ids = sorted(add("r1") for _ in range(81))
+        at = self.renew()["at"]
+        reviews = {rid: dict(at=at, on=[], by="reader", because="Supplies.") for rid in ids}
+        args = dict(sources=dict(spec["sources"], notices="r1"), amendments=reviews)
+        with patch.object(account.sources, "open_records", wraps=account.sources.open_records) as opened:
+            sent = self.step(offer=dict(spec, **args))
+        self.assertEqual([len(call.args[2]) for call in opened.call_args_list], [16]*5 + [1])
+        self.assertFalse(sent["hold"])
+        self.assertFalse(self.revisit_choice(spec, sent, **args)["hold"])
+        self.assertEqual(len(sent["amendments"]), 16)
+        self.assertEqual(sent["amendment_check"]["omitted"], 65)
+        reviews[ids[-1]].update(on=["slot"])
+        self.assertEqual(self.revisit_choice(spec, ready, **args)["reopen"], ["slot"])
+
+        original = account.sources.open_records
+        def interrupted(host, pin, receipts):
+            if ids[20] in receipts:
+                raise ValueError("Attachment lookup unavailable")
+            return original(host, pin, receipts)
+
+        with patch.object(account.sources, "open_records", side_effect=interrupted):
+            waiting = self.step(offer=dict(spec, **args))
+        self.assertEqual(waiting["amendment_check"]["open"]["receipts"], ids[16:32])
+        self.assertEqual(waiting["amendment_check"]["verified"], 65)
+        self.assertIn("slot", waiting["issues"])
+        self.assertTrue(all(r["scope"] is None for r in waiting["amendments"]))
+        reviews[ids[-1]]["because"] = "a" * 1048576
+        with self.assertRaisesRegex(ValueError, "1 MiB"):
+            self.step(offer=dict(spec, **args))
 
     def test_a_report_quoting_a_saved_account_is_not_that_account(self):
         import upkeep

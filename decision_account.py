@@ -413,49 +413,85 @@ def owner_text(answer, warning, actions, holds, dependencies, assessed, note, fi
 PENDING = "Classify the configured amendments before relying on this advice."
 
 
-def amendment_gaps(host, at, entry, checked, actions, holds, external, reviews):
-    """A configured amendment need not reply to a premise or match an action watch.
+def check_scopes(host, at, actions, external, reviews, opened):
+    """Reopen every submitted receipt. A scope judgment cannot supply positive evidence."""
+    require(len(encode(reviews)) <= 1024 * 1024,
+            "amendment judgments exceed 1 MiB. Withhold advice and check independently.")
+    candidates = []
+    for rid, review in reviews.items():
+        fields(review, "by at on because", ["recorded", "current"])
+        u.strings(review["on"])
+        require(text(review["by"]) and text(review["because"]) and
+                set(review["on"]) <= actions.keys(), "give the affected actions")
+        if "recorded" in review or "current" in review:
+            text(review.get("recorded"))
+            text(review.get("current"))
+        if text(review["at"]) == at:
+            candidates.append(rid)
+    verified, reviewed = set(), set()
+    candidates.sort()
+    for start in range(0, len(candidates), 16):
+        try:
+            _, record = sources.open_records(host, at, candidates[start:start+16])
+        except stewardship.INCOMPLETE:
+            continue
+        if record["gaps"]:
+            continue
+        for rid, original in record["openings"].items():
+            review = reviews[rid]
+            recorded = original["revision"]
+            # The short form binds both readings to the recorded revision.
+            # For an older notice, require its own version AND the version
+            # against which the specialist checked its present effect.
+            if (recorded and review.get("recorded", recorded) == recorded and
+                    review.get("current", recorded) == external.get(original["source"])):
+                verified.add(rid)
+                # A deliberate opening for classification need not become a
+                # premise. Keep changed evidence, links and conditions visible.
+                if opened and opened.get(rid) == original and not original["conditions"] and not original["links"]:
+                    reviewed.add(rid)
+    return verified, reviewed
 
-    A watch obliges its action to inspect a new match. Only an assessment
-    assigned to the actions or a separate scope check says what it affects.
-    """
+
+def amendment_gaps(host, at, entry, checked, actions, holds, external, reviews, *, opened=None):
+    """A watch requires inspection for its action without settling the scope for others."""
     if not entry.get("amendments"):
-        return []
+        return {}, set()
+    route = dict(route="amendments")
     try:
-        hits = set(sources.watch(host, at, entry, dict(route="amendments")))
+        pending = set(sources.watch(host, at, entry, route)) - checked
     except stewardship.INCOMPLETE:
         for name in actions:
             holds.setdefault(name, []).append("Recheck configured amendments.")
-        return [dict(route="amendments", gap=True)]
-    pending = sorted(hits - checked)
-    require(isinstance(reviews, dict) and reviews.keys() <= set(pending), "review current amendments only")
-    result = []
-    require(len(reviews) <= 16, "split the amendment review")
-    for rid in pending:
-        review = reviews.get(rid)
-        scope = actions.keys()
-        verified = False
-        if review:
-            fields(review, "by at on because")
-            u.strings(review["on"])
-            require(text(review["by"]) and text(review["because"]) and
-                    set(review["on"]) <= scope, "give the affected actions")
-            try:
-                _, record = sources.open_records(host, at, [rid])
-                original = record["openings"][rid]
-                if (review["at"] == at and not record["gaps"] and original["revision"] and
-                        external.get(original["source"]) == original["revision"]):
-                    verified = True
-                    scope = review["on"]
-            except stewardship.INCOMPLETE:
-                pass
-        for name in scope:
-            reason = "Inspect the amendment for this action." if verified else PENDING
+        return dict(amendments=[dict(route="amendments", gap=True)]), set()
+    require(isinstance(reviews, dict) and reviews.keys() <= pending, "review current amendments only")
+    if not pending:
+        return {}, set()
+    verified, reviewed = check_scopes(host, at, actions, external, reviews, opened)
+    missing = sorted(pending - verified)
+    affected = sorted(r for r in verified if reviews[r]["on"])
+    for rid in affected:
+        for name in reviews[rid]["on"]:
+            reason = "Inspect the amendment for this action."
             if reason not in holds.get(name, []):
                 holds.setdefault(name, []).append(reason)
-        if len(result) < 16:
-            result.append(dict(receipt=rid, scope=review if verified else None, total=len(pending)))
-    return result
+    if missing:
+        for name in actions:
+            holds.setdefault(name, []).append(PENDING)
+
+    # Preserve a compact preview even when every supplied judgment checked.
+    # Always put an unfinished check ahead of a successful one.
+    priority = missing + affected + sorted(verified - set(affected))
+    rows = [dict(receipt=rid, scope=reviews[rid] if rid in verified else None, total=len(pending))
+            for rid in priority[:16]]
+    result = dict(amendments=rows)
+    if missing or len(pending) > len(rows):
+        result["amendment_check"] = dict(at=at, read=route, total=len(pending), verified=len(verified),
+                                         unverified=len(missing), omitted=len(pending)-len(rows),
+                                         scope_digest=digest({rid: reviews[rid] for rid in verified}))
+        if missing:
+            result["amendment_check"]["open"] = dict(route="open", receipts=missing[:16])
+    return result, reviewed
 
 
 def current_text(answer, warning, actions, holds, dependencies, readings, opened, note, context):
@@ -532,8 +568,6 @@ def offer(guard, host, journal, spec, remaining=None):
     # Only the specialist's selected reasons travel. An omission here cannot
     # cover a required action input or substitute for assessing an amendment.
     selected = [sources.reason(trace, at, reason) for reason in omissions]
-    if set(summary["unassessed"]) - touched:
-        common.append("Unassigned, unassessed sources may affect any action")
     retained = touched | {r["receipt"] for r in selected}
     unused = [k for k in assessed if k not in retained or set(assessed[k].get("on", [])) - actions.keys()]
     if unused:
@@ -546,8 +580,11 @@ def offer(guard, host, journal, spec, remaining=None):
             "Coverage limited to the declared routes.")
     if summary["amendments"] == "unconfigured":
         note += " " + sources.NO_AMENDMENTS
-    amendments = amendment_gaps(host, at, guard.profile.get("entry", {}), touched & assessed.keys(),
-                                actions, holds, current, spec.get("amendments", {}))
+    review, reviewed = amendment_gaps(host, at, guard.profile.get("entry", {}), touched & assessed.keys(),
+                                      actions, holds, current, spec.get("amendments", {}), opened=opened)
+    if set(summary["unassessed"]) - touched - reviewed:
+        for name in actions:
+            holds.setdefault(name, []).append("Unassigned, unassessed sources may affect any action")
     choice.check(actions, context, context, assessed, holds)
     first, owner = current_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, opened,
                                 note, context)
@@ -561,13 +598,12 @@ def offer(guard, host, journal, spec, remaining=None):
     if context:
         packet.update(choice=context, omissions=selected)
     if spec.get("amendments"):
-        packet["amendments"] = amendments
+        packet.update(review)
     result = dict(hold=bool(holds), issues=holds, uncovered=unused, owner=owner, handoff=packet,
                   standing="Pending specialist interpretation. Check the actual answer before reliance.")
     if first:
         result["opening"] = first
-    if amendments:
-        result["amendments"] = amendments
+    result.update(review)
     pending = sorted(name for name, reasons in holds.items() if reasons == [PENDING])
     if pending:
         result["pending_scope"] = pending
@@ -667,7 +703,7 @@ def revisit(guard, args):
         return result
     packet, later, contribution = load_packet(host, at, args)
     fields(packet, "format binding at history entry by answer owner actions checks holds dependencies "
-                   "lesson premises warning coverage work", ["choice", "omissions", "amendments"])
+                   "lesson premises warning coverage work", ["choice", "omissions", "amendments", "amendment_check"])
     require(packet["format"] == FORMAT and packet["binding"] == binding(guard), "different project or audience")
     prior = text(packet["at"])
     require(position(prior, guard.host.project)[1] <= position(at, guard.host.project)[1],
@@ -778,9 +814,8 @@ def revisit(guard, args):
         changes[name] = dict(reasons=reasons, matches=matching, tracker=actual,
                              answered=bool(actual and actual["state"] == "answered"))
     holds = {name: row["reasons"] for name, row in changes.items() if row["reasons"]}
-    amendments = amendment_gaps(host, at, entry, checked, actions, holds, external, args.get("amendments", {}))
-    if amendments:
-        result["amendments"] = amendments
+    review, _ = amendment_gaps(host, at, entry, checked, actions, holds, external, args.get("amendments", {}))
+    result.update(review)
     prior_choice, current = packet.get("choice"), args.get("choice")
     choice.check(actions, prior_choice, current, readings, holds)
     for name, reasons in holds.items():

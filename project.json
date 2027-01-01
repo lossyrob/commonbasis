@@ -1577,7 +1577,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs. The planning example distinguishes a supported exclusion, a mistaken premise, a dropped condition and a judgment still unknown. The owner sees a separate condition for each supported fallback. A successor checks the exact historical display before reading current advice. The guide separates a timely request from permission to commit, and gives a fresh path for changed tasks.",
-      "sha256": "e6eaf9888c091121a120aa58c71dd86542695944cc0a9a8dd428d482282b1fe5"
+      "sha256": "e843b8a27143aada5785da5ed9267416832fa13c2943ba861e109197feb147f1"
     },
     "accountCost": {
       "source": "decision_cost.py",
@@ -1591,8 +1591,8 @@
     },
     "accountReader": {
       "source": "decision_account.py",
-      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs. Changed searches stay visible for inspection. The internal preview size cannot decide which actions require rechecking. A watch match alone cannot settle the scope of a configured amendment. The successor can inspect selected historical omissions independently of the active evidence.",
-      "sha256": "f33a16cf0e56f17d220652ae0f76e446e57916ff424ee36d4e050cb9574629f2"
+      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs. Changed searches stay visible for inspection. The internal preview size cannot decide which actions require rechecking. A watch match alone cannot settle the scope of a configured amendment. The successor can inspect selected historical omissions independently of the active evidence. Amendment scope checks bind the recorded and current revisions at one cutoff, leaving separate evidence requirements in force.",
+      "sha256": "eff270cb9089bf30784ce9d50fce0a10c55bf9e1907959af6b73a47f91bb4c7b"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1646,13 +1646,13 @@
     },
     "choiceChecks": {
       "source": "test_decision_account.py",
-      "observed": "The fixed-ground checks vary independent holds, side effects, tracker scope, authority, the decision reserve and elapsed time. Earlier displays remain available for verification.",
-      "sha256": "dbb61e9cb1f8d7bd76e4acd016d043b96b771869ef527f0250d0426f9663f462"
+      "observed": "The fixed-ground checks vary independent holds, side effects, tracker scope, authority, the decision reserve and elapsed time. Earlier displays remain available for verification. The scope checks vary which revision affects an action and interrupt a batch of openings.",
+      "sha256": "2cec2c62b027844bb8c339f5b8682197a4f7dcfda371b9c59fd05dc3ebca0da5"
     },
     "choiceCases": {
       "source": "tests/choice_case.py",
-      "observed": "The packed cases separate approval from dispatch, address checking from purchasing and the hosted launch from offline readiness. They compare the corrected advice after the task change and correction in both orders.",
-      "sha256": "79f26c03257002653e53f417dea335b9438af972d0f4c20b8b7e138cdb136587"
+      "observed": "The packed cases separate approval from dispatch, address checking from purchasing and the hosted launch from offline readiness. They compare the corrected advice after the task change and correction in both orders. Separate amendment exercises revisit the same decision through portable and saved copies across a revision and after growth to 81 notices.",
+      "sha256": "b51ab4953a55d2b8f9aa45e38491a62bdf19a4f3013a5e803699700547126439"
     }
   },
   "commitments": {

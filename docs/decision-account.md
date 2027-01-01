@@ -174,7 +174,9 @@ Replace TERMS with the opened support for the booking, authority, timing, cost o
 
 Give absolute UTC timestamps with seconds. The earliest work runs sequentially here. The supplier must receive the instruction by 15:00 UTC. Allow 20 minutes for verification, 10 for delivery and 60 for the owner to decide and return instructions. Start by **13:30 UTC**. With an explicit zero reserve, the latest start becomes 14:30. Without a known reserve omit it. No safe start follows. At the cutoff, verify current options before acting. The time and assumptions are supplied by the investigator. There is no clock watcher, contact or automatic permission.
 
-Charge only the work still owed. If a separate check has verified that the current archive failed, make a fresh offer with `"verify":0`. Delivery and the owner’s response still take 70 minutes. At 13:40 the unverified case is already at risk. The verified failure still allows a decision if delivery starts by 13:50. A matching pass removes both the lookup and the funding request. Put the decisive finding in the opening beside any caveat about earlier checks.
+Name the first task in the checked `do` line. For an offline map, keep the download paused and start checking this archive’s index by 13:30. A funding decision matters only if that check fails. Keep the condition in the timing warning too. At 13:40 the unverified case is already at risk.
+
+Charge only the work still owed. After a verified failure make a fresh offer with `"verify":0`. Start sending the result to the budget owner by **13:50 UTC**. Delivery and the owner’s response still take 70 minutes. The download stays paused while the owner chooses whether to fund a rebuild or defer. State both facts in `do`. If that advice is held, the `fallback` keeps the download paused until fresh advice. A matching pass removes both the lookup and the funding request. Put the decisive finding in the opening beside any caveat about earlier checks.
 
 Put `"needs":["install","slot"]` on the action that would dispatch the installer. A hold propagates through related actions. A request, a status and an answer all leave dependent commitments waiting for separate permission. A refusal can be an answer. Verify authorization in a fresh offer before allowing dispatch. Keep independent preparation and a non-dispatching check with the booking desk in their own actions with their own grounds. If contact or timing is in dispute, include only what the independent check supports.
 
@@ -186,21 +188,30 @@ On `revisit-account`, include the current `choice` beside `shown`, `sources` and
 
 To carry a deliberate omission, first open and assess its source. Put up to sixteen [reason selectors](discovery-guide.md#leave-one-reason) in `offer.omissions`. Only explicitly selected, authorized reasons belong there. The successor sees the attributed reports and source checks under `comparison.historical`. They remain leads. An omission cannot discharge an action prerequisite. Check the exception and the original, follow the related run for corrections and compare each reason with the new use. Also look for purposes absent from the earlier account.
 
-An older reader can refuse a scoped draft. Start a fresh account with its approved reader and verify the actual decision from originals. Never remove fields to force acceptance. A current reader can still check the earlier labelled or unlabelled display. When an older opening lost timing under a hold, verify the remaining window independently.
+An older reader can refuse a draft with a scoped choice or amendment judgments. Start a fresh account with its approved reader and verify the actual decision from originals. Never remove fields to force acceptance. A current reader can still check the earlier labelled or unlabelled display. When an older opening lost timing under a hold, verify the remaining window independently.
 
 ### A correction without a reply
 
 The reader checks configured amendments even without an explicit action watch. A refresh compares membership. Check `coverage.inspect_routes` for changed searches. A change to an optional search calls for inspection. Its preview size never decides which actions to hold. Restart any interrupted amendments read and follow each new `next` through its last page. A `checked` route can still have unopened or unassessed hits.
 
-An unassigned hit withholds advice pending a scope check. On return, `pending_scope` lists actions awaiting classification separately from work already reopened. Inspect `amendments` for the first sixteen hits and the total. Use the amendments route to finish checking a larger set. A failed route remains a gap.
+An unassigned hit withholds advice pending a scope check. On return, `pending_scope` lists actions awaiting classification separately from work already reopened. The reply previews up to sixteen `amendments`, putting unfinished checks first, then affected actions. For an incomplete or longer list, `amendment_check` gives counts, a digest of the verified judgments and a `read` selector for the complete route. Pass its `open` selector when present to inspect up to sixteen unverified receipts. Follow the route through every page for the rest. A failed route remains a gap.
 
-After opening the original, give its current revision in `sources`. In `offer` or `revisit-account` you may supply a current scope judgment under `amendments`. For example, replace the receipt and cutoff in this object.
+Open each original and verify the current document. A source lookup can find notices at several revisions. Keep the **one current revision** per source in `sources`, for example `{"desk/changes":"r2"}`. In `offer` or `revisit-account` supply a judgment for each otherwise unassigned notice under `amendments`. Replace the receipts and current project cutoff in this example.
 
 ```json
-{"RECEIPT":{"by":"reader","at":"CURRENT_PIN","on":["east"],"because":"The date dispute applies only to the East copy."}}
+{
+  "EARLIER_RECEIPT":{"by":"reader","at":"CURRENT_PIN","recorded":"r1","current":"r2",
+                     "on":["east"],"because":"The earlier East date dispute still applies under r2."},
+  "LATER_RECEIPT":{"by":"reader","at":"CURRENT_PIN","on":[],
+                   "because":"The new notice at r2 concerns only paper supplies."}
+}
 ```
 
-Give every affected action. Use `on:[]` only for a checked, unrelated note. Verify the rationale, changed conditions, attachments and evidence of independence. A prior scope at another cutoff cannot clear the check. A successor can supply a current classification for a handoff that left scope unknown. Other holds remain in force. A new match on an explicit watch still requires that action to be checked, even if the amendment is unrelated. The match alone says nothing about other actions. Assess its scope separately. A reply disputing the entire saved handoff still requires a broader review. To settle a disputed action, open and assess the correction with its other grounds and offer the revised advice. For more than sixteen scope judgments, split the investigation or assess the action inputs directly.
+`recorded` must match the reopened original. `current` must match the version of that source you checked today. Omit both only when those versions match. Recheck at a new cutoff or changed current revision. A successor must supply fresh judgments even if the earlier ones travelled with the handoff. An older notice can still put a decision on hold. To rely on a claim for action, verify current supporting evidence separately.
+
+Give every affected action. Use `on:[]` only for a checked, unrelated notice. Verify the rationale, conditions, attachments and independence. An opening used solely to classify a simple notice can stay outside the action inputs. Changed openings, unresolved conditions and linked evidence need separate attention. Other holds remain in force. A new match on an explicit watch still requires that action to be checked, even if the amendment is unrelated. A reply disputing the entire saved handoff still requires broader review. To settle a disputed action, open and assess its current grounds and offer the revised advice.
+
+Supply all judgments together at the same cutoff. The reader reopens receipts in batches of sixteen. An incomplete batch remains unverified. Include only authorized material and keep the judgments within 1 MiB. If that is impossible, withhold the advice and check independently. Splitting the question does not narrow the configured route. The [packed exercise](../tests/choice_case.py) runs the revision and 17- and 81-record recovery cases separately with `--notices`.
 
 ### Challenge an unchanged headline
 

@@ -282,8 +282,11 @@ OFFLINE = "Release hosted and offline maps."
 SERVICE = "Keep the hosted service. It needs no local index."
 CREDIT = "Keep attribution checks."
 OMITTED = "No local index needed for the hosted service."
-UNVERIFIED = "Verify the index against this archive. Defer offline shipment pending the result."
-PAY = "The current archive failed. Decide whether to fund a rebuild or defer the download."
+UNVERIFIED = ("Keep the download paused. Start by checking this archive's index. "
+              "Only a failure calls for a funding decision.")
+PAY = ("This archive failed the index check. Keep the download paused. Start by sending the result to the "
+       "budget owner. The decision to fund a rebuild or defer is still open.")
+PAUSE = "Keep the download paused until fresh advice."
 PASS = "Use the verified local index."
 PROOF = "The separate check on this archive passed."
 RECEIPT = "supplier receives instructions by 15:00 UTC on 8 January."
@@ -364,13 +367,15 @@ def maps(j, *, task_first):
                     evidence=j.ids["current"], limit=PROOF)
         else:
             mode = "protect" if status == "uncertain" else "decide"
-            use = "offline rebuild if this archive fails its index check"
-            req = request(mode, "Budget owner", use, price,
-                          "losing the rebuild rate unless the " + RECEIPT)
+            use = "funding the offline rebuild"
+            loss = "losing the rebuild rate unless the " + RECEIPT
+            if mode == "protect":
+                loss += " Funding matters only if this archive fails its index check."
+            req = request(mode, "Budget owner", use, price, loss)
             if status == "failed":
                 req["verify"] = 0  # The exact check is complete. Delivery and a decision remain.
                 req["evidence"].append(j.ids["current"])
-            actions["index"] = action(UNVERIFIED if mode == "protect" else PAY, "Defer the download.",
+            actions["index"] = action(UNVERIFIED if mode == "protect" else PAY, PAUSE,
                                       [price, *evidence], service, tracker("offline", use=req["use"]), req)
         actions["index"]["watch"].extend([dict(route="origin", value=report),
                                             dict(route="source", value="current")])
@@ -380,6 +385,9 @@ def maps(j, *, task_first):
         result = j.call(recheck(spec, ready), "next")
         j.show({"first": 7, "uncertain": 8, "passed": 9, "failed": 10}[status], result)
         assert not result["hold"] and result["reported"] == ready["handoff"]
+        if status in ("uncertain", "failed"):
+            for reply in (ready, result):
+                assert PAUSE in reply["owner"] and PAUSE not in reply["opening"]
         for text in (ready["opening"], ready["owner"], result["opening"], result["owner"]):
             assert SERVICE in text and CREDIT in text
             assert (UNVERIFIED in text) == (status == "uncertain")
@@ -391,6 +399,9 @@ def maps(j, *, task_first):
             assert (RECEIPT in text) == (status in ("uncertain", "failed"))
             assert (PROOF in text) == (status == "passed")
             assert (CORRECTION in text) == (status != "first")
+            if status in ("uncertain", "failed"):
+                assert ("if this archive fails" in text) == (status == "uncertain")
+                assert ("Budget owner must decide" in text) == (status == "failed")
             if status == "uncertain":
                 assert "No decision until verified" in text and FAILED not in text
         if status in ("uncertain", "failed"):
@@ -405,7 +416,10 @@ def maps(j, *, task_first):
                 for text in (reply["opening"], reply["owner"]):
                     assert ("Time is short" in text) == (status == "uncertain")
                     assert RECEIPT in text and use in text
+                    assert ("if this archive fails" in text) == (status == "uncertain")
                     assert (CHECKED_START in text and PAY in text) == (status == "failed")
+                    assert ("Budget owner must decide" in text) == (status == "failed")
+                    assert (PAUSE in text) == (status == "failed" and text == reply["owner"])
                     assert DUE in text and SERVICE in text and CREDIT in text
             revised = deepcopy(spec)
             revised["choice"] = later
@@ -443,6 +457,93 @@ def maps(j, *, task_first):
         assert refused["hold"] and "owner" not in refused
     previous(HOSTED)
     return comparable
+
+
+def notices(j, *, history):
+    """Recover one judged decision both from a saved receipt and from the portable copy."""
+    task = "Check which pickups can proceed."
+    east = j.add("east", "East pickup is scheduled.")
+    west = j.add("west", "West pickup is scheduled.")
+    limit = j.add("desk", "Check each desk separately.")
+    actions = dict(east=action("Use East.", "Check East.", [east], limit, tracker("east")),
+                   west=action("Use West.", "Check West.", [west], limit, tracker("west")))
+    j.host.native("rebuild-catalog")
+    readings = j.inspect(task, list(j.ids), fresh=dict(op="account", question=task, history=history))
+    spec = proposal(task, actions, readings, j.sources)
+    ids = []
+
+    def add(finding):
+        result = j.host.dispatch(finding)
+        assert result["delivery"] == "received"
+        ids.append(result["receipt"])
+
+    def inspect():
+        at = j.step(refresh=True)["at"]
+        read, seen = dict(route="amendments"), set()
+        while read:
+            page = j.step(read=read)
+            seen.update(item["receipt"] for item in page["items"])
+            read = page["next"]
+        assert not page["gaps"] and seen == set(ids)
+        for start in range(0, len(ids), 16):
+            j.step(read=dict(route="open", receipts=ids[start:start+16]))
+        return {rid: dict(at=at, by="reader", because="Supplies only.", on=[]) for rid in ids}
+
+    add(basis.plain("Paper stock changed.", "notices", "r1"))
+    first = inspect()
+    issued = dict(spec, sources=dict(j.sources, notices="r1"), amendments=first,
+                  save=dict(source="pickup/checked", revision="r1"))
+    ready = j.step(offer=issued)
+    assert not ready["hold"]
+    saved = j.save(ready)
+    original = recheck(issued, ready, history=history)
+    if history:
+        add(upkeep.finding(dict(kind="observation", subjects=["east"], source="notices", revision="r2",
+                                passage="Check East pickup again.")))
+    for count in ([2] if history else [17, 81]):
+        while len(ids) < count:
+            add(basis.plain(f"Paper supply {len(ids)}.", "notices", "r1"))
+        versions = dict(j.sources, notices="r2" if history else "r1")
+        reviews = inspect()
+        if history:
+            reviews[ids[0]].update(recorded="r1", current="r2")
+        missing = sorted(ids)[-1]
+        partial = {k: v for k, v in reviews.items() if k != missing}
+        waiting = j.call(dict(original, sources=versions, amendments=partial), "next")
+        check = waiting["amendment_check"]
+        assert check["verified"] == count - 1 and check["open"]["receipts"] == [missing]
+        assert waiting["pending_scope"] == ["east", "west"]
+        assert j.step(read=check["open"])["originals"][0]["receipt"] == missing
+        if history:
+            reviews[ids[1]].update(on=["east"], because="Pickup at East only.")
+        current = dict(sources=versions, amendments=reviews)
+        sent = j.step(offer=dict(spec, **current))
+        expected = ["east"] if history else []
+        assert sorted(sent["issues"]) == expected
+        if not history:
+            assert len(sent["amendments"]) == 16 and sent["amendment_check"]["verified"] == count
+            assert sent["amendment_check"]["omitted"] == count - 16
+        portable = dict(original, **current)
+        stored = dict(portable, receipt=saved)
+        del stored["handoff"]
+        for command in (portable, stored):
+            back = j.call(command, "next")
+            assert back["reported"] == ready["handoff"] and back["reopen"] == expected
+            assert back["unchanged"] == (["west"] if history else ["east", "west"])
+            assert back["opening"] == sent["opening"]
+        moved = dict(versions, notices="r3")
+        later = j.call(dict(stored, sources=moved), "next")
+        assert later["pending_scope"] == ["east", "west"]
+        if history:
+            # The specialist reports checking the desk's updated instruction
+            # at r3. Old scopes cannot travel forward as proof of resolution.
+            checked = {rid: dict(reviews[rid], recorded=version, current="r3", on=[],
+                                 because="The desk withdrew the extra check at r3.")
+                       for rid, version in zip(ids, ["r1", "r2"])}
+            assert not j.step(offer=dict(spec, sources=moved, amendments=checked))["hold"]
+            for command in (portable, stored):
+                recovered = j.call(dict(command, sources=moved, amendments=checked), "next")
+                assert not recovered["hold"] and recovered["unchanged"] == ["east", "west"]
 
 
 def ordering(j):
@@ -492,6 +593,7 @@ if __name__ == "__main__":
     parser.add_argument("--legacy", type=Path, help="trusted unmodified f7108d60 pack")
     parser.add_argument("--postgres", action="store_true")
     parser.add_argument("--fixed", action="store_true", help="run the fixed-ground cases separately")
+    parser.add_argument("--notices", action="store_true", help="run only the amendment scope and recovery controls")
     parser.add_argument("--view", choices=["opening", "owner"], help="print one current view only")
     parser.add_argument("--episode", type=int, choices=range(1, 13))
     args = parser.parse_args()
@@ -502,6 +604,10 @@ if __name__ == "__main__":
         if not args.fixed:
             cases.extend([("task-first", lambda j: maps(j, task_first=True)),
                           ("correction-first", lambda j: maps(j, task_first=False))])
+        if args.notices:
+            if args.fixed or args.episode:
+                parser.error("run --notices separately")
+            cases = [("versions", lambda j: notices(j, history=True)), ("growth", lambda j: notices(j, history=False))]
         if args.episode:
             cases = [cases[0 if args.episode < 7 else 3 if args.episode in (10, 12) else 2]]
         displays = []
