@@ -214,6 +214,45 @@ class Reading(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.step(offer=spec)
 
+    def test_an_initial_time_hold_is_rechecked_without_losing_the_window(self):
+        spec = self.reservation()
+        slot = spec["actions"]["slot"]
+        short = dict(spec["choice"], now="2027-01-01T13:40:00Z")
+        cutoff = dict(short, now=slot["request"]["deadline"])
+        sent = self.step(offer=dict(spec, choice=short))
+        again = self.revisit_choice(spec, sent, choice=short)
+        self.assertEqual(again["opening"], sent["opening"])
+        self.assertEqual(again["changes"]["slot"]["reasons"], sent["issues"]["slot"])
+        for line in ("Time is short.", "dispatcher", "15:00:00Z", "the morning slot."):
+            self.assertIn(line, again["opening"])
+            self.assertIn(line, again["owner"])
+        reached = self.step(offer=dict(spec, choice=cutoff))
+        for prior in (sent, reached):
+            now = self.revisit_choice(spec, prior, choice=cutoff)
+            self.assertEqual(now["opening"], reached["opening"])
+            self.assertIn("cutoff has been reached", now["owner"])
+            self.assertNotIn("Time is short.", now["owner"])
+        trackers = {k: v["tracker"] for k, v in spec["actions"].items()}
+        trackers["slot"] = dict(slot["tracker"], revision="r2", state="answered", answer="Decline.")
+        retired = self.revisit_choice(spec, sent, choice=short, trackers=trackers)
+        self.assertEqual(retired["retired"], ["slot"])
+        self.assertNotIn("Time is short.", retired["owner"])
+        self.assertIn("No repeat request", retired["opening"])
+        # An answer does not settle a separate source dispute.
+        disputed = self.step(offer=dict(spec, choice=short, sources=dict(spec["sources"], fix="later")))
+        held = self.revisit_choice(spec, disputed, choice=short, trackers=trackers)
+        self.assertIn("slot", held["reopen"])
+        self.assertNotIn("15:00:00Z", held["owner"])
+        self.assertNotIn("retired", held)
+
+        slot["request"].pop("reserve")
+        missing = self.step(offer=spec)
+        self.assertIn("No safe start", self.revisit_choice(spec, missing)["opening"])
+        slot["request"]["reserve"] = 60
+        slot["tracker"]["use"] = "evening"
+        mismatch = self.step(offer=spec)
+        self.assertIn("Verify the current tracker", self.revisit_choice(spec, mismatch)["opening"])
+
     def test_wrong_scope_disputed_time_and_verified_answer(self):
         spec = self.reservation()
         slot = spec["actions"]["slot"]
@@ -474,24 +513,45 @@ class Reading(unittest.TestCase):
         self.assertFalse(self.step(read=selector)["items"])
         ready = self.step(offer=offer)
         self.assertFalse(ready["hold"])
-        for count in (12, 13):
+        watched = deepcopy(offer)
+        watched["actions"]["pickup"]["watch"] = [dict(route="source", value="notices")]
+        watching = self.step(offer=watched)
+        self.assertFalse(watching["hold"])
+        for count in (1, 12, 13):
             while len(store.rows) < count:
                 record = dict(kind="observation", subjects=["desk"], source="notices", revision="v1",
-                              passage="Verify booking." if not store.rows else "Office supplies.")
+                              passage="Verify booking." if len(store.rows) == 1 else "Office supplies.")
                 store.dispatch(upkeep.finding(record))
             self.g.initial = self.feed.head()["pin"]
             current = self.step(refresh=True)
             self.assertEqual(current["coverage"]["inspect_routes"], [selector])
             self.assertEqual(self.step(offer=offer)["pending_scope"], sorted(offer["actions"]))
             scopes = {row["receipt"]: dict(by="reader", at=current["at"], because="Checked the original.",
-                       on=["slot"] if row["event"] == 1 else []) for row in store.rows}
+                       on=["slot"] if row["event"] == 2 else []) for row in store.rows}
+            affected = set() if count == 1 else {"slot"}
             args = dict(sources=dict(offer["sources"], notices="v1"), amendments=scopes)
             revised = self.step(offer=dict(offer, **args))
-            self.assertEqual(set(revised["issues"]), {"slot"})
+            self.assertEqual(set(revised["issues"]), affected)
             self.assertEqual(revised["coverage"]["inspect_routes"], [selector])
             returned = self.revisit_choice(offer, ready, **args)
-            self.assertEqual(returned["reopen"], ["slot"])
-            self.assertEqual(returned["unchanged"], ["pickup", "shorten"])
+            self.assertEqual(set(returned["reopen"]), affected)
+            self.assertEqual(set(returned["unchanged"]), offer["actions"].keys() - affected)
+
+            # A route on pickup does not classify a match for the slot.
+            waiting = self.revisit_choice(watched, watching)
+            self.assertEqual(waiting["reopen"], ["pickup"])
+            self.assertEqual(waiting["pending_scope"], ["shorten", "slot"])
+            for reply in (self.step(offer=watched), waiting):
+                self.assertNotIn("dispatcher must decide", reply["opening"])
+                self.assertIn("Scope is unknown", reply["owner"])
+            both = self.step(offer=dict(watched, **args))
+            self.assertEqual(set(both["issues"]), {"pickup"} | affected)
+            scoped = self.revisit_choice(watched, watching, **args)
+            self.assertEqual(set(scoped["reopen"]), {"pickup"} | affected)
+            self.assertEqual(set(scoped["unchanged"]), {"shorten", "slot"} - affected)
+            for reply in (both, scoped):
+                for field in ("opening", "owner"):
+                    self.assertEqual("dispatcher must decide" in reply[field], not affected)
 
     def test_a_report_quoting_a_saved_account_is_not_that_account(self):
         import upkeep

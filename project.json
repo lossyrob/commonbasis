@@ -1577,7 +1577,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs. The planning example distinguishes a supported exclusion, a mistaken premise, a dropped condition and a judgment still unknown. The owner sees a separate condition for each supported fallback. A successor checks the exact historical display before reading current advice. The guide separates a timely request from permission to commit, and gives a fresh path for changed tasks.",
-      "sha256": "662bfac5dd9a2ef27e8edb957c29d81cc0789b41233df199f92a953a8b0d5a99"
+      "sha256": "c1876b3012ae1ca1cc7a3883a3fe464bce529c4b5d58da91fd945b64719937c5"
     },
     "accountCost": {
       "source": "decision_cost.py",
@@ -1591,8 +1591,8 @@
     },
     "accountReader": {
       "source": "decision_account.py",
-      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs. Changed searches stay visible for inspection. The internal preview size cannot decide which actions require rechecking. The successor also checks unmatched configured amendments and can inspect selected historical omissions independently of the active evidence.",
-      "sha256": "14abbdbe339f113f9a28904ce559d9557916cd81c24b965ebc9e2219e7e37c03"
+      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs. Changed searches stay visible for inspection. The internal preview size cannot decide which actions require rechecking. A watch match alone cannot settle the scope of a configured amendment. The successor can inspect selected historical omissions independently of the active evidence.",
+      "sha256": "f33a16cf0e56f17d220652ae0f76e446e57916ff424ee36d4e050cb9574629f2"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1607,7 +1607,7 @@
     "planningCases": {
       "source": "tests/planning_case.py",
       "observed": "In the scripted manifest exercise, both restores pass. An ordinary note after event 512 prompts a pickup check. A separate timely copy spares one shift, and a later challenge reopens only that shift. A different reader finds the reported question and verifies its inputs. A bare instruction to hold installation had appeared beside a recommendation to continue it. The exercise now checks the active and conditional roles, including a fallback shared by the two teams. The standalone variation checks an unrelated amendment and a separate challenge to the East copy without a reply or watch.",
-      "sha256": "c24ee6d082bb26e2658b2b5093421a66abb56ec8688495b6484990e3e834c79f"
+      "sha256": "79961f405f9da834cd0aafde639c633ec591f03f3d6c0f60f5ac90e3546de255"
     },
     "lookupChecks": {
       "source": "test_account_reuse.py",
@@ -1642,17 +1642,17 @@
     "choiceReader": {
       "source": "decision_choice.py",
       "observed": "Scoped instructions depend on checked actions. The reader computes a latest start under explicit sequential reserves, keeps tentative timing separate and treats a tracker answer as distinct from authority.",
-      "sha256": "c5c734b3491ec855523704630e3b9f67b648cdb35fecc0a9311252af02c55fc3"
+      "sha256": "61fa49f607589017c0f972ffd7a7904b3af2647f5a06897c2140e99780d0379a"
     },
     "choiceChecks": {
       "source": "test_decision_account.py",
       "observed": "The fixed-ground checks vary independent holds, side effects, tracker scope, authority, the decision reserve and elapsed time. Earlier displays remain available for verification.",
-      "sha256": "c13d1c108e1a856583119a6ab6b632ae5d76ab25696172da7d7f161617db8bc8"
+      "sha256": "dbb61e9cb1f8d7bd76e4acd016d043b96b771869ef527f0250d0426f9663f462"
     },
     "choiceCases": {
       "source": "tests/choice_case.py",
       "observed": "The packed cases separate approval from dispatch, address checking from purchasing and the hosted launch from offline readiness. They compare the corrected advice after the task change and correction in both orders.",
-      "sha256": "cf63c3d75192ecd356249936a99a9e9f207c1ec4c98ef7d57ef9e0ddc793d55d"
+      "sha256": "79f26c03257002653e53f417dea335b9438af972d0f4c20b8b7e138cdb136587"
     }
   },
   "commitments": {

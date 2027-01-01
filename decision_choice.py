@@ -62,6 +62,7 @@ LATE = "The stated cutoff has been reached. Verify current options now. No expir
 SHORT = "Time is short. Flag the risk now and verify current options before acting."
 UNKNOWN = "No decision reserve confirmed. Verify the available time now. No safe start established."
 TRACKER = "Verify the current tracker and its scope before asking again."
+RECHECK = (LATE, SHORT, UNKNOWN, TRACKER)
 TASK = "Compare the new task with purposes, earlier omissions and current evidence before offering advice."
 
 
@@ -104,7 +105,8 @@ def check(actions, original, current, readings, holds):
             elif latest and now > latest:
                 reasons.append(SHORT)
         if reasons:
-            holds.setdefault(name, []).extend(reasons)
+            existing = holds.setdefault(name, [])
+            existing.extend(reason for reason in reasons if reason not in existing)
 
     # A second pass can invalidate an earlier action via a chain of dependencies.
     # An unanswered request, a status report and an answer (possibly a
@@ -172,7 +174,7 @@ def render(actions, holds, choice, dependencies, readings, note):
                 # The old role, deadline and even the consequence may all depend on a failed source.
                 line = ("The terms or authority for " + action["request"]["use"] + " are unverified. "
                         "Check the current source and tracker now, then obtain fresh advice before acting.")
-                if len(reasons) == 1 and reasons[0] in (LATE, SHORT, UNKNOWN, TRACKER):
+                if len(reasons) == 1 and reasons[0] in RECHECK:
                     line = reasons[0]
                     if reasons[0] in (SHORT, UNKNOWN):
                         request = action["request"]

@@ -397,7 +397,10 @@ def maps(j, *, task_first):
             later = dict(spec["choice"], now=LATER)
             timed = j.call(recheck(spec, ready, choice=later), "next")
             j.show(11 if status == "uncertain" else 12, timed)
-            for reply in (j.step(offer=dict(spec, choice=later)), timed):
+            offered_later = j.step(offer=dict(spec, choice=later))
+            repeated = j.call(recheck(spec, offered_later, choice=later), "next")
+            assert repeated["reported"] == offered_later["handoff"]
+            for reply in (offered_later, timed, repeated):
                 assert reply["hold"] == (status == "uncertain")
                 for text in (reply["opening"], reply["owner"]):
                     assert ("Time is short" in text) == (status == "uncertain")

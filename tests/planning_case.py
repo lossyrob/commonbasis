@@ -323,6 +323,13 @@ def exercise(root, exe, server, reference, standalone=False):
         # Neither record replies to an action input. The owner and tracker stay quiet.
         portable = dict(req, handoff=ready["handoff"])
         del portable["receipt"]
+        # The same amendment can also hit a separate watch. Keep that
+        # obligation distinct from checking what the amendment concerns.
+        west = dict(actions["west"], watch=[dict(route="source", value="amendments")])
+        watched = dict(offer(), actions=dict(actions, west=west))
+        watching = step(offer=watched)
+        assert not watching["hold"]
+        alternate = dict(portable, handoff=watching["handoff"], shown=watching["owner"])
         quiet = host.dispatch(basis.plain("More stationery is available.", "amendments", "v1"))["receipt"]
         initial = revisit()
         assert initial["hold"] and not initial["reopen"] and not initial["unchanged"]
@@ -332,6 +339,8 @@ def exercise(root, exe, server, reference, standalone=False):
         assessment = {quiet: dict(by="reader", at=initial["at"], on=[], because="Only office supplies.")}
         cleared = revisit(amendments=assessment, sources=versions)
         assert not cleared["hold"] and SPARED in cleared["owner"]
+        quiet_only = call(dict(alternate, amendments=assessment, sources=versions), "successor")
+        assert quiet_only["reopen"] == ["west"] and SPARED in quiet_only["owner"]
         note = "East's locker receipt is for another day. Verify the date."
         correction = host.dispatch(basis.plain(note, "amendments", "v1"))["receipt"]
         stale = revisit(amendments=assessment, sources=versions)
@@ -364,6 +373,13 @@ def exercise(root, exe, server, reference, standalone=False):
         scoped = step(offer=dict(offer(), **values))
         assert set(scoped["issues"]) == {"east"} and SPARED not in scoped["owner"]
         check_owner(scoped, {"east"})
+        unknown = call(alternate, "successor")
+        assert unknown["reopen"] == ["west"] and unknown["pending_scope"] == ["east", "install"]
+        assert SPARED not in unknown["owner"]
+        for both in (step(offer=dict(watched, **values)), call(dict(alternate, **values), "successor")):
+            assert set(both.get("issues", both.get("reopen"))) == {"east", "west"}
+            assert SPARED not in both["owner"]
+            check_owner(both, {"east", "west"})
 
         # Keep the objection. A separate timely proof can still justify
         # skipping the extra check without rehabilitating the locker log.

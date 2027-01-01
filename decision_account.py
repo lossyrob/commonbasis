@@ -416,8 +416,8 @@ PENDING = "Classify the configured amendments before relying on this advice."
 def amendment_gaps(host, at, entry, checked, actions, holds, external, reviews):
     """A configured amendment need not reply to a premise or match an action watch.
 
-    An explicit watch already handles its own new matches. For an otherwise
-    unassigned hit, check scope separately. A receipt alone cannot narrow it.
+    A watch obliges its action to inspect a new match. Only an assessment
+    assigned to the actions or a separate scope check says what it affects.
     """
     if not entry.get("amendments"):
         return []
@@ -507,7 +507,6 @@ def offer(guard, host, journal, spec, remaining=None):
         common.append("Insufficient delivery time. Warn now.")
     work = work_inputs(trace, {idea for a in actions.values() for idea in a.get("covers", [])})
     scoped, checks, dependencies, touched = {}, {}, {}, set()
-    watched = set()
     for name, action in actions.items():
         ids, issues = action_check(name, action, opened, assessed, lines, current)
         issues.extend(work_gaps(action, work, current))
@@ -519,7 +518,6 @@ def offer(guard, host, journal, spec, remaining=None):
         for selector in watch:
             try:
                 hits = sources.watch(host, at, guard.profile.get("entry", {}), selector)
-                watched.update(hits)
                 checks[name].append(digest(hits))
                 unseen = set(hits) - ids
                 if unseen:
@@ -548,7 +546,7 @@ def offer(guard, host, journal, spec, remaining=None):
             "Coverage limited to the declared routes.")
     if summary["amendments"] == "unconfigured":
         note += " " + sources.NO_AMENDMENTS
-    amendments = amendment_gaps(host, at, guard.profile.get("entry", {}), touched | watched,
+    amendments = amendment_gaps(host, at, guard.profile.get("entry", {}), touched & assessed.keys(),
                                 actions, holds, current, spec.get("amendments", {}))
     choice.check(actions, context, context, assessed, holds)
     first, owner = current_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, opened,
@@ -702,6 +700,10 @@ def revisit(guard, args):
     checked = set()
     for name, action in actions.items():
         prior_holds = packet["holds"].get(name, [])
+        if "request" in action:
+            # The current clock and a verified answer can supersede a time
+            # warning. Recompute these from the same deadline and tracker.
+            prior_holds = [reason for reason in prior_holds if reason not in choice.RECHECK]
         # Recompute a provisional scope when the successor supplies a
         # classification. amendment_gaps checks every otherwise unassigned
         # hit again. Preserve actual findings and the exact earlier report.
@@ -713,7 +715,7 @@ def revisit(guard, args):
         invalid.extend(work_gaps(action, packet["work"], external))
         reasons.extend(reason for reason in invalid if reason not in reasons)
         require(sorted(ids) == packet["dependencies"][name], "check missing dependencies")
-        checked.update(ids)
+        checked.update(ids & readings.keys())
         require(1 <= len(ids) <= 64 and len(action["watch"]) <= 8, "split the decision")
         for rid in sorted(ids):
             if rid not in opened:
@@ -747,7 +749,6 @@ def revisit(guard, args):
             try:
                 before = sources.watch(old, prior, entry, selector)
                 current = sources.watch(host, at, entry, selector) if prior != at else before
-                checked.update(current)
                 if digest(before) != packet["checks"][name][i]:
                     reasons.append("Prior route differs")
                 unseen = set(before) - ids
