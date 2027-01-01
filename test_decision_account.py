@@ -171,6 +171,12 @@ class Reading(unittest.TestCase):
         self.assertNotIn("Shorten.", held["owner"])
         self.assertNotIn(first["without"], held["opening"])
         self.assertIn(action["fallback"], held["opening"])
+        # A conflicting owner draft from a previous reader cannot be trusted
+        # merely because the recipient confirms they saw those same words.
+        old = deepcopy(held["handoff"])
+        old["owner"] = held["opening"] + "\n" + choice["owner"]
+        with self.assertRaisesRegex(ValueError, "actual proposed text"):
+            account.revisit(self.g, dict(args, handoff=old, shown=old["owner"]))
         first.update(limit="alternate", evidence="outside:scope")
         self.assertIn("relevant source", str(self.step(offer=offer)["issues"]))
 

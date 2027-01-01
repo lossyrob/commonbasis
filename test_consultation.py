@@ -222,6 +222,44 @@ class Planning(unittest.TestCase):
         changed, _ = decision_account.refresh(self.guard, host, head, journal)
         self.assertEqual(changed["changed_routes"], [later])
 
+    def test_retire_obsolete_batch_only_after_a_complete_replacement_walk(self):
+        import decision_account as account
+        import design_scan
+        import planning
+        host = self.host
+        journal = dict(self.decision, at=self.pin, configured_amendments=False, trace=[])
+
+        def inspect(spec):
+            page, record = planning.inspect(self.guard, host, journal["at"], spec, journal)
+            journal["trace"].append(dict(record, at=journal["at"], read=spec))
+            return page["next"]
+
+        start = dict(route="planning")
+        page = inspect(start)
+        while page:
+            page = inspect(page)
+        new = dict(self.rows[1], event=18, receipt=str(uuid.uuid4()))
+        head = self.pin[:-2] + "18"
+        host = design_scan.Prefix(host.host, head, self.rows + [new])
+        _, check = account.refresh(self.guard, host, head, journal)
+        journal["trace"].append(check)
+        obsolete = dict(route="planning", batch=1)
+        self.assertIn(obsolete, account.coverage(journal)["unresolved_routes"])
+        more = inspect(start)
+        self.assertIn(obsolete, account.coverage(journal)["unresolved_routes"])
+        with patch.object(host, "read", side_effect=ValueError("interrupted")):
+            inspect(more)
+        self.assertTrue(account.coverage(journal)["gaps"])
+        # A new walk clears the old position without discarding the failed attempt.
+        page = inspect(start)
+        while page:
+            page = inspect(page)
+        self.assertFalse(account.coverage(journal)["gaps"])
+        self.assertTrue(check["gaps"])
+        self.assertEqual(journal["trace"][-1]["retired_batches"], [1])
+        _, again = account.refresh(self.guard, host, head, journal)
+        self.assertFalse(again["gaps"])
+
     def test_offline_rejects_unpinned_or_mixed_pages_and_never_copies_commands(self):
         import planning
         page = dict(pin=self.pin, next_after=None, unmatched=[], guide=dict(reads=[dict(args=["unsafe"])]),

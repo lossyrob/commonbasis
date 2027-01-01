@@ -1577,7 +1577,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs. The planning example distinguishes a supported exclusion, a mistaken premise, a dropped condition and a judgment still unknown.",
-      "sha256": "2577b1a0d50cd89f83b9aa1835070057497a88e50427e940281871a7dccf2fc5"
+      "sha256": "d8f126d15cfc854188f9fd440e4a5ab992a83c6d0ff6f86f3c3e485904b16f8d"
     },
     "accountCost": {
       "source": "decision_cost.py",
@@ -1592,7 +1592,7 @@
     "accountReader": {
       "source": "decision_account.py",
       "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation.",
-      "sha256": "d765946a9deb13bd371d25d932f8c09281f10da72aded7f9aebdfa153c554630"
+      "sha256": "939dbaf9dd08e16c594775072710377254499264f49559e404b248f6e5d36b7c"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1602,12 +1602,12 @@
     "planningReader": {
       "source": "planning.py",
       "observed": "A specialist can follow purpose words into ordinary notes and attributed prior questions. Search batches expose their routes and leads. The offline helper reads no project and cannot verify supplied pages.",
-      "sha256": "582251300f60a2ea675167f58b32bb50edf5813100134c4289e353ae6c346d93"
+      "sha256": "e7075387cbc5d15f7ecb676d311a30e011e3bd7af0a23112678745c9694c9a4a"
     },
     "planningCases": {
       "source": "tests/planning_case.py",
       "observed": "In the scripted manifest exercise, both restores pass. An ordinary note after event 512 prompts a pickup check. A separate timely copy spares one shift, and a later challenge reopens only that shift. A different reader finds the reported question and verifies its inputs.",
-      "sha256": "e0d22beae8d4398b750298972c02bfd2828f6234c402f99db0f9b21f17036a26"
+      "sha256": "9e01538cf04a337fe14732964dc06cd3ea62cfd3a05494d6aaca981230d42c51"
     }
   },
   "commitments": {

@@ -251,6 +251,13 @@ def exercise(root, exe, server, reference):
     assert not ready["hold"], ready["issues"]
     assert all(line in ready["owner"] for line in (SPARED, LATE, INSTALL))
     assert "draft" in ready
+    changed_install = dict(sources, installation="v2")
+    guarded = step(offer=dict(offer(warning="Check versions first."), sources=changed_install))
+    assert set(guarded["issues"]) == {"install"}
+    assert guarded["opening"].startswith("Check versions first.")
+    assert "Hold installation." in guarded["owner"] and "Continue installation." not in guarded["owner"]
+    assert all(line in guarded["owner"] for line in (SPARED, LATE, LIMIT))
+    assert "Continue installation." in ready["opening"]
     # Save once. Both readers use the exact same contributed receipt and independently discover it.
     writer = reader(primary, "writer")
     assert invoke(primary, writer, ready["draft"], error=True)["hold"]
@@ -275,6 +282,16 @@ def exercise(root, exe, server, reference):
 
     same = revisit()
     assert not same["hold"] and same["reported"]["lesson"] == LESSON
+    for args in (dict(sources=changed_install),
+                 dict(sources=changed_install, handoff=guarded["handoff"], shown=guarded["owner"])):
+        if "handoff" in args:
+            result = call(dict({k: v for k, v in req.items() if k != "receipt"}, **args), "successor")
+        else:
+            result = revisit(**args)
+        assert result["reopen"] == ["install"]
+        assert all(line in result["owner"] for line in (SPARED, LATE, LIMIT, "Hold installation."))
+        assert "Continue installation." not in result["owner"] and INSTALL not in result["owner"]
+        assert result["owner"].startswith(result["opening"])
     for label, values in (("Changed", dict(sources, locker="v3")), ("Unavailable", dict(sources, locker=None)),
                           ("Unchecked", {k: v for k, v in sources.items() if k != "locker"})):
         result = revisit(sources=values)

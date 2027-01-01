@@ -124,6 +124,27 @@ def prior(value):
         return labels, sorted(u.links(value))
 
 
+def retired(trace, pin, spec, version, count):
+    """Only a complete, gap-free replacement walk can retire older batch positions."""
+    older = [step for step in trace if step.get("read", {}).get("route") == "planning"]
+    obsolete = {step["read"].get("batch", 0) for step in older} - set(range(count))
+    if not obsolete:
+        return []
+    # Walk back from the final page through the actual offered continuations.
+    # A refresh, partial retry or a changed term partition cannot join two walks.
+    for step in reversed(trace):
+        if not spec.get("batch") and not spec.get("offset"):
+            return sorted(obsolete)
+        if "rechecks" in step:
+            return []
+        if step.get("read", {}).get("route") == "planning":
+            if (step.get("at") != pin or step.get("gaps") or step.get("expansion") != version
+                    or step.get("continuation") != spec):
+                return []
+            spec = step["read"]
+    return []
+
+
 def inspect(guard, host, pin, spec, journal):
     """Search direct reports, then borrow words from recorded purposes at this same cutoff."""
     fields(spec, "route", ["offset", "limit", "batch"])
@@ -233,6 +254,11 @@ def inspect(guard, host, pin, spec, journal):
                          "Check the current use, independent alternatives and exceptions. Try another clue or all "
                          "authorized history. A missing lead cannot establish safety.")
     # A changed expansion can expose a new page even if this batch has identical hits.
-    inventory = digest([sorted(rows), choices, expansions])
-    record = dict(total=len(rows), returned=[i["event"] for i in items], inventory=inventory, gaps=gaps)
+    version = digest([choices, expansions])
+    record = dict(total=len(rows), returned=[i["event"] for i in items], inventory=digest([sorted(rows), version]),
+                  gaps=gaps, expansion=version, continuation=more)
+    if not more and not gaps:
+        old = retired(journal.get("trace", []), pin, spec, version, count)
+        if old:
+            result["retired_batches"] = record["retired_batches"] = old
     return result, record

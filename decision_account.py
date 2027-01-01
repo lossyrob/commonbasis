@@ -50,6 +50,8 @@ def outstanding(trace):
     """Only a complete check of the same input replaces a gap. Preserve the earlier attempt."""
     latest = {}
     for step in trace:
+        for n in step.get("retired_batches", []):
+            latest.pop(digest(dict(route="planning", batch=n)), None)
         reasons = step.get("gaps", [])
         if "rechecks" in step:
             latest.update(step["rechecks"])
@@ -306,7 +308,12 @@ def opening(actions, holds, opened, warning):
     chunks = [warning] if warning else []
     for name in sorted(holds):
         chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
-    for name in sorted(actions.keys() - holds.keys()):
+    if holds:
+        # A specialist's free text can speak for a neighboring action.
+        # Only the checked lines of each surviving action may come through.
+        chunks.extend(actions[name]["do"] for name in sorted(actions.keys() - holds.keys()))
+        return "\n".join(dict.fromkeys(chunks))
+    for name in sorted(actions):
         action = actions[name]
         if "opening" not in action:
             continue
@@ -336,7 +343,9 @@ def owner_text(answer, warning, actions, holds, dependencies, assessed, note, fi
                 chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
         for name in sorted(actions.keys() - holds.keys()):
             action = actions[name]
-            chunks.extend([action["do"], action["fallback"]])
+            if not first:
+                chunks.append(action["do"])
+            chunks.append(action["fallback"])
             for rid in dependencies[name]:
                 a = assessed[rid]
                 chunks.extend(c["clause"] for c in [a] + a.get("parts", []) if "clause" in c)
@@ -564,6 +573,13 @@ def revisit(guard, args):
         changes[name] = dict(reasons=reasons, matches=matching, tracker=actual,
                              answered=bool(actual and actual["state"] == "answered"))
     reopened = sorted(name for name, row in changes.items() if row["reasons"])
+    if reopened and any("opening" in action for action in actions.values()):
+        # Keep the original proposal available for comparison under reported.
+        # Do not present its once-valid opening as the current advice.
+        holds = {name: changes[name]["reasons"] for name in reopened}
+        first = opening(actions, holds, opened, packet["warning"])
+        result.update(opening=first, owner=owner_text(packet["answer"], packet["warning"], actions, holds,
+                       packet["dependencies"], readings, "Recheck the changed inputs before relying.", first))
     return dict(result, before=prior, contribution=contribution, reported=packet, changes=changes, reopen=reopened,
                 unchanged=sorted(actions.keys()-set(reopened)), replies=later, reads=reads,
                 hold=bool(reopened), amendment_notice=notice, scope="Compare the reported grounds and tracker directly. "
@@ -625,6 +641,8 @@ def refresh(guard, host, at, journal):
     # matches; do not substitute a different random sample for a prior one.
     routes = {}
     for step in trace:
+        for n in step.get("retired_batches", []):
+            routes.pop(digest(dict(route="planning", batch=n)), None)
         spec = step.get("read")
         if "inventory" in step and spec["route"] != "sample":
             selector = route_key(spec)
