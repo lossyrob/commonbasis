@@ -63,9 +63,9 @@ The design reader has no lookup to ask which events are left out. It counts the 
 | `all`, `sample` | All |
 | First work comparison at a cutoff | All, once, to reconstruct and keep the interpretation |
 | Later work comparison at that cutoff | None, while that interpretation is kept |
-| `offer` | The events its watches match |
+| `offer` | The watch and configured amendment matches, plus attachments when checking amendment scope |
 | `refresh` | The originals opened so far with their attachments, and the matches of the recorded routes. A recorded `all` route decodes all. |
-| Successor check | A contributed account named by receipt, the named inputs with their attachments and the watch matches |
+| Successor check | A contributed account named by receipt, named inputs and selected historical omissions with their attachments, watch and configured amendment matches, and attachments for checked amendment scopes |
 | `weigh`, `screen`, `assess`, `trail` | None. These read no history. |
 | Any history request whose cutoff includes a [left-out declaration](#what-the-lookup-leaves-to-each-request) | That declaration as well, each time |
 | Work comparison at such a cutoff | The left-out declarations and the records the design inventory reaches, each time |

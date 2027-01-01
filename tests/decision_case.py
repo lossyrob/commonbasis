@@ -386,18 +386,40 @@ def exercise(root, exe, server, forced=False):
     assert review["reopen"] == [receipt(520)] == review["coverage"]["unassessed"]
     assert {"route": "amendments"} in review["changed_routes"]
     assert amended["receipt"] in review["coverage"]["unopened_links"]
-    held = step(offer=handoff)
+    # The direct link and watch require a shared recheck. Neither proves
+    # whether the correction affects the separate installation decision.
+    waiting = step(offer=handoff)
+    pending = call(request, second)
+    assert pending["reopen"] == ["shared"] and not pending["unchanged"]
+    for reply in (waiting, pending):
+        assert reply["pending_scope"] == ["install"]
+        assert KEEP not in reply["owner"] and WORK not in reply["owner"]
+    broad = call(dict(op="account", question="What has changed?", history=True), second)
+    for route in (dict(route="amendments"), dict(route="reverse", value=receipt(520))):
+        got = call(dict(op="account", journal=broad["journal"], read=route), second)
+        assert got["items"][0]["receipt"] == amended["receipt"]
+    extra = len(costs)
+    rid = amended["receipt"]
+    opened = call(dict(op="account", journal=broad["journal"], read=dict(route="open", receipts=[rid])), second)
+    original, = opened["originals"]
+    assert opened["at"] == review["at"] == pending["at"]
+    assert original["receipt"] == rid and original["value"]["previous"] == receipt(520)
+    assert original["value"]["passage"] == "Check scope."
+    scope = dict(by="reviewer", at=opened["at"], on=["shared"],
+                 because="The shared purpose changed. Installation has its own job and archive evidence.")
+    checked = dict(sources=dict(sources, **{"new/name": "v2"}), amendments={rid: scope})
+    held = step(offer=dict(handoff, **checked))
     assert set(held["issues"]) == {"shared"} and KEEP in held["owner"]
-    moved = call(request, second)
+    moved = call(dict(request, **checked), second)
     assert moved["reopen"] == ["shared"] and moved["unchanged"] == ["install"]
     assert moved["reported"]["owner"] == sent["owner"] and "opening" not in moved
     assert "Hold (shared). " + FALLBACK in moved["owner"] and WORK not in moved["owner"]
     assert "Only if install is on hold — " + FALLBACK in moved["owner"] and KEEP in moved["owner"]
     assert moved["changes"]["shared"]["matches"][0]["added"] == [amended["receipt"]]
-    broad = call(dict(op="account", question="What has changed?", history=True), second)
-    for route in (dict(route="amendments"), dict(route="reverse", value=receipt(520))):
-        got = call(dict(op="account", journal=broad["journal"], read=route), second)
-        assert got["items"][0]["receipt"] == amended["receipt"]
+    extra_calls = costs[extra:]
+    print("Scope check included in the totals", host.base[2], len(extra_calls), "participant requests",
+          sum(c["native"]["calls"] for c in extra_calls), "native calls",
+          sum(c["response_bytes"]+c["request_bytes"] for c in extra_calls), "participant bytes", flush=True)
     # Native amendments can apply to disjoint passages on one receipt.
     target = run("note", "Keep fast. Keep slow. Keep audit.", "--source", "disjoint", "--revision", "1")["receipt"]
     parts = {}

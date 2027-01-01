@@ -102,7 +102,7 @@ def narrow(program, host, pin):
     assert {514, 515} <= {i["event"] for i in offline(page=page, at=pin)["leads"]}
 
 
-def exercise(root, exe, server, reference):
+def exercise(root, exe, server, reference, standalone=False):
     home = root / "home"
     _, run, select = client(home, exe, server, "postgres")
     run("migrate")
@@ -319,19 +319,111 @@ def exercise(root, exe, server, reference):
     run("note", "Other business.", "--source", "maintenance", "--revision", "v1")
     assert step(offer=offer())["hold"] and not step(refresh=True)["reopen"]
     assert not step(offer=offer())["hold"]
-    disputed = host.dispatch(upkeep.finding(dict(kind="objection", subjects=["audit"], refs=[copy],
-        source="auditor", revision="v3", passage="Different day.", proposition="Receipt does not cover this shift.",
-        scope="East only.", check="Inspect the date.")))
-    changed = revisit()
-    assert changed["reopen"] == ["east"] and changed["unchanged"] == ["install", "west"]
-    check_owner(changed, {"east"})
-    assert changed["reported"]["owner"] == ready["owner"]
-    assert changed["changes"]["east"]["matches"][0]["added"] == [disputed["receipt"]]
-    assert step(refresh=True)["reopen"] == [copy]
-    held = step(offer=offer())
-    assert set(held["issues"]) == {"east"} and SPARED not in held["owner"]
-    check_owner(held, {"east"})
-    assert INSTALL in held["owner"] and LATE in held["owner"] and FALLBACK in held["owner"]
+    if standalone:
+        # Neither record replies to an action input. The owner and tracker stay quiet.
+        portable = dict(req, handoff=ready["handoff"])
+        del portable["receipt"]
+        # The same amendment can also hit a separate watch. Keep that
+        # obligation distinct from checking what the amendment concerns.
+        west = dict(actions["west"], watch=[dict(route="source", value="amendments")])
+        watched = dict(offer(), actions=dict(actions, west=west))
+        watching = step(offer=watched)
+        assert not watching["hold"]
+        alternate = dict(portable, handoff=watching["handoff"], shown=watching["owner"])
+        quiet = host.dispatch(basis.plain("More stationery is available.", "amendments", "v1"))["receipt"]
+        initial = revisit()
+        assert initial["hold"] and not initial["reopen"] and not initial["unchanged"]
+        assert initial["pending_scope"] == sorted(actions) and SPARED not in initial["owner"]
+        assert "Scope is unknown" in initial["owner"] and "Hold installation." not in initial["owner"]
+        versions = dict(sources, amendments="v1")
+        assessment = {quiet: dict(by="reader", at=initial["at"], on=[], because="Only office supplies.")}
+        cleared = revisit(amendments=assessment, sources=versions)
+        assert not cleared["hold"] and SPARED in cleared["owner"]
+        quiet_only = call(dict(alternate, amendments=assessment, sources=versions), "successor")
+        assert quiet_only["reopen"] == ["west"] and SPARED in quiet_only["owner"]
+        note = "East's locker receipt is for another day. Verify the date."
+        correction = host.dispatch(basis.plain(note, "amendments", "v1"))["receipt"]
+        stale = revisit(amendments=assessment, sources=versions)
+        assert stale["hold"] and SPARED not in stale["owner"]
+        renewed = step(refresh=True)
+        assert not renewed["reopen"] and {"route": "amendments"} in renewed["changed_routes"]
+        unassigned = step(offer=offer())
+        assert unassigned["pending_scope"] == sorted(actions)
+        assert SPARED not in unassigned["owner"] and "Hold installation." not in unassigned["owner"]
+        partial = step(read=dict(route="amendments", limit=1))
+        assert partial["items"][0]["receipt"] == quiet and partial["coverage"]["amendments"] == "incomplete"
+        # The default refresh page could fit both rows, but shows neither.
+        refreshed = step(refresh=True)
+        assert refreshed["coverage"]["amendments"] == "incomplete" and refreshed["gaps"]
+        matches = step(read=dict(route="amendments"))
+        assert matches["coverage"]["amendments"] == "checked"
+        assert [x["receipt"] for x in matches["items"]] == [quiet, correction]
+        actual = step("successor", refresh=True)
+        originals = step("successor", read=dict(route="open", receipts=[quiet, correction]))["originals"]
+        assert originals[1]["value"]["passage"] == note and actual["at"] == stale["at"]
+        assessment[quiet]["at"] = actual["at"]
+        assessment[correction] = dict(by="reader", at=actual["at"], on=["east"], because="Only the East copy.")
+        values = dict(sources=versions, amendments=assessment)
+        pending = dict(portable, handoff=unassigned["handoff"], shown=unassigned["owner"])
+        for proposal in (req, portable, pending):
+            checked = call(dict(proposal, **values), "successor")
+            assert checked["reopen"] == ["east"] and checked["unchanged"] == ["install", "west"]
+            assert checked["reported"]["owner"] == proposal["shown"] and SPARED not in checked["owner"]
+            check_owner(checked, {"east"})
+        scoped = step(offer=dict(offer(), **values))
+        assert set(scoped["issues"]) == {"east"} and SPARED not in scoped["owner"]
+        check_owner(scoped, {"east"})
+        unknown = call(alternate, "successor")
+        assert unknown["reopen"] == ["west"] and unknown["pending_scope"] == ["east", "install"]
+        assert SPARED not in unknown["owner"]
+        for both in (step(offer=dict(watched, **values)), call(dict(alternate, **values), "successor")):
+            assert set(both.get("issues", both.get("reopen"))) == {"east", "west"}
+            assert SPARED not in both["owner"]
+            check_owner(both, {"east", "west"})
+
+        # Keep the objection. A separate timely proof can still justify
+        # skipping the extra check without rehabilitating the locker log.
+        timely = "East opened the dispatcher's independent backup at 08:16 on this shift."
+        proof = host.dispatch(basis.plain(timely, "dispatch-audit", "v1"))["receipt"]
+        step(refresh=True)
+        originals = step(read=dict(route="open", receipts=[correction, proof]))["originals"]
+        assert [item["value"]["passage"] for item in originals] == [note, timely]
+        readings[copy].update(state="conditional", clause="The locker date remains disputed.", on=["east"])
+        limit = "Do not rely on the locker receipt without verifying its date."
+        readings[correction] = dict(by="reader", state="contrary", checked="original", on=["east"],
+                                    clause=limit, because="The date affects the locker log only.")
+        readings[proof] = dict(by="reader", state="support", checked="original", clause=timely,
+                               because="Same shift, independent record and copy.")
+        updated = step(assess={k: readings[k] for k in (copy, correction, proof)})
+        sources.update(versions)
+        sources["dispatch-audit"] = "v1"
+        actions["east"]["required"].remove(copy)
+        actions["east"]["required"].append(proof)
+        actions["east"]["watch"].append(dict(route="source", value="dispatch-audit"))
+        first.update(evidence=proof, limit=timely)
+        reviews = {quiet: dict(assessment[quiet], at=updated["at"])}
+        fresh = step(offer=offer(amendments=reviews))
+        current = call(dict(portable, sources=sources, amendments=reviews, handoff=fresh["handoff"],
+                            shown=fresh["owner"]), "successor")
+        for reply in (fresh, current):
+            assert not reply["hold"] and timely in reply["opening"]
+            assert all(line in reply["owner"] for line in (SPARED, timely, limit, LATE, INSTALL))
+            assert ONLY not in reply["owner"]
+            check_owner(reply, set())
+    else:
+        disputed = host.dispatch(upkeep.finding(dict(kind="objection", subjects=["audit"], refs=[copy],
+            source="auditor", revision="v3", passage="Different day.", proposition="Receipt does not cover this shift.",
+            scope="East only.", check="Inspect the date.")))
+        changed = revisit()
+        assert changed["reopen"] == ["east"] and changed["unchanged"] == ["install", "west"]
+        check_owner(changed, {"east"})
+        assert changed["reported"]["owner"] == ready["owner"]
+        assert changed["changes"]["east"]["matches"][0]["added"] == [disputed["receipt"]]
+        assert step(refresh=True)["reopen"] == [copy]
+        held = step(offer=offer())
+        assert set(held["issues"]) == {"east"} and SPARED not in held["owner"]
+        check_owner(held, {"east"})
+        assert INSTALL in held["owner"] and LATE in held["owner"] and FALLBACK in held["owner"]
     before = call(dict(op="account", question=QUESTION, history=True, at=pin), "successor")
     assert before["at"] == pin and before["later"] != pin
     assert not step("successor", read=dict(route="source", value="locker"))["items"]
@@ -348,6 +440,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", type=Path)
     parser.add_argument("--postgres", action="store_true")
+    parser.add_argument("--standalone", action="store_true", help="test an unlinked amendment and scoped return")
     parser.add_argument("--reference", type=Path, help="trusted archive of this case with clean reconstruction")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp, (disposable_server() if args.postgres else nullcontext()) as server:
@@ -356,4 +449,4 @@ if __name__ == "__main__":
         if server:
             env.update(SIMPLEX_PG_PASSWORD=server[1]["SIMPLEX_PG_PASSWORD"])
         with patch.dict(os.environ, env):
-            exercise(root, args.client.resolve(strict=True), server, args.reference)
+            exercise(root, args.client.resolve(strict=True), server, args.reference, args.standalone)

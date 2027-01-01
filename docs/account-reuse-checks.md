@@ -4,6 +4,8 @@ On the [packed account exercise](../tests/decision_case.py) the first work compa
 
 ## Reproduce the main comparison
 
+The 52-request measurements below describe the earlier workload. The [current exercise](../tests/decision_case.py) also checks whether a renamed input affects another action. It opens the amendment and repeats the offer and saved return with its assessed scope. These three additional requests appear separately and count toward the current totals. The earlier replies changed too. Compare runs using the same exercise and display.
+
 Use a trusted native build. The scripts create disposable projects and private views. Run each command again with `--postgres` for TLS PostgreSQL through Docker.
 
 ```sh
