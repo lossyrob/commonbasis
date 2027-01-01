@@ -301,7 +301,15 @@ DIRECTION = {"now": "Direction needed now.", "before": "You can redirect this be
              "optional": "No reply needed.", "fact": "A fact is missing. No ruling needed."}
 
 
-def opening(actions, holds, opened, warning):
+def role(label, name, line, actions):
+    # An active action or a material clause can have the very same
+    # wording as a fallback. Do not silently turn either into a condition.
+    if any(line == action["fallback"] for action in actions.values()):
+        return label + " (" + name + "). " + line
+    return line
+
+
+def opening(actions, holds, opened, warning, *, legacy=False):
     """An optional first paragraph. Never carry favorable wording across a hold."""
     if not any("opening" in action for action in actions.values()):
         return ""
@@ -311,7 +319,9 @@ def opening(actions, holds, opened, warning):
     if holds:
         # A specialist's free text can speak for a neighboring action.
         # Only the checked lines of each surviving action may come through.
-        chunks.extend(actions[name]["do"] for name in sorted(actions.keys() - holds.keys()))
+        for name in sorted(actions.keys() - holds.keys()):
+            line = actions[name]["do"]
+            chunks.append(line if legacy else role("Current", name, line, actions))
         return "\n".join(dict.fromkeys(chunks))
     for name in sorted(actions):
         action = actions[name]
@@ -331,25 +341,61 @@ def opening(actions, holds, opened, warning):
     return "\n".join(chunks)
 
 
-def owner_text(answer, warning, actions, holds, dependencies, assessed, note, first=""):
-    draft = answer
-    if holds:
-        # Keep the fallback for each hold. Only recover matched lines for unaffected work.
-        chunks = []
+def clauses(name, dependencies, assessed):
+    for rid in dependencies[name]:
+        a = assessed[rid]
+        for part in [a, *a.get("parts", [])]:
+            if "clause" in part:
+                yield part["clause"]
+
+
+def contingency(name, action):
+    return "Only if " + name + " is on hold — " + action["fallback"]
+
+
+def supported_text(answer, actions, dependencies, assessed):
+    """Render declared lines in the specialist's order. One line may fill several roles."""
+    roles = {a["fallback"]: [] for a in actions.values()}
+    for name in sorted(actions):
+        action = actions[name]
+        if action["do"] in roles:
+            roles[action["do"]].append("Current (" + name + "). " + action["do"])
+        for clause in clauses(name, dependencies, assessed):
+            if clause in roles:
+                roles[clause].append("Evidence (" + name + "). " + clause)
+        roles[action["fallback"]].append(contingency(name, action))
+    lines = []
+    for raw in answer.splitlines(keepends=True):
+        line = raw.splitlines()[0]
+        if line not in roles:
+            lines.append(raw)
+        elif roles[line]:
+            # Supply each role once, even if two actions shared one line.
+            # Keep other prose and its line endings untouched.
+            lines.append("\n".join(roles[line]) + raw[len(line):])
+            roles[line] = []
+    return "".join(lines)
+
+
+def owner_text(answer, warning, actions, holds, dependencies, assessed, note, first="", *, legacy=False):
+    """Only reconstruct the old unlabelled form to verify an exact historical display."""
+    chunks = []
+    if not first and warning and (holds or not legacy):
+        chunks.append(warning)
+    if not holds:
+        chunks.append(answer if legacy else supported_text(answer, actions, dependencies, assessed))
+    else:
         if not first:
-            if warning:
-                chunks.append(warning)
             for name in sorted(holds):
                 chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
         for name in sorted(actions.keys() - holds.keys()):
             action = actions[name]
             if not first:
-                chunks.append(action["do"])
-            chunks.append(action["fallback"])
-            for rid in dependencies[name]:
-                a = assessed[rid]
-                chunks.extend(c["clause"] for c in [a] + a.get("parts", []) if "clause" in c)
-        draft = "\n".join(dict.fromkeys(chunks))
+                chunks.append(action["do"] if legacy else role("Current", name, action["do"], actions))
+            chunks.append(action["fallback"] if legacy else contingency(name, action))
+            for line in clauses(name, dependencies, assessed):
+                chunks.append(line if legacy else role("Evidence", name, line, actions))
+    draft = "\n".join(dict.fromkeys(chunks) if legacy else chunks)
     return "\n".join(line for line in (first, draft, note) if line)
 
 
@@ -466,10 +512,13 @@ def declared(packet, actions):
             readings[rid] = a
     if readings:
         assess(readings, [dict(openings=opened)])
-    first = opening(actions, packet["holds"], opened, packet["warning"])
-    require(packet["owner"] == owner_text(packet["answer"], packet["warning"], actions, packet["holds"],
-                                           packet["dependencies"], readings, packet["coverage"], first),
-            "recheck actual proposed text")
+
+    def render(legacy):
+        first = opening(actions, packet["holds"], opened, packet["warning"], legacy=legacy)
+        return owner_text(packet["answer"], packet["warning"], actions, packet["holds"], packet["dependencies"],
+                          readings, packet["coverage"], first, legacy=legacy)
+
+    require(packet["owner"] == render(False) or packet["owner"] == render(True), "recheck actual proposed text")
     return opened, readings
 
 
@@ -573,17 +622,17 @@ def revisit(guard, args):
         changes[name] = dict(reasons=reasons, matches=matching, tracker=actual,
                              answered=bool(actual and actual["state"] == "answered"))
     reopened = sorted(name for name, row in changes.items() if row["reasons"])
-    if reopened and any("opening" in action for action in actions.values()):
-        # Keep the original proposal available for comparison under reported.
-        # Do not present its once-valid opening as the current advice.
-        holds = {name: changes[name]["reasons"] for name in reopened}
-        first = opening(actions, holds, opened, packet["warning"])
-        note = "Recheck the changed inputs before relying. Coverage limited to the declared routes."
-        if notice:
-            note += " " + notice
-        owner = owner_text(packet["answer"], packet["warning"], actions, holds, packet["dependencies"],
-                           readings, note, first)
-        result.update(opening=first, owner=owner)
+    # Rebuild today's advice from the checks above. The exact earlier
+    # display stays in reported, even when it used unlabelled fallbacks.
+    holds = {name: changes[name]["reasons"] for name in reopened}
+    first = opening(actions, holds, opened, packet["warning"])
+    note = ("Recheck the changed inputs before relying. " if holds else "") + "Coverage limited to the declared routes."
+    if notice:
+        note += " " + notice
+    result["owner"] = owner_text(packet["answer"], packet["warning"], actions, holds, packet["dependencies"],
+                                 readings, note, first)
+    if first:
+        result["opening"] = first
     return dict(result, before=prior, contribution=contribution, reported=packet, changes=changes, reopen=reopened,
                 unchanged=sorted(actions.keys()-set(reopened)), replies=later, reads=reads,
                 hold=bool(reopened), amendment_notice=notice, scope="Compare the reported grounds and tracker directly. "

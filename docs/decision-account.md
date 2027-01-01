@@ -98,6 +98,17 @@ Then supply the proposed `answer`. Use actual lines for the action, fallback and
 
 Use separate actions for changes and keeps. Optional `covers` lists idea names assessed in `compare_work`. Include each covered report’s own source revision in `sources`, even if the proposal has no changes. A tracker state can also be `answered` with an `answer`, or `unavailable`. Inspect `issues` before using the returned `owner` text. A held action retains its fallback. Other supported actions retain their matched clauses. Missing assessments leave their scope uncertain. A correct quote can still have been misread. A necessary condition supplies no permission. An owner decides whether to rely and accepts risk. No reply is required.
 
+### Which fallback applies now?
+
+Use `owner` for the proposed advice. The specialist’s `answer` still contains the exact action, fallback and material clause lines for checking. A fallback is active when its own action is held. For a supported action the reader displays that same text under an explicit condition. For example, if only East is held, these two lines can appear together.
+
+```text
+Hold (east). Keep the delivery check and the existing copy.
+Only if west is on hold — Keep the delivery check and the existing copy.
+```
+
+West’s current action and its limitations still apply. Check `issues` on an offer and `changes` on a return for the reasons. If an action or evidence clause has exactly the same wording as a fallback, the reader also identifies that role. The specialist still checks the meaning of the evidence, the warning and the rest of the prose.
+
 ### Give the owner a short opening
 
 When the owner might need to redirect the plan, optionally include an `opening` inside an action. Use a brief `do` line and `reopen` condition. The specialist chooses which limit matters, which source supports it and why the existing approach could still win.
@@ -106,7 +117,7 @@ When the owner might need to redirect the plan, optionally include an `opening` 
 {"direction":"before","purpose":"Keep both shifts running.","proceed":"Installation can continue.","without":"Without direction we retain the reversible trial.","keep":"The current job still tests recovery.","limit":"An independent check remains necessary.","evidence":"OTHER","check":"Compare pickup times with expiry."}
 ```
 
-Use an opened input of this action for `evidence`. Copy its assessed clause or a condition's clause into `limit`. The complete answer must still carry every applicable condition. The `check` gives the smallest useful verification. It is optional unless the direction is `fact`. The owner can inspect the cited project event at the answer’s pin or ask about the specialist’s external label. Verify that the recipient may see every reference. The first paragraph is included in `owner`, followed by the full proposed answer and coverage. Recheck that exact text on return. If any action is held, the opening keeps warnings, the holds and their fallbacks and the supported action lines. It omits auxiliary text such as `proceed` because it could speak for a different action. Check the surviving clauses in the full owner answer. On return, `reported` is historical. When a new hold affects this kind of draft, use the updated opening and owner text. A conflicting old draft that cannot be reconstructed requires a fresh check. Send a time-sensitive warning through an authorized route before waiting on investigation.
+Use an opened input of this action for `evidence`. Copy its assessed clause or a condition's clause into `limit`. The complete answer must still carry every applicable condition. The `check` gives the smallest useful verification. It is optional unless the direction is `fact`. The owner can inspect the cited project event at the answer’s pin or ask about the specialist’s external label. Verify that the recipient may see every reference. The first paragraph is included in `owner`, followed by the proposed answer with conditional fallback labels and coverage. Recheck that exact text on return. If any action is held, the opening keeps warnings, the holds and their fallbacks and the supported action lines. It omits auxiliary text such as `proceed` because it could speak for a different action. Check the surviving clauses in the full owner answer. On return, `reported` is historical. When a new hold affects this kind of draft, use the updated opening and owner text. A conflicting old draft that cannot be reconstructed requires a fresh check. Send a time-sensitive warning through an authorized route before waiting on investigation.
 
 | Same proposal | Direction | Consequence without an answer |
 | --- | --- | --- |
@@ -138,13 +149,15 @@ Recheck external sources, time and the owner's tracker independently. Send an up
 
 ## Revisit from another profile
 
-Share only permitted material. Add optional `save` with a `source` and `revision` inside `offer` to prepare a draft for the existing contribution route. Inspect the full payload, including tracker text and proposed assessments. Check previous entries. Pass the returned `draft` to an authorized writer only when allowed. It is a pending ordinary note. Review and contribution recovery retain their existing grants. For a large or sensitive account use a sentence and an authorized reference to the decision artifact instead.
+Share only permitted material. Add optional `save` with a `source` and `revision` inside `offer` to prepare a draft for the existing contribution route. Inspect the full payload, including tracker text and proposed assessments. Check previous entries. Pass the returned `draft` to an authorized writer only when allowed. It is a pending ordinary note. Review and contribution recovery retain their existing grants. The 16,000-byte draft limit includes the rendered owner text. The reader returns `split` if the draft would be too large. For a large or sensitive account use a sentence and an authorized reference to the decision artifact instead.
 
 Use a separately authorized reader for the same project, audience, destination and history generation. Find a contributed note through the planning search or by a known locator. Give the actual displayed text as `shown`, fresh external versions and the current tracker reading for each action. Use the original history option.
 
 ```json
 {"op":"revisit-account","receipt":"NOTE-RECEIPT","shown":"EXACT OWNER TEXT","history":true,"sources":{"A":"v1","B":"v2"},"trackers":{"review":{"source":"TASK","revision":"v3","state":"open"}}}
 ```
+
+Compare the exact earlier display even when an old reader showed an unlabelled fallback. The reader checks that display against the corresponding proposal, then rechecks the sources and tracker. Giving it a relabelled version of the earlier text as `shown` holds the advice. A completed comparison returns a current `owner` even without an opening. Keep `reported.owner` and `reported.answer` as historical records. Do not pass them on as current advice. If a check stops before returning current text, keep the warning and fallback and get a fresh offer.
 
 Alternatively use `handoff` with the approved object instead of `receipt`. A contributed handoff identifies its receipt, locator, revision and contributor in `contribution`. A portable object has no such attribution. This comparison reopens the named inputs, replays matching routes and compares external labels and the owner's tracker. Inspect any new matches, missing references, changed conditions and tracker answers before contacting anyone. A still-applicable answer can spare another request. Check new purposes and alternative coverage even when nothing changed. The handoff is a report. Verify against the originals and any separate [protected return](returning.md) immediately before use. The product cannot observe delivery or actual effect from a draft.
 
@@ -164,3 +177,5 @@ The [scripted investigation](../tests/decision_case.py) uses more than 512 recei
 
 
 The [manifest case](../tests/planning_case.py) checks an ordinary note past event 512, a missed purpose despite passing restores, a separate copy for one shift, and a later challenge reopening only that use. It includes a narrow native discovery and a separately authorized example writer. The printed totals cover measured participant investigations. They exclude setup, direct discovery, the contribution, catalog rebuild, owner effort and decisions. The optional `--reference PATH` runs another trusted archive on the same sources under separate approved test profiles and compares final replies at every step, excluding journal timestamps and seals. Keep measurements from different workloads separate.
+
+The [history reuse measurements](account-reuse-checks.md) used the earlier owner display. The conditional lines and current reply on return add text. Saving an account also changes the size of the stored contribution and of later reads. Compare reconstruction with reuse on the **same** display version. Use the [second archive](account-reuse.md#force-a-clean-reconstruction) with only `CLEAN=True` as the planning reference. Earlier totals describe their original workload.

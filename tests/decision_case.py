@@ -319,6 +319,8 @@ def exercise(root, exe, server, forced=False):
     sent = step(offer=handoff)
     assert not sent["hold"], sent["issues"]
     assert sent["owner"].startswith(WORK) and sent["coverage"]["used"] is None
+    assert FALLBACK not in sent["owner"].splitlines()
+    assert all("Only if " + name + " is on hold — " + FALLBACK in sent["owner"] for name in actions)
     before = journal
     run("note", "Separate maintenance.", "--source", "elsewhere", "--revision", "1")
     waiting = step(offer=dict(handoff, warning="Check first."))
@@ -342,6 +344,7 @@ def exercise(root, exe, server, forced=False):
     fresh = call(request, second)
     assert not fresh["hold"] and fresh["changes"]["install"]["answered"], fresh["changes"]
     assert fresh["reported"]["lesson"] == handoff["lesson"]
+    assert fresh["reported"]["owner"] == sent["owner"] and FALLBACK not in fresh["owner"].splitlines()
     note = fresh["contribution"]
     assert note["receipt"] == saved["receipt"] and note["source"] == "plan/grounds" and note["actor"]
     for label, current in (("Unchecked", {k: v for k, v in sources.items() if k != "example/review"}),
@@ -387,6 +390,9 @@ def exercise(root, exe, server, forced=False):
     assert set(held["issues"]) == {"shared"} and KEEP in held["owner"]
     moved = call(request, second)
     assert moved["reopen"] == ["shared"] and moved["unchanged"] == ["install"]
+    assert moved["reported"]["owner"] == sent["owner"] and "opening" not in moved
+    assert "Hold (shared). " + FALLBACK in moved["owner"] and WORK not in moved["owner"]
+    assert "Only if install is on hold — " + FALLBACK in moved["owner"] and KEEP in moved["owner"]
     assert moved["changes"]["shared"]["matches"][0]["added"] == [amended["receipt"]]
     broad = call(dict(op="account", question="What has changed?", history=True), second)
     for route in (dict(route="amendments"), dict(route="reverse", value=receipt(520))):

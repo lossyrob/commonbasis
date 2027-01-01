@@ -31,6 +31,18 @@ LESSON = dict(question="Was a usable copy still available at pickup?",
 ORIGIN = dict(issuer="fixture", project="manifest", run="7", attempt="1")
 
 
+def check_owner(reply, held):
+    """The same words can be active for one team and conditional for its neighbor."""
+    lines = reply["owner"].splitlines()
+    for name, fallback in (("east", FALLBACK), ("west", FALLBACK), ("install", "Hold installation.")):
+        assert fallback not in lines
+        assert ("Hold (" + name + "). " + fallback in lines) == (name in held)
+        assert ("Only if " + name + " is on hold — " + fallback in lines) == (name not in held)
+    assert (INSTALL in lines) == ("install" not in held)
+    if "west" not in held:
+        assert LATE in lines and LIMIT in lines
+
+
 def report(n):
     if n in (1, 2, 3):
         idea, passage = [("delivery", PURPOSE), ("accessible", "Support a screen reader."),
@@ -216,6 +228,7 @@ def exercise(root, exe, server, reference):
                     answer="\n".join(dict.fromkeys(lines + [LIMIT])), **kwargs)
 
     duplicate = step(offer=offer())
+    check_owner(duplicate, {"east", "west"})
     assert set(duplicate["issues"]) == {"east", "west"} and "shares a reported origin" in str(duplicate["issues"])
     # Keep the repeated report visible without counting it as an independent alternative.
     for k in ("east", "west"):
@@ -225,6 +238,7 @@ def exercise(root, exe, server, reference):
     step(assess={receipt(5): readings[receipt(5)]})
     initial = step(offer=offer())
     assert not initial["hold"], initial["issues"]
+    check_owner(initial, set())
     assert initial["opening"].startswith(EARLY) and "Direction needed now." in initial["opening"]
     assert "[event 515]" in initial["opening"] and LIMIT in initial["opening"]
     ok = host.dispatch(upkeep.finding(dict(kind="observation", subjects=["east"], source="locker",
@@ -249,11 +263,13 @@ def exercise(root, exe, server, reference):
                  check="Confirm the same shift.")
     ready = step(offer=offer(save=dict(source="prior/shift", revision="v1")))
     assert not ready["hold"], ready["issues"]
+    check_owner(ready, set())
     assert all(line in ready["owner"] for line in (SPARED, LATE, INSTALL))
     assert "draft" in ready
     changed_install = dict(sources, installation="v2")
     guarded = step(offer=dict(offer(warning="Check versions first."), sources=changed_install))
     assert set(guarded["issues"]) == {"install"}
+    check_owner(guarded, {"install"})
     assert guarded["opening"].startswith("Check versions first.")
     assert "Hold installation." in guarded["owner"] and "Continue installation." not in guarded["owner"]
     assert all(line in guarded["owner"] for line in (SPARED, LATE, LIMIT))
@@ -282,6 +298,8 @@ def exercise(root, exe, server, reference):
 
     same = revisit()
     assert not same["hold"] and same["reported"]["lesson"] == LESSON
+    check_owner(same, set())
+    assert same["reported"]["owner"] == ready["owner"]
     for args in (dict(sources=changed_install),
                  dict(sources=changed_install, handoff=guarded["handoff"], shown=guarded["owner"])):
         if "handoff" in args:
@@ -289,6 +307,7 @@ def exercise(root, exe, server, reference):
         else:
             result = revisit(**args)
         assert result["reopen"] == ["install"]
+        check_owner(result, {"install"})
         assert all(line in result["owner"] for line in (SPARED, LATE, LIMIT, "Hold installation."))
         assert "Continue installation." not in result["owner"] and INSTALL not in result["owner"]
         assert result["owner"].startswith(result["opening"])
@@ -305,10 +324,13 @@ def exercise(root, exe, server, reference):
         scope="East only.", check="Inspect the date.")))
     changed = revisit()
     assert changed["reopen"] == ["east"] and changed["unchanged"] == ["install", "west"]
+    check_owner(changed, {"east"})
+    assert changed["reported"]["owner"] == ready["owner"]
     assert changed["changes"]["east"]["matches"][0]["added"] == [disputed["receipt"]]
     assert step(refresh=True)["reopen"] == [copy]
     held = step(offer=offer())
     assert set(held["issues"]) == {"east"} and SPARED not in held["owner"]
+    check_owner(held, {"east"})
     assert INSTALL in held["owner"] and LATE in held["owner"] and FALLBACK in held["owner"]
     before = call(dict(op="account", question=QUESTION, history=True, at=pin), "successor")
     assert before["at"] == pin and before["later"] != pin
