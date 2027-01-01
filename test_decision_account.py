@@ -117,6 +117,117 @@ class Reading(unittest.TestCase):
         return dict(by="investigator", actions=dict(shorten=action), sources=self.opened,
                     answer="Shorten.\nKeep the full check.\npolicy\nalternate\nfix")
 
+    def test_previous_account_facts_budget_is_preserved(self):
+        self.start()
+        facts = ["a" * 8200]
+        reply = account.handle(self.g, "account", dict(question="Proceed?", facts=facts))
+        self.assertEqual(reply["journal"]["facts"], facts)
+
+    def test_same_action_different_consequence_of_waiting_and_recheck(self):
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        action = offer["actions"]["shorten"]
+        first = action["opening"] = dict(direction="now", purpose="Avoid a missed handoff.",
+                                         limit="alternate", evidence="outside:alternate",
+                                         proceed="Installation can continue.",
+                                         without="Without approval the early slot expires.",
+                                         keep="The longer run covers older clients.",
+                                         check="Compare the two clients.")
+        urgent = self.step(offer=offer)
+        self.assertFalse(urgent["hold"])
+        first.update(direction="before", without="Without direction we use the reversible trial.")
+        choice = self.step(offer=offer)
+        self.assertFalse(choice["hold"])
+        self.assertEqual(urgent["handoff"]["answer"], choice["handoff"]["answer"])
+        for reply, timing in ((urgent, "Direction needed now."), (choice, "You can redirect")):
+            opening = reply["opening"]
+            self.assertTrue(reply["owner"].startswith(opening))
+            self.assertTrue(opening.startswith(action["do"]))
+            for line in (timing, first["purpose"], first["limit"], first["proceed"], first["keep"], first["check"],
+                         first["evidence"], action["reopen"]):
+                self.assertIn(line, opening)
+        self.assertIn("expires", urgent["opening"])
+        self.assertNotIn("expires", choice["opening"])
+        self.assertIn("reversible trial", choice["opening"])
+        args = dict(handoff=choice["handoff"], sources=offer["sources"], shown=choice["owner"],
+                    trackers=dict(shorten=action["tracker"]))
+        self.assertFalse(account.revisit(self.g, args)["hold"])
+        self.assertTrue(account.revisit(self.g, dict(args, shown=urgent["owner"]))["hold"])
+        first.update(direction="fact", check="Verify the spelling.",
+                     without="Continue with the other addresses.", proceed="Prepare the list.")
+        missing = self.step(offer=offer)
+        self.assertIn("No ruling needed.", missing["opening"])
+        self.assertIn("Verify the spelling.", missing["opening"])
+        first.update(direction="optional", without="Use the verified spelling.")
+        first.pop("check")
+        supplied = self.step(offer=offer)
+        self.assertIn("No reply needed.", supplied["opening"])
+        self.assertNotIn("Verify the spelling.", supplied["opening"])
+        self.assertEqual(supplied["handoff"]["answer"], missing["handoff"]["answer"])
+        first.update(limit="Broader than the checked limit.")
+        held = self.step(offer=offer)
+        self.assertIn("Opening loses", str(held["issues"]))
+        self.assertNotIn("Shorten.", held["owner"])
+        self.assertNotIn(first["without"], held["opening"])
+        self.assertIn(action["fallback"], held["opening"])
+        # A conflicting owner draft from a previous reader cannot be trusted
+        # merely because the recipient confirms they saw those same words.
+        old = deepcopy(held["handoff"])
+        old["owner"] = held["opening"] + "\n" + choice["owner"]
+        with self.assertRaisesRegex(ValueError, "actual proposed text"):
+            account.revisit(self.g, dict(args, handoff=old, shown=old["owner"]))
+        first.update(limit="alternate", evidence="outside:scope")
+        self.assertIn("relevant source", str(self.step(offer=offer)["issues"]))
+
+    def test_challenge_the_premise_or_repair_the_handoff_at_the_same_headline(self):
+        offer = self.verify()
+        banner = "Protect the earlier slot."
+        offer["warning"] = banner
+        other = dict(offer["actions"]["shorten"], do="Keep setup.", fallback="Wait on setup.")
+        offer["actions"]["setup"] = other
+        offer["answer"] += "\nKeep setup.\nWait on setup."
+        # Deliberately leave the decisive condition out of the answer in every trial.
+        key = "outside:scope"
+        self.step(read=dict(route="external", id="scope", source="scope", revision="v1",
+                            passage="Original", conditions=["Only here."]))
+        offer["actions"]["shorten"]["required"] = ["outside:policy", "outside:fix", key]
+        unknown = self.step(offer=offer)
+        self.assertIn("Not assessed", str(unknown["issues"]))
+        self.assertEqual(unknown["coverage"]["unassessed"], [key])
+        offer["actions"]["shorten"]["required"].remove(key)
+        treatment = self.assessments[key]
+        treatment["basis"] = ["outside:fix"]
+        # The reader checks declared dependencies, not whether "Test" proves
+        # this interpretation. A reviewer must challenge this mistaken dismissal.
+        treatment["because"] = "The test covers every site."
+        self.step(assess={key: treatment})
+        mistaken = self.step(offer=offer)
+        self.assertFalse(mistaken["hold"])
+        premise = mistaken["handoff"]["premises"][key]
+        self.assertEqual(premise["conditions"], ["Only here."])
+        self.assertEqual(premise["assessment"]["because"], "The test covers every site.")
+        self.step(assess={key: dict(by="specialist", checked="original", state="conditional",
+                                     clause="policy", parts=[dict(clause="Only here.")], on=["shorten"],
+                                     because="The limit applies.")})
+        omitted = self.step(offer=offer)
+        self.assertIn("Missing from answer", str(omitted["issues"]))
+        for held in (unknown, omitted):
+            self.assertEqual(set(held["issues"]), {"shorten"})
+            self.assertTrue(held["owner"].startswith(banner))
+            self.assertIn("Keep the full check.", held["owner"])
+            self.assertIn("Keep setup.", held["owner"])
+        self.step(read=dict(route="external", id="fix", source="fix", revision="v2",
+                            passage="Here and other sites passed independently."))
+        offer["sources"]["fix"] = "v2"
+        treatment["because"] = "Independent coverage for both sites."
+        self.step(assess={key: treatment, "outside:fix": self.assessments["outside:fix"]})
+        supported = self.step(offer=offer)
+        self.assertFalse(supported["hold"])
+        for trial in (unknown, mistaken, omitted, supported):
+            self.assertEqual(trial["handoff"]["answer"], offer["answer"])
+        self.assertEqual(supported["handoff"]["premises"]["outside:fix"]["revision"], "v2")
+
     def test_an_exclusion_needs_an_independent_basis_and_remains_revisable(self):
         offer = self.verify()
         denied = self.step(offer=offer)
@@ -217,6 +328,33 @@ class Reading(unittest.TestCase):
         self.assertIn("omitted amendment limitation", str(checked["changes"]))
         offer["actions"]["shorten"]["watch"].append(dict(route="amendments"))
         self.assertIn("Unchecked route amendments", str(self.step(offer=offer)["issues"]))
+
+    def test_reopened_owner_preserves_the_locally_verified_amendment_gap(self):
+        import decision_sources
+        offer = self.verify()
+        self.assessments["outside:scope"]["basis"] = ["outside:fix"]
+        self.step(assess=self.assessments)
+        action = offer["actions"]["shorten"]
+        offer["actions"]["other"] = dict(action, do="Keep setup.", fallback="Wait on setup.")
+        offer["answer"] += "\nKeep setup.\nWait on setup."
+        action["opening"] = dict(direction="optional", purpose="Save time.", proceed="Use the new reader.",
+                                 without="Continue.", keep="The old run works.", limit="alternate",
+                                 evidence="outside:alternate")
+        ready = self.step(offer=offer)
+        self.assertFalse(ready["hold"])
+        notice = decision_sources.NO_AMENDMENTS
+        self.assertIn(notice, ready["owner"])
+        tracker = action["tracker"]
+        later = account.revisit(self.g, dict(handoff=ready["handoff"], shown=ready["owner"],
+                                sources=offer["sources"], trackers=dict(shorten=dict(tracker, revision="v2"),
+                                                                       other=tracker)))
+        self.assertEqual(later["reopen"], ["shorten"])
+        self.assertEqual(later["amendment_notice"], notice)
+        self.assertIn(notice, later["owner"])
+        self.assertIn("Keep setup.", later["owner"])
+        self.assertNotIn("Shorten.", later["owner"])
+        self.assertNotIn("distinct leads returned", later["owner"])
+        self.assertIn("distinct leads returned", later["reported"]["owner"])
 
     def test_only_the_same_successful_check_retires_a_gap_and_preserves_its_history(self):
         offer = self.verify()

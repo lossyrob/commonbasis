@@ -7,13 +7,14 @@ import decision_cost
 import decision_sources as sources
 import design
 from investigate import digest, encode
+import planning
 from projection import position
 import stewardship
 import upkeep as u
 
 
 FORMAT = "decision-account/1"
-HEADER = "Pending specialist account v1\n"
+HEADER = planning.HEADER
 SCOPE = ("Declared coverage only. Verify meaning, independence, omissions and current authority. "
          "No clearance, contact, delivery or use is implied. Keep the trail private.")
 GUIDE = ("Pass the latest journal back with one read, weigh, assess, screen, compare_work, offer or refresh. "
@@ -39,15 +40,23 @@ def progress(guard, args, op, at, history):
                       next=None if failed else repeat, retry=repeat if failed else None)
 
 
+def route_key(spec):
+    if spec["route"] == "planning":
+        return dict(route="planning", batch=spec["batch"]) if spec.get("batch") else dict(route="planning")
+    return sources.selector(spec)
+
+
 def outstanding(trace):
     """Only a complete check of the same input replaces a gap. Preserve the earlier attempt."""
     latest = {}
     for step in trace:
+        for n in step.get("retired_batches", []):
+            latest.pop(digest(dict(route="planning", batch=n)), None)
         reasons = step.get("gaps", [])
         if "rechecks" in step:
             latest.update(step["rechecks"])
         elif "inventory" in step:
-            latest[digest(sources.selector(step["read"]))] = reasons
+            latest[digest(route_key(step["read"]))] = reasons
         elif "work" in step:
             latest[digest(dict(work=step["work"]))] = reasons
         else:
@@ -66,7 +75,7 @@ def coverage(journal):
     latest = outstanding(trace)
     gaps = sorted({g for reasons in latest.values() for g in reasons})
     amendments = latest.get(digest(dict(route="amendments")))
-    routes = [sources.selector(s["read"]) for s in trace if "inventory" in s]
+    routes = [route_key(s["read"]) for s in trace if "inventory" in s]
     unresolved = {digest(r): r for r in routes if latest.get(digest(r))}
     status = ("unconfigured" if not journal["configured_amendments"] else
               "untested" if amendments is None else "incomplete" if amendments else "checked")
@@ -108,6 +117,8 @@ def assess(items, trace):
 
 def read(guard, host, journal, spec):
     trace, at = journal["trace"], journal["at"]
+    if spec["route"] == "planning":
+        return planning.inspect(guard, host, at, spec, journal)
     if spec["route"] == "open":
         fields(spec, "route receipts")
         return sources.open_records(host, at, spec["receipts"])
@@ -171,7 +182,7 @@ def treatments(opened, assessed, ids, lines, current):
 
 def action_check(name, action, opened, assessed, lines, current):
     fields(action, "do fallback reopen alternative because required challenge independent watch tracker",
-           ["covers"])
+           ["covers", "opening"])
     issues = []
     for k in ("do", "fallback", "reopen", "alternative", "because", "independent"):
         text(action[k])
@@ -203,6 +214,20 @@ def action_check(name, action, opened, assessed, lines, current):
         issues.append("Missing direct support")
     if assessed.get(challenge, {}).get("state") == "exclude":
         issues.append("Excluded challenge. Check a relevant alternative.")
+    if "opening" in action:
+        first = action["opening"]
+        fields(first, "direction purpose proceed without keep limit evidence", ["check"])
+        require(first["direction"] in DIRECTION and len(encode(first)) <= 1024 and
+                all(text(v).splitlines() == [v] for v in first.values()), "give a short opening")
+        if first["direction"] == "fact":
+            text(first["check"])
+        rid = first["evidence"]
+        if rid not in ids or assessed.get(rid, {}).get("state") not in ("support", "conditional", "contrary"):
+            issues.append("Check the opening against a relevant source")
+        else:
+            report = assessed[rid]
+            if not any(first["limit"] == c.get("clause") for c in [report, *report.get("parts", [])]):
+                issues.append("Opening loses the assessed limitation")
     issues.extend(treatments(opened, assessed, ids, lines, current))
     if not action["watch"]:
         issues.append("No declared route for later matches")
@@ -272,21 +297,60 @@ def work_gaps(action, work, current):
                 yield f"{status} work source {locator} ({idea})"
 
 
-def owner_text(answer, warning, actions, holds, dependencies, assessed, note):
+DIRECTION = {"now": "Direction needed now.", "before": "You can redirect this before the choice.",
+             "optional": "No reply needed.", "fact": "A fact is missing. No ruling needed."}
+
+
+def opening(actions, holds, opened, warning):
+    """An optional first paragraph. Never carry favorable wording across a hold."""
+    if not any("opening" in action for action in actions.values()):
+        return ""
+    chunks = [warning] if warning else []
+    for name in sorted(holds):
+        chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
+    if holds:
+        # A specialist's free text can speak for a neighboring action.
+        # Only the checked lines of each surviving action may come through.
+        chunks.extend(actions[name]["do"] for name in sorted(actions.keys() - holds.keys()))
+        return "\n".join(dict.fromkeys(chunks))
+    for name in sorted(actions):
+        action = actions[name]
+        if "opening" not in action:
+            continue
+        first = action["opening"]
+        source = opened[first["evidence"]]
+        # Keep private locators off the opening. Report only the pinned event or
+        # the specialist's own external label. Check sharing separately.
+        cite = f'event {source["event"]}' if "event" in source else first["evidence"]
+        lines = [action["do"], DIRECTION[first["direction"]], first["purpose"], first["limit"],
+                 f'[{cite}]', first["proceed"], first["without"], first["keep"]]
+        if "check" in first:
+            lines.append(first["check"])
+        lines.append(action["reopen"])
+        chunks.append(" ".join(lines))
+    return "\n".join(chunks)
+
+
+def owner_text(answer, warning, actions, holds, dependencies, assessed, note, first=""):
     draft = answer
     if holds:
         # Keep the fallback for each hold. Only recover matched lines for unaffected work.
-        chunks = [warning] if warning else []
-        for name in sorted(holds):
-            chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
+        chunks = []
+        if not first:
+            if warning:
+                chunks.append(warning)
+            for name in sorted(holds):
+                chunks.append("Hold (" + name + "). " + actions[name]["fallback"])
         for name in sorted(actions.keys() - holds.keys()):
             action = actions[name]
-            chunks.extend([action["do"], action["fallback"]])
+            if not first:
+                chunks.append(action["do"])
+            chunks.append(action["fallback"])
             for rid in dependencies[name]:
                 a = assessed[rid]
                 chunks.extend(c["clause"] for c in [a] + a.get("parts", []) if "clause" in c)
         draft = "\n".join(dict.fromkeys(chunks))
-    return draft + "\n" + note
+    return "\n".join(line for line in (first, draft, note) if line)
 
 
 def offer(guard, host, journal, spec, remaining=None):
@@ -352,7 +416,8 @@ def offer(guard, host, journal, spec, remaining=None):
             "Coverage limited to the declared routes.")
     if summary["amendments"] == "unconfigured":
         note += " " + sources.NO_AMENDMENTS
-    owner = owner_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, note)
+    first = opening(actions, holds, opened, spec.get("warning"))
+    owner = owner_text(answer, spec.get("warning"), actions, holds, dependencies, assessed, note, first)
     packet = dict(format=FORMAT, binding=binding(guard), at=at, history=journal["history"],
                   entry=digest(guard.profile.get("entry", {})), by=text(spec["by"]), answer=answer,
                   owner=owner, actions=actions, checks=checks, holds=holds, dependencies=dependencies,
@@ -362,6 +427,8 @@ def offer(guard, host, journal, spec, remaining=None):
                             for rid, v in opened.items() if rid in touched})
     result = dict(hold=bool(holds), issues=holds, uncovered=unused, owner=owner, handoff=packet,
                   standing="Pending specialist interpretation. Check the actual answer before reliance.")
+    if first:
+        result["opening"] = first
     if "save" in spec:
         save = spec["save"]
         fields(save, "source revision")
@@ -399,8 +466,9 @@ def declared(packet, actions):
             readings[rid] = a
     if readings:
         assess(readings, [dict(openings=opened)])
+    first = opening(actions, packet["holds"], opened, packet["warning"])
     require(packet["owner"] == owner_text(packet["answer"], packet["warning"], actions, packet["holds"],
-                                           packet["dependencies"], readings, packet["coverage"]),
+                                           packet["dependencies"], readings, packet["coverage"], first),
             "recheck actual proposed text")
     return opened, readings
 
@@ -505,6 +573,17 @@ def revisit(guard, args):
         changes[name] = dict(reasons=reasons, matches=matching, tracker=actual,
                              answered=bool(actual and actual["state"] == "answered"))
     reopened = sorted(name for name, row in changes.items() if row["reasons"])
+    if reopened and any("opening" in action for action in actions.values()):
+        # Keep the original proposal available for comparison under reported.
+        # Do not present its once-valid opening as the current advice.
+        holds = {name: changes[name]["reasons"] for name in reopened}
+        first = opening(actions, holds, opened, packet["warning"])
+        note = "Recheck the changed inputs before relying. Coverage limited to the declared routes."
+        if notice:
+            note += " " + notice
+        owner = owner_text(packet["answer"], packet["warning"], actions, holds, packet["dependencies"],
+                           readings, note, first)
+        result.update(opening=first, owner=owner)
     return dict(result, before=prior, contribution=contribution, reported=packet, changes=changes, reopen=reopened,
                 unchanged=sorted(actions.keys()-set(reopened)), replies=later, reads=reads,
                 hold=bool(reopened), amendment_notice=notice, scope="Compare the reported grounds and tracker directly. "
@@ -566,14 +645,19 @@ def refresh(guard, host, at, journal):
     # matches; do not substitute a different random sample for a prior one.
     routes = {}
     for step in trace:
+        for n in step.get("retired_batches", []):
+            routes.pop(digest(dict(route="planning", batch=n)), None)
         spec = step.get("read")
         if "inventory" in step and spec["route"] != "sample":
-            selector = sources.selector(spec)
+            selector = route_key(spec)
             routes[digest(selector)] = (selector, step["inventory"])
     changed_routes = []
     for key, (selector, inventory) in routes.items():
         # Recheck decodability too. Membership alone cannot retire an unreadable-record gap.
-        _, check = sources.inspect(guard, host, at, selector, trace)
+        if selector["route"] == "planning":
+            _, check = planning.inspect(guard, host, at, selector, journal)
+        else:
+            _, check = sources.inspect(guard, host, at, selector, trace)
         rechecks[key] = check["gaps"]
         if check["gaps"] or check["inventory"] != inventory:
             changed_routes.append(selector)
@@ -598,13 +682,12 @@ def handle(guard, op, args):
         guard.authenticate(FORMAT, journal, seal)
         require(len(args.keys()-{"journal", "remaining"}) == 1, "choose one step")
     else:
-        fields(args, "question", ["at", "history", "facts", "beliefs", "remaining"])
-        for field in ("facts", "beliefs"):
-            u.strings(args.get(field, []))
+        fields(args, "question", ["at", "history", "remaining", *planning.CONTEXT])
         journal = dict(question=text(args["question"]), at=text(args.get("at", guard.initial)),
                        facts=args.get("facts", []), beliefs=args.get("beliefs", []),
                        configured_amendments=bool(guard.profile.get("entry", {}).get("amendments")),
                        history=args.get("history", False), trace=[])
+        journal.update(planning.context(args, limit=1024*1024))
     at, trace = journal["at"], journal["trace"]
     if "refresh" in args:
         require(args["refresh"] is True, "refresh at the current project cutoff")

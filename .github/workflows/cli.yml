@@ -76,6 +76,7 @@ jobs:
           python3 -B tests/design_scan_case.py target/release/commonbasis
           python3 -B tests/consultation_case.py target/release/commonbasis
           python3 -B tests/decision_case.py target/release/commonbasis
+          python3 -B tests/planning_case.py target/release/commonbasis
           python3 -B tests/resume_case.py target/release/commonbasis
           python3 -B tests/design_return.py target/release/commonbasis
 
