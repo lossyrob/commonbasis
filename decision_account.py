@@ -699,16 +699,29 @@ def refresh(guard, host, at, journal):
         spec = step.get("read")
         if "inventory" in step and spec["route"] != "sample":
             selector = route_key(spec)
-            routes[digest(selector)] = (selector, step["inventory"])
+            routes[digest(selector)] = (selector, step)
     changed_routes = []
-    for key, (selector, inventory) in routes.items():
+    for key, (selector, previous) in routes.items():
         # Recheck decodability too. Membership alone cannot retire an unreadable-record gap.
         if selector["route"] == "planning":
             _, check = planning.inspect(guard, host, at, selector, journal)
         else:
             _, check = sources.inspect(guard, host, at, selector, trace)
-        rechecks[key] = check["gaps"]
-        if check["gaps"] or check["inventory"] != inventory:
+        changed = check["inventory"] != previous["inventory"]
+        reasons = check["gaps"]
+        if selector["route"] in ("purposes", "amendments", "origin"):
+            # Refresh compares membership, but does not show a page. It
+            # cannot finish a failed or partial walk, even if its internal
+            # default page happens to fit the outstanding hits.
+            if previous["gaps"]:
+                reasons = [*reasons, "Restart the incomplete " + selector["route"] +
+                           " read and follow every next page."]
+            elif not changed and "paging_gap" in check:
+                # Only the internal preview is short. Keep any actual
+                # failure such as a newly unreadable record.
+                reasons = [reason for reason in reasons if reason != check["paging_gap"]]
+        rechecks[key] = reasons
+        if reasons or changed:
             changed_routes.append(selector)
     gaps = sorted({g for reasons in rechecks.values() for g in reasons})
     journal["at"] = at

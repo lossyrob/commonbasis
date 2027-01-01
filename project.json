@@ -1586,13 +1586,13 @@
     },
     "accountSources": {
       "source": "decision_sources.py",
-      "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff. An authorized account can request the original reports beyond the design inventory. A wide guide lookup checks bounded key batches together. An origin walk distinguishes reports of one execution from separate runs at a locator. A specialist can draft an interpretation of one assessed report.",
-      "sha256": "ee7b7c1555436352e1798f92ce7e88c9ec9b8efef2f2b94491aebbee7eb3f31d"
+      "observed": "The reader can probe a known match on the actual route, inspect related inputs and sample distinct reported origins at a pinned cutoff. An authorized account can request the original reports beyond the design inventory. A wide guide lookup checks bounded key batches together. An origin walk distinguishes reports of one execution from separate runs at a locator. A specialist can draft an interpretation of one assessed report. Unusable leads are refused before logging a retry. An unreadable candidate leaves a gap while other pages remain available.",
+      "sha256": "47d7c6bb47f878c8a30d5bcac5c72d4ce51843c4bf3bd36f7bb471a1a5bd49d7"
     },
     "accountReader": {
       "source": "decision_account.py",
-      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening.",
-      "sha256": "75de1e9fd2d1ad2f44167905a177f1b5c5a01a92f681cdc84d88c588c6c08a49"
+      "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability.",
+      "sha256": "a16521ec5eb533946cc2f1539b8cfd04abbe597d7fe8fed7d374fc4a0a55fb61"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1627,17 +1627,17 @@
     "discoveryGuide": {
       "source": "docs/discovery-guide.md",
       "observed": "A specialist can follow a lead beyond its preview and offer a checked question for another reader to challenge. The grant, cutoff and private journal still limit the investigation.",
-      "sha256": "efa4ffc9f640b8fb7437c7985e9c2725696edd26b131bbcb4b6c7854597634bb"
+      "sha256": "dd6d320d50057430bb6c3567e5c27edf73ccd42d303b29ab2e3d30521e191908"
     },
     "discoveryCases": {
       "source": "tests/discovery_case.py",
-      "observed": "The scripted exercise checks a mixed 520-pointer guide, a late correction, distinct executions, current and saved advice, and recovery of an accessibility question from an independently granted profile. A second interpretation cites a saved account with or without an earlier question.",
-      "sha256": "43c067ad0ac9b2217ab2b64956a7ec2c885ccaab3d9f2520af5b63cba3bf62c3"
+      "observed": "The scripted exercise checks a mixed 520-pointer guide, a late correction, distinct executions, current and saved advice, and recovery of an accessibility question from an independently granted profile. A second interpretation cites a saved account with or without an earlier question. The same journal still supports an offer after three invalid leads are refused.",
+      "sha256": "afbaf753489f410ac44da8a82b043f49666cbd5bcb3ebcb3d6b57b64827c6e84"
     },
     "guideWalkChecks": {
       "source": "test_discovery.py",
-      "observed": "The local checks cover the encoded guide boundary, interruption, conflicting batches, page membership after opening and a reason selected without private beliefs.",
-      "sha256": "69fa68512fab3dddb188c31b173b7cee729f9b9a922eb32d5cafa9042f70048e"
+      "observed": "The local checks cover the encoded guide boundary, interruption, conflicting batches, page membership after opening and a reason selected without private beliefs. They also check invalid leads, unreadable candidates and refresh of partial and completed walks.",
+      "sha256": "18eed79e9eb8066076ba5e90c490033f8cc2b37d23db468d01fc9b758b117183"
     }
   },
   "commitments": {

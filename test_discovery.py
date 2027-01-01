@@ -159,6 +159,96 @@ class Follow(unittest.TestCase):
                          [rid(n) for n in range(1, 6)])
         self.assertTrue(all(i["event"] == 6 for i in sources.sample(self.rows, self.trace, "untouched")))
 
+    def test_invalid_origin_preserves_the_existing_trail(self):
+        self.rows[5]["finding"] = basis.plain("No location.")
+        self.host = design_scan.Prefix(Mock(project=rid(1000)), self.at, self.rows)
+        for value in ("gate", rid(42), rid(6)):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.page(dict(route="origin", value=value))
+            with self.assertRaises(ValueError):
+                sources.watch(self.host, self.at, {}, dict(route="origin", value=value))
+        self.assertEqual(len(self.trace), 2)
+        with patch.object(self.host, "read", side_effect=OSError("interrupted")):
+            gap = self.page(self.start)
+        self.assertEqual(gap["retry"], self.start)
+        self.assertTrue(gap["gaps"])
+        self.assertEqual(self.page(gap["retry"])["total"], 4)
+
+    def test_unreadable_candidates_keep_the_walk_and_the_gap(self):
+        damaged = note(3, basis.finding(upkeep.MARK + "{", "gate", "v3"))
+        rows = [note(n, basis.plain("Date.", "gate", str(n))) if n != 3 else damaged
+                for n in range(1, 75)]
+        at = "at:" + rid(1000) + ":0:74"
+        host = design_scan.Prefix(Mock(project=rid(1000)), at, rows)
+        entry = {k: [dict(source="gate", revision="all")] for k in ("standing", "amendments")}
+        guard = SimpleNamespace(profile=dict(entry=entry), host=host)
+        for route in ("purposes", "amendments", "origin"):
+            trace, seen = [], []
+            spec = dict(route=route, limit=12)
+            if route == "origin":
+                spec["value"] = rid(1)
+            while spec:
+                page, record = sources.inspect(guard, host, at, spec, trace)
+                self.assertIn("Unreadable events [3]", page["gaps"])
+                self.assertNotIn("retry", page)
+                if page["next"]:
+                    self.assertIn(record["paging_gap"], record["gaps"])
+                trace.append(dict(record, at=at))
+                seen.extend(item["event"] for item in page["items"])
+                for item in page["items"]:
+                    if item["event"] == 3:
+                        self.assertTrue(item["incomplete"])
+                spec = page["next"]
+            first = [3, 1, 2] if route == "purposes" else [2, 3] if route == "origin" else [1, 2, 3]
+            self.assertEqual(seen, first + list(range(4, 75)))
+            self.assertEqual(page["gaps"], ["Unreadable events [3]"])
+        with self.assertRaises(sources.InvalidLead):
+            sources.inspect(guard, host, at, dict(route="origin", value=rid(3)), [])
+        with self.assertRaises(ValueError):
+            sources.watch(host, at, entry, dict(route="origin", value=rid(1)))
+
+    def test_refresh_distinguishes_complete_walks_from_unseen_pages(self):
+        rows = [note(n, basis.plain("Date.", "gate", str(n))) for n in range(1, 17)]
+        entry = {k: [dict(source="gate", revision="all")] for k in ("standing", "amendments")}
+        guard = SimpleNamespace(profile=dict(entry=entry))
+
+        def pinned(events):
+            at = "at:" + rid(1000) + ":0:" + str(len(events))
+            return design_scan.Prefix(Mock(project=rid(1000)), at, events), at
+
+        host, pin = pinned(rows)
+        guard.host = host
+        for route in ("purposes", "amendments", "origin"):
+            selector = dict(route=route)
+            if route == "origin":
+                selector["value"] = rid(1)
+            trace = []
+
+            def page(spec):
+                reply, record = sources.inspect(guard, host, pin, spec, trace)
+                trace.append(dict(record, at=pin))
+                return reply
+
+            def refresh(events, steps):
+                current, at = pinned(events)
+                return account.refresh(guard, current, at, dict(at=pin, trace=steps))[0]
+
+            first = page(dict(selector, limit=5))
+            _, opening = sources.open_records(host, pin, [rid(i) for i in range(10, 17)])
+            partial = refresh(rows, [*trace, opening])
+            self.assertTrue(partial["gaps"])
+            self.assertEqual(partial["changed_routes"], [selector])
+            while first["next"]:
+                first = page(first["next"])
+            for events in (rows, rows + [note(17, basis.plain("Other."))]):
+                result = refresh(events, trace)
+                self.assertEqual(result["gaps"], [])
+                self.assertEqual(result["changed_routes"], [])
+            moved = refresh(rows + [note(17, basis.plain("Date.", "gate", "17"))], trace)
+            self.assertEqual(moved["changed_routes"], [selector])
+            damaged = [*rows[:-1], note(16, basis.finding(upkeep.MARK + "{", "gate", "16"))]
+            self.assertEqual(refresh(damaged, trace)["gaps"], ["Unreadable events [16]"])
+
     def test_no_mix_after_refresh_no_guess_on_failure(self):
         first = self.page(self.start)
         self.trace.append(dict(rechecks={}))

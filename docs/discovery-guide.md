@@ -16,7 +16,7 @@ Send the decision alone. Follow the returned `account` for purposes. Keep the la
 {"op":"account","journal":"LATEST","read":{"route":"amendments"}}
 ```
 
-**Follow each offered page.** For an account, pass the exact `next` selector as `read`. An incomplete purposes, amendments or origin walk leaves a gap. The last page closes the paging gap only for that route. After a failed batch, repeat the indicated `retry` with the latest journal. Restart that route at page one. On a stopped process use the last complete response. Keep earlier failures in the trail. Check `coverage.gaps` before relying. A successful lookup establishes which records matched. Open decisive originals, inspect their corrections and assess them separately.
+**Follow each offered page.** For an account, pass the exact `next` selector as `read`. An incomplete purposes, amendments or origin walk leaves a gap. The last page closes the paging gap only for that route. An unreadable candidate keeps its own gap. Continue to later pages for the remaining records. After a failed batch, repeat the indicated `retry` with the latest journal. Restart that route at page one. On a stopped process use the last complete response. Keep earlier failures in the trail. Check `coverage.gaps` before relying. A successful lookup establishes which records matched. Open decisive originals, inspect their corrections and assess them separately.
 
 Check the pointers too. Follow the `grounds` command in `reads` or the supplied `guide_read`. Send that object as a separate top-level request. Start at offset zero, compare each `offset` with the prior `through`, and finish at `total`. Reject repeated or missing positions, reordered pages or a changed `entry_version` or `at`. These stateless reads bind each continuation to the guide, cutoff and position. The host cannot see which replies arrived. Keep every revision even when two entries use one locator. The tool reads project records. Verify the named outside locations independently.
 
@@ -24,15 +24,15 @@ For planning, pass `after_purposes` as the next account read. `searched` shows w
 
 ## Follow a lead past the preview
 
-Choose a lead’s `related` selector from purposes, amendments or planning. For a known receipt the same read looks like this.
+Choose a lead’s `related` selector from purposes, amendments or planning. Use a receipt present at this cutoff with a source name or a reported execution. A mistyped receipt, an absent lead or a note with neither key is refused. Keep the last valid journal and choose a different lead. The request looks like this.
 
 ```json
 {"op":"account","journal":"LATEST","read":{"route":"origin","value":"RECEIPT","limit":8}}
 ```
 
-The walk leaves out the lead itself and records already opened when it began. `previewed_before` and `screened_before` describe the trail at that point. Follow `next` with the latest journal. Opening a record between pages leaves the remaining positions intact. Start a new walk to exclude the newly opened records. After refresh start again at the new cutoff.
+The walk leaves out the lead itself and records already opened when it began. `previewed_before` and `screened_before` describe the trail at that point. Follow `next` with the latest journal. Opening a record between pages leaves the remaining positions intact. Start a new walk to exclude the newly opened records. Refresh compares the full matching set. A completed walk with unchanged membership needs no repeat. Restart a partial, failed or changed walk at the first page of the current cutoff. A refresh never supplies the missing pages.
 
-Check `same_execution` and `same_locator` separately. The first matches a reported issuer, project, run and attempt. A missing run cannot supply this match. The second compares exact source names across revisions. Several descriptions of one execution provide one reported origin. Neither flag establishes independence, freshness or relevance. Open a different original that could overturn the leading account. Check direct replies, other wording and unrecorded sources. The history sample still draws distinct reported origins. It can skip another item after a single preview of that origin.
+Check `same_execution` and `same_locator` separately. The first matches a reported issuer, project, run and attempt. A missing run cannot supply this match. The second compares exact source names across revisions. Several descriptions of one execution provide one reported origin. An unreadable candidate can have unknown flags and cannot confirm a watch. Neither flag establishes independence, freshness or relevance. Open a different original that could overturn the leading account. Check direct replies, other wording and unrecorded sources. The history sample still draws distinct reported origins. It can skip another item after a single preview of that origin.
 
 Where this matters on return, include the same origin selector in the action’s `watch`. It checks the whole matching set including the lead and already opened records. Include a separate `{"route":"amendments"}` watch when the action depends on the configured amendment sources. Check the exact guide on [saved or portable return](decision-account.md). A changed pointer revision can matter even when the project pin is unchanged.
 

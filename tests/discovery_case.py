@@ -50,6 +50,8 @@ def finding(n):
                                    execution=dict(RUN, attempt="2") if n == 7 else RUN,
                                    revision="older" if n == 7 else "r"*64,
                                    passage=LATE if n == 520 else EARLY))
+    if n == 8:
+        return basis.plain("An unlocated report.")
     if n == 519:
         return basis.plain("The index must cover the current archive.", "release-check", "2")
     return basis.plain("Separate record.", "background", "1")
@@ -157,7 +159,7 @@ def exercise(root, exe, server):
         covered.extend(r["event"] for r in step["items"])
         assert bool(step["gaps"]) == bool(step["next"])
         page, first_page = step["next"], step
-    assert covered == list(range(8, 519))
+    assert covered == list(range(9, 519))
     assert registered(dict(first["account"], history=True), error=True)["hold"]
     writer = profile("writer", entry, write=True)
     unchanged = profile("successor", entry)
@@ -277,6 +279,14 @@ def exercise(root, exe, server):
               "native", sum(c["request_bytes"]+c["response_bytes"] for c in costs), "bytes",
               sum(len(encode(sorted(keys))) for keys in query_keys), "guide key bytes", max(journal_sizes),
               "journal bytes", flush=True)
+        # Separate probes, outside the journey measurement. Mistakes must
+        # leave the exact previous journal usable, including on a history read.
+        for value in (receipt(8), receipt(900), "release-check"):
+            wrong = dict(op="account", journal=journal, read=dict(route="origin", value=value))
+            refused = invoke(program, reader, wrong, error=True)
+            assert refused["hold"] and "journal" not in refused and not refused.get("retry")
+        retried = invoke(program, reader, dict(op="account", journal=journal, offer=offered))
+        assert not retried["hold"] and retried["owner"] == ready["owner"]
         return ready, revisit
 
     ready, revisit = journey(catalog, False)
@@ -369,7 +379,7 @@ def exercise(root, exe, server):
             assert "reported_lesson" not in cards[before]
 
     # A single dense key remains limited. No fallback to ungranted retention.
-    for suffix in ("one", "two"):
+    for suffix in ("one", "two", "three"):
         assert host.dispatch(basis.plain(suffix, "background", "1"))["delivery"] == "received"
     latest = ask(broad, question=QUESTION)
     failed = ask(broad, journal=latest["journal"], read=dict(route="amendments"))

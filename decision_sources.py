@@ -97,7 +97,11 @@ def paths(v, row):
 def roots(rows):
     """One representative per idea or locator, then the rest. Keep old, thin ideas in view."""
     def group(row):
-        v = original(row)
+        try:
+            v = original(row)
+        except stewardship.INCOMPLETE:
+            # Retain the candidate and let the page flag its unknown meaning.
+            return row["receipt"]
         return next((s for s in v.get("subjects", []) if s.startswith("idea:")),
                     v["source"] or row["receipt"])
 
@@ -148,17 +152,39 @@ def selector(spec):
     return dict(route=spec["route"], value=spec["value"])
 
 
-def related(host, at, receipt):
+class InvalidLead(ValueError):
+    """Refuse an unusable selector without logging an impossible retry."""
+
+
+def related(host, at, receipt, *, listing=False):
     """Candidates by reported execution OR exact source. Verify the inner declaration."""
-    rid = u.receipt_id(receipt)
-    lead, = read(host, at, {"receipt:" + rid})
-    require(lead["receipt"] == rid, "missing lead")
-    initial = original(lead)
+    try:
+        rid = u.receipt_id(receipt)
+    except stewardship.INCOMPLETE as exc:
+        raise InvalidLead("give the receipt of a lead") from exc
+    leads = read(host, at, {"receipt:" + rid})
+    if not leads:
+        raise InvalidLead("lead unavailable at this cutoff")
+    lead, = leads
+    require(lead["receipt"] == rid, "wrong lead")
+    try:
+        initial = original(lead)
+    except stewardship.INCOMPLETE as exc:
+        raise InvalidLead("choose a readable lead") from exc
     execution, source = initial.get("execution"), initial["source"]
+    if not execution and not source:
+        raise InvalidLead("lead needs a source or execution")
     keys = u.lookup_keys(None, None, None, None, execution, source, None)
     items, relationships = [], {}
     for row in read(host, at, keys):
-        v = original(row)
+        try:
+            v = original(row)
+        except stewardship.INCOMPLETE:
+            if not listing:
+                raise  # A watch cannot confirm membership from an unreadable record.
+            items.append(row)
+            relationships[row["receipt"]] = dict(same_execution=None, same_locator=None)
+            continue
         run = bool(execution and v.get("execution") == execution)
         place = bool(source and v["source"] == source)
         if place or run:
@@ -262,7 +288,9 @@ def inspect(guard, host, at, spec, trace):
         returned = {n for t in trace[:first] for n in t.get("returned", [])}
         screened = {n for t in trace[:first] for n in t.get("screened", [])}
         try:
-            matches, relationships = related(host, at, spec["value"])
+            matches, relationships = related(host, at, spec["value"], listing=True)
+        except InvalidLead:
+            raise
         except stewardship.INCOMPLETE:
             matches = []
             gaps.append("Origin lookup incomplete. Check the source, a narrower route or permitted originals.")
@@ -285,6 +313,9 @@ def inspect(guard, host, at, spec, trace):
                 probe = dict(status="miss" if missing else "found", missing=missing, total=len(direct))
             except stewardship.INCOMPLETE:
                 probe = dict(status="failed")
+    # A failed lookup has no inventory to page. A successful lookup
+    # can still enumerate candidates whose contents remain unreadable.
+    interrupted = bool(gaps)
     ids = [r["receipt"] for r in rows]
     unreadable = []
     counts = Counter()
@@ -334,15 +365,16 @@ def inspect(guard, host, at, spec, trace):
                                "A shared locator can include different runs. Verify independence at source.")
     if walked:
         walk = digest([at, first, digest(entry), selector(spec), ids])
-        if gaps or (start and walk != spec["walk"]):
-            if not gaps:
+        if interrupted or (start and walk != spec["walk"]):
+            if not interrupted:
                 gaps.append("Walk changed. Start again at the first page.")
             retry = {k: v for k, v in spec.items() if k not in ("offset", "walk")}
             result.update(next=None, retry=retry)
         elif next_page:
             next_page["walk"] = walk
             record.update(first=first, continuation=next_page)
-            gaps.append("More " + route + " matches. Follow next before relying on this route.")
+            record["paging_gap"] = "More " + route + " matches. Follow next before relying on this route."
+            gaps.append(record["paging_gap"])
     return result, record
 
 
