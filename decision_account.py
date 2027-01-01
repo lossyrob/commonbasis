@@ -177,7 +177,8 @@ def treatments(opened, assessed, ids, lines, current):
         if a["state"] != "exclude" and a.get("checked") not in ("original", "direct"):
             gaps.append("Verify at source " + rid)
         locator = item["source"]
-        if not locator or not item["revision"] or current.get(locator) != item["revision"]:
+        revision = item["revision"]
+        if not locator or not isinstance(revision, str) or not revision.strip() or current.get(locator) != revision:
             status = ("Unchecked" if locator not in current else
                       "Unavailable" if not current[locator] else "Changed or unidentified")
             gaps.append(status + " original " + rid)
@@ -424,7 +425,11 @@ def check_scopes(host, at, actions, external, reviews, opened):
         require(text(review["by"]) and text(review["because"]) and
                 set(review["on"]) <= actions.keys(), "give the affected actions")
         if "recorded" in review or "current" in review:
-            text(review.get("recorded"))
+            # Mirror the stored value exactly. A plain note can omit its
+            # revision, and the native note command also admits blank text.
+            require("recorded" in review and
+                    (review["recorded"] is None or isinstance(review["recorded"], str)),
+                    "give the recorded revision or explicit null")
             text(review.get("current"))
         if text(review["at"]) == at:
             candidates.append(rid)
@@ -440,11 +445,11 @@ def check_scopes(host, at, actions, external, reviews, opened):
         for rid, original in record["openings"].items():
             review = reviews[rid]
             recorded = original["revision"]
-            # The short form binds both readings to the recorded revision.
-            # For an older notice, require its own version AND the version
-            # against which the specialist checked its present effect.
-            if (recorded and review.get("recorded", recorded) == recorded and
-                    review.get("current", recorded) == external.get(original["source"])):
+            # The short form needs a usable recorded version. Otherwise
+            # only the explicit pair can identify the current source check.
+            current = review.get("current", recorded)
+            if (original["source"] and current and current.strip() and
+                    review.get("recorded", recorded) == recorded and current == external.get(original["source"])):
                 verified.add(rid)
                 # A deliberate opening for classification need not become a
                 # premise. Keep changed evidence, links and conditions visible.

@@ -546,6 +546,56 @@ def notices(j, *, history):
                 assert not recovered["hold"] and recovered["unchanged"] == ["east", "west"]
 
 
+def unversioned(j):
+    """Keep ordinary sentence participation and recheck its scope at two project cutoffs."""
+    task = "Can East handle pickup?"
+    east = j.add("east", "East pickup is scheduled.")
+    desk = j.add("desk", "Check desk availability.")
+    actions = dict(east=action("Use East.", "Check East.", [east], desk, tracker("east")))
+    paper = j.save(dict(draft=dict(op="preview", words="Paper supply.", source="notices", revision="r1")))
+    readings = j.inspect(task, list(j.ids))
+    spec = proposal(task, actions, readings, dict(j.sources, notices="r1"))
+    first = j.step(read=dict(route="open", receipts=[paper]))
+    supply = dict(by="reader", at=first["at"], on=[], because="Paper only.")
+    ready = j.step(offer=dict(spec, amendments={paper: supply}, save=dict(source="pickup/east", revision="r1")))
+    assert not ready["hold"]
+    saved = j.save(ready)
+    receipt = j.save(dict(draft=dict(op="preview", words="Check East morning pickups.", source="notices")))
+    portable = recheck(spec, ready)
+    stored = dict(portable, receipt=saved)
+    del stored["handoff"]
+    for current in ("r1", "r2"):
+        if current == "r2":
+            j.save(dict(draft=dict(op="preview", words="The desk published an update.")))
+        at = j.step(refresh=True)["at"]
+        assert j.step(read=dict(route="amendments"))["total"] == 2
+        note, = j.step(read=dict(route="open", receipts=[receipt]))["originals"]
+        assert note["value"]["source"] == "notices" and note["value"]["revision"] is None
+        if current == "r1":
+            blank = dict(by="reader", at=at, on=[], because="Unverified.")
+            invalid = [blank, dict(blank, recorded="r1", current="r1")]
+        else:
+            invalid = [dict(notice, current="r2"), dict(notice, at=at)]
+        paper_check = dict(supply, at=at, recorded="r1", current=current)
+        versions = dict(j.sources, notices=current)
+        for wrong in invalid:
+            args = dict(sources=versions, amendments={paper: paper_check, receipt: wrong})
+            for response in (j.step(offer=dict(spec, **args)), j.call(dict(stored, **args), "next")):
+                assert response["hold"] and response["amendment_check"]["open"]["receipts"] == [receipt]
+        affected = ["east"] if current == "r1" else []
+        why = ("East morning rule applies." if affected else "The desk withdrew the rule in r2.")
+        notice = dict(by="reader", at=at, recorded=None, current=current, on=affected,
+                      because="The note has no revision. " + why)
+        checked = dict(sources=versions, amendments={paper: paper_check, receipt: notice})
+        offered = j.step(offer=dict(spec, **checked))
+        assert sorted(offered["issues"]) == affected and not offered.get("pending_scope")
+        for command in (portable, stored):
+            result = j.call(dict(command, **checked), "next")
+            assert result["reported"] == ready["handoff"] and result["opening"] == offered["opening"]
+            assert result["reopen"] == affected and result["unchanged"] == ([] if affected else ["east"])
+            assert ("Use East." in result["owner"]) == (not affected)
+
+
 def ordering(j):
     rule = j.add("policy", "Premium orders require the buyer's exception by 15:00 UTC on 8 January "
                            "or the premium order will be missed.")
@@ -607,7 +657,8 @@ if __name__ == "__main__":
         if args.notices:
             if args.fixed or args.episode:
                 parser.error("run --notices separately")
-            cases = [("versions", lambda j: notices(j, history=True)), ("growth", lambda j: notices(j, history=False))]
+            cases = [("unversioned", unversioned), ("versions", lambda j: notices(j, history=True)),
+                     ("growth", lambda j: notices(j, history=False))]
         if args.episode:
             cases = [cases[0 if args.episode < 7 else 3 if args.episode in (10, 12) else 2]]
         displays = []

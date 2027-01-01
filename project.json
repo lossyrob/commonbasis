@@ -1577,7 +1577,7 @@
     "decisionAccountGuide": {
       "source": "docs/decision-account.md",
       "observed": "A specialist can start with a short question, preserve a trace and offer scoped advice. An owner retains the decision. A separate reader compares a permitted draft with current inputs. The planning example distinguishes a supported exclusion, a mistaken premise, a dropped condition and a judgment still unknown. The owner sees a separate condition for each supported fallback. A successor checks the exact historical display before reading current advice. The guide separates a timely request from permission to commit, and gives a fresh path for changed tasks.",
-      "sha256": "e843b8a27143aada5785da5ed9267416832fa13c2943ba861e109197feb147f1"
+      "sha256": "3e5cbafe8710fca57a7c2a33296e4b26c401d0cb9e07f1204c7693c82f1e0152"
     },
     "accountCost": {
       "source": "decision_cost.py",
@@ -1592,7 +1592,7 @@
     "accountReader": {
       "source": "decision_account.py",
       "observed": "An explicit investigation checks attributed readings, exact clauses and declared holds. It flags purposes with plans alone for an adequacy check without changing the underlying comparison. A successor can compare changed work and external sources against an assessed draft under a separate grant. An optional opening links a decisive clause to an assessed input, preserves the consequence of waiting and withholds a held recommendation. The reader labels a fallback for each supported action, reconstructs the earlier display exactly and returns current advice after a completed recheck even without an opening. Refresh preserves incomplete walks and compares completed walks by membership and readability. Refresh retains a failed lookup in the trail and checks a previously absent lead again at later cutoffs. Changed searches stay visible for inspection. The internal preview size cannot decide which actions require rechecking. A watch match alone cannot settle the scope of a configured amendment. The successor can inspect selected historical omissions independently of the active evidence. Amendment scope checks bind the recorded and current revisions at one cutoff, leaving separate evidence requirements in force.",
-      "sha256": "eff270cb9089bf30784ce9d50fce0a10c55bf9e1907959af6b73a47f91bb4c7b"
+      "sha256": "e29320df7be96e0cc2cc9358049afbe22747087fd8f0fe1f7f774be6b6952d81"
     },
     "accountCases": {
       "source": "tests/decision_case.py",
@@ -1647,12 +1647,12 @@
     "choiceChecks": {
       "source": "test_decision_account.py",
       "observed": "The fixed-ground checks vary independent holds, side effects, tracker scope, authority, the decision reserve and elapsed time. Earlier displays remain available for verification. The scope checks vary which revision affects an action and interrupt a batch of openings.",
-      "sha256": "2cec2c62b027844bb8c339f5b8682197a4f7dcfda371b9c59fd05dc3ebca0da5"
+      "sha256": "312cf4e2d44edc689d88444f38a7e28c5e42369f287c66971ce29b82fc6e2680"
     },
     "choiceCases": {
       "source": "tests/choice_case.py",
-      "observed": "The packed cases separate approval from dispatch, address checking from purchasing and the hosted launch from offline readiness. They compare the corrected advice after the task change and correction in both orders. Separate amendment exercises revisit the same decision through portable and saved copies across a revision and after growth to 81 notices.",
-      "sha256": "b51ab4953a55d2b8f9aa45e38491a62bdf19a4f3013a5e803699700547126439"
+      "observed": "The packed cases separate approval from dispatch, address checking from purchasing and the hosted launch from offline readiness. They compare the corrected advice after the task change and correction in both orders. Separate amendment exercises revisit the same decision through portable and saved copies across a revision and after growth to 81 notices. An ordinary sourced sentence without a revision receives an explicit scope check at two cutoffs.",
+      "sha256": "9883e5762e8be2b3e7ea7e3ee574204f574cf67e417523fc43811209abc0ec2b"
     }
   },
   "commitments": {

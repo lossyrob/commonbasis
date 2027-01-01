@@ -615,6 +615,62 @@ class Reading(unittest.TestCase):
         for reply in compare(both):
             self.assertEqual(reply["amendment_check"]["verified"], 0)
 
+    def test_unversioned_scope_requires_exact_recorded_value_and_a_checked_current_revision(self):
+        import basis
+        spec, ready, _ = self.amendment_account(["r1"])
+        watched = deepcopy(spec)
+        watched["actions"]["pickup"]["watch"] = [dict(route="source", value="notices")]
+        watching = self.step(offer=watched)
+
+        def read(pin, keys):
+            rows = self.feed.events[:int(pin.split(":")[-1])]
+            return dict(history=[], reports=[r for r in rows if "source:notices" in keys
+                                             or "receipt:" + r["receipt"] in keys])
+
+        self.g.host.read = read
+        for value in (None, "", " ", "r1"):
+            self.feed.append(dict(basis.plain("Verify date.", "notices"), source_revision=value))
+            self.feed.events[-1]["run"] = "test"
+        rid, empty, space, tagged = [r["receipt"] for r in self.feed.events]
+        at = self.renew()["at"]
+        self.step(read=dict(route="open", receipts=[rid, empty, space, tagged]))
+        versions = dict(spec["sources"], notices="r1")
+        short = dict(by="reader", at=at, on=[], because="Separate booking.")
+        missing = dict(short, recorded=None, current="r1")
+        checked = {rid: missing, empty: dict(missing, recorded=""), space: dict(missing, recorded=" "),
+                   tagged: short}
+        args = dict(sources=versions, amendments=checked)
+        self.assertFalse(self.step(offer=dict(spec, **args))["hold"])
+        self.assertFalse(self.revisit_choice(spec, ready, **args)["hold"])
+        self.assertEqual(self.revisit_choice(watched, watching, **args)["reopen"], ["pickup"])
+        material = dict(checked)
+        material[rid] = dict(missing, on=["slot"], because="Undated note disputes the booking.")
+        self.assertEqual(self.revisit_choice(spec, ready, sources=versions, amendments=material)["reopen"],
+                         ["slot"])
+        for key, wrong in ((rid, short), (empty, short), (space, short), (tagged, missing),
+                           (rid, dict(missing, recorded="r1")), (rid, dict(missing, recorded="")),
+                           (space, dict(missing, recorded="")), (rid, dict(missing, current="r2"))):
+            result = self.revisit_choice(spec, ready, sources=versions, amendments={**checked, key: wrong})
+            self.assertEqual(result["amendment_check"]["open"]["receipts"], [key])
+        for current in (spec["sources"], dict(versions, notices=None), dict(versions, notices=" ")):
+            result = self.revisit_choice(spec, ready, sources=current, amendments=checked)
+            self.assertEqual(result["amendment_check"]["verified"], 0)
+        for wrong in (dict(short, recorded=None), dict(short, current="r1"), dict(missing, current=" "),
+                      dict(missing, by=""), dict(missing, because=""), dict(missing, recorded=False)):
+            with self.assertRaises(ValueError):
+                self.step(offer=dict(spec, sources=versions, amendments={**checked, rid: wrong}))
+        # No scope declaration can also stand in for an action's positive premise.
+        spec["actions"]["slot"]["required"].append(rid)
+        spec["answer"] += "\nVerify date."
+        self.step(assess={rid: dict(by="reader", state="support", checked="original",
+                                    clause="Verify date.", because="Original note.")})
+        with self.assertRaises(ValueError):
+            self.step(offer=dict(spec, **args))
+        other = {k: v for k, v in checked.items() if k != rid}
+        sent = self.step(offer=dict(spec, sources=versions, amendments=other))
+        self.assertEqual(list(sent["issues"]), ["slot"])
+        self.assertIn("Changed or unidentified original " + rid, sent["issues"]["slot"])
+
     def test_scope_does_not_hide_unassigned_openings_with_other_obligations(self):
         spec, ready, add = self.amendment_account(["r1"])
         first = add("r1")

@@ -176,7 +176,7 @@ Give absolute UTC timestamps with seconds. The earliest work runs sequentially h
 
 Name the first task in the checked `do` line. For an offline map, keep the download paused and start checking this archive’s index by 13:30. A funding decision matters only if that check fails. Keep the condition in the timing warning too. At 13:40 the unverified case is already at risk.
 
-Charge only the work still owed. After a verified failure make a fresh offer with `"verify":0`. Start sending the result to the budget owner by **13:50 UTC**. Delivery and the owner’s response still take 70 minutes. The download stays paused while the owner chooses whether to fund a rebuild or defer. State both facts in `do`. If that advice is held, the `fallback` keeps the download paused until fresh advice. A matching pass removes both the lookup and the funding request. Put the decisive finding in the opening beside any caveat about earlier checks.
+Charge only the work still owed. After a verified failure make a fresh offer with `"verify":0`. Start sending the result to the budget owner by **13:50 UTC**. Delivery and the owner’s response still take 70 minutes. The download stays paused while the owner chooses whether to fund a rebuild or defer. State both facts in `do`. While the request is current, the full answer gives a conditional `fallback` to keep the download paused until fresh advice. A timing hold shows the risk warning without repeating that fallback. Give any instruction that must survive the hold its own checked action. A matching pass removes both the lookup and the funding request. Put the decisive finding in the opening beside any caveat about earlier checks.
 
 Put `"needs":["install","slot"]` on the action that would dispatch the installer. A hold propagates through related actions. A request, a status and an answer all leave dependent commitments waiting for separate permission. A refusal can be an answer. Verify authorization in a fresh offer before allowing dispatch. Keep independent preparation and a non-dispatching check with the booking desk in their own actions with their own grounds. If contact or timing is in dispute, include only what the independent check supports.
 
@@ -203,15 +203,19 @@ Open each original and verify the current document. A source lookup can find not
   "EARLIER_RECEIPT":{"by":"reader","at":"CURRENT_PIN","recorded":"r1","current":"r2",
                      "on":["east"],"because":"The earlier East date dispute still applies under r2."},
   "LATER_RECEIPT":{"by":"reader","at":"CURRENT_PIN","on":[],
-                   "because":"The new notice at r2 concerns only paper supplies."}
+                   "because":"The new notice at r2 concerns only paper supplies."},
+  "UNDATED_RECEIPT":{"by":"reader","at":"CURRENT_PIN","recorded":null,"current":"r2",
+                     "on":["west"],"because":"This note names no revision. I checked r2 and the West date is still disputed."}
 }
 ```
 
 `recorded` must match the reopened original. `current` must match the version of that source you checked today. Omit both only when those versions match. Recheck at a new cutoff or changed current revision. A successor must supply fresh judgments even if the earlier ones travelled with the handoff. An older notice can still put a decision on hold. To rely on a claim for action, verify current supporting evidence separately.
 
+A participant can leave a sentence with a source and no revision. Open the receipt, check the current document and explain what the note affects today. Give `"recorded":null` only if the original shows null. If a native note instead stored an empty or whitespace string, copy that string exactly. In either case give a nonblank `current` matching the checked revision in `sources`. The short form cannot clear the note. If you cannot check the current source, leave scope pending. This check can settle scope only. The note still lacks a usable version for positive support.
+
 Give every affected action. Use `on:[]` only for a checked, unrelated notice. Verify the rationale, conditions, attachments and independence. An opening used solely to classify a simple notice can stay outside the action inputs. Changed openings, unresolved conditions and linked evidence need separate attention. Other holds remain in force. A new match on an explicit watch still requires that action to be checked, even if the amendment is unrelated. A reply disputing the entire saved handoff still requires broader review. To settle a disputed action, open and assess its current grounds and offer the revised advice.
 
-Supply all judgments together at the same cutoff. The reader reopens receipts in batches of sixteen. An incomplete batch remains unverified. Include only authorized material and keep the judgments within 1 MiB. If that is impossible, withhold the advice and check independently. Splitting the question does not narrow the configured route. The [packed exercise](../tests/choice_case.py) runs the revision and 17- and 81-record recovery cases separately with `--notices`.
+Supply all judgments together at the same cutoff. The reader reopens receipts in batches of sixteen. An incomplete batch remains unverified. Include only authorized material and keep the judgments within 1 MiB. If that is impossible, withhold the advice and check independently. Splitting the question does not narrow the configured route. The [packed exercise](../tests/choice_case.py) runs the unversioned sentence, changed revision and 17- and 81-record recovery cases separately with `--notices`.
 
 ### Challenge an unchanged headline
 
