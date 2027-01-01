@@ -82,7 +82,17 @@ def coverage(journal):
     missing = sorted(opened.keys() - assessed.keys())
     untried = sorted({"purposes", "amendments", "reverse", "all"} -
                      {step["read"]["route"] for step in trace if "read" in step})
+    # A refresh compares the inventory but shows no cards. Keep the
+    # changed routes visible to the reader until their explicit walks finish.
+    inspect = {}
+    for step in trace:
+        if "changed_routes" in step:
+            inspect = {digest(r): r for r in step["changed_routes"]
+                       if r["route"] in ("purposes", "amendments", "origin")}
+        elif inspect and "inventory" in step and not step.get("gaps"):
+            inspect.pop(digest(route_key(step["read"])), None)
     return dict(returned=len(returned), screened=len(screened), opened=len(opened),
+                **(dict(inspect_routes=list(inspect.values())) if inspect else {}),
                 unscreened=len(returned - screened - {r.get("event") for r in opened.values()}),
                 untried=untried,
                 openings=sum(len(t.get("openings", {})) for t in trace), assessed=len(assessed),
@@ -699,24 +709,49 @@ def refresh(guard, host, at, journal):
         spec = step.get("read")
         if "inventory" in step and spec["route"] != "sample":
             selector = route_key(spec)
-            routes[digest(selector)] = (selector, step["inventory"])
+            routes[digest(selector)] = (selector, step)
     changed_routes = []
-    for key, (selector, inventory) in routes.items():
+    retired, confirmed = [], []
+    for key, (selector, previous) in routes.items():
         # Recheck decodability too. Membership alone cannot retire an unreadable-record gap.
         if selector["route"] == "planning":
             _, check = planning.inspect(guard, host, at, selector, journal)
         else:
             _, check = sources.inspect(guard, host, at, selector, trace)
-        rechecks[key] = check["gaps"]
-        if check["gaps"] or check["inventory"] != inventory:
+        if "retired_origin" in check:
+            retired.append(check["retired_origin"])
+            rechecks[key] = []
+            continue
+        if selector["route"] == "origin" and not check.get("lead_unavailable"):
+            confirmed.append(selector["value"])
+        changed = check["inventory"] != previous["inventory"]
+        reasons = check["gaps"]
+        if selector["route"] in ("purposes", "amendments", "origin"):
+            # Refresh compares membership, but does not show a page. It
+            # cannot finish a failed or partial walk, even if its internal
+            # default page happens to fit the outstanding hits.
+            if "paging_gap" in check:
+                # Internal page size has no bearing on reliance. Keep
+                # actual errors and recheck every action's full watch.
+                reasons = [reason for reason in reasons if reason != check["paging_gap"]]
+            if previous["gaps"] or "retired_origin" in previous:
+                reasons = [*reasons, "Restart the incomplete " + selector["route"] +
+                           " read and follow every next page."]
+        rechecks[key] = reasons
+        if reasons or changed:
             changed_routes.append(selector)
     gaps = sorted({g for reasons in rechecks.values() for g in reasons})
     journal["at"] = at
     record = dict(before=prior, openings=changes, changed_work=changed_work, changed_routes=changed_routes,
                   gaps=gaps, rechecks=rechecks)
-    return dict(before=prior, changed_work=changed_work, changed_routes=changed_routes, gaps=gaps,
-                reopen=sorted(changes), recheck="Inspect changed routes, reopen changed originals and repeat "
-                "affected work comparisons. Verify external versions and time before offering again."), record
+    if confirmed:
+        record["confirmed_origins"] = confirmed
+    renewal = dict(before=prior, changed_work=changed_work, changed_routes=changed_routes, gaps=gaps,
+                   reopen=sorted(changes), recheck="Inspect changed routes, reopen changed originals and repeat "
+                   "affected work comparisons. Verify external versions and time before offering again.")
+    if retired:
+        renewal["retired_origins"] = record["retired_origins"] = retired
+    return renewal, record
 
 
 def handle(guard, op, args):

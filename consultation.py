@@ -9,6 +9,7 @@ import upkeep as u
 
 OPS = {"consult", "grounds", "claim", "locate", "search", "original", "reference", "recheck"}
 PAGE = 6
+ENTRY_BYTES = 128 * 1024
 VERSION = "catalog-inputs/1"
 LIMIT = "Up to 512 candidate events per catalog read and 512 uncovered events. Narrow or rebuild on a gap."
 VERIFY = ("Verify original sources, later amendments and contrary evidence independently. "
@@ -27,12 +28,22 @@ def validate_entry(entry):
     for key in ("claims", "terms"):
         u.strings(entry.get(key, []))
     require(all(u.words(term) and len(term.encode()) <= 4096 for term in entry.get("terms", []))
-            and len(encode(entry)) <= 65536, "split the entry guide")
+            and len(encode(entry)) <= ENTRY_BYTES, "entry exceeds supported size or terms")
+
+
+def guide_page(version, at, offset=0):
+    return dict(op="grounds", at=at, offset=offset, cursor=digest([version, at, offset]))
 
 
 def grounds(guard, command, at, offset):
     """Show the declared project route independently of any task words."""
     entry = guard.profile.get("entry", {})
+    version = digest(entry)
+    # This is a stateless read. Check the supplied position against this
+    # guide and cutoff. The recipient can compare adjacent half-open spans.
+    if offset or "cursor" in command:
+        require(command.get("cursor") == digest([version, at, offset]),
+                "restart at the first page of this guide")
     choices, reads = [], []
     reads.append(dict(op="design", at=at))
     if guard.can("full-prefix"):
@@ -44,11 +55,15 @@ def grounds(guard, command, at, offset):
         choices.append(dict(group="claims", claim=claim, read=dict(op="claim", claim=claim, at=at)))
     for term in entry.get("terms", []):
         choices.append(dict(group="terms", words=term, read=dict(op="search", words=term, at=at)))
-    shown = choices[offset:offset + PAGE]
+    require(not offset or offset < len(choices), "past the end of this guide")
+    # The opening stays short. A deliberate walk of a large guide needs
+    # fewer requests than repeating the six-item opening at every position.
+    size = 64 if command["op"] == "grounds" and len(choices) > 64 else PAGE
+    shown = choices[offset:offset + size]
     reads.extend(r["read"] for r in shown)
-    more = offset + PAGE < len(choices)
+    more = offset + size < len(choices)
     if more:
-        reads.append(dict(op="grounds", at=at, offset=offset + PAGE))
+        reads.append(guide_page(version, at, offset + size))
     gaps = [f"No configured {key} sources." for key in ("standing", "amendments") if not entry.get(key)]
     if more:
         gaps.append("More project sources remain. Continue with grounds.")
@@ -76,7 +91,9 @@ def grounds(guard, command, at, offset):
         optional["account"] = dict(op="account", question=question, at=at, history=guard.can("full-prefix"),
                                    **planning.context(command))
         optional["after_purposes"] = dict(route="planning")
-    return dict(at=at, **optional, entry_version=digest(entry), sources=shown, total=len(choices), reads=reads,
+        optional["account"]["entry_version"] = version
+    return dict(at=at, **optional, entry_version=version, sources=shown, total=len(choices), reads=reads,
+                offset=offset, through=offset + len(shown),
                 gaps=gaps, checked=checked, decline=dict(op="decline"),
                 order=["Check declared purpose and amendments before narrowing to task words.",
                        "Open decisive originals and objections. Ask which intention this choice might overlook.",
@@ -300,7 +317,8 @@ def handle(guard, command):
     if op == "locate" and "idea" in command:
         required["locate"] = "idea"
     import planning
-    fields(command, "op " + required[op], planning.CONTEXT if op == "consult" else ["at", "offset"])
+    optional = ["at", "offset", "cursor"] if op == "grounds" else ["at", "offset"]
+    fields(command, "op " + required[op], planning.CONTEXT if op == "consult" else optional)
     at = text(command.get("at", guard.initial))
     if at != guard.initial:
         require(guard.host.head(at)["pin"] == at, "check cutoff")

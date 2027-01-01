@@ -169,7 +169,7 @@ def checkpoint(notes=None):
                    "test_focus", "test_stewardship", "test_application", "test_participate",
                    "test_evidence", "test_owner_evidence",
                    "test_design", "test_consultation", "test_resume", "test_decision_account",
-                   "test_account_reuse")]:
+                   "test_account_reuse", "test_discovery")]:
         subprocess.run([sys.executable, "-B", "-m", "unittest", *suite],
                        cwd=ROOT, check=True)
     compare(capture("experiments/catalog/check.py"), ROOT / "experiments/catalog/results.md")
