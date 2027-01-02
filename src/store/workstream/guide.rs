@@ -46,17 +46,21 @@ impl Guide {
     }
 
     pub(super) fn uses(&mut self, id: &str, pin: &str) {
-        self.explain(format!("--receipt={id}"), pin);
+        self.explain(format!("--receipt={id}"), pin, None);
+    }
+
+    pub(super) fn connected(&mut self, event: Event, id: &str, pin: &str) {
+        self.explain(format!("--receipt={id}"), pin, Some(event));
     }
 
     pub(super) fn source(&mut self, source: &str, pin: &str) {
-        self.explain(format!("--source={source}"), pin);
+        self.explain(format!("--source={source}"), pin, None);
     }
 
-    fn explain(&mut self, selector: String, pin: &str) {
+    fn explain(&mut self, selector: String, pin: &str, event: Option<Event>) {
         self.reads.push(Read {
             action: "explain",
-            event: None,
+            event,
             args: vec!["context".into(), selector, "--explain".into(), "--at".into(), pin.into()],
             why: "Check the original and each proposed use. If someone objected, what did the reply target? Include withdrawals and finish all pages.",
         });

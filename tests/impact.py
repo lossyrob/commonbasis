@@ -195,7 +195,99 @@ def exercise(home, run, other=None):
     assert saved["request"]["selector"] == {"source": "workflow.yml"}
     assert saved["result"]["count"] == 1 and case["suggestion"] in saved["result"]["receipts"]
     assert "Rollout relies" not in json.dumps(saved["result"])
+    changed_use(run, other)
 
+
+def changed_use(run, other):
+    """A changed premise can be several replies from the saved uses."""
+    project = run("project", "create", "changed-use")["id"]
+    dest = run("--project", project, "destination")["destination"]
+    args = ["--project", project, "--expect-destination", dest]
+    write = partial(run, *args, "--session", "bench")
+    read = partial(other or run, *args, "--session", "desk")
+    impact = partial(read, "impact")
+
+    report = write("note", "NA means missing.", "--source", "format")
+    run1 = write("note", "All three runs retained NA.", "--corroborates", report["receipt"])
+    matrix = write("note", "Live and batch both covered.", "--corroborates", run1["receipt"])
+    plain = impact("--event", str(run1["event"]))
+    assert "margin_uses" not in plain and "guide" not in plain
+    direct = write("relate", report["receipt"], "Use with direct files.", "--source", "issue/9")
+    batch = write("relate", run1["receipt"], "Skip the repeat on backfill.", "--source", "issue/7")
+    live = write("relate", run1["receipt"], "Check live delivery.", "--topic", "digest")
+    before = read("view")["pin"]
+    correction = write("note", "All three runs used live mode. Batch replaces NA with zero.",
+                       "--source", "lab/retest", "--revision", "b", "--corrects", matrix["receipt"])
+    event = str(correction["event"])
+    start = impact("--source", "lab/retest")
+    end = start["pin"]
+    assert "margin_uses" not in impact("--source", "lab/retest", "--at", before)
+    assert impact("--event", str(run1["event"]), "--at", plain["pin"]) == plain
+    # The links remain separate from recorded dependencies and check counts.
+    assert {i["event"] for i in start["items"]} == {
+        r["event"] for r in (report, run1, matrix, correction)}
+    assert start["margin_uses"]["suggestions"] == 3
+    assert start["margin_uses"]["receipts"] == 2
+    assert start["margin_uses"]["retired"] == 0
+    focused = impact("--checks", "--event", event)
+    assert focused["total"] == 0 and focused["margin_uses"] == start["margin_uses"]
+
+    steps = start["guide"]["reads"]
+    assert {s["event"] for s in steps} == {report["event"], run1["event"]}
+    for source in (["--event", event], ["--receipt", correction["receipt"]]):
+        page = impact(*source, "--limit", "1")
+        assert not page["guide"]["reads"]
+        reads = []
+        while True:
+            assert page["pin"] == end and page["margin_uses"] == start["margin_uses"]
+            for step in page["guide"]["reads"]:
+                assert step["event"] == page["items"][0]["event"]
+                reads.append(step)
+            if page["next_after"] is None:
+                break
+            page = impact(*source, "--limit", "1", "--at", end, "--after", str(page["next_after"]))
+        assert reads == steps
+    follow, = (s for s in steps if s["event"] == run1["event"])
+    assert follow["action"] == "explain"
+    at_change = read(*follow["args"])
+    note, = at_change["margin_notes"]["notes"]
+    assert {u["proposal"]["receipt"] for u in note["uses"]} == {batch["receipt"], live["receipt"]}
+    assert note["observation"]["thread_changes"][0]["receipt"] == correction["receipt"]
+
+    # Only dispute the proposed waiver, then retire it. A challenge to
+    # this use does not imply a reason to reopen the live or direct one.
+    challenge = write("note", "Check this batch.", "--challenges", batch["receipt"])
+    local = impact("--receipt", challenge["receipt"])
+    step, = local["guide"]["reads"]
+    assert step["event"] == batch["event"] and local["margin_uses"]["suggestions"] == 1
+    connected, = read(*step["args"])["margin_notes"]["notes"][0]["uses"]
+    assert connected["target"] == {"source": "issue/7"}
+    receiving = read("context", "--source", "issue/7")
+    margin, = receiving["margin_notes"]["notes"]
+    assert margin["observation"]["thread_changes"][0]["receipt"] == correction["receipt"]
+    waiver, = margin["uses"]
+    assert waiver["proposal"]["thread_changes"][0]["receipt"] == challenge["receipt"]
+    digest, = read("context", "--topic", "digest")["margin_notes"]["notes"][0]["uses"]
+    assert not digest["proposal"]["thread_changes"]
+    write("note", "Narrow the check.", "--withdraws", batch["receipt"], "--part", "backfill")
+    assert impact("--event", event)["margin_uses"]["retired"] == 0
+    write("note", "No waiver.", "--withdraws", batch["receipt"])
+    later = impact("--event", event)
+    assert later["margin_uses"]["retired"] == 1
+    retired, = read("context", "--source", "issue/7")["margin_notes"]["retired"]
+    assert retired["suggestion"] == batch["receipt"]
+    for target, link in [(["--source", "issue/9"], direct), (["--topic", "digest"], live)]:
+        assert read("context", *target)["matches"][0]["via"]["receipt"] == link["receipt"]
+    write("note", "Wrong log.", "--withdraws", run1["receipt"])
+    assert impact("--event", event)["margin_uses"]["retired"] == 2
+    assert read(*follow["args"]) == at_change
+    assert read("context", "--source", "issue/7", "--at", receiving["pin"]) == receiving
+    assert impact("--source", "lab/retest", "--at", end) == start
+    attempts = read("activity", "--session-filter", "desk", "--limit", "100")["attempts"]
+    saved = next(a["result"] for a in attempts if a["operation"] == "impact"
+                 and a["pin"] == end and a["request"]["selector"].get("source") == "lab/retest")
+    assert saved["guide"]["reads"] == [dict(action="explain", event=s["event"]) for s in steps]
+    assert "margin_uses" not in saved and "backfill" not in json.dumps(saved)
 
 
 if __name__ == "__main__":

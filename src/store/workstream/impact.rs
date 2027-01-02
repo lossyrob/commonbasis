@@ -128,10 +128,20 @@ struct Scan {
     withdrawn: BTreeSet<Event>,
     roots: HashMap<Event, Event>,
     suggestions: BTreeMap<Event, Event>,
+    uses: Uses,
     objections: BTreeMap<Event, Event>,
     revisions: BTreeMap<Event, i64>,
     latest: BTreeMap<String, Event>,
     history: Vec<Publication>,
+}
+
+// Inspect saved uses separately. A reverse graph edge would make an
+// objection to one suggestion reach other consumers through the report.
+#[derive(Default)]
+struct Uses {
+    reads: BTreeSet<Event>,
+    suggestions: usize,
+    retired: usize,
 }
 
 impl Scan {
@@ -217,6 +227,21 @@ impl Scan {
             } else {
                 Route::Suggested
             };
+            // The actual change may be a nested reply, and the suggestion
+            // can name any receipt in that thread, including another reply.
+            let read = if roots.contains(&self.roots[&original]) {
+                Some(original)
+            } else if roots.contains(&event) {
+                // For a change confined to the use, open just that use.
+                Some(event)
+            } else {
+                None
+            };
+            if let Some(receipt) = read {
+                self.uses.reads.insert(receipt);
+                self.uses.suggestions += 1;
+                self.uses.retired += usize::from(tier == Route::Historical);
+            }
             self.graph.add(
                 Node::Report(event),
                 Node::Report(original),
@@ -698,8 +723,25 @@ impl Store {
         let mut result = json!({"pin":page.pin,"selector":start,"total":total,"after":after,"items":items,"path_claims":path_claims,
             "next_after":(end<total).then_some(end),"invalid_workstream_entries":scan.work.invalid_count(),
             "scope":"Candidate consumers, one recorded path each. Verify the diff, scope, owner and timing. Check receipts for attribution, earlier views and other evidence for alternatives. No match cannot establish safety."});
+        let mut guide = Guide::default();
+        if !scan.uses.reads.is_empty() {
+            // The counts cover the exact starting threads at the pin.
+            // Offer one read per relevant report on its own ordinary page.
+            result["margin_uses"] = json!({
+                "suggestions": scan.uses.suggestions,
+                "retired": scan.uses.retired,
+                "receipts": scan.uses.reads.len(),
+                "scope": "Suggested uses in the starting threads, including whole withdrawals. Page impact without --checks at this pin. Follow guide.reads and verify current work and outside review before acting."
+            });
+            for node in nodes {
+                if let Node::Report(event) = node
+                    && scan.uses.reads.contains(event)
+                {
+                    guide.connected(*event, &scan.reports[event].receipt, &page.pin);
+                }
+            }
+        }
         if checks {
-            let mut guide = Guide::default();
             let mut proposals = BTreeSet::new();
             for &node in nodes {
                 if let Node::Check(event, _) = node
@@ -720,6 +762,8 @@ impl Store {
             }
             result["checks_only"] = json!(true);
             result["all_items"] = json!(seen.len());
+        }
+        if checks || !scan.uses.reads.is_empty() {
             result["guide"] = json!(guide);
         }
         Ok(result)

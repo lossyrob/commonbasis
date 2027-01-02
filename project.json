@@ -1266,13 +1266,13 @@
     },
     "impact": {
       "source": "docs/impact.md",
-      "observed": "A change can lead through a reviewed proof and its requirement to a plan and reported checks. The reader gives one path per item. Other evidence, ownership and timing need verification. A focused page retains the path to each reachable check and points to the relevant proposal events. The path identifies the direct target of the reply flagged in a report thread.",
-      "sha256": "5f261c179d63fc4401c4fd36f0f8d1adca9e76dee406d077034dbb21876e42ea"
+      "observed": "A change can lead through a reviewed proof and its requirement to a plan and reported checks. The reader gives one path per item. Other evidence, ownership and timing need verification. A focused page retains the path to each reachable check and points to the relevant proposal events. The path identifies the direct target of the reply flagged in a report thread. The ordinary guide points from an exact change to receipts with saved uses in its thread. A new receiving promise still requires checking the work itself.",
+      "sha256": "0f214fd659e4c2c097159058f80f233ed53caadb12ce8a708600185299f28d3e"
     },
     "impactChecks": {
       "source": "tests/impact.py",
-      "observed": "A file leads to release checks through a pending suggestion. An objection is visible on the path. Withdrawal leaves a historical route without removing the original source. An earlier view still replays after a redesign. A focused claim lookup retains the same checks and the identifiers for their paths.",
-      "sha256": "efbacad56a76acd0a23755e8b64e09634776909cc724b3df7be857ccce9c0b2a"
+      "observed": "A file leads to release checks through a pending suggestion. An objection is visible on the path. Withdrawal leaves a historical route without removing the original source. An earlier view still replays after a redesign. A focused claim lookup retains the same checks and the identifiers for their paths. A nested correction reaches saved uses on two receipts. A challenge and subsequent withdrawal of one use leave neighboring uses available.",
+      "sha256": "c409141a03d1496145ff68fa2b2805f6f054326cc19c73688b48007e95f5124d"
     },
     "relatedChecks": {
       "source": "tests/related.py",
