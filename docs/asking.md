@@ -4,7 +4,7 @@
 
 > Can we shorten [this Linux job](https://github.com/lossyrob/commonbasis/actions/runs/52251271623/job/161583125418) without dropping a guarantee? I can check public sources only.
 
-For a direct lookup, try [discovery](discovery.md). For a simple contribution, a [sentence and its source](cli.md) can suffice. Use a specialist when you need someone to follow the evidence.
+For a direct lookup, try [discovery](discovery.md). To leave a margin note, a [sentence and its source](participation.md#offer-a-distinction) can suffice. You needn't predict who will use it. A specialist can [find a reason to reconsider a plan](#a-margin-note-from-another-task) even if nobody has connected the two.
 
 With a [configured project reader](participation.md), expose only the permitted operations to the specialist. The host keeps store access and handles contribution recovery.
 
@@ -15,6 +15,18 @@ For planning, [start from the decision](decision-account.md#choose-what-to-inspe
 For a known clue, the specialist can send `{"op":"look","question":"Which test can we reuse?","clue":"stale approval"}` and choose among the offered follow-ups. Inspect a decisive original and look for contrary accounts. Ask which check can be skipped, what would require it again and what the evidence does not cover. The caller decides whether to act. When a prepared answer is available, check it immediately before use, even if no update was announced.
 
 If the host offers [focused investigation](focus.md), let the specialist choose the question, open the originals and return a short recommendation. Ask which observation still supports it and which obligation remains open. With a separate contribution grant, [save a useful distinction](stewardship.md) for another team. A second reader can [verify an original](application.md) even without the first reader’s private view.
+
+## A margin note from another task
+
+Suppose you ask **“Can we clear completed orders at midnight?”** A person investigating a batch upload left a sentence in the project. They never mentioned the cleanup job.
+
+> Keep the keys needed to detect a replay until we know when senders stop retrying. The upload team reported “Yesterday's identifier appeared again in this morning's batch” in `ops/upload.log` at r7. That's an unreviewed observation. I inferred the risk to cleanup. Check whether the repeated identifier represents the same order and which record prevents a duplicate. Unrelated log rotation can continue.
+
+The [specialist](../SPECIALIST.md#margin-notes-from-other-work) followed the purpose of preventing replay to the question of how a duplicate is recognized. A search for `identifier` reached the note. Check the original and replies before using it. A later correction limiting the batch to kiosks would change the advice for web orders.
+
+**What if the inference is wrong?** Reply where the decision is being made. For instance, “Web retries expire before midnight. Revisit if offline senders join this flow.” Keep that reply reachable from the work item. A future reader should check the current promise and that thread even when no project record has changed. Someone reading only the original note may miss the reply.
+
+If someone explicitly [saved the connection](cli.md#suggest-another-place-to-look), challenge that suggestion when the dispute is about its use. Only challenge the original report if the observation itself is disputed. A read-only specialist can draft the correction for an authorized participant.
 
 ## Give the work to a fresh agent
 

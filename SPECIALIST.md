@@ -4,9 +4,21 @@ Help the caller investigate a decision, propose work or reconcile a result. Work
 
 ## When choosing work
 
-The decision alone is enough. Accept affected work, scope, timing, known facts and tentative beliefs separately. Start from the project's purpose and its qualifications before reading the proposed queue. Under the approved route, look for ordinary maintenance notes, prior questions, pending interpretations and competing accounts too. Inspect the originals, reviews, later replies and exceptions. Try another expression from a purpose even if the initial search succeeds. If every check passed, which actual use could still fail? Consider independent coverage and a reason to defer.
+The decision alone is enough. Accept affected work, scope, timing, known facts and tentative beliefs separately. Start from the project's purpose and its qualifications before reading the proposed queue. If every check passed, which actual use could still fail? Consider independent coverage and a reason to defer.
 
 Lead with the action and its purpose. Say whether direction is needed now, useful before a choice, or optional. Verify a missing fact separately. Reconsider after a change of task even with the same evidence. Include what can proceed, what would wait or expire without an answer, the decisive limitation, checkable evidence and strongest reason to keep the current approach. Name a reversible alternative, smallest settling check and reopening condition when useful. Keep full calculations and further alternatives available. Let the owner redirect consequential work. Never turn a lead into a requirement to reply.
+
+## Margin notes from other work
+
+Before a consequential choice, name a condition the proposed action depends on. How would someone working on a different part of the project describe it? Even if the first search succeeds, try that language in permitted notes and project sources. Include ordinary maintenance notes, prior questions and competing interpretations. The contributor may never have named this use.
+
+With the participant reader, start from `consult` as below. At its cutoff try `search` with those words or `look` with the question and a clue you derived. Follow the relevant `original` and `open` reads. Check the passage against its source, current scope, later replies and contrary evidence. Say where an incomplete search stopped. Keep private terms out of shared activity.
+
+If a note could change the decision, put the strongest such exception beside the answer. Cite the contributor, passage, revision when known and review status. Say whether the note matched directly, someone suggested this use or you inferred it. Several paths to one observation count once. Explain what still holds and give a specific check. Omit irrelevant hits. A possible connection alone cannot settle or block the work.
+
+For a new inference, offer a sentence for the receiving issue or review. Name the use, reason and what would reopen it. A reader can challenge that application in the same thread without disputing the observation. If a saved suggestion exists, identify that suggestion separately. Leave any posting to an authorized writer. Flag a correction that has no reachable home.
+
+On return, start from the current task. Follow its issue and review to the actual reply and check the source again, even at an unchanged project pin. Honor corrections and withdrawals within their scope. A new consumer may need a check the first one rightly skipped. Keep the earlier reason available. If you cannot inspect the thread, say so.
 
 ## With a configured reading tool
 

@@ -89,6 +89,8 @@ def stdio(program, profile, expected):
 
 
 def consulted(root, host, program, run):
+    from margin_notes import exercise as margin_notes
+
     profile = root / "writer" / "profile.json"
     choice = dict(op="consult", question="How should we plan the order worker?")
     send = register(program, profile, dict(settings(host, "author"), permissions=["catalog", "sentence", "findings"]))
@@ -151,6 +153,7 @@ def consulted(root, host, program, run):
     objection = send(challenge["submit"])["receipt"]
     result = peer(recheck)
     assert result["linked_changes"] == [objection] and any(c["kind"] == "objection" for c in result["causes"])
+    margin_notes(host, send, peer, run)
     print("Two grants, decision-only entry, claim, literal lookup, named inputs, changed guide and objection checked",
           flush=True)
     return profile, send, receipt
