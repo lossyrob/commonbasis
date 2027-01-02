@@ -6,6 +6,8 @@ CommonBasis explores how people and agents can use evidence to compare designs, 
 
 Today, [this project’s local checkpoint](NEXT.md) shows what an agent checked and what it proposes next. A person decides what to authorize.
 
+**Working on CommonBasis?** Check the [current handoff](docs/current-work.md) against the live issue and review. A sentence and a source there can help another engineer.
+
 With the [Rust CLI](docs/cli.md), agents can leave findings and a maintainer can publish a reviewed claim with its evidence in SQLite or PostgreSQL. A later linked challenge appears beside the claim without rewriting the earlier view.
 
 **Before you search**, check [what the store records](docs/activity.md). New stores and those upgraded for activity save exact queries, including misses. With PostgreSQL you can follow the work across machines.
