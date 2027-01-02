@@ -159,6 +159,31 @@ class Consult(unittest.TestCase):
         self.assertEqual(route["source"], url)
         self.host.native.assert_called_once()
 
+    def test_older_client_missing_previews_only_holds_the_affected_route(self):
+        url = "https://github.com/example/orders/issues/7"
+        self.guard.profile["entry"]["work"] = dict(github="example/orders", short_issues=True)
+        self.row["finding"]["source"] = url
+        direct = dict(receipt=self.rid, via=None, withdrawn=False)
+        literal = dict(pin=self.pin, project=self.project, selector=dict(source=url), through=1,
+                       after=0, limit=6, matches=[direct], withdrawn_matches=[],
+                       notes=[dict(arrival=self.row)], next_after=None)
+        via = dict(receipt=str(uuid.uuid4()), target=dict(source="issue/7"))
+        hit = dict(receipt=str(uuid.uuid4()), via=via)
+        old = dict(literal, selector=dict(source="issue/7"), matches=[hit], notes=[])
+        for page in (old, dict(old, matches=[], withdrawn_matches=[hit])):
+            self.host.native.side_effect = [literal, page]
+            answer = self.work(issue=url)
+            first, second = answer["work"]["routes"]
+            self.assertEqual(first["direct"][0]["receipt"], self.rid)
+            self.assertTrue(second["unavailable"])
+            self.assertTrue(any("native client" in gap for gap in answer["gaps"]))
+            self.assertNotIn(hit["receipt"], str(answer))
+            self.assertTrue(any(r["op"] == "search" for r in answer["reads"]))
+        via["target"] = dict(source="issue/8")
+        self.host.native.side_effect = [literal, old]
+        with self.assertRaises(ValueError):
+            self.work(issue=url)
+
     def test_other_repositories_comments_and_paths_do_not_expand(self):
         self.guard.profile["entry"]["work"] = dict(github="example/orders", short_issues=True)
         base = "https://github.com/example/orders/"

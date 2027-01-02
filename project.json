@@ -1337,7 +1337,7 @@
     "participationGuide": {
       "source": "docs/participation.md",
       "observed": "A choice alone can start an investigation. Two hosts can check named inputs with different permissions. A changed external source still needs independent verification. History retention needs an approved private view. Its separate exercise can check the route when a bounded catalog lookup fails. The same participant can carry an opt-in decision account through assessment and return. An optional question can carry the issue or file. Literal lookup and connected uses need separate checks.",
-      "sha256": "f33061ba3ab13bfd69b75b75ffe1fcd8aae7797edc6cf4eae2793a0d8c717b14"
+      "sha256": "e4af85535e01a46a07ad934bf586790062ffa7b674468da92ae6276fd720ba6d"
     },
     "participationReader": {
       "source": "basis.py",
@@ -1666,8 +1666,8 @@
     },
     "workContextReader": {
       "source": "work_context.py",
-      "observed": "A known issue convention offers two distinct reads. Unknown history keeps the full URL separate. A file preserves its literal path and requested revision.",
-      "sha256": "2521144343a1e30f65ee51f0dda83c8af7826b48f37c2f218c4b7cdd9f41a491"
+      "observed": "A known issue convention offers two distinct reads. Unknown history keeps the full URL separate. A file preserves its literal path and requested revision. A client missing the details of a saved use leaves that page unavailable and the rest of the consultation readable.",
+      "sha256": "2cc3856ce04eeaec6754dc3d90e3150df8bf04e6f3db74babe816ac170752f8b"
     },
     "participationStart": {
       "source": "tests/participation_start.py",

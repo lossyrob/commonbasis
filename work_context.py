@@ -74,23 +74,30 @@ def page(guard, query, reads, gaps):
         route["margin_notes"] = result["margin_notes"]
     arrivals = {n["arrival"]["receipt"]: n["arrival"] for n in result["notes"]}
     direct, receipts = [], set()
+    missing_previews = False
     for hit in result["matches"] + result["withdrawn_matches"]:
         rid = hit["receipt"]
         receipts.add(rid)
         if hit["via"]:
-            require("margin_notes" in route and hit["via"]["target"] == {"source": source},
-                    "check client support for margin notes")
+            require(hit["via"]["target"] == {"source": source}, "wrong suggestion target")
+            missing_previews = "margin_notes" not in route
             receipts.add(hit["via"]["receipt"])
         else:
             finding = arrivals[rid]["finding"]
             require(finding["source"] == source, "wrong source")
             direct.append(dict(receipt=rid, revision=finding["source_revision"], withdrawn=hit["withdrawn"]))
-    route["direct"] = direct
-    for rid in sorted(receipts):
-        reads.extend([dict(op="original", at=at, receipt=rid), dict(op="open", at=at, receipt=rid)])
     following = result["next_after"]
     if following is not None:
         require(type(following) is int and after < following <= end, "invalid context page")
+    if missing_previews:
+        # Older native clients can report a suggested match without its scope or corrections.
+        gaps.append("The native client omitted margin notes for a saved use. Check the matching build "
+                    "and the originals before relying on this source.")
+        return dict(route, unavailable=True)
+    route["direct"] = direct
+    for rid in sorted(receipts):
+        reads.extend([dict(op="original", at=at, receipt=rid), dict(op="open", at=at, receipt=rid)])
+    if following is not None:
         cursor = dict(query, after=following)
         reads.append(dict(op="work-context", cursor=cursor, seal=guard.seal("work-context", cursor)))
         gaps.append("More source context remains. Continue with work-context.")
@@ -104,7 +111,7 @@ def start(guard, work, reads, gaps):
         query = dict(at=guard.initial, source=source, after=0, route="scoped alternative" if i else "literal",
                      work=work)
         routes.append(page(guard, query, reads, gaps))
-    if routes and not any(r.get("margin_notes", {}).get("notes") for r in routes):
+    if routes and not any(r.get("unavailable") or r.get("margin_notes", {}).get("notes") for r in routes):
         gaps.append("No live suggestion shown. Check later pages, other wording and the original work.")
     return dict(project=guard.host.project, repository=policy and policy["github"], requested=work,
                 routes=routes, scope=SCOPE)
