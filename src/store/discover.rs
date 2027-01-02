@@ -1,6 +1,7 @@
 //! A ranked directory of routes into the existing readers. The event sequence
 //! fixes both evidence and review cutoffs. No inference of adoption or authority.
 use super::context::{Target, prior_connection};
+use super::margins::{Index, Link, Margins, excerpt};
 use super::navigation::LinkKind;
 use super::review::{ProjectEvent, Publication};
 use super::terms::Terms;
@@ -36,6 +37,8 @@ pub struct Page {
     term_count: usize,
     unmatched: Vec<&'static str>,
     invalid_workstream_entries: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    margin_notes: Option<Margins>,
     items: Vec<Item>,
     guide: guide::Guide,
     scope: &'static str,
@@ -112,13 +115,6 @@ impl Route {
     }
 }
 
-fn excerpt(text: &str) -> String {
-    match text.char_indices().nth(180) {
-        Some((end, _)) => format!("{}…", &text[..end]),
-        None => text.to_owned(),
-    }
-}
-
 impl Item {
     fn seed(&self) -> bool {
         !self.exact.is_empty() || !self.matched_terms.is_empty()
@@ -170,6 +166,7 @@ impl Item {
 
 #[derive(Default)]
 struct Directory {
+    margins: Index,
     items: BTreeMap<Event, Item>,
     receipts: HashMap<String, Event>,
     roots: HashMap<Event, Event>,
@@ -208,6 +205,7 @@ impl Directory {
                 .get(&rel.target().to_string())
                 .context("missing reply target")?;
             root = self.roots[&parent];
+            self.margins.reply(root, &row, rel);
             self.latest_replies.insert(root, event);
             if !matches!(rel, Relation::Corroborates(_)) {
                 self.disputed.insert(root);
@@ -286,6 +284,7 @@ impl Directory {
                 .receipts
                 .get(&input.receipt.to_string())
                 .context("missing selected receipt")?;
+            self.margins.reviewed(id, input.part.is_none());
             self.selections
                 .insert((id, p.change.claim.id.clone()), p.revision);
         }
@@ -564,6 +563,7 @@ impl Directory {
         }
         let guide = guide::Guide::for_page(page, &pin, not_on_page);
         Ok(Page {
+            margin_notes: None,
             selector,
             pin,
             guide,
@@ -581,6 +581,41 @@ impl Directory {
                 .collect(),
             scope: "Union of exact routes, whole words and nearby records at this pin. Reports and suggestions are attributed, even when selected. Check thread disputes and historical links. Use trace ID, context --receipt UUID --explain or workstream --event N at this pin. Missing routes do not establish absence or permission.",
         })
+    }
+}
+
+impl Page {
+    // A review or reply may outrank a matching suggestion. A partial
+    // word match starts no route, but its own reply still names a thread.
+    fn margin_links(&self, matched: &HashMap<Event, Event>, index: &Index) -> Vec<Link> {
+        let mut links = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut add = |suggestion, original| {
+            if seen.insert(suggestion) {
+                links.push(Link {
+                    original,
+                    suggestion,
+                    matched: matched.contains_key(&suggestion),
+                });
+            }
+        };
+        for item in &self.items {
+            if let Some(original) = item.target_event {
+                add(item.event, original);
+            }
+            let root = index.root(item.event);
+            if root != item.event
+                && let Some(&original) = matched.get(&root)
+            {
+                add(root, original);
+            }
+            for route in &item.via {
+                if let Some(&original) = matched.get(&route.from_event) {
+                    add(route.from_event, original);
+                }
+            }
+        }
+        links
     }
 }
 
@@ -629,6 +664,17 @@ impl Store {
                 .await?;
         }
         scan.reviewed(&selector, &terms);
-        scan.page(selector, terms.len(), page.pin, after, limit as usize)
+        let index = std::mem::take(&mut scan.margins);
+        let matched = scan
+            .suggestions
+            .iter()
+            .copied()
+            .filter(|(event, _)| scan.items[event].seed())
+            .collect();
+        let mut result = scan.page(selector, terms.len(), page.pin, after, limit as usize)?;
+        let links = result.margin_links(&matched, &index);
+        let arrivals = self.receipts_at(project, &index.required(&links)).await?;
+        result.margin_notes = index.render(&links, |event| arrivals.get(&event))?;
+        Ok(result)
     }
 }

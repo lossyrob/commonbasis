@@ -4,9 +4,11 @@ use std::path::Path;
 use uuid::Uuid;
 
 mod commitment;
+mod margins;
 
 pub fn exercise(writer: &Path, reader: &Path) {
     commitment::exercise(writer, reader);
+    margins::exercise(writer, reader);
 
     let create = || {
         ok(

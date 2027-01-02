@@ -1156,8 +1156,8 @@
     },
     "contextChecks": {
       "source": "tests/context/mod.rs",
-      "observed": "The handoff checks cover exact and text matches, explanations for topic and receipt queries, suggestions, nested replies, retries and replay. A first page containing only a withdrawn route still pointed to a later direct hit. The original context output remains available.",
-      "sha256": "98dc8b7f7e9818c46f4ad5feea0c6ec87e8949c2a0b8adac587117fd1f5760c2"
+      "observed": "The handoff checks cover exact and text matches, explanations for topic and receipt queries, suggestions, nested replies, retries and replay. A first page containing only a withdrawn route still pointed to a later direct hit. The original context output remains available. The margin cases check one-result discovery, partial review and withdrawal, surviving routes and replay.",
+      "sha256": "9b04c5c46ba9fdc73b1e4f8e2c108114e78b6ab1d9f68b64ffbe8bd23c4d4646"
     },
     "contextReviews": {
       "source": "tests/navigation/mod.rs",
@@ -1236,8 +1236,8 @@
     },
     "discovery": {
       "source": "docs/discovery.md",
-      "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission. A bounded guide identifies missed portions of the current page and offers focused reads at the same pin.",
-      "sha256": "f5ccf0348b9833604d342d52c4c58fe0ac2f3bac18cc007329f6de365792d7da"
+      "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission. A bounded guide identifies missed portions of the current page and offers focused reads at the same pin. Margin notes group a suggested use with the observation and separate review coverage and thread qualifications.",
+      "sha256": "70e19af37d1669d146fe07face4795dbcea59fe288628ceb441de62f1d687847"
     },
     "discoveryChecks": {
       "source": "tests/discover.py",
