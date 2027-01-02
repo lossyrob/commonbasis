@@ -60,6 +60,9 @@ absolute path on another machine can match and allow a guarded write.
   clipped text, changes omitted from the preview (especially withdrawals
   in `omitted_on_receipt`) and retired uses. Selection for review can
   leave the claim unchanged. Check current work and outside review too.
+  Before relying on an earlier exception or skipping a check, reopen
+  the receiving issue, diff and latest review even at the same pin.
+  Does the earlier reason still cover what you are about to do?
 - For a reported delegation, follow `delegation[proposal]` to the adoption,
   scope, acceptances, replacements and original requests. Inspect objections
   and `disputed_history`. The director checks the governing instruction before
@@ -112,6 +115,10 @@ absolute path on another machine can match and allow a guarded write.
   receipt or claim. Page at the same full pin. Separate references and earlier
   routes from live dependencies. Check the original proof, applicable version
   and owner's current plan before interrupting anyone. See [impact](docs/impact.md).
+  If `margin_uses` appears, page ordinary `impact` without `--checks`.
+  Follow `guide.reads` for the reports with saved suggestions. Those
+  may be replies. Run each argument array separately at that pin and
+  finish its context pages, including withdrawals.
 - Even when a file matches an earlier workstream, try
   `commonbasis impact --checks --source PATH --at PIN`. Compare the proposal
   events and check the suggested use from the original assessment receipt.
@@ -223,6 +230,23 @@ the exact target and the pin you checked. Say what to check, why, and
 when it would cease to apply. Verify from that target. Skip duplicate
 routes and guesses based only on shared wording. Each suggestion adds
 review work. Challenge or withdraw a mistaken use on its own receipt.
+
+### Recheck a use before the decision
+
+Start with the action someone will take, skip or move earlier. When evidence
+changes, try `commonbasis impact --event N` on the new arrival. Follow the
+suggested uses as above. If the work changed instead, start with
+`context --source PATH` on the receiving file or issue. Check current
+sources and outside review in both directions. A quiet store can miss a
+new promise. A changed report can leave several decisions intact.
+
+Compare each consequential use with its original condition. Does another
+independent check cover this candidate? A copy of the old result cannot.
+If the answer is already in the work, spare the owner another request.
+Otherwise, before the decision, give the responsible person one sentence
+and source in the authorized issue or review, or return a draft. Name the
+changed assumption, smallest check and what can continue. Follow the
+answer into the actual assignment and result. A reply alone proves neither.
 
 ### Install or upgrade
 

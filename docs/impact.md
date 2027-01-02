@@ -9,6 +9,26 @@ commonbasis impact --source tests/postgres.py --at PIN --after NEXT_AFTER
 
 You can also start at `--receipt UUID`, `--event N` (including a reply or earlier publication), or `--claim ID`. Use the first full `pin` on **every** subsequent read. Keep the selector and repeat at `next_after` until null. The default page has 10 items. Use `--limit` from 1 to 25. A revision alone omits pending arrivals.
 
+## Recheck a margin note
+
+Suppose a lab corrects a test matrix. Three runs that supposedly covered two import modes all used the live mode. The observations still describe those runs. Which decision needs another check?
+
+```sh
+commonbasis impact --event EVENT
+commonbasis impact --event EVENT --at PIN --after NEXT_AFTER
+```
+
+1. **Find the uses.** Start from the correction's event, receipt or exact source. It can be a reply to a reply. `margin_uses` counts suggestions connected to the starting threads, including `retired` routes where either endpoint was withdrawn in full. `receipts` counts the distinct reads offered across ordinary impact pages. One receipt can lead to several uses. An objection to just one use leads back to that suggestion. It does not call the other uses into question.
+2. **Read the reason.** Page without `--checks` even if the checks view is empty. A page can have no `guide.reads` yet. For each offered report event, pass `args` as separate arguments to the verified client. This opens [the observation and its uses](discovery.md#read-a-margin-note) at the same pin. Finish the context pages and read omitted replies. Check exactly what was corrected, by whom and for which version. Nearby statements can share a thread without sharing an assumption.
+3. **Check the receiving work.** In the archive desk's review, the team is about to waive the missing-data test for backfill. The current importer reads missing samples as zero in that mode. The daily digest only uses the live mode, where the test still passes. Check for a separate run on today's candidate. A renamed copy of a live run leaves the backfill question open.
+4. **Reach the decision in time.** If still needed, [return one consequence](maintenance-practice.md#return-one-consequence) in the authorized review or as a draft. “Before printing, check a missing sample and a genuine zero through backfill. The corrected matrix only tested live import. The daily digest can proceed.” Verify the resulting instruction and run separately. If the owner already covered it, spare the repeat.
+
+**What if only the work changes?** When the digest later starts using backfill, its existing waiver can fail at the **same project pin**. Start at the receiving issue with `context --source PATH`, reopen the actual review and compare the new input list with the reason. Keep the earlier assessment in scope. Missing access leaves the new use open.
+
+These reads add no graph edges or notifications. Totals and paths still describe the original impact search. A suggestion is a lead, including when disputed. Nothing here detects a change outside the store or an unrecorded use. Try the language of the receiving work in [discovery](discovery.md) and check ordinary review.
+
+The [two-client check](../tests/impact.py) starts with a correction on a nested reply. It follows suggestions saved against two different receipts, then challenges and retires one waiver. With activity enabled the saved guide records the offered action and event. Following it is a separate query. Neither record establishes that anyone acted.
+
 ## Find related checks
 
 An exact file match can lead to a finished proposal while another one still needs a decision. For example, a scanner might support named lookups and refreshes. A measurement of refresh alone cannot settle whether lookup needs another run.
