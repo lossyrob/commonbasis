@@ -126,6 +126,7 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert!(observation["excerpt"].as_str().unwrap().ends_with("é…"));
     assert_eq!(observation["review"], "parts_only");
     assert_eq!(observation["other_changes"], 1);
+    assert_eq!(observation["omitted_on_receipt"]["corrections"], 1);
     assert_eq!(
         observation["thread_changes"][0]["receipt"],
         correction["receipt"]
@@ -138,6 +139,7 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(changes[0]["relation"]["challenges"], usage);
     assert_eq!(changes[1]["relation"]["corrects"], objection["receipt"]);
     assert_eq!(changes[2]["part"], "fractional zones");
+    assert!(proposal.get("omitted_on_receipt").is_none());
 
     // A newer partial withdrawal can displace a whole withdrawal from
     // the preview. Do not present the withdrawn correction as current.
@@ -257,4 +259,67 @@ pub fn exercise(writer: &Path, reader: &Path) {
         );
     }
     assert_eq!(read(&[&query[..], &["--at", old]].concat()), first);
+
+    // A partial text match on a suggestion starts no discovery route.
+    // A stronger match on its reply still needs the qualified use.
+    let separate = write(&["note", "Cached run.", "--source", "cache.log"]);
+    let use_row = write(&[
+        "relate",
+        separate["receipt"].as_str().unwrap(),
+        "Verify fractional zones.",
+        "--source",
+        "issue/42",
+    ]);
+    let key = use_row["receipt"].as_str().unwrap();
+    write(&[
+        "note",
+        "Narrow this.",
+        "--withdraws",
+        key,
+        "--part",
+        "fractional zones",
+    ]);
+    let reply = write(&[
+        "note",
+        "Unexpected renderer for fractional zones.",
+        "--challenges",
+        key,
+    ]);
+    let terms = ["discover", "fractional zones unexpected", "--limit", "1"];
+    let first_reply = read(&terms);
+    assert_eq!(first_reply["items"][0]["event"], reply["event"]);
+    assert_eq!(first_reply["items"][0]["via"], json!([]));
+    assert_eq!(
+        first_reply["margin_notes"]["notes"][0]["uses"][0]["proposal"]["receipt"],
+        key
+    );
+    write(&[
+        "note",
+        "The challenge used an old build.",
+        "--withdraws",
+        reply["receipt"].as_str().unwrap(),
+    ]);
+    for command in ["discover", "context"] {
+        let page = read(&[command, "--source", "issue/42", "--limit", "1"]);
+        let proposal = &page["margin_notes"]["notes"][0]["uses"][0]["proposal"];
+        assert_eq!(proposal["thread_changes"][0]["withdrawn"], true);
+        assert_eq!(
+            proposal["omitted_on_receipt"],
+            json!({"withdrawals":1, "challenges":0, "corrections":0})
+        );
+        assert_eq!(proposal["other_changes"], 1);
+    }
+    write(&[
+        "note",
+        "Unexpected behavior for fractional zones.",
+        "--withdraws",
+        key,
+    ]);
+    let last = read(&terms);
+    assert_eq!(last["margin_notes"]["retired"][0]["suggestion"], key);
+    assert_eq!(last["margin_notes"]["notes"], json!([]));
+    assert_eq!(
+        read(&[&terms[..], &["--at", first_reply["pin"].as_str().unwrap()]].concat()),
+        first_reply
+    );
 }

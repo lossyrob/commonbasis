@@ -10,6 +10,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 pub(super) struct Index {
     roots: HashMap<i64, i64>,
     changes: HashMap<i64, Changes>,
+    direct: HashMap<String, Counts>,
     whole: HashSet<i64>,
     parts: HashSet<i64>,
     pub withdrawn: HashSet<String>,
@@ -66,6 +67,32 @@ struct Reading {
     review: &'static str,
     thread_changes: Vec<Change>,
     other_changes: usize,
+    #[serde(skip_serializing_if = "Counts::empty")]
+    omitted_on_receipt: Counts,
+}
+
+// Distinguish a hidden change to the receipt itself from an older reply
+// elsewhere in its thread, without expanding the three-entry preview.
+#[derive(Clone, Copy, Default, Serialize)]
+struct Counts {
+    challenges: usize,
+    corrections: usize,
+    withdrawals: usize,
+}
+
+impl Counts {
+    fn empty(&self) -> bool {
+        self.challenges + self.corrections + self.withdrawals == 0
+    }
+
+    fn count(&mut self, change: &Relation) -> &mut usize {
+        match change {
+            Relation::Challenges(_) => &mut self.challenges,
+            Relation::Corrects(_) => &mut self.corrections,
+            Relation::Withdraws(_) => &mut self.withdrawals,
+            Relation::Corroborates(_) => unreachable!(),
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -138,6 +165,11 @@ impl Index {
             return;
         }
         let changes = self.changes.entry(root).or_default();
+        *self
+            .direct
+            .entry(relation.target().to_string())
+            .or_default()
+            .count(relation) += 1;
         changes.count += 1;
         match relation {
             Relation::Challenges(_) => changes.challenge = Some(row.event),
@@ -160,8 +192,12 @@ impl Index {
         }
     }
 
+    pub fn root(&self, event: i64) -> i64 {
+        self.roots.get(&event).copied().unwrap_or(event)
+    }
+
     fn changes(&self, event: i64) -> Option<&Changes> {
-        self.changes.get(self.roots.get(&event).unwrap_or(&event))
+        self.changes.get(&self.root(event))
     }
 
     fn latest(&self, event: i64) -> impl Iterator<Item = i64> {
@@ -197,8 +233,14 @@ impl Index {
         let reading = |row: &Receipt, proposal| -> Result<Reading> {
             let event = row.event;
             let mut thread_changes = Vec::new();
+            let mut omitted_on_receipt = self.direct.get(&row.receipt).copied().unwrap_or_default();
             for id in self.latest(event) {
                 let reply = read(id)?;
+                if let Some(change) = &reply.finding.relation
+                    && change.target().to_string() == row.receipt
+                {
+                    *omitted_on_receipt.count(change) -= 1;
+                }
                 thread_changes.push(Change {
                     entry: Entry::new(reply, false),
                     withdrawn: self.withdrawn.contains(&reply.receipt),
@@ -215,6 +257,7 @@ impl Index {
                     "unreviewed"
                 },
                 other_changes: self.changes(event).map_or(0, |c| c.count) - thread_changes.len(),
+                omitted_on_receipt,
                 thread_changes,
             })
         };
@@ -251,7 +294,7 @@ impl Index {
             });
         }
         Ok(Some(Margins {
-            scope: "Page suggestions only. A match may be partial. Selection records review, not agreement. Latest challenge, correction and withdrawal per thread only. Check each receipt with context --receipt UUID --explain --at PIN and check outside review separately.",
+            scope: "Page suggestions only. Matches can be partial. Selection records review, not agreement. Latest challenge, correction and withdrawal per thread only. Check omitted_on_receipt and both originals with context --receipt UUID --explain --at PIN. Check outside review separately.",
             notes,
             retired,
         }))

@@ -57,7 +57,8 @@ absolute path on another machine can match and allow a guarded write.
   Compare the observation with the reason for each suggested use at its
   own target. A nearby use (`matched: false`) came along by association.
   Check both receipts and their replies at the returned pin. Look for
-  clipped text, other changes and retired uses. Selection for review can
+  clipped text, changes omitted from the preview (especially withdrawals
+  in `omitted_on_receipt`) and retired uses. Selection for review can
   leave the claim unchanged. Check current work and outside review too.
 - For a reported delegation, follow `delegation[proposal]` to the adoption,
   scope, acceptances, replacements and original requests. Inspect objections

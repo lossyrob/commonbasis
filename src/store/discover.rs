@@ -585,9 +585,9 @@ impl Directory {
 }
 
 impl Page {
-    // A reviewed claim or a withdrawal may outrank the suggestion it
-    // came from. Follow only routes visible on the selected page.
-    fn margin_links(&self, matched: &HashMap<Event, Event>) -> Vec<Link> {
+    // A review or reply may outrank a matching suggestion. A partial
+    // word match starts no route, but its own reply still names a thread.
+    fn margin_links(&self, matched: &HashMap<Event, Event>, index: &Index) -> Vec<Link> {
         let mut links = Vec::new();
         let mut seen = BTreeSet::new();
         let mut add = |suggestion, original| {
@@ -602,6 +602,12 @@ impl Page {
         for item in &self.items {
             if let Some(original) = item.target_event {
                 add(item.event, original);
+            }
+            let root = index.root(item.event);
+            if root != item.event
+                && let Some(&original) = matched.get(&root)
+            {
+                add(root, original);
             }
             for route in &item.via {
                 if let Some(&original) = matched.get(&route.from_event) {
@@ -666,7 +672,7 @@ impl Store {
             .filter(|(event, _)| scan.items[event].seed())
             .collect();
         let mut result = scan.page(selector, terms.len(), page.pin, after, limit as usize)?;
-        let links = result.margin_links(&matched);
+        let links = result.margin_links(&matched, &index);
         let arrivals = self.receipts_at(project, &index.required(&links)).await?;
         result.margin_notes = index.render(&links, |event| arrivals.get(&event))?;
         Ok(result)
