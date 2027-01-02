@@ -2,6 +2,21 @@
 
 Find a decision that new evidence or a new plan could change while someone can still act. Leave the next person enough to check your reasoning. An ordinary issue, plan and handoff are enough.
 
+## Keep the handoff current
+
+Name a maintainer and a decision owner. Keep a short account at the usual project entry with links to the original promise and qualifications, current evidence and limits, and the remaining work, owner and next decision. The live issue or review holds the assignment. [CommonBasis example](current-work.md)
+
+| When | What the maintainer does |
+| --- | --- |
+| Planning | Read the intent before the queue. What important promise could every assigned check miss? Find another use outside the supplied links. Keep an unassigned goal visible. |
+| A change in evidence **or work** | Check the original and the current use in both directions, including later replies on unchanged code. Put a consequential finding and its source into the affected assignment while the owner can act. Say what can continue. |
+| Review | Inspect the check that actually ran. Trace the finding to the owner's response and the resulting change or reason to keep the plan. Spare work already covered. |
+| Handoff | Start from the next person's ordinary entry. Reconcile the account with what shipped, what remains open and what would reopen it. Preserve disagreements and label proposed work. |
+
+A contributor can leave a sentence and source where the work happens. The maintainer investigates and connects it. If the service is unavailable, use the originals and leave any material gap with the receiving work.
+
+In CommonBasis, edit [the account](current-work.md) and the reviewed summary in [project.json](../project.json) together when the decision changes. Inspect the evidence before updating its fingerprint. Run `python3 -B loop.py --plan`, then `python3 -B loop.py --refresh` and `python3 -B loop.py`. Check the generated [opening](../NEXT.md) from the README. A passing checkpoint can still describe yesterday's work.
+
 ## Kickoff
 
 Fill in the brackets and give the agent this guide.

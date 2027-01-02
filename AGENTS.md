@@ -1,3 +1,5 @@
+Start with [the current decision](NEXT.md) and the live issue and review. The [project handoff](docs/current-work.md) names the owner and the check that could change. At planning, a material change, review and handoff, [check the work against the promise](docs/maintenance-practice.md#keep-the-handoff-current). Keep the original reason and any correction reachable from the receiving work.
+
 If you’re working on experiments or research, read [experiments/README.md](experiments/README.md).
 
 Before committing to a plan, design, implementation or review that could change a project guarantee, [ask a specialist](docs/asking.md) about the choice while it is still open. A decision alone is enough. On a routine lookup, go straight to the source. When the service is unavailable or you decline, keep working from authorized evidence and flag any consequential uncertainty. If a finding could change someone else's check, offer a sentence and its source or a draft. Use only the granted project channel. A lookup requires no contribution.
