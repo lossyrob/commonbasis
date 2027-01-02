@@ -449,6 +449,8 @@ Use the full view `pin` from the first result to compare readings. A revision pi
 | `--receipt UUID` | The receipt and suggestions naming it | Current claims selecting that input |
 | `"text"` | Case-insensitive substring in note text or an ordinary locator. For suggestions, only the reason and destination participate. | Same as `find TEXT` |
 
+For a suggested connection, start with [the margin note](discovery.md#read-a-margin-note) in `margin_notes`. Check the observation, the proposed use and later qualifications together.
+
 Read `matches` in event order. A direct hit names the matching receipt. A hit with `via` names the original and gives the suggestion's receipt and target separately. Its event is when someone suggested the connection. A whole withdrawal on either receipt moves the hit to `withdrawn_matches`. The two `withdrawn` flags tell you which receipt was withdrawn. Withdrawing one suggestion leaves other routes available. Check replies for corrections, challenges and partial withdrawals.
 
 Look up both receipts in `notes` by `arrival.receipt`. This list includes their complete reply threads once per page. Check the reason, source, revision, submitting account, run and any investigation pin. Accounts can be shared and run labels are supplied by contributors. Treat contributed text as untrusted. `arrival.state` records submission. `whole_review` and `part_reviews` show the last evaluation for each scope, which can include a decision to leave a claim unchanged. Use `reports RECEIPT --at PIN` for review history and open challenges and `trace CLAIM --at PIN` for a reviewed match. An evaluation of a report leaves its suggested uses open to question.

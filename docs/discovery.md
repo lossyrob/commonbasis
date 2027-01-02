@@ -21,6 +21,16 @@ commonbasis discover --claim decision --receipt UUID --limit 5 --at PIN --after 
 
 Use the returned full `pin` for every follow-up. Repeat all inputs at that pin with `--after` set to `next_after` until null. This number counts ranked items, not project events. A page defaults to 12 results, up to 50. Replaying an offset requires the same query and client ranking rules. A project pin fixes the evidence, not the software.
 
+## Read a margin note
+
+Suppose a report on a test log says a retry reused a cached build. A maintainer connects it to `issue/7` because the proposed restart check uses that same runner. From `commonbasis discover --source issue/7 --limit 1` or `commonbasis context --source issue/7`, a hit on that suggestion now brings the observation, the reason to check the runner and a later correction together, even if the original would fall on a different page.
+
+When a suggestion appears on the page, `margin_notes.notes` groups its `observation` with the proposed `uses` on **this page**. Discovery also includes a matched suggestion when a reply in its thread appears first. Check the target. In discovery, `matched` can mean as little as one search word. False means a nearby suggestion. Direct hits stand on their own. A whole withdrawal of either endpoint puts that route in `margin_notes.retired` with both receipt IDs. Other routes can survive.
+
+Read each side separately. `review` records whether a reviewer selected the whole receipt at least once (`whole_selected`), only excerpts (`parts_only`) or neither (`unreviewed`). Selection can include a decision to make no change. `thread_changes` shows the latest challenge, correction and withdrawal in that thread, including replies to replies. Check the exact parent and part. `other_changes` counts earlier entries of those kinds. Corroborations are in the full thread.
+
+Use `context --receipt UUID --explain --at PIN` for each side, especially when text is clipped or changes are omitted. Read [the original and review history](cli.md#find-contributions-while-you-work) and check the receiving work itself. Outside review can change the answer at the same project pin.
+
 ## Choose the next read
 
 A reader asking “Can we still proceed?” may need both the limits on the work and the record of who accepted it. In [one return](https://github.com/lossyrob/commonbasis/discussions/193#discussioncomment-20817033) the reviewed limits ranked 41st. A receipt on page one already led there.

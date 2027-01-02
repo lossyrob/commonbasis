@@ -1,8 +1,9 @@
 //! Read relevance suggestions without turning them into evidence or into
 //! replies that would change the review of the original finding.
+use super::margins::{Index, Link, Margins};
 use super::navigation::Search;
 use super::review::{Account, Evaluation, Selections};
-use super::{Finding, Project, Receipt, Relation, Store};
+use super::{Finding, Project, Receipt, Store};
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use sqlx::{Row, query};
@@ -80,6 +81,8 @@ pub struct ContextPage {
     pub after: i64,
     pub limit: i64,
     pub reviewed_ids: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    margin_notes: Option<Margins>,
     pub matches: Vec<Hit>,
     pub withdrawn_matches: Vec<Hit>,
     pub notes: Vec<Note>,
@@ -309,14 +312,19 @@ impl Store {
         };
         let reviewed_ids = reviewed.into_iter().map(String::from).collect();
         let mut notes = Vec::new();
-        let mut withdrawn = HashSet::new();
+        let mut index = Index::default();
+        let mut by_id = HashMap::new();
         for event in included {
             let arrival = arrivals.remove(&event).context("missing context receipt")?;
-            if arrival.finding.part.is_none()
-                && let Some(Relation::Withdraws(id)) = &arrival.finding.relation
-            {
-                withdrawn.insert(id.to_string());
+            if let Some(relation) = &arrival.finding.relation {
+                index.reply(roots[&arrival.receipt], &arrival, relation);
             }
+            if account.considered.contains_key(&arrival.receipt) {
+                index.reviewed(event, true);
+            } else if account.considered_parts.contains_key(&arrival.receipt) {
+                index.reviewed(event, false);
+            }
+            by_id.insert(arrival.receipt.clone(), event);
             notes.push(Note {
                 whole_review: account.considered.remove(&arrival.receipt),
                 part_reviews: account
@@ -326,6 +334,22 @@ impl Store {
                 arrival,
             });
         }
+        let links: Vec<_> = matches
+            .iter()
+            .filter(|hit| hit.via.is_some())
+            .map(|hit| Link {
+                original: by_id[&hit.receipt],
+                suggestion: hit.event,
+                matched: true,
+            })
+            .collect();
+        let margin_notes = index.render(&links, |event| {
+            let pos = notes
+                .binary_search_by_key(&event, |n| n.arrival.event)
+                .ok()?;
+            Some(&notes[pos].arrival)
+        })?;
+        let withdrawn = index.withdrawn;
         for hit in &mut matches {
             hit.withdrawn = withdrawn.contains(&hit.receipt);
             if let Some(via) = &mut hit.via {
@@ -346,6 +370,7 @@ impl Store {
             limit,
             next_after,
             reviewed_ids,
+            margin_notes,
             matches,
             withdrawn_matches,
             notes,

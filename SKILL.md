@@ -53,6 +53,12 @@ absolute path on another machine can match and allow a guarded write.
   Follow reviewed IDs with `trace ID --at PIN`, reports with
   `context --receipt UUID --explain --at PIN` and work with
   `workstream --event N --at PIN`. Absence here leaves other routes open.
+- On either `discover` or `context`, check `margin_notes` when present.
+  Compare the observation with the reason for each suggested use at its
+  own target. A nearby use (`matched: false`) came along by association.
+  Check both receipts and their replies at the returned pin. Look for
+  clipped text, other changes and retired uses. Selection for review can
+  leave the claim unchanged. Check current work and outside review too.
 - For a reported delegation, follow `delegation[proposal]` to the adoption,
   scope, acceptances, replacements and original requests. Inspect objections
   and `disputed_history`. The director checks the governing instruction before
@@ -201,6 +207,21 @@ For a fresh read-only investigator, give an agent the output of
 Ask for evidence you can check and submit any drafts yourself.
 
 ## Maintainer
+
+### Find a use during ordinary review
+
+When a report could change a check, look for the same condition in other
+work, including what already shipped. When a decision arrives, look back
+for an observation that could defeat its assumptions, even outside the
+pending queue. Use the work's terms in `discover`, follow the originals
+and check a plausible alternative explanation against the actual work.
+
+Try the receiver's file, issue or topic first. If a consequential check
+is missing there, use `relate` as above with the observation's receipt,
+the exact target and the pin you checked. Say what to check, why, and
+when it would cease to apply. Verify from that target. Skip duplicate
+routes and guesses based only on shared wording. Each suggestion adds
+review work. Challenge or withdraw a mistaken use on its own receipt.
 
 ### Install or upgrade
 
