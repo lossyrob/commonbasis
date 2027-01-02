@@ -2,7 +2,7 @@
 
 Before a consequential choice, ask a configured specialist while the work can still change. Describe the choice in ordinary language. A file or clue is optional. Keep the reason and a checkable source in the work itself where permitted. A routine lookup can go directly to the source. To leave a margin note, send one sentence through the authorized submission tool. Keep the receipt or the uncertain request handle. You can continue working before review.
 
-If your host offers `commonbasis_consult`, give it your open question. A specialist can follow the sources with `commonbasis_read`. [Setup](docs/participation.md#offer-read-tools-for-one-session) stays with the host.
+If your host offers `commonbasis_consult`, give it your open question. Where supported and authorized, include the [current issue or file](docs/participation.md#start-from-the-work) in `work`. The specialist can follow the sources with `commonbasis_read`. [Setup](docs/participation.md#offer-read-tools-for-one-session) stays with the host.
 
 For a disputed decision, ask which original supports it, which citation still needs work and what would change the answer. A specialist with the optional focused reader can inspect multiple sources together. A contribution, a ruling on one use and actual reliance require separate evidence.
 
