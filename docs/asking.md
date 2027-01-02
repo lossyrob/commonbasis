@@ -20,13 +20,13 @@ If the host offers [focused investigation](focus.md), let the specialist choose 
 
 Suppose you ask **“Can we clear completed orders at midnight?”** A person investigating a batch upload left a sentence in the project. They never mentioned the cleanup job.
 
-> Keep the keys needed to detect a replay until we know when senders stop retrying. The upload team reported “Yesterday's identifier appeared again in this morning's batch” in `ops/upload.log` at r7. That's an unreviewed observation. I inferred the risk to cleanup. Check whether the repeated identifier represents the same order and which record prevents a duplicate. Unrelated log rotation can continue.
+> Keep the keys needed to detect a replay until we know when senders stop retrying. Searching for `identifier` led me to the upload team's report, “Yesterday's identifier appeared again in this morning's batch” in `ops/upload.log` at r7. That's an unreviewed observation. I inferred the risk to cleanup. Check whether the repeated identifier represents the same order and which record prevents a duplicate. Unrelated log rotation can continue.
 
-The [specialist](../SPECIALIST.md#margin-notes-from-other-work) followed the purpose of preventing replay to the question of how a duplicate is recognized. A search for `identifier` reached the note. Check the original and replies before using it. A later correction limiting the batch to kiosks would change the advice for web orders.
+The [specialist](../SPECIALIST.md#margin-notes-from-other-work) followed the purpose of preventing replay to the question of how a duplicate is recognized. If a colleague supplied that search term, say so. They might also have suggested the connection, or you might have made it yourself. Check the original and replies before using it. A later correction limiting the batch to kiosks would change the advice for web orders.
 
 **What if the inference is wrong?** Reply where the decision is being made. For instance, “Web retries expire before midnight. Revisit if offline senders join this flow.” Keep that reply reachable from the work item. A future reader should check the current promise and that thread even when no project record has changed. Someone reading only the original note may miss the reply.
 
-If someone explicitly [saved the connection](cli.md#suggest-another-place-to-look), challenge that suggestion when the dispute is about its use. Only challenge the original report if the observation itself is disputed. A read-only specialist can draft the correction for an authorized participant.
+If someone explicitly [saved the connection](cli.md#suggest-another-place-to-look), challenge that suggestion when the dispute is about its use. If you can only inspect the original, the status of that suggestion remains unknown. Only challenge the original report if the observation itself is disputed. A read-only specialist can draft the correction for an authorized participant.
 
 ## Give the work to a fresh agent
 
