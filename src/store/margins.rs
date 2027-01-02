@@ -64,8 +64,15 @@ struct Reading {
     #[serde(flatten)]
     entry: Entry,
     review: &'static str,
-    thread_changes: Vec<Entry>,
+    thread_changes: Vec<Change>,
     other_changes: usize,
+}
+
+#[derive(Serialize)]
+struct Change {
+    #[serde(flatten)]
+    entry: Entry,
+    withdrawn: bool,
 }
 
 #[derive(Serialize)]
@@ -191,9 +198,13 @@ impl Index {
             let event = row.event;
             let mut thread_changes = Vec::new();
             for id in self.latest(event) {
-                thread_changes.push(Entry::new(read(id)?, false));
+                let reply = read(id)?;
+                thread_changes.push(Change {
+                    entry: Entry::new(reply, false),
+                    withdrawn: self.withdrawn.contains(&reply.receipt),
+                });
             }
-            thread_changes.sort_by_key(|r| r.event);
+            thread_changes.sort_by_key(|r| r.entry.event);
             Ok(Reading {
                 entry: Entry::new(row, proposal),
                 review: if self.whole.contains(&event) {

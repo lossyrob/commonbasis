@@ -1237,7 +1237,7 @@
     "discovery": {
       "source": "docs/discovery.md",
       "observed": "One pinned search can combine a question with a source, suggested topic, claim, receipt or workstream event. It shows which selectors matched, how the results connect and which qualifications need a closer read. Search order does not establish responsibility or permission. A bounded guide identifies missed portions of the current page and offers focused reads at the same pin. Margin notes group a suggested use with the observation and separate review coverage and thread qualifications.",
-      "sha256": "35cd2a555b85ec3ce9cb029493bc48acda3d18a172093d5890aa4a2c9e6cc53c"
+      "sha256": "1a920b365c446dff60d42c986922e874d0d0978eb505cd640de7ce55daede538"
     },
     "discoveryChecks": {
       "source": "tests/discover.py",

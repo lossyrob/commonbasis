@@ -62,8 +62,6 @@ struct Item {
     target_event: Option<Event>,
     #[serde(skip)]
     live_suggestion: Option<Event>,
-    #[serde(skip)]
-    matched_parent: Option<(Event, Event)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     latest_reply: Option<Event>,
     actor: String,
@@ -207,14 +205,6 @@ impl Directory {
                 .get(&rel.target().to_string())
                 .context("missing reply target")?;
             root = self.roots[&parent];
-            // A withdrawal or objection may outrank the matched suggestion.
-            // Keep its standing visible even on a one-result page.
-            let thread = &self.items[&root];
-            if thread.seed()
-                && let Some(original) = thread.target_event
-            {
-                item.matched_parent = Some((root, original));
-            }
             self.margins.reply(root, &row, rel);
             self.latest_replies.insert(root, event);
             if !matches!(rel, Relation::Corroborates(_)) {
@@ -594,6 +584,35 @@ impl Directory {
     }
 }
 
+impl Page {
+    // A reviewed claim or a withdrawal may outrank the suggestion it
+    // came from. Follow only routes visible on the selected page.
+    fn margin_links(&self, matched: &HashMap<Event, Event>) -> Vec<Link> {
+        let mut links = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut add = |suggestion, original| {
+            if seen.insert(suggestion) {
+                links.push(Link {
+                    original,
+                    suggestion,
+                    matched: matched.contains_key(&suggestion),
+                });
+            }
+        };
+        for item in &self.items {
+            if let Some(original) = item.target_event {
+                add(item.event, original);
+            }
+            for route in &item.via {
+                if let Some(&original) = matched.get(&route.from_event) {
+                    add(route.from_event, original);
+                }
+            }
+        }
+        links
+    }
+}
+
 impl Store {
     pub async fn discover(
         &mut self,
@@ -640,22 +659,14 @@ impl Store {
         }
         scan.reviewed(&selector, &terms);
         let index = std::mem::take(&mut scan.margins);
-        let mut result = scan.page(selector, terms.len(), page.pin, after, limit as usize)?;
-        let mut seen = BTreeSet::new();
-        let links: Vec<_> = result
-            .items
+        let matched = scan
+            .suggestions
             .iter()
-            .filter_map(|item| {
-                let (suggestion, original) = item
-                    .matched_parent
-                    .or_else(|| item.target_event.map(|id| (item.event, id)))?;
-                seen.insert(suggestion).then_some(Link {
-                    original,
-                    suggestion,
-                    matched: item.matched_parent.is_some() || item.seed(),
-                })
-            })
+            .copied()
+            .filter(|(event, _)| scan.items[event].seed())
             .collect();
+        let mut result = scan.page(selector, terms.len(), page.pin, after, limit as usize)?;
+        let links = result.margin_links(&matched);
         let arrivals = self.receipts_at(project, &index.required(&links)).await?;
         result.margin_notes = index.render(&links, |event| arrivals.get(&event))?;
         Ok(result)

@@ -139,6 +139,38 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(changes[1]["relation"]["corrects"], objection["receipt"]);
     assert_eq!(changes[2]["part"], "fractional zones");
 
+    // A newer partial withdrawal can displace a whole withdrawal from
+    // the preview. Do not present the withdrawn correction as current.
+    write(&[
+        "note",
+        "Wrong build.",
+        "--withdraws",
+        correction["receipt"].as_str().unwrap(),
+    ]);
+    write(&[
+        "note",
+        "Rounding uncertain.",
+        "--withdraws",
+        original,
+        "--part",
+        "rounded",
+    ]);
+    for command in ["context", "discover"] {
+        let page = read(&[command, "--source", app, "--limit", "1"]);
+        let report = &page["margin_notes"]["notes"][0]["observation"];
+        assert_eq!(
+            report["thread_changes"][0]["receipt"],
+            correction["receipt"]
+        );
+        assert_eq!(report["thread_changes"][0]["withdrawn"], true);
+        assert_eq!(report["thread_changes"][1]["part"], "rounded");
+        assert_eq!(report["thread_changes"][1]["withdrawn"], false);
+        assert_eq!(report["other_changes"], 2);
+    }
+    let previous = read(&[&query[..], &["--at", current["pin"].as_str().unwrap()]].concat());
+    assert_eq!(previous, current);
+    assert_eq!(observation["thread_changes"][0]["withdrawn"], false);
+
     // A no-change review of the use leaves the report's partial coverage alone.
     let mut scope = review;
     scope["base"] = json!(1);
@@ -153,7 +185,15 @@ pub fn exercise(writer: &Path, reader: &Path) {
         preview["digest"].as_str().unwrap(),
     ]);
     for command in ["discover", "context"] {
-        let page = read(&[command, "--topic", "rollout"]);
+        let page = read(&[command, "--topic", "rollout", "--limit", "1"]);
+        if command == "discover" {
+            assert_eq!(page["items"][0]["claim"], "rollout-scope");
+            assert_eq!(page["items"][0]["via"][0]["route"], "selected_input");
+            assert_eq!(
+                page["margin_notes"]["notes"][0]["observation"]["thread_changes"][0]["withdrawn"],
+                true
+            );
+        }
         let note = &page["margin_notes"]["notes"][0];
         assert_eq!(note["observation"]["review"], "parts_only");
         assert_eq!(note["uses"][0]["proposal"]["review"], "whole_selected");
@@ -173,9 +213,43 @@ pub fn exercise(writer: &Path, reader: &Path) {
     let live = &direct["margin_notes"]["notes"][0]["uses"];
     assert_eq!(live.as_array().unwrap().len(), 1);
     assert_eq!(live[0]["proposal"]["receipt"], topic["receipt"]);
+    let rollout = ["discover", "--topic", "rollout", "--limit", "1"];
+    let before = read(&rollout);
+    let all = read(&rollout[..3]);
+    assert_eq!(
+        all["margin_notes"]["notes"][0]["uses"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    write(&[
+        "note",
+        "Rollout cancelled.",
+        "--withdraws",
+        topic["receipt"].as_str().unwrap(),
+    ]);
+    let after = read(&rollout);
+    assert_eq!(after["items"][0]["claim"], "rollout-scope");
+    assert_eq!(after["margin_notes"]["notes"], json!([]));
+    assert_eq!(
+        after["margin_notes"]["retired"][0]["suggestion_withdrawn"],
+        true
+    );
+    assert_eq!(
+        read(&[&rollout[..], &["--at", before["pin"].as_str().unwrap()]].concat()),
+        before
+    );
+    write(&[
+        "relate",
+        original,
+        "Also check bookings.",
+        "--source",
+        "issue/7",
+    ]);
     write(&["note", "Wrong log.", "--withdraws", original]);
     for command in ["discover", "context"] {
-        let gone = read(&[command, "--topic", "rollout"]);
+        let gone = read(&[command, "--source", "issue/7", "--limit", "1"]);
         assert_eq!(gone["margin_notes"]["notes"], json!([]));
         assert_eq!(
             gone["margin_notes"]["retired"][0]["original_withdrawn"],
