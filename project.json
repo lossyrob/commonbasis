@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
   "record": "currentWork",
-  "update": "**Starting from another issue or file?** [Ask the specialist](docs/participation.md#start-from-the-work) with your question and work. A configured reader can follow a saved observation and correction while keeping a conflicting short reference separate. [Try the handoff locally](docs/participation.md#try-the-handoff-locally).\n\n**Before relying on it**, check the actual source, suggested use and current review. Leave a sentence and source in the issue or review. Europa owns [the receiving check](https://github.com/lossyrob/commonbasis/issues/263#issuecomment-8311111242). A changed assignment can matter even at the same pin. [Finding an unnamed owner in time](https://github.com/lossyrob/commonbasis/issues/84) remains open.",
+  "update": "**Starting from another issue or file?** [Ask the specialist](docs/participation.md#start-from-the-work) with your question and work. A configured reader can follow a saved observation and correction while keeping a conflicting short reference separate. [Try the handoff locally](docs/participation.md#try-the-handoff-locally).\n\n**Before relying on it**, check the actual source, suggested use and current review. Leave a sentence and source in the issue or review. Europa owns [the receiving check](https://github.com/lossyrob/commonbasis/issues/263). A changed assignment can matter even at the same pin. [Finding an unnamed owner in time](https://github.com/lossyrob/commonbasis/issues/84) remains open.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1262,7 +1262,7 @@
     "specialist": {
       "source": "SPECIALIST.md",
       "observed": "The specialist investigates, cites evidence and drafts contributions and work proposals for the caller. The instructions preserve unresolved checks and distinguish what a reader can verify without store access. A change can start an investigation of a decision still open to influence. Compare competing uses and verify what the original run excluded before drafting a connection. Verify the direct target of an objection. With a configured tool, start with an open choice, check purposes independently and distinguish a removal action from a past witness. Use the saved name, its selection status and exact read. Check the original request and current use separately. An investigator may ask a new relational question. A separate grant and instruction allow a scoped contribution. The specialist can open relevant sources in one request and return only the permitted decision context. The opt-in history investigation keeps a partial scan on hold and asks what would still fail if every check passed. For a consequential choice preserve conditions, competing checks and the offered answer through the optional account. For planning, inspect ordinary notes and competing accounts and distinguish an optional redirection from a decision that cannot wait. Look for a condition under other names. Distinguish how a note surfaced from who connected it to this use. Check saved suggestions separately and follow scoped corrections in the receiving review even at an unchanged pin. Check which action is actually held before passing on a fallback. Follow an unopened report from the same origin and check a maintained question against the original. Verify time, authority, amendments and changed uses independently of a tracker response. The specialist can supply current work, inspect alternate sources and verify both threads.",
-      "sha256": "fb72fc00c28cda66d871c0ca08dfc8b6745c316c5f6fb060ae35cf3c76eafe49"
+      "sha256": "bf8f8f8a4afdf76b21e906f08657d6d7cb026a723e94d037c68750b7848cfc41"
     },
     "impact": {
       "source": "docs/impact.md",
@@ -1657,7 +1657,7 @@
     "currentWork": {
       "source": "docs/current-work.md",
       "observed": "The specialist can follow an approved issue or file from a question. A convincing old waiver can mislead even alongside the correct result. An amended review can change the affected work even at the same store view.",
-      "sha256": "a593cb115ea4960020185c5985c47c57acab5cb4a77733397b010dfcc5d015bd"
+      "sha256": "d2d257fd7581b533f69887ee961b42fe9ff7fcb4bae749ff5c281115e050d05a"
     },
     "keepHandoff": {
       "source": "docs/maintenance-practice.md#keep-the-handoff-current",

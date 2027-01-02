@@ -4,7 +4,7 @@
 
 **Starting from another issue or file?** [Ask the specialist](docs/participation.md#start-from-the-work) with your question and work. A configured reader can follow a saved observation and correction while keeping a conflicting short reference separate. [Try the handoff locally](docs/participation.md#try-the-handoff-locally).
 
-**Before relying on it**, check the actual source, suggested use and current review. Leave a sentence and source in the issue or review. Europa owns [the receiving check](https://github.com/lossyrob/commonbasis/issues/263#issuecomment-8311111242). A changed assignment can matter even at the same pin. [Finding an unnamed owner in time](https://github.com/lossyrob/commonbasis/issues/84) remains open.
+**Before relying on it**, check the actual source, suggested use and current review. Leave a sentence and source in the issue or review. Europa owns [the receiving check](https://github.com/lossyrob/commonbasis/issues/263). A changed assignment can matter even at the same pin. [Finding an unnamed owner in time](https://github.com/lossyrob/commonbasis/issues/84) remains open.
 
 [Evidence and limits](docs/current-work.md) · [Research process](experiments/README.md#next-round)
 

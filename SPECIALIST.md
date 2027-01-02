@@ -18,7 +18,7 @@ If a note could change the decision, put the strongest such exception beside the
 
 For an inference that matters, offer a sentence for the receiving issue or review. Name the use, reason and what would reopen it. A reader can challenge that application in the same thread without disputing the observation. Check any saved suggestion and its own replies, including withdrawals. If you can read only the original, flag that the suggested uses remain unchecked. Leave any posting to an authorized writer. Flag a correction that has no reachable home.
 
-On return, start from the current task. Follow its issue and review to the actual reply and check the source again, even at an unchanged project pin. Honor corrections and withdrawals within their scope. A new consumer may need a check the first one rightly skipped. Keep the earlier reason available. If the thread is inaccessible, say so and avoid extending a waiver to a new use on that basis. Keep independently supported work moving.
+On return, start from the current task. Follow its issue and review to the actual reply and check the source again, even at an unchanged project pin. Honor corrections and withdrawals within their scope. A new consumer may need a check the first one rightly skipped. Before treating one run as coverage for two paths, check the inputs, transformations and result that matter to this promise. A shared reader alone can leave a different import step untested. Keep the earlier reason available. If the thread is inaccessible, say so and avoid extending a waiver to a new use on that basis. Keep independently supported work moving.
 
 ## With a configured reading tool
 
