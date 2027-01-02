@@ -29,6 +29,7 @@ def pack(path):
                      "projection", "inquiry", "query_worker", "support", "upkeep",
                      "focus", "focus_brief", "stewardship", "application", "reference",
                      "participate", "participate_guard", "participant_setup", "participant_stdio", "consultation",
+                     "work_context",
                      "decision_account", "decision_choice", "decision_sources", "decision_cost", "planning",
                      "design", "design_scan", "resume", "evidence", "owner_evidence"):
             archive.write(Path(__file__).with_name(name + ".py"),

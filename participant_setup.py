@@ -40,7 +40,9 @@ def check(profile, until, *, creating=False):
     require(upkeep.clock() < until, "expired grant")
     upkeep.strings(p["permissions"])
     permissions = set(p["permissions"])
-    require({"catalog"} <= permissions <= {"catalog", "sentence", "findings", "full-prefix", "decision", "record"}
+    require({"catalog"} <= permissions <=
+            {"catalog", "source-context", "sentence", "findings", "full-prefix", "decision", "record"}
+            and ("work" in p.get("entry", {})) == ("source-context" in permissions)
             and ("view" in p) == ("full-prefix" in permissions)
             and ("decision" in p) == ("decision" in permissions)
             and ("decision" not in permissions or "view" in p)
@@ -115,6 +117,9 @@ def inspect(path):
                    access="Project catalog including linked reports and review history",
                    retention=dict(whole_prefix="view" in p, private_journal="outbox" in p,
                                   private_choices="record" in p["permissions"]))
+    if "work" in p.get("entry", {}):
+        summary["access"] += (" and native source context, including project-wide thread reads and margin "
+                              "previews for the approved repository and history")
     return dict(summary, approve=digest(summary))
 
 

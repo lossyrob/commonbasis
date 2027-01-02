@@ -5,9 +5,10 @@ from investigate import digest, encode
 from projection import position
 import stewardship
 import upkeep as u
+import work_context
 
 
-OPS = {"consult", "grounds", "claim", "locate", "search", "original", "reference", "recheck"}
+OPS = {"consult", "work-context", "grounds", "claim", "locate", "search", "original", "reference", "recheck"}
 PAGE = 6
 ENTRY_BYTES = 128 * 1024
 VERSION = "catalog-inputs/1"
@@ -17,7 +18,9 @@ VERIFY = ("Verify original sources, later amendments and contrary evidence indep
 
 
 def validate_entry(entry):
-    fields(entry, "", ["standing", "amendments", "claims", "terms"])
+    fields(entry, "", ["standing", "amendments", "claims", "terms", "work"])
+    if "work" in entry:
+        work_context.validate(entry["work"])
     for key in ("standing", "amendments"):
         rows = entry.get(key, [])
         require(isinstance(rows, list), "expected source list")
@@ -67,9 +70,12 @@ def grounds(guard, command, at, offset):
     gaps = [f"No configured {key} sources." for key in ("standing", "amendments") if not entry.get(key)]
     if more:
         gaps.append("More project sources remain. Continue with grounds.")
+    optional = {}
     if command["op"] == "consult":
         question = text(command["question"])
         require(len(question.encode()) <= 4096, "give a shorter decision")
+        if "work" in command:
+            optional["work"] = work_context.start(guard, command["work"], reads, gaps)
         if u.words(question):
             reads.append(dict(op="search", words=question, at=at))
         else:
@@ -85,7 +91,6 @@ def grounds(guard, command, at, offset):
             checked["read"] = dict(op="prepare-return", query=dict(name=d["question"], use=d["use"]))
         else:
             checked["read"] = dict(op="prepare", query=dict(name=d["question"]))
-    optional = {}
     if command["op"] == "consult":
         import planning
         optional["account"] = dict(op="account", question=question, at=at, history=guard.can("full-prefix"),
@@ -300,6 +305,8 @@ def recheck(guard, ref):
 
 def handle(guard, command):
     op = command["op"]
+    if op == "work-context":
+        return work_context.resume(guard, command)
     if op == "recheck":
         fields(command, "op reference")
         return recheck(guard, command["reference"])
@@ -318,7 +325,7 @@ def handle(guard, command):
         required["locate"] = "idea"
     import planning
     optional = ["at", "offset", "cursor"] if op == "grounds" else ["at", "offset"]
-    fields(command, "op " + required[op], planning.CONTEXT if op == "consult" else optional)
+    fields(command, "op " + required[op], [*planning.CONTEXT, "work"] if op == "consult" else optional)
     at = text(command.get("at", guard.initial))
     if at != guard.initial:
         require(guard.host.head(at)["pin"] == at, "check cutoff")

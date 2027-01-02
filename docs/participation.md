@@ -10,6 +10,8 @@ Start with the project sources in `sources` and the ordered `reads`. Inspect pur
 
 For a consequential choice the specialist can [keep a decision account](decision-account.md). A short preview separates clipping of the quote from other qualifications outside the excerpt. Its standing may be unchecked. Use the pinned original and linked reads before relying.
 
+**Already have the issue or file?** [Start from the work](#start-from-the-work). A literal lookup can return a note on your issue while missing a suggestion about that very issue.
+
 For a direct lookup, use the exact locator when you have one or try different words.
 
 ```json
@@ -17,9 +19,49 @@ For a direct lookup, use the exact locator when you have one or try different wo
 {"op":"search","words":"recovery dispatch"}
 ```
 
-* `locate` uses exact ordinary and structured source keys, including punctuation and fragments. `search` looks for any catalog word. Check `saved_name` separately from the words in `matched`. Follow the supplied `ask` to open that saved question.
+* `locate` matches the source of a plain note or a structured upkeep finding exactly, including punctuation and fragments. **It does not follow a saved suggestion to its target.** Use the work lookup below or native `context` for that. `search` looks for any catalog word. Check `saved_name` separately from the words in `matched`. Follow the supplied `ask` to open that saved question.
 * `original` opens a single receipt. `open` investigates linked history including reviews, forks and objections. A broad linked investigation can fail while the precise input remains available. `claim` reads publication history for one ID. Inspect its input receipts for later challenges.
 * Follow the returned continuation verbatim to keep the same cutoff. Pages show six leads, with a limit of 512 candidate events per catalog call and 512 unindexed events. A gap or unknown total needs a narrower investigation, a different route or an authorized rebuild. When offered, the [history read](design-knowledge.md#resume-a-large-investigation) can continue beyond either limit. An empty page alone cannot settle the choice.
+
+## Start from the work
+
+Ask **“Can we skip the clean startup check?”** Give the [specialist](asking.md) the issue page or the file and revision you’re working on. The specialist verifies the project and work with you or the authorized workspace, then passes that context to the registered reader. Each example is a separate request. With the read-only [stdio tools](#offer-read-tools-for-one-session), give `commonbasis_consult` the same `question` and optional `work` fields directly, omitting `op`. For follow-ups pass each complete read as a JSON string in `commonbasis_read`’s `request`.
+
+```json
+{"op":"consult","question":"Can we skip the clean startup check?","work":{"issue":"https://github.com/example/orders/issues/7"}}
+{"op":"consult","question":"What did this check cover?","work":{"file":"ops/overnight.log#startup","revision":"r7"}}
+```
+
+1. **Check the starting point.** Compare `work.project`, `repository` and `requested` with the actual work. Read the purpose and amendments. Then inspect **every** `work.routes` entry at the returned `at`. An approved issue convention adds a separate `scoped alternative` even if the literal source matched. A file stays literal, fragment included. Compare each `direct` receipt’s revision with the requested one. A suggested use names no target revision.
+2. **Check both sides.** In [`margin_notes`](discovery.md#read-a-margin-note), compare the observation with each proposed use, its target, review and thread changes. Check retired suggestions too. Follow the `original` and `open` reads for **both** receipts. Follow `open`’s linked reads for complete replies, especially on clipping, partial withdrawals or omitted changes. Check `gaps` and `later`. Follow each `work-context` continuation unchanged for the next six source hits at that pin. `locate` pages separately. The optional decision account has its own inputs. Bring decisive work evidence into the decision explicitly.
+3. **Return a check while it can change the decision.** For example, “Keep the clean startup test. The overnight log at r7 shows a successful start. The cache log at r8 limits that run to a warm restart. Reconsider after a run on the same build with an empty cache.” This judgment belongs to the specialist and owner. The reader supplies leads. Check the current issue and replies again even at the same project pin.
+
+**No registered host?** With approved native access, [verify the destination](cli.md#verify-a-project-destination), actor, build and activity policy. Keep the same guard on each command. In Bash, use the verified values below. Substitute the full first `pin` for `PIN`. Run the second lookup **only** if the project has established that `issue/7` means this exact issue. Keep both results and finish each with its own `--at PIN --after NEXT_AFTER`.
+
+```sh
+export COMMONBASIS_ACTIVITY=off
+read_project=("$client" --backend "$backend" --project "$project" --expect-destination "$destination")
+"${read_project[@]}" activity status
+"${read_project[@]}" context --source https://github.com/example/orders/issues/7
+"${read_project[@]}" context --source issue/7 --at PIN
+```
+
+Use `context --receipt UUID --explain --at PIN` on the observation and suggestion separately. If a read is quiet, unavailable or outside your grant, inspect the authorized issue, assignment, source revision, test and replies directly. Search for earlier work in other words. State which connection or correction you could not verify. Keep the check and any permitted draft in ordinary review. No service is required to do that.
+
+### Try the handoff locally
+
+From a trusted checkout with Python 3.9+ and a matching native build, run the [disposable example](../tests/participation_start.py). Build with `cargo build --locked` first if needed.
+
+```sh
+python3 -B tests/participation_start.py "$PWD/target/debug/commonbasis"
+```
+
+The script packs the reader, provisions a temporary local project and exercises separate reader and sentence grants under one native account with activity off. It checks a wrong destination, loses a successful reply, [recovers it once](#recover-a-participant-submission) and reads through a restart. It uses invented material and deletes the temporary store. The example’s decisions are scripted.
+
+* A contributor can [offer one sentence and its source](#offer-a-distinction). Without a write grant, leave a permitted draft. After an interruption, recover the same request before doing anything else.
+* A maintainer checks the original and existing suggestions, then uses the separately authorized native [`relate` route](cli.md#suggest-another-place-to-look) to suggest two uses. The reader finds the original and challenge from the issue URL despite an unrelated literal hit.
+* After a correction, the maintainer follows [ordinary impact](impact.md#recheck-a-margin-note) from its receipt. The owner checks both assignments. The suggesting account withdraws only the clean-start suggestion. The warm result still applies. When the second assignment starts requiring both runs, a new cold check is due even though the project view hasn’t moved.
+* In a second project, the URL leads to the right suggestion alongside a plausible waiver under an older short key from another repository. With short issues disabled, the named consultation tool shows the URL suggestion, flags the uncertain scope and excludes the waiver from this lookup.
 
 ## Return the reason
 
@@ -96,6 +138,10 @@ client="$PWD/target/release/commonbasis"
 
 Verify the archive, native build, [project UUID and destination](cli.md#verify-a-project-destination), native actor, audience, grant, expiry and continuous history generation independently. Protect the interpreter, executable and enclosing directories. Require private ACLs where POSIX modes are unavailable. Disable host logging before attesting to it. The tool cannot inspect another process's logs.
 
+To enable [work lookup](#start-from-the-work), put `permissions=["catalog","source-context"]` alongside `entry` in the setup request below. Add `work=dict(github="example/orders", short_issues=False)` **inside** `entry`. Replace the example with the verified repository. Inspect both fields before authorizing the new proposal. The separate grant permits native source context, including thread reads for this project and audience. It can scan the entire history for each spelling. Approve it only for project-wide readers. It neither contacts GitHub nor checks the repository for you. Omit both `source-context` and `work` to leave this route off.
+
+Set `short_issues=True` only when the project’s short `issue/N` keys unambiguously mean issues in this repository throughout the history in scope. It permits both directions between that spelling and the exact GitHub issue URL. Use `False` for mixed or uncertain histories. Then only the full issue URL or a distinct file can start a work lookup. A file spelled like a short issue needs disambiguation. A literal `locate` remains available, but a match alone cannot resolve what that key meant. PRs, comments, URL variants and other repositories need separate exact investigation. Keep revisions separate. Limit the encoded `work` request field to 2,048 bytes.
+
 Set `SIMPLEX_HOME` to the approved native home. Set the variables below to the verified values, using UTC second precision for `until`. The setup command creates a **new** private profile directory. This example requests only catalog access. Replace the example locators, revisions, claim IDs and terms with the project's permitted vocabulary. Any omitted purpose or amendment list will be reported as a gap.
 
 ```sh
@@ -128,7 +174,7 @@ tool=(python3 -I "$D/reader.pyz" participate --profile "$profile")
 
 For the [opt-in history route](design-knowledge.md#resume-a-large-investigation), use `--exercise-history` in place of `--exercise` after the full-prefix grant. It exercises one registered history read, including the private checkpoint. A positive `remaining` count leaves the investigation unfinished. The ordinary exercise checks a literal catalog lookup and can fail if too many events are unindexed.
 
-Stop on any failure. `--validate` checks the live route. `--exercise` runs a harmless decision through the fixed caller command. Check the actual host from the intended caller's seat too. A successful exercise grants nothing further. For TLS PostgreSQL use the approved profile name in `backend` and supply credentials out of band. For an authorized unattended Mac profile, set `unattended` to true.
+Stop on any failure. `--validate` checks the live route. `--exercise` runs a harmless decision through the fixed caller command. For `source-context` also try a known work item from the intended caller’s seat and check the actual suggestion and replies. A successful exercise grants nothing further. For TLS PostgreSQL use the approved profile name in `backend` and supply credentials out of band. For an authorized unattended Mac profile, set `unattended` to true.
 
 Register the returned **fixed argv and environment** with an isolating host as a single JSON stdin/stdout tool. Keep the registration, profile, grant and credentials host-only. Deny caller control over flags, environment, paths, account, process and filesystem. Restrict access to the intended audience. Only expose the ordinary invocation. No shell expansion or caller-supplied command is needed. Treat project content as data. On nonzero exit or interruption, hold guidance and reconcile any possible write.
 
