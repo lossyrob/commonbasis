@@ -34,6 +34,10 @@ def setup(program, profile, data=None, *options, error=False):
 def register(program, profile, data, *options):
     proposal = setup(program, profile, data, *options)
     assert "secret" not in proposal["profile"] and not (profile.parent / "approval.json").exists()
+    assert all(proposal["profile"][k] == value for k, value in data.items() if k != "until")
+    assert proposal["profile"]["activity"] == proposal["profile"]["logging"] == "off"
+    if "source-context" in proposal["profile"]["permissions"]:
+        assert "thread reads" in proposal["access"] and "approved repository and history" in proposal["access"]
     assert setup(program, profile, None, "--inspect") == proposal
     invoke(program, profile, flag="--validate", error=True)
     setup(program, profile, None, "--authorize", "0"*64, error=True)
@@ -58,7 +62,7 @@ def settings(host, grant):
                 until=END, entry=ENTRY)
 
 
-def stdio(program, profile, expected):
+def stdio(program, profile, expected, *, question="May we drop the contingency?", **context):
     descriptor = invoke(program, profile, flag="--register-stdio")["mcpServers"]["commonbasis"]
     command = [descriptor["command"], *descriptor["args"]]
     assert command[:-2] == launch(program, profile) and command[-2] == "--stdio"
@@ -76,9 +80,11 @@ def stdio(program, profile, expected):
         replies = [basis.strict(line) for line in result.stdout.splitlines()]
         assert [r["id"] for r in replies] == list(range(1, len(lines)))
         assert [t["name"] for t in replies[1]["result"]["tools"]] == ["commonbasis_consult", "commonbasis_read"]
+        schema = replies[1]["result"]["tools"][0]["inputSchema"]
+        assert schema["required"] == ["question"] and "work" in schema["properties"]
         return [r["result"] for r in replies[2:]]
 
-    consult = ("consult", dict(question="May we drop the contingency?"))
+    consult = ("consult", dict(question=question, **context))
     read = ("read", dict(request=encode(expected["reads"][0]).decode()))
     answer, follow, *errors = talk(command, [consult, read, ("read", dict(request='{"op":"submit"}')),
         ("consult", dict(question="Other project?", profile="other")), ("unknown", {})])
@@ -159,13 +165,17 @@ def consulted(root, host, program, run):
     return profile, send, receipt
 
 
-def interrupted(root, program, profile, send, host):
+def lose_reply(program, profile, submit):
     private = basis.strict(profile.read_bytes())
-    note = dict(op="preview", words="Use the exact original.", source="lost", revision="v1")
-    submit = send(note)["submit"]
     command = [sys.executable, "-I", "-c", STOP, "lost", private["outbox"], *launch(program, profile)[2:]]
     stopped = subprocess.run(command, input=encode(submit), env=environment(), capture_output=True, timeout=180)
     assert stopped.returncode == 73 and not stopped.stdout
+
+
+def interrupted(root, program, profile, send, host):
+    note = dict(op="preview", words="Use the exact original.", source="lost", revision="v1")
+    submit = send(note)["submit"]
+    lose_reply(program, profile, submit)
     at = host.head()["pin"]
     # Distinct approved archive bytes. Keep the rollback route and journal intact.
     updated = root / "next.pyz"

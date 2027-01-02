@@ -63,9 +63,10 @@ class Guard:
         upkeep.strings(p["permissions"])
         self.permissions = set(p["permissions"])
         require({"catalog"} <= self.permissions <=
-                {"catalog", "sentence", "findings", "full-prefix", "decision", "record"},
+                {"catalog", "source-context", "sentence", "findings", "full-prefix", "decision", "record"},
                 "invalid grant")
-        require(("view" in p) == self.can("full-prefix") and
+        require(("work" in p.get("entry", {})) == self.can("source-context") and
+                ("view" in p) == self.can("full-prefix") and
                 ("decision" in p) == self.can("decision") and
                 (not self.can("decision") or self.can("full-prefix")) and
                 (not self.can("record") or self.can("decision")) and

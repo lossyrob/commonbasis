@@ -167,6 +167,8 @@ Count separately that small project, the interrupted read, three profile setups 
 
 ## Reproduce the public example
 
+Use a checkout with local Git history through [the sample revision](https://github.com/lossyrob/commonbasis/tree/00338a3762b65bc9b0dccfd55341da6e4b54e2e4). The maintenance guide has changed since that revision. The example reads its original text from Git. A source archive or shallow checkout can lack that text.
+
 From the repository root with a trusted native client and Python 3.9 or later, create a **new disposable** SQLite directory. Only a catalog reader is registered for the sample. Use the temporary directory and credentials solely for this exercise.
 
 ```sh

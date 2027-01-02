@@ -8,6 +8,8 @@ For a direct lookup, try [discovery](discovery.md). To leave a margin note, a [s
 
 With a [configured project reader](participation.md), expose only the permitted operations to the specialist. The host keeps store access and handles contribution recovery.
 
+**Already working on an issue or file?** Give the specialist the question in your own words. With permission, they can [include the work in the question](participation.md#start-from-the-work). Ask what to check, what can proceed, and for the source that would change the answer. An unrelated note on the issue can hide a missed connection.
+
 Before committing to consequential work, a caller can ask “Can we shorten our recovery checks?” With the [participant tool](participation.md) the specialist can start from `{"op":"consult","question":"Can we shorten our recovery checks?"}`. Check [what the project meant to preserve](design-knowledge.md), compare that with the current evidence and identify the smallest change worth making. An earlier decision may already cover it. Where permitted leave a reason and source the next person can check. On [return](returning.md), recheck changed inputs before relying. Without a configured service, use authorized sources directly and state which checks remain open.
 
 For planning, [start from the decision](decision-account.md#choose-what-to-inspect). The optional offline `planning` helper in the [specialist guide](../SPECIALIST.md#an-optional-planning-aid-for-a-direct-reader) also works alongside an approved direct reader without a participant profile. It suggests words and follow-ups for a separate permitted search.

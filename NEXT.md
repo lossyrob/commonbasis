@@ -2,9 +2,9 @@
 
 ## What changed
 
-**Can another engineer recover a reason from their own issue?** A specialist can [find an observation](docs/asking.md#a-margin-note-from-another-task), a maintainer can [connect it to other work](docs/cli.md#suggest-another-place-to-look) and a correction can [lead back to saved uses](docs/impact.md#recheck-a-margin-note). Check the live review even if the store stays quiet.
+**Starting from another issue or file?** [Ask the specialist](docs/participation.md#start-from-the-work) with your question and work. A configured reader can follow a saved observation and correction while keeping a conflicting short reference separate. [Try the handoff locally](docs/participation.md#try-the-handoff-locally).
 
-**Before recommending the workflow**, Europa will check that [the receiving engineer](https://github.com/lossyrob/commonbasis/issues/263#issuecomment-8311018456) can see the specific observation, use and correction. An unrelated match could hide a miss. Leave a sentence and source on the issue or review. [Finding an unnamed owner in time](https://github.com/lossyrob/commonbasis/issues/84) remains open.
+**Before relying on it**, check the actual source, suggested use and current review. Leave a sentence and source in the issue or review. Europa owns [the receiving check](https://github.com/lossyrob/commonbasis/issues/263). A changed assignment can matter even at the same pin. [Finding an unnamed owner in time](https://github.com/lossyrob/commonbasis/issues/84) remains open.
 
 [Evidence and limits](docs/current-work.md) · [Research process](experiments/README.md#next-round)
 

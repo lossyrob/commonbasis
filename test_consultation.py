@@ -38,6 +38,34 @@ class Setup(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             setup.proposal(profile, request, None)
 
+    def test_source_context_needs_a_separate_grant_and_bound_repository(self):
+        work = dict(github="example/orders", short_issues=True)
+        request = self.inputs()
+        entry = dict(request["entry"], work=work)
+        permissions = ["catalog", "source-context"]
+        profile = self.root / "route" / "profile"
+        for change in (dict(entry=entry), dict(permissions=permissions)):
+            with self.assertRaises(ValueError):
+                setup.proposal(profile, dict(request, **change), None)
+            with self.assertRaises(ValueError):
+                self.guard(**(change if "entry" in change else dict(permissions=permissions + ["sentence"])))
+        offer = setup.proposal(profile, dict(request, entry=entry, permissions=permissions), None)
+        self.assertIn("thread reads", offer["access"])
+        setup.authorize(profile, offer["approve"])
+        older = test_participate.Guard(profile)
+        self.assertTrue(older.can("source-context"))
+        updated = self.root / "other" / "profile"
+        upgrade = setup.proposal(updated, dict(client=str(self.program)), str(profile))
+        self.assertEqual(upgrade["profile"]["entry"], entry)
+        self.assertEqual(upgrade["profile"]["permissions"], permissions)
+        data = setup.read(str(profile))
+        data["entry"]["work"]["short_issues"] = False
+        self.write(profile, data)
+        with self.assertRaises(ValueError):
+            older.verify()
+        with self.assertRaises(ValueError):
+            setup.authorize(updated, upgrade["approve"])
+
     def test_upgrade_preserves_channel_and_requires_authority(self):
         original = self.guard()
         profile = self.root / "route" / "profile"
@@ -104,6 +132,90 @@ class Consult(unittest.TestCase):
 
     def call(self, **command):
         return consultation.handle(self.guard, command)
+
+    def work(self, **work):
+        return self.call(op="consult", question="Can we reuse the overnight check?", work=work)
+
+    def test_scope_is_an_explicit_host_choice(self):
+        url = "https://github.com/example/orders/issues/7"
+        self.assertFalse(self.work(issue=url)["work"]["routes"])
+        policy = dict(github="example/orders", short_issues=False)
+        self.guard.profile["entry"]["work"] = policy
+        for bad in (dict(policy, github="example/orders/other"), dict(policy, github="example/.."),
+                    dict(policy, github="https://github.com/example/orders"), dict(policy, short_issues="yes")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                consultation.validate_entry(dict(work=bad))
+        for args in (dict(issue=url, short_issues=True), dict(issue=url, github="other/orders"),
+                     dict(issue=url, file="path"), dict(file="path"), dict(issue="x"*2048)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.work(**args)
+        self.assertFalse(self.work(issue="issue/7")["work"]["routes"])
+        self.host.native.assert_not_called()
+        self.host.native.side_effect = OSError()
+        only = self.work(issue=url)
+        self.assertTrue(only["gaps"])
+        route, = only["work"]["routes"]
+        self.assertTrue(route["unavailable"])
+        self.assertEqual(route["source"], url)
+        self.host.native.assert_called_once()
+
+    def test_older_client_missing_previews_only_holds_the_affected_route(self):
+        url = "https://github.com/example/orders/issues/7"
+        self.guard.profile["entry"]["work"] = dict(github="example/orders", short_issues=True)
+        self.row["finding"]["source"] = url
+        direct = dict(receipt=self.rid, via=None, withdrawn=False)
+        literal = dict(pin=self.pin, project=self.project, selector=dict(source=url), through=1,
+                       after=0, limit=6, matches=[direct], withdrawn_matches=[],
+                       notes=[dict(arrival=self.row)], next_after=None)
+        via = dict(receipt=str(uuid.uuid4()), target=dict(source="issue/7"))
+        hit = dict(receipt=str(uuid.uuid4()), via=via)
+        old = dict(literal, selector=dict(source="issue/7"), matches=[hit], notes=[])
+        for page in (old, dict(old, matches=[], withdrawn_matches=[hit])):
+            self.host.native.side_effect = [literal, page]
+            answer = self.work(issue=url)
+            first, second = answer["work"]["routes"]
+            self.assertEqual(first["direct"][0]["receipt"], self.rid)
+            self.assertTrue(second["unavailable"])
+            self.assertTrue(any("native client" in gap for gap in answer["gaps"]))
+            self.assertNotIn(hit["receipt"], str(answer))
+            self.assertTrue(any(r["op"] == "search" for r in answer["reads"]))
+        via["target"] = dict(source="issue/8")
+        self.host.native.side_effect = [literal, old]
+        with self.assertRaises(ValueError):
+            self.work(issue=url)
+
+    def test_other_repositories_comments_and_paths_do_not_expand(self):
+        self.guard.profile["entry"]["work"] = dict(github="example/orders", short_issues=True)
+        base = "https://github.com/example/orders/"
+        for issue in ("https://github.com/other/orders/issues/7", base + "pull/7", base + "issues/7/",
+                      base + "issues/7#issuecomment-8", base + "issues/7?x", base + "issues/07",
+                      base.upper() + "issues/7", "#7", "issue/٧", "issue/7\n", "issue/7#x", "--backend"):
+            with self.subTest(issue=issue):
+                self.assertFalse(self.work(issue=issue)["work"]["routes"])
+        for path in ("issue/7", "/absolute", "z:\\outside", "../other", "a//b", base + "issues/7"):
+            with self.subTest(path=path):
+                self.assertFalse(self.work(file=path, revision="r7")["work"]["routes"])
+        self.host.native.assert_not_called()
+
+    def test_pinned_path_preserves_fragment_revision_and_argument_boundary(self):
+        self.guard.profile["entry"]["work"] = dict(github="example/orders", short_issues=True)
+        path = "--backend#one"
+        page = dict(pin=self.pin, through=1, project=self.project, selector=dict(source=path),
+                    after=0, limit=6, next_after=None, matches=[dict(receipt=self.rid, via=None, withdrawn=False)],
+                    withdrawn_matches=[], notes=[dict(arrival=self.row)])
+        self.row["finding"]["source"] = path
+        self.host.native.return_value = page
+        answer = self.work(file=path, revision="v2")
+        self.host.native.assert_called_once_with("context", "--source="+path, "--at", self.pin,
+                                                 "--limit", "6", "--after", "0")
+        self.assertEqual(answer["work"]["requested"], dict(file=path, revision="v2"))
+        route, = answer["work"]["routes"]
+        self.assertEqual(route["direct"], [dict(receipt=self.rid, revision="v1", withdrawn=False)])
+        for changed in (dict(selector=dict(source="--backend")), dict(pin=self.pin[:-1]+"2"),
+                        dict(project="other"), dict(after=1), dict(next_after=0)):
+            self.host.native.return_value = dict(page, **changed)
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                self.work(file=path, revision="v2")
 
     def test_configured_pages_and_literal_locator(self):
         first = self.call(op="consult", question="Repair the job?")

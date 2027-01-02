@@ -11,7 +11,8 @@ import stewardship
 
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
-READS = {"account", "revisit-account", "consult", "grounds", "design", "claim", "look", "search", "locate", "open", "original",
+READS = {"account", "revisit-account", "consult", "work-context", "grounds", "design", "claim", "look", "search",
+         "locate", "open", "original",
          "reference", "recheck", "ask", "why", "orient", "focus", "expand", "refresh-focus",
          "resume", "expand-return", "prepare", "check", "prepare-return", "check-return"}
 FAILED = stewardship.INCOMPLETE + (sqlite3.Error,)
@@ -20,6 +21,11 @@ FAILED = stewardship.INCOMPLETE + (sqlite3.Error,)
 def tool(name, description, argument):
     schema = dict(type="object", properties={argument: dict(type="string")},
                   required=[argument], additionalProperties=False)
+    if name == "commonbasis_consult":
+        schema["properties"]["work"] = dict(
+            description="Optional verified issue URL or repository-relative file and separate revision.",
+            oneOf=[dict(type="object", properties={k: dict(type="string") for k in keys}, required=keys,
+                        additionalProperties=False) for keys in (["issue"], ["file", "revision"])])
     return dict(name=name, description=description, inputSchema=schema)
 
 
@@ -48,8 +54,8 @@ def call(path, identity, params, journals=None):
         fields(params, "name arguments", ["_meta"])
         args = params["arguments"]
         if params["name"] == "commonbasis_consult":
-            fields(args, "question")
-            request = dict(op="consult", question=text(args["question"]))
+            fields(args, "question", ["work"])
+            request = dict(op="consult", **args)
         else:
             require(params["name"] == "commonbasis_read", "unknown tool")
             fields(args, "request")
